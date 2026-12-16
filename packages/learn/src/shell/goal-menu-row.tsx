@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark } from "./goal-mark";
+import { type GoalRoom } from "./goal-room";
 
 export type GoalKind = "exam" | "explain" | "language" | "learn";
 
@@ -19,23 +20,26 @@ export type WaitingGoal = {
 
 export function WaitingOption({
   goal,
+  goalRoom,
   isStarting,
   onMakeRoom,
   onStart,
-  overLimitLabel,
 }: {
   goal: WaitingGoal;
+  goalRoom: GoalRoom | null;
   isStarting: boolean;
   /** Null for a guest, whose locked row goes to sign-up. */
   onMakeRoom: (() => void) | null;
   onStart: (waitingGoalId: string) => void;
-  overLimitLabel?: string;
 }) {
   const t = useExtracted("goalSwitcher");
   const routes = useLearnRoutes();
 
+  const pauseLine =
+    goalRoom && goalRoom.pauses > 1 ? t("Make room") : t("Pause a goal to start it");
+
   const lockedLine = onMakeRoom
-    ? (overLimitLabel ?? t("Pause a goal to start it"))
+    ? pauseLine
     : t({
         description:
           "A short status, not a button, under a goal a guest typed and can't start yet. Creating a free account lets them start it; tapping the row opens sign-up.",

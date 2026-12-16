@@ -157,6 +157,10 @@ public enum AccountSessionState: Equatable, Sendable {
   case signedIn(CurrentAccount)
   case unavailable
 
+  public var isSignedOut: Bool {
+    if case .signedOut = self { true } else { false }
+  }
+
   public var account: CurrentAccount? {
     if case .signedIn(let account) = self { account } else { nil }
   }
@@ -179,7 +183,9 @@ public enum AccountFailure: Equatable, Sendable {
   case accountDeletion
   case accountMismatch
   case disposableEmail
+  case expiredCode
   case invalidCode
+  case lockedCode
   case invalidEmail
   case network
   case rateLimited

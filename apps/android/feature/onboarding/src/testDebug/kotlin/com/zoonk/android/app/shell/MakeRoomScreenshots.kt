@@ -53,10 +53,6 @@ class MakeRoomScreenshots {
     fun overLimit() = capture("make-room-over", overLimit = true)
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun sharedPlanOverLimit() = capture("make-room-shared-over", overLimit = true, shared = true)
-
-    @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneDarkMoreContrast() = capture("make-room-phone-dark-more-contrast", dark = true, moreContrast = true)
 
@@ -95,7 +91,6 @@ class MakeRoomScreenshots {
         pausing: Boolean = false,
         failed: Boolean = false,
         overLimit: Boolean = false,
-        shared: Boolean = false,
     ) {
         val goals = listOf(goal(1, "Quantum physics"), goal(2, "Spanish for a year abroad in Buenos Aires", "ar"), goal(3, "Bar exam"))
         val active = if (overLimit) goals + goal(4, "Chemistry") else goals
@@ -115,7 +110,6 @@ class MakeRoomScreenshots {
                                     pausing = goals.first().id.takeIf { pausing },
                                     failed = failed,
                                     onPause = {},
-                                    onOpenPlan = if (shared) null else ({}),
                                     onSubscribe = {},
                                     onDismiss = {},
                                 )

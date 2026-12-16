@@ -8,7 +8,10 @@ import {
   pathOnboardingDraftViewSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import {
+  pathOnboardingAnswerInputSchema,
+  releaseConfirmedSetupInputSchema,
+} from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
 import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
@@ -65,6 +68,7 @@ export const onboardingPaths = {
           description: "The free plan's small AI calls are used up for now",
         },
         "403": guestRefusalResponse,
+        "409": conflictResponse,
         "422": {
           ...unprocessableEntityResponse,
           description:
@@ -84,10 +88,7 @@ export const onboardingPaths = {
       operationId: "getGoalUnderstanding",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "The typed goal",
-        },
+        "200": jsonResponse(pathOnboardingDraftViewSchema, "The typed goal"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
@@ -106,10 +107,7 @@ export const onboardingPaths = {
       },
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "The card with the fix",
-        },
+        "200": jsonResponse(pathOnboardingDraftViewSchema, "The card with the fix"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
@@ -132,14 +130,8 @@ export const onboardingPaths = {
       operationId: "createGoalUnderstandingGeneration",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "Already understood",
-        },
-        "202": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "A run is reading it",
-        },
+        "200": jsonResponse(pathOnboardingDraftViewSchema, "Already understood"),
+        "202": jsonResponse(pathOnboardingDraftViewSchema, "A run is reading it"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "402": {
@@ -155,6 +147,30 @@ export const onboardingPaths = {
       tags: ["Onboarding"],
     },
   },
+  "/goal-understandings/{understandingId}/release": {
+    post: {
+      description:
+        "Reopens a confirmed draft for corrections. Archives all its goals together only if the supplied IDs still match the entire active setup, no plan was revealed and the learner can start a replacement. Past usage still counts.",
+      operationId: "releaseConfirmedSetup",
+      requestBody: {
+        content: { "application/json": { schema: releaseConfirmedSetupInputSchema } },
+        required: true,
+      },
+      requestParams: { path: goalUnderstandingPathParamsSchema },
+      responses: {
+        "204": { description: "The draft can be edited again" },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "402": paymentRequiredResponse,
+        "403": guestRefusalResponse,
+        "409": conflictResponse,
+        "429": tooManyRequestsResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Reopen a confirmed goal for editing",
+      tags: ["Onboarding"],
+    },
+  },
   "/goals/{goalId}/explanation": {
     get: {
       description:
@@ -163,10 +179,7 @@ export const onboardingPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: explanationResponseSchema } },
-          description: "The explanation",
-        },
+        "200": jsonResponse(explanationResponseSchema, "The explanation"),
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a quick explanation",
@@ -181,10 +194,7 @@ export const onboardingPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: onboardingResponseSchema } },
-          description: "The screens still ahead",
-        },
+        "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's onboarding",
@@ -203,10 +213,7 @@ export const onboardingPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: onboardingResponseSchema } },
-          description: "The screens still ahead",
-        },
+        "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
         "422": {
           ...unprocessableEntityResponse,
           description: "The answer cannot be applied to this goal",
@@ -235,10 +242,7 @@ export const onboardingPaths = {
         "What a returning learner (guests included) should continue: a goal they typed but haven't confirmed (`draft`), their newest goal while its onboarding isn't over (`goal`): questions are left or they haven't pressed its plan reveal's action (`planRevealed`), or their day when they have an active goal (`today`). `resume` is null when there's nothing to continue.",
       operationId: "getOnboardingResume",
       responses: {
-        "200": {
-          content: { "application/json": { schema: onboardingResumeSchema } },
-          description: "Where to continue",
-        },
+        "200": jsonResponse(onboardingResumeSchema, "Where to continue"),
         "401": unauthorizedResponse,
       },
       security: AUTHENTICATED_SECURITY,

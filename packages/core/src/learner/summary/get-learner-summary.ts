@@ -196,7 +196,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
 
   const [subscription, facts, { listed, phaseFacts }, day, ready] = await Promise.all([
     isAnonymous ? null : getActiveSubscription(),
-    loadLearnerFacts({ activeGoalId, localDate: toIsoDate(localDate), userId }),
+    loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     countReadyMistakes({ goalId: activeGoal?.id, userId }),

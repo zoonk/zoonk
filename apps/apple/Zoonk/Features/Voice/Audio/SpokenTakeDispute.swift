@@ -40,6 +40,8 @@ final class SpokenTakeDispute {
     let send: @MainActor (_ takeId: String, _ audio: Data) async -> MutationResult<Bool>
   }
 
+  var localTake: Data? { status == .open ? audio : nil }
+
   let takeId: String
   private(set) var status = Status.open
   /// Nil when there's nothing to ask: the server doesn't want the recording, or the audio is gone.
@@ -200,7 +202,7 @@ extension SpokenTakeDispute {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "We couldn't take this answer back. Wait a moment and try “\(String(localized: VerdictBarDispute.label))” again.",
+          "We couldn’t take this answer back. Wait a moment and try “\(String(localized: VerdictBarDispute.label))” again.",
           table: "Voice",
           comment:
             "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label."

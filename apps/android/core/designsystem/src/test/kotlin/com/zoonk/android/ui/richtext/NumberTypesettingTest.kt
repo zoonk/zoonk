@@ -11,6 +11,14 @@ class NumberTypesettingTest {
     private val portuguese = Locale.forLanguageTag("pt")
 
     @Test
+    fun keepsDigitGroupsTogetherWithoutJoiningSeparateNumbers() {
+        assertEquals(
+            "1${NBSP}200${NBSP}litros, 12${NBSP}345${NBSP}678, 1 20, 2025 300",
+            typesetNumbers(portuguese, "1 200 litros, 12 345 678, 1 20, 2025 300", group = false),
+        )
+    }
+
+    @Test
     fun groupsLongNumbersTheLearnersWay() {
         assertEquals(
             "Um quilo de gordura guarda 350.000${NBSP}kcal.",

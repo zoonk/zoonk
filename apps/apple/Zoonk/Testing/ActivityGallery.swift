@@ -36,6 +36,7 @@
             isExploring: debugLaunchValue("ZOONK_ACTIVITY_GALLERY_EXPLORE") != nil
           )
           .zoonkStyles()
+          .layoutFrame(isApp: false)
           .transformEnvironment(\.codeRuns) { codeRuns in
             if let run = GalleryCodeRun.launched {
               codeRuns = run.codeRuns
@@ -199,6 +200,7 @@
           .id(run)
         }
       }
+      .scrollDismissesKeyboard(.interactively)
       .pageColumn()
       .environment(work)
       // The page's own title, on the column's edge as every page's is, not the bar's large title.

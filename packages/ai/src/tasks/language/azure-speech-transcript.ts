@@ -21,9 +21,24 @@ const TIMEOUT_MS = 5000;
 /** Changes to how the service is called; there's no prompt to version. */
 const CALL_VERSION = "1";
 
+const timedWordSchema = z
+  .object({
+    durationMilliseconds: z.int().positive(),
+    offsetMilliseconds: z.int().nonnegative(),
+    text: z.string().trim().min(1),
+  })
+  .transform(({ durationMilliseconds, offsetMilliseconds, text }) => ({
+    endMs: offsetMilliseconds + durationMilliseconds,
+    startMs: offsetMilliseconds,
+    text,
+  }));
+
+export type TimedWord = z.infer<typeof timedWordSchema>;
+
 const responseSchema = z.object({
   combinedPhrases: z.array(z.object({ text: z.string() })),
   durationMilliseconds: z.number(),
+  phrases: z.unknown().optional(),
 });
 
 function readCredentials(): { key: string; region: string } | null {
@@ -77,21 +92,24 @@ export async function transcribeWithAzureSpeech({
   form.append("audio", new Blob([new Uint8Array(audio)], { type: mediaType }));
   form.append("definition", JSON.stringify({ locales: [locale], profanityFilterMode: "None" }));
 
-  const response = await fetch(
-    `https://${credentials.region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=${API_VERSION}`,
-    {
-      body: form,
-      headers: { "Ocp-Apim-Subscription-Key": credentials.key },
-      method: "POST",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    },
-  );
+  const result = await run.attempt(async () => {
+    const response = await fetch(
+      `https://${credentials.region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=${API_VERSION}`,
+      {
+        body: form,
+        headers: { "Ocp-Apim-Subscription-Key": credentials.key },
+        method: "POST",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      },
+    );
 
-  if (!response.ok) {
-    throw new Error(`Azure Speech answered ${response.status}: ${await response.text()}`);
-  }
+    if (!response.ok) {
+      throw new Error(`Azure Speech answered ${response.status}: ${await response.text()}`);
+    }
 
-  const result = responseSchema.parse(await response.json());
+    return responseSchema.parse(await response.json());
+  }, AZURE_SPEECH_MODEL);
+
   const usage = { audioSeconds: result.durationMilliseconds / MS_PER_SECOND };
 
   const provenance = await run.finish((details) => ({
@@ -108,5 +126,16 @@ export async function transcribeWithAzureSpeech({
     .join(" ")
     .trim();
 
-  return { data: { text }, provenance };
+  const phrases = z
+    .array(z.object({ words: z.array(timedWordSchema).min(1) }))
+    .safeParse(result.phrases);
+
+  const words = phrases.data?.flatMap((phrase) => phrase.words) ?? [];
+
+  const ordered = words.every(
+    (word, index) =>
+      word.startMs >= (words[index - 1]?.endMs ?? 0) && word.endMs <= result.durationMilliseconds,
+  );
+
+  return { data: { text, words: ordered ? words : [] }, provenance };
 }

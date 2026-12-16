@@ -4,7 +4,9 @@ import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SignInResult
@@ -222,10 +224,9 @@ class OnboardingStoreTest {
         val paused = goal.copy(status = LearnerSummaryGoal.Status.PAUSED)
         val atLimit = requireNotNull(full.heldGoals(active.take(3) + explanation + paused))
         assertEquals(active.take(3), atLimit.active)
-        assertTrue(atLimit.onePauseMakesRoom)
+        assertEquals(1L, atLimit.pausesNeeded)
         val reduced = allowance("free", room, """{"limit":3,"used":4}""")
         val overLimit = requireNotNull(reduced.heldGoals(active))
-        assertFalse(overLimit.onePauseMakesRoom)
         assertEquals(2L, overLimit.pausesNeeded)
         assertNull(allowance("free", room).heldGoals(active))
         assertNull(allowance("free", room, """{"limit":3,"used":2}""").heldGoals(active.take(2)))
@@ -269,7 +270,7 @@ class OnboardingStoreTest {
                         ),
                 )
 
-            assertEquals(WriteOutcome.Done(GOAL_ID), store.createGoals(input, planId = "plan-1"))
+            assertEquals(WriteOutcome.Done(listOf(GOAL_ID)), store.createGoals(input, planId = "plan-1"))
 
             val (planId, start) = api.fromPlans.single()
             assertEquals("plan-1", planId)
@@ -323,6 +324,24 @@ class OnboardingStoreTest {
             store.attachFile(notes, "en")
 
             assertEquals(SourceReadStatus.READING, shownStatus())
+        }
+
+    @Test
+    fun anUploadWhoseAnswerWasLostReadsWhatIsLeftAgain() =
+        runTest {
+            val session = FakeSession(ana)
+            val cache = AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)))
+            val api = FakeOnboardingApi().apply { attachFailure = ApiException(ApiError.Unavailable) }
+            val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
+            var left = 1
+            val uploads = cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance)) { left }
+            uploads.load()
+            assertEquals(1, uploads.state.value.value)
+
+            left = 0
+            assertEquals(WriteOutcome.Failed, store.attachLink("https://example.com/notes", "en"))
+            uploads.load()
+            assertEquals(0, uploads.state.value.value)
         }
 
     @Test

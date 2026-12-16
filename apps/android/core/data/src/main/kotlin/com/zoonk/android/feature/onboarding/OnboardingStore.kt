@@ -5,6 +5,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
@@ -21,6 +22,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.received
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
@@ -31,6 +33,7 @@ import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
+import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
@@ -42,6 +45,8 @@ import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
+import com.zoonk.api.models.ReleaseConfirmedSetupInput
+import com.zoonk.api.models.SetupReplacement
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartMaterial
@@ -53,6 +58,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
@@ -142,6 +148,21 @@ private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
 /** The biggest file a guest can add, as the API's upload token allows it. */
 const val GUEST_MAX_UPLOAD_BYTES = 5L * 1024 * 1024
 
+/** What the uploads route reads. */
+val UPLOAD_CONTENT_TYPES =
+    setOf(
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "text/plain",
+        "text/markdown",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    )
+
+private const val MAX_UPLOAD_BYTES = 20L * 1024 * 1024
+
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
 /** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
@@ -151,14 +172,26 @@ val PathOnboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
 val PathOnboarding.questionsLeftCount: Int get() = steps.count { it != PathOnboardingStep.PLAN && it.profileQuestion == null }
 
 /** What a goal still owes before Today shows its day (main's `readOnboardingLeft`). */
-enum class OnboardingLeft { Questions, Reveal }
+enum class OnboardingLeft { Questions, Reveal, Test, Result }
 
 /** Its questions first: a test half done can leave a plan already made, which isn't shown until they're answered. */
 fun PathOnboarding.left(): OnboardingLeft? =
     when {
-        questionsLeft -> OnboardingLeft.Questions
-        planReadiness.ready && !planRevealed -> OnboardingLeft.Reveal
-        else -> null
+        steps.firstOrNull() == PathOnboardingStep.PLACEMENT && placement?.mode == OnboardingPlacement.Mode.RESUME -> {
+            if (placement?.resultReady == true) OnboardingLeft.Result else OnboardingLeft.Test
+        }
+
+        questionsLeft -> {
+            OnboardingLeft.Questions
+        }
+
+        planReadiness.ready && !planRevealed -> {
+            OnboardingLeft.Reveal
+        }
+
+        else -> {
+            null
+        }
     }
 
 /** A visitor's first write starts a guest session, as an anonymous sign-in does. */
@@ -170,8 +203,15 @@ class OnboardingStore(
     private val clock: Clock = Clock.systemUTC(),
     /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
     val heldTexts: HeldTexts = HeldTexts.Unkept,
+    val allowance: Resource<AllowanceResponse>? = null,
+    private val deviceDrafts: DraftStore? = null,
     private val startGuest: suspend () -> SignInResult,
 ) {
+    fun <T> openDraft(
+        key: String,
+        serializer: KSerializer<T>,
+    ) = sessions.current?.let { deviceDrafts?.open(it, key, serializer) }
+
     /**
      * Each fix answers with the whole new draft. Confirming it gives it a goal, and its room counts the goals followed
      * against the plan's cap, so goal and subscription changes read it again.
@@ -249,6 +289,7 @@ class OnboardingStore(
         language: String,
         sourceIds: List<UUID>? = null,
         materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
+        replacement: SetupReplacement? = null,
     ): WriteOutcome<PathOnboardingDraft> {
         startAsGuest()?.let { return it }
         val input =
@@ -256,10 +297,19 @@ class OnboardingStore(
                 goal = goal,
                 language = language,
                 materialIntent = materialIntent,
+                replacing = replacement,
                 sourceIds = sourceIds,
                 timeZone = TimeZone.getDefault().id,
             )
-        return write(setOf(DataDomain.Allowance), replacing = ::replacingDraft) { api.understand(it, input) }
+        val domains =
+            if (replacement ==
+                null
+            ) {
+                setOf(DataDomain.Allowance)
+            } else {
+                setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)
+            }
+        return write(domains, replacing = ::replacingDraft) { api.understand(it, input) }
             .also {
                 if (it is WriteOutcome.Done) sent += it.value.id.toString()
                 resume.invalidate()
@@ -279,7 +329,7 @@ class OnboardingStore(
     ) = write(replacing = ::replacingDraft) { api.revise(it, draftId, edit) }
 
     /**
-     * The main goal's id. From a shared plan ([planId]) the goal follows that plan; a learner who
+     * The created goals' ids, main goal first. From a shared plan ([planId]) the goal follows that plan; a learner who
      * owns the plan gets their own goal back.
      *
      * A create from a draft ([draftId]) whose outcome this device doesn't know (cancelled, or failed with no
@@ -289,7 +339,7 @@ class OnboardingStore(
         input: PathGoalCreateInput,
         planId: String? = null,
         draftId: String? = null,
-    ): WriteOutcome<String> {
+    ): WriteOutcome<List<String>> {
         val outcome =
             try {
                 createGoalsWrite(input, planId)
@@ -304,15 +354,12 @@ class OnboardingStore(
     private suspend fun createGoalsWrite(
         input: PathGoalCreateInput,
         planId: String?,
-    ): WriteOutcome<String> =
+    ): WriteOutcome<List<String>> =
         write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             if (planId == null) {
-                api
-                    .createGoals(session, input)
-                    .goals
-                    .first()
-                    .id
-                    .toString()
+                val goals = api.createGoals(session, input).goals
+                check(goals.isNotEmpty())
+                goals.map { it.id.toString() }
             } else {
                 val main = input.goals.first()
                 val start =
@@ -321,7 +368,7 @@ class OnboardingStore(
                         targetDate = main.targetDate,
                         title = main.title,
                     )
-                api.createFromPlanLink(session, planId, start).id.toString()
+                listOf(api.createFromPlanLink(session, planId, start).id.toString())
             }
         }
 
@@ -419,9 +466,16 @@ class OnboardingStore(
 
     suspend fun writeGoal(goalId: String) = write { api.writeGoal(it, goalId) }
 
+    suspend fun releaseConfirmedSetup(
+        draftId: String,
+        goalIds: List<String>,
+    ) = write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)) { session ->
+        api.releaseConfirmedSetup(session, draftId, ReleaseConfirmedSetupInput(goalIds.map(UUID::fromString)))
+    }
+
     /** Archives what this onboarding made, so the learner starts over from their words. */
     suspend fun startOver(goalIds: List<String>) =
-        write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel)) { session ->
+        write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)) { session ->
             coroutineScope { goalIds.map { async { api.archive(session, it) } }.awaitAll() }
             Unit
         }
@@ -485,6 +539,9 @@ class OnboardingStore(
         val sent = if (file.isPhoto) withContext(Dispatchers.IO) { file.shrunkPhoto() } else file
         // The upload token refuses a guest's bigger file anyway; saying so first spares the upload.
         if (guest && (sent.size ?: 0) > GUEST_MAX_UPLOAD_BYTES) return WriteOutcome.Refused(Refusal.GuestBound(SIZE_BOUND))
+        if ((sent.size ?: 0) > MAX_UPLOAD_BYTES || (sent.mimeType != null && sent.mimeType !in UPLOAD_CONTENT_TYPES)) {
+            return WriteOutcome.Refused(Refusal.Unsupported)
+        }
         return attach { session ->
             val extension =
                 UPLOAD_EXTENSION
@@ -532,10 +589,23 @@ class OnboardingStore(
     /** Adding material a read failed on reads it again, so the answer replaces how that earlier read ended. */
     private suspend fun attach(upload: suspend (AuthenticatedSession) -> Source): WriteOutcome<AttachedSource> =
         when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, write = upload)) {
-            is WriteOutcome.Done -> WriteOutcome.Done(outcome.value.attached())
-            is WriteOutcome.Refused -> outcome
-            WriteOutcome.Failed -> WriteOutcome.Failed
-            WriteOutcome.Obsolete -> WriteOutcome.Obsolete
+            is WriteOutcome.Done -> {
+                WriteOutcome.Done(outcome.value.attached())
+            }
+
+            is WriteOutcome.Refused -> {
+                outcome
+            }
+
+            WriteOutcome.Failed -> {
+                // Registration can spend the upload before its response is lost.
+                cache.invalidate(setOf(DataDomain.Allowance))
+                WriteOutcome.Failed
+            }
+
+            WriteOutcome.Obsolete -> {
+                WriteOutcome.Obsolete
+            }
         }
 
     private fun replacingDraft(draft: PathOnboardingDraft) = listOf(drafts[draft.id.toString()].replacing(draft))
@@ -573,7 +643,6 @@ class OnboardingStore(
             session?.let { api.placement(it, goalId) }
         }
 
-    /** [attemptId] is the test taken from the plan the answer belongs to; onboarding's and the Focus test's have none. */
     suspend fun answerPlacement(
         goalId: String,
         itemId: String,

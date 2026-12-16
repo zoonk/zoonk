@@ -34,7 +34,7 @@ struct PlanLinkScreen: View {
             StateMessage {
               Label {
                 Text(
-                  "This plan isn't available", tableName: "PlanLink",
+                  "This plan isn’t available", tableName: "PlanLink",
                   comment: "A shared plan link that doesn't exist")
               } icon: {
                 Image(systemName: "link")
@@ -44,13 +44,13 @@ struct PlanLinkScreen: View {
           case .failed:
             PageLoadFailure {
               Text(
-                "We couldn't load this plan", tableName: "PlanLink",
+                "We couldn’t load this plan", tableName: "PlanLink",
                 comment: "A shared plan failed to load")
             } retry: {
               await resource.refresh()
             }
           case .idle, .loading, .empty:
-            ProgressView()
+            PageLoading()
           }
         }
         .closesTask()
@@ -81,10 +81,10 @@ struct PlanLinkScreen: View {
   @ViewBuilder
   private func plan(_ link: Components.Schemas.PlanLink) -> some View {
     if let allowance = settings.allowance.value, allowance.tier != .guest,
-      allowance.goalStartLimit == .activeGoals, let limit = allowance.activeGoals.limit,
+      allowance.goalStartLimit == .activeGoals,
       let goals = learner.summary.value?.activeFollowedGoals
     {
-      planAtLimit(link, goals: goals, used: allowance.activeGoals.used, limit: limit)
+      planAtLimit(link, goals: goals)
     } else {
       planToStart(link)
     }
@@ -118,10 +118,8 @@ struct PlanLinkScreen: View {
   /// Main's `SharedPlanAtLimit`: the learner's goals fill every slot, so they show with this plan
   /// as the dashed one that doesn't fit.
   private func planAtLimit(
-    _ link: Components.Schemas.PlanLink, goals: [LearnerGoal], used: Int, limit: Int
-  )
-    -> some View
-  {
+    _ link: Components.Schemas.PlanLink, goals: [LearnerGoal]
+  ) -> some View {
     let name =
       link.outline.subject?.title
       ?? String(
@@ -135,9 +133,8 @@ struct PlanLinkScreen: View {
       Section {
         GoalSlots(goals: goals, waiting: name)
       } header: {
-        SectionTitle(Text(goalSlotsTitle)) {
-          Text(goalSlotCount(used: used, limit: limit))
-        }
+        SectionTitle(
+          Text("Your goals", tableName: "PlanLink", comment: "Over the goals that fill every slot"))
       }
 
       phasesSection(link.outline)
@@ -262,7 +259,7 @@ struct PlanLinkScreen: View {
           ? refused
           : GoalError(
             message: LocalizedStringResource(
-              "That didn't work. Try again in a moment.", table: "PlanLink",
+              "That didn’t work. Try again in a moment.", table: "PlanLink",
               comment: "Starting from a shared plan failed"), isFailure: true)
       }
     }
@@ -308,13 +305,14 @@ private struct PlanLinkReadout: View {
   @ViewBuilder
   private var count: some View {
     if let estimatedMinutes {
-      BigQuantity(catalogDurationText(minutes: estimatedMinutes))
+      BigQuantity(
+        catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
     } else {
       FigureLine(
         AttributedString(
           localized: "**\(phases.count)** phases", table: "PlanLink",
           comment: "How many phases a shared plan has, its number drawn large"),
-        figure: .readout)
+        figure: .pageTitle.monospacedDigit())
     }
   }
 }

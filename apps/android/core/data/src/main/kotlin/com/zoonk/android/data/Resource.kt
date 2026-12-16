@@ -2,6 +2,9 @@ package com.zoonk.android.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -61,7 +64,7 @@ class Resource<T : Any> internal constructor(
         }
 
     /** Bumps whenever the value changes, so an appended page can check nothing replaced it meanwhile. */
-    var revision = 0
+    var revision by mutableIntStateOf(0)
         private set
 
     suspend fun load() {

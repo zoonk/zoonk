@@ -12,7 +12,10 @@ import {
   type PlanChangeAnswer,
   pathChangeDecisionInputSchema,
 } from "@zoonk/core/plans/plan-decision-contract";
-import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
+import {
+  type PathChangeView,
+  pathChangeViewSchema,
+} from "@zoonk/core/plans/plan-path-view-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { previewPathChange } from "@zoonk/core/plans/preview-plan-change";
 import {
@@ -111,18 +114,21 @@ export async function decidePlanAction(
   return result?.status === "conflict" || result?.status === "gone" ? "refused" : null;
 }
 
-const toolChoiceWritingSchema = z.object({ generationId: z.string() });
+const toolChoiceResultSchema = z.union([
+  z.object({ generationId: z.string() }),
+  z.object({ change: pathChangeViewSchema.nullable() }),
+]);
 
 /** The API starts the run writing a setup lesson nobody has needed yet, so the choice goes through it. */
 export async function choosePlanToolsAction(
   goalId: string,
   input: unknown,
-): Promise<boolean | { generationId: string }> {
+): Promise<z.infer<typeof toolChoiceResultSchema> | null> {
   const parsed = planToolChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("choosePlanToolsAction", parsed.error);
-    return false;
+    return null;
   }
 
   const response = await postAsLearner({
@@ -130,7 +136,7 @@ export async function choosePlanToolsAction(
     path: `/v1/goals/${encodeURIComponent(goalId)}/plan/tool-choices`,
   });
 
-  return response.ok && (toolChoiceWritingSchema.safeParse(response.json).data ?? true);
+  return response.ok ? (toolChoiceResultSchema.safeParse(response.json).data ?? null) : null;
 }
 
 export async function chooseExamOptionAction(

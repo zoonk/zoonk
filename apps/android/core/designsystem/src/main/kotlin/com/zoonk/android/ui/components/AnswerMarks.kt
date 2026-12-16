@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
@@ -57,7 +58,9 @@ fun AnswerMarks(
             .height(24.dp)
             .then(if (crowded) Modifier.width(112.dp) else Modifier)
             .drawWithContent {
-                clipRect(right = size.width * fill.value) { this@drawWithContent.drawContent() }
+                val width = size.width * fill.value
+                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+                clipRect(left = left, right = left + width) { this@drawWithContent.drawContent() }
             },
         horizontalArrangement = Arrangement.spacedBy(if (crowded) 1.dp else 4.dp),
     ) {

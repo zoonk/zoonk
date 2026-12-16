@@ -30,7 +30,7 @@ struct TricksterShieldPlates: View {
     HStack(spacing: size.plateGap) {
       ForEach(0..<max(segments, 0), id: \.self) { index in
         RoundedRectangle(cornerRadius: size.corner, style: .continuous)
-          .fill(Color.surface3)
+          .strokeBorder(Color.mutedForeground.opacity(0.5), lineWidth: 1)
           .overlay {
             if index < cracked {
               RoundedRectangle(cornerRadius: size.corner, style: .continuous)
@@ -45,7 +45,7 @@ struct TricksterShieldPlates: View {
     .accessibilityElement()
     .accessibilityLabel(
       Text(
-        "The Trickster's shield", tableName: "Practice",
+        "The Trickster’s shield", tableName: "Practice",
         comment: "Name of the meter of plates in a quiz duel: one breaks for each right answer")
     )
     .accessibilityValue(

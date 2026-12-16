@@ -22,7 +22,7 @@ export function getPlaces({
   return {
     certificates: facts.hasCertificates,
     exam: goal?.kind === "exam",
-    lessons: facts.hasLessons,
+    lessons: activeGoal ? facts.lessonGoalIds.includes(activeGoal.id) : facts.hasCompletedLesson,
     mindMaps: true,
     readyMistakes,
     speaking:

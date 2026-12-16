@@ -3,12 +3,7 @@ import { createHash } from "node:crypto";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
-import {
-  type OfficeContentNode,
-  type OfficeParserAST,
-  type SupportedFileType,
-  parseOffice,
-} from "officeparser";
+import { type OfficeContentNode, type OfficeParserAST, type SupportedFileType } from "officeparser";
 import {
   type ArchiveMember,
   findOfficePackageType,
@@ -21,16 +16,18 @@ import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
 import {
   DATA_OFFICE_TYPES,
-  DOCX_CONTENT_TYPE,
-  IMAGE_CONTENT_TYPES,
   PAGE_BREAK,
-  PDF_CONTENT_TYPE,
-  PPTX_CONTENT_TYPE,
   SOURCE_READ_VERSION,
   type SourceTopic,
-  TEXT_CONTENT_TYPES,
   isJsonDocumentType,
 } from "./source-contract";
+import {
+  DOCX_CONTENT_TYPE,
+  IMAGE_CONTENT_TYPES,
+  PDF_CONTENT_TYPE,
+  PPTX_CONTENT_TYPE,
+  TEXT_CONTENT_TYPES,
+} from "./source-limits";
 import { hasWords } from "./source-read-status";
 
 const MAX_EXTRACTED_TEXT_LENGTH = 500_000;
@@ -196,6 +193,7 @@ async function parseOfficeDocument({
   reading: Reading;
 }): Promise<ParsedDocument> {
   const needsPdfGeometry = fileType === "pdf" && reading.separatesPdfNumbers;
+  const { parseOffice } = await import("officeparser");
 
   const ast = await parseOffice(Buffer.from(bytes), {
     ...OFFICE_LIMITS,

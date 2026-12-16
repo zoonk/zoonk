@@ -9,6 +9,7 @@ import com.zoonk.api.models.GoalReviewStop
 import com.zoonk.api.models.GoalSet
 import com.zoonk.api.models.GoalStop
 import com.zoonk.api.models.GoalStopKind
+import com.zoonk.api.models.GoalStopPaper
 import com.zoonk.api.models.NextLevelCourse
 import com.zoonk.api.models.NextLevelOffer
 import com.zoonk.api.models.PathNextLevelOffer
@@ -35,6 +36,7 @@ data class SetStop(
     val big: Boolean = false,
     /** A mock with the exam's real paper and clock. */
     val fullPaper: Boolean = false,
+    val paper: GoalStopPaper? = null,
     val canSkip: Boolean = false,
     /** The lesson cap that holds it: a lesson the learner hasn't started, once their lesson starts are used up. */
     val hold: Limit.Reached? = null,
@@ -44,6 +46,8 @@ data class SetStop(
     val lessonId: UUID? = null,
     val planItemId: UUID? = null,
 ) {
+    val needsIntro: Boolean get() = kind == StopKind.Mock && status == StopStatus.Todo
+
     val isOver: Boolean
         get() = status == StopStatus.Done || status == StopStatus.Skipped || status == StopStatus.Known
 }
@@ -75,13 +79,17 @@ data class ExamSoon(
 /** Where a finished goal can go on. */
 @Immutable
 sealed interface NextLevel {
+    val courses: List<NextLevelCourse> get() = emptyList()
     val goalId: UUID
 
     data class Level(
         override val goalId: UUID,
         val title: String,
         val startedGoalId: UUID?,
-    ) : NextLevel
+        val field: NextLevelCourse? = null,
+    ) : NextLevel {
+        override val courses: List<NextLevelCourse> get() = listOfNotNull(this.field)
+    }
 
     data class Aim(
         override val goalId: UUID,
@@ -91,7 +99,7 @@ sealed interface NextLevel {
 
     data class Related(
         override val goalId: UUID,
-        val courses: List<NextLevelCourse>,
+        override val courses: List<NextLevelCourse>,
     ) : NextLevel
 }
 
@@ -202,6 +210,7 @@ fun GoalStop.toSetStop(): SetStop? {
         answeredShare = answeredShare.toFloat(),
         big = big,
         fullPaper = fullPaper,
+        paper = paper,
         canSkip = canSkip,
         hold = hold?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
@@ -233,7 +242,7 @@ private fun GoalReviewStop.toSetStop(): SetStop? {
 fun NextLevelOffer.toNextLevel(): NextLevel? =
     when (this) {
         is NextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
         }
 
         is NextLevelOffer.NextLevelOfferAimValue -> {
@@ -253,7 +262,7 @@ fun NextLevelOffer.toNextLevel(): NextLevel? =
 fun PathNextLevelOffer.toNextLevel(): NextLevel? =
     when (this) {
         is PathNextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
         }
 
         is PathNextLevelOffer.PathNextLevelAimValue -> {

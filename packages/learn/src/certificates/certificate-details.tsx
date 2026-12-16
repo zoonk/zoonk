@@ -65,7 +65,7 @@ function useFactRows(facts: CertificateFacts) {
         message: "Completed",
       }),
       mono: true,
-      value: date.short(facts.completedOn),
+      value: date.long(facts.completedOn),
     },
     facts.lessonsStudied
       ? { label: t("Lessons studied"), mono: true, value: format.number(facts.lessonsStudied) }

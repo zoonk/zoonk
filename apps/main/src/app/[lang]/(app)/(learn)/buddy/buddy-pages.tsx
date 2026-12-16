@@ -1,32 +1,22 @@
 "use client";
 
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { useParams } from "next/navigation";
 import { createContext, use } from "react";
 import { type BuddyPageRead } from "./buddy-first-page";
 
 function createBuddyPages() {
-  const read = new Map<string, NonNullable<BuddyPageRead["thread"]>>();
-  const ofAnotherGoal = new Set<string>();
+  const read = new Map<string, BuddyPageRead>();
 
   return {
-    isOfAnotherGoal: (conversationId: string) => ofAnotherGoal.has(conversationId),
-    keep: ({ conversationId, ofAnotherGoal: elsewhere = false, thread }: BuddyPageRead) => {
-      if (!conversationId) {
-        return;
-      }
-
-      if (thread) {
-        read.set(conversationId, thread);
-      }
-
-      if (elsewhere) {
-        ofAnotherGoal.add(conversationId);
-      } else {
-        ofAnotherGoal.delete(conversationId);
+    isOfAnotherGoal: (id: string) => read.get(id)?.ofAnotherGoal === true,
+    keep: (page: BuddyPageRead) => {
+      if (page.conversationId) {
+        read.set(page.conversationId, page);
       }
     },
-    /** Null for a conversation no page read, which then loads itself. */
-    readOf: (conversationId: string) => read.get(conversationId) ?? null,
+    missing: (id: string) => read.get(id)?.missing,
+    readOf: (id: string) => read.get(id)?.thread ?? null,
   };
 }
 
@@ -63,4 +53,17 @@ export function useBuddyPages(first: BuddyPageRead | null) {
 export function BuddyPage(page: BuddyPageRead) {
   useBuddyPages(page);
   return null;
+}
+
+export function BuddyPageContent({
+  children,
+  firstPage,
+}: {
+  children: React.ReactNode;
+  firstPage: BuddyPageRead | null;
+}) {
+  const pages = useBuddyPages(firstPage);
+  const { conversationId } = useParams<{ conversationId?: string }>();
+
+  return conversationId ? (pages.missing(conversationId) ?? children) : children;
 }

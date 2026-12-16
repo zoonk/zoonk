@@ -5,17 +5,19 @@
   "focustest_answer_more": "e0d5f54c06c3346a097b642872ce40b129497b2a9a387c249689ad39765ce451",
   "focustest_answers_saved_title": "4cce5a0f9447dcad3e1ee59b6ef9bc0bfcac13991b40c3a2a38c9999c57d519f",
   "focustest_change_focus": "b0dd51d3574cffc0576a9e964ee6b23da82bbbeb8abf55ab79fc2aa8310fa776",
+  "focustest_changed": "8cb97cf44f70f157eb248da02ca32812a0582ce326075ce93155209642585294",
   "focustest_chip_current": "a92b2d9929855ca820f5ddd8cc5aba3d25fe915fabf621b54a5fd43107ca1b43",
   "focustest_chip_current_single": "117fdef16081e15e0229ddfce30867e54771e859c21f2103c7dbd3c18257481e",
   "focustest_chip_declined": "c50396af6b2a8bf7604174f2cb779af69940e5a819866a62aed27458d2ed49a9",
   "focustest_chip_hand_picked": "7f0015e240268342fb1c8e47d55170e58962bbc4834e83ab49a51bbb98c3f109",
+  "focustest_confirmed": "1c5f36c334e56ffd57726919adb3ad9dcf009d39d6581bd42d026cd76ec67bb5",
   "focustest_continue": "fa13acd96e4155e3066f26adf32baeb2d5814bf6d3c3a6f03aead9cc41089b2e",
   "focustest_done": "30249d0d4065dc67c54507d145d52bcd7053cfe2b40f8eff3f858558b76ca405",
   "focustest_find_focus": "684f7eb4d14480329a393022a572a876b00de7d05b56966f12807e60af3b3236",
   "focustest_find_start": "7913855c89580dca6b036df8c41cbe782d8a7e914ad27cdb53255e0266752dee",
   "focustest_in_progress": "3b0a3f0c942a6330a05fe2c604b6cec43dda074946b5328697be7e990152e7f9",
   "focustest_listening_not_checked": "5b37ad5a98fb046762b8ddbc44075bb7f93e42f74263f41aa6bb59e57eef7bb1",
-  "focustest_many_unknown": "5ab40b23eddb8d4a72d9cad35db31f8d0a8343dab144e14b6aaeb02373149d08",
+  "focustest_many_unknown": "ac160ce618e900440140d96f1e342df181e5623ff3ecec8e6acd2bac2ef11d0d",
   "focustest_more_questions": "862808f569bec21987eaf17dc63d4e4372d001127080c6a97ec280c946623707",
   "focustest_not_in_test": "4403d820bef94f2c9657f662d7dcf2800853d21aab88f135394901894b1ccb3c",
   "focustest_not_known_yet": "d02e8b398ba94ca230e1e886a81e403fb11a22b1cd1b1c3c7dc19c116ee6be5d",
@@ -23,7 +25,7 @@
   "focustest_offer_line": "9ce53589fd51f7599c0d0cfeb5b46badd1f095aa25c063b9e08ad3bbbdae08ba",
   "focustest_offer_sentence": "a66bb58f75ca5ff7672eee3f5969230321813cd145484f4dfc3adfddc525e50a",
   "focustest_other_subjects": "b64f00c2c575d19578c1b9f1e6fca1792824c023d87788efb2ab992dae4b089c",
-  "focustest_plan_focus": "8c7d868326acce2a78abdbf03ebff70fafc427eb841059ddc30194a8f94bba9c",
+  "focustest_plan_focus": "03b5a098fafd7e6762ce3b08c32a298538303c523624419899805bd21bd7a1f8",
   "focustest_practical_not_checked": "cfaf50512cc1b8afe139fa0a5bc6aa2b334443b1445a4c0b68b865a73f1e5e71",
   "focustest_proposal_applied": "0acf6f6236c0d28409511ef26e400840c42d4135bd549a23665bf180ea89edde",
   "focustest_proposal_declined": "dd91226ccdbb0b33aff116c2f2759a9a1f70d0cc495d2328a83f1cb4794508ab",
@@ -50,7 +52,6 @@
   "focustest_title_skips": "8410062fbeac1ad8e67b130ac664e74409f73edbaee1758bd4d8032a56ca76b7",
   "focustest_title_suggests": "3983915070e1499aafce72a2f5f1bd5edcf7272eb60ba079d3bb040e3a677d67",
   "focustest_undo": "4e2301205d260b6d318200a5bfb183601c5ccf4ffe10997b7832437611fb9deb",
-  "focustest_update_plan": "77e27bc5b8ad4ca5efcb90bf33458e0def0a8d3d70dff3a33eec467bcf5f3d94",
   "focustest_written_not_checked": "fc715ea136c440f722568af3e0b4322d6f192b1c5e062861e5b964a28776cf5f"
 }
 -->
@@ -87,7 +88,6 @@
     <string name="focustest_proposal_title">¿Dedicar más tiempo a estas materias?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia.</string>
-    <string name="focustest_update_plan">Actualizar mi plan</string>
     <string name="focustest_proposal_applied">Ahora tu plan dedica más tiempo a estas materias.</string>
     <string name="focustest_proposal_declined">Tu plan queda como estaba.</string>
     <string name="focustest_proposal_undone">Se deshizo el cambio. Tu plan está como antes.</string>
@@ -152,4 +152,6 @@
     <string name="focustest_chip_declined">Ninguno</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Más preguntas</string>
+    <string name="focustest_changed">Tus respuestas cambiaron el enfoque sugerido.</string>
+    <string name="focustest_confirmed">El enfoque sugerido no cambió.</string>
 </resources>

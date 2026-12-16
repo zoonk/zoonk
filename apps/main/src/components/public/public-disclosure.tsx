@@ -7,8 +7,7 @@ import { type ReactNode } from "react";
 export const DISCLOSURE_ANSWER_CLASS =
   "text-muted-foreground max-w-column text-reading leading-relaxed sm:text-base";
 
-export const DISCLOSURE_LINK_CLASS =
-  "text-foreground hit-area relative font-medium underline underline-offset-4";
+export const DISCLOSURE_LINK_CLASS = "text-foreground hit-area relative font-medium soft-link";
 
 /** Where "Ask us" and "Write to us" lead on a public page: Help's form, never an email address. */
 export function renderHelpLink(chunks: ReactNode) {

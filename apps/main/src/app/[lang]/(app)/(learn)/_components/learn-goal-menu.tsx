@@ -1,16 +1,17 @@
 "use client";
 
-import { useGoalSlots } from "@/components/learn/use-goal-slots";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
+import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { Suspense } from "react";
 import { createOnboardingGoalsAction } from "../../(onboarding)/start/onboarding-actions";
 import { useOnboardingNavigation } from "../../(onboarding)/start/use-onboarding-navigation";
+import { pauseGoal } from "./pause-goal";
 import { type GoalMenuProps, PendingGoalMenu, getVisitorStart } from "./pending-goal-menu";
 import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 import { switchGoal } from "./switch-goal";
@@ -32,8 +33,9 @@ function PendingAppGoalMenu(props: GoalMenuProps) {
   );
 }
 
-function GoalMenu({ placement, visitor }: GoalMenuProps) {
-  const slots = useGoalSlots();
+type MenuProps = GoalMenuProps & { activeOnly?: boolean };
+
+function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const learner = useFrameLearner();
   const navigation = useOnboardingNavigation();
 
@@ -48,8 +50,7 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
   const { goals, tier, waitingGoals } = learner.summary;
   const limit = getActiveGoalLimit(tier);
   const active = goals.filter((goal) => goal.status === "active" && goal.kind !== "explain").length;
-
-  const overLimit = limit === null ? null : slots(active, limit).overLimit;
+  const goalRoom = limit === null ? null : getGoalRoom({ active, limit });
 
   const startWaiting = async ({
     pauseGoalId,
@@ -58,6 +59,10 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
     pauseGoalId?: string;
     waitingGoalId: string;
   }): Promise<boolean> => {
+    if (pauseGoalId && goalRoom && goalRoom.pauses > 1) {
+      return pauseGoal(pauseGoalId);
+    }
+
     const waiting = waitingGoals.find((goal) => goal.id === waitingGoalId);
 
     if (!waiting) {
@@ -92,14 +97,15 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
   return (
     <GoalSwitcher
       activeGoalId={learner.summary.activeGoalId}
+      activeOnly={activeOnly}
       explanationHref="/explain"
       exploreHref="/courses"
+      goalRoom={goalRoom}
       goals={toSwitcherGoals(goals)}
       hasAccount={!learner.summary.identity.isAnonymous}
       newGoalHref="/start"
       onSelect={switchGoal}
       onStartWaiting={startWaiting}
-      overLimit={overLimit}
       placement={placement}
       waitingGoals={toSwitcherWaitingGoals(waitingGoals)}
     />
@@ -107,7 +113,7 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
 }
 
 /** An explanation read to the end leaves the switcher: search finds it again. */
-export function LearnGoalMenu(props: GoalMenuProps) {
+export function LearnGoalMenu(props: MenuProps) {
   return (
     <Suspense fallback={<PendingAppGoalMenu {...props} />}>
       <GoalMenu {...props} />

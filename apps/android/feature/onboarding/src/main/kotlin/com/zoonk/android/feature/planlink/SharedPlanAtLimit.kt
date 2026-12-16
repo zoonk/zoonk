@@ -53,7 +53,7 @@ internal fun GoalSlots(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.widthIn(max = SLOTS_WIDTH), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionHeader(stringResource(R.string.goal_switcher_your_goals), detail = held.count())
+        SectionHeader(stringResource(R.string.goal_switcher_your_goals))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             held.active.forEach { goal ->
                 GoalSlot(
@@ -122,11 +122,10 @@ private fun GoalSlot(
 internal fun AtLimitBar(
     onSubscribe: () -> Unit,
     onMakeRoom: () -> Unit,
-    action: String = stringResource(R.string.planlink_make_room),
 ) {
     TaskActions { main ->
         OutlinedButton(onClick = onSubscribe) { Text(stringResource(R.string.subscription_subscribe)) }
-        Button(onClick = onMakeRoom, modifier = main) { Text(action) }
+        Button(onClick = onMakeRoom, modifier = main) { Text(stringResource(R.string.planlink_make_room)) }
     }
 }
 

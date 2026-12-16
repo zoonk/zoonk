@@ -2,7 +2,15 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.runtime.Stable
 import com.zoonk.android.data.Visit
+import com.zoonk.api.models.PlanChange
 import java.util.UUID
+
+internal data class ProposalDecision(
+    val change: PlanChange,
+    val deciding: Boolean = false,
+    val failed: Boolean = false,
+    val repriced: Boolean = false,
+)
 
 /** Who asked for a plan save, which decides what its answer does besides changing the plan. */
 internal sealed interface PlanAsker {
@@ -61,4 +69,6 @@ internal class PlanOutcomes(
     val countrySaved = countryPicker.outcome<Unit>()
 
     val audienceSaved = editor.outcome<Unit>()
+
+    val proposals = visit.outcome<Map<UUID, ProposalDecision>>()
 }

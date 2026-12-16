@@ -32,9 +32,12 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
@@ -109,24 +112,30 @@ internal fun CourseOutline(
                 val written = chapters.groupBy { it.level }
                 val covered = course.levels.map { it.level.value }.toSet()
 
-                CourseChapter.Level.entries.filter { it in written || it.value in covered }.forEach { level ->
-                    val label = level.label(course.audience?.value) ?: return@forEach
-                    val levelChapters = written[level].orEmpty()
-                    val here: (@Composable () -> Unit)? = if (level.value == hereLevel) ({ HereMark() }) else null
+                val levels = CourseChapter.Level.entries.filter { it in written || it.value in covered }
+                if (levels.size == 1) {
+                    if (hereLevel == levels.single().value) HereMark()
+                    ChapterRows(navigator, courseId, chapters, numbers, hereChapter, disclosures)
+                } else {
+                    levels.forEach { level ->
+                        val label = level.label(course.audience?.value) ?: return@forEach
+                        val levelChapters = written[level].orEmpty()
+                        val here: (@Composable () -> Unit)? = if (level.value == hereLevel) ({ HereMark() }) else null
 
-                    if (levelChapters.isEmpty()) {
-                        UnwrittenLevel(label, here)
-                        return@forEach
-                    }
+                        if (levelChapters.isEmpty()) {
+                            UnwrittenLevel(label, here)
+                            return@forEach
+                        }
 
-                    ChapterGroup(
-                        title = label,
-                        titleMark = here,
-                        chapters = levelChapters,
-                        openByDefault = level == openLevel,
-                        disclosures = disclosures,
-                    ) {
-                        ChapterRows(navigator, courseId, levelChapters, numbers, hereChapter, disclosures)
+                        ChapterGroup(
+                            title = label,
+                            titleMark = here,
+                            chapters = levelChapters,
+                            openByDefault = level == openLevel || levelChapters.any { it.id.toString() == hereChapter },
+                            disclosures = disclosures,
+                        ) {
+                            ChapterRows(navigator, courseId, levelChapters, numbers, hereChapter, disclosures)
+                        }
                     }
                 }
             }
@@ -157,7 +166,13 @@ private fun AreaOutline(
     order.forEachIndexed { index, area ->
         val areaChapters = groups[area].orEmpty()
 
-        ChapterGroup(title = area, chapters = areaChapters, openByDefault = index == 0, disclosures = disclosures) {
+        ChapterGroup(
+            title = area,
+            chapters = areaChapters,
+            openByDefault =
+                index == 0 || areaChapters.any { it.id.toString() == hereChapter },
+            disclosures = disclosures,
+        ) {
             ChapterRows(navigator, courseId, areaChapters, numbers, hereChapter, disclosures)
         }
     }
@@ -313,40 +328,21 @@ private fun OutlineChapterRow(
     val locale = currentLocale()
     val chapterId = chapter.id.toString()
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable { navigator.open(AppRoute.CatalogChapter(chapterId, courseId)) }
-                .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            formatNumber(number.toDouble(), locale),
-            modifier = Modifier.widthIn(min = 20.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-        )
-
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                chapter.title,
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-
-            if (isHere) HereMark()
-
-            if (chapter.lessons.isNotEmpty()) {
-                Text(
-                    chapter.lessons.map { it.title }.factsLine(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-    }
+    ListRow(
+        headline = { Text(chapter.title, modifier = Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        lead = { Text(formatNumber(number.toDouble(), locale), style = MaterialTheme.zoonkType.data) },
+        supporting =
+            if (isHere || chapter.lessons.isNotEmpty()) {
+                {
+                    if (isHere) HereMark()
+                    if (chapter.lessons.isNotEmpty()) Text(chapter.lessons.map { it.title }.factsLine())
+                }
+            } else {
+                null
+            },
+        onClick = { navigator.open(AppRoute.CatalogChapter(chapterId, courseId)) },
+    )
 }
 
 /** Main's `CourseHere`: the chapter of the next lesson in the learner's plan, or its level while no chapter holds it. */

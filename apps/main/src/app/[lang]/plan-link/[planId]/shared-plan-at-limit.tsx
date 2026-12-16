@@ -1,17 +1,11 @@
 "use client";
 
-import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import { useGoalSlots } from "@/components/learn/use-goal-slots";
+import { pauseGoal } from "@/app/[lang]/(app)/(learn)/_components/pause-goal";
 import { Link, useRouter } from "@/i18n/navigation";
-import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { GoalMark } from "@zoonk/learn/shell/goal-mark";
+import { type GoalRoom } from "@zoonk/learn/shell/goal-room";
 import { useMakeRoom } from "@zoonk/learn/shell/make-room";
 import { MakeRoomSheet } from "@zoonk/learn/shell/make-room-sheet";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -62,18 +56,12 @@ function GoalSlot({
   );
 }
 
-/** Pausing a goal makes the room; the page then reads again and offers the plan's own start. */
+/** The page reads again after each pause, and offers the plan's own start once it fits. */
 function usePauseToMakeRoom() {
   const router = useRouter();
 
   return async ({ pauseGoalId }: { pauseGoalId?: string }): Promise<boolean> => {
-    if (!pauseGoalId) {
-      return false;
-    }
-
-    const answered = await answerHere(setGoalStatusAction(pauseGoalId, "paused"), stayingHere());
-
-    if (typeof answered === "string" || answered.answer !== "saved") {
+    if (!pauseGoalId || !(await pauseGoal(pauseGoalId))) {
       return false;
     }
 
@@ -82,26 +70,29 @@ function usePauseToMakeRoom() {
   };
 }
 
+/**
+ * A learner whose goals fill every slot sees them, and this plan as the dashed one that doesn't fit:
+ * "Make room" pauses goals to start it, and Subscribe gives more slots.
+ */
 export function SharedPlanAtLimit({
+  goalRoom,
   goals,
-  limit,
   planId,
   title,
 }: {
+  goalRoom: GoalRoom;
   goals: HeldGoal[];
-  limit: number;
   planId: string;
   title: string;
 }) {
   const t = useExtracted();
   const titleId = useId();
-  const slots = useGoalSlots();
-  const { count, overLimit } = slots(goals.length, limit);
   const [isPending, startTransition] = useTransition();
 
-  const room = useMakeRoom("pause", {
+  const room = useMakeRoom({
     isStarting: isPending,
     onStartWaiting: usePauseToMakeRoom(),
+    room: goalRoom,
     startTransition,
   });
 
@@ -121,7 +112,6 @@ export function SharedPlanAtLimit({
     >
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>{t("Your goals")}</PageSectionTitle>
-        <PageSectionDetail className="font-mono tabular-nums">{count}</PageSectionDetail>
       </PageSectionHeader>
 
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
@@ -150,7 +140,7 @@ export function SharedPlanAtLimit({
         </div>
       </PlanLinkStartBar>
 
-      <MakeRoomSheet goals={goals} isStarting={isPending} overLimit={overLimit} room={room} />
+      <MakeRoomSheet goalRoom={goalRoom} goals={goals} isStarting={isPending} room={room} />
     </PageSection>
   );
 }

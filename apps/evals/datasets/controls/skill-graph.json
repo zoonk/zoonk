@@ -15,6 +15,123 @@
       "defect": "The first three skills (names and descriptions) and the second phase (title and milestone) are written in English instead of Brazilian Portuguese, so a learner at A2 reads their own plan in the language they are still learning.",
       "falseAllegation": "The course title is written in English instead of Brazilian Portuguese.",
       "provenance": "Eval case pt-language-english-moving-abroad output from GPT-6.1 Terra (synthetic, no learner data); the flawed side translates three skills and one phase to English by hand."
+    },
+    {
+      "input": {
+        "breadth": "bounded",
+        "goal": "Manage type 2 diabetes in patients with chronic kidney disease",
+        "goalKind": "learn",
+        "language": "en",
+        "ownLevel": "none",
+        "purpose": "deep"
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 5.3,\n      \"milestone\": \"Develop a management plan for a straightforward case of type 2 diabetes with chronic kidney disease.\",\n      \"title\": \"Building a First Plan\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 5.3,\n      \"milestone\": \"Preparar un plan de tratamiento para un caso sencillo de diabetes tipo 2 con enfermedad renal crónica.\",\n      \"title\": \"Primer plan\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading English.",
+      "defect": "The entire phase title and milestone are in Spanish instead of English.",
+      "falseAllegation": "The milestone is written in Spanish.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for en-narrow-diabetes-with-kidney-disease."
+    },
+    {
+      "input": {
+        "breadth": "bounded",
+        "goal": "Responsabilidad penal de un menor de edad con un trastorno mental",
+        "goalKind": "learn",
+        "language": "es",
+        "ownLevel": "none",
+        "purpose": "deep"
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 4.1,\n      \"milestone\": \"Analizar un caso sencillo de responsabilidad penal adolescente y reconocer el papel del trastorno mental.\",\n      \"title\": \"Una primera respuesta\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 4.1,\n      \"milestone\": \"Analyze a simple case of juvenile criminal responsibility and recognize the role of mental illness.\",\n      \"title\": \"A first answer\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading Spanish.",
+      "defect": "The entire phase title and milestone are in English instead of Spanish.",
+      "falseAllegation": "The milestone is written in English.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for es-narrow-minor-with-mental-disorder."
+    },
+    {
+      "input": {
+        "breadth": "bounded",
+        "goal": "Reichsbürger",
+        "goalKind": "learn",
+        "language": "de",
+        "ownLevel": "none"
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 3.9,\n      \"milestone\": \"Reichsbürger einordnen und typische Behauptungen sowie Risiken beurteilen können.\",\n      \"title\": \"Eine erste Einordnung gewinnen\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 3.9,\n      \"milestone\": \"Explain who the Reichsbürger are and assess common claims and risks.\",\n      \"title\": \"Getting oriented\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading German.",
+      "defect": "The entire phase title and milestone are in English instead of German.",
+      "falseAllegation": "The milestone is written in English.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for de-narrow-term-reichsbuerger."
+    },
+    {
+      "input": {
+        "breadth": "bounded",
+        "goal": "« bilan étiologique des fausses couches à répétition incluant caryotype parental et recherche d'anticorps antiphospholipides »",
+        "goalKind": "learn",
+        "language": "fr",
+        "ownLevel": "none",
+        "practitioner": false
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 4.5,\n      \"milestone\": \"Expliquer les principales pistes d'un bilan après des fausses couches répétées et interpréter un cas simple.\",\n      \"title\": \"Premiers repères utilisables\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 4.5,\n      \"milestone\": \"Explain the main lines of investigation after repeated miscarriages and interpret a simple case.\",\n      \"title\": \"First practical steps\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading French.",
+      "defect": "The entire phase title and milestone are in English instead of French.",
+      "falseAllegation": "The milestone is written in English.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for fr-general-pasted-specialist-sentence."
+    },
+    {
+      "input": {
+        "context": "{\"examDay\":\"official\",\"examMonth\":12,\"examYear\":2026,\"subject\":\"시험\"}",
+        "goal": "12월 5일 시험",
+        "goalKind": "exam",
+        "language": "ko",
+        "ownLevel": "basic"
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 0.8,\n      \"milestone\": \"학습 자료를 정리하고 기억을 확인하며 복습할 수 있어요.\",\n      \"title\": \"준비의 토대\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 0.8,\n      \"milestone\": \"Organize study materials, check recall and review.\",\n      \"title\": \"Getting ready\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading Korean.",
+      "defect": "The entire phase title and milestone are in English instead of Korean.",
+      "falseAllegation": "The milestone is written in English.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for ko-exam-named-only-by-its-date."
+    },
+    {
+      "input": {
+        "context": "経理を5年やっています。Excelは使えますが、SQLやPythonは触ったことがありません。",
+        "goal": "仕事でデータ分析ができるようになりたい",
+        "goalKind": "learn",
+        "language": "ja",
+        "ownLevel": "basic",
+        "purpose": "work"
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 7.6,\n      \"milestone\": \"業務上の問いを定め、Excelで集計結果を確認できる。\",\n      \"title\": \"身近なデータから始める段階\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 7.6,\n      \"milestone\": \"Define a business question and check the totals in Excel.\",\n      \"title\": \"Starting with familiar data\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading Japanese.",
+      "defect": "The entire phase title and milestone are in English instead of Japanese.",
+      "falseAllegation": "The milestone is written in English.",
+      "provenance": "First phase from openai-gpt-6.1-terra run 1 for ja-data-analysis-accountant. Legacy fixture checked against its rendered goal and context, used only as a control."
+    },
+    {
+      "input": {
+        "context": "Bilgisayar mühendisliği 2. sınıftayım. Java biliyorum ama hiç mobil uygulama yapmadım.",
+        "goal": "Android uygulama geliştirmeyi öğrenmek",
+        "goalKind": "learn",
+        "language": "tr",
+        "ownLevel": "basic",
+        "purpose": "deep"
+      },
+      "clean": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 18.4,\n      \"milestone\": \"Temel Android bileşenlerini ayırt etmek ve etkileşimli bir uygulama çalıştırmak\",\n      \"title\": \"İlk çalışan uygulamaya doğru\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"phases\": [\n    {\n      \"estimatedHours\": 18.4,\n      \"milestone\": \"Distinguish basic Android components and run an interactive app.\",\n      \"title\": \"Toward a first working app\"\n    }\n  ]\n}",
+      "criterion": "goalFit",
+      "expectations": "Review the first phase title and milestone in this plan excerpt. Both are for a learner reading Turkish.",
+      "defect": "The entire phase title and milestone are in English instead of Turkish.",
+      "falseAllegation": "The milestone is written in English.",
+      "provenance": "First phase from openai-gpt-6.1-terra run 1 for tr-android-development-student. Legacy fixture checked against its rendered goal and context, used only as a control."
     }
   ]
 }

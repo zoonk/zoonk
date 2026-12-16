@@ -4,7 +4,7 @@
     <string name="search_open">Search or ask</string>
     <string name="search_close">Close search</string>
     <string name="search_clear">Clear search</string>
-    <string name="search_continue_failed">Couldn\'t open your next step. Try again.</string>
+    <string name="search_continue_failed">Couldn’t open your next step. Try again.</string>
 
     <string name="search_group_actions">Actions</string>
     <string name="search_group_go_to">Go to</string>

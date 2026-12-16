@@ -1,21 +1,11 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeContentType } from "@zoonk/utils/upload";
-import {
-  type OfficeContentNode,
-  OfficeWarningType,
-  type SupportedFileType,
-  parseOffice,
-} from "officeparser";
+import { type OfficeContentNode, type SupportedFileType } from "officeparser";
 import { decodePage } from "../sources/decode-page";
 import { OFFICE_LIMITS } from "../sources/parse-document";
-import {
-  DATA_OFFICE_TYPES,
-  DOCX_CONTENT_TYPE,
-  PDF_CONTENT_TYPE,
-  PPTX_CONTENT_TYPE,
-  isJsonDocumentType,
-} from "../sources/source-contract";
+import { DATA_OFFICE_TYPES, isJsonDocumentType } from "../sources/source-contract";
+import { DOCX_CONTENT_TYPE, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
 import { findTableNodes, listTaggedTables, pickTaggedPdfTables } from "./tagged-data-tables";
 
 /**
@@ -293,6 +283,8 @@ async function readOfficeGrids({
   if (tagged && !tagged.some((page) => page.length > 0)) {
     return [];
   }
+
+  const { OfficeWarningType, parseOffice } = await import("officeparser");
 
   const ast = await parseOffice(Buffer.from(bytes), {
     ...OFFICE_LIMITS,

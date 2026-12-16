@@ -1,6 +1,7 @@
 "use client";
 
 import { DiffLines } from "@zoonk/learn/_components/diff-lines";
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -14,14 +15,16 @@ import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { WordHints } from "../steps/word-hints";
 import { ExplainAnswer } from "./explain-answer";
-import { LessonKeyPoints } from "./lesson-key-points";
 import {
   ANSWER_LENGTH,
   type BarAnswer,
   BarAnswerText,
-  type ShownVerdict,
   getBarAnswer,
-} from "./lesson-verdict";
+  getPickedText,
+  getRightReason,
+} from "./lesson-correction";
+import { LessonKeyPoints } from "./lesson-key-points";
+import { type ShownVerdict, getVerdict } from "./lesson-verdict";
 
 function getQuestion(step: PlayableLibraryStep): string | null {
   if (isLanguageStep(step)) {
@@ -39,18 +42,6 @@ function getQuestion(step: PlayableLibraryStep): string | null {
   return step.kind === "hook" && step.content.variant === "guess"
     ? splitQuestionData(step.content.question).question
     : null;
-}
-
-/** The right option's own reason, which a wrong pick's feedback doesn't give. */
-function getRightReason({ answer, result, step }: ShownVerdict): string | null {
-  if (step.kind !== "activity" || step.content.check.kind !== "choice" || result.isCorrect) {
-    return null;
-  }
-
-  const picked = answer?.kind === "activity" && answer.answer.kind === "choice";
-  const right = step.content.check.options.find((option) => option.isCorrect);
-
-  return picked && right && right.reason !== result.feedback ? right.reason : null;
 }
 
 function checkedBoard({ answer, result, step }: ShownVerdict) {
@@ -129,7 +120,8 @@ export function useExplains({
   const answer = getBarAnswer(shown);
   const board = checkedBoard(shown);
   const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
-  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text";
+  const inlineSample = step.kind === "typedAnswer" && getVerdict(shown) === "sampleAnswer";
+  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text" && !inlineSample;
 
   return [
     more,
@@ -157,7 +149,6 @@ function Labeled({ children, label }: { children: React.ReactNode; label: string
 }
 
 function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) {
-  const t = useExtracted();
   const { result, step } = shown;
   const question = asked ? null : getQuestion(step);
   const answer = getBarAnswer(shown);
@@ -173,28 +164,29 @@ function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) 
 
       {answer?.kind === "diff" && (
         <p className={getAnswerClass({ length: getAnswerLength(answer), titled: false })}>
-          <span className="sr-only">{t("Right answer:")} </span>
-          <BarAnswerText answer={answer} />
+          <FeedbackLine kind="rightAnswer">
+            <BarAnswerText answer={answer} />
+          </FeedbackLine>
         </p>
       )}
 
       {answer?.kind !== "diff" && right && (
         <div className={getAnswerClass({ length: right.length, titled: true })}>
-          <span className="sr-only">{t("Right answer:")} </span>
-          <RichTextBlocks text={right} />
+          <FeedbackLine kind="rightAnswer" block>
+            <RichTextBlocks text={right} />
+          </FeedbackLine>
         </div>
       )}
 
       {result.isCorrect && result.correctAnswer && (
-        <Labeled
-          label={t({
-            description:
-              "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.",
-            message: "Also correct:",
-          })}
-        >
-          <LessonRichText text={result.correctAnswer} />
-        </Labeled>
+        <div className="text-reading leading-relaxed">
+          <FeedbackLine
+            kind="alsoCorrect"
+            labelClassName="text-muted-foreground text-sm font-medium"
+          >
+            <LessonRichText text={result.correctAnswer} />
+          </FeedbackLine>
+        </div>
       )}
 
       {!result.checked && result.correctAnswer && (
@@ -225,6 +217,7 @@ export function LessonExplain({
   const { result, step } = shown;
   const keyPoints = getKeyPoints(result);
   const rightReason = getRightReason(shown);
+  const picked = getPickedText(shown);
   const hints = getWordHints(step);
   const board = checkedBoard(shown);
 
@@ -233,9 +226,11 @@ export function LessonExplain({
       <ExplainHead asked={asked} shown={shown} />
 
       {result.spelling && (
-        <Labeled label={t("Spelled:")}>
-          <LessonRichText text={result.spelling} />
-        </Labeled>
+        <div className="text-reading leading-relaxed">
+          <FeedbackLine kind="spelled" labelClassName="text-muted-foreground text-sm font-medium">
+            <LessonRichText text={result.spelling} />
+          </FeedbackLine>
+        </div>
       )}
 
       {result.corrections.length > 0 && (
@@ -250,17 +245,24 @@ export function LessonExplain({
 
       {keyPoints && <LessonKeyPoints keyPoints={keyPoints} />}
 
-      {result.checked && result.feedback && (
-        <div className="text-reading leading-relaxed">
-          <RichTextBlocks text={result.feedback} />
-        </div>
-      )}
-
       {rightReason && (
         <div className="text-reading leading-relaxed">
           <RichTextBlocks text={rightReason} />
         </div>
       )}
+
+      {(result.checked || result.answerText === null) &&
+        result.feedback &&
+        (rightReason && picked ? (
+          <Labeled label={t("Your answer")}>
+            <LessonRichText text={picked} />
+            <RichTextBlocks text={result.feedback} />
+          </Labeled>
+        ) : (
+          <div className="text-reading leading-relaxed">
+            <RichTextBlocks text={result.feedback} />
+          </div>
+        ))}
 
       {boardMisses}
 

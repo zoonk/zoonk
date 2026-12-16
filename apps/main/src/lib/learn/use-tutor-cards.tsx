@@ -4,12 +4,12 @@ import {
   applyGoalContentCountryAction,
   applyGoalCountryAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { applyHomeCountryAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
+import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
@@ -23,9 +23,10 @@ import {
 } from "@zoonk/learn/conversation/tutor-cards";
 import { useMemo } from "react";
 import { useTutorAppLinks } from "./use-tutor-app-links";
+import { useTutorPlanDecision } from "./use-tutor-plan-decision";
 
 const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
-  chooseFocus: "/focus-test",
+  chooseFocus: getChooseFocusHref,
   chooseMock: MOCK_ENTRY_HREFS.choose,
   course: ({ brandSlug, slug }) => getCourseHref({ brandSlug, courseSlug: slug }),
   logbook: "/logbook",
@@ -38,6 +39,7 @@ const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
 
 export function useTutorCardActions(goalId: string): TutorCardActions {
   const router = useRouter();
+  const decide = useTutorPlanDecision(goalId);
   const startTestOut = useStartTestOut();
   const startConversation = useOpenLanguageConversation();
   const sendGoal = useSendGoal();
@@ -60,17 +62,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
     };
 
     return {
-      decide: async (answer) => {
-        const answered = await answerPlanChangeAction(goalId, answer);
-
-        // A change still proposed (its numbers moved, so it asks again) changed nothing to redraw,
-        // and a refresh would hold the card's buttons until the page had drawn again.
-        if (answered && answered.status !== "proposed") {
-          router.refresh();
-        }
-
-        return answered;
-      },
+      decide,
       tools: {
         getGoalContentCountry: (id) =>
           goals?.find((goal) => goal.id === id)?.contentCountry?.code ?? null,
@@ -88,7 +80,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
           startTestOut({ goalId: testGoalId, scope: { chapterId } }),
       },
     };
-  }, [goalId, goals, homeCountry, router, sendGoal, startConversation, startTestOut]);
+  }, [decide, goals, homeCountry, router, sendGoal, startConversation, startTestOut]);
 }
 
 export type MainTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };

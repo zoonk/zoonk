@@ -16,6 +16,7 @@ struct AppTabView: View {
       }
       .sheet(item: router.sheet(presentedBy: 0)) { sheet in
         AppSheetView(sheet: sheet)
+          .environment(\.sidebarHasFeedback, tabBarPlacement == .sidebar)
       }
       .onChange(of: session.account?.user.id) { previous, current in
         // Signing in keeps a visitor's place, and a guest's: their plan and progress move to the
@@ -160,14 +161,31 @@ struct AppTabView: View {
 }
 
 private struct TabLabel: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.displayScale) private var displayScale
+
   let tab: AppTab
 
   var body: some View {
     Label {
       Text(tab.title)
     } icon: {
-      Image(systemName: tab.systemImage)
+      if tab == .stats(.level), let belt = learner.summary.value?.level?.belt,
+        let image = levelImage(belt)
+      {
+        Image(uiImage: image)
+      } else {
+        Image(systemName: tab.systemImage)
+      }
     }
+  }
+
+  private func levelImage(_ belt: ProgressBelt) -> UIImage? {
+    let renderer = ImageRenderer(
+      content: Belt(belt: belt).frame(width: 22).environment(\.colorScheme, colorScheme))
+    renderer.scale = displayScale
+    return renderer.uiImage?.withRenderingMode(.alwaysOriginal)
   }
 }
 
@@ -238,6 +256,8 @@ struct AppSheetView: View {
       switch sheet {
       case .account(let page):
         AccountSheet(page: page)
+      case .chooseFocus(let goalId):
+        PlanFocusArrival(goalId: goalId)
       case .feedback(let screen):
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .examDateNote(let label, let text):

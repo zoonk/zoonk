@@ -5,19 +5,23 @@ import {
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { DetailAsideSection, DetailContent, DetailLayout } from "../_components/detail-page";
+import { EnterLink } from "../_components/enter-button";
 import { PageTab, PageTabs, PageTabsColumn, PageTabsGroup } from "../_components/page-tabs";
 import { getGroupTones } from "../completed-lessons/completed-lesson-row";
 import {
   type CompletedLessonsHrefs,
   CompletedLessonsView,
+  type CompletedList,
   GroupTabs,
   showView,
   useGroupsTitle,
 } from "../completed-lessons/completed-lessons-view";
+import { useLearnRoutes } from "../learn-context";
 import { SavedLessonsView } from "../saved-lessons/saved-lessons-view";
 import {
   type LessonSaves,
@@ -107,90 +111,6 @@ function useSavedLessons({
   }, [completed, saved, savedHere]);
 }
 
-export function LessonsScreen({
-  completed,
-  filter,
-  group,
-  hrefs,
-  save,
-  saved,
-  tab,
-}: {
-  /** Newest first. */
-  completed: readonly CompletedLesson[];
-  filter: CompletedLessonFilter | null;
-  /** The group in the page's address, which picking one changes in place. */
-  group: string | null;
-  hrefs: LessonsHrefs;
-  save: SaveLesson | null;
-  /** Newest save first. */
-  saved: readonly SavedLesson[];
-  /** The tab in the page's address; none is Completed. */
-  tab: LessonsTab | null;
-}) {
-  const t = useExtracted();
-  const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
-  const current = save && tab === "saved" ? "saved" : "completed";
-  const shownGroup = filter?.groups.find((candidate) => candidate.key === group)?.key ?? null;
-  const tones = getGroupTones(filter);
-  const groupsBeside = current === "completed" && filter;
-
-  const completedList = (saves: LessonSaves | null) => (
-    <CompletedLessonsView
-      filter={filter}
-      group={shownGroup}
-      groupsTitle={groupsTitle}
-      hrefs={hrefs.completed}
-      lessons={completed}
-      saves={saves}
-      tones={tones}
-    />
-  );
-
-  return (
-    <DetailLayout
-      aside={
-        groupsBeside && (
-          <DetailAsideSection title={groupsTitle} titleId={GROUPS_TITLE_ID}>
-            <PageTabsColumn label={groupsTitle}>
-              <GroupTabs
-                current={shownGroup}
-                filter={filter}
-                hrefs={hrefs.completed}
-                row
-                tones={tones}
-              />
-            </PageTabsColumn>
-          </DetailAsideSection>
-        )
-      }
-      asideClassName="max-[72rem]:hidden"
-      asideLabel={groupsTitle}
-      keepsAsideRoom={Boolean(filter)}
-      // The sidebar lists the page while it's shown, even once its last save is gone.
-      bar={
-        <LearnPageBar back={{ href: hrefs.back }} listed="learner" root title={t("Your lessons")} />
-      }
-      data-slot="lessons"
-      measure="list"
-    >
-      <DetailHero>
-        <DetailHeroText>
-          <DetailTitle>{t("Your lessons")}</DetailTitle>
-        </DetailHeroText>
-      </DetailHero>
-
-      {save ? (
-        <LessonTabs completed={completed} current={current} hrefs={hrefs} save={save} saved={saved}>
-          {completedList}
-        </LessonTabs>
-      ) : (
-        completedList(null)
-      )}
-    </DetailLayout>
-  );
-}
-
 function LessonTabs({
   children,
   completed,
@@ -262,5 +182,102 @@ function LessonTabs({
         </DetailContent>
       )}
     </PageTabsGroup>
+  );
+}
+
+export function LessonsScreen({
+  completed,
+  filter,
+  group,
+  hrefs,
+  list,
+  save,
+  saved,
+  tab,
+}: {
+  /** Every lesson read this visit, including ones saved in another group. */
+  completed: readonly CompletedLesson[];
+  filter: CompletedLessonFilter | null;
+  /** The group in the page's address, which picking one changes in place. */
+  group: string | null;
+  hrefs: LessonsHrefs;
+  list: CompletedList;
+  /** Null without a goal to keep saves in, which leaves only the finished lessons. */
+  save: SaveLesson | null;
+  /** Newest save first. */
+  saved: readonly SavedLesson[];
+  /** The tab in the page's address; none is Completed. */
+  tab: LessonsTab | null;
+}) {
+  const t = useExtracted();
+  const { today } = useLearnRoutes();
+  const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
+  const current = save && tab === "saved" ? "saved" : "completed";
+  const tones = getGroupTones(filter);
+  const groupsBeside = current === "completed" && filter;
+
+  const completedList = (saves: LessonSaves | null) => (
+    <CompletedLessonsView
+      filter={filter}
+      group={group}
+      groupsTitle={groupsTitle}
+      hrefs={hrefs.completed}
+      list={list}
+      saves={saves}
+      tones={tones}
+    />
+  );
+
+  return (
+    <DetailLayout
+      aside={
+        groupsBeside && (
+          <DetailAsideSection title={groupsTitle} titleId={GROUPS_TITLE_ID}>
+            <PageTabsColumn label={groupsTitle}>
+              <GroupTabs
+                current={group}
+                filter={filter}
+                hrefs={hrefs.completed}
+                row
+                tones={tones}
+              />
+            </PageTabsColumn>
+          </DetailAsideSection>
+        )
+      }
+      asideClassName="max-[72rem]:hidden"
+      asideLabel={groupsTitle}
+      keepsAsideRoom={Boolean(filter)}
+      // The sidebar lists the page while it's shown, even once its last save is gone.
+      bar={
+        <LearnPageBar back={{ href: hrefs.back }} listed="learner" root title={t("Your lessons")} />
+      }
+      bottomBar={
+        current === "completed" &&
+        completed.length === 0 && (
+          <BottomBar>
+            <BottomBarActions>
+              <EnterLink href={today}>{t("Continue learning")}</EnterLink>
+            </BottomBarActions>
+          </BottomBar>
+        )
+      }
+      data-slot="lessons"
+      measure="list"
+    >
+      <DetailHero>
+        <DetailHeroText>
+          <DetailTitle>{t("Your lessons")}</DetailTitle>
+        </DetailHeroText>
+      </DetailHero>
+
+      {save ? (
+        <LessonTabs completed={completed} current={current} hrefs={hrefs} save={save} saved={saved}>
+          {completedList}
+        </LessonTabs>
+      ) : (
+        completedList(null)
+      )}
+    </DetailLayout>
   );
 }

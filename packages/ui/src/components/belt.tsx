@@ -139,7 +139,7 @@ function RankStripe({
     <>
       {isNewest && marked && (
         <rect
-          className="fill-white/30"
+          className="fill-white/75"
           height={STRIPE.height + HALO * 2}
           rx={HALO}
           width={STRIPE.width + HALO * 2}

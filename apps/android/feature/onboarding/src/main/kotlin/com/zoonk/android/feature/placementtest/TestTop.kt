@@ -4,20 +4,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TestContext
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.scaffold.passageFitsBeside
 
 /**
  * A test open on screen, which is a task: its wait and its result keep ✕ alone, and a question ([asking]) names what it
@@ -39,6 +39,7 @@ internal data class Asking(
     val left: AnalyticsEvent.TestLeft,
     val groups: List<Int> = emptyList(),
     val stop: TestStop? = null,
+    val hasPassage: Boolean = false,
 )
 
 /** A test's question on screen, counting the one shown: a ceiling it can end before, never under what's answered. */
@@ -49,6 +50,7 @@ internal fun asking(
     total: Long,
     groups: List<Int> = emptyList(),
     stop: TestStop? = null,
+    hasPassage: Boolean = false,
 ) = Sitting(
     Asking(
         title = title,
@@ -57,14 +59,15 @@ internal fun asking(
         left = AnalyticsEvent.TestLeft(test, questionNumber = answered + 1),
         groups = groups,
         stop = stop,
+        hasPassage = hasPassage,
     ),
 )
 
-/** The bar's title on a question, in the task title's one line. */
+/** The bar's title on a question, over its progress. */
 @Composable
 internal fun TestTitle(sitting: Sitting?) {
     val asking = sitting?.asking ?: return
-    Text(asking.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    LessonTitle(asking.title)
 }
 
 /**
@@ -83,9 +86,10 @@ internal fun TestSegments(sitting: Sitting?) {
             }
         }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        val column = if (asking.hasPassage && passageFitsBeside()) Modifier else Modifier.widthIn(max = SETUP_COLUMN_WIDTH)
         TaskSegments(
             segments = segments,
-            modifier = Modifier.widthIn(max = SETUP_COLUMN_WIDTH).padding(horizontal = pageMargin()),
+            modifier = column.padding(horizontal = pageMargin()),
             groups = asking.groups,
             contentDescription = stringResource(R.string.onboarding_test_question_progress, asking.answered + 1, asking.total),
             done = asking.answered,

@@ -30,6 +30,7 @@ import com.zoonk.android.feature.savedlessons.SavedLessons
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -70,7 +71,7 @@ fun LessonsScreen(
                     key(read.identity.userId, read.activeGoalId) {
                         // `finishedOn` is the goal's local day, and the summary is read again at its midnight.
                         val today = LocalDate.now(read.timeZone?.let(ZoneId::of) ?: ZoneId.systemDefault())
-                        Lessons(read.activeGoalId, today, opensOnSaved, app) { navigator.open(AppRoute.Lesson(it.toString())) }
+                        Lessons(read.activeGoalId, today, opensOnSaved, app, navigator)
                     }
                 }
 
@@ -93,12 +94,14 @@ private fun Lessons(
     today: LocalDate,
     opensOnSaved: Boolean,
     app: AppContainer,
-    onOpen: (UUID) -> Unit,
+    navigator: AppNavigator,
 ) {
+    val onOpen = { id: UUID -> navigator.open(AppRoute.Lesson(id.toString())) }
+    val onContinue = { navigator.showRoot(AppTab.Today) }
     val listState = rememberLazyListState()
     if (goalId == null) {
         val header = @Composable { PageTitleRow(stringResource(R.string.navigation_lessons)) }
-        CompletedLessons(null, today, app.completedLessons, null, listState, header, onOpen)
+        CompletedLessons(null, today, app.completedLessons, null, listState, header, onContinue, onOpen)
         return
     }
 
@@ -109,7 +112,7 @@ private fun Lessons(
     if (saved) {
         SavedLessons(goalId, app.savedLessons, app.completedLessons, saves, header, onOpen)
     } else {
-        CompletedLessons(goalId, today, app.completedLessons, saves, listState, header, onOpen)
+        CompletedLessons(goalId, today, app.completedLessons, saves, listState, header, onContinue, onOpen)
     }
 }
 

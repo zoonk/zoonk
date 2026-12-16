@@ -40,14 +40,28 @@ const iconSchema = z
   .object({ __iconData: z.object({ node: z.array(shapeSchema) }) })
   .transform(({ __iconData: icon }) => icon.node);
 
+const iconImportsSchema = z.object({ dynamicIconImports: z.record(z.string(), z.function()) });
+
 const uiRequire = createRequire(join(UI, "package.json"));
 
 type Shape = z.infer<typeof shapeSchema>;
 
-async function iconShapes(name: string): Promise<Shape[]> {
-  const file = uiRequire.resolve(`lucide-react/icons/${name}`);
+/** An alias's own module, such as `lucide-react/icons/history`, exports no shapes; Lucide's map loads the icon it points to. */
+async function iconImports() {
+  const file = uiRequire.resolve("lucide-react/dynamic.mjs");
+  const { dynamicIconImports } = iconImportsSchema.parse(await import(pathToFileURL(file).href));
 
-  return iconSchema.parse(await import(pathToFileURL(file).href));
+  return dynamicIconImports;
+}
+
+async function iconShapes(name: string, imports: Awaited<ReturnType<typeof iconImports>>) {
+  const load = Object.hasOwn(imports, name) ? imports[name] : undefined;
+
+  if (!load) {
+    throw new Error(`Lucide has no icon named "${name}": look it up at https://lucide.dev/icons.`);
+  }
+
+  return iconSchema.parse(await load());
 }
 
 /** Each `<i data-lucide>` becomes its icon, drawn as `lucide-react` draws it, with the mark's classes. */
@@ -56,8 +70,10 @@ async function drawIcons(tab: Page) {
     marks.map((mark) => mark.dataset.lucide ?? ""),
   );
 
+  const imports = await iconImports();
+
   const entries = await Promise.all(
-    [...new Set(names)].map(async (name) => [name, await iconShapes(name)] as const),
+    [...new Set(names)].map(async (name) => [name, await iconShapes(name, imports)] as const),
   );
 
   const shapes: Record<string, Shape[]> = Object.fromEntries(entries);

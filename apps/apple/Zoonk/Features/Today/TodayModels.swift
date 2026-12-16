@@ -40,27 +40,17 @@ struct TodayView: Decodable, Equatable, Sendable {
   struct ExamChoice: OmittableAPIContent, Equatable, Sendable {
     let group: String
     let options: [GoalPlan.ExamChoice.Option]
+    var unavailable: [String]?
     let take: Int
   }
 
   /// A change to the goal's plan, which the Plan and the Focus test show.
   struct PlanChange: OmittableAPIContent, Equatable, Sendable {
-    struct OfficialDate: Decodable, Equatable, Sendable {
-      let date: String
-    }
-
     let canApply: Bool
     let canUndo: Bool
     let effect: PlanEffect?
-    let examDocument: ExamDocument
     let id: String
-    let kind: String
-    let lessonsKnown: Int
-    let officialDate: OfficialDate?
-    let operations: [PlanChangeOperation]
-    let quote: PlanChangeQuote
-    let reason: String?
-    let source: String
+    let quote: PlanChangeQuote?
     let status: String
   }
 
@@ -109,6 +99,18 @@ struct TodayView: Decodable, Equatable, Sendable {
   let sourceChange: String?
   let uploadRequest: UploadRequest?
   let week: StudiedWeek
+
+  func writtenLessonID(for stop: GoalStop) -> String? {
+    guard stop.kind == .lesson, stop.canStart, stop.hold == nil, stop.wait == nil,
+      let id = stop.lessonId, lessonStatus[id] == .ready
+    else { return nil }
+    return id
+  }
+
+  var writtenLessonIDs: [String] {
+    guard case .set(let next) = next else { return [] }
+    return next.set.stops.compactMap(writtenLessonID)
+  }
 
   /// The set's lessons being written now, which Today follows.
   var writingLessonIDs: [String] {

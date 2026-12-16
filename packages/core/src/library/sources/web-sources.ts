@@ -3,7 +3,7 @@ import { type Source, prisma } from "@zoonk/db";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
-import { toRegistrableDomain } from "../products/product-keys";
+import { toRegistrableDomain } from "../products/registrable-domain";
 import { documentStructure } from "./_utils/page-readings";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
@@ -19,12 +19,12 @@ import {
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
-  PDF_CONTENT_TYPE,
   SOURCE_READ_VERSION,
   type SourceStructure,
   type SourceTopic,
   sourceStructureSchema,
 } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { oweSourceChangeNotice } from "./unnoticed-changes";
 
 type WebSource = Omit<Source, "extractedText">;

@@ -5,9 +5,9 @@ import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
+import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
-import { useActivityNames, useAreaNames } from "./use-operation-names";
-import { useShortList } from "./use-short-list";
+import { useActivityNames, useAreaNames, useBalancedPractice } from "./use-operation-names";
 import { useToolSentence } from "./use-tool-sentence";
 import { useWrittenCadenceWords } from "./written-cadence";
 
@@ -35,7 +35,7 @@ function useFollowsGuideSentence() {
       description:
         'In the "notice" form the document is the exam\'s public notice (Brazil\'s "edital"); otherwise it is an official guide.',
       message:
-        "{document, select, notice {Your plan follows the exam's official guide.} other {Your plan follows the exam's official guide.}}",
+        "{document, select, notice {Your plan follows the exam’s official guide.} other {Your plan follows the exam’s official guide.}}",
       values: { document },
     });
 }
@@ -43,7 +43,7 @@ function useFollowsGuideSentence() {
 function useAreaStatement() {
   const t = useExtracted();
   const areaNames = useAreaNames();
-  const shortList = useShortList();
+  const topicNames = useTopicNames();
 
   return function areaStatement(operation: PathOperation): string | null {
     if (operation.kind === "addSkills") {
@@ -51,10 +51,7 @@ function useAreaStatement() {
         "{count, plural, one {{topics} added to your plan.} other {{topics} added to your plan.}}",
         {
           count: operation.skills.length,
-          topics: shortList(
-            operation.skills.map((skill) => skill.name),
-            "topics",
-          ),
+          topics: topicNames(operation.skills.map((skill) => skill.name)),
         },
       );
     }
@@ -79,7 +76,7 @@ function useAreaStatement() {
         );
       case "skipAreas":
         return t(
-          "{count, plural, one {{subjects} isn't in your plan.} other {{subjects} aren't in your plan.}}",
+          "{count, plural, one {{subjects} isn’t in your plan.} other {{subjects} aren’t in your plan.}}",
           { count, subjects },
         );
       case "restoreAreas":
@@ -155,6 +152,7 @@ function useDateStatement() {
 }
 
 function useLessonsStatement() {
+  const balanced = useBalancedPractice();
   const t = useExtracted();
   const activityNames = useActivityNames();
   const difficultySentence = useDifficultySentence();
@@ -170,6 +168,10 @@ function useLessonsStatement() {
     }
 
     if (operation.kind === "setPracticeBias") {
+      if (operation.bias === "balanced") {
+        return balanced;
+      }
+
       return operation.bias === "morePractice"
         ? t("More practice from now on.")
         : t("More explanation from now on.");
@@ -216,7 +218,7 @@ function useSettingStatement() {
     if (operation.kind === "setExtras") {
       return operation.skillIds.length > 0
         ? t("Exam strategy added to your plan.")
-        : t("Exam strategy isn't in your plan.");
+        : t("Exam strategy isn’t in your plan.");
     }
 
     return operation.kind === "setExamChoice"

@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { PASS_SHARE } from "../../checkpoints/checkpoint-rules";
+import { handedInSql } from "../../exams/mocks/_utils/handed-in-mock";
 import { type FirstStepKind } from "./catalog";
 
 type DoneAt = Partial<Record<FirstStepKind, Date>>;
@@ -43,12 +44,10 @@ export async function loadFirstStepHistory(userId: string) {
       (SELECT min(ended_at) FROM events WHERE kind = 'checkpoint'
         AND lesson_kind IN ('boss', 'finalBoss') AND correct_answers > 0
         AND correct_answers >= ceil((correct_answers + incorrect_answers) * ${PASS_SHARE}::numeric)) AS "challengeAt",
-      (SELECT min(q.created_at) FROM lesson_questions q
-        JOIN lesson_question_threads t ON t.id = q.thread_id
-        WHERE t.user_id = ${userId}::uuid) AS "askedAt",
+      (SELECT min(asked_at) FROM tutor_question_activity WHERE user_id = ${userId}::uuid) AS "askedAt",
       (SELECT min(ended_at) FROM language_conversations WHERE user_id = ${userId}::uuid) AS "callAt",
       LEAST(
-        (SELECT min(finished_at) FROM mock_exams WHERE user_id = ${userId}::uuid AND status = 'finished'),
+        (SELECT min(finished_at) FROM mock_exams WHERE user_id = ${userId}::uuid AND ${handedInSql}),
         (SELECT min(ended_at) FROM events WHERE kind = 'mock')
       ) AS "mockAt",
       (SELECT COALESCE(b.completed_at, b.updated_at) FROM study_session_blocks b

@@ -1,18 +1,15 @@
 "use client";
 
-import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import {
   VERDICT_TONE,
   type Verdict,
   VerdictBar,
   VerdictBarAnswer,
   VerdictBarCount,
-  VerdictBarFix,
   VerdictBarHeader,
   VerdictBarReason,
   VerdictBarSave,
   VerdictBarStreak,
-  VerdictBarStruck,
   VerdictBarVerdict,
   type VerdictSave,
   type VerdictTone,
@@ -28,9 +25,7 @@ import {
   isDisputed,
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
-import { Fragment } from "react";
-import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
-import { getAnsweredStep } from "../_utils/lesson-steps";
+import { usePromptAudio } from "../../player-audio-context";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -39,6 +34,14 @@ import {
   type LessonStepResult,
   type PlayableLibraryStep,
 } from "../lesson-player-types";
+import { usePresentedStep } from "../lesson-prompt";
+import {
+  BarAnswerText,
+  getBarAnswer,
+  getBarFeedback,
+  revealsGuess,
+  useVisibleCorrection,
+} from "./lesson-correction";
 
 /**
  * A check's verdict on the screen in view. `fixing` is a first miss the learner fixes themselves:
@@ -53,25 +56,22 @@ export type ShownVerdict = {
 
 /** A challenge ends on its own debrief, so it has no verdict in the bar. */
 export function useShownVerdict(): ShownVerdict | null {
-  const { screen, state } = useLessonPlayer();
-  const { step } = screen;
+  const { state } = useLessonPlayer();
+  const step = usePresentedStep();
 
   if (!step || step.kind === "challenge") {
     return null;
   }
 
   const answer = state.answers[step.id];
-  const answered = getAnsweredStep({ answer, step });
 
   if (state.missedTry) {
-    return { answer, fixing: true, result: state.missedTry, step: answered };
+    return { answer, fixing: true, result: state.missedTry, step };
   }
 
   const result = state.results[step.id];
 
-  return state.phase === "feedback" && result
-    ? { answer, fixing: false, result, step: answered }
-    : null;
+  return state.phase === "feedback" && result ? { answer, fixing: false, result, step } : null;
 }
 
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {
@@ -98,118 +98,6 @@ export function getVerdictTone(shown: ShownVerdict): VerdictTone {
   return VERDICT_TONE[getVerdict(shown)];
 }
 
-/** Past this, a right answer is a passage to read in Explain, not the bar's one line. */
-export const ANSWER_LENGTH = 120;
-
-const SENTENCE_KINDS = new Set<PlayableLibraryStep["kind"]>([
-  "fillBlank",
-  "listening",
-  "reading",
-  "spokenAnswer",
-  "typedAnswer",
-]);
-
-/** The sentence as the learner left it: a filled blank's words alone say nothing of where they went. */
-function getWrittenAnswer({ answer, result, step }: ShownVerdict): string | null {
-  if (step.kind === "fillBlank" && answer?.kind === "fillBlank") {
-    const { template } = parseStepContent("fillBlank", step.exercise.content);
-
-    return template
-      .split("[BLANK]")
-      .map((segment, index) => `${segment}${answer.userAnswers[index] ?? ""}`)
-      .join("");
-  }
-
-  return result.answerText;
-}
-
-export type BarAnswer =
-  | { kind: "diff"; parts: AnswerDiffPart[] }
-  | { kind: "missing"; text: string }
-  | { kind: "text"; text: string };
-
-function getMissAnswer(shown: ShownVerdict): BarAnswer | null {
-  const { result, step } = shown;
-  const written = SENTENCE_KINDS.has(step.kind) ? getWrittenAnswer(shown) : null;
-
-  const placed =
-    written && result.corrections.length > 0
-      ? placeCorrections({ answer: written, corrections: result.corrections })
-      : null;
-
-  if (placed) {
-    return { kind: "diff", parts: placed };
-  }
-
-  if (result.correctAnswer && result.correctAnswer.length <= ANSWER_LENGTH) {
-    const parts = written ? diffAnswer({ answer: written, correct: result.correctAnswer }) : null;
-    return parts ? { kind: "diff", parts } : { kind: "text", text: result.correctAnswer };
-  }
-
-  const missed = result.keyPoints?.find((point) => !point.met);
-  return missed ? { kind: "missing", text: missed.text } : null;
-}
-
-/**
- * What the bar's heaviest line says: on a miss the right answer, with the learner's slip struck in
- * it where they wrote the sentence. A match board marks each pair itself, so it has none.
- */
-export function getBarAnswer(shown: ShownVerdict): BarAnswer | null {
-  const { fixing, result, step } = shown;
-
-  if (fixing || step.kind === "matchColumns") {
-    return null;
-  }
-
-  if (!result.checked) {
-    return result.correctAnswer && result.correctAnswer.length <= ANSWER_LENGTH
-      ? { kind: "text", text: result.correctAnswer }
-      : null;
-  }
-
-  if (result.isCorrect) {
-    return result.spelling ? { kind: "text", text: result.spelling } : null;
-  }
-
-  return getMissAnswer(shown);
-}
-
-function AnswerParts({ parts }: { parts: AnswerDiffPart[] }) {
-  return parts.map((part, index) => {
-    const next = parts[index + 1];
-    const gap = next && next.kind !== "same" && part.kind !== "same" ? " " : null;
-    const key = `${index}-${part.kind}`;
-
-    if (part.kind === "wrong") {
-      return (
-        <Fragment key={key}>
-          <VerdictBarStruck>{part.text}</VerdictBarStruck>
-          {gap}
-        </Fragment>
-      );
-    }
-
-    if (part.kind === "right") {
-      return (
-        <Fragment key={key}>
-          <VerdictBarFix>{part.text}</VerdictBarFix>
-          {gap}
-        </Fragment>
-      );
-    }
-
-    return <Fragment key={key}>{part.text}</Fragment>;
-  });
-}
-
-export function BarAnswerText({ answer }: { answer: BarAnswer }) {
-  return answer.kind === "diff" ? (
-    <AnswerParts parts={answer.parts} />
-  ) : (
-    <LessonRichText text={answer.text} />
-  );
-}
-
 /**
  * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
  * after the learner started, which has no answer to show since they may still see the old screen.
@@ -225,14 +113,14 @@ function useUncheckedReason(result: LessonStepResult): string | null {
     return t({
       description:
         "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.",
-      message: "This question was updated after you started, so this answer doesn't count.",
+      message: "This question was updated after you started, so this answer doesn’t count.",
     });
   }
 
   return t({
     description:
       "Under “Not checked this time”, over a sample answer the learner can compare theirs with.",
-    message: "This question was already checked a few times today, so this answer doesn't count.",
+    message: "This question was already checked a few times today, so this answer doesn’t count.",
   });
 }
 
@@ -257,13 +145,35 @@ function getSave({
 function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
   const countOf = useCountOf();
+  const t = useExtracted();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
-  const count = shown.fixing ? null : getVerdictCount(shown);
+  const template = shown.step.kind === "activity" ? shown.step.content.template : null;
+
+  const firstTry =
+    template === "matchPairs" || template === "stepSolver" || shown.answer?.kind === "matchColumns";
+
+  const count =
+    shown.fixing || !shown.result.checked || template === "categorize"
+      ? null
+      : getVerdictCount(shown);
 
   if (end || save || count) {
     return (
       <>
-        {count && <VerdictBarCount>{countOf(count.right, count.total)}</VerdictBarCount>}
+        {count && (
+          <VerdictBarCount className="flex flex-wrap items-baseline gap-x-1.5">
+            {firstTry && (
+              <span className="font-sans">
+                {t({
+                  description:
+                    "Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.",
+                  message: "First try",
+                })}
+              </span>
+            )}
+            <span>{countOf(count.right, count.total)}</span>
+          </VerdictBarCount>
+        )}
         {end ?? (save && <VerdictBarSave save={save} />)}
       </>
     );
@@ -321,13 +231,18 @@ export function LessonVerdict({
   const t = useExtracted();
   const { adapters, lesson } = useLessonPlayerConfig();
   const { fixing, result } = shown;
+  const audio = usePromptAudio();
+  const listenAgain = fixing && shown.step.kind === "listening" && audio && !audio.failed;
   const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(result);
 
   const { reason } = getVerdictReason({
-    feedback: fixing || !result.checked ? null : result.feedback,
+    feedback: getBarFeedback(shown),
     language: lesson.language,
   });
+
+  const visible = useVisibleCorrection(shown);
+  const revealed = revealsGuess(shown, answer, reason);
 
   if (result.disputed) {
     return (
@@ -350,14 +265,18 @@ export function LessonVerdict({
         </VerdictBarEnd>
       </VerdictBarHeader>
 
-      {answer && (
-        <VerdictBarAnswer missing={answer.kind === "missing"}>
+      {listenAgain && <VerdictBarReason>{t("Listen again")}</VerdictBarReason>}
+      {answer && !revealed && (
+        <VerdictBarAnswer
+          className={visible ? "sr-only" : undefined}
+          missing={answer.kind === "missing"}
+        >
           <BarAnswerText answer={answer} />
         </VerdictBarAnswer>
       )}
 
       {(unchecked ?? reason) && (
-        <VerdictBarReason>
+        <VerdictBarReason className={revealed ? "block!" : undefined}>
           {unchecked ?? (reason && <LessonRichText text={reason} />)}
         </VerdictBarReason>
       )}

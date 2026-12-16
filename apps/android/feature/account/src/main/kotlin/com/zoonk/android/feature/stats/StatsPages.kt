@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -81,6 +80,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatHourRange
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.weekdayNames
@@ -180,7 +180,6 @@ internal fun CurrentUserProgressResponse?.studied(): Boolean = this != null && (
 private fun DaysStudied(days: Long) {
     Readout(
         pluralStringResource(R.plurals.stats_days_studied_count, days.toInt(), whole(days, currentLocale())),
-        style = MaterialTheme.typography.displaySmall,
     )
 }
 
@@ -194,10 +193,12 @@ private fun StatRow(
     value: String?,
     onClick: () -> Unit,
     mark: @Composable () -> Unit,
+    description: String? = null,
     drawing: (@Composable () -> Unit)? = null,
 ) {
     ListRow(
         headline = { WholeWordsText(title, LocalTextStyle.current.wrappedAs(MaterialTheme.typography.labelLarge)) },
+        supporting = description?.let { { Text(it) } },
         onClick = onClick,
         leading = { Box(Modifier.width(STAT_MARK), contentAlignment = Alignment.Center) { mark() } },
         trailing = {
@@ -210,7 +211,6 @@ private fun StatRow(
                     style = MaterialTheme.zoonkType.data,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.End,
-                    maxLines = 1,
                 )
             }
         },
@@ -226,8 +226,8 @@ private fun LevelRow(
     val belt = level?.let { Belt.fromKey(it.belt.value) }
 
     StatRow(
-        title = stringResource(R.string.stats_level),
-        value = level?.let { whole(it.level, currentLocale()) },
+        title = stringResource(belt?.label ?: R.string.stats_level),
+        value = level?.let { stringResource(R.string.belt_level_words, whole(it.level, currentLocale())) },
         onClick = onClick,
         mark = {
             if (belt == null) {
@@ -252,6 +252,7 @@ private fun EnergyRow(
 ) {
     StatRow(
         title = stringResource(R.string.stats_energy),
+        description = stringResource(R.string.stats_battery),
         value = energy?.let { percent(it, currentLocale()) },
         onClick = onClick,
         mark = { EnergyBattery(((energy ?: 0.0) / PERCENT).toFloat(), Modifier.fillMaxWidth()) },
@@ -321,24 +322,32 @@ private fun BestDayRow(
     onClick: () -> Unit,
 ) {
     val locale = currentLocale()
-    val summary = patterns?.let { patternsSummary(it) }
-    val best = (summary?.days as? Verdict.Best)?.key?.let(::dayOfWeek)
+    val best = patterns?.bestDays().orEmpty()
     val shares =
         DayOfWeek.entries.map { weekday ->
             patterns
                 ?.weekdays
                 ?.firstOrNull { dayOfWeek(it.dayOfWeek.value) == weekday }
-                ?.takeIf { it.totalAnswers > 0 }
-                ?.let { (it.score / PERCENT).toFloat() }
+                ?.takeIf { it.totalAnswers >= patterns.minimumAnswers }
+                ?.let { (it.percent / PERCENT).toFloat() }
         }
 
     StatRow(
-        title = stringResource(R.string.stats_best_day),
+        title = stringResource(if (best.size > 1) R.string.stats_best_days else R.string.stats_best_day),
         value =
-            when (val days = summary?.days) {
-                is Verdict.Best -> weekdayName(days.key, locale, short = true)
-                is Verdict.Even -> stringResource(R.string.stats_best_day_same)
-                Verdict.NotEnough, null -> null
+            when {
+                best.isNotEmpty() -> {
+                    val names = weekdayNames(locale).short
+                    formatList(best.map { names[it].orEmpty() }, locale)
+                }
+
+                patterns?.dayVerdict?.kind == ScorePatternVerdict.Kind.EVEN -> {
+                    stringResource(R.string.stats_similar)
+                }
+
+                else -> {
+                    null
+                }
             },
         onClick = onClick,
         mark = {
@@ -349,25 +358,18 @@ private fun BestDayRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        drawing = { WeekBars(if (patterns == null) emptyList() else shares, best?.let { DayOfWeek.entries.indexOf(it) }) },
+        drawing = { WeekBars(if (patterns == null) emptyList() else shares, best) },
     )
 }
 
-/**
- * Main's `StatRowBars`: seven bars, one a weekday from Monday, scaled from the lowest share to the
- * highest, the best one solid. With no shares, grey bars stand in for the week to come.
- */
 @Composable
 private fun WeekBars(
     shares: List<Float?>,
-    best: Int?,
+    best: List<DayOfWeek>,
 ) {
     val success = MaterialTheme.colorScheme.tertiary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val known = shares.filterNotNull()
-    val empty = known.isEmpty()
-    val low = known.minOrNull() ?: 0f
-    val range = (known.maxOrNull() ?: 0f) - low
+    val empty = shares.none { it != null }
 
     Canvas(Modifier.fillMaxWidth().height(BARS_HEIGHT).clearAndSetSemantics {}) {
         val values = if (empty) EMPTY_BARS else shares
@@ -377,13 +379,12 @@ private fun WeekBars(
         val rtl = layoutDirection == LayoutDirection.Rtl
 
         values.forEachIndexed { index, share ->
-            val scaled = if (empty || range == 0f) share ?: 0f else ((share ?: low) - low) / range
-            val height = floor + scaled * (size.height - floor)
+            val height = floor + (share ?: 0f) * (size.height - floor)
             val x = if (rtl) size.width - bar - index * step else index * step
             val color =
                 when {
-                    empty -> track
-                    index == best -> success
+                    empty || share == null -> track
+                    DayOfWeek.entries[index] in best -> success
                     else -> success.copy(alpha = BAR_FAINT)
                 }
             drawRoundRect(color, Offset(x, size.height - height), Size(bar, height), CornerRadius(2.dp.toPx()))
@@ -428,7 +429,6 @@ private fun LevelProgression(
             ) {
                 Readout(
                     stringResource(R.string.stats_level_readout, whole(level.level, locale), stringResource(belt.label)),
-                    style = MaterialTheme.typography.displayMedium,
                 )
                 Text(
                     stringResource(R.string.stats_bp, whole(level.totalBrainPower, locale)),
@@ -487,7 +487,7 @@ private fun NextStep(
             if (nextBelt != null && level.level == LEVELS_PER_BELT) {
                 stringResource(nextBelt.label)
             } else {
-                stringResource(R.string.belt_level_words, whole(level.level + 1, locale))
+                stringResource(R.string.stats_next_level, whole(level.level + 1, locale))
             },
             detail = stringResource(R.string.stats_bp_to_go, whole(level.bpToNextLevel, locale)),
         )
@@ -515,10 +515,10 @@ internal fun EnergyPage(context: StatsContext) {
             EnergyBattery(share, Modifier.width(ENERGY_HERO), size = BatterySize.Object)
             Readout(
                 stringResource(R.string.stats_energy_today, percent(energy.currentEnergy, locale)),
-                style = MaterialTheme.typography.displayMedium,
             )
         }
 
+        StatsLine(stringResource(R.string.stats_battery))
         EnergyChart(energy.days, context.inspector)
     }
 }
@@ -642,11 +642,7 @@ private fun EnergyChart(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 EnergyBattery(1f, Modifier.width(20.dp))
                 Text(
-                    if (fullDays == 0) {
-                        stringResource(R.string.stats_never_full)
-                    } else {
-                        pluralStringResource(R.plurals.stats_full_on_days, fullDays, whole(fullDays.toLong(), locale))
-                    },
+                    pluralStringResource(R.plurals.stats_full_on_days, fullDays, whole(fullDays.toLong(), locale)),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium.withTabularFigures(),
                 )
@@ -768,10 +764,6 @@ internal fun PatternsPage(context: StatsContext) {
         context.stats.patterns
             .collectShown()
             .value.value ?: return StatsEmpty()
-    val summary = patternsSummary(patterns)
-    val bestDay = (summary.days as? Verdict.Best)?.key
-    val bestTime = (summary.times as? Verdict.Best)?.key
-    // One line says what a dash means: under both charts when a weekday has one, under the times when only they do.
     val weekHasDash = patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }
     val timesHaveDash = patterns.times.any { it.totalAnswers < patterns.minimumAnswers }
     val legend = "$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}"
@@ -785,7 +777,7 @@ internal fun PatternsPage(context: StatsContext) {
                 patterns.weekdays.filter { dayOfWeek(it.dayOfWeek.value) != null }.sortedBy { dayOfWeek(it.dayOfWeek.value) }.map {
                     patternColumn(
                         name = weekdayName(it.dayOfWeek.value, locale),
-                        pattern = Pattern(it.score, it.totalAnswers, best = it.dayOfWeek.value == bestDay),
+                        pattern = Pattern(it.percent.toDouble(), it.totalAnswers, best = it.best),
                         minimumAnswers = patterns.minimumAnswers,
                         label = weekdayName(it.dayOfWeek.value, locale, short = true),
                     )
@@ -793,6 +785,7 @@ internal fun PatternsPage(context: StatsContext) {
             drawing = PatternDrawing.Bars(if (context.wide) WIDE_PATTERN_BAR else PATTERN_BAR),
             inspector = context.inspector,
             modifier = modifier,
+            legend = legend.takeIf { weekHasDash },
         )
     }
     val day: @Composable (Modifier) -> Unit = { modifier ->
@@ -804,7 +797,7 @@ internal fun PatternsPage(context: StatsContext) {
                     val hours = TIME_HOURS.getValue(it.period.value)
                     patternColumn(
                         name = timeName(it.period.value),
-                        pattern = Pattern(it.score, it.totalAnswers, best = it.period.value == bestTime),
+                        pattern = Pattern(it.percent.toDouble(), it.totalAnswers, best = it.best),
                         minimumAnswers = patterns.minimumAnswers,
                         hours = formatHourRange(hours.first, hours.last, locale, is24Hour),
                         icon = timeIcon(it.period.value),
@@ -813,60 +806,63 @@ internal fun PatternsPage(context: StatsContext) {
             drawing = PatternDrawing.Rings,
             inspector = context.inspector,
             modifier = modifier,
-            legend = legend.takeIf { timesHaveDash && !weekHasDash },
+            legend = legend.takeIf { timesHaveDash },
         )
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-        PatternsFinding(summary)
+        PatternsFinding(patterns)
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            BoxWithConstraints {
-                if (maxWidth >= PATTERNS_BESIDE) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
-                        week(Modifier.weight(1f))
-                        day(Modifier.weight(1f))
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                        week(Modifier)
-                        day(Modifier)
-                    }
+        BoxWithConstraints {
+            if (maxWidth >= PATTERNS_BESIDE) {
+                Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                    week(Modifier.weight(1f))
+                    day(Modifier.weight(1f))
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                    week(Modifier)
+                    day(Modifier)
                 }
             }
-            if (weekHasDash) PatternLegend(legend)
         }
     }
 }
 
 @Composable
-private fun PatternsFinding(summary: PatternsSummary) {
+private fun PatternsFinding(patterns: CurrentUserScorePatternsResponsePatterns) {
     val locale = currentLocale()
-    val days = summary.days
-    val style = MaterialTheme.typography.displayLarge.copy(fontSize = FINDING_SIZE, lineHeight = FINDING_SIZE)
-    if (days is Verdict.Even) {
-        val same = stringResource(R.string.stats_even_week_same)
-        Readout(stringResource(R.string.stats_even_week_readout, same), strong = same, style = style)
+    val days = patterns.bestDays()
+    if (days.isEmpty()) {
+        val similar = patterns.dayVerdict.kind == ScorePatternVerdict.Kind.EVEN
+        Text(
+            stringResource(if (similar) R.string.stats_similar else R.string.stats_answer_more),
+            style = MaterialTheme.typography.titleMedium,
+        )
         return
     }
-    if (days !is Verdict.Best) {
-        Text(stringResource(R.string.stats_answer_more), style = MaterialTheme.typography.titleMedium)
-        return
-    }
-    val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
+    val style =
+        if (days.size > 1) {
+            MaterialTheme.typography.headlineLarge
+        } else {
+            MaterialTheme.typography.displayMedium
+        }
 
     Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(FINDING_GAP), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painterResource(R.drawable.ic_crown),
-                contentDescription = null,
-                modifier = Modifier.size(FINDING_ICON),
-                tint = MaterialTheme.colorScheme.tertiary,
-            )
-            Readout(day, strong = day, style = style)
+        days.forEach { weekday ->
+            val day = weekdayNames(locale).full[weekday].orEmpty().replaceFirstChar { it.titlecase(locale) }
+            Row(horizontalArrangement = Arrangement.spacedBy(FINDING_GAP), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painterResource(R.drawable.ic_crown),
+                    contentDescription = null,
+                    modifier = Modifier.size(FINDING_ICON),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                )
+                Readout(day, strong = day, style = style)
+            }
         }
         Text(
-            stringResource(R.string.stats_best_day),
+            stringResource(if (days.size > 1) R.string.stats_best_days else R.string.stats_best_day),
             modifier = Modifier.padding(start = FINDING_ICON + FINDING_GAP),
             style = MaterialTheme.typography.titleSmall.wrappedAs(MaterialTheme.typography.labelLarge),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -929,47 +925,8 @@ private fun patternColumn(
     )
 }
 
-private sealed interface Verdict {
-    data class Best(
-        val key: String,
-    ) : Verdict
-
-    data class Even(
-        val points: Int,
-    ) : Verdict
-
-    data object NotEnough : Verdict
-}
-
-private data class PatternsSummary(
-    val days: Verdict,
-    val times: Verdict,
-)
-
-/** The API's verdict, with the strongest group it names when it's the best. */
-private fun verdict(
-    verdict: ScorePatternVerdict,
-    strongest: Verdict.Best?,
-): Verdict =
-    when (verdict.kind) {
-        ScorePatternVerdict.Kind.UNKNOWN_DEFAULT_OPEN_API -> Verdict.NotEnough
-        ScorePatternVerdict.Kind.BEST -> strongest ?: Verdict.NotEnough
-        ScorePatternVerdict.Kind.EVEN -> Verdict.Even(verdict.points?.toInt() ?: 0)
-        ScorePatternVerdict.Kind.NOT_ENOUGH -> Verdict.NotEnough
-    }
-
-private fun patternsSummary(patterns: CurrentUserScorePatternsResponsePatterns) =
-    PatternsSummary(
-        days =
-            verdict(
-                patterns.dayVerdict,
-                patterns.strongestWeekday
-                    ?.takeIf {
-                        dayOfWeek(it.dayOfWeek.value) != null
-                    }?.let { Verdict.Best(it.dayOfWeek.value) },
-            ),
-        times = verdict(patterns.timeVerdict, patterns.strongestTime?.let { Verdict.Best(it.period.value) }),
-    )
+private fun CurrentUserScorePatternsResponsePatterns.bestDays(): List<DayOfWeek> =
+    weekdays.filter { it.best }.mapNotNull { dayOfWeek(it.dayOfWeek.value) }.sorted()
 
 private fun dayOfWeek(key: String): DayOfWeek? = DayOfWeek.entries.firstOrNull { it.name.equals(key, ignoreCase = true) }
 
@@ -1014,7 +971,6 @@ private val WIDE_PATTERN_BAR = 144.dp
 private val PATTERNS_BESIDE = 720.dp
 private val FINDING_ICON = 32.dp
 private val FINDING_GAP = 12.dp
-private val FINDING_SIZE = 48.sp
 private const val PERCENT = 100.0
 private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L

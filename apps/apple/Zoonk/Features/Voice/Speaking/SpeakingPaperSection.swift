@@ -126,7 +126,7 @@ struct SpeakingPaperSection: View {
         if let source = URL(string: paper.source) {
           Link(destination: source) {
             Text("Official format", tableName: "Voice")
-              .underline()
+              .softLink()
           }
         }
       }
@@ -146,7 +146,7 @@ struct SpeakingPaperSection: View {
           Text("Calls are paused", tableName: "Voice")
             .typeStyle(.rowTitle)
           Text(
-            "It's the same for everyone right now. Try again later.", tableName: "Voice",
+            "It’s the same for everyone right now. Try again later.", tableName: "Voice",
             comment:
               "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
           )
@@ -156,10 +156,8 @@ struct SpeakingPaperSection: View {
       }
       .accessibilityElement(children: .combine)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
-      .panel()
+      .noticeCard()
       .layoutBlock(.card)
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
   }
@@ -265,7 +263,7 @@ struct SpeakingPaperSection: View {
       case .failed:
         FailureLine(
           message: LocalizedStringResource(
-            "The task didn't start. Try again in a moment.", table: "Voice")
+            "The task didn’t start. Try again in a moment.", table: "Voice")
         )
         .typeStyle(.body)
       case .opened, nil:

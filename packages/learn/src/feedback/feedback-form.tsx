@@ -146,7 +146,7 @@ export function FeedbackForm({
   const placeholder = useTopicPlaceholder(topic);
 
   const { draft, empty, sending, setDraft, track } = useFeedbackDraft(
-    isSaveReport ? t("I couldn't save my answers.") : "",
+    isSaveReport ? t("I couldn’t save my answers.") : "",
   );
   // The required field guards empty sends before hydration, while React queues a filled submit.
   const sendDisabled = viewerEmail === undefined || empty;
@@ -235,14 +235,14 @@ export function FeedbackForm({
             >
               <span className={cn("flex items-start gap-2", status !== "success" && "invisible")}>
                 <CheckIcon aria-hidden="true" className="size-5 shrink-0" />
-                {t("Message sent successfully! We'll get back to you soon.")}
+                {t("Message sent successfully! We’ll get back to you soon.")}
               </span>
             </div>
           )}
 
           {status === "error" && (
             <FieldError>
-              {t("We couldn't send your message. Try again, or email us at hello@zoonk.com.")}
+              {t("We couldn’t send your message. Try again, or email us at hello@zoonk.com.")}
             </FieldError>
           )}
         </FieldContent>

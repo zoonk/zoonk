@@ -2,7 +2,7 @@ import { databaseUrl } from "#database-url";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { attachDatabasePool } from "@vercel/functions";
 import { Prisma, PrismaClient, UsageKind as StoredUsageKind } from "./generated/prisma/client";
-import { createDatabasePool } from "./pool";
+import { CONNECTION_TIMEOUT_MS, createDatabasePool } from "./pool";
 
 declare global {
   var prisma: PrismaClient | undefined;
@@ -13,7 +13,14 @@ const pool = createDatabasePool(databaseUrl());
 attachDatabasePool(pool);
 
 const adapter = new PrismaPg(pool);
-const prisma = globalThis.prisma ?? new PrismaClient({ adapter });
+
+const prisma =
+  globalThis.prisma ??
+  new PrismaClient({
+    adapter,
+    /** Prisma's 2s default gives up on a write while the pool would still get it a connection. */
+    transactionOptions: { maxWait: CONNECTION_TIMEOUT_MS },
+  });
 
 if (process.env.NODE_ENV !== "production") {
   globalThis.prisma = prisma;
@@ -75,6 +82,7 @@ export type {
   MindMap,
   Milestone,
   Mistake,
+  MistakePracticeRound,
   MockExam,
   MockExamAnswer,
   OnboardingDraft,

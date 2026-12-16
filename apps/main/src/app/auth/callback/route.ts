@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   const href = getPathname({ href: { pathname: "/login", query: next ? { next } : "" }, locale });
 
   const title = escapeHtml(
-    t({ description: "Signing the learner in failed.", message: "We couldn't sign you in." }),
+    t({ description: "Signing the learner in failed.", message: "We couldn’t sign you in." }),
   );
 
   const retry = escapeHtml(t("Try again"));

@@ -27,7 +27,6 @@ async function loadAllMessages(locale: string): Promise<Messages> {
 }
 
 const CLIENT_NAMESPACES = {
-  device: ["deviceLogin"],
   goal: ["publicGoal", "goalField"],
   marketing: [
     "publicGoal",

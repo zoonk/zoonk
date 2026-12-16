@@ -256,8 +256,6 @@ struct LessonCompletionView: View {
     case .failed:
       SaveFailureNotice(
         failures: completion.saveFailures,
-        firstMessage: LocalizedStringResource(
-          "That didn't go through. Your answers are kept.", table: "Player"),
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()
@@ -277,7 +275,7 @@ struct LessonCompletionView: View {
       .foregroundStyle(.mutedForeground)
     case .failed:
       Text(
-        "Your lesson isn't saved yet", tableName: "Player",
+        "Your lesson isn’t saved yet", tableName: "Player",
         comment: "Title at a lesson's end when saving it failed")
     case .ready, .saved:
       if completion.testedOut {
@@ -336,7 +334,7 @@ struct LessonCompletionView: View {
     if let planReveal {
       VStack(alignment: .leading, spacing: 8) {
         SectionLabel(
-          Text("What's next", tableName: "Player"))
+          Text("What’s next", tableName: "Player"))
 
         ListRow(planRevealTitle(planReveal), description: Text(planReveal.goalTitle)) {
           if planReveal.planReady {
@@ -673,17 +671,17 @@ private struct LessonUnavailableBody: View {
     switch refusal {
     case .failed:
       LocalizedStringResource(
-        "We couldn't open this lesson", table: "Player")
+        "We couldn’t open this lesson", table: "Player")
     case .slowDown:
       LocalizedStringResource(
         "Take a short break", table: "Player")
     case .notFound:
       LocalizedStringResource(
-        "This lesson isn't available", table: "Player")
+        "This lesson isn’t available", table: "Player")
     case .limitReached:
       refusal.limit?.words(.lessons, now: now).title
         ?? LocalizedStringResource(
-          "We couldn't open this lesson", table: "Player")
+          "We couldn’t open this lesson", table: "Player")
     }
   }
 
@@ -829,8 +827,8 @@ enum LessonWaitWords {
 
   var notReady: LocalizedStringResource {
     switch self {
-    case .lesson: LocalizedStringResource("This lesson isn't ready yet", table: "Player")
-    case .challenge: LocalizedStringResource("This challenge isn't ready yet", table: "Player")
+    case .lesson: LocalizedStringResource("This lesson isn’t ready yet", table: "Player")
+    case .challenge: LocalizedStringResource("This challenge isn’t ready yet", table: "Player")
     }
   }
 
@@ -850,9 +848,9 @@ enum LessonWaitWords {
 
   var stopped: LocalizedStringResource {
     switch self {
-    case .lesson: LocalizedStringResource("We couldn't get this lesson ready", table: "Player")
+    case .lesson: LocalizedStringResource("We couldn’t get this lesson ready", table: "Player")
     case .challenge:
-      LocalizedStringResource("We couldn't get this challenge ready", table: "Player")
+      LocalizedStringResource("We couldn’t get this challenge ready", table: "Player")
     }
   }
 
@@ -915,14 +913,12 @@ struct LessonWaitingView: View {
           Section {
             page
           }
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
 
           if let shownAlternative {
             Section {
               shownAlternative
             }
-            .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
           }
         }
@@ -988,7 +984,7 @@ struct LessonWaitingView: View {
     case (_?, _), (nil, .writing), (nil, .written):
       VStack(alignment: .leading, spacing: 24) {
         if holding == nil {
-          LessonNoticeText(title: Text(kind.gettingReady), description: Text(Self.takesMinutes))
+          LessonNoticeText(title: Text(kind.gettingReady), description: Text(Self.keepsGoing))
         } else {
           Text(kind.ready)
             .typeStyle(.screenTitle)
@@ -1023,14 +1019,14 @@ struct LessonWaitingView: View {
     }
   }
 
-  private static let takesMinutes = LocalizedStringResource(
-    "It takes a few minutes, and keeps going if you leave.", table: "Player")
+  private static let keepsGoing = LocalizedStringResource(
+    "It keeps going if you leave.", table: "Player")
 
   private static let startTakesMinutes = LocalizedStringResource(
     "Getting it ready takes a few minutes.", table: "Player")
 
   private static let setAsideTitle = LocalizedStringResource(
-    "This lesson isn't available", table: "Player")
+    "This lesson isn’t available", table: "Player")
 
   private static let setAsideLine = LocalizedStringResource(
     "Your plan goes on without it.", table: "Player")
@@ -1068,30 +1064,21 @@ private struct LessonWaitAlternative: View {
 
   private var content: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(
-        "Ready to start now", tableName: "Player",
-        comment:
-          "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready."
-      )
-      .typeStyle(.label)
-      .foregroundStyle(.mutedForeground)
-      .accessibilityAddTraits(.isHeader)
+      SectionTitle(
+        Text(
+          "Ready to start now", tableName: "Player",
+          comment:
+            "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready."
+        ))
 
       Button(action: open) {
-        HStack(spacing: 12) {
+        ListRow(title) {
           KindMark(kind: kind)
-
-          title
-            .typeStyle(.rowTitle)
-            .foregroundStyle(Color(.foreground))
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-          DisclosureChevron()
         }
+        .disclosureChevron()
         .padding(.horizontal, 10)
         .padding(.vertical, 11)
         .frame(minHeight: 44)
-        .background(.muted, in: .rect(cornerRadius: Radius.lg, style: .continuous))
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
@@ -1130,56 +1117,62 @@ private struct LessonWaitAlternative: View {
 struct LessonGuestGateView: View {
   @Environment(\.lessonGuestStart) private var guestStart
   @Environment(\.lessonPlayerRoutes) private var routes
-  private var isStarting: Bool { starting.isRunning }
-  private var startFailed: Bool { starting.outcome ?? false }
   @State private var starting = VisitRequest<Bool>()
 
-  let outline: LessonOutline
-  let reload: () -> Void
+  /// A catalog tap already chose the lesson. A link still needs an explicit start.
+  let outline: LessonOutline?
 
   var body: some View {
-    GateScreen(title: Text(outline.title), symbol: "book") {
-      Text(outline.description)
-    } actions: {
-      if let start = guestStart.start {
-        BusyButton(isBusy: isStarting) {
-          starting.run {
-            var outcome: Bool = false
-
-            let saved = await start()
-            guard !Task.isCancelled else { return nil }
-            if saved {
-              reload()
-            } else {
-              outcome = true
-            }
-
-            return outcome
-          }
-        } label: {
-          Text(LessonWaitWords.lesson.start)
-        }
-        .buttonStyle(.mainAction)
-
-        if startFailed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "We couldn't open this lesson", table: "Player")
-          )
-          .typeStyle(.note)
-        }
+    Group {
+      if outline == nil, guestStart.start != nil, starting.outcome != false {
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .onAppear { start() }
       } else {
-        Button {
-          routes.signIn()
-        } label: {
-          Text("Log in", tableName: "Player")
+        GateScreen(
+          title: outline.map { Text($0.title) }
+            ?? Text("We couldn’t open this lesson", tableName: "Player"),
+          symbol: "book"
+        ) {
+          if let outline {
+            Text(outline.description)
+            if starting.outcome == false {
+              FailureLine(
+                message: LocalizedStringResource("We couldn’t open this lesson", table: "Player"))
+            }
+          }
+        } actions: {
+          if guestStart.start != nil {
+            BusyButton(isBusy: starting.isRunning) {
+              start()
+            } label: {
+              if starting.outcome == false {
+                Text("Try again", tableName: "Player")
+              } else {
+                Text(LessonWaitWords.lesson.start)
+              }
+            }
+            .buttonStyle(.mainAction)
+          }
+          if guestStart.start == nil || starting.outcome == false {
+            Button {
+              routes.signIn()
+            } label: {
+              Text("Log in", tableName: "Player")
+            }
+            .buttonStyle(.outline)
+          }
         }
-        .buttonStyle(.mainAction)
       }
     }
-    .onDisappear {
-      starting.leave()
+    .onDisappear { starting.leave() }
+  }
+
+  private func start() {
+    guard let start = guestStart.start, !starting.isRunning, starting.outcome != true else {
+      return
     }
+    starting.run { await start() }
   }
 }
 

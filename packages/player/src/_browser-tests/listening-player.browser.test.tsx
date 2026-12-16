@@ -55,7 +55,7 @@ describe("listening recordings", () => {
     await page.getByRole("button", { name: "Play the recording" }).click();
 
     await expect
-      .element(page.getByText("Playing. It doesn't pause, like in the exam."))
+      .element(page.getByText("Playing. It doesn’t pause, like in the exam."))
       .toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Playing" })).toBeDisabled();
@@ -68,7 +68,7 @@ describe("listening recordings", () => {
     await page.getByRole("button", { name: "Play it again" }).click();
 
     await expect
-      .element(page.getByText("You've used every play. Answer from what you heard."), {
+      .element(page.getByText("You’ve used every play. Answer from what you heard."), {
         timeout: PLAY_TIMEOUT,
       })
       .toBeVisible();
@@ -84,7 +84,7 @@ describe("listening recordings", () => {
     await page.getByRole("button", { name: "Play the recording" }).click();
 
     await expect
-      .element(page.getByText("The recording didn't load. Check your connection and try again."))
+      .element(page.getByText("The recording didn’t load. Check your connection and try again."))
       .toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
@@ -105,8 +105,8 @@ describe("listening recordings", () => {
   });
 });
 
-const PLAYING = "Playing. It doesn't pause, like in the exam.";
-const USED_UP = "You've used every play. Answer from what you heard.";
+const PLAYING = "Playing. It doesn’t pause, like in the exam.";
+const USED_UP = "You’ve used every play. Answer from what you heard.";
 
 const RESTARTED =
   "The recording stopped before the end, so you can play it once more from the start.";

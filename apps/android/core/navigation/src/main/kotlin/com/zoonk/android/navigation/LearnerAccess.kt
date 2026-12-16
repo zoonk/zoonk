@@ -24,6 +24,8 @@ sealed interface LearnerAccess {
 
         return when (requirement) {
             Requirement.None -> true
+            Requirement.Viewer -> this != Unavailable
+            Requirement.ResolvedSession -> this != Restoring && this != Unavailable
             Requirement.Account -> this is Learner
             Requirement.FollowedGoal -> this is Learner && hasFollowedGoal
         }

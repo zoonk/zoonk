@@ -17,7 +17,7 @@ struct PlacementWaitScreen: View {
   /// The way out of the wait, under its quiz.
   struct Skip {
     let label: Text
-    let note: Text?
+    let note: BarNote?
     let isBusy: Bool
     let failed: Bool
     let action: () -> Void
@@ -25,17 +25,33 @@ struct PlacementWaitScreen: View {
 
   @Environment(OnboardingStore.self) private var store
 
-  /// Under onboarding's Skip: where the test waits.
-  static let laterNote = LocalizedStringResource(
-    "You can take the test later, from your plan.", table: "Onboarding")
+  static var laterNote: BarNote {
+    BarNote(
+      LocalizedStringResource("You can take the test later, from your plan.", table: "Onboarding"),
+      tone: .status)
+  }
+
+  static func skipNote(_ hint: BarNote?, failed: Bool) -> BarNote? {
+    guard failed else { return hint }
+    guard let hint else { return BarNote(TestCopy.saveFailure) }
+    return BarNote { FailedSkip(hint: hint) }
+  }
+
+  private struct FailedSkip: View {
+    @Environment(\.multilineTextAlignment) private var alignment
+    let hint: BarNote
+
+    var body: some View {
+      VStack(alignment: alignment == .trailing ? .trailing : .leading, spacing: 8) {
+        BarNote(TestCopy.saveFailure)
+        hint
+      }
+    }
+  }
 
   static let questionsReady = LocalizedStringResource(
     "Your test is ready", table: "Onboarding",
     comment: "Title of placement's wait once its questions are ready, for a learner still guessing")
-
-  private var readsMaterial: Bool {
-    run.phases.contains { $0.id == "notice" && $0.isReported }
-  }
 
   var body: some View {
     let failure = holding == nil ? failure : nil
@@ -57,7 +73,8 @@ struct PlacementWaitScreen: View {
             comment: "Leaves placement's wait, once its questions are ready, for the questions"),
           action: holding.moveOn)
       },
-      ended: failure?.endsWait == true
+      ended: failure?.endsWait == true,
+      extraNote: Self.skipNote(skip.note, failed: skip.failed && !skip.isBusy)
     ) {
       if let failure {
         GenerationFailureNotice(failure: failure, isActing: isActing || skip.isBusy) {
@@ -67,52 +84,21 @@ struct PlacementWaitScreen: View {
         WaitStatusStrip(label: title, isDone: holding != nil, share: { shown.shownShare(at: $0) })
       }
     } progress: {
-      WaitHeading(
-        title: title,
-        description: holding != nil
-          ? nil
-          : readsMaterial
-            ? Text(
-              "Reading your material takes a few minutes.", tableName: "Onboarding",
-              comment: "How long placement questions take to write from the learner's material")
-            : Text(
-              "This takes a minute or two.", tableName: "Onboarding",
-              comment:
-                "Shown while the learner waits for their first questions to be prepared. “This” is the wait."
-            ))
+      if failure == nil { WaitHeading(title: title) }
 
       Section {
         GenerationTimeline(
           wait: shown, failure: failure, isActing: isActing || skip.isBusy,
           act: failure.map { failure in { onRetry(failure) } })
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     } extra: {
-      VStack(spacing: 6) {
-        if skip.failed, !skip.isBusy {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Onboarding",
-              comment: "A change couldn't be saved")
-          )
-          .multilineTextAlignment(.center)
-        }
-
-        BusyButton(isBusy: skip.isBusy, icon: .skip, action: skip.action) {
-          skip.label
-        }
-        .buttonStyle(.outline)
-        .buttonSizing(.flexible)
-        .disabled(isActing)
-
-        if let note = skip.note {
-          note
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .multilineTextAlignment(.center)
-        }
+      BusyButton(isBusy: skip.isBusy, icon: .skip, action: skip.action) {
+        skip.label
       }
+      .buttonStyle(.outline)
+      .buttonSizing(.flexible)
+      .disabled(isActing)
     }
     .measuresWait(
       surface: "placementWait", contentKind: "curriculum", goalID: goalID,

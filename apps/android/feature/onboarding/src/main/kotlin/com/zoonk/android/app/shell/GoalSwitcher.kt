@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -47,7 +48,6 @@ import com.zoonk.android.feature.onboarding.start.toGoalCreateInput
 import com.zoonk.android.feature.plan.goalCountdown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
@@ -87,12 +87,13 @@ fun GoalSwitcher(
     val explanations = goals.filter { it.kind == LearnerSummaryGoal.Kind.EXPLAIN }
     val selectedId = pending ?: learner.activeGoalId
     val selected = followed.firstOrNull { it.id == selectedId }
-    val viewModel = viewModel { GoalSwitcherViewModel(app) }
+    val viewModel = viewModel { GoalSwitcherViewModel(app.onboarding) }
+    val selectGoal = rememberGoalSelection(app, key = "header-goal")
     var expanded by rememberSaveable { mutableStateOf(false) }
     var makingRoomFor by rememberSaveable { mutableStateOf<String?>(null) }
     VisitOf(viewModel.visit)
     ActOn(viewModel.started) { navigator.open(AppRoute.GoalSetup(it)) }
-    ActOn(viewModel.failed) { app.snackbars.show(it.message) }
+    ActOn(viewModel.failed) { app.snackbars.show(R.string.goal_switcher_start_failed) }
 
     val allowance =
         if ((expanded || makingRoomFor != null) && !learner.identity.isAnonymous && learner.waitingGoals.any { it.locked }) {
@@ -120,10 +121,14 @@ fun GoalSwitcher(
                             held = held,
                             pausing = viewModel.pausing,
                             failed = viewModel.makeRoomFailed,
-                            onPause = { goalId -> viewModel.start(waiting, pauseGoalId = goalId) },
-                            onOpenPlan = {
-                                close()
-                                navigator.showRoot(AppTab.Plan)
+                            onPause = { goalId ->
+                                if (held.severalPauses) {
+                                    viewModel.pause(goalId) {
+                                        app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done
+                                    }
+                                } else {
+                                    viewModel.start(waiting, pauseGoalId = goalId)
+                                }
                             },
                             onSubscribe = {
                                 close()
@@ -188,7 +193,8 @@ fun GoalSwitcher(
                 learner.waitingGoals,
                 explanations,
                 hasAccount = !learner.identity.isAnonymous,
-                onePauseMakesRoom = held?.onePauseMakesRoom == true,
+                severalPauses = held?.severalPauses == true,
+                onSelect = selectGoal,
                 onMakeRoom = { makingRoomFor = it.id },
                 onDismiss = { expanded = false },
                 navigator = navigator,
@@ -228,7 +234,7 @@ private fun RowScope.SwitcherTitle(
     if (selected != null) GoalMark(selected.displayName, selected.languageFlag)
     Text(
         text = selected?.displayName ?: stringResource(unselected),
-        modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp).widthIn(max = TITLE_WIDTH),
+        modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.titleMedium,
@@ -249,7 +255,8 @@ private fun MenuItems(
     waiting: List<LearnerSummaryWaitingGoal>,
     explanations: List<LearnerSummaryGoal>,
     hasAccount: Boolean,
-    onePauseMakesRoom: Boolean,
+    severalPauses: Boolean,
+    onSelect: (LearnerSummaryGoal) -> Unit,
     onMakeRoom: (LearnerSummaryWaitingGoal) -> Unit,
     onDismiss: () -> Unit,
     navigator: AppNavigator,
@@ -272,7 +279,7 @@ private fun MenuItems(
                 trailingIcon = if (isSelected) ({ Icon(painterResource(R.drawable.ic_check), contentDescription = null) }) else null,
                 onClick = {
                     onDismiss()
-                    if (!isSelected) viewModel.select(goal.id)
+                    if (!isSelected) onSelect(goal)
                 },
                 modifier = Modifier.semantics { this.selected = isSelected },
             )
@@ -290,9 +297,9 @@ private fun MenuItems(
                                 stringResource(
                                     when {
                                         !goal.locked -> R.string.goal_switcher_ready_to_start
-                                        onePauseMakesRoom -> R.string.goal_switcher_pause_to_start
-                                        hasAccount -> R.string.planlink_make_room
-                                        else -> R.string.goal_switcher_starts_with_free_account
+                                        !hasAccount -> R.string.goal_switcher_starts_with_free_account
+                                        severalPauses -> R.string.planlink_make_room
+                                        else -> R.string.goal_switcher_pause_to_start
                                     },
                                 ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -347,17 +354,8 @@ private fun MenuItems(
     )
 }
 
-/** What the switcher couldn't do: switch to a goal, or start a waiting one. */
-enum class SwitcherFailure(
-    @param:StringRes val message: Int,
-) {
-    Switch(R.string.goal_switcher_failed),
-    Start(R.string.goal_switcher_start_failed),
-}
-
 class GoalSwitcherViewModel(
-    private val app: AppContainer,
-    private val onboarding: OnboardingStore = app.onboarding,
+    private val onboarding: OnboardingStore,
 ) : ViewModel() {
     /** This visit to the tab the switcher tops: a goal it started opens, or the sheet says it failed, only on it. */
     val visit = Visit()
@@ -373,28 +371,17 @@ class GoalSwitcherViewModel(
     /** A goal the Make room sheet started: the sheet closes and its setup opens, only while that sheet is the one open. */
     val startedFromSheet = makeRoomSheet.outcome<String>()
 
-    /** A switch or a start that failed on this visit, which the tab's frame says in the app's snackbars. */
-    val failed = visit.outcome<SwitcherFailure>()
+    val failed = visit.outcome<Unit>()
 
     private var starting = false
 
-    /** The goal a start from the Make room sheet pauses, while that request runs. */
+    /** The goal the Make room sheet pauses, while that request runs. */
     var pausing by mutableStateOf<UUID?>(null)
         private set
 
     val makeRoomFailed get() = makeRoomFailure.value != null
 
     fun forgetMakeRoomFailure() = makeRoomFailure.clear()
-
-    fun select(goalId: UUID) {
-        val session = app.sessions.current
-        val asked = visit.number
-        viewModelScope.launch {
-            val saved = app.switchGoal(goalId)
-            // A switch its session didn't outlive (sign-out, another account) isn't the next learner's to retry.
-            if (saved == false && app.sessions.current == session) failed.send(asked, SwitcherFailure.Switch)
-        }
-    }
 
     /**
      * Starts a goal its card left waiting, then asks its setup; one that didn't start stays listed.
@@ -413,15 +400,32 @@ class GoalSwitcherViewModel(
         viewModelScope.launch {
             when (val outcome = onboarding.createGoals(waiting.input.toGoalCreateInput(pauseGoalId))) {
                 is WriteOutcome.Done -> {
-                    (if (pauseGoalId != null) startedFromSheet else started).send(asked, outcome.value)
+                    (if (pauseGoalId != null) startedFromSheet else started).send(asked, outcome.value.first())
                 }
 
                 WriteOutcome.Obsolete -> {}
 
                 else -> {
-                    if (pauseGoalId == null) failed.send(asked, SwitcherFailure.Start) else makeRoomFailure.send(asked, Unit)
+                    if (pauseGoalId == null) failed.send(asked, Unit) else makeRoomFailure.send(asked, Unit)
                 }
             }
+            pausing = null
+            starting = false
+        }
+    }
+
+    /** One of several pauses the waiting goal needs; the refreshed allowance then says what's left. */
+    fun pause(
+        goalId: UUID,
+        pause: suspend (UUID) -> Boolean,
+    ) {
+        if (starting) return
+        starting = true
+        pausing = goalId
+        makeRoomFailure.clear()
+        val asked = makeRoomSheet.number
+        viewModelScope.launch {
+            if (!pause(goalId)) makeRoomFailure.send(asked, Unit)
             pausing = null
             starting = false
         }
@@ -468,5 +472,4 @@ private fun GoalLine(goal: LearnerSummaryGoal) {
 
 /** An exam's last stretch, the only time its days are counted. */
 private const val LAST_DAYS = 30
-private val TITLE_WIDTH = 240.dp
 private val MENU_WIDTH = 320.dp

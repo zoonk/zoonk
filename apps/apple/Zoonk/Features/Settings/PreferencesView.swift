@@ -196,7 +196,7 @@ struct SettingsSaveError: View {
     Section {
       FailureLine(
         message: LocalizedStringResource(
-          "That didn't save. Try again.", table: "Settings"),
+          "That didn’t save. Try again.", table: "Settings"),
         systemImage: "exclamationmark.circle")
     }
   }
@@ -214,7 +214,7 @@ struct SettingsLoadingState<Value: Equatable & Sendable>: View {
       StateMessage {
         Label {
           Text(
-            "Couldn't load this page", tableName: "Settings",
+            "Couldn’t load this page", tableName: "Settings",
             comment: "Title shown when a settings page couldn't load")
         } icon: {
           Image(systemName: "wifi.exclamationmark")

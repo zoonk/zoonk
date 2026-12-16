@@ -3,9 +3,10 @@
 {
   "goal_switcher_current_goal": "35b2fd9700809f5d494460189836e9605939104e26ce7fe9d3a239b4847285c6",
   "goal_switcher_explore_courses": "e8e7eb866134c1764f0239481cd1d9a870505de8431454cba13e7263a65f9b5d",
-  "goal_switcher_failed": "35b8b7b5eb0403df6631f4557848ebeb3f8eebbe5c88356702076d9fb89ed610",
+  "goal_switcher_failed": "593ade12f754598b4390391ee7d88bf1893c5c08615c737b5de1222eaa0dd0f3",
   "goal_switcher_finished": "a4975bfd831f6ec0cfff927cf2daf13b807e013ecf61ac8ce1e2d3cceed1511c",
-  "goal_switcher_make_room_description": "1bd34cdc155058a290c0de65e28eea0d795f11134edb6636e8a39dd3716f499f",
+  "goal_switcher_make_room_description": "90bb6b1478009afe740877a2c1759b34b710ea766f05722bcf8c004b8ad51636",
+  "goal_switcher_make_room_several": "3e8036dc03e7831a987e9fe29429d9a884888c196a2a2c0afc6c0f9983ab0cf8",
   "goal_switcher_make_room_subscribe": "7d3c8338f8e62e721cd879500887890c16dc1f7955f12dce45f2ebf3594d6650",
   "goal_switcher_make_room_title": "010df4274e5d3e40e64d0edae0ae08190fae2b565fd931f48df0e8e03a627dc6",
   "goal_switcher_pause": "f51acec5fdea104301c50bc3927f6b3653a1eb586daf5b3b80f6855b76067b41",
@@ -14,7 +15,7 @@
   "goal_switcher_paused": "d652798bbcb1b22361ad8a10187f49a4172ba096129303b441bbde06483b6488",
   "goal_switcher_quick_explanations": "d8615c6ab8afd1d26588b16125c4fde0e14514097b848701a48f7cbefa69cc6b",
   "goal_switcher_ready_to_start": "d9a390cb49631755bb2b1aace580fa5745bd611642e2cbe791452fcea78d4b39",
-  "goal_switcher_start_failed": "8248d661c94d4bda28efd8c58e902e865b34635249ced2803f8fac7f5734eb26",
+  "goal_switcher_start_failed": "9eaae9bfc423c65c7568784a669086ccea383bddd779f38ce73223a55b7c8ade",
   "goal_switcher_start_goal": "7a69d8df7bba149a2cde6b2c6ac5caf359eb703607886b215915c9dabddcd15f",
   "goal_switcher_starts_with_free_account": "1a4055863e4acd3c87afdb763b6b1c621159eff350ba08d391b3f7eea210d4d7",
   "goal_switcher_your_goals": "0d4c9016961deb7230e39a413edb2a277b4249992d38986804681fdb1d277b5a"
@@ -41,6 +42,8 @@
     <!-- The title of the sheet that lists the goals the learner can pause; %1$s is the name of the goal waiting to start. -->
     <string name="goal_switcher_make_room_title">%1$s 목표를 위한 자리 만들기</string>
     <string name="goal_switcher_make_room_description">동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목표를 시작하려면 다른 목표 하나를 일시 중지하세요.</string>
+    <!-- To a learner who studies more goals than the limit and wants to start one more. %1$s is the most goals at once, such as 3; %2$s counts how many goals to pause first, always 2 or more, and never names one goal. "Start" is to begin studying the goal, not to create it. -->
+    <string name="goal_switcher_make_room_several">한 번에 %1$s개 목표까지 학습할 수 있어요. 이 목표를 시작하려면 목표 %2$s개를 일시 중지해 주세요.</string>
     <!-- Over the Subscribe button in the sheet that asks the learner to pause a goal to start another. -->
     <string name="goal_switcher_make_room_subscribe">또는 구독하면 목표를 더 많이 동시에 공부할 수 있어요.</string>
     <!-- Button beside a goal the learner follows: it pauses that goal. -->

@@ -51,7 +51,7 @@ internal fun LessonStory(
     ending: LessonEnding,
     viewModel: LessonPlayerViewModel,
     exits: LessonPlayerExits,
-    menu: @Composable RowScope.() -> Unit,
+    unsaved: @Composable RowScope.() -> Unit,
 ) {
     val segments = state.screen().segments
     val correct = segments.count { it == TaskSegment.Right }
@@ -76,13 +76,13 @@ internal fun LessonStory(
             navigate = exits::open,
             goalId = goalId,
             testedOut = testedOut,
-            headerActions = menu,
+            headerActions = unsaved,
             next = next,
             extra = offer,
             fallbackEnding =
                 offer?.let { draw ->
                     @Composable { story ->
-                        LessonEnd(story, lesson, ending, null, draw, exits, menu) { main ->
+                        LessonEnd(story, lesson, ending, null, draw, exits, unsaved) { main ->
                             Button(onClick = goOn, modifier = main) { Text(stringResource(R.string.steps_continue)) }
                         }
                     }
@@ -101,10 +101,10 @@ internal fun LessonStory(
         navigate = exits::open,
         goalId = goalId,
         testedOut = testedOut,
-        headerActions = menu,
+        headerActions = unsaved,
         ending =
             if (hasEnd) {
-                { story -> LessonEnd(story, lesson, ending, reveal, offer, exits, menu) }
+                { story -> LessonEnd(story, lesson, ending, reveal, offer, exits, unsaved) }
             } else {
                 null
             },
@@ -120,7 +120,7 @@ private fun LessonEnd(
     reveal: LibraryLessonCompletionPlanReveal?,
     offer: (@Composable () -> Unit)?,
     exits: LessonPlayerExits,
-    menu: @Composable RowScope.() -> Unit,
+    unsaved: @Composable RowScope.() -> Unit,
     mainAction: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val guestActions = ending.guest && reveal == null && mainAction == null
@@ -128,7 +128,7 @@ private fun LessonEnd(
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
-        actions = menu,
+        actions = unsaved,
         bottomBar = {
             TaskActionBar {
                 TaskActions(back = back?.let { { StepBackButton(onClick = it) } }) { main ->
@@ -209,10 +209,15 @@ private fun CompletionLinks(
     modifier: Modifier = Modifier,
 ) {
     val next = ending.nextLessonId
-    if (next != null) {
-        OutlinedButton(onClick = exits::close) {
-            Text(stringResource(if (lesson.targetLanguage != null) R.string.player_back_to_unit else R.string.player_back_to_chapter))
-        }
+    val chapter = lesson.chapterId
+    if (next != null && chapter != null) {
+        val (route, label) =
+            if (lesson.targetLanguage != null) {
+                AppRoute.LanguageUnit(chapter) to R.string.player_back_to_unit
+            } else {
+                AppRoute.Chapter(chapter) to R.string.player_back_to_chapter
+            }
+        OutlinedButton(onClick = { exits.replace(route) }) { Text(stringResource(label)) }
     }
     Button(onClick = { if (next != null) exits.replace(AppRoute.Lesson(next)) else exits.close() }, modifier = modifier) {
         Text(stringResource(if (next != null) R.string.player_next_lesson else R.string.player_action_continue))

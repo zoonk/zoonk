@@ -6,16 +6,19 @@ import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { z } from "zod";
 import { deviceStorage } from "../_utils/device-storage";
+import { sameMockAnswer } from "./mock-answer-progress";
 
 const unsentMockDraftSchema = z.object({
   answer: mockAnswerSchema.nullable(),
+  blankPicked: z.boolean().optional(),
   durationMs: z.int().min(0),
   edit: mockAnswerEditSchema.optional(),
   flagged: z.boolean(),
   itemId: z.string().min(1),
 });
 
-export type PendingMockDraft = MockDraft & Pick<z.infer<typeof unsentMockDraftSchema>, "edit">;
+export type PendingMockDraft = MockDraft &
+  Pick<z.infer<typeof unsentMockDraftSchema>, "blankPicked" | "edit">;
 
 const storedMockDraftSchema = z.object({ draft: unsentMockDraftSchema, keptAt: z.int().min(0) });
 
@@ -41,7 +44,7 @@ function isSameDraft(first: PendingMockDraft, second: PendingMockDraft): boolean
     first.flagged === second.flagged &&
     first.edit?.writer === second.edit?.writer &&
     first.edit?.order === second.edit?.order &&
-    JSON.stringify(first.answer) === JSON.stringify(second.answer)
+    sameMockAnswer(first.answer, second.answer)
   );
 }
 

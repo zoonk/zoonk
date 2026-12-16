@@ -46,6 +46,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.DRAFT_ID
+import com.zoonk.android.feature.onboarding.EXAM_GOAL_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
@@ -59,9 +60,11 @@ import com.zoonk.android.feature.onboarding.failedDraft
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.android.feature.onboarding.readingDraft
 import com.zoonk.android.feature.onboarding.understoodDraft
+import com.zoonk.android.feature.research.uploadAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -143,10 +146,11 @@ class StartGoalFlowTest {
     private fun show(
         route: AppRoute.StartGoal = AppRoute.StartGoal(),
         caps: AllowanceResponse? = null,
+        readCaps: () -> AllowanceResponse? = { caps },
     ) {
         cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
-        store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
-        val allowance = cache.resource(Audience.SignedIn) { caps }
+        val allowance = cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance)) { readCaps() }
+        store = OnboardingStore(api, cache, session, allowance = allowance) { SignInResult.SignedIn }
         rule.setContent {
             backDispatcher = requireNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             hostExtras = (LocalViewModelStoreOwner.current as HasDefaultViewModelProviderFactory).defaultViewModelCreationExtras
@@ -196,7 +200,7 @@ class StartGoalFlowTest {
 
     private fun sendGoal(words: String) {
         rule.onNode(hasSetTextAction()).performTextInput(words)
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
     }
 
     @Test
@@ -295,6 +299,36 @@ class StartGoalFlowTest {
         rule.mainClock.advanceTimeBy(READ_CHECK_MS * 2)
         rule.waitForIdle()
         assertEquals(listOf(photo.id, photo.id), api.sourceReads)
+    }
+
+    @Test
+    fun aReusedFileLeavesTheOtherFileCountedWhileItUploads() = overlappingUploads(reusedFirst = true)
+
+    @Test
+    fun aNewFileLeavesTheLastSlotReservedUntilTheDuplicateReturns() = overlappingUploads(reusedFirst = false)
+
+    private fun overlappingUploads(reusedFirst: Boolean) {
+        val reused = CompletableDeferred<ApiException?>()
+        val fresh = CompletableDeferred<ApiException?>()
+        api.attachTurns += listOf(reused, fresh)
+        api.uploadIds += listOf(UPLOAD_ID, FILE_ID)
+        show { uploadAllowance(if (fresh.isCompleted) 1 else 2) }
+        addFile()
+        addFile()
+        val clip = rule.onNodeWithContentDescription(appString(R.string.onboarding_attach_material))
+        clip.assertDoesNotExist()
+        rule.runOnUiThread { (if (reusedFirst) reused else fresh).complete(null) }
+        rule.waitForIdle()
+        if (reusedFirst) {
+            clip.assertExists()
+            rule.onNodeWithText(appPlural(R.plurals.onboarding_uploads_left, 1, "1")).assertExists()
+        } else {
+            clip.assertDoesNotExist()
+        }
+        rule.runOnUiThread { (if (reusedFirst) fresh else reused).complete(null) }
+        rule.waitForIdle()
+        rule.onNodeWithText(appPlural(R.plurals.onboarding_uploads_left, 1, "1")).assertExists()
+        clip.assertExists()
     }
 
     @Test
@@ -962,6 +996,54 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun backWhileSendingKeepsTheEditedGoalWhenTheDraftArrives() {
+        val reply = CompletableDeferred<Unit>()
+        api.understood = {
+            reply.await()
+            readingDraft(prompt = it)
+        }
+        show()
+        sendGoal("learn Portuguese")
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("learn Portuguese").performTextReplacement("learn Brazilian Portuguese")
+        reply.complete(Unit)
+        rule.waitForIdle()
+
+        rule.onNodeWithText("learn Brazilian Portuguese").assertIsDisplayed()
+        assertFalse(store.wasSentHere(DRAFT_ID))
+    }
+
+    @Test
+    fun aLateFailureAfterSystemBackLeavesTheReplacementSendAlone() {
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        api.understood = {
+            if (it == "learn Portuguese") {
+                first.await()
+                throw ApiException(ApiError.Network)
+            }
+            second.await()
+            understoodDraft(prompt = it)
+        }
+        show()
+        sendGoal("learn Portuguese")
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.onNode(hasSetTextAction()).performTextReplacement("learn Brazilian Portuguese")
+        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
+        rule.waitForIdle()
+
+        first.complete(Unit)
+        rule.waitForIdle()
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+        second.complete(Unit)
+        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        assertEquals(listOf("learn Portuguese", "learn Brazilian Portuguese"), api.understandCalls.map { it.goal })
+    }
+
+    @Test
     fun leavingADraftTakesBackWhatItsTapAllowed() {
         api.understood = { readingDraft(prompt = it) }
         show()
@@ -990,6 +1072,195 @@ class StartGoalFlowTest {
 
         assertEquals(1, api.created.size)
         assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
+    }
+
+    private fun returnToConfirmedCard() {
+        val route = AppRoute.StartGoal(draftId = DRAFT_ID)
+        show(route)
+        rule.runOnIdle { navigator.open(route) }
+        confirmAndReturn(route)
+    }
+
+    private fun confirmAndReturn(route: AppRoute.StartGoal) {
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        rule.runOnIdle {
+            assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
+            navigator.back()
+            assertEquals(route, navigator.currentRoute)
+        }
+        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        assertTrue(api.releases.isEmpty())
+        assertTrue(api.archived.isEmpty())
+    }
+
+    @Test
+    fun confirmingAgainResumesTheSameGoalEvenWhenItTookTheLastSlot() {
+        api.draft = understoodDraft(activeGoalsLeft = 1)
+        returnToConfirmedCard()
+        api.draft = understoodDraft(activeGoalsLeft = 0).copy(goalId = UUID.fromString(GOAL_ID))
+        rule.runOnIdle { store.drafts[DRAFT_ID].invalidate() }
+
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        assertEquals(1, api.created.size)
+        assertTrue(api.releases.isEmpty())
+        assertTrue(api.archived.isEmpty())
+    }
+
+    @Test
+    fun submittingTheSameMaterialWithPrefilledWordsOrTheSameIntentKeepsTheConfirmedGoal() {
+        val source = draftSource("Exam notes")
+        api.draft =
+            understoodDraft(prompt = appString(R.string.onboarding_material_goal_exam, source.title)).copy(
+                materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
+                sources = listOf(source),
+            )
+        returnToConfirmedCard()
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.onNode(hasSetTextAction()).performTextReplacement("")
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_intent_exam)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        assertEquals(1, api.created.size)
+        assertTrue(api.releases.isEmpty())
+        assertTrue(api.understandCalls.isEmpty())
+    }
+
+    @Test
+    fun resubmittingAConfirmedGoalClearsTheMaterialThatBackPutInTheBox() {
+        val notes = draftSource("Notes.pdf", id = UUID.fromString(UPLOAD_ID))
+        api.draft = understoodDraft(prompt = "test on Friday").copy(sources = listOf(notes))
+        api.understood = { api.draft }
+        val route = AppRoute.StartGoal()
+        show(route)
+        rule.runOnIdle { navigator.open(route) }
+        addFile()
+        rule.onNode(hasSetTextAction()).performTextInput(api.draft.prompt)
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        confirmAndReturn(route)
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(listOf(notes.id), api.material.sources.map { it.id })
+
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        assertEquals(1, api.understandCalls.size)
+        assertTrue(api.releases.isEmpty())
+        assertTrue(api.material.sources.isEmpty())
+    }
+
+    @Test
+    fun onlySavingTheCorrectionReplacesTheGoalsFromThisCard() {
+        api.draft = understoodDraft(understanding = goalsUnderstanding(details = """{"onboardingId":"$DRAFT_ID","targetScore":"160"}"""))
+        returnToConfirmedCard()
+
+        val label = appString(R.string.onboarding_row_target_score)
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
+        rule.onNodeWithContentDescription(label).performTextReplacement("170")
+        assertTrue(api.releases.isEmpty())
+        assertTrue(api.archived.isEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
+        rule.waitForIdle()
+
+        val (draftId, input) = api.releases.single()
+        assertEquals(DRAFT_ID, draftId)
+        assertEquals(listOf(UUID.fromString(GOAL_ID)), input.goalIds)
+        assertTrue(api.archived.isEmpty())
+        assertEquals(1, api.revisions.size)
+    }
+
+    @Test
+    fun aGuestWhoUsedTheirLastGoalCanResumeItAfterTryingToCorrectIt() {
+        hasAccount = false
+        api.draft = understoodDraft(understanding = goalsUnderstanding(details = """{"onboardingId":"$DRAFT_ID","targetScore":"160"}"""))
+        returnToConfirmedCard()
+        val limit =
+            buildJsonObject {
+                put("period", "total")
+                put("resource", "goal")
+                put("tier", "guest")
+            }
+        api.refusal = ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 403, buildJsonObject { put("limit", limit) })
+        val label = appString(R.string.onboarding_row_target_score)
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
+        rule.onNodeWithContentDescription(label).performTextReplacement("170")
+        rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
+
+        rule.onNodeWithText(appString(R.string.onboarding_create_account)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        assertEquals(1, api.created.size)
+        assertTrue(api.revisions.isEmpty())
+        assertEquals(1, api.releases.size)
+        assertTrue(api.archived.isEmpty())
+    }
+
+    @Test
+    fun rewritingTheConfirmedWordsKeepsTheMaterialAndReplacesTheGoalOnce() {
+        val source = draftSource("Exam notes")
+        api.draft = understoodDraft(understanding = twoGoals()).copy(sources = listOf(source))
+        val first = api.createResult.goals.single()
+        api.createResult = api.createResult.copy(goals = listOf(first, first.copy(id = UUID.fromString(EXAM_GOAL_ID))))
+        returnToConfirmedCard()
+        rule.onNodeWithText(appString(R.string.onboarding_fix_something)).performClick()
+        rule.onNode(hasSetTextAction()).performTextReplacement("Pass the California bar exam")
+        assertTrue(api.releases.isEmpty())
+        assertTrue(api.archived.isEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_read_again)).performClick()
+        rule.waitForIdle()
+
+        assertTrue(api.releases.isEmpty())
+        val input = requireNotNull(api.understandCalls.single().replacing)
+        assertEquals(UUID.fromString(DRAFT_ID), input.draftId)
+        assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID).map(UUID::fromString), input.goalIds)
+        assertTrue(api.archived.isEmpty())
+        assertEquals(listOf(source.id), api.understandCalls.single().sourceIds)
+        assertEquals("Pass the California bar exam", api.understandCalls.single().goal)
+    }
+
+    @Test
+    fun losingTheRewriteReplyDoesNotReopenTheArchivedGoal() {
+        api.draft = understoodDraft()
+        returnToConfirmedCard()
+        api.refusal = ApiException(ApiError.Unavailable)
+        rule.runOnIdle { vm().rewrite(api.draft, "study statistics", "en") }
+        rule.waitForIdle()
+        api.refusal = null
+        val fresh =
+            api.createResult.goals
+                .single()
+                .copy(id = UUID.fromString(EXAM_GOAL_ID))
+        api.createResult = api.createResult.copy(goals = listOf(fresh))
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(EXAM_GOAL_ID), navigator.currentRoute) }
+        assertEquals(2, api.created.size)
+    }
+
+    @Test
+    fun rewritingAfterThePlanWasRevealedCannotArchiveIt() {
+        api.draft = understoodDraft()
+        returnToConfirmedCard()
+        api.draft = api.draft.copy(goalId = UUID.fromString(GOAL_ID))
+        api.refusal = ApiException(ApiError.Unavailable, status = 409)
+        rule.runOnIdle { vm().rewrite(api.draft, "study statistics", "en") }
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+
+        assertTrue(api.releases.isEmpty())
+        assertEquals(1, api.created.size)
+        assertTrue(api.archived.isEmpty())
+        assertEquals(
+            UUID.fromString(DRAFT_ID),
+            api.understandCalls
+                .single()
+                .replacing
+                ?.draftId,
+        )
     }
 
     @Test

@@ -294,11 +294,11 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   await page.goto("/today");
 
   await expect(
-    page.getByRole("button", { name: /^Mock exam\b.*, counts toward a mission$/u }),
+    page.getByRole("link", { name: /^Mock exam\b.*, counts toward a mission$/u }),
   ).toBeVisible();
 
   await expect(page.getByText("Then: Percentages", { exact: true })).toBeVisible();
-  await expect(findTodayStart(page)).toHaveAccessibleName("Start");
+  await expect(page.getByRole("link", { name: "View test" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -309,4 +309,70 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   await expect(
     prisma.goalSetStop.findFirstOrThrow({ where: { kind: "mock", set: { goalId: goal.id } } }),
   ).resolves.toMatchObject({ blockId: null, status: "skipped" });
+});
+
+test("Today opens the written day for a decision and moving it leaves the clock stopped", async ({
+  browser,
+}) => {
+  const exam = getStructure({ written: true });
+
+  const blueprint = await examBlueprintFixture({
+    structure: {
+      ...exam,
+      mock: {
+        ...exam.mock,
+        sections: [
+          {
+            day: 1,
+            kind: "written",
+            minutes: 210,
+            name: "Written test",
+            questions: null,
+            tasks: [{ count: 2, description: "Explain the ruling", key: "case", lines: 30 }],
+          },
+          { day: 2, kind: "objective", minutes: 30, name: "Mathematics", questions: 8 },
+        ],
+        timeLimitMinutes: 240,
+      },
+    },
+  });
+
+  const { goal, lesson, user } = await createStudySet({
+    goal: { examBlueprintId: blueprint.id, kind: "exam", title: "Public service exam" },
+  });
+
+  await Promise.all([
+    seedMockStop(goal.id),
+    prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    }),
+  ]);
+
+  const page = await openAs(browser, user);
+
+  try {
+    await page.goto("/today");
+    await page.getByRole("link", { name: /^Written test\b/u }).click();
+    const intro = page.locator('[data-slot="next-stop"]');
+
+    await expect(intro).toContainText("Written test");
+    await expect(intro).toContainText("2 × Explain the ruling");
+    await expect(intro).toContainText(/3\s*hr\s*30\s*min/u);
+    await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeEnabled();
+
+    await page.getByRole("button", { name: "Move after the next set of lessons" }).click();
+
+    await expect(intro).toContainText(lesson.title);
+
+    await page.goto("/today");
+
+    await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      requestedMock: null,
+    });
+  } finally {
+    await page.context().close();
+  }
 });

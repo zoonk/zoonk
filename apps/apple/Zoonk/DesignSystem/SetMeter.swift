@@ -5,6 +5,8 @@ import SwiftUI
 /// never reads as something left to do. The day's review isn't a stop of the set, so while it comes
 /// next the ring stays on the stop after it.
 struct SetMeter: View {
+  @Environment(\.colorSchemeContrast) private var contrast
+
   let next: NextSet
   /// 6 in a page, 4 over a task.
   var height = 6.0
@@ -17,9 +19,13 @@ struct SetMeter: View {
 
       MeterParts(
         parts: counted.map { stop in
-          MeterParts.Part(
-            fill: stop.isOver ? .color(.success) : .share(stop.answeredShare),
-            ringed: stop.key == next.placeKey && !stop.isOver)
+          if stop.isOver {
+            return MeterParts.Part(fill: .color(.success))
+          }
+          if stop.key == next.placeKey {
+            return MeterParts.Part(fill: .share(stop.answeredShare), ringed: true)
+          }
+          return MeterParts.Part(fill: .color(.studyTrack(contrast)))
         }, height: height
       )
       .accessibilityElement()

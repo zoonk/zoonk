@@ -102,11 +102,11 @@ test.describe("Testing what you know from the plan", () => {
 
     await page.screenshot({ path: testInfo.outputPath("placement-result.png") });
 
-    await page.getByRole("button", { exact: true, name: "Undo" }).click();
+    await page.getByRole("button", { exact: true, name: "Restore lessons" }).click();
 
     await expect(page.getByRole("heading", { name: "No lessons skipped" })).toBeVisible();
     await expect(page.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
-    await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
+    await expect(page.getByRole("button", { exact: true, name: "Restore lessons" })).toBeHidden();
     await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeEnabled();
 
     await page.screenshot({ path: testInfo.outputPath("placement-undo.png") });
@@ -145,13 +145,13 @@ test.describe("Testing what you know from the plan", () => {
         // this visit has read where the test is.
         await atQuestion(page, 1);
 
-        await expect(page.getByRole("button", { name: "I don't know yet" })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "I don’t know yet" })).toBeDisabled();
       },
     });
 
     await atQuestion(page, 2);
 
-    await expect(page.getByRole("button", { name: "I don't know yet" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "I don’t know yet" })).toBeEnabled();
   });
 
   test("an answer to a question another device moved past opens where the test is now", async ({
@@ -170,11 +170,11 @@ test.describe("Testing what you know from the plan", () => {
     await answerRight(other);
     await atQuestion(other, 2);
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
     await atQuestion(page, 2);
 
-    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeHidden();
+    await expect(page.getByText("Not saved yet")).toBeHidden();
   });
 
   test("reopens a test-out whose last answer was saved before finishing, and its Try again scores it", async ({
@@ -221,14 +221,14 @@ test.describe("Testing what you know from the plan", () => {
     await page.getByRole("radio", { name: /Test out of B2/u }).click();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
-    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
+    await expect(page.getByText("Not saved yet")).toBeVisible();
 
     const retry = page.getByRole("button", { exact: true, name: "Try again" });
 
     await expectHydrated(retry);
     await retry.click();
 
-    await expect(page.getByRole("heading", { name: "Not yet, and that's fine" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your next lessons" })).toBeVisible();
 
     const finished = await prisma.testOut.findUniqueOrThrow({ where: { id: attemptId } });
 
@@ -249,6 +249,8 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   await expect(page.getByRole("heading", { name: "Where would you like to start?" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Test/u })).toBeChecked();
   await expect(page.getByRole("radio", { name: /^First lesson/u })).not.toBeChecked();
+
+  await expect(testLeave(page)).toBeVisible();
 
   await page.screenshot({ path: testInfo.outputPath("offer-cards.png") });
   await page.getByRole("button", { exact: true, name: "Start" }).click();
@@ -285,7 +287,7 @@ test("Leave opens Today while an onboarding answer is still on its way", async (
   await expectHydrated(start);
   await start.click();
   await atQuestion(page, 1);
-  const skip = page.getByRole("button", { name: "I don't know yet" });
+  const skip = page.getByRole("button", { name: "I don’t know yet" });
   const leave = testLeave(page);
   await expectHydrated(skip);
   await expectHydrated(leave);

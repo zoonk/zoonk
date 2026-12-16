@@ -1,6 +1,5 @@
 import "server-only";
 import { sendPlusTwiceEmail } from "@zoonk/auth/stripe/duplicate-plus-emails";
-import { endWebPlusBesideStorePlus } from "@zoonk/auth/stripe/settle-web-plus";
 import { prisma } from "@zoonk/db";
 
 /**
@@ -8,6 +7,7 @@ import { prisma } from "@zoonk/db";
  * bridges pass the store chain's owner.
  */
 export async function endWebPlusBesideStore(userId: string): Promise<void> {
+  const { endWebPlusBesideStorePlus } = await import("@zoonk/auth/stripe/settle-web-plus");
   await endWebPlusBesideStorePlus({ userId });
 }
 

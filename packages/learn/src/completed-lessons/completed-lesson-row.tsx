@@ -4,20 +4,19 @@ import {
   type CompletedLesson,
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
+import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CalendarDaysIcon } from "lucide-react";
-import { useFormatter } from "next-intl";
 import {
   ListRow,
-  ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowLinkWithAction,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
+import { useFormatIsoDate } from "../_utils/iso-date";
 import { LessonSaveButton } from "../saved-lessons/lesson-save-button";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
 import { SavedBookmarkIcon } from "../saves/save-button";
@@ -53,9 +52,7 @@ export function GroupDot({ tone }: { tone: string | undefined }) {
   );
 }
 
-const DAY_START = "YYYY-MM-".length;
-
-/** The bookmark's box, empty, so a row without one ends its date where the others do. */
+/** The bookmark's box, empty, so an unavailable lesson leaves the same room for its title. */
 function BookmarkSpace() {
   return (
     <span
@@ -70,17 +67,6 @@ function BookmarkSpace() {
   );
 }
 
-function LessonDay({ date }: { date: string }) {
-  const format = useFormatter();
-
-  return (
-    <time className="inline-flex items-center gap-1 tabular-nums" dateTime={date}>
-      <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
-      {format.number(Number(date.slice(DAY_START)))}
-    </time>
-  );
-}
-
 /** Its bookmark saves the lesson for later without opening it. */
 export function LessonRow({
   href,
@@ -89,27 +75,34 @@ export function LessonRow({
   tones,
 }: {
   href: string;
-  lesson: CompletedLesson;
+  lesson: CompletedLesson | SavedLesson;
+  /** Null without a goal to keep saves in. */
   saves: LessonSaves | null;
-  tones: GroupTones;
+  tones?: GroupTones;
 }) {
-  const state = { saved: lesson.saved, target: lesson.lessonId };
+  const formatDate = useFormatIsoDate();
+  const finished = "finishedOn" in lesson ? lesson.finishedOn : null;
+  const state = { saved: "saved" in lesson ? lesson.saved : true, target: lesson.lessonId };
 
   const body = (
     <>
-      {tones.size > 0 && (
+      {tones && tones.size > 0 && "group" in lesson && (
         <ListRowLeading className="size-4">
           <GroupDot tone={lesson.group === null ? undefined : tones.get(lesson.group)} />
         </ListRowLeading>
       )}
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{lesson.title}</ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing>
-          <LessonDay date={lesson.finishedOn} />
-        </ListRowTrailing>
-      </ListRowBody>
+      <ListRowContent>
+        <ListRowTitle>{lesson.title}</ListRowTitle>
+        {(finished || lesson.chapterTitle) && (
+          <ListRowDescription>
+            {finished && (
+              <time dateTime={finished}>{formatDate(finished, "row", { year: "always" })}</time>
+            )}
+            {finished && lesson.chapterTitle && " · "}
+            {lesson.chapterTitle}
+          </ListRowDescription>
+        )}
+      </ListRowContent>
     </>
   );
 

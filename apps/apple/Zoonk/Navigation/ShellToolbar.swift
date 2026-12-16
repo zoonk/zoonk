@@ -4,20 +4,21 @@ struct ShellToolbar: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+  @Environment(\.stacksContent) private var isStacked
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
-  /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
+  /// chevron (34), the gap the bar leaves before its next item (12), the belt and level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
-  /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
-  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
-  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
+  /// compact label reserves room for the belt's color below the number.
+  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 320
+  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 248
   private let tabsInBar: CGFloat = 470
   private let besideNameByTabs: CGFloat = 60
-  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
+  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 260
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
   let isShown: Bool
@@ -29,16 +30,19 @@ struct ShellToolbar: ViewModifier {
       measured(content).toolbar {
         items(
           goal: goal.visibilityPriority(.high),
-          account: account.visibilityPriority(.high),
+          account: account(at: .topBarPinnedTrailing),
           level: level.visibilityPriority(.low))
       }
     } else {
-      measured(content).toolbar { items(goal: goal, account: account, level: level) }
+      measured(content).toolbar {
+        items(goal: goal, account: account(at: .topBarTrailing), level: level)
+      }
     }
   }
 
   private func measured(_ content: Content) -> some View {
     content
+      .toolbar(removing: learner.summary.value == nil ? nil : .title)
       .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
       .onPreferenceChange(ScreenOptionsKey.self) { hasScreenOptions = $0 }
   }
@@ -57,15 +61,17 @@ struct ShellToolbar: ViewModifier {
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
   }
 
-  /// The centered tabs can leave a narrow end even on a regular-width screen. Like main, the
-  /// visible level can show only its number when there isn't room for the words.
+  /// Keep "Account level" when accessibility sizes or the page's own options can push the belt
+  /// into overflow, including beside the iPad tabs.
   private var isLevelInWords: Bool {
+    if hasScreenOptions || isStacked { return true }
+
     if tabBarPlacement == .topBar {
       guard let barWidth else { return false }
       return (barWidth - tabsInBar) / 2 >= barEndWithLevelInWords
     }
 
-    guard horizontalSizeClass == .compact, !hasScreenOptions else {
+    guard horizontalSizeClass == .compact else {
       return true
     }
 
@@ -126,8 +132,8 @@ struct ShellToolbar: ViewModifier {
     }
   }
 
-  private var account: some ToolbarContent {
-    ToolbarItem(placement: .topBarTrailing) {
+  private func account(at placement: ToolbarItemPlacement) -> some ToolbarContent {
+    ToolbarItem(placement: placement) {
       AccountToolbarButton {
         router.present(.account())
       }
@@ -143,6 +149,8 @@ private struct LevelButton: View {
 
   var body: some View {
     let belt = level.belt
+    let accountLevel = LocalizedStringResource(
+      "Account level \(level.level)", table: "Navigation", locale: .appLanguage)
 
     Button {
       router.open(.statistics())
@@ -151,11 +159,8 @@ private struct LevelButton: View {
     }
     .accessibilityLabel(
       Text(
-        "\(String(localized: belt.localizedTitle)), Level \(level.level.formatted(.number.locale(.appLanguage)))",
-        tableName: "Progress",
-        comment:
-          "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
-      )
+        verbatim: [String(localized: belt.localizedTitle), String(localized: accountLevel)].joined(
+          separator: ", "))
     )
     .accessibilityHint(Text(AppTab.statistics.title))
   }
@@ -182,7 +187,7 @@ private struct GoalSwitcherRetry: View {
     }
     .accessibilityLabel(
       Text(
-        "Your goals didn't load. Try again", tableName: "Navigation",
+        "Your goals didn’t load. Try again", tableName: "Navigation",
         comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
       ))
   }
@@ -198,13 +203,19 @@ private struct LevelLabel: View {
       Belt(belt: belt)
         .frame(width: 22)
 
-      if inWords {
-        Text(
-          "Level \(level)", tableName: "Navigation",
-          comment: "Beside the belt's dot in a wide top bar: the learner's level")
-      } else {
-        Text(verbatim: level.formatted(.number.locale(.appLanguage)))
+      // A text-only toolbar button takes just the first Text.
+      VStack(alignment: .leading, spacing: 0) {
+        if inWords {
+          Text(
+            "Account level \(level)", tableName: "Navigation",
+            comment: "Beside the belt in the top bar: this level is shared across goals.")
+        } else {
+          Text(verbatim: level.formatted(.number.locale(.appLanguage)))
+        }
+        Text(belt.shortTitle).font(.caption2)
       }
+      .font(.caption.weight(.medium))
+      .lineLimit(1)
     }
   }
 }
@@ -228,6 +239,7 @@ struct GoalSwitcher: View {
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
+  var activeOnly = false
 
   private var nameWidth: CGFloat {
     shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
@@ -288,7 +300,18 @@ struct GoalSwitcher: View {
     let followed = summary.followedGoals
     let explanations = summary.openExplanations
 
-    if GoalSwitcher.startsPlainly(
+    if activeOnly {
+      Menu {
+        ForEach(followed.filter { $0.status == .active }, id: \.id) { goal in
+          Toggle(isOn: isShown(goal)) {
+            Text(goal.displayName)
+          }
+        }
+      } label: {
+        Text("Your goals", tableName: "Navigation")
+      }
+      .buttonStyle(.mainAction)
+    } else if GoalSwitcher.startsPlainly(
       followed: followed.count, waiting: summary.waitingGoals.count,
       explanations: explanations.count)
     {
@@ -338,16 +361,16 @@ struct GoalSwitcher: View {
                     comment:
                       "Status under a goal in the goal switcher that a guest typed with their goals but can't start yet, read like \"Starts with Plus\" under an account's waiting goal: a short status, not a button or a command. Without an account a learner follows one goal at a time; a free account (signed up, on the free plan, not the paid plan) follows more goals at once. This counts goals followed at the same time, not new goals started per day or month. The goal comes with them when they create the account. Tapping the row opens sign-up"
                   )
-                } else if goal.locked, let slots = settings.allowance.freshValue?.activeGoals,
-                  slots.used == slots.limit
+                } else if goal.locked,
+                  settings.allowance.value?.activeGoals.needsSeveralPauses == true
                 {
+                  makeRoomTitle
+                } else if goal.locked {
                   Text(
                     "Pause a goal to start it", tableName: "Navigation",
                     comment:
                       "Under a goal in the goal switcher that waits for room: another goal must be paused first"
                   )
-                } else if goal.locked {
-                  makeRoomTitle
                 } else {
                   Text(
                     "Ready to start", tableName: "Navigation",
@@ -492,11 +515,11 @@ struct GoalSwitcher: View {
     switch failure {
     case .start:
       Text(
-        "We couldn't start this goal. Try again.", tableName: "Navigation",
+        "We couldn’t start this goal. Try again.", tableName: "Navigation",
         comment: "A goal waiting in the goal switcher didn't start")
     case .switchGoal:
       Text(
-        "We couldn't switch goals. Try again.", tableName: "Navigation",
+        "We couldn’t switch goals. Try again.", tableName: "Navigation",
         comment: "Switching to another goal in the goal switcher didn't go through")
     }
   }

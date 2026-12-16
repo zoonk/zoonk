@@ -167,19 +167,11 @@ export function DetailProperties({ children }: { children: React.ReactNode }) {
   return <dl className="flex flex-col">{children}</dl>;
 }
 
-export function DetailProperty({
-  children,
-  label,
-  mono = false,
-}: {
-  children: React.ReactNode;
-  label: string;
-  mono?: boolean;
-}) {
+export function DetailProperty({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="text-compact flex min-h-8.5 items-center justify-between gap-3">
-      <dt className="text-muted-foreground min-w-0 truncate">{label}</dt>
-      <dd className={cn("min-w-0 text-right", mono && "font-mono tabular-nums")}>{children}</dd>
+    <div className="text-compact flex min-h-8.5 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 wrap-break-word">
+      <dt className="text-muted-foreground min-w-0">{label}</dt>
+      <dd className="min-w-0 tabular-nums">{children}</dd>
     </div>
   );
 }

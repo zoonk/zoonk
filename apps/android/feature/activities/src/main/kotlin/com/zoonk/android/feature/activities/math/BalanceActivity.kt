@@ -75,6 +75,8 @@ import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
+import com.zoonk.android.ui.richtext.FeedbackLine
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentBalanceFields
@@ -286,14 +288,11 @@ private fun Equation(
 
 @Composable
 private fun Hint(hint: String) {
-    Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)) {
-                append(stringResource(R.string.activities_math_balance_not_quite))
-            }
-            append(" $hint")
-        },
+    FeedbackLine(
+        R.string.activities_solver_not_quite,
+        richLine(hint),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        label = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold),
         style = MaterialTheme.typography.bodyMedium,
     )
 }

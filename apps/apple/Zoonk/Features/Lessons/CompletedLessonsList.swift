@@ -5,6 +5,7 @@ import SwiftUI
 /// chips over it otherwise. The filter is the same whichever group shows, so it stays while a
 /// group's lessons load.
 struct CompletedLessonsList: View {
+  @Environment(AppRouter.self) private var router
   @Environment(CompletedLessonsStore.self) private var store
   @State private var group: String?
 
@@ -48,23 +49,30 @@ struct CompletedLessonsList: View {
         }
 
         Section {
-          Text(
-            "Lessons you finish show up here, so you can do them again anytime.",
-            tableName: "CompletedLessons",
-            comment: "Explains what the Completed tab lists, before there's any"
-          )
-          .foregroundStyle(.mutedForeground)
-          .listRowBackground(Color.clear)
+          CollectionPreview(kind: .lessons) {
+            Text(
+              "Lessons you finish show up here, so you can do them again anytime.",
+              tableName: "CompletedLessons",
+              comment: "Explains what the Completed tab lists, before there's any")
+          }
         }
       }
       .lonePage()
+      .bottomBar {
+        Button {
+          router.showRoot(of: .today)
+        } label: {
+          Text("Continue learning", tableName: "Certificates")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
     case .failed(let error) where chips == nil:
       PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }
       }
     case .idle where chips == nil, .loading where chips == nil:
-      ProgressView()
-        .lonePage()
+      PageLoading()
     default:
       ZoonkList {
         Section {
@@ -75,7 +83,6 @@ struct CompletedLessonsList: View {
           Section {
             CompletedLessonGroupChips(filter: chips, selection: $group)
           }
-          .listRowBackground(Color.clear)
         }
 
         rows(lessons, query: query)
@@ -97,7 +104,9 @@ struct CompletedLessonsList: View {
             CompletedLessonRow(lesson: lesson, goalId: goalId)
           }
         } header: {
-          SectionTitle(Text(month.title))
+          SectionTitle(Text(month.title)) {
+            Text(month.lessons.count, format: .number)
+          }
         }
       }
 
@@ -121,7 +130,6 @@ struct CompletedLessonsList: View {
     default:
       ProgressView()
         .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
     }
   }
 
@@ -237,7 +245,7 @@ private struct CompletedLessonGroupsSection: View {
 }
 
 /// Opens the lesson to do again; its bookmark saves it without opening it. Its group's dot leads
-/// it where the plan has groups, and its day ends it.
+/// it where the plan has groups, with the date under its title.
 private struct CompletedLessonRow: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.groupTones) private var tones
@@ -273,24 +281,9 @@ private struct CompletedLessonRow: View {
         GroupDot(group: lesson.group)
       }
 
-      Text(lesson.title)
-        .foregroundStyle(.primary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: 4) {
-        Image(systemName: "calendar")
-          .imageScale(.small)
-          .accessibilityHidden(true)
-        Text(dayNumber)
-          .accessibilityLabel(Text(PlanDate.longText(lesson.finishedOn)))
-      }
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
+      LessonRowLabel(
+        title: lesson.title, chapter: lesson.chapterTitle, finishedOn: lesson.finishedOn)
     }
-  }
-
-  private var dayNumber: String {
-    (Int(lesson.finishedOn.suffix(2)) ?? 0).formatted(.number.locale(.appLanguage))
   }
 }
 

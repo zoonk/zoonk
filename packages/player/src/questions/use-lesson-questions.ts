@@ -10,10 +10,12 @@ import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { preloadTutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { useCallback, useEffect, useRef } from "react";
+import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { type LessonQuestionConnection } from "./lesson-question-api";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { getLessonQuestionScope } from "./lesson-question-scope";
 import { type LessonQuestionState, type OfferedSuggestion } from "./lesson-question-state";
+import { hasTutorOffer } from "./lesson-question-status";
 import { preloadTutorMarkdown } from "./tutor-markdown-preload";
 import { useLessonQuestionAnswers } from "./use-lesson-question-answers";
 import { useLessonQuestionRecovery } from "./use-lesson-question-recovery";
@@ -22,12 +24,12 @@ import {
   useLessonQuestionSessions,
 } from "./use-lesson-question-sessions";
 import { useLessonQuestionThread } from "./use-lesson-question-thread";
+import { useRefreshTutorOffers } from "./use-refresh-tutor-offers";
 import { useSendLessonQuestion } from "./use-send-lesson-question";
 
 export type LessonQuestionHost = {
   activeContext: LessonQuestionContext;
-  /** A lesson's tutor also offers "Why am I studying this?" (see `LessonTutorConfig`). */
-  asksWhy?: boolean;
+  prompts?: LessonTutorConfig["prompts"];
   canAskQuestions: boolean;
   /** The active context's thread as the page read it, there from the first render. */
   initialThread?: LessonQuestionThreadPage | null;
@@ -60,12 +62,13 @@ type LessonQuestionAsk = {
 export type LessonQuestionController = {
   answerPlanChange: (change: PlanChangeView) => void;
   ask: (question: LessonQuestionAsk) => Promise<void>;
-  asksWhy: boolean;
+  prompts: LessonTutorConfig["prompts"];
   canAskQuestions: boolean;
   changeDraft: (draft: string) => void;
   checkAnswer: (questionId: string) => Promise<void>;
   chooseSuggestion: (suggestion: OfferedSuggestion) => void;
   close: () => void;
+  latestOffer: LessonQuestionResource | undefined;
   load: () => Promise<boolean>;
   loadEarlier: () => Promise<void>;
   open: (context: LessonQuestionContext, options?: { keepDraft?: boolean }) => void;
@@ -80,7 +83,7 @@ export type LessonQuestionController = {
 
 export function useLessonQuestions({
   activeContext,
-  asksWhy = false,
+  prompts,
   canAskQuestions,
   connection,
   initialThread = null,
@@ -104,6 +107,14 @@ export function useLessonQuestions({
     dispatch,
     dispatchToContext,
     getState,
+    state,
+    target,
+  });
+
+  useRefreshTutorOffers({
+    connection,
+    dispatch,
+    shown: canAskQuestions && (page || state.isOpen),
     state,
     target,
   });
@@ -205,15 +216,16 @@ export function useLessonQuestions({
   return {
     answerPlanChange,
     ask,
-    asksWhy,
     canAskQuestions,
     changeDraft,
     checkAnswer,
     chooseSuggestion,
     close,
+    latestOffer: state.questions.findLast(hasTutorOffer),
     load,
     loadEarlier,
     open,
+    prompts,
     retryAnswer,
     send,
     sendSuggestion,

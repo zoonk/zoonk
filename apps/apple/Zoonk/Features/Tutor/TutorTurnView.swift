@@ -3,6 +3,7 @@ import SwiftUI
 struct TutorTurnView: View {
   let turn: TutorTurn
   let conversation: TutorConversation
+  let decisions: TutorPlanDecisions
   let buddyName: String
   let isPage: Bool
   /// "About …" above the question, where its topic changes.
@@ -11,12 +12,29 @@ struct TutorTurnView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       question
+
+      HStack(alignment: .top, spacing: 12) {
+        if !isPage { TutorAvatar() }
+        response
+          .padding(.top, isPage ? 0 : 4)
+      }
+    }
+    .announcesStatus(finished)
+    .announcesStatus(remembered)
+  }
+
+  private var response: some View {
+    VStack(alignment: .leading, spacing: 12) {
       answer
 
       // A card comes with the words that say it, never alone under "Thinking…".
-      if turn.answer != nil || turn.status != .running {
+      if turn.showsCards {
         if let change = turn.planChange {
-          TutorPlanChangeCard(change: change, turnID: turn.id, conversation: conversation)
+          TutorPlanChangeCard(
+            change: change, lessonId: conversation.scope.lessonId, decisions: decisions
+          ) { decision in
+            await conversation.decide(change, in: turn.id, decision: decision)
+          }
         }
 
         if let offer = turn.toolOffer {
@@ -28,8 +46,6 @@ struct TutorTurnView: View {
         TutorMemoryUpdate(changes: changes, turnID: turn.id, conversation: conversation)
       }
     }
-    .announcesStatus(finished)
-    .announcesStatus(remembered)
   }
 
   /// Main's conversation log reads an answer once it's written, never word by word.
@@ -95,7 +111,7 @@ struct TutorTurnView: View {
           "Get answer", tableName: "Tutor")
       }
       .buttonStyle(.outline)
-      .disabled(conversation.answeringID != nil)
+      .disabled(!conversation.canRetry(turn.id))
     case .failed:
       // Once a limit's day has come, asking for the answer again is the way on.
       OpeningClock(availableAt: failure?.liftsAt) { now in
@@ -117,7 +133,7 @@ struct TutorTurnView: View {
               TutorRemedyButton(failure: .failed) {
                 Task { await conversation.retryAnswer(turn.id) }
               }
-              .disabled(conversation.answeringID != nil)
+              .disabled(!conversation.canRetry(turn.id))
             }
           } else {
             if failure != nil {
@@ -133,7 +149,7 @@ struct TutorTurnView: View {
             TutorRemedyButton(failure: failure ?? .failed) {
               Task { await conversation.retryAnswer(turn.id) }
             }
-            .disabled(conversation.answeringID != nil)
+            .disabled(!conversation.canRetry(turn.id))
           }
         }
       }
@@ -200,7 +216,7 @@ struct TutorTurnView: View {
     switch failure {
     case .signUpRequired, .slowDown, .limit:
       return String(
-        localized: "This one wasn't answered.", table: "Tutor")
+        localized: "This one wasn’t answered.", table: "Tutor")
     case .signedOut, .plusRequired, .gone:
       return failure.message
     case .invalid, .conflict, .failed:
@@ -209,7 +225,7 @@ struct TutorTurnView: View {
   }
 
   private static let unfinished = String(
-    localized: "We couldn't finish this answer.", table: "Tutor")
+    localized: "We couldn’t finish this answer.", table: "Tutor")
 
   private static let noAnswer = String(
     localized: "No answer available.", table: "Tutor")
@@ -219,7 +235,6 @@ struct TutorTurnView: View {
 /// links.
 struct TutorAnswerText: View {
   @Environment(AppRouter.self) private var router
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @ScaledMetric private var listIndent = 20.0
   @State private var blockOpen: Task<Void, Never>?
   @State private var blockOpenFailed = false
@@ -272,9 +287,7 @@ struct TutorAnswerText: View {
       RichInlineText(block.text)
         .padding(.leading, continuationIndent(block))
     case .formula:
-      Text(block.text, legibility: legibilityWeight)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
+      DisplayFormula(inline: block.text)
         .padding(.leading, continuationIndent(block))
     case .heading:
       RichInlineText(block.text)
@@ -352,12 +365,12 @@ struct TutorAnswerText: View {
 extension LocalizedStringResource {
   fileprivate static var blockOpenFailed: LocalizedStringResource {
     LocalizedStringResource(
-      "We couldn't open this step. Try again.", table: "Tutor")
+      "We couldn’t open this step. Try again.", table: "Tutor")
   }
 
   fileprivate static var blockClosed: LocalizedStringResource {
     LocalizedStringResource(
-      "This step isn't available anymore.", table: "Tutor",
+      "This step isn’t available anymore.", table: "Tutor",
       comment:
         "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since"
     )
@@ -395,12 +408,8 @@ struct TutorAnswerBlock: Identifiable {
     var parsed = answer.text
     let formulas = answer.formulas
 
-    for run in parsed.runs where run.link != nil {
-      if linksEnabled {
-        parsed[run.range].underlineStyle = .single
-      } else {
-        parsed[run.range].link = nil
-      }
+    if !linksEnabled {
+      parsed.link = nil
     }
 
     var blocks: [TutorAnswerBlock] = []
@@ -489,7 +498,7 @@ struct TutorAnswerBlock: Identifiable {
       let formula = formulas[index]
       let math = LessonMath.typeset(formula.latex)
 
-      if formula.display {
+      if formula.display || FormulaMark.hasStackedWords(in: math.text) {
         endLine()
         pieces.append(Piece(isFormula: true, text: math))
       } else {

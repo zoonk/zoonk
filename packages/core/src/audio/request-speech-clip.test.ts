@@ -294,7 +294,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("ends concurrent requests for the same new words with one clip and one model call", async () => {
-    await signIn();
+    const learner = await signIn();
     const text = uniqueSentence();
     voiceSucceeds();
 
@@ -305,6 +305,10 @@ describe(requestSpeechClip, () => {
 
     expect(results[0]).toStrictEqual(results[1]);
     expect(generateLanguageAudio).toHaveBeenCalledOnce();
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } }),
+    ).resolves.toBe(1);
 
     await expect(
       prisma.mediaAsset.count({ where: { reuseKey: getSpeechClipKey({ language: "it", text }) } }),
@@ -345,8 +349,8 @@ describe(requestSpeechClip, () => {
     expect(generateLanguageAudio).not.toHaveBeenCalled();
   });
 
-  it("stores nothing when every voice fails", async () => {
-    await signIn();
+  it("returns the assist when every voice fails and counts a successful retry", async () => {
+    const learner = await signIn();
     const text = uniqueSentence();
 
     vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
@@ -362,6 +366,16 @@ describe(requestSpeechClip, () => {
     await expect(
       prisma.mediaAsset.count({ where: { reuseKey: getSpeechClipKey({ language: "it", text }) } }),
     ).resolves.toBe(0);
+
+    voiceSucceeds();
+
+    await expect(requestSpeechClip({ language: "it", text })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } }),
+    ).resolves.toBe(1);
   });
 
   it("gives back the error of a clip no voice could say, without the learner's words", async () => {

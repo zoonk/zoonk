@@ -1,6 +1,8 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
+import { getBaseLanguage } from "@zoonk/utils/languages";
 import { reportFailure } from "@zoonk/utils/logger";
 import { findAnswerExplanation, saveAnswerExplanation } from "../../items/answer-explanations";
 import { type SpokenPracticeWord } from "./practice-words";
@@ -59,9 +61,22 @@ export async function getSpokenAnswerExplanation({
   const target = { stepId: step.id };
   const language = step.learnerLanguage;
 
-  const stored = cache
-    ? await findAnswerExplanation({ answer: normalizedHeard, language, target })
-    : null;
+  const locale = getBaseLanguage(step.targetLanguage);
+
+  const evidence = words.map(({ text, status, heard: word, respelling }) => [
+    text,
+    status,
+    word?.normalize("NFC").toLocaleLowerCase(locale) ?? null,
+    respelling,
+  ]);
+
+  const answer = {
+    spoken: createHash("sha256")
+      .update(JSON.stringify([normalizedHeard, evidence]))
+      .digest("hex"),
+  };
+
+  const stored = cache ? await findAnswerExplanation({ answer, language, target }) : null;
 
   if (stored) {
     return stored.explanation;
@@ -81,7 +96,7 @@ export async function getSpokenAnswerExplanation({
   }
 
   const saved = await saveAnswerExplanation({
-    answer: normalizedHeard,
+    answer,
     explanation: data.data.explanation,
     language,
     provenance: data.provenance,

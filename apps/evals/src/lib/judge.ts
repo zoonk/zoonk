@@ -13,7 +13,7 @@ import {
 import z from "zod";
 import { hashJson } from "./comparisons/identity";
 import { readOptional, writeRecord } from "./comparisons/storage";
-import { recordCalls } from "./spend-meter";
+import { recordCalls, recordScoringCall } from "./spend-meter";
 import { type JudgeRun, type TokenUsage, toTokenUsage } from "./types";
 
 /**
@@ -41,7 +41,7 @@ export class JudgmentPendingError extends Error {
 }
 
 type JudgeRequest = { instructions: string; prompt: string; schema: z.ZodType };
-type Answer = { text: string; usage: TokenUsage };
+type Answer = { batchItem?: string; text: string; usage: TokenUsage };
 
 const BATCH_POLL_MS = 30_000;
 
@@ -54,7 +54,10 @@ const tokenUsageSchema = z.object({
 });
 
 const batchStoreSchema = z.object({
-  answers: z.record(z.string(), z.object({ text: z.string(), usage: tokenUsageSchema })),
+  answers: z.record(
+    z.string(),
+    z.object({ batchItem: z.string().optional(), text: z.string(), usage: tokenUsageSchema }),
+  ),
   batches: z.array(
     z.object({
       batch: z.object({ id: z.string(), provider: z.string(), version: z.literal(2) }),
@@ -135,12 +138,15 @@ function batchAnswer<T>(key: string, schema: z.ZodType<T>): { judge: JudgeRun; o
     return null;
   }
 
-  used.add(key);
+  const run = { modelId: SCORING_JUDGE_MODEL_ID, serviceTier: "batch", usage: answer.usage };
 
-  return {
-    judge: { modelId: SCORING_JUDGE_MODEL_ID, serviceTier: "batch", usage: answer.usage },
-    output: schema.parse(JSON.parse(answer.text)),
-  };
+  // Several identical requests share one paid answer, even if validation rejects it.
+  if (!used.has(key)) {
+    recordScoringCall({ ...run, batchItem: answer.batchItem });
+    used.add(key);
+  }
+
+  return { judge: run, output: schema.parse(JSON.parse(answer.text)) };
 }
 
 export async function judge<T>(request: {
@@ -235,7 +241,8 @@ async function collectBatch(entry: BatchStore["batches"][number]): Promise<[stri
 
     const usage = toTokenUsage(item.usage);
     recordCalls([{ modelId: SCORING_JUDGE_MODEL_ID, serviceTier: "batch", usage }]);
-    return [[item.id, { text: item.text, usage }]];
+    const batchItem = hashJson([entry.batch.id, item.id]);
+    return [[item.id, { batchItem, text: item.text, usage }]];
   });
 }
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
+import { useExamQuestionCount } from "../exam/use-exam-question-count";
 
 type NamedStop = Pick<GoalStop, "kind" | "number" | "title">;
 
@@ -59,13 +61,18 @@ export function useStopTitle() {
 export function useQuestionCount() {
   const t = useExtracted();
 
-  return (count: number): string =>
-    t({
-      description:
-        "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
-      message: "{count, plural, one {# question} other {# questions}}",
-      values: { count },
-    });
+  const exam = useExamQuestionCount();
+
+  return (count: number, kind?: GoalStop["kind"]): string =>
+    kind === "mock"
+      ? exam(count)
+      : t({
+          description:
+            "[practice-count] The number of practice or challenge questions outside an exam.",
+          id: "practiceQuestionCount",
+          message: "{count, plural, one {# question} other {# questions}}",
+          values: { count },
+        });
 }
 
 /** A long task says its size as chips before it starts; every other stop has one quiet line. */
@@ -77,7 +84,11 @@ export function isLongStop({ kind }: Pick<GoalStop, "kind">): boolean {
 export function useStopLine() {
   const questionCount = useQuestionCount();
 
-  return function stopLine(stop: Pick<GoalStop, "questions" | "summary">): string | null {
-    return stop.summary ?? (stop.questions ? questionCount(stop.questions) : null);
+  return function stopLine(stop: Pick<GoalStop, "questions" | "summary" | "kind">): string | null {
+    return (
+      [stop.questions && questionCount(stop.questions, stop.kind), stop.summary]
+        .filter(Boolean)
+        .join(FACT_SEPARATOR) || null
+    );
   };
 }

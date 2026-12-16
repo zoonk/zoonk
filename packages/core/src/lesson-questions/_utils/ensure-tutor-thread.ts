@@ -20,7 +20,22 @@ export async function ensureTutorThread({
     kind: subject.kind,
   };
 
-  await transaction.lessonQuestionThread.createMany({ data: [data], skipDuplicates: true });
+  const { count } = await transaction.lessonQuestionThread.createMany({
+    data: [data],
+    skipDuplicates: true,
+  });
+
+  // A delayed send must not recreate a conversation the learner deleted.
+  if (count && subject.kind === "plan") {
+    const retired = await transaction.tutorQuestionActivity.findFirst({
+      select: { questionId: true },
+      where: { conversationId: subject.conversationId },
+    });
+
+    if (retired) {
+      return null;
+    }
+  }
 
   return transaction.lessonQuestionThread.findFirst({ where });
 }

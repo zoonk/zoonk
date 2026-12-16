@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.planlink.AtLimitBar
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -35,7 +34,6 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.goalSpokenName
 import com.zoonk.android.ui.components.iconButtonEdge
@@ -54,13 +52,28 @@ internal class HeldGoals(
     val limit: Long,
 ) {
     val pausesNeeded get() = used - limit + 1
-    val onePauseMakesRoom get() = pausesNeeded == 1L && active.size.toLong() == used
 
-    @Composable
-    fun count(): String {
-        val locale = currentLocale()
-        return stringResource(R.string.planlink_goals_held, formatNumber(used.toDouble(), locale), formatNumber(limit.toDouble(), locale))
-    }
+    /** A guest's goals join an account's on sign-in, so a learner can study more goals than the limit. */
+    val severalPauses get() = pausesNeeded > 1
+}
+
+/** Main's `MakeRoomLine`: why a new goal doesn't fit and how many goals to pause. */
+@Composable
+private fun MakeRoomLine(held: HeldGoals) {
+    val locale = currentLocale()
+    Text(
+        if (held.severalPauses) {
+            stringResource(
+                R.string.goal_switcher_make_room_several,
+                formatNumber(held.limit.toDouble(), locale),
+                formatNumber(held.pausesNeeded.toDouble(), locale),
+            )
+        } else {
+            stringResource(R.string.goal_switcher_make_room_description)
+        },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 internal fun AllowanceResponse.heldGoals(goals: List<LearnerSummaryGoal>): HeldGoals? {
@@ -88,7 +101,6 @@ internal fun MakeRoomContent(
     pausing: UUID?,
     failed: Boolean,
     onPause: (UUID) -> Unit,
-    onOpenPlan: (() -> Unit)?,
     onSubscribe: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -106,24 +118,7 @@ internal fun MakeRoomContent(
                 WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f).semantics { heading() })
                 CloseButton(onDismiss, Modifier.iconButtonEdge(ButtonEdge.End).offset(x = CLOSE_INK), stringResource(R.string.close_sheet))
             }
-            if (held.onePauseMakesRoom) {
-                Text(
-                    stringResource(R.string.goal_switcher_make_room_description),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                val count = formatNumber(held.pausesNeeded.toDouble(), currentLocale())
-                SectionHeader(stringResource(R.string.goal_switcher_your_goals), detail = held.count())
-                SectionHeader(stringResource(R.string.plan_pause_goal), detail = "× $count")
-            }
-        }
-
-        if (!held.onePauseMakesRoom && onOpenPlan != null) {
-            Column(Modifier.padding(horizontal = LIST_ITEM_INSET).padding(top = 16.dp)) {
-                AtLimitBar(onSubscribe, onOpenPlan, action = stringResource(R.string.onboarding_go_to_plan))
-            }
-            return@Column
+            MakeRoomLine(held)
         }
 
         Column(Modifier.padding(vertical = 8.dp)) {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PROJECTS } from "./config.mts";
 import { assertPullRequestOpen, cancelBuilds, deploy, getAppUrl } from "./deployment.mts";
+import { sandboxManifest } from "./sandbox-manifest.mts";
 
 type Call = { url: URL; body: Record<string, unknown>; method: string };
 
@@ -89,13 +90,18 @@ describe(deploy, () => {
       PROJECTS.map((project) => project.id),
     );
 
+    expect(submissions.find((call) => call.body.project === "api-project")?.body).toMatchObject({
+      meta: { ciCommitSha: "tested-sha", ciSandboxManifest: sandboxManifest("tested-sha") },
+    });
+
     for (const call of submissions) {
       expect(call.body).toMatchObject({
         gitSource: { ref: "main", sha: "tested-sha" },
         target: "production",
       });
 
-      expect(call.url.searchParams.has("withCache")).toBe(false);
+      expect(call.url.searchParams.get("withCache")).toBe("1");
+
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
@@ -190,7 +196,8 @@ describe(deploy, () => {
       expect(call.body.build).toMatchObject({ env: call.body.env });
       expect(call.body.build).toMatchObject({ env: { PNPM_CONFIG_RUNTIME: "false" } });
 
-      expect(call.url.searchParams.has("withCache")).toBe(false);
+      expect(call.url.searchParams.get("withCache")).toBe("1");
+
       expect(call.body).not.toHaveProperty("buildMachine");
     }
 
