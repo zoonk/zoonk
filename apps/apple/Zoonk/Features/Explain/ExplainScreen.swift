@@ -23,7 +23,7 @@ struct ExplainScreen: View {
               PageLoadFailure {
                 Label {
                   Text(
-                    "We couldn't load this explanation", tableName: "Explain",
+                    "We couldn’t load this explanation", tableName: "Explain",
                     comment: "A quick explanation failed to load")
                 } icon: {
                   Image(systemName: "wifi.exclamationmark")

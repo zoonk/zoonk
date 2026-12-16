@@ -69,7 +69,7 @@ function useBackLabel(state: FlowState) {
   const profile = useProfileQuestionTitle(step && isProfileQuestion(step) ? step : "work");
 
   if (!step) {
-    return t("Here's what we understood");
+    return t("Here’s what we understood");
   }
 
   if (isProfileQuestion(step)) {
@@ -84,7 +84,7 @@ function useBackLabel(state: FlowState) {
     case "contentCountry":
       return t("Country");
     case "reason":
-      return t("Why you're learning it");
+      return t("Why you’re learning it");
     case "examChoice":
       return t("Your exam");
     case "targetDate":

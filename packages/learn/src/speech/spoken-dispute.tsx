@@ -169,7 +169,7 @@ export function useSpokenDisputeNote(dispute: SpokenDispute | null | undefined):
         {t({
           description:
             "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.",
-          message: "We couldn't take this answer back. Wait a moment and try “{action}” again.",
+          message: "We couldn’t take this answer back. Wait a moment and try “{action}” again.",
           values: { action },
         })}
       </p>

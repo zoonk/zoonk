@@ -81,7 +81,7 @@ export function DeleteDialog({
           <AlertDialogTitle>{t("Delete “{name}”?", { name })}</AlertDialogTitle>
           <AlertDialogDescription>
             {t(
-              "It won't approve content fixes anymore. You'll confirm with one of your passkeys first.",
+              "It won’t approve content fixes anymore. You’ll confirm with one of your passkeys first.",
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -277,7 +277,7 @@ private struct ResumeGoalBar: ViewModifier {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "That didn't save. Try again.", table: "Plan",
+          "That didn’t save. Try again.", table: "Plan",
           comment: "Resuming the paused goal didn't save"))
     case .saved, nil:
       nil
@@ -354,7 +354,7 @@ private struct ExamOverBar: ViewModifier {
 
   private var saveFailure: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't save. Try again.", table: "Plan", comment: "A change couldn't be saved")
+      "That didn’t save. Try again.", table: "Plan", comment: "A change couldn't be saved")
   }
 
   private func save(_ answer: ExamOverButtons.Answer) {

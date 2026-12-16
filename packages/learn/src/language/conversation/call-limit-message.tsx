@@ -20,7 +20,7 @@ export function useCallLimitTitle(limit: CallLimit): string {
 
   const titles = {
     day: t("No more calls today"),
-    rolling30Days: t("You've used your call time"),
+    rolling30Days: t("You’ve used your call time"),
     total: t("Calls need a free account"),
   };
 

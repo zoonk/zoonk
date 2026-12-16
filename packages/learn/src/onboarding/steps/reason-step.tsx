@@ -91,7 +91,7 @@ export function ReasonStep({
     >
       <ChoiceList
         choices={choices}
-        label={t("Why you're learning it")}
+        label={t("Why you’re learning it")}
         onChange={setReason}
         readOnly={pending}
         value={reason}

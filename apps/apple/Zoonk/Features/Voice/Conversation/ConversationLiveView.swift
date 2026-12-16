@@ -432,7 +432,7 @@ private struct CallEndedStatus: View {
         localized: "The call is still closing. Try again in a moment.", table: "Voice")
     case .failed:
       String(
-        localized: "We couldn't save the call.", table: "Voice")
+        localized: "We couldn’t save the call.", table: "Voice")
     default:
       String(
         localized: "Call ended", table: "Voice")
@@ -451,7 +451,7 @@ private struct CallEndedStatus: View {
           table: "Voice")
         : String(
           localized:
-            "Rating your speaking on the exam's criteria. It usually takes about half a minute.",
+            "Rating your speaking on the exam’s criteria. It usually takes about half a minute.",
           table: "Voice")
     }
 

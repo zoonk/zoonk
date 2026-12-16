@@ -118,7 +118,7 @@ test.describe("Mock essays grade after hand-in", () => {
 
       await page.clock.fastForward(60_000);
 
-      await expect(page.getByRole("heading", { name: "Time's up" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Time’s up" })).toBeVisible();
 
       await expect
         .poll(async () => {
@@ -203,7 +203,7 @@ test.describe("Mock essays grade after hand-in", () => {
       await page.getByRole("button", { exact: true, name: "Hand in" }).click();
       await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
 
-      await expect(page.getByText("An answer wasn't saved.")).toBeVisible();
+      await expect(page.getByText("An answer wasn’t saved.")).toBeVisible();
 
       await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
         status: "active",
@@ -268,7 +268,7 @@ test.describe("Mock essays grade after hand-in", () => {
         await page.clock.fastForward(120_000);
       }
 
-      await expect(page.getByRole("heading", { name: "Time's up" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Time’s up" })).toBeVisible();
       await expect(page.getByLabel("Your answer")).toBeHidden();
 
       await expect(
@@ -293,7 +293,7 @@ test.describe("Mock essays grade after hand-in", () => {
 
       await continueToStep(page, "Controle externo");
 
-      await expect(page.getByText(/Grading it with the exam's rubric/u)).toBeVisible();
+      await expect(page.getByText(/Grading it with the exam’s rubric/u)).toBeVisible();
       await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
       expect(gradingRequests).toHaveLength(0);
       expect(sectionRequests).toHaveLength(1);
@@ -304,7 +304,7 @@ test.describe("Mock essays grade after hand-in", () => {
 
       await page.getByRole("button", { name: "Grade it" }).click();
 
-      await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
+      await expect(page.getByText("That didn’t go through. Try again in a moment.")).toBeVisible();
       await expect.poll(() => gradingRequests.length).toBe(1);
 
       const skip = page

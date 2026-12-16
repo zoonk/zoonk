@@ -26,7 +26,7 @@ export function useNoticeDayText() {
     const label = dayNumber ? `${t("Day {number, number}", { number: dayNumber })} · ${day}` : day;
 
     return estimated
-      ? t("The exam's likely date is {date}.", { date: label })
+      ? t("The exam’s likely date is {date}.", { date: label })
       : t("The official exam date is {date}. Use it?", { date: label });
   };
 }

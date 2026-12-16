@@ -120,7 +120,7 @@ async function PlanGroup({ names, word }: { names: Names; word: string }) {
     <Group id="plan" line={t("Know what to study today.")} word={word}>
       <ScreenCell
         {...common}
-        alt={t("Today's lessons in an exam prep plan.")}
+        alt={t("Today’s lessons in an exam prep plan.")}
         plate="featuresPlan"
         slug="study-plan"
       />
@@ -151,7 +151,7 @@ async function LearnGroup({ names, word }: { names: Names; word: string }) {
   const common = { names, span: "third" } as const;
 
   return (
-    <Group id="learn" line={t("Lessons you'll actually finish.")} word={word}>
+    <Group id="learn" line={t("Lessons you’ll actually finish.")} word={word}>
       <Cell
         href={getFeatureHref("short-lessons")}
         name={names["short-lessons"].name}
@@ -159,7 +159,7 @@ async function LearnGroup({ names, word }: { names: Names; word: string }) {
         what={names["short-lessons"].line}
       >
         <SplitPlate
-          first={{ alt: t("A lesson's question with three answers."), name: "featuresLessonTry" }}
+          first={{ alt: t("A lesson’s question with three answers."), name: "featuresLessonTry" }}
           second={{
             alt: t("A finished lesson, with the Brain Power it earned."),
             name: "featuresLessonDone",
@@ -206,7 +206,7 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
   const common = { names, span: "third" } as const;
 
   return (
-    <Group id="practice" line={t("See if you're ready before it counts.")} word={word}>
+    <Group id="practice" line={t("See if you’re ready before it counts.")} word={word}>
       <ScreenCell
         {...common}
         alt={t("A mock exam result with the overall score and a breakdown by subject.")}
@@ -237,7 +237,7 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
         />
       </Cell>
       <ScreenCell
-        alt={t("A certificate of completion with the learner's name.")}
+        alt={t("A certificate of completion with the learner’s name.")}
         center
         names={names}
         plate="featuresCertificate"

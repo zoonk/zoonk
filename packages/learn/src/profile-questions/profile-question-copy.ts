@@ -66,7 +66,7 @@ export function useProfileQuestionDescription(
 
   switch (question) {
     case "work":
-      return t("We use this to pick examples you'll care about.");
+      return t("We use this to pick examples you’ll care about.");
     case "studies":
       return t("Past or present, finished or not.");
     case "conditions":
