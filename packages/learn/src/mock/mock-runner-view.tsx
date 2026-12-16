@@ -77,15 +77,15 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
           </span>
           {area}
         </Eyebrow>
-        {question.format === "essay" && (
-          <MockEssayCount className="min-w-0 text-end" question={question} />
-        )}
-        <span className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums empty:hidden">
+        <span className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
           <ItemClock />
           {position && <span aria-hidden="true">{position}</span>}
         </span>
         <span className="sr-only">{place}</span>
       </div>
+      {question.format === "essay" && (
+        <MockEssayCount className={cn(TASK_COLUMN_CLASS, "pb-1.5")} question={question} />
+      )}
     </>
   );
 }

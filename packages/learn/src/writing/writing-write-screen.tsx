@@ -2,8 +2,8 @@
 
 import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
-import { settleWithin } from "@zoonk/utils/timeout";
 import { cn } from "@zoonk/ui/lib/utils";
+import { settleWithin } from "@zoonk/utils/timeout";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { DetailsDrawer } from "../_components/details-drawer";

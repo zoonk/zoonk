@@ -374,7 +374,6 @@ private fun RunnerProgress(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = meta,
             )
-            if (question.essay) MockEssayCount(run, question)
             run.moves.itemSeconds?.let { key(question.itemId) { ItemCountdown(it, onTimeUp = onQuestionTimeUp) } }
             if (place != null) {
                 Text(
@@ -384,6 +383,7 @@ private fun RunnerProgress(
                 )
             }
         }
+        if (question.essay) MockEssayCount(run, question, Modifier.padding(bottom = 8.dp))
     }
 }
 

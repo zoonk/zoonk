@@ -591,11 +591,10 @@ struct WritingEditorPage: View {
 
 /// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, warning once
 /// it's past the limit; the words alone without a limit. `meter: false` leaves the meter to a
-/// header that already draws the task's own, with the count at `alignment`.
+/// header that already draws the task's own.
 struct WritingLineCount: View {
   let count: WritingCount
   var meter = true
-  var alignment = Alignment.leading
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -607,7 +606,7 @@ struct WritingLineCount: View {
       Text(count.words)
         .typeStyle(.data)
         .foregroundStyle(count.isOver ? .warningText : .mutedForeground)
-        .frame(maxWidth: .infinity, alignment: alignment)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }

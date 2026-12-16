@@ -780,7 +780,8 @@ internal fun WritingLineCount(
         }
         Text(
             count.line,
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            // Lines change a few times an answer; words would announce every word.
+            if (count.share != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
             color = if (count.over) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.zoonkType.data,
         )

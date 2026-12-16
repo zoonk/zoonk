@@ -235,8 +235,9 @@ internal fun mockEssayCount(
 internal fun MockEssayCount(
     run: MockRun,
     question: MockQuestion,
+    modifier: Modifier = Modifier,
 ) {
-    mockEssayCount(run, question)?.let { WritingLineCount(it, meter = false) }
+    mockEssayCount(run, question)?.let { WritingLineCount(it, modifier, meter = false) }
 }
 
 @Composable

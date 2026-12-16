@@ -152,7 +152,7 @@ struct MockRunnerView: View {
       sectionMeter
 
       if let question = run.question, let count = MockEssayCount.of(question, run: run) {
-        WritingLineCount(count: count, meter: false, alignment: .trailing)
+        WritingLineCount(count: count, meter: false)
           .accessibilityHidden(true)
       }
     }

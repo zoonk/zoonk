@@ -78,7 +78,13 @@ export function getEssayCountId(itemId: string): string {
 }
 
 /** The count of a written answer, for the runner's header to keep in view. */
-export function MockEssayCount({ className, question }: { className?: string; question: MockQuestion }) {
+export function MockEssayCount({
+  className,
+  question,
+}: {
+  className?: string;
+  question: MockQuestion;
+}) {
   const { runner } = useMockScreen();
   const answer = runner.drafts[question.itemId]?.answer ?? null;
   const text = answer && "text" in answer ? answer.text : "";
