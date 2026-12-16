@@ -16,14 +16,38 @@ const corsHeaders = {
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const API_ORIGIN = new URL(API_URL).origin;
 
-/** Better Auth validates its own routes, and a request without cookies can't be replayed cross-site. */
+/** Better Auth validates its own routes. */
+function isBetterAuthRoute({ nextUrl: { pathname } }: NextRequest): boolean {
+  return pathname === AUTH_BASE_PATH || pathname.startsWith(`${AUTH_BASE_PATH}/`);
+}
+
+/**
+ * A bearer token is the request's only credential. Better Auth's answers set session cookies, and a
+ * client that keeps them would be asked for an Origin, or signed in by them when its token is invalid.
+ */
+function ignoresCookies(request: NextRequest): boolean {
+  const hasBearerToken = /^bearer /iu.test(request.headers.get("authorization") ?? "");
+  return hasBearerToken && !isBetterAuthRoute(request);
+}
+
 function requiresSameOrigin(request: NextRequest): boolean {
-  const pathname = request.nextUrl.pathname;
+  return (
+    request.headers.has("cookie") &&
+    !SAFE_METHODS.has(request.method) &&
+    !isBetterAuthRoute(request) &&
+    !ignoresCookies(request)
+  );
+}
 
-  const isBetterAuthRoute =
-    pathname === AUTH_BASE_PATH || pathname.startsWith(`${AUTH_BASE_PATH}/`);
+function passToRoute(request: NextRequest): NextResponse {
+  if (!ignoresCookies(request)) {
+    return NextResponse.next();
+  }
 
-  return !isBetterAuthRoute && !SAFE_METHODS.has(request.method) && request.headers.has("cookie");
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+
+  return NextResponse.next({ request: { headers } });
 }
 
 /**
@@ -41,9 +65,9 @@ export function proxy(request: NextRequest) {
     return errors.forbidden("Same-origin request required");
   }
 
-  // Requests that reach here without an origin use a safe method, guest auth, or cookie-free bearer auth.
+  // Requests that reach here without an origin use a safe method, guest auth, or bearer auth.
   if (!origin) {
-    return NextResponse.next();
+    return passToRoute(request);
   }
 
   const isAllowed = isCorsAllowedOrigin(origin);
@@ -59,7 +83,7 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  const response = NextResponse.next();
+  const response = passToRoute(request);
   response.headers.set("Vary", "Origin");
 
   if (isAllowed) {
