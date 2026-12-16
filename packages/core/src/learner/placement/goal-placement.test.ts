@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
   choiceItemContent,
   itemFixture,
@@ -32,18 +33,6 @@ async function setup(phases = [3, 2]) {
   mockSession(user.id);
 
   return { ...fixture, user };
-}
-
-async function answerConfirmationTaps({ goalId, skillId }: { goalId: string; skillId: string }) {
-  const taps = await lowGuessTapItems(skillId);
-
-  return taps.reduce<Promise<Awaited<ReturnType<typeof answerPlacementQuestion>> | null>>(
-    (previous, { answer, item }) =>
-      previous.then(() =>
-        answerPlacementQuestion({ goalId, input: { answer, durationMs: 5000, itemId: item.id } }),
-      ),
-    Promise.resolve(null),
-  );
 }
 
 const DIFFICULTIES = [-1, 0, 1];
@@ -249,20 +238,18 @@ describe(finishGoalPlacement, () => {
 
     const organelles = items.filter((item) => item.skillId === skills[2]?.id).slice(0, 2);
 
+    const confirmations = await lowGuessTapItems(skills[2]!.id);
+
     await Promise.all(
-      organelles.map(async (item) =>
-        answerPlacementQuestion({
-          goalId: goal.id,
-          input: {
-            answer: await pickInPlacement({ itemId: item.id }),
-            durationMs: 9000,
-            itemId: item.id,
-          },
+      [...organelles, ...confirmations.map(({ item }) => item)].map((item) =>
+        attemptFixture({
+          isPlacement: true,
+          itemId: item.id,
+          skillId: item.skillId,
+          userId: user.id,
         }),
       ),
     );
-
-    await answerConfirmationTaps({ goalId: goal.id, skillId: skills[2]!.id });
 
     const result = await finishGoalPlacement({ goalId: goal.id, input: {} });
 

@@ -133,6 +133,42 @@ describe(repairLanguagePlanSizes, () => {
     expect(after.stretched).not.toContain(plan.id);
   });
 
+  it("lays out again a plan without an aim whose path holds more lessons than its graph gives", async () => {
+    const user = await userFixture();
+
+    const library = await planLibraryFixture({
+      skills: [{ area: "Română", lessons: 14, level: "beginner", size: 14 }],
+    });
+
+    const { goal, plan } = await unplannedGoalFixture({
+      details: { level: "none" },
+      kind: "language",
+      targetLanguage: "ro",
+      userId: user.id,
+    });
+
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
+
+    const saved = await savedGraph(plan.id);
+
+    await prisma.plan.update({
+      data: {
+        graph: { ...saved, skills: saved.skills.map((skill) => ({ ...skill, lessons: 10 })) },
+      },
+      where: { id: plan.id },
+    });
+
+    await expect(plannedLessons(plan.id)).resolves.toBe(14);
+
+    await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
+
+    const repaired = await repairAll(true);
+
+    expect(repaired.stretched).not.toContain(plan.id);
+    expect(repaired.unverified).not.toContain(plan.id);
+    await expect(plannedLessons(plan.id)).resolves.toBe(10);
+  });
+
   it("sizes a plan whose skill graph another goal's run replaced from the graph staff name", async () => {
     const { graphId, plan } = await stretchedPlan();
 

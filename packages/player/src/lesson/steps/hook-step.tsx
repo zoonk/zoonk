@@ -51,7 +51,7 @@ function HookGuess({
       </PlayerChoiceScenePrompt>
 
       <LessonChoiceOptions
-        isChecked={Boolean(result)}
+        result={result}
         isGuess
         isLocked={isLocked || isRequiredPictureDrawing}
         onSelect={(optionId) => onAnswer(optionId ? { kind: "hook", optionId } : null)}

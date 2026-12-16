@@ -1,21 +1,23 @@
 import "server-only";
-import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { type OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { openPdf } from "./render-pdf-page";
 import { PAGE_BREAK } from "./source-contract";
 import { hasWords } from "./source-read-status";
 
 export const MAX_VISUAL_PAGES = 40;
 
-const IMAGE_PAINT_OPERATORS = new Set<number>([
-  OPS.paintImageMaskXObject,
-  OPS.paintImageMaskXObjectGroup,
-  OPS.paintImageXObject,
-  OPS.paintInlineImageXObject,
-  OPS.paintInlineImageXObjectGroup,
-  OPS.paintImageXObjectRepeat,
-  OPS.paintImageMaskXObjectRepeat,
-  OPS.paintSolidColorImageMask,
-]);
+function listImagePaintOperators(ops: typeof OPS): Set<number> {
+  return new Set<number>([
+    ops.paintImageMaskXObject,
+    ops.paintImageMaskXObjectGroup,
+    ops.paintImageXObject,
+    ops.paintInlineImageXObject,
+    ops.paintInlineImageXObjectGroup,
+    ops.paintImageXObjectRepeat,
+    ops.paintImageMaskXObjectRepeat,
+    ops.paintSolidColorImageMask,
+  ]);
+}
 
 export async function findPdfImagePages({
   bytes,
@@ -33,7 +35,12 @@ export async function findPdfImagePages({
   }
 
   // PDF.js takes ownership of the buffer, which the upload still needs for hashing.
-  const loading = openPdf(new Uint8Array(bytes));
+  const [pdfjs, loading] = await Promise.all([
+    import("pdfjs-dist/legacy/build/pdf.mjs"),
+    openPdf(new Uint8Array(bytes)),
+  ]);
+
+  const imagePaintOperators = listImagePaintOperators(pdfjs.OPS);
 
   try {
     const document = await loading.promise;
@@ -44,7 +51,7 @@ export async function findPdfImagePages({
       const page = await document.getPage(index + 1);
       const { fnArray } = await page.getOperatorList();
 
-      if (fnArray.some((op) => IMAGE_PAINT_OPERATORS.has(op))) {
+      if (fnArray.some((op) => imagePaintOperators.has(op))) {
         imagePages.push(index);
       }
 

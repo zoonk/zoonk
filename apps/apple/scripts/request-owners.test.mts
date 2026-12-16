@@ -76,6 +76,8 @@ const OWNERS: Record<string, string> = {
     "In the Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/PlanFocusSheet.swift: editor":
     "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
+  "Features/Plan/PlanLanguage.swift: callStart":
+    "The language progress sheet sits above the Plan's split. Closing it ends the wait to open a speaking mock.",
   "Features/Plan/PlanScreen.swift: alphabetSkip, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
     "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
@@ -85,8 +87,8 @@ const OWNERS: Record<string, string> = {
     "The guest gate, shown in the lesson's place, not in a split.",
   "Features/Player/Views/LessonPlayerScreen.swift: soundSave, store":
     "The lesson's screen, above its stage's split.",
-  "Features/Player/Views/LessonSpokenWordsView.swift: playing":
-    "Playback of the spoken words, not a request.",
+  "Features/Player/Views/LessonSpokenWordsView.swift: playback":
+    "The comparison ends when the spoken verdict leaves the screen.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":

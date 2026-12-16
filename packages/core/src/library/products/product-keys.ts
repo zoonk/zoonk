@@ -1,5 +1,4 @@
 import { removeAccents } from "@zoonk/utils/string";
-import { getDomain } from "tldts";
 
 const SEPARATORS = /[^\p{L}\p{M}\p{N}]+/gu;
 const DIGIT = /^\p{N}$/u;
@@ -81,12 +80,4 @@ export function whereProductNamed(nameKey: string) {
 /** "v16" and "16" are the same version. */
 export function toVersionKey(version: string): string {
   return toNameKey(version).replace(VERSION_PREFIX, "");
-}
-
-/**
- * Private suffixes count (github.io, vercel.app), so two sites hosted on one platform are two
- * brands. Null for an IP address, a bare suffix or anything that isn't a host.
- */
-export function toRegistrableDomain(hostOrUrl: string): string | null {
-  return getDomain(hostOrUrl.trim(), { allowPrivateDomains: true });
 }

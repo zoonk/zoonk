@@ -4,7 +4,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { markPlanSourcesChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   type PlanInputRoots,
-  loadPlanInputSources,
   resolvePlanInputDependents,
 } from "../../plans/_utils/plan-input-dependencies";
 import { lockSourceBlueprint, lockSourceRoots } from "../../plans/_utils/plan-source-publication";
@@ -41,7 +40,7 @@ export function lockPlanSourceWrite(
 ): Promise<readonly string[]> {
   return lockPlanInputWrite({
     loadPlanIds: () => resolvePlanInputDependents(tx, roots),
-    lockSources: async () => lockSourceRoots(tx, await loadPlanInputSources(tx, roots)),
+    lockSources: () => lockSourceRoots(tx, roots),
     tx,
   });
 }

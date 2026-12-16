@@ -15,7 +15,7 @@
   "research_source_action": "f663716e57b3628ec6ee40b96be7fde922e929bfd782eb9be35afda4e6fff539",
   "research_source_body": "ba34a606fddb42ff1c952975fa742f508875f253b89735a2de6bdd69458309ef",
   "research_source_title": "6755ff58f41d629441aaa9e1ce104b11235d22f24e4bd05e2e12dffc7c42b33b",
-  "research_unverified_title": "b182cfe9af6b0a5c01736ab9966ea36cd03cfbccc05c05e51de09183743e3c5f",
+  "research_unverified_title": "782171290b460fe6079603d30d6f5b7e5f8a356bc1379c96b66ca3e802c9b360",
   "research_upload_label": "0195a112ea63f7e46c305c58f30cbaf061fe24de38d0ea67fc11c2e0355f1031",
   "research_upload_open": "098b5cc8902cc247a76459ae26d91355cb9fee8396180e66682fa5df22454c13",
   "research_upload_placeholder": "e94b4935c953481b844fd51fe4b0348ab9e7b50d18a6c171845246bfc4a9fb7c",
@@ -44,7 +44,7 @@
     <string name="research_guide_title">공식 안내서를 찾지 못했어요</string>
     <string name="research_guide_body">계획에 실제 시험 내용을 반영할 수 있도록 공식 안내서를 올려 주세요.</string>
     <string name="research_guide_action">공식 안내서 올리기</string>
-    <string name="research_unverified_title">시험 세부 정보를 확인하지 못했어요</string>
+    <string name="research_unverified_title">시험 정보를 확인할 수 없었어요</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">바뀐 내용</string>
 </resources>

@@ -280,7 +280,8 @@ internal fun GuessHookView(
                 ChoiceOptions(
                     options = guess.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                     selectedId = (answer as? LessonAnswer.Hook)?.optionId,
-                    isChecked = result != null,
+                    isChecked = result?.checked == true,
+                    pickedCorrect = result?.isCorrect,
                     isGuess = true,
                     locked = locked,
                     onSelect = { id -> actions.select(id?.let(LessonAnswer::Hook)) },
@@ -552,7 +553,8 @@ internal fun CheckView(
             ChoiceOptions(
                 options = check.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                 selectedId = (answer as? LessonAnswer.Check)?.optionId,
-                isChecked = result != null,
+                isChecked = result?.checked == true,
+                pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
                 onSelect = { id -> actions.select(id?.let(LessonAnswer::Check)) },
@@ -665,6 +667,7 @@ internal fun SpokenAnswerView(
     val mode = state.spokenMode(step, actions.cantTalk, actions.cantListen)
     val switchTo = { cantTalk: Boolean ->
         actions.select(null)
+        voice.clearTake()
         actions.setCantTalk(cantTalk)
     }
     val listening = state.shownStep(step, actions.cantTalk, actions.cantListen).content as? StepContent.Language
@@ -940,6 +943,7 @@ fun ChoiceOptions(
     isGuess: Boolean,
     locked: Boolean,
     onSelect: (String?) -> Unit,
+    pickedCorrect: Boolean? = null,
     columns: Int = 1,
     stacked: Boolean = false,
     label: String = stringResource(R.string.player_answer_options),
@@ -953,7 +957,8 @@ fun ChoiceOptions(
             val result =
                 when {
                     !isChecked -> null
-                    option.isCorrect -> AnswerResult.Right
+                    picked && (pickedCorrect ?: option.isCorrect) -> AnswerResult.Right
+                    !picked && pickedCorrect != true && option.isCorrect -> AnswerResult.Right
                     !picked -> null
                     isGuess -> AnswerResult.Guess
                     else -> AnswerResult.Wrong

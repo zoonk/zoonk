@@ -63,29 +63,36 @@ function candidatesFor({
 }
 
 describe(writeCheckedSentenceOrders, () => {
-  it("clears a saved mistake that the new answers accept, such as one without the pronoun", async () => {
-    const [user, { lesson, sentence, steps }] = await Promise.all([
+  it("clears only the saved mistakes the new answers accept, such as one without the pronoun", async () => {
+    const [right, wrong, { lesson, sentence, steps }] = await Promise.all([
+      userFixture(),
       userFixture(),
       languageLessonFixture(PAY),
     ]);
 
     const stepId = steps.find((step) => step.kind === "listening")!.id;
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
 
-    await checkLessonStep({
-      input: {
-        answer: { arrangedWords: ["pago", "o", "aluguel"], kind: "listening" },
-        durationMs: 8000,
-        runId: run.id,
-        timeZone: "UTC",
-      },
-      stepId,
-    });
+    const miss = async (userId: string, arrangedWords: string[]) => {
+      const run = await lessonRunFixture({ lessonId: lesson.id, userId });
+      mockSession(userId);
 
-    await expect(
-      prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } }),
-    ).resolves.toMatchObject({ status: "open" });
+      await checkLessonStep({
+        input: {
+          answer: { arrangedWords, kind: "listening" },
+          durationMs: 8000,
+          runId: run.id,
+          timeZone: "UTC",
+        },
+        stepId,
+      });
+
+      return prisma.mistake.findFirstOrThrow({ where: { stepId, userId } });
+    };
+
+    const accepted = await miss(right.id, ["pago", "o", "aluguel"]);
+    const missed = await miss(wrong.id, ["pago", "o", "renda"]);
+
+    expect([accepted.status, missed.status]).toStrictEqual(["open", "open"]);
 
     await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
     approveAll([], [true]);
@@ -98,8 +105,17 @@ describe(writeCheckedSentenceOrders, () => {
     });
 
     await expect(
-      prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } }),
-    ).resolves.toMatchObject({ status: "fixed" });
+      prisma.mistake.findUniqueOrThrow({ where: { id: accepted.id } }),
+    ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed", stepId });
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: missed.id } }),
+    ).resolves.toMatchObject({
+      fixedAt: null,
+      snapshot: { answer: "pago o renda" },
+      status: "open",
+      stepId,
+    });
   });
 
   it("keeps a right answer an earlier run found when a new run misses it", async () => {

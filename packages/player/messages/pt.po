@@ -1512,6 +1512,7 @@ msgstr "Arraste uma linha pela alça para cima ou para baixo, ou use as teclas d
 #: src/activities/line-crossing/line-crossing-parts.tsx
 #: src/components/arrange-words-answer-area.tsx
 #: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -3327,6 +3328,7 @@ msgid "First try"
 msgstr "Na primeira tentativa"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "Esta pergunta volta no fim da aula"
@@ -3378,6 +3380,11 @@ msgstr "Ajuda com esta tela"
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "Reativar"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "bG3ACS"
+msgid "An answer wasn’t saved."
+msgstr "Uma resposta não foi salva."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
@@ -3620,6 +3627,11 @@ msgstr "Permita o acesso ao microfone nas configurações do navegador e toque e
 msgctxt "7bAGHZ"
 msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "Não conseguimos usar seu microfone. Confira se está funcionando e toque em Gravar."
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Tentar enviar de novo"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

@@ -1,11 +1,10 @@
 package com.zoonk.android.feature.language
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,15 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -36,53 +28,57 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.plan.CEFR_LEVELS
+import com.zoonk.android.feature.plan.LevelRanges
+import com.zoonk.android.feature.plan.RangeRow
+import com.zoonk.android.feature.plan.RangeRows
+import com.zoonk.android.feature.plan.levelTestName
+import com.zoonk.android.feature.plan.rangeRows
 import com.zoonk.android.ui.components.LevelBar
-import com.zoonk.android.ui.components.MarkedLine
+import com.zoonk.android.ui.components.LevelRangeBar
+import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.levelShare
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LanguageSkillLevel
-import kotlinx.datetime.LocalDate
 
-/**
- * Main's `SkillLevelsCard`: each skill's estimated level on the CEFR bands, the goal's mark on them,
- * what rose since the level test, and that the estimates set practice, not certificates. Before the
- * first estimate only the line saying levels move shows.
- */
 @Composable
 fun SkillLevelsCard(
     progress: LanguageProgress,
+    ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
     modifier: Modifier = Modifier,
 ) {
     val target = progress.target
     val levels = progress.levels.filterNot { it.skill == LanguageSkillLevel.Skill.UNKNOWN_DEFAULT_OPEN_API }
 
+    val testName = if ("reading" in ranges || "listening" in ranges) levelTestName(progress.goal.targetLanguage) else null
+
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (levels.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                SectionHeader(stringResource(R.string.language_practice_estimates))
-                if (target != null) TargetLabel(target.label)
-            }
-            LevelGrid(levels, target?.let { levelShare(it.score) })
+        SectionHeader(stringResource(R.string.language_practice_estimates)) {
+            if (target != null) TargetLabel(target.label)
         }
-        RiseLine(levels)
         if (levels.isNotEmpty()) {
+            LevelGrid(levels, target?.let { levelShare(it.score) }, testName, if (testName == null) emptyList() else rangeRows(ranges))
+        } else {
+            Box(Modifier.fillMaxWidth()) {
+                LevelRangeBar(low = -1, high = -1)
+                target?.let { MeterTick(levelShare(it.score).toFloat(), Modifier.matchParentSize()) }
+            }
             Text(
-                stringResource(R.string.language_estimates_note),
+                stringResource(R.string.language_levels_move),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+    }
+    if (levels.isEmpty() && testName != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionHeader(testName)
+            LevelRanges(ranges)
         }
     }
 }
@@ -114,26 +110,6 @@ private fun estimatedLevel(level: LanguageSkillLevel): String {
     )
 }
 
-@Composable
-private fun estimateRose(level: LanguageSkillLevel): String {
-    return stringResource(
-        when (level.skill) {
-            LanguageSkillLevel.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            LanguageSkillLevel.Skill.READING -> R.string.language_estimate_rose_reading
-            LanguageSkillLevel.Skill.LISTENING -> R.string.language_estimate_rose_listening
-            LanguageSkillLevel.Skill.SPEAKING -> R.string.language_estimate_rose_speaking
-            LanguageSkillLevel.Skill.WRITING -> R.string.language_estimate_rose_writing
-        },
-        level.label,
-    )
-}
-
-/** Skills that rose since the level test, the biggest rise first. */
-internal fun listRises(levels: List<LanguageSkillLevel>): List<LanguageSkillLevel> =
-    levels
-        .filter { it.trend == LanguageSkillLevel.Trend.UP }
-        .sortedByDescending { it.score - (parseCefrScore(it.startLabel) ?: it.score) }
-
 /** "B1" is 2 and "B1+" 2.5, from A1 (0) to C2 (5); null for anything else. */
 fun parseCefrScore(label: String): Double? {
     val level = label.trim().uppercase()
@@ -142,18 +118,16 @@ fun parseCefrScore(label: String): Double? {
     return minOf(MAX_CEFR_SCORE, band + if (level.endsWith("+")) HALF_STEP else 0.0)
 }
 
-private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private const val MAX_CEFR_SCORE = 5.0
 private const val HALF_STEP = 0.5
 
 @Composable
 private fun TargetLabel(label: String) {
     val style = MaterialTheme.typography.bodySmall
-    val tick = MaterialTheme.colorScheme.onSurfaceVariant
     val tickHeight = with(LocalDensity.current) { style.fontSize.toDp() }
 
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(TARGET_WIDTH, tickHeight)) { dashedLine(tick, size.width / 2, 0f, size.height) }
+        Box(Modifier.size(2.dp, tickHeight).background(MaterialTheme.colorScheme.onSurface))
         Text(
             text = stringResource(R.string.language_level_goal, label),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -170,11 +144,13 @@ private fun TargetLabel(label: String) {
 private fun LevelGrid(
     levels: List<LanguageSkillLevel>,
     targetShare: Double?,
+    testName: String?,
+    tests: List<RangeRow>,
 ) {
     val nameStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
     val levelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
     val bandStyle = MaterialTheme.typography.labelSmall.withTabularFigures()
-    val names = levels.map { skillName(it.skill) }
+    val names = levels.map { skillName(it.skill) } + tests.map { it.name }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val trendSize = with(density) { levelStyle.lineHeight.toDp() }
@@ -183,7 +159,8 @@ private fun LevelGrid(
         val nameWidth = with(density) { (names.maxOfOrNull { measurer.measure(it, nameStyle).size.width } ?: 0).toDp() }
         val levelLabelWidth = with(density) { (levels.maxOfOrNull { measurer.measure(it.label, levelStyle).size.width } ?: 0).toDp() }
         val bandWidth = with(density) { CEFR_LEVELS.maxOf { measurer.measure(it, bandStyle).size.width }.toDp() } + BAND_ROOM
-        val level = levelLabelWidth + TREND_GAP + trendSize
+        val rangeWidth = with(density) { (tests.maxOfOrNull { measurer.measure(it.label, levelStyle).size.width } ?: 0).toDp() }
+        val level = maxOf(levelLabelWidth + TREND_GAP + trendSize, rangeWidth)
         val barsBeside = maxWidth - nameWidth - level - COLUMN_GAP * 2
         val columns = Columns(name = nameWidth.takeIf { barsBeside >= bandWidth * CEFR_LEVELS.size }, level = level)
 
@@ -192,6 +169,12 @@ private fun LevelGrid(
             levels.forEachIndexed { index, level ->
                 if (index > 0) HorizontalDivider()
                 LevelRow(level, names[index], columns, nameStyle, levelStyle, trendSize, targetShare)
+            }
+            if (testName != null) {
+                Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SectionHeader(testName)
+                    Column { RangeRows(tests, columns.name, columns.level, COLUMN_GAP, nameStyle) }
+                }
             }
         }
     }
@@ -248,7 +231,10 @@ private fun LevelRow(
     val bars =
         @Composable { barsModifier: Modifier ->
             Row(barsModifier, horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
-                LevelBar(level.score, Modifier.weight(1f).targetTick(targetShare))
+                Box(Modifier.weight(1f)) {
+                    LevelBar(level.score)
+                    targetShare?.let { MeterTick(it.toFloat(), Modifier.matchParentSize()) }
+                }
                 Row(
                     Modifier.width(columns.level),
                     horizontalArrangement = Arrangement.End,
@@ -298,77 +284,6 @@ private fun TrendArrow(trend: LanguageSkillLevel.Trend) {
     }
 }
 
-/** The goal's mark across a skill's bands, as the target label's tick shows it. */
-@Composable
-private fun Modifier.targetTick(share: Double?): Modifier {
-    if (share == null) return this
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    return drawWithContent {
-        drawContent()
-        val reach = TICK_REACH.toPx()
-        val along = size.width * share.toFloat()
-        dashedLine(color, if (rtl) size.width - along else along, -reach, size.height + reach)
-    }
-}
-
-private fun DrawScope.dashedLine(
-    color: Color,
-    x: Float,
-    top: Float,
-    bottom: Float,
-) {
-    val dash = DASH.toPx()
-    drawLine(
-        color = color,
-        start = Offset(x, top),
-        end = Offset(x, bottom),
-        strokeWidth = TARGET_WIDTH.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-    )
-}
-
-@Composable
-private fun RiseLine(levels: List<LanguageSkillLevel>) {
-    val rises = listRises(levels)
-    val only = rises.firstOrNull()
-    val style = MaterialTheme.typography.bodyMedium
-
-    if (only == null) {
-        if (levels.isEmpty()) {
-            Text(stringResource(R.string.language_levels_move), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
-        }
-        return
-    }
-
-    val text =
-        if (rises.size == 1) {
-            estimateRose(only)
-        } else {
-            pluralStringResource(
-                R.plurals.language_estimates_rose,
-                rises.size,
-                formatList(rises.map { skillName(it.skill) }, currentLocale()),
-            )
-        }
-    MarkedLine(
-        style,
-        mark = {
-            Icon(
-                painterResource(R.drawable.ic_trending_up),
-                contentDescription = null,
-                modifier = Modifier.size(with(LocalDensity.current) { style.fontSize.toDp() }),
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-        },
-    ) {
-        Text(text, style = style)
-    }
-}
-
 private val COLUMN_GAP = 12.dp
 private val BAND_ROOM = 8.dp
 private val TREND_GAP = 2.dp
-private val TARGET_WIDTH = 1.5.dp
-private val DASH = 3.dp
-private val TICK_REACH = 8.dp
