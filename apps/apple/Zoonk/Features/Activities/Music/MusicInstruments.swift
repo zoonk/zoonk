@@ -152,26 +152,21 @@ struct PianoKeyboard: View {
     let keyboardHeight = min(height, 220)
     let narrowestWhiteKey = max(Self.minimumTarget, narrowestKey)
 
-    Group {
-      if onPress != nil {
-        HorizontalScroll {
-          keys(
-            width: max(width, CGFloat(whiteKeys.count) * narrowestWhiteKey),
-            height: keyboardHeight)
-        }
-        .focusable()
-        .focused($isFocused)
-        .focusEffectDisabled()
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .return, .space]) { press in
-          handleKey(press.key)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
-      } else {
-        keys(width: width, height: keyboardHeight)
-          .accessibilityHidden(true)
-      }
+    // As on main, a checked keyboard keeps its keys' width and scroll, so checking moves no key.
+    HorizontalScroll {
+      keys(
+        width: max(width, CGFloat(whiteKeys.count) * narrowestWhiteKey),
+        height: keyboardHeight)
     }
+    .focusable(onPress != nil)
+    .focused($isFocused)
+    .focusEffectDisabled()
+    .onKeyPress(keys: [.leftArrow, .rightArrow, .return, .space]) { press in
+      onPress == nil ? .ignored : handleKey(press.key)
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(label)
+    .accessibilityHidden(onPress == nil)
     .frame(height: keyboardHeight)
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) {
