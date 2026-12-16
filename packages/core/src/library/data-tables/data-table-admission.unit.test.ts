@@ -3,7 +3,7 @@ import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { acceptedDataTableFacts, prepareDataTableConfirmation } from "./confirm-data-table";
 import { readDataGrids } from "./data-grids";
-import { canLookUpDataTable, toDataTableKey, withPublisherDomains } from "./data-table-request";
+import { canLookUpDataTable, listDataTableLookups, toDataTableKey } from "./data-table-request";
 import { acceptsFoundDataTable } from "./load-data-table-artifact";
 import { replayDataTable } from "./replay-data-table";
 
@@ -252,15 +252,18 @@ describe(canLookUpDataTable, () => {
   });
 
   it("trusts no bare suffix or shared platform as a publisher's site", () => {
-    const trusted = withPublisherDomains({
-      ...request,
-      officialDomains: ["com", "gov.br", "attacker.github.io", "github.io", "ibge.gov.br"],
-    });
+    const [trusted] = listDataTableLookups([
+      {
+        ...request,
+        officialDomains: ["com", "gov.br", "attacker.github.io", "github.io", "ibge.gov.br"],
+      },
+    ]);
 
     const unowned = { ...request, officialDomains: ["gov.br", "github.io"] };
 
-    expect(trusted.officialDomains).toStrictEqual(["attacker.github.io", "ibge.gov.br"]);
+    expect(trusted?.request.officialDomains).toStrictEqual(["attacker.github.io", "ibge.gov.br"]);
     expect(canLookUpDataTable(unowned)).toBe(false);
+    expect(listDataTableLookups([unowned])).toStrictEqual([]);
   });
 });
 
