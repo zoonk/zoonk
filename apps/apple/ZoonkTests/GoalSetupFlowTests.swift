@@ -51,6 +51,7 @@ final class GoalSetupFlowTests: XCTestCase {
     flow.touched(at: now)
     flow.nextFollowUp(at: now)
     XCTAssertEqual(progress(), SetupProgress(step: 2, total: 3))
+    flow.touched(at: now + .milliseconds(50))
     XCTAssertTrue(flow.ignoresBarPress(at: now + .milliseconds(50)))
     XCTAssertTrue(flow.answers.queue.answers.isEmpty)
 
@@ -374,6 +375,10 @@ final class GoalSetupFlowTests: XCTestCase {
     let shown = try XCTUnwrap(flow.shownByTouchAt)
     flow.touched(at: shown)
     XCTAssertTrue(flow.ignoresBarPress(at: shown))
+    XCTAssertFalse(flow.ignoresBarPress(at: shown), "A key pressed after an ignored tap counts")
+    flow.touched(at: shown, receivedAt: shown + .seconds(3))
+    XCTAssertTrue(flow.ignoresBarPress(at: shown + .seconds(3)), "A busy phone got the tap late")
+    flow.touched(at: shown + .seconds(1))
     XCTAssertFalse(flow.ignoresBarPress(at: shown + .seconds(1)))
   }
 
@@ -389,14 +394,13 @@ final class GoalSetupFlowTests: XCTestCase {
     let shown = flow.shownByTouchAt
 
     XCTAssertEqual(shown, touched + .milliseconds(80))
-    XCTAssertTrue(
-      SecondTap.ignores(byTouch: true, shownByTouchAt: shown, at: touched + .milliseconds(300)))
     XCTAssertFalse(
-      SecondTap.ignores(byTouch: true, shownByTouchAt: shown, at: touched + .milliseconds(600)))
-    XCTAssertFalse(
-      SecondTap.ignores(byTouch: false, shownByTouchAt: shown, at: touched + .milliseconds(300)),
+      flow.ignoresBarPress(at: touched + .milliseconds(300)),
       "A keyboard or VoiceOver press always counts")
+    flow.touched(at: touched + .milliseconds(300))
     XCTAssertTrue(flow.ignoresBarPress(at: touched + .milliseconds(300)))
+    flow.touched(at: touched + .milliseconds(600))
+    XCTAssertFalse(flow.ignoresBarPress(at: touched + .milliseconds(600)))
 
     flow.answer(
       skip, for: flow.answers.current, steps: steps, waits: false, at: touched + .seconds(5))
