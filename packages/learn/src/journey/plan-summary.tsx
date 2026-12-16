@@ -1,7 +1,6 @@
 "use client";
 
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PauseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -14,6 +13,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { ShareReadout } from "../_components/share-readout";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { LevelValue } from "../language/progress/level-value";
 import { PlanAudienceRow } from "../plan/plan-audience";
@@ -27,7 +27,7 @@ import {
   useStandingTitle,
 } from "./standing-sheet";
 
-/** How far: "3% done", "14% study progress", or a language plan’s lesson level and goal. Opens what it counts. */
+/** How far: "3%", "14%", or a language plan’s lesson level and goal. Opens what it counts. */
 function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: JourneyStanding }) {
   const t = useExtracted();
   const formatShare = useFormatShare();
@@ -36,13 +36,14 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
   const readout = (() => {
     if (standing.kind === "preparation" && standing.forExam) {
       return (
-        <BigQuantity>
-          {t({
+        <ShareReadout
+          said={t({
             description: 'The exam preparation readout. {percent} is like "14%".',
             message: "{percent} study progress",
             values: { percent: formatShare(standing.preparation.value) },
           })}
-        </BigQuantity>
+          share={formatShare(standing.preparation.value)}
+        />
       );
     }
 
@@ -51,13 +52,14 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
 
       return (
         <>
-          <BigQuantity>
-            {t({
+          <ShareReadout
+            said={t({
               description: 'How much of the plan is done. {percent} is like "3%".',
               message: "{percent} done",
               values: { percent: formatProgressShare(getLessonShare(lessons)) },
             })}
-          </BigQuantity>
+            share={formatProgressShare(getLessonShare(lessons))}
+          />
           {lessons.total > 0 && (
             <span className="text-muted-foreground mt-2 block text-sm font-normal tracking-normal tabular-nums">
               {t(

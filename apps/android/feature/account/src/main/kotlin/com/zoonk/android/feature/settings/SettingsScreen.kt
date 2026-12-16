@@ -40,7 +40,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
-import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -226,19 +225,16 @@ internal fun MemoryValue(count: Int) {
     Text(formatCount(count), modifier = Modifier.semantics { contentDescription = saved }, style = MaterialTheme.zoonkType.data)
 }
 
-/** Main's `AboutYouValue`: how many About you questions have an answer, as a ring and "4 of 10". */
+/** Main's `AboutYouValue`: how many About you questions have an answer, such as "4 of 10". */
 @Composable
 internal fun AboutYouValue(
     answered: Int,
     total: Int,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GoalRing(answered.toFloat() / total, size = 16.dp)
-        Text(
-            stringResource(R.string.settings_about_you_value, formatCount(answered), formatCount(total)),
-            style = MaterialTheme.zoonkType.data,
-        )
-    }
+    Text(
+        stringResource(R.string.settings_about_you_value, formatCount(answered), formatCount(total)),
+        style = MaterialTheme.zoonkType.data,
+    )
 }
 
 @Composable

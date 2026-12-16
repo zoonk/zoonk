@@ -24,8 +24,6 @@ private struct ScoreReadout: View {
       value: metricPercent(performance.score)
     ) {
       RowSymbol("checkmark.circle").foregroundStyle(.success)
-    } drawing: {
-      StatRowMeter(share: performance.score / 100, color: .success)
     }
   }
 }

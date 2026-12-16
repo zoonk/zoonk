@@ -35,7 +35,7 @@ import com.zoonk.android.feature.language.LevelValue
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.ShareReadout
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
@@ -137,13 +137,13 @@ private fun StandingReadout(
         when (standing) {
             is Standing.Preparation -> {
                 val share = formatPercent(standing.progress.preparation?.value ?: 0.0, locale)
-                Readout(stringResource(R.string.plan_readout_study, share), style = style)
+                ShareReadout(share, stringResource(R.string.plan_readout_study, share), style)
             }
 
             is Standing.Progress -> {
                 val share = if (standing.total > 0) min(1.0, (standing.done + standing.known).toDouble() / standing.total) else 0.0
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Readout(stringResource(R.string.plan_readout_done, formatProgressShare(share, locale)), style = style)
+                    formatProgressShare(share, locale).let { ShareReadout(it, stringResource(R.string.plan_readout_done, it), style) }
                     lessonsDone?.let {
                         Text(
                             it,

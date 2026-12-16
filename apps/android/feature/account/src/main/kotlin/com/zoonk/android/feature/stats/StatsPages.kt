@@ -30,9 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
@@ -45,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
@@ -73,7 +70,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
-import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -184,8 +180,8 @@ private fun DaysStudied(days: Long) {
 }
 
 /**
- * Main's `StatRow`: a stat's mark, its name, its fact drawn small and its value, opening its page.
- * A mark that already draws the fact, such as the Energy battery, needs no [drawing].
+ * Main's `StatRow`: a stat's mark, its name and its value, opening its page. Each row measures something
+ * else, so a meter beside the value would compare nothing.
  */
 @Composable
 private fun StatRow(
@@ -193,24 +189,19 @@ private fun StatRow(
     value: String?,
     onClick: () -> Unit,
     mark: @Composable () -> Unit,
-    drawing: (@Composable () -> Unit)? = null,
 ) {
     ListRow(
         headline = { WholeWordsText(title, LocalTextStyle.current.wrappedAs(MaterialTheme.typography.labelLarge)) },
         onClick = onClick,
         leading = { Box(Modifier.width(STAT_MARK), contentAlignment = Alignment.Center) { mark() } },
         trailing = {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                drawing?.let { Box(Modifier.width(STAT_DRAWING)) { it() } }
-                Text(
-                    value ?: DASH,
-                    modifier = Modifier.widthIn(min = STAT_VALUE),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.zoonkType.data,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.End,
-                )
-            }
+            Text(
+                value ?: DASH,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.zoonkType.data,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.End,
+            )
         },
         chevron = true,
     )
@@ -234,12 +225,6 @@ private fun LevelRow(
                 val label = stringResource(belt.label)
                 BeltMark(belt, Modifier.fillMaxWidth().semantics { contentDescription = label })
             }
-        },
-        drawing = {
-            Meter(
-                share = level?.takeUnless { it.isMaxLevel }?.let { it.progressInLevel.toFloat() / it.bpPerLevel.coerceAtLeast(1) } ?: 0f,
-                color = MaterialTheme.zoonk.brain,
-            )
         },
     )
 }
@@ -276,21 +261,7 @@ private fun DaysStudiedRow(
                 tint = MaterialTheme.colorScheme.tertiary,
             )
         },
-        drawing = { LastDays(activityBands(activity?.days.orEmpty()).takeLast(DAYS_PER_WEEK)) },
     )
-}
-
-/** Main's `StatRowDays`: the last seven days, oldest first, shaded as the Activity calendar shades them. */
-@Composable
-private fun LastDays(bands: List<Int>) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val color = MaterialTheme.colorScheme.tertiary
-
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-        bands.forEach { band ->
-            Box(Modifier.size(DAY_SQUARE).background(bandFill(band, ACTIVITY_SHADES, color, track), RoundedCornerShape(CELL_CORNER)))
-        }
-    }
 }
 
 @Composable
@@ -310,7 +281,6 @@ private fun RightAnswersRow(
                 tint = MaterialTheme.colorScheme.tertiary,
             )
         },
-        drawing = { Meter(((score ?: 0.0) / PERCENT).toFloat(), color = MaterialTheme.colorScheme.tertiary) },
     )
 }
 
@@ -321,14 +291,6 @@ private fun BestDayRow(
 ) {
     val locale = currentLocale()
     val best = patterns?.bestDays().orEmpty()
-    val shares =
-        DayOfWeek.entries.map { weekday ->
-            patterns
-                ?.weekdays
-                ?.firstOrNull { dayOfWeek(it.dayOfWeek.value) == weekday }
-                ?.takeIf { it.totalAnswers >= patterns.minimumAnswers }
-                ?.let { (it.percent / PERCENT).toFloat() }
-        }
 
     StatRow(
         title = stringResource(if (best.size > 1) R.string.stats_best_days else R.string.stats_best_day),
@@ -356,38 +318,7 @@ private fun BestDayRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        drawing = { WeekBars(if (patterns == null) emptyList() else shares, best) },
     )
-}
-
-@Composable
-private fun WeekBars(
-    shares: List<Float?>,
-    best: List<DayOfWeek>,
-) {
-    val success = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val empty = shares.none { it != null }
-
-    Canvas(Modifier.fillMaxWidth().height(BARS_HEIGHT).clearAndSetSemantics {}) {
-        val values = if (empty) EMPTY_BARS else shares
-        val bar = BAR_WIDTH.toPx()
-        val step = (size.width - bar) / (values.size - 1)
-        val floor = BAR_FLOOR.toPx()
-        val rtl = layoutDirection == LayoutDirection.Rtl
-
-        values.forEachIndexed { index, share ->
-            val height = floor + (share ?: 0f) * (size.height - floor)
-            val x = if (rtl) size.width - bar - index * step else index * step
-            val color =
-                when {
-                    empty || share == null -> track
-                    DayOfWeek.entries[index] in best -> success
-                    else -> success.copy(alpha = BAR_FAINT)
-                }
-            drawRoundRect(color, Offset(x, size.height - height), Size(bar, height), CornerRadius(2.dp.toPx()))
-        }
-    }
 }
 
 // Level
@@ -977,18 +908,8 @@ private const val SCORE_WINDOW_DAYS = 90
 private const val ENERGY_DAYS = 30
 private const val ENERGY_PAST = 0.4f
 private const val BAR_MIN_SHARE = 0.02f
-private const val BAR_FAINT = 0.35f
 private val ENERGY_BAR = 112.dp
 private val ENERGY_HERO = 96.dp
 private val LEVEL_BELT_WIDTH = 320.dp
 private val STAT_MARK = 24.dp
 private val STAT_ICON = 14.dp
-private val DAY_SQUARE = 10.dp
-private val STAT_DRAWING = 80.dp
-private val STAT_VALUE = 48.dp
-private val BARS_HEIGHT = 20.dp
-private val BAR_WIDTH = 6.dp
-private val BAR_FLOOR = 5.dp
-
-/** A week of grey bars, uneven so it still reads as a chart before there are answers. */
-private val EMPTY_BARS = listOf(0.6f, 0.3f, 0.5f, 0.35f, 0.8f, 0.5f, 0.4f)

@@ -671,8 +671,6 @@
       DividedRows {
         StatRow(title: Text(verbatim: "Right answers"), value: "71%") {
           RowSymbol("checkmark.circle").foregroundStyle(.success)
-        } drawing: {
-          StatRowMeter(share: 0.71, color: .success)
         }
       }
 

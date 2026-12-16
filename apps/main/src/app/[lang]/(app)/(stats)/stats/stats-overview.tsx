@@ -14,11 +14,7 @@ import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
 } from "@zoonk/core/progress/get-score-patterns";
-import {
-  MIN_PATTERN_ANSWERS,
-  type ScorePerformance,
-  patternPercent,
-} from "@zoonk/core/progress/score-performance";
+import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -26,14 +22,11 @@ import { Belt } from "@zoonk/ui/components/belt";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";
 import { CalendarCheckIcon, CircleCheckIcon, CircleIcon, CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
-import { StatRow, StatRowBars, StatRowDays, StatRowMeter } from "../_components/stat-row";
-import { getActivityDayClasses } from "../activity/activity-chart";
+import { StatRow } from "../_components/stat-row";
 import { getDayFinding } from "../patterns/pattern-summary";
 
 const PERCENT = 100;
@@ -55,12 +48,7 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
       }
       title={t("Level")}
       value={level ? format.number(level.level) : DASH}
-    >
-      <StatRowMeter
-        className="bg-brain"
-        share={level && !level.isMaxLevel ? level.progressInLevel / level.bpPerLevel : null}
-      />
-    </StatRow>
+    />
   );
 }
 
@@ -85,7 +73,7 @@ async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy">
 async function DaysStudiedRow({
   activity,
 }: {
-  activity: Pick<LearningActivityData, "days" | "learningDays"> | null;
+  activity: Pick<LearningActivityData, "learningDays"> | null;
 }) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
   const learningDays = activity?.learningDays ?? 0;
@@ -96,9 +84,7 @@ async function DaysStudiedRow({
       mark={<CalendarCheckIcon aria-hidden="true" className="text-success" />}
       title={t("Days studied")}
       value={learningDays > 0 ? formatWholeNumber({ format, value: learningDays }) : DASH}
-    >
-      <StatRowDays classes={getActivityDayClasses(activity?.days ?? []).slice(-DAYS_PER_WEEK)} />
-    </StatRow>
+    />
   );
 }
 
@@ -115,19 +101,12 @@ async function RightAnswersRow({ score }: { score: ScorePerformance | null }) {
         message: "Right answers",
       })}
       value={score ? formatMetricPercent({ format, value: score.score }) : DASH}
-    >
-      <StatRowMeter className="bg-success" share={score ? score.score / PERCENT : null} />
-    </StatRow>
+    />
   );
 }
 
 async function BestDayRow({ patterns }: { patterns: ScorePatternsData | null }) {
-  const { days, title, value } = await getDayFinding(patterns?.dayVerdict);
-
-  const shares = WEEKDAYS_FROM_MONDAY.map((weekday) => {
-    const day = patterns?.weekdays.find((pattern) => pattern.dayOfWeek === weekday);
-    return day && day.totalAnswers >= MIN_PATTERN_ANSWERS ? patternPercent(day) / PERCENT : null;
-  });
+  const { title, value } = await getDayFinding(patterns?.dayVerdict);
 
   return (
     <StatRow
@@ -135,12 +114,7 @@ async function BestDayRow({ patterns }: { patterns: ScorePatternsData | null }) 
       mark={<CrownIcon aria-hidden="true" className="text-muted-foreground" />}
       title={title}
       value={value ?? DASH}
-    >
-      <StatRowBars
-        best={days.map((day) => WEEKDAYS_FROM_MONDAY.indexOf(day))}
-        shares={patterns ? shares : []}
-      />
-    </StatRow>
+    />
   );
 }
 
