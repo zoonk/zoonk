@@ -10,7 +10,7 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { StartClient } from "./start-client";
-import { DRAFT_PARAM, START_AGAIN_PARAM } from "./start-params";
+import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 import { StartSkeleton } from "./start-skeleton";
 import { findGoalInSetup, loadStartView } from "./start-view";
 
@@ -65,7 +65,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
   const { allowance, canAttach, draft, goalLimit, hasSession, needsAccount, unsent } =
     await loadStartView(readParam(query[DRAFT_PARAM]), restore);
 
-  const confirmation = await reviewCard(draft, readParam(query.review));
+  const confirmation = await reviewCard(draft, readParam(query[REVIEW_PARAM]));
 
   // A guest who can't start another goal returns to their unfinished setup.
   const setup = draft?.goalId ?? (needsAccount ? await findGoalInSetup() : null);
@@ -84,8 +84,9 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
     >
       <StartClient
         // "Start over" comes back here with a new key, so nothing typed before is kept, and
-        // opening another draft, or a link with other words or another plan, shows those.
-        key={`${unsent?.owner ?? ""}:${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draft?.id ?? ""}:${goal}:${plan ?? ""}`}
+        // opening another draft or a confirmed card, or a link with other words or another plan,
+        // shows those.
+        key={`${unsent?.owner ?? ""}:${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draft?.id ?? ""}:${String(query[REVIEW_PARAM])}:${goal}:${plan ?? ""}`}
         allowance={allowance}
         canAttach={canAttach}
         confirmation={confirmation}
