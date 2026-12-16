@@ -41,6 +41,7 @@ import {
 import { settleFinishedChapters } from "./finished-chapters";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { listGoalMindMaps } from "./list-goal-mind-maps";
+import { type MapRun } from "./map-run";
 import { releaseEndedMaps } from "./release-ended-maps";
 import { requestChapterMindMap, requestChapterMindMapFor } from "./request-chapter-mind-map";
 
@@ -217,7 +218,12 @@ describe("chapter mind maps", () => {
     const { goal, chapters, user } = await signedInCourseGoal();
     const where = { chapterId: chapters[0]!.id };
     const first = { ...where, goalId: goal.id, userId: user.id };
-    vi.stubGlobal("zoonkMapRunReader", async () => null);
+
+    // The sweep reads the maps of every test file running beside this one, so only this run ended.
+    vi.stubGlobal("zoonkMapRunReader", async (map: MapRun) =>
+      map.id === where.chapterId ? null : "live",
+    );
+
     await requestChapterMindMapFor(first);
     await releaseEndedMaps();
 
