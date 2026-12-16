@@ -2,11 +2,12 @@ import "server-only";
 import { type ImageSceneParams, generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
+import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { buildImageReuseKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
-import { resolveLibraryIdentity } from "../../identity/resolve-library-identity";
 import { resolvePicture } from "../resolve-picture";
-import { BLANK_FRAME, drawImage } from "./draw-image";
+import { drawImage } from "./draw-image";
 import { canStorePicture } from "./picture-store";
 import { saveImageAsset } from "./save-image-asset";
 
@@ -39,6 +40,7 @@ export async function planLibraryImageScene({
   alt,
   analytics,
   context,
+  findings,
   language,
   numberedParts,
   request,
@@ -54,13 +56,15 @@ export async function planLibraryImageScene({
   | "request"
   | "screenText"
   | "textAllowed"
->) {
+> &
+  Pick<ImageSceneParams, "findings">) {
   const parts = numberedParts ?? [];
 
   const { data: planned } = await generateImageScene({
     alt,
     analytics,
     context,
+    findings,
     language,
     request:
       parts.length > 0
@@ -100,28 +104,29 @@ export async function prepareLibraryImage({
     textAllowed,
   });
 
-  const parts = numberedParts ?? [];
   const prompt = describeImageScene(scene);
-  const hasLabels = parts.length === 0 && scene.labels.length > 0;
+  const labelLanguage = !numberedParts?.length && scene.labels.length > 0 ? language : null;
 
   return {
-    identity: {
-      analytics,
-      request: {
-        canvas,
-        hasLabels,
-        kind: "image" as const,
-        language,
-        ownerId,
-        prompt,
-        textAllowed,
-      },
-    },
+    analytics,
+    canvas,
+    labelLanguage,
+    language,
+    ownerId,
+    prompt,
+    reuseKey: scopeIdentityKey({
+      key: buildImageReuseKey({ alt: alt ?? null, canvas, language: labelLanguage, prompt }),
+      ownerId,
+    }),
     scene,
   };
 }
 
 /**
+ * Only the very same scene reuses a picture, so a step run again draws once. A picture planned for
+ * other words fits this screen's only by luck (its labels, colors and parts differ), and drawing
+ * one costs about a cent, so nothing searches for a similar one.
+ *
  * The caller must dispatch the background image check when the returned picture is newly drawn.
  * Only the call that stored it says so, even when another drew the same scene at once, so each
  * picture is checked, and repaired, once.
@@ -129,50 +134,39 @@ export async function prepareLibraryImage({
 export async function renderLibraryImage({
   alt,
   category,
-  plan: {
-    scene,
-    identity: {
-      analytics,
-      request: { canvas, hasLabels, language, ownerId, prompt },
-    },
-  },
-  resolution,
-  correctBlank,
+  plan: { analytics, canvas, labelLanguage, language, ownerId, prompt, reuseKey, scene },
+  corrections,
 }: Pick<LibraryImageRequest, "alt" | "category"> & {
   plan: NonNullable<Awaited<ReturnType<typeof prepareLibraryImage>>>;
-  resolution: Awaited<ReturnType<typeof resolveLibraryIdentity>>;
-  correctBlank: boolean;
-}): Promise<LibraryPicture | "blank" | null> {
-  if (resolution.kind === "existing") {
-    return { assetId: resolution.id, drawn: false };
+  corrections: readonly string[];
+}): Promise<LibraryPicture | { flaw: string } | null> {
+  const existing = await prisma.mediaAsset.findUnique({
+    select: { id: true },
+    where: { reuseKey },
+  });
+
+  if (existing) {
+    return { assetId: existing.id, drawn: false };
   }
 
   const palette = getImagePalette(category);
 
-  const drawn = await drawImage({
-    analytics,
-    attempts: 1,
-    canvas,
-    language,
-    palette,
-    scene,
-    ...(correctBlank && { corrections: [BLANK_FRAME] }),
-  });
+  const drawn = await drawImage({ alt, analytics, canvas, corrections, language, palette, scene });
 
-  if (!drawn) {
-    return "blank";
+  if ("flaw" in drawn) {
+    return drawn;
   }
 
   const { data: saved, error } = await safeAsync(() =>
     saveImageAsset({
       alt: alt ?? null,
       image: drawn.image,
-      language: hasLabels ? language : null,
+      language: labelLanguage,
       ownerId,
       palette: palette.key,
       prompt,
       provenance: drawn.provenance,
-      reuseKey: resolution.identityKey,
+      reuseKey,
       scene,
     }),
   );
@@ -186,9 +180,5 @@ export async function renderLibraryImage({
 }
 
 export async function drawLibraryImage(input: LibraryImageRequest) {
-  return resolvePicture(input, {
-    prepare: prepareLibraryImage,
-    render: renderLibraryImage,
-    resolve: resolveLibraryIdentity,
-  });
+  return resolvePicture(input, { prepare: prepareLibraryImage, render: renderLibraryImage });
 }

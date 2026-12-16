@@ -1,0 +1,392 @@
+[
+  {
+    "alt": "A street grid where Pickup sits 2 blocks east and 5 blocks north of Start, with guide lines marking each distance.",
+    "id": "street-grid-blocks-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a simple street grid seen from above, with north at the top and east at the right, a Start dot near the bottom left, a Pickup dot to the east and north of it, a horizontal measuring line marking the eastward distance at Start's row, and a vertical measuring line marking the northward distance at Pickup's column",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the Start dot", "text": "Start" },
+        { "target": "next to the Pickup dot", "text": "Pickup" },
+        { "target": "on the horizontal measuring line at Start's row", "text": "2 blocks east" },
+        { "target": "on the vertical measuring line at Pickup's column", "text": "5 blocks north" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Pickup is east and north of Start, with the horizontal distance marked eastward and the vertical distance marked northward",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right.",
+    "id": "numbered-strings-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright with six clearly separated vertical strings getting visibly thinner from left to right, the thickest string on the left and the thinnest string on the right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the thickest string on the left", "text": "1" },
+        { "target": "next to the second thickest string from the left", "text": "2" },
+        { "target": "next to the third string from the left", "text": "3" },
+        { "target": "next to the fourth string from the left", "text": "4" },
+        { "target": "next to the second-thinnest string", "text": "5" },
+        { "target": "next to the thinnest string on the right", "text": "6" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings are spaced across the neck and decrease in thickness from left to right",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Grid with P at (1,1), Q at (2,4), R at (5,3); one arrow goes from P to Q, and a second goes from Q to R.",
+    "id": "three-points-joined-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a coordinate grid of equal squares with a point P, a point Q and a point R, an arrow from P to Q and an arrow from Q to R joined tip to tail",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to point P", "text": "P=(1,1)" },
+        { "target": "next to point Q", "text": "Q=(2,4)" },
+        { "target": "next to point R", "text": "R=(5,3)" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The tip of the first arrow meets the tail of the second arrow at point Q",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Grid: arrow ⟨−2, 5⟩ from the origin up and left to B, arrow ⟨6, −3⟩ from B down and right to C, and a thick sum arrow ⟨4, 2⟩ from the origin to C.",
+    "id": "vector-sum-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a coordinate grid with equal squares and axes crossing at the origin, showing point A at the origin, point B up and left of A, and point C to the right and above A, with an arrow from A to B, an arrow from B to C, and a thicker differently colored arrow from A to C",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to point A at the origin", "text": "A" },
+        { "target": "next to point B", "text": "B" },
+        { "target": "next to point C", "text": "C" },
+        { "target": "next to the arrow from A to B", "text": "⟨−2, 5⟩" },
+        { "target": "next to the arrow from B to C", "text": "⟨6, −3⟩" },
+        { "target": "next to the thick arrow from A to C", "text": "⟨4, 2⟩" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The arrow from B to C starts at B where the first arrow ends, and the thick arrow goes directly from A to C",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A grid with arrows from the origin to (2, 3) and to (3, −2), with a small square marking a right angle between them.",
+    "id": "right-angle-vectors-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a square coordinate grid with horizontal and vertical axes crossing at a marked origin dot, two arrows starting at the origin, one ending in the upper right with its height greater than its width and the other ending in the lower right with its width greater than its vertical drop, and a small square right-angle marker at the origin on the right side between the two arrows",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the upper arrow", "text": "⟨2, 3⟩" },
+        { "target": "next to the lower arrow", "text": "⟨3, −2⟩" },
+        { "target": "next to the dot at the origin", "text": "origin" },
+        { "target": "at the right end of the horizontal axis", "text": "x" },
+        { "target": "at the top end of the vertical axis", "text": "y" },
+        { "target": "next to the small square marker at the origin", "text": "90°" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Both arrows start at the origin, with the small square marker between them on the right side",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Odcinek od (−2, 1) z pełną kropką do (4, 3) z pustym kółkiem, z przerywanymi liniami do osi x przy −2 i 4.",
+    "id": "segment-open-end-pl",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a coordinate plane with a horizontal axis and a vertical axis crossing it, evenly spaced tick marks along both axes, and a straight segment slanting upward from a solid filled dot on the left to an empty open circle on the right, both endpoints above the horizontal axis, with a dashed vertical line from each endpoint down to the horizontal axis",
+      "kind": "diagram",
+      "labels": [
+        { "target": "at the right end of the horizontal axis", "text": "x" },
+        { "target": "at the top end of the vertical axis", "text": "y" },
+        { "target": "on the x-axis at the foot of the left dashed line", "text": "−2" },
+        { "target": "on the x-axis at the foot of the right dashed line", "text": "4" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The segment connects the solid dot on the left to the open circle on the right, and each endpoint drops vertically by a dashed line to the x-axis",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Wykres funkcji w układzie współrzędnych.",
+    "id": "piecewise-graph-pl",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a coordinate grid with a horizontal x-axis and a vertical y-axis crossing it, light grid lines and tick marks at every unit on both axes, and a polyline joining five solid dots in order from left to right, each dot above a numbered tick on the x-axis: first dot one grid unit below the x-axis, second dot three grid units above the x-axis, third dot at the same height as the second, fourth dot two grid units below the x-axis, and fifth dot on the x-axis",
+      "kind": "diagram",
+      "labels": [
+        { "target": "below the tick on the horizontal axis under the first dot", "text": "-4" },
+        { "target": "below the tick on the horizontal axis under the second dot", "text": "-2" },
+        { "target": "below the tick on the horizontal axis under the third dot", "text": "1" },
+        { "target": "below the tick on the horizontal axis under the fourth dot", "text": "3" },
+        { "target": "below the tick on the horizontal axis under the fifth dot", "text": "5" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Vetor com 18, 42, 67 e 91 nas posições 0 a 3, cada valor com seta para a posição seguinte, e o 9 entrando na posição 0.",
+    "id": "array-shift-pt",
+    "language": "pt",
+    "scene": {
+      "focalObject": "six adjacent rectangular boxes in a horizontal row on a white background, the first four boxes containing values and the last two boxes empty",
+      "kind": "diagram",
+      "labels": [
+        { "target": "on the first box from the left", "text": "18" },
+        { "target": "on the second box from the left", "text": "42" },
+        { "target": "on the third box from the left", "text": "67" },
+        { "target": "on the fourth box from the left", "text": "91" },
+        { "target": "next to the entry arrow above the first box", "text": "9" },
+        { "target": "under the first box from the left", "text": "0" },
+        { "target": "under the second box from the left", "text": "1" },
+        { "target": "under the third box from the left", "text": "2" },
+        { "target": "under the fourth box from the left", "text": "3" },
+        { "target": "under the fifth box from the left", "text": "4" },
+        { "target": "under the sixth box from the left", "text": "5" }
+      ],
+      "layout": "single",
+      "motion": "thin curved dashed arrows above the first four boxes pointing right to the next box, and a thin curved dashed arrow from above pointing down into the first box",
+      "relation": "The entering value comes from above into the first box while each stored value shifts one box to the right",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Em cima, S liga a A e A a T; embaixo, S liga a B, B a C e C a T; à direita, X ligado a Y, separado do resto.",
+    "id": "graph-two-parts-pt",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a service network graph on a plain light background with seven round vertices joined by plain straight lines with no arrows, all lines drawn the same with none highlighted: a leftmost vertex joined to an upper-middle vertex and to a lower-left vertex, the upper-middle vertex joined to the rightmost vertex of the main cluster, the lower-left vertex joined to a lower-right vertex and the lower-right vertex joined to the rightmost vertex of the main cluster, and a separate pair of vertices far to the right joined only to each other, the left vertex of the pair on the left and the right vertex of the pair on the right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "on the leftmost vertex of the main cluster", "text": "S" },
+        { "target": "on the upper-middle vertex of the main cluster", "text": "A" },
+        { "target": "on the lower-left vertex of the main cluster", "text": "B" },
+        { "target": "on the lower-right vertex of the main cluster", "text": "C" },
+        { "target": "on the rightmost vertex of the main cluster", "text": "T" },
+        { "target": "on the left vertex of the separate pair on the far right", "text": "X" },
+        { "target": "on the right vertex of the separate pair on the far right", "text": "Y" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The main cluster on the left and the separate pair on the right have no line between them",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Tarcza z punktami A i B, przerywanym promieniem w prawo, ciągłym w dół i strzałką trzech czwartych obrotu przeciwnie do wskazówek zegara.",
+    "id": "rotation-three-quarters-pl",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a circular disk with centre point A and point B on its right edge, a dashed radius from A to B to the right, and a solid radius from A straight down to a small unlabeled point at the bottom edge of the disk",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the centre point of the disk", "text": "O" },
+        { "target": "next to the point close to the centre", "text": "A" },
+        { "target": "next to the point at the edge of the disk", "text": "B" }
+      ],
+      "layout": "single",
+      "motion": "a curved arrow starting at point B on the right edge, sweeping counterclockwise through the top and the left, and ending at the bottom, covering three quarters of a circle",
+      "relation": "The dashed radius runs right from A to B, the solid radius runs down from A, and the arrow runs counterclockwise from B to the bottom end of the solid radius",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Okrąg ze środkiem O: odcinek OA ma 10 cm, łuk od A do B też ma 10 cm, a kąt między OA i OB podpisano 1 rad.",
+    "id": "one-radian-pl",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a circle with a marked centre, two points on the circle, the two radii from the centre to those points, a highlighted arc along the circle between the two points, and the angle between the two radii marked at the centre",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the centre", "text": "O" },
+        { "target": "next to point A on the circle", "text": "A" },
+        { "target": "next to point B on the circle", "text": "B" },
+        { "target": "next to radius OA", "text": "10 cm" },
+        { "target": "next to arc AB", "text": "10 cm" },
+        { "target": "next to the angle between OA and OB at the centre", "text": "1 rad" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Both points lie on the circle, the radii run from the centre to each point, and the highlighted arc connects the points along the circle",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Meter axis: an arrow above from 0 to 7, an arrow below from 7 back to 3, and a thick colored arrow from 0 to 3 marked as the sum.",
+    "id": "walk-back-number-line-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a horizontal meter axis with evenly spaced tick marks and three marked points — one at the left end, one near the right end with a tick mark beyond it, and one about a third of the way from the left end — with a dark arrow above the axis from the left-end point to the near-right-end point, a dark arrow below the axis from the near-right-end point back to the middle point, and a thick blue arrow along the axis from the left-end point to the middle point",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the point at the left end of the axis", "text": "A 0" },
+        { "target": "next to the point near the right end of the axis", "text": "B 7" },
+        {
+          "target": "next to the point about a third of the way from the left end of the axis",
+          "text": "C 3"
+        },
+        { "target": "on the arrow above the axis", "text": "7 m east" },
+        { "target": "on the arrow below the axis", "text": "4 m west" },
+        { "target": "on the thick blue arrow along the axis", "text": "sum: 3 m east" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The upper arrow runs from the start to the far point, the lower arrow runs back from the far point to the middle point, and the thick blue arrow runs directly from the start to the middle point",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "An airplane banked right; Lift points up-right, its dashed upward part matches a downward Weight arrow, and its dashed sideways part points right.",
+    "id": "forces-banked-plane-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a rear view of an airplane banked to the right above a straight level horizon, with one solid diagonal arrow pointing up and to the right, one dashed arrow pointing straight up, one dashed arrow pointing straight right, and one solid arrow pointing straight down, all starting at the airplane's center",
+      "kind": "diagram",
+      "labels": [
+        { "target": "beside the level horizon", "text": "Steady altitude" },
+        { "target": "beside the airplane", "text": "Steady speed" },
+        { "target": "next to the solid diagonal arrow", "text": "Lift" },
+        { "target": "next to the dashed vertical arrow", "text": "Vertical component" },
+        { "target": "next to the downward arrow", "text": "Weight" },
+        { "target": "next to the dashed horizontal arrow", "text": "Horizontal component" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The up-pointing dashed arrow and the down-pointing arrow are the same length and opposite directions, and the solid diagonal arrow lies between the up and right dashed arrows",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A park from above with two side-by-side 40-foot arrows between gate and fountain, one pointing east and one pointing west.",
+    "id": "two-40-foot-arrows-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an overhead plan of a small park with a gate on the left and a fountain on the right, with two straight arrows between them slightly offset from each other, one pointing right and one pointing left",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the right-pointing arrow", "text": "40 feet" },
+        { "target": "next to the left-pointing arrow", "text": "40 feet" },
+        { "target": "on the right-pointing tip of the small compass", "text": "E" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The right-pointing arrow runs from the gate on the left to the fountain on the right, and the left-pointing arrow runs back from the fountain to the gate",
+      "supportingObjects": ["a small compass with its east point to the right"]
+    }
+  },
+  {
+    "alt": "Pagina con un rettangolo largo 40 mm e alto 20 mm vicino al bordo sinistro e una linea tratteggiata «Centro della pagina».",
+    "id": "rectangle-dimensions-it",
+    "language": "it",
+    "scene": {
+      "focalObject": "a white vertical page with a blue rectangle near its left edge, a horizontal dimension arrow below the rectangle and a vertical dimension arrow beside the rectangle",
+      "kind": "diagram",
+      "labels": [
+        { "target": "on the horizontal dimension arrow below the blue rectangle", "text": "40 mm" },
+        { "target": "on the vertical dimension arrow beside the blue rectangle", "text": "20 mm" },
+        { "target": "next to the vertical dashed guide line", "text": "Centro della pagina" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The blue rectangle is near the left edge of the white page while the dashed guide line runs down the page's center",
+      "supportingObjects": ["a vertical dashed guide line in the center of the page"]
+    }
+  },
+  {
+    "alt": "A cloudy bottom band, a thin line above it and a clear band on top, with a temperature line that cools, then holds steady, then warms going up.",
+    "id": "temperature-layers-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a vertical cross-section of the atmosphere above a flat strip of green ground, divided into a lower sky band filled with white clouds and an upper tall sky band of clear blue air by a thin horizontal line",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the lowest cloudy band starting at the ground", "text": "1" },
+        { "target": "next to the thin horizontal line at the top of the cloudy band", "text": "2" },
+        { "target": "next to the tall clear band above the thin horizontal line", "text": "3" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "A red graph line runs vertically across the scene, slanting leftward through the cloudy layer, extending straight upward across the dividing line into the lower clear band, and slanting rightward in the upper clear band",
+      "supportingObjects": [
+        "a continuous red profile line showing temperature changes from the ground to the top of the atmospheric column"
+      ]
+    }
+  },
+  {
+    "alt": "A latitude and longitude grid with checkpoint A marked.",
+    "id": "checkpoint-halfway-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "An aeronautical grid with three horizontal latitude lines and three vertical longitude lines, with a distinct dot directly on the middle horizontal line, halfway between the middle and right vertical lines",
+      "kind": "diagram",
+      "labels": [
+        { "target": "left of the top horizontal latitude line", "text": "41°00′N" },
+        { "target": "left of the middle horizontal latitude line", "text": "40°30′N" },
+        { "target": "top of the left vertical longitude line", "text": "106°00′W" },
+        { "target": "top of the middle vertical longitude line", "text": "105°30′W" },
+        { "target": "top of the right vertical longitude line", "text": "105°00′W" },
+        { "target": "above the distinct dot on the middle latitude line", "text": "A" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The distinct dot is on the middle latitude line, halfway between the middle and right longitude lines",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Diagrama: o DelegatingFilterProxy, no contêiner web, delega ao FilterChainProxy, que é o bean springSecurityFilterChain, na área do Spring.",
+    "id": "two-containers-pt",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a simple technical diagram on a light background with two large outlined areas side by side, a smaller rectangular box inside the left area, a smaller rectangular box inside the right area, and an arrow pointing from the left box to the right box",
+      "kind": "diagram",
+      "labels": [
+        { "target": "above the left outlined area", "text": "Contêiner web" },
+        { "target": "on the box inside the left outlined area", "text": "DelegatingFilterProxy" },
+        { "target": "above the right outlined area", "text": "Spring" },
+        {
+          "target": "on the box inside the right outlined area",
+          "text": "FilterChainProxy, bean springSecurityFilterChain"
+        },
+        { "target": "on the arrow between the two boxes", "text": "delega" }
+      ],
+      "layout": "sequence",
+      "motion": null,
+      "relation": "The left box delegates to the right box across the two areas",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Two strips: Hydrogen shows four colored lines; Helium shows eight colored lines in different places, including a bright yellow one.",
+    "id": "spectral-lines-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a horizontal black strip with four thin vertical lines on it, from left to right a violet line near the left end, a violet-blue line left of center, a blue-green line right of center and a red line near the right end, with an identical rainbow color scale directly beneath it running violet on the left to red on the right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the upper black strip", "text": "Hydrogen" },
+        { "target": "next to the lower black strip", "text": "Helium" }
+      ],
+      "layout": "comparison",
+      "motion": null,
+      "relation": "The hydrogen strip sits above the helium strip, each with the same rainbow scale beneath it, so their colored lines fall in different places",
+      "supportingObjects": [
+        "a second horizontal black strip below the first, with eight thin vertical lines on it, from left to right a violet line, a blue line, a second blue line, a blue-green line, a green line, a bright yellow line, a red line and a deep red line near the right end, all at different places along the strip, with an identical rainbow color scale directly beneath it running violet on the left to red on the right"
+      ]
+    }
+  }
+]

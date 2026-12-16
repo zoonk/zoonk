@@ -55,6 +55,12 @@ function checkLayout({ layout, scene }: { layout: ImageScene["layout"]; scene: I
     : `This screen needs the ${layout} layout, but the scene's layout is ${scene.layout}.`;
 }
 
+function checkKind({ kind, scene }: { kind: ImageScene["kind"]; scene: ImageScene }) {
+  return scene.kind === kind
+    ? null
+    : `This picture needs to be drawn as ${kind === "diagram" ? "a diagram" : "an illustration"}.`;
+}
+
 function checkLabelNumbers({
   scene,
   screenText,
@@ -80,14 +86,16 @@ const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) =>
   ].filter((problem) => problem !== null);
 
   const layoutProblem = expected.layout ? checkLayout({ layout: expected.layout, scene }) : null;
-  const total = expected.layout ? 3 : 2;
+  const kindProblem = expected.kind ? checkKind({ kind: expected.kind, scene }) : null;
+  const total = 2 + (expected.layout ? 1 : 0) + (expected.kind ? 1 : 0);
 
-  const problems = [...labelProblems, ...(layoutProblem ? [layoutProblem] : [])];
+  const teachingProblems = [layoutProblem, kindProblem].filter((problem) => problem !== null);
+  const problems = [...labelProblems, ...teachingProblems];
 
   return {
     criteria: [
       ...(labelProblems.length > 0 ? ["labels"] : []),
-      ...(layoutProblem ? ["teaches"] : []),
+      ...(teachingProblems.length > 0 ? ["teaches"] : []),
     ],
     judgedOutput: output,
     passed: total - problems.length,
@@ -120,7 +128,7 @@ export const imageSceneTask: Task<ImageSceneInput, ImageSceneOutput, ImageSceneE
     },
     distribution: "shared",
     first: "cost",
-    reads: "An image model draws from the scene",
+    reads: "An image model or our diagram code draws from the scene",
     reason: "It costs little next to the image itself, so the cheaper of two equal models",
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },

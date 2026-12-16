@@ -42,10 +42,12 @@ export async function listPendingFixMedia(fixId: string): Promise<ContentFixMedi
 export async function recordFixMedia({
   fixId,
   key,
+  problems,
   result,
 }: {
   fixId: string;
   key: string;
+  problems?: string[];
   result: ProducedContentFixMedia | "failed";
 }): Promise<void> {
   await prisma.$transaction(async (tx) => {
@@ -68,7 +70,9 @@ export async function recordFixMedia({
       throw new Error(`Result does not match media ${key} on content fix ${fixId}`);
     }
 
-    const updated = media.map((entry) => (entry === item ? { ...entry, result } : entry));
+    const updated = media.map((entry) =>
+      entry === item ? { ...entry, result, ...(problems && { problems }) } : entry,
+    );
 
     await tx.contentFix.update({
       data: {
@@ -239,9 +243,11 @@ function withoutMarks(need: MarksNeed): ProducedContentFixMedia {
 export async function failFixMedia({
   fixId,
   need,
+  problems,
 }: {
   fixId: string;
   need: ContentFixMediaNeed;
+  problems?: string[];
 }): Promise<void> {
   const icon = need.kind === "ideaIcon" ? toIconNeed(need.need) : null;
 
@@ -259,6 +265,7 @@ export async function failFixMedia({
   await recordFixMedia({
     fixId,
     key: need.key,
+    problems,
     result: need.kind === "marks" ? withoutMarks(need) : "failed",
   });
 }

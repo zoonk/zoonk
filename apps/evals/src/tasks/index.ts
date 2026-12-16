@@ -69,6 +69,7 @@ import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
 import { lessonActivitiesTask } from "./lesson-activities/task";
 import { lessonActivityPlanTask } from "./lesson-activity-plan/task";
+import { lessonDiagramTask } from "./lesson-diagram/task";
 import { lessonFixTask } from "./lesson-fix/task";
 import { lessonImageTask } from "./lesson-image/task";
 import { lessonLawsTask } from "./lesson-laws/task";
@@ -222,6 +223,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       imageInputSafetyRewriteTask,
       imageSceneTask,
+      lessonDiagramTask,
       lessonImageTask,
       imageCheckTask,
       iconMatchTask,

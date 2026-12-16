@@ -227,18 +227,39 @@ describe("preparing media for a proposed content fix", () => {
     ).resolves.toMatchObject({ checkOwedAt: null, url: result.url });
   });
 
-  it("keeps the fix waiting when a picture fails its check", async () => {
+  it("draws a picture its check rejects once more from what the check found", async () => {
+    const { fix, proposer } = await owedWordFix([picture]);
+    mockPictureCheck(true);
+
+    vi.mocked(checkLessonImage).mockResolvedValueOnce({
+      data: { ...passedCheck.data, passed: false, problems: ["the seal is blue"] },
+    } as never);
+
+    await mediaTask({ fixId: fix.id, userId: proposer.id });
+
+    const drawnFrom = { corrections: ["the seal is blue"] };
+    const plannedFrom = { findings: ["the seal is blue"], textAllowed: true };
+
+    expect(generateImageScene).toHaveBeenLastCalledWith(expect.objectContaining(plannedFrom));
+    expect(generateLessonImage).toHaveBeenLastCalledWith(expect.objectContaining(drawnFrom));
+
+    await expect(
+      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+    ).resolves.toMatchObject({ media: [{ result: { kind: "picture" } }], mediaOwedAt: null });
+  });
+
+  it("keeps the fix waiting, with what's wrong, when a picture and its redraw fail their checks", async () => {
     const { fix, proposer } = await owedWordFix([picture]);
     mockPictureCheck(false);
 
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 
-    expect(checkLessonImage).toHaveBeenCalledOnce();
+    expect(checkLessonImage).toHaveBeenCalledTimes(2);
 
     await expect(
       prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
     ).resolves.toMatchObject({
-      media: [{ need: picture, result: "failed" }],
+      media: [{ need: picture, problems: ["wrong object"], result: "failed" }],
       mediaOwedAt: expect.any(Date),
     });
 

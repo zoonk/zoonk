@@ -95,6 +95,7 @@
     "./tasks/images/image-scene": "./src/tasks/images/image-scene.ts",
     "./tasks/images/image-scene-schema": "./src/tasks/images/image-scene-schema.ts",
     "./tasks/images/image-style": "./src/tasks/images/image-style.ts",
+    "./tasks/images/lesson-diagram": "./src/tasks/images/lesson-diagram.ts",
     "./tasks/images/lesson-image": "./src/tasks/images/lesson-image.ts",
     "./tasks/items/check-recall-overlap": "./src/tasks/items/check-recall-overlap.ts",
     "./tasks/items/generate-items": "./src/tasks/items/generate-items.ts",

@@ -46,14 +46,6 @@ export const SOURCE_DOCUMENT = {
   table: sql`sources`,
 } satisfies IndexedDocument;
 
-export const IMAGE_SCENE_DOCUMENT = {
-  alias: sql`m`,
-  indexed: sql`m.kind = 'image' AND m.visibility = 'public' AND m.prompt IS NOT NULL`,
-  language: sql`'en'`,
-  parts: sql`ARRAY[m.prompt]`,
-  table: sql`media_assets`,
-} satisfies IndexedDocument;
-
 export const EXAM_BLUEPRINT_DOCUMENT = {
   alias: sql`e`,
   indexed: sql`e.visibility = 'public'`,

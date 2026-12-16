@@ -20,7 +20,8 @@ import { type ImageAnalytics } from "./_utils/draw-library-image";
 import { type ImageAssetFile, uploadImageFile } from "./_utils/save-image-asset";
 import { discardUnshownFile } from "./media-checks";
 
-const CHECK_TIER = chooseServiceTier({ wait: "later" });
+/** A new picture is already on its screen, or held back from it, until its check ends. */
+const CHECK_TIER = chooseServiceTier({ wait: "soon" });
 
 export type PictureRedraw = ImageAssetFile & {
   provenance: LibraryProvenance;
@@ -151,7 +152,7 @@ export async function planImageAssetAgain({
   return { ...data, labels: asset.scene.labels };
 }
 
-/** Throws on a blank frame, so the step drawing it retries. The redraw is stored, not yet shown. */
+/** Throws on a drawing that can't be used, so the step drawing it retries. The redraw is stored, not yet shown. */
 export async function redrawImageAsset({
   analytics,
   assetId,
@@ -166,8 +167,8 @@ export async function redrawImageAsset({
   const asset = await readAsset(assetId);
 
   const drawn = await drawImage({
+    alt: asset.alt,
     analytics,
-    attempts: 1,
     canvas: getAssetCanvas(asset),
     corrections: findings,
     language: getAssetLanguage(asset),
@@ -175,8 +176,8 @@ export async function redrawImageAsset({
     scene,
   });
 
-  if (!drawn) {
-    throw new Error(`The redraw of picture ${assetId} was a blank frame.`);
+  if ("flaw" in drawn) {
+    throw new Error(`The redraw of picture ${assetId} can't be used: ${drawn.flaw}`);
   }
 
   const file = await uploadImageFile({ image: drawn.image, ownerId: asset.ownerId });
@@ -184,8 +185,7 @@ export async function redrawImageAsset({
   return {
     ...file,
     provenance: drawn.provenance,
-    // The old key names the scene that was planned away, and no request makes this one, so only
-    // search, which reads the new prompt, reuses the redraw.
+    // The old key names the scene that was planned away, so its request draws its own picture.
     reuseKey: scopeIdentityKey({ key: `image:replanned:${assetId}`, ownerId: asset.ownerId }),
     scene,
   };

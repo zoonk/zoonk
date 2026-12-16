@@ -2,10 +2,14 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonImageParams, generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { isNearSolidImage } from "../../../images/image-quality";
 import { type LibraryProvenance } from "../../_utils/library-rows";
+import { DiagramFlawError } from "./diagram-shapes";
+import { renderDiagram } from "./render-diagram";
 
 type ImageAnalytics = LessonImageParams["analytics"];
 
@@ -13,7 +17,7 @@ export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance };
 
 type ImageReview = { usable: boolean; problems: string[] };
 
-export const BLANK_FRAME = "the image was a blank frame";
+const BLANK_FRAME = "the image was a blank frame";
 
 async function isBlank(image: Uint8Array): Promise<boolean> {
   const { data: blank, error } = await isNearSolidImage({ image: Buffer.from(image) });
@@ -64,24 +68,33 @@ export async function reviewImage({
   return { problems: verdict.problems, usable: verdict.passed };
 }
 
-/** Null when every attempt drew a blank frame. */
-export async function drawImage({
-  attempts,
-  ...input
-}: Omit<LessonImageParams, "model" | "quality"> & {
-  attempts: number;
-}): Promise<DrawnImage | null> {
-  if (attempts <= 0) {
-    return null;
+type DrawImageInput = Omit<LessonImageParams, "model" | "quality"> & { alt?: string | null };
+
+async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage> {
+  if (input.scene.kind !== "diagram") {
+    const { data, provenance } = await generateLessonImage(input);
+    return { image: data.image.uint8Array, provenance };
   }
 
-  const { data, provenance } = await generateLessonImage(input);
-  const image = data.image.uint8Array;
+  const { canvas = "landscape", language, scene } = input;
+  const { data: diagram, provenance } = await generateLessonDiagram({ alt, ...input });
 
-  if (!(await isBlank(image))) {
-    return { image, provenance };
+  return { image: await renderDiagram({ canvas, diagram, language, scene }), provenance };
+}
+
+/** A drawing that can't be used says why, so the next one is drawn without that flaw. */
+export async function drawImage(input: DrawImageInput): Promise<DrawnImage | { flaw: string }> {
+  const { data: drawn, error } = await safeAsync(() => drawScene(input));
+
+  if (error && !(error instanceof DiagramFlawError)) {
+    throw error;
   }
 
-  logInfo("[images] Generated image is a blank frame", { scene: input.scene });
-  return drawImage({ ...input, attempts: attempts - 1, corrections: [BLANK_FRAME] });
+  if (drawn && !(await isBlank(drawn.image))) {
+    return drawn;
+  }
+
+  const flaw = error?.message ?? BLANK_FRAME;
+  logInfo("[images] Generated image can't be used", { flaw, scene: input.scene });
+  return { flaw };
 }

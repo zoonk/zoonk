@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
@@ -82,11 +81,6 @@ function lessonPictures(lessonId: string) {
 
 describe(lessonImagesWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateSearchTerms).mockImplementation(
-      async ({ subjects }) =>
-        ({ data: { subjects: subjects.map(() => ({ terms: [] })) } }) as never,
-    );
-
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
       Promise.resolve({ data: sceneFor(request) } as never),
     );
@@ -110,7 +104,7 @@ describe(lessonImagesWorkflow, () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows each new picture before its check against its alt, then replaces one its check rejects with a redraw", async () => {
+  it("checks each new picture against its alt and replaces one its check rejects with a redraw", async () => {
     const lesson = await libraryLessonFixture();
     const [rejectedPrompt, passedPrompt] = [`globe ${randomUUID()}`, `compass ${randomUUID()}`];
     await markedScreens({ lessonId: lesson.id, prompts: [rejectedPrompt, passedPrompt] });
@@ -139,10 +133,6 @@ describe(lessonImagesWorkflow, () => {
     });
 
     expect(checkLessonImage).toHaveBeenCalledTimes(3);
-
-    expect(
-      vi.mocked(checkLessonImage).mock.calls.every(([params]) => params.serviceTier === "flex"),
-    ).toBe(true);
 
     const alts = vi.mocked(checkLessonImage).mock.calls.map(([params]) => params.alt);
 
@@ -183,9 +173,14 @@ describe(lessonImagesWorkflow, () => {
     await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
   });
 
-  it("shows a numbered picture only once it passes its check, so a rejected one is never seen", async () => {
+  it("shows a picture only once it passes its check, so a rejected one is never seen", async () => {
     const lesson = await libraryLessonFixture();
-    const step = await numberedScreen({ lessonId: lesson.id });
+
+    const step = await libraryStepFixture({
+      content: explanation(`anchor ${randomUUID()}`),
+      lessonId: lesson.id,
+    });
+
     const linkedAtEachCheck: (string | null)[] = [];
 
     vi.mocked(checkLessonImage).mockImplementation(async () => {
@@ -211,6 +206,27 @@ describe(lessonImagesWorkflow, () => {
     expect(shown.mediaAsset?.url).toBe(redraw?.data);
     expect(shown.pictureAvailableAt).toStrictEqual(expect.any(Date));
     expect(checkLessonImage).toHaveBeenCalledTimes(2);
+  });
+
+  it("never shows a picture whose check couldn't run, and shows it once the lesson's next run checks it", async () => {
+    const lesson = await libraryLessonFixture();
+    await markedScreens({ lessonId: lesson.id, prompts: [`lantern ${randomUUID()}`] });
+    vi.mocked(checkLessonImage).mockRejectedValue(new Error("Every checker is down"));
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
+      failed: 1,
+    });
+
+    await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
+
+    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
+    await lessonImagesWorkflow({ lessonId: lesson.id });
+
+    expect(generateLessonImage).toHaveBeenCalledOnce();
+
+    await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([
+      { mediaAssetId: expect.any(String) },
+    ]);
   });
 
   it("leaves a numbered question without its picture when the redraw fails too, and draws it no more", async () => {
@@ -337,6 +353,7 @@ describe(lessonImagesWorkflow, () => {
       mediaAssetFixture({
         prompt: describeImageScene(reusedScene),
         reuseKey: buildImageReuseKey({
+          alt: `A drawing of a ${reusedPrompt}`,
           canvas: "landscape",
           language: null,
           prompt: describeImageScene(reusedScene),

@@ -107,16 +107,6 @@ const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
     },
   }),
   pairCase({
-    candidate: { title: "Circle graph of monthly spending split into rent, food and savings" },
-    id: "en-image-budget-chart",
-    reuse: true,
-    subject: {
-      item: { title: "A pie chart with three slices showing a household budget" },
-      kind: "image",
-      language: "en",
-    },
-  }),
-  pairCase({
     candidate: {
       description: "Gráfico, coeficiente angular e raiz de f(x) = ax + b",
       level: "beginner",
@@ -288,12 +278,6 @@ const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
       kind: "skill",
       language: "en",
     },
-  }),
-  pairCase({
-    candidate: { title: "A green pear on a white plate" },
-    id: "en-image-different-object",
-    reuse: false,
-    subject: { item: { title: "A red apple on a wooden table" }, kind: "image", language: "en" },
   }),
   pairCase({
     candidate: {

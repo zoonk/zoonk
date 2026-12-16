@@ -335,10 +335,12 @@ describe("resources reviewed with a screen list", () => {
     serveStoredFile({ data: image, mediaType: "image/webp" });
 
     try {
-      const scene = await planFixPicture(need);
-      const drawn = await drawFixPicture({ need, scene });
+      const scene = await planFixPicture({ findings: [], need });
+      const drawn = await drawFixPicture({ findings: [], need, scene });
 
-      await expect(checkFixPicture({ drawn, need, scene })).resolves.toBe(true);
+      await expect(checkFixPicture({ drawn, need, scene })).resolves.toMatchObject({
+        usable: true,
+      });
 
       const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
       await recordFixMedia({ fixId: fix.id, key: need.key, result });
@@ -389,7 +391,9 @@ describe("resources reviewed with a screen list", () => {
       });
 
       await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
-      expect(plan).toHaveBeenCalledOnce();
+
+      expect(plan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ textAllowed: true }));
+
       expect(check).toHaveBeenCalledOnce();
     } finally {
       vi.unstubAllGlobals();

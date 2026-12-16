@@ -68,6 +68,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "language-sentence-orders": "Writes other valid word orders for a sentence",
   "lesson-activities": "Writes the activities an older lesson's plan now asks for",
   "lesson-activity-plan": "Picks which practice screens of an older lesson become activities",
+  "lesson-diagram": "Draws a lesson diagram exactly",
   "lesson-fix": "Fixes the screens a review flagged",
   "lesson-image": "Draws a lesson picture",
   "lesson-laws": "Names the laws a lesson teaches",

@@ -125,7 +125,8 @@ const nextConfig: NextConfig = {
     typedEnv: true,
   },
   headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
-  // The PDF renderer and lesson code checks load native and WebAssembly assets from disk.
+  // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
+  // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
       "../../packages/core/node_modules/pdfjs-dist/package.json",
@@ -133,6 +134,7 @@ const nextConfig: NextConfig = {
       "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/@napi-rs/canvas",
       "../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/**",
       "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
+      "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
   },
