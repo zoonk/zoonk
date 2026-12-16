@@ -29,7 +29,7 @@ async function getLanguagePlans(): Promise<MorePlans> {
     {
       goal: t({
         description:
-          "An example goal written after “I want to”, on a public page. {language} is a language's name, such as “Spanish”.",
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”). {language} is a language's name, such as “Spanish”.",
         message: "speak {language} in work meetings",
         values: { language: language ?? "" },
       }),
@@ -61,7 +61,7 @@ async function getLanguagePlans(): Promise<MorePlans> {
     {
       goal: t({
         description:
-          "An example goal written after “I want to”, on a public page. {language} is a language's name, such as “Spanish”.",
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”). {language} is a language's name, such as “Spanish”.",
         message: "get by in {language} on a trip",
         values: { language: language ?? "" },
       }),
@@ -99,7 +99,8 @@ async function getCareerPlans(): Promise<MorePlans> {
   return [
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "become a UX designer",
       }),
       lessons: {
@@ -129,7 +130,8 @@ async function getCareerPlans(): Promise<MorePlans> {
     },
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "become a software developer",
       }),
       lessons: {
@@ -166,7 +168,8 @@ async function getBusinessPlans(): Promise<MorePlans> {
   return [
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "sell my crafts online",
       }),
       lessons: {
@@ -196,7 +199,8 @@ async function getBusinessPlans(): Promise<MorePlans> {
     },
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "manage my restaurant’s money",
       }),
       lessons: {

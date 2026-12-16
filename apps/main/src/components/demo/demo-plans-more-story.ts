@@ -8,7 +8,8 @@ export async function getSchoolPlans(): Promise<MorePlans> {
   return [
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "pass my chemistry test",
       }),
       lessons: {
@@ -38,7 +39,8 @@ export async function getSchoolPlans(): Promise<MorePlans> {
     },
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "write a better history essay",
       }),
       lessons: {
@@ -75,7 +77,8 @@ export async function getAnythingPlans(): Promise<MorePlans> {
   return [
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "understand how the economy works",
       }),
       lessons: {
@@ -105,7 +108,8 @@ export async function getAnythingPlans(): Promise<MorePlans> {
     },
     {
       goal: t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
         message: "learn to read music",
       }),
       lessons: {
