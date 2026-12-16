@@ -40,7 +40,7 @@ async function getAudioPlaybackStatus(audio: HTMLAudioElement): Promise<AudioPla
   }
 }
 
-export function useWordAudio(options?: UseWordAudioOptions): {
+function useWordAudio(options?: UseWordAudioOptions): {
   pause: () => void;
   /** `rate` below 1 plays a slower version at the same pitch, for hearing each sound. */
   play: (url: string | null, playback?: { rate?: number }) => Promise<AudioPlaybackStatus>;
