@@ -7,8 +7,8 @@ import { getSteerFactor } from "./skill-order";
 
 export type ChapterLesson = Pick<
   PathItem,
-  "chapterId" | "key" | "lessons" | "phase" | "skillId" | "status"
->;
+  "chapterId" | "key" | "lessons" | "skillId" | "status"
+> & { courseLevel?: number; round: number };
 
 type Exam = {
   kind: "exam";

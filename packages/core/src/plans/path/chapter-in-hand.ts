@@ -1,15 +1,22 @@
 import { isWorkFinished } from "../_utils/work-progress";
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
 
-export type SavedStop = Omit<ChapterLesson, "lessons"> & {
-  level: number | null;
+export type SavedLesson = ChapterLesson & { kind?: "lesson"; offset?: number };
+
+export type Closer = {
   started?: boolean;
+  kind: "practice" | "checkpoint" | "boss";
+  firstLessonKey: string;
+  key: string;
+  status: ChapterLesson["status"];
 };
+
+export type SavedStop = (SavedLesson | Closer) & { stage: number | null; started?: boolean };
 
 export function findChapterInHand(saved: readonly SavedStop[]) {
   const next = saved.find((item) => item.status === "todo");
 
-  if (!next) {
+  if (!next || "firstLessonKey" in next) {
     return null;
   }
 
@@ -17,10 +24,11 @@ export function findChapterInHand(saved: readonly SavedStop[]) {
 
   const started = saved.some(
     (item) =>
-      item.phase === next.phase &&
+      !("firstLessonKey" in item) &&
+      item.round === next.round &&
       chapterKey(item) === key &&
       (item.started || isWorkFinished(item.status)),
   );
 
-  return started ? { key, phase: next.phase } : null;
+  return started ? { key, round: next.round } : null;
 }
