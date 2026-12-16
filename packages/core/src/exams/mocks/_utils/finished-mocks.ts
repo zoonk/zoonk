@@ -83,13 +83,17 @@ export function toMockSummary(mock: FinishedMock): ExamMockSummary {
   };
 }
 
-export async function findLastMock(goalId: string): Promise<ExamMockSummary | null> {
+const RECENT_MOCKS = 20;
+
+/** The goal's latest finished mocks, newest first. */
+export async function findRecentMocks(goalId: string): Promise<FinishedMock[]> {
   /** A concurrent completion must not attach its number to the previous mock's result. */
-  const [row, finished] = await prisma.$transaction(
+  const [rows, finished] = await prisma.$transaction(
     async (transaction) => {
-      const latest = await transaction.mockExam.findFirst({
+      const latest = await transaction.mockExam.findMany({
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         select: FINISHED_MOCK_SELECT,
+        take: RECENT_MOCKS,
         where: { goalId, status: HANDED_IN },
       });
 
@@ -100,6 +104,5 @@ export async function findLastMock(goalId: string): Promise<ExamMockSummary | nu
     { isolationLevel: "RepeatableRead" },
   );
 
-  const mock = row ? readFinishedMock({ number: finished, row }) : null;
-  return mock ? toMockSummary(mock) : null;
+  return rows.flatMap((row, index) => readFinishedMock({ number: finished - index, row }) ?? []);
 }

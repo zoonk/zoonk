@@ -4,18 +4,20 @@ import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/moc
 import { ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
-import { ChoiceRows } from "../_components/choice-rows";
 import { DetailContent } from "../_components/detail-page";
 import { PageSectionTitle } from "../_components/page";
 import { daysBetween, useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
-import { useChoiceLine } from "../writing/writing-choice";
 import { useGradingReturnsLine } from "../writing/writing-labels";
-import { DurationBar } from "./duration-bar";
 import { ChooserLastMock } from "./mock-chooser-last-mock";
 import { ChooserBar, ChooserHeader, ChooserLayout } from "./mock-chooser-page";
 import { type MockChooserStatus, getMockOptionKey, getPreparingKey } from "./mock-chooser-parts";
-import { getExamTests, useMockOptionDay, useMockOptionName } from "./mock-option-labels";
-import { OptionSize } from "./mock-option-parts";
+import {
+  getExamTests,
+  useMockOptionDay,
+  useMockOptionName,
+  useMockOptionSize,
+} from "./mock-option-labels";
+import { type MockTile, MockTiles } from "./mock-option-tiles";
 import { type MockWriting } from "./mock-preparing";
 
 export { type MockChooserStatus, getMockOptionKey } from "./mock-chooser-parts";
@@ -69,21 +71,18 @@ function getPendingChoice(option: MockOptionView, status: MockChooserStatus): st
   return status.kind === "needsChoice" && hasWrittenTest(option) ? status.choiceGroups : null;
 }
 
-/** Why an option can't start now, said on its own row the way Today says it. */
-function useRowLimit(status: MockChooserStatus) {
-  const choiceLine = useChoiceLine();
+/** A written test that used the day's gradings shows when they come back, on its own tile. */
+function useTileLimit(status: MockChooserStatus) {
   const today = useIsoToday();
   const date = useFormatIsoDate();
   const t = useExtracted();
 
-  return function rowLimit(option: MockOptionView) {
-    const choiceGroups = getPendingChoice(option, status);
-
-    if (choiceGroups) {
-      return { note: choiceLine(choiceGroups) };
-    }
-
-    if (status.kind !== "writingUsedUp" || !hasWrittenTest(option)) {
+  return function tileLimit(option: MockOptionView) {
+    if (
+      status.kind !== "writingUsedUp" ||
+      !hasWrittenTest(option) ||
+      getPendingChoice(option, status)
+    ) {
       return null;
     }
 
@@ -92,71 +91,69 @@ function useRowLimit(status: MockChooserStatus) {
         ? t("Tomorrow")
         : date(status.returnsOn, "sentence");
 
-    return {
-      marks: (
-        <span className="text-muted-foreground inline-flex items-center gap-1 text-sm font-normal">
-          <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-          {day}
-        </span>
-      ),
-    };
+    return (
+      <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
+        <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        {day}
+      </span>
+    );
   };
 }
 
-function useMockChoices({
-  longest,
+function useMockTiles({
   options,
-  rowLimit,
   severalDays,
   tests = 0,
+  tileLimit,
 }: {
-  longest: number;
   options: readonly MockOptionView[];
-  rowLimit: ReturnType<typeof useRowLimit>;
   severalDays: boolean;
   tests?: number;
-}) {
+  tileLimit: ReturnType<typeof useTileLimit>;
+}): MockTile[] {
   const name = useMockOptionName();
   const day = useMockOptionDay();
 
   return options.map((option) => ({
-    description: day(option, severalDays),
-    figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
+    day: day(option, severalDays),
     label: name({ option, severalDays, tests }),
-    ...rowLimit(option),
-    trailing: <OptionSize option={option} />,
+    lastPercent: option.lastPercent,
+    marks: tileLimit(option),
+    scored: option.kind !== "written",
     value: getMockOptionKey(option),
   }));
 }
 
 function OptionGroup({
-  choices,
   id,
   label,
   onPick,
   picked,
+  spanLast,
+  tiles,
   title,
 }: {
-  choices: ReturnType<typeof useMockChoices>;
   id: string;
   label: string;
   onPick: (key: string) => void;
   picked: string | null;
+  spanLast?: boolean;
+  tiles: readonly MockTile[];
   title: string | null;
 }) {
-  if (choices.length === 0) {
+  if (tiles.length === 0) {
     return null;
   }
 
   return (
-    <section aria-labelledby={title ? id : undefined} className="flex flex-col gap-1">
+    <section aria-labelledby={title ? id : undefined} className="flex flex-col gap-3">
       {title && <PageSectionTitle id={id}>{title}</PageSectionTitle>}
-      <ChoiceRows
-        choices={choices}
+      <MockTiles
         label={label}
         onChange={onPick}
-        stackOnPhone={false}
-        value={choices.some((choice) => choice.value === picked) ? picked : null}
+        spanLast={spanLast}
+        tiles={tiles}
+        value={tiles.some((tile) => tile.value === picked) ? picked : null}
       />
     </section>
   );
@@ -167,23 +164,21 @@ function MockOptionLists({
   onPick,
   options,
   picked,
-  rowLimit,
   severalDays,
+  tileLimit,
 }: {
   onPick: (key: string) => void;
   options: readonly MockOptionView[];
   picked: string | null;
-  rowLimit: ReturnType<typeof useRowLimit>;
   severalDays: boolean;
+  tileLimit: ReturnType<typeof useTileLimit>;
 }) {
   const t = useExtracted();
   const tests = severalDays ? 0 : getExamTests(options);
   const exam = options.filter(({ kind }) => kind !== "area");
   const rest = options.filter(({ kind }) => kind === "area");
-  const longest = Math.max(...options.map((option) => option.minutes));
-  const shared = { longest, rowLimit, severalDays };
-  const examChoices = useMockChoices({ ...shared, options: exam, tests });
-  const restChoices = useMockChoices({ ...shared, options: rest });
+  const examTiles = useMockTiles({ options: exam, severalDays, tests, tileLimit });
+  const restTiles = useMockTiles({ options: rest, severalDays, tileLimit });
 
   const examTitle =
     tests > 1
@@ -195,19 +190,20 @@ function MockOptionLists({
   return (
     <div className="flex flex-col gap-6">
       <OptionGroup
-        choices={examChoices}
         id="mock-exam-title"
         label={examTitle}
         onPick={onPick}
         picked={picked}
-        title={restChoices.length > 0 || tests > 1 ? examTitle : null}
+        spanLast
+        tiles={examTiles}
+        title={restTiles.length > 0 || tests > 1 ? examTitle : null}
       />
       <OptionGroup
-        choices={restChoices}
         id="mock-subjects-title"
         label={restTitle}
         onPick={onPick}
         picked={picked}
+        tiles={restTiles}
         title={restTitle}
       />
     </div>
@@ -246,7 +242,8 @@ export function MockChooserScreen({
   const severalDays = options.filter((candidate) => candidate.kind === "full").length > 1;
   // A free learner sees the chooser as a subscriber does; Start is where the gate shows.
   const [gated, setGated] = useState(false);
-  const rowLimit = useRowLimit(status);
+  const tileLimit = useTileLimit(status);
+  const size = useMockOptionSize();
   const pickedChoice = option && getPendingChoice(option, status);
 
   const refusal =
@@ -282,6 +279,7 @@ export function MockChooserScreen({
           busy={busy}
           choose={pickedChoice}
           refusal={refusal}
+          size={option && size(option)}
           disabled={!option || blocked}
           gated={gated}
           onStart={start}
@@ -303,8 +301,8 @@ export function MockChooserScreen({
           }}
           options={options}
           picked={picked}
-          rowLimit={rowLimit}
           severalDays={severalDays}
+          tileLimit={tileLimit}
         />
       </DetailContent>
     </ChooserLayout>

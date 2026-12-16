@@ -61,6 +61,7 @@ function useChooserNote({
   goalId,
   preparing,
   refusal,
+  size,
   status,
   writing,
 }: ChooserBarProps): ReactNode {
@@ -105,7 +106,9 @@ function useChooserNote({
     );
   }
 
-  return null;
+  return size ? (
+    <p className="text-muted-foreground font-mono text-xs tabular-nums">{size}</p>
+  ) : null;
 }
 
 type ChooserBarProps = {
@@ -115,6 +118,8 @@ type ChooserBarProps = {
   /** The picked option's key while it's being prepared. */
   preparing: string | null;
   refusal: string | null;
+  /** The picked option's questions and time. */
+  size: string | null;
   status: MockChooserStatus;
   writing: MockWritingWait;
 };

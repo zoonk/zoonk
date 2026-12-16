@@ -6495,6 +6495,7 @@ msgid "Rated on {criteria}."
 msgstr "{criteria}を基準に評価します。"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "前回の結果"

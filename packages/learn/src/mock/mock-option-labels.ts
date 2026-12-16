@@ -2,6 +2,8 @@
 
 import { type MockOptionView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted, useFormatter } from "next-intl";
+import { useFormatDuration } from "../_utils/time-format";
+import { useExamQuestionCount } from "../exam/use-exam-question-count";
 
 /** An exam of several tests (an objective test in the morning, a written one in the afternoon). */
 export function getExamTests(options: readonly MockOptionView[]): number {
@@ -61,4 +63,14 @@ export function useMockOptionDay() {
     const partial = option.kind === "written" || option.kind === "objective";
     return severalDays && partial ? t("Day {day}", { day: String(option.day ?? 1) }) : undefined;
   };
+}
+
+export function useMockOptionSize() {
+  const duration = useFormatDuration();
+  const questions = useExamQuestionCount();
+
+  return (option: MockOptionView): string =>
+    [option.questions > 0 ? questions(option.questions) : null, duration(option.minutes)]
+      .filter(Boolean)
+      .join(" · ");
 }
