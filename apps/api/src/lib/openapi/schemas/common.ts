@@ -70,8 +70,15 @@ export const questionUnitSchema = z
   .nullable()
   .meta({ description: "A math problem's unit, shown next to the answer field" });
 
-export const questionEntrySchema = numericEntrySchema.meta({
-  description:
-    "How the answer is typed: `number` (any number, graded with a tolerance), `integer` (a whole number), `decimals` (rounded or cut to `places` decimal places) or `fraction` (a fraction such as 2/3, sent as its value, or a decimal with at least three places)",
-  id: "QuestionEntry",
-});
+export const questionEntrySchema = numericEntrySchema
+  .extend({
+    locale: z
+      .string()
+      .optional()
+      .meta({ description: "The number format locale of this question." }),
+  })
+  .meta({
+    description:
+      "How the answer is typed: `number` (any number, graded with a tolerance), `integer` (a whole number), `decimals` (rounded or cut to `places` decimal places) or `fraction` (a fraction such as 2/3, sent as its value, or a decimal with at least three places)",
+    id: "QuestionEntry",
+  });

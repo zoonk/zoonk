@@ -29,13 +29,13 @@ struct EmailLoginView: View {
                 text: $code.text, limit: EmailVerificationCode.length, digitsOnly: true
               ) {
                 text, selection in
-                TextField(
+                LabeledTextField(
                   text: text, selection: selection,
                   prompt: Text(
                     "6-digit code",
                     tableName: "Account",
                     comment: "Placeholder for the email sign-in code"
-                  ).fieldPrompt()
+                  )
                 ) {
                   Text("Code from the email", tableName: "Account")
                 }
@@ -57,14 +57,14 @@ struct EmailLoginView: View {
               isFocused: focusedField == .email,
               isInvalid: failure == .invalidEmail || failure == .disposableEmail
             ) {
-              TextField(
+              LabeledTextField(
                 text: $email.text,
                 prompt: Text(
                   "you@example.com",
                   tableName: "Account",
                   comment:
                     "An example email address in an empty email field. Localize \"you\" and keep example.com."
-                ).fieldPrompt()
+                )
               ) {
                 Text("Email", tableName: "Account", comment: "Email sign-in field label")
               }

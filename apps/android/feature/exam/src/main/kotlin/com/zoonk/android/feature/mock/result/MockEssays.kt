@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,9 +27,12 @@ import com.zoonk.android.feature.essay.WritingResultView
 import com.zoonk.android.feature.essay.toGrade
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.StepDetail
-import com.zoonk.android.feature.mock.runner.StepTitle
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.feature.mock.runner.writtenPlace
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.stepHeading
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.api.models.MockEssay
 import com.zoonk.api.models.MockExam
 import kotlinx.coroutines.delay
@@ -52,18 +56,20 @@ internal fun EssayStepContent(
     val essay = step.essay
     val grade = remember(essay.grade) { essay.grade?.toGrade() }
     val writing = essay.writing
+    val place = writtenPlace(writing, essay.area)
     if (grade != null) {
         WritingResultView(
             grade,
             writing,
             essay.text.orEmpty(),
-            eyebrow = writing.title,
+            eyebrow = factsLine(place, writing.title),
             note = if (essay.unsure) ({ EssayUnsure() }) else null,
         )
         return
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepDetail(place)
         StepTitle(writing.title, Modifier.stepHeading())
         if (essay.status == MockEssay.Status.BLANK) StepDetail(stringResource(R.string.mock_result_left_blank))
         if (essay.unsure) EssayUnsure()
@@ -107,7 +113,9 @@ private fun PendingGrade(
         stringResource(if (failed) R.string.mock_result_grading_failed else R.string.mock_result_not_graded),
         if (failed) Modifier.semantics { liveRegion = LiveRegionMode.Assertive } else Modifier,
     )
-    OutlinedButton(onClick = onGrade) { Text(stringResource(R.string.mock_result_grade_it)) }
+    Button(onClick = onGrade, modifier = Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+        Text(stringResource(R.string.mock_result_grade_it))
+    }
 }
 
 private val SLOW_GRADING = 30.seconds

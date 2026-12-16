@@ -1,4 +1,4 @@
-import { type ExampleSet } from "../example-set";
+import { type ExampleSet } from "../example-set.ts";
 
 export const pl: ExampleSet = {
   career: {
@@ -6,11 +6,11 @@ export const pl: ExampleSet = {
     name: "Analityk danych",
     skipped: "Podstawy SQL",
     topics: [
-      { lessons: 6, title: "JOIN-y w SQL" },
-      { lessons: 8, title: "Agregacje i GROUP BY" },
+      { lessons: 6, title: "JOIN-y w SQL" },
+      { lessons: 8, title: "Agregacje i GROUP BY" },
       { lessons: 20, title: "Python do analizy danych" },
-      { lessons: 10, title: "Dashboardy w Power BI" },
-      { lessons: 6, title: "Portfolio i rozmowy techniczne" },
+      { lessons: 10, title: "Dashboardy w Power BI" },
+      { lessons: 6, title: "Portfolio i rozmowy techniczne" },
     ],
   },
   exam: {
@@ -41,12 +41,12 @@ export const pl: ExampleSet = {
     ],
   },
   exams:
-    "matura, egzamin ósmoklasisty, egzamin zawodowy, egzamin na aplikację albo sprawdzian w szkole",
+    "matura, egzamin ósmoklasisty, egzamin zawodowy, egzamin na aplikację albo sprawdzian w szkole",
   goals: {
     anything: "zrozumieć fizykę kwantową",
     business: "zdobyć pierwszych 10 klientów",
-    language: "mówić po angielsku w Londynie",
-    school: "zdać egzamin z algebry liniowej",
+    language: "mówić po angielsku w Londynie",
+    school: "zdać egzamin z algebry liniowej",
   },
   move: "london",
   topic: {
@@ -66,7 +66,7 @@ export const pl: ExampleSet = {
     lessons: {
       next: "Zakończenie",
       title: "Rozprawka",
-      titles: ["Jak postawić tezę", "Argumenty i przykłady", "Jak odpowiedzieć na kontrargument"],
+      titles: ["Jak postawić tezę", "Argumenty i przykłady", "Jak odpowiedzieć na kontrargument"],
     },
   },
 };

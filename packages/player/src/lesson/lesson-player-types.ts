@@ -7,10 +7,15 @@ import {
 } from "@zoonk/core/lesson-player/contract";
 import { type LessonClockInput } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import {
+  type LessonPlace,
+  type LessonPlaceInput,
+} from "@zoonk/core/lesson-player/lesson-place-contract";
+import {
   type LessonPicture,
   type PlayableLibraryLesson,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
+import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type SandboxLanguage } from "@zoonk/core/library/activities/programs/program-languages";
 import {
   type CodeRunPhase,
@@ -78,12 +83,12 @@ export type LessonStartOutcome =
   | LessonRunRefusal
   | {
       answers: LessonRunAnswers;
-      /** Null for a lesson outside a study block: there's no clock to pause. */
       clockId: string | null;
       hyperdrive: LessonRunHyperdrive;
       /** Whose run it is: answers not saved yet are kept on the device under this learner. */
       learnerId: string;
       optionalStepIds?: string[];
+      place?: LessonPlace;
       reason: "started";
       /** The learner already finished this lesson, so its end offers no next lesson. */
       replay: boolean;
@@ -188,12 +193,13 @@ export type LessonPlayerAdapters = {
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
   /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
-  saveSounds?: (enabled: boolean) => Promise<unknown>;
+  saveSounds?: (enabled: boolean) => Promise<boolean>;
   /**
    * Saves the script the learner reads the lesson's language in and resolves once the host passes
    * the lesson again, written in it; false when it didn't save. Without it, the menu has no switch.
    */
   setReadingScript?: (script: ReadingScript) => Promise<boolean>;
+  updateLessonPlace?: (input: LessonPlaceInput) => Promise<LessonPlaceOutcome | null>;
   startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;
   /**
    * Must outlive the page, since a pause goes out as it hides. Resolves `null` when the

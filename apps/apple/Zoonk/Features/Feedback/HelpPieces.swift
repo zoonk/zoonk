@@ -32,7 +32,7 @@ struct FeedbackTopics: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text(
-        "What's your message about?", tableName: "Feedback",
+        "What’s your message about?", tableName: "Feedback",
         comment: "Names the Question, Problem and Idea choices on the Help page."))
   }
 }
@@ -157,7 +157,7 @@ private struct FollowPlace {
       FollowPlace(
         name: String(
           localized: "Blog", table: "Feedback", comment: "Zoonk's blog, in the Follow Zoonk list"),
-        icon: Image(systemName: "newspaper"), url: URL(string: "https://blog.zoonk.com")!),
+        icon: Image(systemName: "newspaper"), url: AccountLinks.blog),
       place("X", asset: "x", "https://x.com/zoonkcom", "https://x.com/zoonkbr"),
       place(
         "LinkedIn", asset: "linkedin", "https://www.linkedin.com/company/zoonk",

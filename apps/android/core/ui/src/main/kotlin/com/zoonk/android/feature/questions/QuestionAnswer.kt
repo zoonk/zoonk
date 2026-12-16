@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.focusOnShow
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 
 /** A checked answer: what was sent, the right one when the server says it, and the verdict. */
 data class AnswerCheck(
@@ -45,15 +43,6 @@ fun QuestionAnswer(
     val answer = if (part.showsTurn && focusAnswer) modifier.focusOnShow(question.itemId) else modifier
     when (question.format) {
         QuestionFormat.Numeric -> {
-            val sent =
-                (check?.answer as? Answer.Numeric)?.value?.let {
-                    formatNumber(
-                        it,
-                        currentLocale(),
-                        MAX_SHOWN_DIGITS,
-                        grouping = false,
-                    )
-                }
             NumericAnswerField(
                 question.entry,
                 question.unit,
@@ -62,7 +51,7 @@ fun QuestionAnswer(
                 onAnswer,
                 onSubmit,
                 answer,
-                initialText = sent.orEmpty(),
+                initialValue = (check?.answer as? Answer.Numeric)?.value,
             )
         }
 
@@ -78,11 +67,10 @@ fun QuestionAnswer(
         }
 
         QuestionFormat.Order -> {
-            val order = check?.answer as? Answer.Order
             OrderQuestion(
                 steps = question.options.orEmpty(),
-                order = order?.order ?: (draft as? Answer.Order)?.order ?: question.initialAnswer?.order.orEmpty(),
-                check = order?.let { (check.marked as? Answer.Order)?.order.orEmpty() },
+                order = (draft as? Answer.Order)?.order,
+                check = check,
                 enabled = enabled && check == null,
                 onAnswer = onAnswer,
                 modifier = answer,
@@ -94,6 +82,7 @@ fun QuestionAnswer(
                 left = question.left.orEmpty(),
                 right = question.right.orEmpty(),
                 key = question.key,
+                wordBoard = !question.isBankQuestion,
                 check = check,
                 enabled = enabled,
                 onAnswer = onAnswer,
@@ -137,6 +126,3 @@ private val AnswerCheck.mark: AnswerMark?
             isCorrect -> AnswerMark.Correct
             else -> AnswerMark.Wrong
         }
-
-/** A sent number shows as typed, never rounded. */
-private const val MAX_SHOWN_DIGITS = 20

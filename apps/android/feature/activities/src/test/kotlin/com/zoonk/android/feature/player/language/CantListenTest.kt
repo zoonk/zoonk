@@ -20,12 +20,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * "I can't listen now": a sentence to hear stays quiet, and a spoken screen that can't be said or heard has no way to answer, so
- * the lesson leaves it out; it's never typed. An answered
- * spoken screen shows, plays and offers what it was answered with, whatever the day's choices are by the time the learner
- * goes back to it.
- */
 class CantListenTest {
     private val listening =
         ApiJson.decodeFromString(
@@ -65,14 +59,14 @@ class CantListenTest {
     }
 
     @Test
-    fun aSpokenScreenIsHeardWhenTheLearnerCantTalkAndLeftWithoutAnAnswerWhenTheyCantListenEither() {
+    fun aSpokenScreenCanStayOpenAsATranslationWhenTheLearnerCantTalkOrListen() {
         assertEquals(SpokenMode.Listen, unanswered.spokenMode(spokenStep, cantTalk = true, cantListen = false))
         assertEquals(StepKind.Listening, unanswered.shownStep(spokenStep, cantTalk = true, cantListen = false).kind)
         assertEquals(AUDIO, shownPromptUrl(spokenStep, unanswered, cantTalk = true, cantListen = false))
 
-        assertNull(unanswered.spokenMode(spokenStep, cantTalk = true, cantListen = true))
+        assertEquals(SpokenMode.Listen, unanswered.spokenMode(spokenStep, cantTalk = true, cantListen = true))
         assertNull(shownPromptUrl(spokenStep, unanswered, cantTalk = true, cantListen = true))
-        assertTrue(spokenStep.isUnspeakable(cantListen = true))
+        assertFalse(spokenStep.isUnspeakable(cantListen = true))
         assertFalse(spokenStep.isUnspeakable(cantListen = false))
 
         assertEquals(SpokenMode.Speak, unanswered.spokenMode(spokenStep, cantTalk = false, cantListen = true))

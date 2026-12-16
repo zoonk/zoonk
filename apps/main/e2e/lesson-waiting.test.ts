@@ -128,7 +128,7 @@ test("loading an unwritten lesson asks for nothing, and it opens once another ap
 
   await page.goto(`/learn/${unwritten.id}`);
 
-  await expect(page.getByText("This lesson isn't ready yet")).toBeVisible();
+  await expect(page.getByText("This lesson isn’t ready yet")).toBeVisible();
   await expect(start).toBeVisible();
 
   await page.reload();
@@ -173,22 +173,21 @@ test.describe("A lesson still being written", () => {
     await confirmLessonWriter({ lessonId: unwritten.id, page, runId });
     await page.goto(`/learn/${unwritten.id}`);
 
+    const heading = page.getByRole("heading", { level: 1 });
+
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
+    await expect(heading).toHaveText("Getting your lesson ready");
     expect(asked).toStrictEqual([]);
 
-    const phases = page.getByRole("list", { name: "Writing your lesson" });
-
-    await expect(phases.getByRole("listitem")).toHaveText([
-      /^Planning the lesson, done/u,
-      /^Writing the lesson, done/u,
-      /^Highlighting the key ideas, done/u,
-      /^Drawing the pictures, in progress/u,
-    ]);
+    await expect(
+      page.getByRole("status").filter({ hasText: "Drawing the pictures" }),
+    ).toBeAttached();
 
     await writeLessonElsewhere(unwritten.id);
     events.push(lessonStep("lessonReady", "completed"));
 
     await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
+    await expect(heading).toHaveText(unwritten.title);
 
     await page.context().close();
   });
@@ -220,7 +219,7 @@ test.describe("A lesson still being written", () => {
 
     const stopped = page.getByRole("heading", {
       level: 1,
-      name: "We couldn't get this lesson ready",
+      name: "We couldn’t get this lesson ready",
     });
 
     await expect(stopped).toBeVisible();
@@ -232,12 +231,7 @@ test.describe("A lesson still being written", () => {
 
     await page.getByRole("button", { name: "Try again" }).click();
 
-    await expect(
-      page
-        .getByRole("list", { name: "Writing your lesson" })
-        .getByRole("listitem")
-        .filter({ hasText: "Writing the lesson" }),
-    ).toHaveAttribute("aria-current", "step");
+    await expect(page.getByRole("status").filter({ hasText: "Writing the lesson" })).toBeAttached();
 
     await expect(stopped).toBeHidden();
     expect(asked).toHaveLength(2);
@@ -276,7 +270,7 @@ test.describe("A lesson still being written", () => {
     await page.goto(`/learn/${unwritten.id}?generation=${oldRunId}`);
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "We couldn't get this lesson ready" }),
+      page.getByRole("heading", { level: 1, name: "We couldn’t get this lesson ready" }),
     ).toBeVisible();
 
     // One read may follow readiness turning to failed; a loop reads again every two seconds.
@@ -288,11 +282,8 @@ test.describe("A lesson still being written", () => {
     await page.getByRole("button", { name: "Try again" }).click();
 
     await expect(
-      page
-        .getByRole("list", { name: "Writing your lesson" })
-        .getByRole("listitem")
-        .filter({ hasText: "Planning the lesson" }),
-    ).toHaveAttribute("aria-current", "step");
+      page.getByRole("status").filter({ hasText: "Planning the lesson" }),
+    ).toBeAttached();
 
     await expect.poll(() => asked).toHaveLength(1);
 
@@ -315,7 +306,7 @@ test.describe("A lesson still being written", () => {
     await page.clock.install();
     await page.goto(`/learn/${unwritten.id}?generation=e2e-lesson-${randomUUID()}`);
 
-    await expect(page.getByText("This lesson isn't available")).toBeVisible();
+    await expect(page.getByText("This lesson isn’t available")).toBeVisible();
 
     await page.clock.runFor(15_000);
 
@@ -340,7 +331,8 @@ test.describe("A lesson still being written", () => {
     await failLessonWriting(page);
     await page.goto(`/learn/${unwritten.id}`);
 
-    await expect(page.getByRole("heading", { level: 1, name: unwritten.title })).toBeVisible();
+    await expect(page.getByText(unwritten.title, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This lesson isn’t ready yet");
 
     const start = page.getByRole("button", { name: "Prepare" });
 

@@ -83,7 +83,7 @@ final class ExamOverVisitTests: XCTestCase {
     try await activate(String(localized: "Archive", table: "Plan"), in: window)
   }
 
-  private static let failure = String(localized: "That didn't save. Try again.", table: "Plan")
+  private static let failure = String(localized: "That didn’t save. Try again.", table: "Plan")
 
   private func leaveAndComeBack(_ tabs: Tabs, in window: UIWindow) async throws {
     tabs.selected = 1

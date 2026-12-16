@@ -163,23 +163,22 @@ export async function CurrentPlan({
           </div>
 
           {date && <PlanDateReadout kind={date.kind} moment={date.moment} />}
-
-          {state === "unpaid" && (
-            <p className="text-muted-foreground text-sm">
-              {t("Your last renewal payment failed.")}
-            </p>
-          )}
         </section>
 
         {subscription.provider !== "stripe" && (
           <ManagedSourceRow provider={subscription.provider} />
         )}
-        {web && <WebsiteRow action={<WebAction planEnding={state === "ending"} web={web} />} />}
+        {web && (
+          <WebsiteRow
+            action={<WebAction planEnding={state === "ending"} web={web} />}
+            status={!isWebsite && web.state === "unpaid" && <PlanStatus state="unpaid" />}
+          />
+        )}
 
         <ListGroup>
           <SheetRow
             icon={<ListChecksIcon aria-hidden="true" />}
-            title={t("What's included")}
+            title={t("What’s included")}
             trailing={PLUS_BENEFIT_COUNT}
           >
             <PlusBenefits summaryAs="section" />

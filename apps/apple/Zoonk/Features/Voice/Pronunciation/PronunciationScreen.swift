@@ -31,7 +31,7 @@ struct PronunciationScreen: View {
     } else {
       switch learner.summary.state {
       case .idle, .loading:
-        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       case .empty, .loaded:
         PronunciationResultView(isEmpty: true, nextDay: nil, result: nil) { dismiss() }
       case .failed:
@@ -54,8 +54,7 @@ private struct PronunciationReviewsView: View {
       content(reviews)
         .loads(reviews, refreshable: false)
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
         .onAppear {
           reviews = voice.cache.resource(audience: .signedIn) { [api = voice.api] session in
             guard let session else { return nil }
@@ -69,7 +68,7 @@ private struct PronunciationReviewsView: View {
   private func content(_ reviews: Resource<Components.Schemas.PronunciationReviews>) -> some View {
     switch reviews.state {
     case .idle, .loading:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .empty, .failed(.notFound):
       PronunciationResultView(isEmpty: true, nextDay: nil, result: nil) { dismiss() }
     case .failed:
@@ -87,7 +86,7 @@ private struct PronunciationLoadFailure: View {
     PageLoadFailure {
       Label {
         Text(
-          "The sentences didn't load", tableName: "Voice",
+          "The sentences didn’t load", tableName: "Voice",
           comment: "Loading the pronunciation round failed")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
@@ -165,7 +164,7 @@ private struct PronunciationRoundView: View {
           PronunciationSentenceView(
             listen: listen, grade: marked(state.grade, dispute: round.dispute),
             canListen: !isTakeOn,
-            cue: canRecord
+            cue: canRecord && !needsAccount(state)
               ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
               : nil
           )
@@ -216,6 +215,11 @@ private struct PronunciationRoundView: View {
   ) -> PronunciationRound.Grade? {
     guard let grade, !grade.isCorrect, dispute?.isDisputed == true else { return grade }
     return nil
+  }
+
+  private func needsAccount(_ state: PronunciationRound.SentenceState) -> Bool {
+    if case .ready(.limit(let limit)) = state { return limit.needsAccount }
+    return false
   }
 
   private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {
@@ -357,6 +361,8 @@ private struct PronunciationRoundView: View {
         .keyboardShortcut(.defaultAction)
         .practiceMainAction()
       }
+    case .ready where needsAccount(state):
+      EmptyView()
     case .ready:
       PracticeActionRow {
         if recorder.microphoneProblem != nil {
@@ -393,7 +399,7 @@ private struct PronunciationRoundView: View {
       SaveFailureNotice(
         failures: round.finishFailures,
         firstMessage: LocalizedStringResource(
-          "We couldn't save your answers.", table: "Voice",
+          "We couldn’t save your answers.", table: "Voice",
           comment: "Finishing the round failed"),
         onReport: { showsSaveReport = true }
       )
@@ -522,6 +528,8 @@ extension PronunciationRound.SentenceState {
 }
 
 private struct PronunciationResultView: View {
+  @AccessibilityFocusState private var isTitleFocused: Bool
+
   let isEmpty: Bool
   let nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
   let result: PronunciationRound.Result?
@@ -575,12 +583,9 @@ private struct PronunciationResultView: View {
 
   @ViewBuilder private var summary: some View {
     Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Practice done", tableName: "Voice")
-          .typeStyle(.section)
-      }
-      .listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
+      PageHeader(LocalizedStringResource("Practice done", table: "Voice"))
+        .accessibilityFocused($isTitleFocused)
+        .onAppear { isTitleFocused = true }
     }
 
     if let result {
@@ -672,12 +677,11 @@ private struct PronunciationEmpty: View {
       }
       .layoutBlock(.heading, text: title)
     }
-    .listRowBackground(Color.clear)
   }
 
   private var nothingScheduled: some View {
     VStack(alignment: .leading, spacing: 24) {
-      Image(systemName: "mic")
+      Image(systemName: "waveform")
         .typeStyle(.readout)
         .foregroundStyle(.success)
         .frame(width: circle, height: circle)
@@ -698,37 +702,6 @@ private struct PronunciationEmpty: View {
           .foregroundStyle(.mutedForeground)
       }
       .layoutBlock(.heading, text: title)
-
-      VStack(spacing: 12) {
-        ForEach(0..<3, id: \.self) { _ in
-          GhostWord()
-        }
-      }
-      .accessibilityHidden(true)
-      .layoutBlock(.graphic)
     }
-    .listRowBackground(Color.clear)
-  }
-}
-
-/// Where a hard word would wait: its sound, its line and its mic.
-private struct GhostWord: View {
-  @ScaledMetric(relativeTo: .body) private var height = 56.0
-  @ScaledMetric(relativeTo: .body) private var lineWidth = 104.0
-
-  var body: some View {
-    HStack(spacing: 16) {
-      Image(systemName: "waveform")
-      Capsule().fill(Color.surface3).frame(width: lineWidth, height: 8)
-      Spacer(minLength: 0)
-      Image(systemName: "mic")
-    }
-    .typeStyle(.rowTitle)
-    .foregroundStyle(Color.faint.opacity(0.7))
-    .padding(.horizontal, 20)
-    .frame(height: height)
-    .overlay(
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .strokeBorder(Color.input, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
   }
 }

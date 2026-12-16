@@ -6,15 +6,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -22,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -30,24 +36,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.audio.HeardStatus
-import com.zoonk.android.feature.audio.HeardWord
 import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenText
+import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenHeard
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.SpokenPracticeWord
-import com.zoonk.api.models.SpokenWordResult
 
 /** The app's one speech player, for the lesson's listen buttons; none in previews and tests. */
 val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
@@ -60,6 +66,7 @@ val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
 fun HeardWords(
     state: LessonPlayerState,
     step: LessonStep,
+    take: VoiceRecording? = null,
 ) {
     val heard =
         state.results[step.id]
@@ -67,7 +74,7 @@ fun HeardWords(
             ?.heard
             ?.takeIf { state.phase == LessonPhase.Feedback } ?: return
     val spoken = step.content as? StepContent.SpokenAnswer ?: return
-    SpokenWords(heard, spoken.content.language)
+    SpokenWords(heard, spoken.content.language, take?.takeUnless { state.reviewing })
 }
 
 /**
@@ -78,49 +85,82 @@ fun HeardWords(
 fun SpokenWords(
     heard: SpokenHeard,
     language: String,
+    take: VoiceRecording? = null,
 ) {
     val practice = heard.wordsToPractice
-    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var selected by rememberSaveable(heard) { mutableIntStateOf(0) }
     val word = practice.getOrNull(selected)
     val speech = LocalLessonSpeech.current
     val audio = speech?.let { rememberSpokenAudio(it, language) }
     val slowAudio = speech?.let { rememberSpokenAudio(it, language) }
 
+    val owner = remember { Any() }
+    var failed by remember(take) { mutableStateOf<SpokenPracticeWord?>(null) }
+    DisposableEffect(speech, take) {
+        onDispose { speech?.stop(owner) }
+    }
+
+    fun replay(item: SpokenPracticeWord): ((() -> Unit) -> Unit)? {
+        val clip = item.takeClip ?: return null
+        if (speech == null || take == null || item == failed) return null
+        val start = clip.startMs
+        val end = clip.endMs
+        if (start < 0 || end <= start || end > take.durationMs) return null
+        return { next ->
+            speech.playTake(owner, take, start, end) { played ->
+                if (!played) failed = item
+                next()
+            }
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.player_what_we_heard),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge,
-        )
-        if (heard.words.isEmpty()) {
+        if (heard.transcript.isNotBlank()) {
+            Text(
+                stringResource(R.string.player_what_we_heard),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+            )
             Text(heard.transcript, style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            heard.words.forEach { item ->
-                val index = practice.indexOfFirst { it.text == item.text }
-                if (index == -1) {
-                    HeardWord(
-                        item.text,
-                        item.status.heard(),
-                        item.heard,
-                        MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-                    )
-                } else {
+        if (practice.size > 1 || (word != null && replay(word) != null)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                practice.forEachIndexed { index, item ->
                     PracticeWord(item, language, selected = index == selected) {
                         selected = index
-                        val sound = listOf(practice[index].spoken())
-                        audio?.speak(sound, onDone = { slowAudio?.speak(sound, SpeechPlayer.SLOW_RATE) })
+                        speech?.stop(owner)
+                        audio?.cancel()
+                        slowAudio?.cancel()
+                        val listen = {
+                            item.spoken()?.let { segment ->
+                                val sound = listOf(segment)
+                                audio?.speak(sound, onDone = { slowAudio?.speak(sound, SpeechPlayer.SLOW_RATE) })
+                            }
+                            Unit
+                        }
+                        replay(item)?.invoke(listen) ?: listen()
                     }
                 }
             }
         }
         if (word != null) {
             PracticePanel(word, language) {
-                if (audio != null && slowAudio != null) {
-                    ListenButton(audio, listOf(word.spoken()), stringResource(R.string.player_listen))
+                replay(word)?.let { play ->
+                    OutlinedButton(onClick = { play {} }) {
+                        Icon(
+                            painterResource(R.drawable.ic_graphic_eq),
+                            contentDescription = null,
+                            modifier = Modifier.size(buttonIconSize()),
+                        )
+                        Text(stringResource(R.string.player_your_answer), Modifier.padding(start = 8.dp))
+                    }
+                }
+                val segment = word.spoken()
+                if (segment != null && audio != null && slowAudio != null) {
+                    ListenButton(audio, listOf(segment), stringResource(R.string.player_listen))
                     ListenButton(
                         slowAudio,
-                        listOf(word.spoken()),
+                        listOf(segment),
                         stringResource(R.string.player_slowly),
                         rate = SpeechPlayer.SLOW_RATE,
                         icon = R.drawable.ic_snail,
@@ -131,27 +171,22 @@ fun SpokenWords(
     }
 }
 
-private fun SpokenPracticeWord.spoken() = SpokenText(text, recording = audioUrl)
-
-private fun SpokenWordResult.Status.heard(): HeardStatus? =
-    when (this) {
-        SpokenWordResult.Status.CORRECT -> HeardStatus.Correct
-        SpokenWordResult.Status.DIFFERENT -> HeardStatus.Different
-        SpokenWordResult.Status.MISSED -> HeardStatus.Missed
-        SpokenWordResult.Status.UNKNOWN_DEFAULT_OPEN_API -> null
+private fun SpokenPracticeWord.spoken(): SpokenText? =
+    if (respelling == null) {
+        SpokenText(text, recording = audioUrl)
+    } else {
+        audioUrl?.let { SpokenText(text = null, recording = it) }
     }
 
 @Composable
 private fun PracticeWord(
-    word: SpokenWordResult,
+    word: SpokenPracticeWord,
     language: String,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.sm)
 
-    // The chip's layout box is the chip it draws, so a short word keeps the sentence's gap to its neighbors; a tap
-    // anywhere in the 48dp target around it still picks it.
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         Surface(
             selected = selected,
@@ -160,12 +195,10 @@ private fun PracticeWord(
             shape = shape,
             border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
         ) {
-            HeardWord(
+            Text(
                 word.text,
-                word.status.heard(),
-                word.heard,
-                MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-                Modifier.padding(horizontal = 4.dp, vertical = ROOM_FOR_WAVE),
+                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
             )
         }
     }
@@ -202,7 +235,5 @@ private fun PracticePanel(
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
-
-private val ROOM_FOR_WAVE = 3.dp
 
 private const val PICKED_FILL = 0.2f

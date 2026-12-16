@@ -8,7 +8,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +37,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MistakePracticeFeedback
+import com.zoonk.api.models.MistakePracticeProgress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -132,10 +132,11 @@ class MistakePracticeScreenshots {
         },
         signedIn: Boolean = false,
         sheet: Boolean = false,
+        progress: List<MistakePracticeProgress> = emptyList(),
     ) {
         val app =
             if (signedIn) {
-                signedInApp(
+                rule.signedInApp(
                     rule.activity,
                     TutorThreadKey.Lesson(IDEAS_LESSON),
                     TutorThreadKey.Item(PLANET, FIRST_MISTAKE),
@@ -155,7 +156,9 @@ class MistakePracticeScreenshots {
         }
         val api =
             FakeMistakesApi(
-                practice(entry ?: practiceEntry(FIRST_MISTAKE, *questions, drill = drill)),
+                practice(
+                    entry ?: practiceEntry(FIRST_MISTAKE, *questions, drill = drill, ideasFirst = drill["lesson"] != JsonNull),
+                ).copy(progress = progress),
                 answer = { feedback() },
                 finish = finish,
             )
@@ -215,7 +218,7 @@ class MistakePracticeScreenshots {
                 key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
                 leadsOn = true,
             )
-        viewModel.beginEmpty()
+        viewModel.started()
         if (retried) {
             api.finish = { completion() }
             viewModel.retryFinish()
@@ -232,6 +235,59 @@ class MistakePracticeScreenshots {
         rule.waitForIdle()
         write(name)
     }
+
+    private val answered =
+        listOf(
+            MistakePracticeProgress(
+                java.util.UUID.fromString(SECOND_MISTAKE),
+                disputed = false,
+                fixed = 1,
+                verdict = MistakePracticeProgress.Verdict.RIGHT,
+            ),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneResumed() =
+        show(
+            "practice-resumed",
+            entry =
+                practiceEntry(
+                    FIRST_MISTAKE,
+                    planet(),
+                    practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c"),
+                    practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5d"),
+                    practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5e"),
+                    drill = drill("reteach", lesson),
+                ),
+            progress = answered,
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneResumedExplain() =
+        show(
+            "practice-resumed-explain",
+            sheet = true,
+            entry = practiceEntry(FIRST_MISTAKE, planet(), drill = drill("reteach", lesson)),
+            progress = answered,
+            play = {
+                check()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
+                rule.waitForIdle()
+                rule.onNodeWithText("What makes a planet").assertIsDisplayed()
+            },
+        )
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun bookResumedLesson() =
+        show(
+            "practice-resumed-lesson",
+            entry = fixture("mistake-practice-lesson-entry"),
+            fold = true,
+            progress = answered,
+        )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -254,7 +310,7 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneDoneDark() {
-        show("phone-done-dark", dark = true, play = ::finish)
+        show("phone-done-dark", dark = true, play = ::playToEnd)
     }
 
     private fun check() {
@@ -327,7 +383,7 @@ class MistakePracticeScreenshots {
     fun phoneIdeasBeforeLessonStep() =
         show(
             "phone-ideas-lesson-step",
-            entry = JsonObject(fixture("mistake-practice-lesson-entry") + ("drill" to drill("reteach", lesson = lesson))),
+            entry = fixture("mistake-practice-lesson-entry", "drill" to drill("reteach", lesson = lesson), "ideasFirst" to true),
             signedIn = true,
         )
 
@@ -427,26 +483,26 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneDone() {
-        show("phone-done", play = ::finish)
+        show("phone-done", play = ::playToEnd)
     }
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun bookDone() {
-        show("mistakes-book-done", fold = true, play = ::finish)
+        show("mistakes-book-done", fold = true, play = ::playToEnd)
     }
 
     @Test
     @Config(qualifiers = "w707dp-h823dp-xhdpi")
     fun smallBookDone() {
-        show("mistakes-small-book-done", fold = true, play = ::finish)
+        show("mistakes-small-book-done", fold = true, play = ::playToEnd)
     }
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun bookDoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        show("mistakes-book-done-font200", fold = true, play = ::finish)
+        show("mistakes-book-done-font200", fold = true, play = ::playToEnd)
     }
 
     @Test
@@ -512,13 +568,13 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun longSampleAnswerInExplain() {
+    fun longSampleAnswerInPlace() {
         val sample =
             "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
                 "creating droplets that scatter light and become visible."
         val feedback = readingFeedback(isCorrect = false)
         show(
-            "long-mistake-sample-explain",
+            "long-mistake-sample-bar",
             entry =
                 replay(
                     "typedAnswer",
@@ -529,14 +585,16 @@ class MistakePracticeScreenshots {
                         put("sampleAnswer", JsonPrimitive(sample))
                     },
                 ),
-            feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
-            sheet = true,
+            feedback = {
+                feedback.copy(
+                    lessonResult = feedback.lessonResult?.copy(checked = false, correctAnswer = sample, feedback = null),
+                )
+            },
             play = {
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
                 rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
-                write("long-mistake-sample-bar")
-                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
                 rule.onNodeWithText(sample).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).assertDoesNotExist()
             },
         )
     }
@@ -581,7 +639,8 @@ class MistakePracticeScreenshots {
         val step = lesson.getValue("step").jsonObject
         val bank =
             listOf("Quanto", "é", "o", "aluguel?", "custa", "renda").joinToString(",") {
-                """{"audioUrl":null,"romanization":null,"translation":null,"word":"$it"}"""
+                val tile = it.lowercase().removeSuffix("?")
+                """{"audioUrl":null,"romanization":null,"translation":null,"word":"$it","tileWord":"$tile"}"""
             }
         val listening =
             Json.parseToJsonElement(
@@ -608,18 +667,59 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun wordBankReplayWithoutAnAnswer() {
+        val entry = listeningReplay()
+        val lesson = entry.getValue("lesson").jsonObject
+        val exercise = lesson.getValue("step").jsonObject.getValue("exercise")
+        val template =
+            fixture("mistake-practice-lesson-entry")
+                .getValue("lesson")
+                .jsonObject
+                .getValue("step")
+                .jsonObject
+        val spoken =
+            JsonObject(
+                template +
+                    mapOf(
+                        "kind" to JsonPrimitive("spokenAnswer"),
+                        "content" to
+                            Json.parseToJsonElement(
+                                """{"language":"en","prompt":"Ask about the rent.","targetText":"How much is the rent?","translation":"Quanto é o aluguel?"}""",
+                            ),
+                        "listening" to exercise,
+                    ),
+            )
+        show(
+            "word-bank-replay-skipped",
+            entry = JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to spoken)))),
+            play = {
+                rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
+                rule.onNodeWithText("quanto").tapForRender()
+                rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
+            },
+            feedback = { readingFeedback(isCorrect = false, correctAnswer = "How much is the rent?") },
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun wordBankReplayWrong() =
         show(
             "word-bank-replay-wrong",
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun wordBankReplayFixed() =
-        show("word-bank-replay-fixed", entry = readingReplay(), play = ::buildAndCheck, feedback = { readingFeedback(isCorrect = true) })
+        show(
+            "word-bank-replay-fixed",
+            entry = readingReplay(),
+            play = { buildAndCheck(listOf("yo", "veo", "un", "gato")) },
+            feedback = { readingFeedback(isCorrect = true) },
+        )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -633,7 +733,7 @@ class MistakePracticeScreenshots {
             "word-bank-replay-wrong-dark-font200",
             dark = true,
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
     }
@@ -644,7 +744,7 @@ class MistakePracticeScreenshots {
         show(
             "word-bank-replay-wrong-fold",
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             fold = true,
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
@@ -655,7 +755,7 @@ class MistakePracticeScreenshots {
         show(
             "word-bank-replay-wrong-expanded",
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
 
@@ -664,7 +764,15 @@ class MistakePracticeScreenshots {
         val lesson = entry.getValue("lesson").jsonObject
         val step = lesson.getValue("step").jsonObject
         val word = { text: String ->
-            JsonObject(mapOf("audioUrl" to JsonNull, "romanization" to JsonNull, "translation" to JsonNull, "word" to JsonPrimitive(text)))
+            JsonObject(
+                mapOf(
+                    "audioUrl" to JsonNull,
+                    "romanization" to JsonNull,
+                    "translation" to JsonNull,
+                    "word" to JsonPrimitive(text),
+                    "tileWord" to JsonPrimitive(text.lowercase().removeSuffix(".")),
+                ),
+            )
         }
         val prompt = { text: String, translation: String ->
             JsonObject(mapOf("translation" to JsonPrimitive(translation), "word" to JsonPrimitive(text)))
@@ -723,6 +831,7 @@ class MistakePracticeScreenshots {
     private fun readingFeedback(
         isCorrect: Boolean,
         trap: String? = null,
+        correctAnswer: String = "Yo veo un gato.",
     ): MistakePracticeFeedback =
         decodeFixture(
             "mistake-practice-feedback",
@@ -735,7 +844,7 @@ class MistakePracticeScreenshots {
                 JsonObject(
                     mapOf(
                         "checked" to JsonPrimitive(true),
-                        "correctAnswer" to JsonPrimitive("Yo veo un gato."),
+                        "correctAnswer" to JsonPrimitive(correctAnswer),
                         "corrections" to JsonArray(emptyList()),
                         "expected" to JsonNull,
                         "feedback" to JsonPrimitive(if (isCorrect) "That's the order." else "The subject comes first."),
@@ -748,8 +857,8 @@ class MistakePracticeScreenshots {
                 ),
         )
 
-    private fun buildAndCheck() {
-        listOf("veo", "Yo", "un", "gato.").forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
+    private fun buildAndCheck(words: List<String> = listOf("veo", "yo", "un", "gato")) {
+        words.forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
         rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
     }
 
@@ -767,11 +876,6 @@ class MistakePracticeScreenshots {
     private fun playToEnd() {
         check()
         rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
-    }
-
-    private fun finish() {
-        check()
-        rule.onNodeWithContentDescription(appString(R.string.mistakes_practice_end)).tapForRender()
     }
 
     @Test

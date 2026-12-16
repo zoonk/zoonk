@@ -112,12 +112,11 @@ fun LanguageStepView(
     language: LessonLanguage,
     actions: StepActions,
     part: StepPart,
-    /** Another way around a listening screen, after "I can't listen now" ("I can talk now"). */
-    wayOut: (@Composable () -> Unit)? = null,
+    spokenFallback: Boolean = false,
 ) {
     val languages = language.languages
     val prompt = language.prompt
-    val speech = language.speech
+    val speech = language.speech.takeUnless { actions.cantListen }
     val exercise = remember(content.exercise) { content.exercise.toExercise() } ?: return
     val select = { answer: LessonAnswer? -> if (!locked) actions.select(answer) }
     val restore = { answer: LessonAnswer -> if (!locked) actions.restoreAnswer(answer) }
@@ -173,7 +172,15 @@ fun LanguageStepView(
                     { ReadingPrompt(sentence.translation, exercise.readingPromptWords, languages.learner) },
                 ) { question ->
                     ArrangeWordsView(
-                        correctWords = exercise.sentenceWordOptions.map(WordBankOption::word),
+                        correctWords =
+                            remember(exercise, result) {
+                                val expected = result?.correctAnswer ?: sentence.sentence
+                                if (expected == sentence.sentence && exercise.sentenceWordOptions.isNotEmpty()) {
+                                    exercise.sentenceWordOptions.map(WordBankOption::word)
+                                } else {
+                                    segmentWords(expected)
+                                }
+                            },
                         kind = ArrangeKind.Reading,
                         bank = exercise.wordBankOptions,
                         answer = answer,
@@ -192,7 +199,6 @@ fun LanguageStepView(
         StepKind.Listening -> {
             exercise.sentence?.let { sentence ->
                 val url = listeningAudioUrl(sentence, actions.cantListen)
-                val offersCantListen = !locked && sentence.audioUrl != null
                 // Its sentence plays from the top of the question, with a slower take beside it, and again from the bar's sound
                 // button, before and after the check. A sentence that is its own answer is never shown in place of its sound: a
                 // lesson leaves it out while the learner can't listen, and mistake practice offers "I don't know yet".
@@ -207,30 +213,26 @@ fun LanguageStepView(
                                 QuestionText(stripWrappingQuotes(sentence.sentence))
                             }
                         }
-                        if (offersCantListen || wayOut != null) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (offersCantListen) CantListenWayOut(actions)
-                                wayOut?.invoke()
-                            }
-                        }
                         // Without its sound the screen still works: it shows the sentence to translate, unless that's the answer.
                         if (url != null && prompt != null && prompt.state is SpeechState.Failed) {
                             SpeechFailedNote(
                                 language = languages.target,
                                 limit = null,
                                 onRetry = { prompt.toggle(url) },
+                                retryLabel = stringResource(R.string.player_language_play_again),
                                 navigator = null,
                                 text = stripWrappingQuotes(sentence.sentence).takeUnless { sentence.readsItself },
                             )
                         }
+                        if (sentence.audioUrl != null) CantListenWayOut(actions, locked)
                     }
                 }
                 QuestionWithTurn(part, listen) { question ->
                     ArrangeWordsView(
-                        correctWords = remember(sentence.translation) { segmentLearnerWords(sentence.translation) },
+                        correctWords =
+                            remember(sentence.translation, result) {
+                                segmentLearnerWords(result?.correctAnswer ?: sentence.translation)
+                            },
                         kind = ArrangeKind.Listening,
                         bank = exercise.wordBankOptions,
                         answer = answer,
@@ -238,7 +240,9 @@ fun LanguageStepView(
                         locked = locked,
                         language = languages.learner,
                         speech = speech,
-                        onAnswer = select,
+                        onAnswer = { words ->
+                            select(if (words == null && spokenFallback) LessonAnswer.Listening(emptyList()) else words)
+                        },
                         onRestore = restore,
                         prompt = question,
                     )
@@ -273,16 +277,16 @@ fun LanguageStepView(
     }
 }
 
-/**
- * Under the question, as a speaking screen has "I can't talk now", away from the word bank, where it would read as one more
- * word: for the rest of the day, sentences to hear are read instead; the words placed so far stay.
- */
 @Composable
-private fun CantListenWayOut(actions: StepActions) {
+private fun CantListenWayOut(
+    actions: StepActions,
+    locked: Boolean,
+) {
     val cantListen = actions.cantListen
     StepWayOut(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
         stringResource(if (cantListen) R.string.player_can_listen_now else R.string.player_cant_listen_now),
+        hidden = locked,
     ) { actions.setCantListen(!cantListen) }
 }
 
@@ -496,7 +500,8 @@ private fun MultipleChoiceView(
             ChoiceOptions(
                 options = content.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                 selectedId = selectedId,
-                isChecked = result != null,
+                isChecked = result?.checked == true,
+                pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
                 onSelect = { id -> select(id?.let(LessonAnswer::MultipleChoice)) },
@@ -547,7 +552,8 @@ private fun TranslationView(
             ChoiceOptions(
                 options = options.map { ChoiceOption(it.id, it.word, it.id == word.id) },
                 selectedId = (answer as? LessonAnswer.Translation)?.optionId,
-                isChecked = result != null,
+                isChecked = result?.checked == true,
+                pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
                 optionContent = { option ->

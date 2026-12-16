@@ -41,12 +41,18 @@ data class LessonScreen(
     val secondTry: Boolean = false,
 )
 
-private val LessonStep.isMatchBoard: Boolean
+val LessonStep.isMatchBoard: Boolean
     get() = kind == StepKind.MatchColumns || (content as? StepContent.Activity)?.frame?.template == MATCH_PAIRS
 
 private const val MATCH_PAIRS = "matchPairs"
 
-private fun LessonAnswer?.isReady(): Boolean = this != null && (writtenText?.isNotBlank() ?: true)
+private fun LessonAnswer?.isReady(): Boolean =
+    when (this) {
+        null -> false
+        is LessonAnswer.Listening -> arrangedWords.isNotEmpty()
+        is LessonAnswer.Reading -> arrangedWords.isNotEmpty()
+        else -> writtenText?.isNotBlank() ?: true
+    }
 
 private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
     val worked = step.content as? StepContent.WorkedExample

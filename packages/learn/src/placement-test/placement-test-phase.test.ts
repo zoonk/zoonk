@@ -266,6 +266,13 @@ describe(toFinishedPhase, () => {
 });
 
 describe(answerOrRead, () => {
+  const input = {
+    answer: { dontKnow: true },
+    attemptId: ATTEMPT_ID,
+    durationMs: 1000,
+    itemId: QUESTION.itemId,
+  } as const;
+
   const OTHER = { ...QUESTION, itemId: "0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a77" };
   const FAILED: PlacementOutcome = { status: "failed" };
   const moved = ready({ attempt: { ...ATTEMPT, answered: 5 }, next: OTHER });
@@ -275,7 +282,7 @@ describe(answerOrRead, () => {
 
     const outcome = await answerOrRead({
       answer: async () => moved,
-      question: QUESTION,
+      input,
       read: async () => {
         reads += 1;
         return moved;
@@ -288,21 +295,29 @@ describe(answerOrRead, () => {
 
   it("opens where the test is when another device moved it past the question", async () => {
     await expect(
-      answerOrRead({ answer: async () => FAILED, question: QUESTION, read: async () => moved }),
+      answerOrRead({ answer: async () => FAILED, input, read: async () => moved }),
     ).resolves.toBe(moved);
+  });
+
+  it("opens a new attempt even if it starts on the same question", async () => {
+    const retake = ready({ attempt: { ...ATTEMPT, id: "new" }, next: QUESTION });
+
+    await expect(
+      answerOrRead({ answer: async () => FAILED, input, read: async () => retake }),
+    ).resolves.toBe(retake);
   });
 
   it("says the answer didn't save while the test still asks the question, or can't be read", async () => {
     const still = ready({ attempt: ATTEMPT, next: QUESTION });
 
     await expect(
-      answerOrRead({ answer: async () => FAILED, question: QUESTION, read: async () => still }),
+      answerOrRead({ answer: async () => FAILED, input, read: async () => still }),
     ).resolves.toBeNull();
 
     await expect(
       answerOrRead({
         answer: () => Promise.reject(new Error("offline")),
-        question: QUESTION,
+        input,
         read: () => Promise.reject(new Error("offline")),
       }),
     ).resolves.toBeNull();

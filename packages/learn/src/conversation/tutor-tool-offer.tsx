@@ -40,7 +40,7 @@ export type TutorToolActions = {
   /** Where the learner lives; null when they haven't said, or before this screen knows. */
   getHomeCountry: () => string | null;
   hrefs: {
-    chooseFocus: string;
+    chooseFocus: (goalId: string) => string;
     chooseMock: string;
     course: (course: { brandSlug: string; slug: string }) => string;
     logbook: string;
@@ -224,7 +224,7 @@ export function TutorToolOfferCard({
     case "chapterTest":
       return <ChapterTestOffer actions={actions} offer={offer} />;
     case "chooseFocus":
-      return <ChooseFocusOffer href={hrefs.chooseFocus} />;
+      return <ChooseFocusOffer href={hrefs.chooseFocus(offer.goalId)} />;
     case "mockExam":
       return <MockExamOffer href={hrefs.chooseMock} offer={offer} />;
     case "essay":

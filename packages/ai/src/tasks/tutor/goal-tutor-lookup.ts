@@ -61,7 +61,13 @@ type NoticeTopic = {
   status: string | null;
 };
 
-type SubjectChapter = { lessonsDone: number; lessonsTotal: number; state: string; title: string };
+type SubjectChapter = {
+  lessonsStudied: number;
+  lessonsTestedOut: number;
+  lessonsTotal: number;
+  state: string;
+  title: string;
+};
 
 type GoalTutorLookUpFound =
   | PlanLookUpFound
@@ -82,8 +88,7 @@ type GoalTutorLookUpFound =
         /** In the last weeks; null before any. */
         answers: { right: number; total: number } | null;
         chapters: SubjectChapter[];
-        lessonsDone: number;
-        /** Of `lessonsDone`, the ones a test skipped because the learner showed they know them. */
+        lessonsStudied: number;
         lessonsTestedOut: number;
         lessonsTotal: number;
         moreChapters: number;
@@ -117,7 +122,8 @@ type GoalTutorLookUpFound =
       lessons: {
         canDo: string | null;
         description: string;
-        done: boolean;
+        studied: boolean;
+        testedOut: boolean;
         ideas: string[];
         title: string;
       }[];
@@ -156,7 +162,7 @@ const LOOKUP_USES: Record<GoalTutorLookUp, string> = {
   ...PLAN_LOOKUP_USES,
   ...LEARNER_LOOKUP_USES,
   lesson:
-    "a lesson of their plan by its title (`query`): what it teaches (its key ideas), whether they finished it and whether their plan teaches it. For what a lesson covers or what comes in it.",
+    "a lesson of their plan by its title (`query`): what it teaches (its key ideas), whether they studied it or tested out of it. For what a lesson covers or what comes in it.",
   mistakes:
     "their mistakes beyond the latest few in the context, newest first: the question, their answer, the right one and why they missed it. Narrow it with `area` or `query` (a subject or topic). For mistakes they made earlier or on one subject.",
   mocks:
@@ -164,7 +170,7 @@ const LOOKUP_USES: Record<GoalTutorLookUp, string> = {
   noticeTopics:
     "the exam notice's topics by subject, in the learner's language, each with whether their plan studies it. Give `query` with a topic's or a law's words (\"Lei 8.112\") to check whether the notice asks it, or `area` for a whole subject. For what the exam asks.",
   subjectProgress:
-    "how they're doing by subject (`area` for one): lessons done of the total (some skipped by a test they passed, `lessonsTestedOut`: never say they took those), topics studied, right answers in the last weeks, open mistakes and its chapters. For how they're doing in a subject.",
+    "how they're doing by subject (`area` for one): lessons studied and lessons their test showed they already know, separately for the subject and each chapter. Say the test showed they knew those lessons, never that they completed them. With only one answer, say it is too early to judge. Also includes topics studied, right answers in the last weeks, open mistakes and its chapters. For how they're doing in a subject.",
 };
 
 /** The same for every learner, so it stays in the cached start of every request. */

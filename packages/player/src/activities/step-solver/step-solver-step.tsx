@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -7,36 +8,26 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { NotQuiteLead } from "../../components/not-quite-lead";
+import { NotQuite } from "../../components/not-quite";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 type SolverStep = ActivityRendererProps<"stepSolver">["content"]["fields"]["steps"][number];
 export type StepStatus = "done" | "current" | "later";
 
-function StepMarker({
-  index,
-  isFirstPickWrong,
-  status,
-}: {
-  index: number;
-  isFirstPickWrong: boolean;
-  status: StepStatus;
-}) {
+function StepMarker({ index, status }: { index: number; status: StepStatus }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
         "z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-        status === "done" && !isFirstPickWrong && "bg-success-text text-background",
-        status === "done" && isFirstPickWrong && "bg-destructive-text text-background",
+        status === "done" && "bg-success-text text-background",
         status === "current" && "bg-primary text-primary-foreground",
         status === "later" &&
           "border-border bg-background text-muted-foreground border border-dashed",
       )}
     >
-      {status === "done" && !isFirstPickWrong && <Check className="size-4" />}
-      {status === "done" && isFirstPickWrong && <X className="size-4" />}
+      {status === "done" && <Check className="size-4" />}
       {status !== "done" && index + 1}
     </span>
   );
@@ -80,24 +71,21 @@ export function StepSolverStep({
   status: StepStatus;
   step: SolverStep;
 }) {
-  const t = useExtracted();
   const spoken = useSpokenText();
   const correct = step.choices.find((choice) => choice.isCorrect);
 
-  const wrongPicks = step.choices.filter(
-    (choice) => picks.includes(choice.id) && !choice.isCorrect,
-  );
+  const wrongPick = (id: string | undefined) =>
+    step.choices.find((choice) => choice.id === id && !choice.isCorrect);
 
-  const lastWrong = wrongPicks.at(-1);
-  const isFirstPickWrong = picks[0] !== undefined && picks[0] !== correct?.id;
-  const firstWrongPick = isFirstPickWrong ? wrongPicks[0] : undefined;
+  const lastWrong = wrongPick(picks.at(-1));
+  const firstWrongPick = wrongPick(picks[0]);
 
   return (
     <li
       className="not-last:before:bg-border relative isolate flex gap-3 not-last:before:absolute not-last:before:top-4 not-last:before:-bottom-9 not-last:before:left-[15px] not-last:before:-z-10 not-last:before:w-0.5"
       data-slot="step-solver-step"
     >
-      <StepMarker index={index} isFirstPickWrong={isChecked && isFirstPickWrong} status={status} />
+      <StepMarker index={index} status={status} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
         <div
@@ -134,7 +122,7 @@ export function StepSolverStep({
 
         {status === "current" && lastWrong && (
           <p aria-live="polite" className="text-sm leading-snug">
-            <NotQuiteLead /> <LessonRichText text={lastWrong.reason} />
+            <NotQuite reason={lastWrong.reason} />
           </p>
         )}
 
@@ -142,16 +130,20 @@ export function StepSolverStep({
           <>
             <StepWork step={step} />
             <p className="text-sm leading-snug">
-              <span className="text-success-text font-semibold">{t("Right:")}</span>{" "}
-              <LessonRichText text={correct.reason} />
+              <FeedbackLine kind="right" labelClassName="text-success-text font-semibold">
+                <LessonRichText text={correct.reason} />
+              </FeedbackLine>
             </p>
           </>
         )}
 
         {/* Said as soon as the step is done, so a check adds no line under it. */}
         {status === "done" && firstWrongPick && (
-          <p className="text-muted-foreground text-sm">
-            <FirstPick text={firstWrongPick.text} />
+          <p className="text-destructive-text flex items-baseline gap-1.5 text-sm">
+            <X aria-hidden="true" className="size-4 shrink-0 self-center" />
+            <span>
+              <FirstPick text={firstWrongPick.text} />
+            </span>
           </p>
         )}
       </div>

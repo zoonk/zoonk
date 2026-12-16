@@ -1,5 +1,8 @@
 package com.zoonk.android.feature.player.language
 
+import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.ui.components.AnswerResult.Right
+import com.zoonk.android.ui.components.AnswerResult.Wrong
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,6 +44,27 @@ class LanguageTextTest {
         assertEquals("marie", arrangeWordKey("Marie."))
         assertEquals("कम", arrangeWordKey("कम"))
         assertTrue(arrangeWordKey("कम") != arrangeWordKey("काम"))
+    }
+
+    @Test
+    fun oneMovedWordDoesNotMakeTheFollowingWordsWrong() {
+        val miss = StepResult(isCorrect = false)
+        val rent = listOf("How", "much", "is", "the", "rent?")
+        val built = listOf("how", "much", "the", "rent", "is")
+        assertEquals(listOf(Right, Right, Right, Right, Wrong), tileMarks(miss, built, rent))
+        assertEquals(listOf(Right, Right, Right, Right), tileMarks(miss, rent.drop(1), rent))
+        assertEquals(listOf(Wrong, Right, Right, Right), tileMarks(miss, listOf("b", "a", "b", "c"), listOf("a", "b", "c")))
+        assertEquals(listOf(Wrong, Right), tileMarks(miss, listOf("b", "a"), listOf("a", "b")))
+        assertEquals(List(5) { Right }, tileMarks(StepResult(isCorrect = true), built, rent))
+    }
+
+    @Test
+    fun repeatedWordsKeepTheirOwnSlotsEvenAfterRemovingTheFirstOne() {
+        val bank = listOf("the", "cat", "the").map { WordBankOption(null, null, null, it) }
+        val restored = restoreWords(bank, listOf("the", "the", "cat"))
+        assertEquals(listOf(0, 2, 1), restored.map { it.bankIndex })
+        assertEquals(listOf(false, true, true), usedTiles(bank, restored.drop(1)))
+        assertEquals(listOf(false, false, true), usedTiles(bank, listOf(null, PlacedWord("the", 2))))
     }
 
     @Test

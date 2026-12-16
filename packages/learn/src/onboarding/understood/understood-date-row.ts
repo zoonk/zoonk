@@ -276,7 +276,7 @@ export function useDateRow(timeZone: string) {
     }
 
     return t(
-      "{document, select, notice {The official date comes out in the exam's notice. Know it already? Set it here.} other {The official date comes out on the exam's official calendar. Know it already? Set it here.}}",
+      "{document, select, notice {The official date comes out in the exam’s notice. Know it already? Set it here.} other {The official date comes out on the exam’s official calendar. Know it already? Set it here.}}",
       { document: getExamDocument(draft) },
     );
   };
@@ -337,7 +337,7 @@ export function useDateRow(timeZone: string) {
       id: "examDates",
       label: t("{count, plural, one {Exam date} other {Exam dates}}", { count: sitting.length }),
       note: estimated
-        ? t("From its usual dates. We'll tell you when the official ones are out.")
+        ? t("From its usual dates. We’ll tell you when the official ones are out.")
         : undefined,
       source: estimated ? null : day.source,
       value: examDaysValue(sitting),

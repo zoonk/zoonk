@@ -55,7 +55,7 @@ function Unreachable({ onRetry, title }: { onRetry: () => void; title: string })
       <ListRowContent className="justify-start">
         <ListRowTitle>{title}</ListRowTitle>
         <ListRowDescription>
-          {t("We couldn't reach the server. Check your connection.")}
+          {t("We couldn’t reach the server. Check your connection.")}
         </ListRowDescription>
       </ListRowContent>
       <Button className="self-center" onClick={onRetry} size="sm" variant="outline">

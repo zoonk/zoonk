@@ -5,41 +5,26 @@ import {
   type AssessPronunciationSchema,
   assessPronunciation,
 } from "@zoonk/ai/tasks/language/assess-pronunciation";
-import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
+import {
+  type TimedWord,
+  transcribeWithAzureSpeech,
+} from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import {
   NO_SPEECH_CHECK_MODEL,
   type TranscriptionModelId,
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
+import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
-import {
-  MAX_SPOKEN_ANSWER_DURATION_MS,
-  MAX_SPOKEN_AUDIO_BYTES,
-  isSpokenAudioMediaType,
-} from "../spoken-answer-contract";
 import {
   type SpokenAnswerMatch,
   type SpokenWordResult,
   matchSpokenAnswer,
 } from "../spoken-answer-match";
-import { readPlayedMs } from "./played-length";
+import { type SpokenAudio } from "./spoken-audio";
+import { type TakeClips } from "./take-clips";
 import { needsSurnameCheck, transcriptReading } from "./transcript-reading";
-
-export type SpokenAudio = { bytes: Uint8Array; mediaType: string };
-
-export async function isValidSpokenAudio(audio: SpokenAudio): Promise<boolean> {
-  if (
-    audio.bytes.byteLength === 0 ||
-    audio.bytes.byteLength > MAX_SPOKEN_AUDIO_BYTES ||
-    !isSpokenAudioMediaType(audio.mediaType)
-  ) {
-    return false;
-  }
-
-  const playedMs = await readPlayedMs(audio.bytes);
-  return playedMs !== null && playedMs <= MAX_SPOKEN_ANSWER_DURATION_MS;
-}
 
 type HeardSentence = { match: SpokenAnswerMatch; transcript: string };
 
@@ -88,7 +73,7 @@ async function recognize({
   expected,
   language,
   userId,
-}: HearInput): Promise<HeardSentence | null> {
+}: HearInput): Promise<(HeardSentence & { timings?: TimedWord[] }) | null> {
   const { data: recognized, error } = await safeAsync(() =>
     transcribeWithAzureSpeech({
       analytics: { contentScope: "personal", distinctId: userId },
@@ -108,7 +93,12 @@ async function recognize({
   }
 
   const transcript = recognized.data.text;
-  return { match: matchSpokenAnswer({ expected, heard: transcript, language }), transcript };
+
+  return {
+    match: matchSpokenAnswer({ expected, heard: transcript, language }),
+    timings: recognized.data.words,
+    transcript,
+  };
 }
 
 function withWords(words: SpokenWordResult[], normalizedHeard: string): SpokenAnswerMatch {
@@ -257,7 +247,10 @@ async function assessWordByWord(
   );
 
   return {
-    match: withWords(words, normalizeTypedAnswer(kindest.transcript)),
+    match: withWords(
+      words,
+      normalizeTypedAnswer(kindest.transcript, getBaseLanguage(input.language)),
+    ),
     transcript: kindest.transcript,
   };
 }
@@ -349,8 +342,9 @@ async function hearWithModels({
  */
 export async function hearSpokenSentence({
   check = "fast",
+  clips,
   ...input
-}: HearInput & { check?: SentenceCheck }): Promise<HeardSentence> {
+}: HearInput & { check?: SentenceCheck; clips?: TakeClips }): Promise<HeardSentence> {
   const transcribing = transcribe(input);
   const noSpeechCheck = transcribe(input, NO_SPEECH_CHECK_MODEL);
 
@@ -378,5 +372,17 @@ export async function hearSpokenSentence({
     return heard;
   }
 
-  return clearRecognizedWords({ heard, recognized: recognizer.match });
+  const verdict = clearRecognizedWords({ heard, recognized: recognizer.match });
+
+  if (recognizer.timings && !verdict.match.isCorrect) {
+    clips?.locate({
+      language: input.language,
+      recognized: recognizer.match.words,
+      timings: recognizer.timings,
+      transcript: recognizer.transcript,
+      words: verdict.match.words,
+    });
+  }
+
+  return verdict;
 }

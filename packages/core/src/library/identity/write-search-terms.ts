@@ -4,9 +4,12 @@ import {
   type SearchTermsParams,
   generateSearchTerms,
 } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { splitEvenly } from "@zoonk/utils/split-evenly";
+import { writeTermBatches } from "./resolve-prepared-identities";
 
-const MAX_SUBJECTS_PER_CALL = 8;
+export async function writeTermBatch(input: SearchTermsParams) {
+  const { data } = await generateSearchTerms(input);
+  return data.subjects.map((entry) => entry.terms);
+}
 
 export async function writeSearchTerms({
   analytics,
@@ -15,13 +18,7 @@ export async function writeSearchTerms({
 }: Pick<SearchTermsParams, "analytics" | "serviceTier"> & {
   subjects: readonly LibraryIdentitySubject[];
 }): Promise<string[][]> {
-  const chunks = splitEvenly({ items: subjects, size: MAX_SUBJECTS_PER_CALL });
-
-  const written = await Promise.all(
-    chunks.map((chunk) => generateSearchTerms({ analytics, serviceTier, subjects: chunk })),
-  );
-
-  return written.flatMap(({ data }) => data.subjects.map((subject) => subject.terms));
+  return writeTermBatches({ analytics, serviceTier, subjects }, writeTermBatch);
 }
 
 export async function writeSourceSearchTerms({

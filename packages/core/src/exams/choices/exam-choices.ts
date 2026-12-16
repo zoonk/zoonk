@@ -2,6 +2,7 @@ import { z } from "zod";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
+import { keepSectionKeys } from "../../library/exams/written-tasks";
 import { sumKnown } from "../_utils/sum-known";
 import { getWritingScope } from "../essays/_utils/writing-scope";
 import { findChosenOptions, isTakenWith, listChoiceGroups, listFirstPick } from "./choice-groups";
@@ -56,7 +57,7 @@ function listUnchosenOptions({
   const chosen = new Set(picked(structure));
 
   const unchosen = new Set(
-    listChoiceGroups(structure).flatMap((group) =>
+    listChoiceGroups(structure, structure === whole ? choices : []).flatMap((group) =>
       group.options.flatMap((option) => (chosen.has(option.name) ? [] : [option.name])),
     ),
   );
@@ -90,7 +91,7 @@ function withFirstOptions({
   picks: ExamPicks;
   whole: ExamStructure;
 }): ExamChoice[] {
-  const waiting = listChoiceGroups(whole).flatMap((group) => {
+  const waiting = listChoiceGroups(whole, picks.examChoices).flatMap((group) => {
     const pick = picks.examChoices.find((choice) => choice.group === group.name);
     const isPicked = pick && findChosenOptions({ choice: pick, structure: whole });
     const first = listFirstPick(group).map((option) => option.name);
@@ -194,7 +195,7 @@ export function toChosenStructure({
 }): ExamStructure {
   const structure = scopeExamStructure({ examSubjects: picks.examSubjects, structure: whole });
 
-  if (listChoiceGroups(whole).length === 0) {
+  if (listChoiceGroups(whole, picks.examChoices).length === 0) {
     return structure;
   }
 
@@ -205,8 +206,16 @@ export function toChosenStructure({
   const written = structure.mock && {
     ...structure.mock,
     sections: structure.mock.sections.flatMap((section) => {
-      if (section.kind !== "written" || !section.tasks?.length) {
+      if (section.kind !== "written") {
         return [section];
+      }
+
+      const options = kept.filter((subject) => subject.choiceGroup === section.name);
+      const selected = options.length === 1 ? options[0] : undefined;
+      const paper = selected ? { ...keepSectionKeys(section), ownName: selected.name } : section;
+
+      if (!section.tasks?.length) {
+        return [paper];
       }
 
       const tasks = section.tasks.filter(({ description, subjects }) => {
@@ -219,7 +228,7 @@ export function toChosenStructure({
         return scope.available || (includePendingWriting && scope.missingChoices.length > 0);
       });
 
-      return tasks.length > 0 ? [{ ...section, tasks }] : [];
+      return tasks.length > 0 ? [{ ...paper, tasks }] : [];
     }),
   };
 

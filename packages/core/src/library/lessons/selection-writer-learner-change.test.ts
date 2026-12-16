@@ -336,7 +336,7 @@ describe("D5 sibling writer admission", () => {
     );
   });
 
-  it("marks each batch insertion once and rolls back every duplicate batch attempt", async () => {
+  it("marks a batch's plans once and leaves them alone when a retry finds every lesson", async () => {
     const scope = await selectionScope();
     const inputs = [creationInput(scope), creationInput(scope)];
     const before = await versions(scope);
@@ -349,7 +349,7 @@ describe("D5 sibling writer admission", () => {
     expect(first.every(({ created }) => created)).toBe(true);
 
     await expect(versions(scope)).resolves.toStrictEqual(
-      changedVersions({ before, scope, writes: inputs.length }),
+      changedVersions({ before, scope, writes: 1 }),
     );
 
     const retry = await write();
@@ -359,7 +359,36 @@ describe("D5 sibling writer admission", () => {
     );
 
     await expect(versions(scope)).resolves.toStrictEqual(
-      changedVersions({ before, scope, writes: inputs.length }),
+      changedVersions({ before, scope, writes: 1 }),
+    );
+  });
+
+  it("leaves plans unmarked by the batch that loses a lesson to another writer", async () => {
+    const scope = await selectionScope();
+    const lessons = [creationInput(scope)];
+    const before = await versions(scope);
+    const holder = holdPlanLock({ planId: scope.plans[0]!.id });
+    const pid = await holder.pid;
+
+    const write = () =>
+      createHomeChapterLessons({ homeChapterId: scope.chapter.id, lessons, ownerId: null });
+
+    const calls = Promise.all([write(), write()]);
+
+    try {
+      await waitForBlockedStatement(pid, /SELECT plan.id, goal.user_id/u, 2);
+    } finally {
+      holder.release();
+      await Promise.all([holder.done, calls]);
+    }
+
+    const results = await calls;
+
+    expect(results.flat().filter(({ created }) => created)).toHaveLength(1);
+    expect(new Set(results.flat().map(({ lesson }) => lesson.id)).size).toBe(1);
+
+    await expect(versions(scope)).resolves.toStrictEqual(
+      changedVersions({ before, scope, writes: 1 }),
     );
   });
 

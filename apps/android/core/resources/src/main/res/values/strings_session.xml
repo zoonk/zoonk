@@ -23,7 +23,7 @@
     </plurals>
     <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
     <string name="session_block_practice_pattern">Practice: %1$s</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
@@ -34,11 +34,12 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Start</string>
     <string name="session_next_continue">Continue</string>
+    <string name="session_next_lesson_failed">This lesson didn’t finish writing.</string>
     <string name="session_review_intro_title">How reviews work</string>
     <string name="session_review_intro_forget_title">Just before you forget</string>
-    <string name="session_review_intro_forget">Each idea you study comes back right before you\'d start to forget it.</string>
+    <string name="session_review_intro_forget">Each idea you study comes back right before you’d start to forget it.</string>
     <string name="session_review_intro_spacing_title">Right answers wait longer</string>
-    <string name="session_review_intro_spacing">Get it right and it returns in days, then weeks, then months. Miss it and it\'s back sooner.</string>
+    <string name="session_review_intro_spacing">Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner.</string>
     <string name="session_review_intro_short_title">Always short</string>
     <string name="session_review_intro_short">Ten questions at most, even after days away.</string>
     <string name="session_review_intro_early">Questions on what you studied before, so it stays with you.</string>
@@ -68,4 +69,5 @@
         <item quantity="one">%1$s lesson</item>
         <item quantity="other">%1$s lessons</item>
     </plurals>
+    <string name="session_defer_mock">Move after the next set of lessons</string>
 </resources>

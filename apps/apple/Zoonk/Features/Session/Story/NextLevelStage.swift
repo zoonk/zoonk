@@ -19,17 +19,15 @@ struct NextLevelStage: View {
 
       words
 
-      if case .related(let related) = offer {
+      if !offer.courses.isEmpty {
         DividedRows {
-          ForEach(related.courses) { course in
+          ForEach(offer.courses) { course in
             Button {
               router.open(.course(courseId: course.courseId, title: course.title))
             } label: {
-              ListRow(course.title) {
-                Image(systemName: "books.vertical")
-              }
-              .disclosureChevron()
-              .paddedAsDividedRow()
+              offer.courseRow(course)
+                .disclosureChevron()
+                .paddedAsDividedRow()
             }
             .padsItselfAsDividedRow()
           }
@@ -56,7 +54,7 @@ struct NextLevelStage: View {
     if offer.isOneStep {
       leveled(offer.title)
     } else {
-      StageStartWords(title: offer.title)
+      StageStartWords(title: offer.title, isUnderTitle: isUnderTitle)
     }
   }
 
@@ -66,9 +64,11 @@ struct NextLevelStage: View {
         "Next level", tableName: "Session",
         comment: "Over the title of an offer to study the next level of a finished goal."),
       title: title,
-      line: String(
-        localized: "Starts where you finished.", table: "Session",
-        comment: "Under the title of an offer to study the next level of a finished goal."))
+      isUnderTitle: isUnderTitle,
+      line: offer.courses.isEmpty
+        ? String(
+          localized: "Starts where you finished.", table: "Session",
+          comment: "Under the title of an offer to study the next level of a finished goal.") : nil)
   }
 }
 
@@ -85,6 +85,28 @@ private struct StartRoom: ViewModifier {
 }
 
 extension NextLevelOffer {
+  var courses: [Related.Course] {
+    switch self {
+    case .level(let level): level.field.map { [$0] } ?? []
+    case .related(let related): related.courses
+    case .aim: []
+    }
+  }
+
+  @MainActor
+  func courseRow(_ course: Related.Course) -> some View {
+    ListRow(
+      course.title,
+      description: isOneStep
+        ? Text(
+          "See the full course", tableName: "Plan",
+          comment: "Opens the Library course the plan is built from") : nil
+    ) {
+      Image(systemName: "books.vertical")
+        .imageScale(.small)
+    }
+  }
+
   /// What the offer is called wherever it shows: the story, Today and the Plan. The next level is
   /// called by the goal's own name, under the "Next level" chip.
   var title: String {

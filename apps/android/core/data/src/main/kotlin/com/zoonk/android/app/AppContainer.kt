@@ -367,6 +367,7 @@ class AppContainer private constructor(
             api = LiveOnboardingApi(api, baseMaps),
             cache = cache,
             sessions = sessions,
+            deviceDrafts = drafts,
             heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )
@@ -395,7 +396,12 @@ class AppContainer private constructor(
                 .stateIn(scope, SharingStarted.Eagerly, LearnerAccess.Restoring)
 
     fun retrySessionRestore() {
-        scope.launch { sessions.retryRestore() }
+        scope.launch {
+            sessions.retryRestore()
+            if (sessions.state.value is SessionState.SignedIn && learnerSummary.summary.state.value is LoadState.Failed) {
+                learnerSummary.summary.load()
+            }
+        }
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
@@ -413,6 +419,7 @@ class AppContainer private constructor(
     init {
         scope.launch {
             sessions.restore()
+            lessonPlayer.places.reconnect(drafts, networkAvailable)
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }

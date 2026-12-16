@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.language
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -8,11 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LanguageProgressCanDoInner
 
@@ -26,8 +24,7 @@ fun CanDoList(
     val next = canDo.firstOrNull { !it.done }
     if (done.isEmpty()) return
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.language_can_already))
+    QuietDisclosure(stringResource(R.string.goalcontent_skills), modifier) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             done.forEach { CanDoRow(it.text, done = true) }
             next?.let { CanDoRow(it.text, done = false, notYet = true) }

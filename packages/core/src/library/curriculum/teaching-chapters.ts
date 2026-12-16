@@ -117,7 +117,18 @@ export function keepToOneSubject<T extends Teaching>({
   return teaching.filter((entry) => !mixedIds.has(entry.chapterId));
 }
 
-export async function tagChapterSkills(tags: readonly ChapterSkills[]): Promise<void> {
+/** Internal: the calling workflow must hold the course's outline claim. */
+export async function tagTeachingChapters({
+  courseId,
+  tags,
+}: {
+  courseId: string;
+  tags: readonly ChapterSkills[];
+}): Promise<void> {
+  if (tags.length === 0) {
+    return;
+  }
+
   await writePlanInputs(async (tx) => {
     await lockPlanSourceWrite(tx, {
       chapterIds: tags.map((tag) => tag.chapterId),
@@ -131,20 +142,6 @@ export async function tagChapterSkills(tags: readonly ChapterSkills[]): Promise<
       skipDuplicates: true,
     });
   });
-}
 
-/** Internal: the calling workflow must hold the course's outline claim. */
-export async function tagTeachingChapters({
-  courseId,
-  tags,
-}: {
-  courseId: string;
-  tags: readonly ChapterSkills[];
-}): Promise<void> {
-  if (tags.length === 0) {
-    return;
-  }
-
-  await tagChapterSkills(tags);
   revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
 }

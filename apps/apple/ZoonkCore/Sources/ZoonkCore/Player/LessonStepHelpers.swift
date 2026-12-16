@@ -10,17 +10,17 @@ public enum SpokenAnswerMode: Equatable, Sendable {
   case cantAnswer
 
   public init(
-    canListen: Bool, canSpeak: Bool, cantTalk: Bool, cantListen: Bool,
-    lockedAnswer: LessonAnswer? = nil, heard: SpokenHeard? = nil
+    canListen: Bool, canSpeak: Bool, cantTalk: Bool, cantListen: Bool, canRead: Bool = false,
+    answer: LessonAnswer? = nil, heard: SpokenHeard? = nil
   ) {
     if heard != nil {
       self = .speak
-    } else if case .spokenAnswer = lockedAnswer {
+    } else if case .spokenAnswer = answer {
       self = .typed
-    } else if canListen, case .listening = lockedAnswer {
+    } else if canListen || canRead, case .listening = answer {
       self = .listen
     } else if cantTalk || !canSpeak {
-      self = canListen && !cantListen ? .listen : .cantAnswer
+      self = canRead || (canListen && !cantListen) ? .listen : .cantAnswer
     } else {
       self = .speak
     }
@@ -55,10 +55,6 @@ extension HookContent {
 }
 
 extension LessonStep {
-  public var opensLesson: Bool {
-    if case .hook(let hook) = content { !hook.asksGuess } else { false }
-  }
-
   /// Text that teaches, which the buddy can explain another way, as main's aside offers beside it.
   public var teachesInText: Bool {
     switch content {
@@ -73,21 +69,27 @@ extension LessonStep {
   }
 
   public func spokenAnswerMode(
-    canSpeak: Bool, cantTalk: Bool, cantListen: Bool, lockedAnswer: LessonAnswer?,
+    canSpeak: Bool, cantTalk: Bool, cantListen: Bool, answer: LessonAnswer?,
     heard: SpokenHeard?
   ) -> SpokenAnswerMode? {
     guard case .spokenAnswer(_, let listening) = content else { return nil }
 
     return SpokenAnswerMode(
-      canListen: listening != nil, canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: lockedAnswer, heard: heard)
+      canListen: listening?.promptAudio != nil, canSpeak: canSpeak, cantTalk: cantTalk,
+      cantListen: cantListen, canRead: listening?.sentence?.readsItself == false,
+      answer: answer, heard: heard)
+  }
+
+  public func spokenSampleAnswer(mode: SpokenAnswerMode?) -> String? {
+    guard case .spokenAnswer(let content, let listening) = content else { return nil }
+    return mode == .listen ? listening?.sentence?.translation : content.targetText
   }
 
   /// A spoken screen nobody can answer now, which the lesson leaves out: it can't be said aloud
   /// (`canSpeak` false) and has no listening version the learner can play instead.
   public func isUnanswerableAloud(canSpeak: Bool, cantListen: Bool) -> Bool {
     spokenAnswerMode(
-      canSpeak: canSpeak, cantTalk: false, cantListen: cantListen, lockedAnswer: nil, heard: nil)
+      canSpeak: canSpeak, cantTalk: false, cantListen: cantListen, answer: nil, heard: nil)
       == .cantAnswer
   }
 
@@ -101,6 +103,23 @@ extension LessonStep {
       exercise.promptAudio(cantListen: cantListen)
     default:
       nil
+    }
+  }
+}
+
+extension Array where Element == LanguageExercise.WordOption {
+  public func slots(for words: [String], picked: [Int?]) -> [Int?] {
+    var used = Set<Int>()
+    return words.enumerated().map { position, word in
+      guard !word.isEmpty else { return nil }
+      if picked.indices.contains(position), let slot = picked[position],
+        indices.contains(slot), self[slot].word == word, used.insert(slot).inserted
+      {
+        return slot
+      }
+      let slot = indices.first { !used.contains($0) && self[$0].word == word }
+      if let slot { used.insert(slot) }
+      return slot
     }
   }
 }

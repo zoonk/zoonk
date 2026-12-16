@@ -147,9 +147,10 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
         }
 
         is LessonAnswer.Listening -> {
-            LessonStepAnswer.LessonStepAnswerListeningValue(
-                LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING),
-            )
+            LessonStepAnswer
+                .LessonStepAnswerListeningValue(
+                    LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING),
+                ).takeIf { arrangedWords.isNotEmpty() }
         }
 
         is LessonAnswer.MatchColumns -> {
@@ -275,7 +276,11 @@ data class StepResult(
     val heard: SpokenHeard? = null,
     val disputeId: String? = null,
     val disputed: Boolean = false,
-)
+) {
+    companion object {
+        const val BAR_ANSWER_LENGTH = 120
+    }
+}
 
 fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
     StepResult(

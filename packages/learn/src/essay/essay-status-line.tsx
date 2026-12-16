@@ -15,7 +15,7 @@ export function StatusLine({ saveFailed, status }: { saveFailed: boolean; status
   if (status === "error") {
     return (
       <p className="text-destructive-text text-sm" role="alert">
-        {t("That didn't go through. Your text is still here. Try again in a moment.")}
+        {t("That didn’t go through. Your text is still here. Try again in a moment.")}
       </p>
     );
   }
@@ -33,7 +33,7 @@ export function StatusLine({ saveFailed, status }: { saveFailed: boolean; status
   if (saveFailed) {
     return (
       <p className="text-muted-foreground text-sm" role="status">
-        {t("Not saved yet. It's kept on this device.")}
+        {t("Not saved yet. It’s kept on this device.")}
       </p>
     );
   }

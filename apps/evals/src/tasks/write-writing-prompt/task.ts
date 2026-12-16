@@ -1,5 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
   type WritingPromptOutput,
   writeWritingPrompt,
@@ -25,7 +26,7 @@ export const writeWritingPromptTask: Task<WriteWritingPromptInput, WritingPrompt
       reasoning,
       shared: true,
       useFallback,
-      wait: "soon",
+      wait: TASK_WAITS["write-writing-prompt"],
     });
 
     return { ...result, usage: result.usage ?? NO_USAGE };

@@ -166,7 +166,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -224,7 +224,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3–30 znaków. Tylko litery a–z, cyfry i podkreślenia."
+            "value" : "3–30 znaków. Tylko litery a–z, cyfry i podkreślenia."
           }
         },
         "pt" : {
@@ -400,7 +400,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tobie"
+            "value" : "O tobie"
           }
         },
         "pt" : {
@@ -583,7 +583,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontynuując, akceptujesz nasze zasady: %1$@ i %2$@."
+            "value" : "Kontynuując, akceptujesz nasze zasady: %1$@ i %2$@."
           }
         },
         "pt" : {
@@ -819,7 +819,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź dane i spróbuj ponownie."
+            "value" : "Sprawdź dane i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -877,7 +877,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -994,7 +994,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kod z wiadomości e-mail"
+            "value" : "Kod z wiadomości e-mail"
           }
         },
         "pt" : {
@@ -1170,7 +1170,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontynuuj z Google"
+            "value" : "Kontynuuj z Google"
           }
         },
         "pt" : {
@@ -1363,7 +1363,7 @@
         }
       }
     },
-    "Deleting your account doesn't cancel Plus from Google Play. Cancel it there." : {
+    "Deleting your account doesn’t cancel Plus from Google Play. Cancel it there." : {
       "comment" : "Shown only to subscribers, in the box that deletes their account.",
       "localizations" : {
         "de" : {
@@ -1405,7 +1405,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play."
+            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play."
           }
         },
         "pt" : {
@@ -1422,7 +1422,7 @@
         }
       }
     },
-    "Deleting your account doesn't cancel Plus from the App Store. Cancel it there." : {
+    "Deleting your account doesn’t cancel Plus from the App Store. Cancel it there." : {
       "comment" : "Shown only to subscribers, in the box that deletes their account.",
       "localizations" : {
         "de" : {
@@ -1464,7 +1464,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store."
+            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store."
           }
         },
         "pt" : {
@@ -1817,7 +1817,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla bezpieczeństwa zaloguj się ponownie, a potem usuń konto."
+            "value" : "Dla bezpieczeństwa zaloguj się ponownie, a potem usuń konto."
           }
         },
         "pt" : {
@@ -2112,7 +2112,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzaj subskrypcją w App Store"
+            "value" : "Zarządzaj subskrypcją w App Store"
           }
         },
         "pt" : {
@@ -2230,7 +2230,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzanie w Google Play"
+            "value" : "Zarządzanie w Google Play"
           }
         },
         "pt" : {
@@ -3137,7 +3137,7 @@
         }
       }
     },
-    "Temporary email addresses don't work here. Use another email." : {
+    "Temporary email addresses don’t work here. Use another email." : {
       "comment" : "Temporary inbox rejection; persistent privacy aliases remain supported",
       "localizations" : {
         "de" : {
@@ -3314,7 +3314,7 @@
         }
       }
     },
-    "That code isn't right. Try again." : {
+    "That code isn’t right. Try again." : {
       "comment" : "Error shown when an email verification code is incorrect",
       "localizations" : {
         "de" : {
@@ -3532,7 +3532,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby dokończyć, usuń Zoonk z usługi Sign in with Apple."
+            "value" : "Aby dokończyć, usuń Zoonk z usługi Sign in with Apple."
           }
         },
         "pt" : {
@@ -4062,7 +4062,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdź i usuń"
+            "value" : "Potwierdź i usuń"
           }
         },
         "pt" : {
@@ -4079,7 +4079,7 @@
         }
       }
     },
-    "We couldn't delete your account. Try again or email hello@zoonk.com." : {
+    "We couldn’t delete your account. Try again or email hello@zoonk.com." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4137,7 +4137,7 @@
         }
       }
     },
-    "We couldn't log you in. Try again or email hello@zoonk.com." : {
+    "We couldn’t log you in. Try again or email hello@zoonk.com." : {
       "comment" : "Generic sign-in failure message",
       "localizations" : {
         "de" : {
@@ -4196,7 +4196,7 @@
         }
       }
     },
-    "We couldn't send the code. Try again or email hello@zoonk.com." : {
+    "We couldn’t send the code. Try again or email hello@zoonk.com." : {
       "comment" : "Generic email verification code delivery failure",
       "localizations" : {
         "de" : {
@@ -4378,7 +4378,7 @@
         }
       }
     },
-    "You're still logged in. Check your connection and try again." : {
+    "You’re still logged in. Check your connection and try again." : {
       "comment" : "Explains that a temporary account load failure did not remove the session",
       "localizations" : {
         "de" : {
@@ -4420,7 +4420,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja sesja nadal jest aktywna. Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Twoja sesja nadal jest aktywna. Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -4612,7 +4612,7 @@
         }
       }
     },
-    "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone." : {
+    "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4653,7 +4653,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje cele, plany, postępy, zapamiętane informacje i przesłane pliki zostaną usunięte na zawsze. Nie można tego cofnąć."
+            "value" : "Twoje cele, plany, postępy, zapamiętane informacje i przesłane pliki zostaną usunięte na zawsze. Nie można tego cofnąć."
           }
         },
         "pt" : {
@@ -4712,7 +4712,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje imię i nazwisko"
+            "value" : "Twoje imię i nazwisko"
           }
         },
         "pt" : {

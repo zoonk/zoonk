@@ -116,13 +116,45 @@ class UpNextViewModel(
     /** The run writing the shown stop's questions or paper; null once it ended, written or not: Start then takes what there is. */
     var stopRun by mutableStateOf<StateFlow<GenerationRun>?>(null)
         private set
-    private var followedStop = false
+    var followedStop by mutableStateOf(false)
+        private set
+
+    private val moveFailure = visit.outcome<Unit>()
+    val moveFailed get() = moveFailure.value != null
+    var moving by mutableStateOf(false)
+        private set
+
+    fun deferMock(
+        stop: StopRef,
+        day: Long?,
+    ) {
+        if (moving || starting != null) return
+        moving = true
+        moveFailure.clear()
+        failure.clear()
+        val started = visit.number
+        viewModelScope.launch {
+            when (val result = stops.deferMock(stop, day)) {
+                is MutationResult.Done -> {
+                    if (started == visit.number) show(result.value)
+                }
+
+                is MutationResult.Failed -> {
+                    moveFailure.send(started, Unit)
+                }
+
+                MutationResult.Obsolete -> {}
+            }
+            moving = false
+        }
+    }
 
     fun start(
         stop: StopRef,
         afterWriting: Boolean = false,
     ) {
-        if (starting != null) return
+        if (moving || starting != null) return
+        moveFailure.clear()
         starting = stop.key
         failure.clear()
         val started = visit.number

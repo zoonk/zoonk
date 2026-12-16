@@ -1,30 +1,40 @@
 import SwiftUI
 
 struct CatalogStartActions: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(AppRouter.self) private var router
+  @Environment(CourseCatalogStore.self) private var catalog
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(GoalSwitch.self) private var goalSwitch
+  @Environment(\.listScroll) private var scroll
 
   let courseID: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
   /// The learner's goal that follows this course, which they continue instead of starting again.
-  var goal: LearnerGoal?
+  private var goal: LearnerGoal? {
+    learner.summary.value?.goals.first { $0.opens(for: courseID) }
+  }
+
   let tryLessonID: String?
+  var planStyle: ZoonkButtonStyle = .mainAction
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          startButtons
+        if !dynamicTypeSize.isAccessibilitySize {
+          HStack(spacing: 8) {
+            startButtons
+          }
         }
 
         VStack(alignment: .leading, spacing: 8) {
           startButtons
         }
+        .buttonSizing(.flexible)
       }
       .controlSize(.large)
 
@@ -32,7 +42,8 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if session.authenticatedSession == nil {
+          .fixedSize(horizontal: false, vertical: true)
+      } else if session.state.isSignedOut {
         Text(
           "Start free, no account needed.",
           tableName: "Courses",
@@ -40,6 +51,7 @@ struct CatalogStartActions: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -55,26 +67,22 @@ struct CatalogStartActions: View {
           comment: "Takes a learner whose goal follows this course back to Today")
       }
       .layoutTarget("goal:\(goal.id)")
-      .buttonStyle(.mainAction)
+      .buttonStyle(planStyle)
     } else {
       BusyButton(isBusy: false, icon: .forward) {
         router.open(.courseStart(courseId: courseID, chapterId: chapterID))
       } label: {
-        Text(
-          "Build my plan", tableName: "Courses",
-          comment: "Opens the start screen that builds the learner's plan from this course")
+        Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
       }
       .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
-      .buttonStyle(.mainAction)
+      .buttonStyle(planStyle)
     }
 
-    if let tryLessonID {
+    if let tryLessonID, catalog.lessonStarted(id: tryLessonID).value != true {
       Button {
-        router.open(.lesson(lessonId: tryLessonID, fromCatalog: true))
+        scroll?.scrollTo(tryLessonID, anchor: .top)
       } label: {
-        Text(
-          "Try a lesson", tableName: "Courses",
-          comment: "Opens one of the course's lessons to try before starting a plan")
+        TryLessonSection.title
       }
       .layoutTarget("lesson:\(tryLessonID)")
       .buttonStyle(.outline)
@@ -152,7 +160,7 @@ private struct CatalogGoalSwitchOwner: ViewModifier {
       .environment(goalSwitch)
       .alert(
         Text(
-          "We couldn't switch goals. Try again.", tableName: "Courses",
+          "We couldn’t switch goals. Try again.", tableName: "Courses",
           comment: "Continuing the plan of a goal that follows this course didn't go through"),
         isPresented: Bindable(goalSwitch).failed
       ) {}

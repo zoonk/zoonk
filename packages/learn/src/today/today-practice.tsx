@@ -26,7 +26,7 @@ export function TodayPractice({
   className?: string;
   lessons: boolean;
   lessonsHref: string;
-  mistakes: MistakeAvailability;
+  mistakes: Pick<MistakeAvailability, "ready">;
   mistakesHref: string;
   mockEntry?: React.ReactNode;
   speakingEntry?: React.ReactNode;

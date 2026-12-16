@@ -1,6 +1,19 @@
 import { ATTACHED_MARKS, type Accent } from "./math-symbols";
 
 export type MathWords = Record<Accent, (base: string) => string> & {
+  above: (parts: { base: string; value: string }) => string;
+  arrow: string;
+  because: string;
+  below: (parts: { base: string; value: string }) => string;
+  both: string;
+  ceiling: string;
+  choose: (parts: { base: string; value: string }) => string;
+  either: string;
+  floor: string;
+  modulo: string;
+  therefore: string;
+  unknown: string;
+  xor: string;
   cubeRoot: (radicand: string) => string;
   cubed: string;
   fraction: (parts: { denominator: string; numerator: string }) => string;

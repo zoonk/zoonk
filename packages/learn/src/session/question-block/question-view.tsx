@@ -8,6 +8,7 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { ChoiceQuestion, type ChoiceResult } from "./choice-question";
+import { isWordBoard } from "./is-word-board";
 import { MatchPairsQuestion } from "./match-pairs-question";
 import { NumericQuestion } from "./numeric-question";
 import { OrderQuestion, type OrderResult } from "./order-question";
@@ -173,9 +174,10 @@ type QuestionInputsQuestion = Pick<
   StudyQuestion,
   "format" | "entry" | "unit" | "options" | "left" | "right" | "question" | "select"
 > &
-  Partial<Pick<StudyQuestion, "key">>;
+  Partial<Pick<StudyQuestion, "key" | "capsuleKey">>;
 
 export function QuestionInputs({
+  initial = null,
   allowBlank,
   disabled,
   onChange,
@@ -191,6 +193,7 @@ export function QuestionInputs({
   onChange: (answer: StudyQuestionAnswer | null) => void;
   onSubmit: (answer: StudyQuestionAnswer) => void;
   order?: readonly number[];
+  initial?: StudyQuestionAnswer | null;
   /** `key` only on a learning match, which checks each pair as it's made. */
   question: QuestionInputsQuestion;
   result: QuestionResult | null;
@@ -237,7 +240,13 @@ export function QuestionInputs({
   if (question.format === "matchPairs") {
     return (
       <MatchPairsQuestion
+        initialMatches={initial && "matches" in initial ? initial.matches : undefined}
         answerKey={question.key}
+        corrections={
+          isWordBoard(question) && result && "misses" in result.answer
+            ? result.answer.misses
+            : undefined
+        }
         disabled={disabled}
         left={question.left ?? []}
         onChange={onChange}
@@ -254,6 +263,7 @@ export function QuestionInputs({
         allowBlank={allowBlank}
         disabled={disabled}
         onChange={onChange}
+        initialPick={initial && "isTrue" in initial ? initial : null}
         result={getTrueFalseResult(result)}
         statement={question.question}
         title={title}
@@ -267,6 +277,7 @@ export function QuestionInputs({
       disabled={disabled}
       onChange={onChange}
       options={question.options ?? []}
+      initialPicks={getPicks(initial)}
       result={getChoiceResult(result)}
       select={question.select}
     />

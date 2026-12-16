@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,8 +33,11 @@ import com.zoonk.android.R
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.tutor.CONFLICT
 import com.zoonk.android.ui.components.BusyContent
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.statusLink
+import com.zoonk.android.ui.richtext.SpokenText
+import com.zoonk.android.ui.richtext.feedbackText
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MemoryChangeReference
 import java.util.UUID
@@ -71,11 +73,7 @@ internal fun MutationResult<Unit>.memoryUndo(): MemoryUndo =
         MutationResult.Obsolete -> MemoryUndo.Offered
     }
 
-/**
- * Main's "Memory updated" line wherever Zoonk learns or forgets something (the tutor, the memory page): the memory
- * mark, then one sentence with what changed and Undo at its end. The screen's view model runs the Undo, so leaving the
- * line doesn't cancel it.
- */
+/** The changes under the Buddy answer that made them. */
 @Composable
 fun MemoryUpdated(
     changes: List<MemoryChangeShown>,
@@ -96,7 +94,7 @@ fun MemoryUpdated(
             MarkIcon(R.drawable.ic_psychology, size = MARK_SIZE, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val busy = undo == MemoryUndo.Undoing
-        Text(
+        LinkText(
             text = memoryLine(first, changes.size - 1, undo, onUndo),
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,18 +124,21 @@ private fun memoryLine(
         }
 
         MemoryUndo.Offered, MemoryUndo.Undoing, MemoryUndo.Failed -> {
-            val label = stringResource(R.string.memory_updated)
             val extra = if (more > 0) pluralStringResource(R.plurals.memory_updated_more, more, more) else null
             val undoLabel = stringResource(R.string.memory_undo)
             val retry = stringResource(R.string.memory_undo_retry)
 
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = strong, fontWeight = FontWeight.Medium)) { append(label) }
-                first.statement?.let { append(" $it") }
-                first.previousStatement?.let {
-                    append(" ")
-                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(it) }
+            val change =
+                buildAnnotatedString {
+                    first.statement?.let { append("\u2068$it\u2069") }
+                    first.previousStatement?.let {
+                        if (first.statement != null) append(" ")
+                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append("\u2068$it\u2069") }
+                    }
                 }
+            val line = feedbackText(R.string.memory_updated, SpokenText(change), SpanStyle(color = strong, fontWeight = FontWeight.Medium))
+            buildAnnotatedString {
+                append(line.text)
                 extra?.let { append(" $it") }
                 // Undo ends the sentence, as main's: "Memory updated: Works in the morning · Undo".
                 append(" · ")

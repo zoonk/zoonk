@@ -2,9 +2,8 @@ import { type Request, type Route } from "@playwright/test";
 import { playMock, readRunningMock } from "./exam-fixtures";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
-import { findTodayStart } from "./study-set";
 
-const NOT_THROUGH = "That didn't go through. Your answers are saved. Try again in a moment.";
+const NOT_THROUGH = "That didn’t go through. Your answers are saved. Try again in a moment.";
 
 async function holdPosts(page: Page, matches: (request: Request) => boolean) {
   const held: Route[] = [];
@@ -50,9 +49,17 @@ test.describe("Exam goal", () => {
 
     await asPersona(browser, { persona: "exam", state: "mock-ready" }, async ({ page, user }) => {
       await page.goto("/today");
-      await findTodayStart(page).click();
+      await page.getByRole("link", { name: "View test" }).click();
 
-      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
+      const start = page.getByRole("button", { exact: true, name: "Start" });
+      const timer = page.getByRole("timer", { name: "Time left" });
+
+      await expect(start).toBeEnabled();
+      await expect(timer).toBeHidden();
+
+      await start.click();
+
+      await expect(timer).toBeVisible();
 
       const mock = await readRunningMock({ goalId: user.goalId, userId: user.id });
 
@@ -63,10 +70,9 @@ test.describe("Exam goal", () => {
       const handingIn = await holdServerActions(page, isHandIn);
       await playMock({ answers: mock.answers, page });
 
-      const handIn = page
-        .getByRole("complementary", { name: "Answer sheet" })
-        .getByRole("button", { name: "Hand in" });
+      const handIn = page.getByRole("button", { exact: true, name: "Hand in" });
 
+      await expect(page.getByRole("alertdialog")).toBeHidden();
       await expect(handIn).toBeDisabled();
 
       const heldHandIn = await handingIn.intercepted;
@@ -110,9 +116,17 @@ test.describe("Exam goal", () => {
 
       const review = page.getByRole("region", { name: "To review" });
 
-      await expect(
-        review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
-      ).toBeVisible();
+      const wrongAnswer = review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u });
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
+
+      await wrongAnswer.click();
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "true");
+
+      await wrongAnswer.click();
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
 
       await expect(
         review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),

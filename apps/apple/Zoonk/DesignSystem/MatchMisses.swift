@@ -42,15 +42,13 @@ struct MatchMisses: View {
       ? nil : ([String(localized: Self.lead)] + lines.map(\.said)).joined(separator: "\n")
   }
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     if !lines.isEmpty {
       VStack(alignment: .leading, spacing: 4) {
         Text(Self.lead)
 
         ForEach(lines.indices, id: \.self) { index in
-          Text(lines[index], legibility: legibilityWeight)
+          RichInlineText(lines[index])
         }
       }
       .typeStyle(.body)

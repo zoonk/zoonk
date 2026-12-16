@@ -2,7 +2,7 @@
 
 import { AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { OTPActions, OTPInput, OTPLinks, OTP_LENGTH, OTP_LINK_CLASS } from "@/components/otp";
-import { authClient } from "@zoonk/auth/client";
+import { authClient } from "@zoonk/auth/client/email-otp";
 import { DISPOSABLE_EMAIL_ERROR_CODE } from "@zoonk/auth/email-signup-contract";
 import { BusyContent, Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
@@ -101,18 +101,18 @@ function CodeStatus({ resendStatus, status }: { resendStatus: ResendStatus; stat
   const t = useExtracted();
 
   const resendMessages: Partial<Record<ResendStatus, string>> = {
-    failed: t("We couldn't send a new code. Try again."),
+    failed: t("We couldn’t send a new code. Try again."),
     rateLimited: t("Wait a minute, then ask for a new code."),
     sent: t("We emailed you again."),
   };
 
   const codeMessages: Partial<Record<OTPStatus, string>> = {
-    disposableEmail: t("Temporary emails don't work. Use another."),
+    disposableEmail: t("Temporary emails don’t work. Use another."),
     error: t("Something went wrong. Try again in a moment."),
     expired: t("This code expired."),
     rateLimited: t("Too many tries. Try again in a minute."),
     tooManyAttempts: t("Too many wrong tries."),
-    wrongCode: t("That code isn't right. Try again."),
+    wrongCode: t("That code isn’t right. Try again."),
   };
 
   const resendMessage = resendMessages[resendStatus];

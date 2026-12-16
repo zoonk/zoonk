@@ -50,16 +50,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,8 +71,10 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.taskColumn
@@ -138,7 +136,7 @@ fun Methods(
             signIn.finishApple(url?.let(AppLink::appleCallback))
         }
 
-    Title(stringResource(R.string.account_sign_in_title))
+    StepTitle(stringResource(R.string.account_sign_in_title))
     if (signIn.appleExpired) Description(stringResource(R.string.account_sign_in_expired))
 
     if (BuildConfig.GOOGLE_SERVER_CLIENT_ID.isNotEmpty()) {
@@ -237,7 +235,7 @@ fun CodeEntry(
 
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    Title(stringResource(R.string.account_check_email_title))
+    StepTitle(stringResource(R.string.account_check_email_title))
     Description(stringResource(R.string.account_check_email_description, email))
 
     OutlinedTextField(
@@ -309,7 +307,7 @@ private fun ProfileSetup(
 
 @Composable
 fun ProfileSetupForm(form: ProfileFormViewModel) {
-    Title(stringResource(R.string.account_setup_title))
+    StepTitle(stringResource(R.string.account_setup_title))
     ProfileFields(form) {
         WorkingButton(
             stringResource(R.string.account_continue),
@@ -361,11 +359,6 @@ internal fun AuthStatus(
         color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodyMedium,
     )
-}
-
-@Composable
-private fun Title(text: String) {
-    Text(text = text, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
@@ -433,19 +426,18 @@ private fun Agreement(navigator: AppNavigator) {
     val terms = stringResource(R.string.account_terms).replace(' ', '\u00a0')
     val privacy = stringResource(R.string.account_privacy).replace(' ', '\u00a0')
     val sentence = stringResource(R.string.account_agreement, terms, privacy)
-    val linkStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
     val text =
         buildAnnotatedString {
             append(sentence)
             listOf(terms to AppRoute.Terms, privacy to AppRoute.Privacy).forEach { (label, page) ->
                 val start = sentence.indexOf(label)
                 if (start >= 0) {
-                    addLink(LinkAnnotation.Clickable(label, linkStyle) { navigator.open(page) }, start, start + label.length)
+                    addLink(LinkAnnotation.Clickable(label) { navigator.open(page) }, start, start + label.length)
                 }
             }
         }
 
-    Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    LinkText(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

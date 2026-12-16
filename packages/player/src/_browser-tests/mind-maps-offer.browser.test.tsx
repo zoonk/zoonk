@@ -113,7 +113,7 @@ function Screen({ actions, served }: { actions: MindMapLibraryActions; served: G
 }
 
 const notMade = () => page.getByRole("region", { name: "Chapters without a map" });
-const usedUp = () => notMade().getByText("You've used your mind maps");
+const usedUp = () => notMade().getByText("You’ve used your mind maps");
 const createAll = () => notMade().getByRole("button", { name: "Create all" });
 
 const onTheWay = () => notMade().getByText("1 on the way.", { exact: false });
@@ -301,7 +301,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     async ({ titles, which }) => {
       render(<Screen actions={actionsWith({})} served={failedView(which)} />);
 
-      await expect.element(notMade().getByText(/didn't finish/u)).not.toBeInTheDocument();
+      await expect.element(notMade().getByText(/didn’t finish/u)).not.toBeInTheDocument();
 
       await Promise.all(
         titles.map((title) =>

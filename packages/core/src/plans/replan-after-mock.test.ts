@@ -91,20 +91,18 @@ async function finishedMock({
   finishedAt = new Date(),
   fixture,
   points = null,
-  purpose = "practice",
 }: {
   answers: { outcome: Outcome; skill: Skill }[];
   finishedAt?: Date;
   fixture: Setup;
   points?: unknown;
-  purpose?: "placement" | "practice";
 }) {
   const conditions = mockConditionsSchema.parse({
     day: null,
     examQuestions: null,
     fullLength: true,
     partialCredit: "allOrNothing",
-    purpose,
+    purpose: "practice",
     reused: 0,
     scoring: "raw",
     sections: [],
@@ -298,6 +296,28 @@ describe("path mock recovery", () => {
     await expect(readPlan(fixture.plan.id)).resolves.toMatchObject({ version: opened.version });
   });
 
+  it("restores what every mock since the plan last followed one missed, not only the latest", async () => {
+    const { fixture, taught } = await relearnSetup();
+
+    const latest = await finishedMock({
+      answers: [{ outcome: "right", skill: lastTopic(fixture, "Direito") }],
+      finishedAt: new Date(Date.now() + 60_000),
+      fixture,
+    });
+
+    await catchUpMockReplan({
+      goalId: fixture.goal.id,
+      now: new Date(Date.now() + 120_000),
+      timeZone: UTC,
+      userId: fixture.goal.userId,
+    });
+
+    const after = await readPlan(fixture.plan.id);
+
+    expect(after.settings.mockReplan).toStrictEqual({ applied: true, mockId: latest.id });
+    expect(relearnedStatuses({ after, taught })).toStrictEqual(["todo", "todo"]);
+  });
+
   it("reopens assumed topics after a new mock miss while keeping studied lessons complete", async () => {
     const { fixture, mock, taught } = await relearnSetup();
     const lesson = taught[0]!;
@@ -334,17 +354,6 @@ describe(loadPlanMockMisses, () => {
 
     await expect(read(new Date())).resolves.toStrictEqual(new Map([[missed.id, "missed"]]));
     await expect(read(new Date(Date.now() + 29 * MS_PER_DAY))).resolves.toStrictEqual(new Map());
-
-    await finishedMock({
-      answers: [{ outcome: "wrong", skill: fixture.library.skills[0]! }],
-      finishedAt: new Date(Date.now() + MS_PER_DAY),
-      fixture,
-      purpose: "placement",
-    });
-
-    await expect(read(new Date(Date.now() + 2 * MS_PER_DAY))).resolves.toStrictEqual(
-      new Map([[missed.id, "missed"]]),
-    );
 
     await finishedMock({
       answers: [{ outcome: "right", skill: missed }],

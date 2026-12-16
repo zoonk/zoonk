@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -14,12 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
@@ -27,6 +25,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.allVerticalHingeBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
@@ -46,6 +47,9 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.WithStatusAction
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
+
+/** The list a detail's Back would return to is already beside it. */
+val LocalBackTargetVisible = compositionLocalOf { false }
 
 /**
  * A page a tab or another page opened: its top bar with the way back, [title] and [actions]. A page
@@ -69,6 +73,7 @@ fun PageScaffold(
     bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
     barWidth: Dp = Dp.Unspecified,
     columnWidth: Dp = Dp.Unspecified,
+    supportingPane: Boolean = false,
     /** Off while a request that moves the learner on is out: Back waits with it. */
     backEnabled: Boolean = true,
     /** The page is in a task for now, such as a test inside the setup: its way back is the task's ✕, which [onBack] does. */
@@ -96,14 +101,10 @@ fun PageScaffold(
                         },
                     ) {
                         // Across a fold the column is the page before it.
-                        val columnInset =
-                            if (columnWidth == Dp.Unspecified ||
-                                screenSplit(maxWidth, span) != null
-                            ) {
-                                0.dp
-                            } else {
-                                ((maxWidth - columnWidth) / 2).coerceAtLeast(0.dp)
-                            }
+                        val centered = columnWidth != Dp.Unspecified && screenSplit(maxWidth, span) == null
+                        val aside = if (centered && supportingPane) supportingPaneWidth(maxWidth, span) else 0.dp
+                        val columnInset = if (centered) ((maxWidth - aside - columnWidth) / 2).coerceAtLeast(0.dp) else 0.dp
+                        val hideBack = !closes && LocalBackTargetVisible.current
                         val back =
                             @Composable {
                                 if (closes) {
@@ -113,7 +114,7 @@ fun PageScaffold(
                                         enabled = backEnabled,
                                         busy = backBusy,
                                     )
-                                } else {
+                                } else if (!hideBack) {
                                     BackButton(
                                         onClick = onBack,
                                         modifier = Modifier.offset(x = pageMargin() - BACK_INK_START),
@@ -122,11 +123,18 @@ fun PageScaffold(
                                     )
                                 }
                             }
-                        val insets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = columnInset, right = columnInset))
+                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                        val sides =
+                            if (rtl) {
+                                WindowInsets(left = columnInset + aside, right = columnInset)
+                            } else {
+                                WindowInsets(left = columnInset, right = columnInset + aside)
+                            }
+                        val insets = TopAppBarDefaults.windowInsets.add(sides)
                         if (middle == null) {
                             TopAppBar(
                                 title = {
-                                    BeforeFold { beforeFold ->
+                                    BeforeFold(Modifier.padding(start = if (hideBack) pageListMargin() else 0.dp)) { beforeFold ->
                                         Box(
                                             // Drawn by where the heading is in this frame, so the title doesn't flash in before the content lays out.
                                             Modifier
@@ -142,23 +150,12 @@ fun PageScaffold(
                                 windowInsets = insets,
                             )
                         } else {
-                            val fold = screenSplit(maxWidth, span)
-                            CenterAlignedTopAppBar(
-                                title = { if (fold == null) middle() },
+                            CenteredTopBar(
+                                foldStart = screenSplit(maxWidth, span)?.start,
                                 modifier = Modifier.pageBar(focus),
-                                navigationIcon = {
-                                    if (fold == null) {
-                                        back()
-                                    } else {
-                                        // Material's bar starts its navigation slot [BAR_INSET] in, so the spacer is that much wider to center the middle on the page.
-                                        Row(Modifier.width(fold.start - BAR_INSET), verticalAlignment = Alignment.CenterVertically) {
-                                            back()
-                                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { middle() }
-                                            Spacer(Modifier.width(BACK_WIDTH + BAR_INSET))
-                                        }
-                                    }
-                                },
-                                actions = { PageBarActions(actions) },
+                                navigationIcon = { Box(Modifier.offset(x = BAR_INSET)) { back() } },
+                                title = middle,
+                                actions = actions,
                                 windowInsets = insets,
                             )
                         }
@@ -223,9 +220,8 @@ private val BACK_INK_START = 4.dp + (48.dp - 24.dp) / 2 + 4.dp
 /** `ic_close` leaves 5dp blank before its ink. */
 private val CLOSE_INK_START = 4.dp + (48.dp - 24.dp) / 2 + 5.dp
 
-/** Where Material's bar starts its navigation slot, and the back button's width there. */
+/** Where Material's bar starts its navigation slot. */
 private val BAR_INSET = 4.dp
-private val BACK_WIDTH = 48.dp
 
 /** Where Material's bar puts a bare icon button's glyph: its actions end 4dp from the window, the button 12dp past its glyph. */
 private val BAR_GLYPH_END = 4.dp + ICON_BUTTON_BLANK

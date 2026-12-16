@@ -3,7 +3,7 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { LEVEL_TEST_OUT_PARAM } from "@/lib/placement-test/level-check-href";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "@zoonk/core/cache/tags";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getSession } from "@zoonk/core/users/get-session";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
@@ -36,13 +36,7 @@ async function readInitialLevelTest(goalId: string) {
 }
 
 async function LevelTestContent({ searchParams }: Props) {
-  const [locale, list, query] = await Promise.all([
-    lang(),
-    listCurrentUserGoalPaths(),
-    searchParams,
-  ]);
-
-  const goal = list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
+  const [locale, goal, query] = await Promise.all([lang(), getTestGoal(), searchParams]);
 
   if (!goal) {
     const t = await getExtracted();

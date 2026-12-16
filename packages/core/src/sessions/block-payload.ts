@@ -9,9 +9,10 @@ import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson"
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
+import { focusTimingSchema } from "../player/contracts/completion-duration";
 import { mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
-import { CAPSULE_FORMATS } from "./capsules";
+import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
 import { studyMapRefSchema } from "./map-review-contract";
 import { missionSchema } from "./mission-contract";
@@ -149,22 +150,11 @@ const blockPayloadSchema = z.object({
   skillIds: z.array(z.string()).default([]),
   skipRevision: uuidSchema().optional(),
   skippedAt: z.iso.datetime().optional(),
+  sortsOptions: z.literal(true).optional(),
   story: completionStorySchema.optional(),
   storyFacts: storyFactsSchema.optional(),
   /** Focused time survives switching blocks; only the most recently opened clock runs. */
-  timing: z
-    .object({
-      activeAt: z.iso.datetime().nullable(),
-      clock: z
-        .object({ id: uuidSchema(), runId: uuidSchema(), sequence: z.int().nonnegative() })
-        .nullable()
-        .optional(),
-      elapsedMs: z.number().nonnegative(),
-      /** Focus already credited by a lesson run before its block's separate settlement. */
-      recordedMs: z.number().nonnegative().optional(),
-    })
-    .nullable()
-    .default(null),
+  timing: focusTimingSchema.nullable().default(null),
   title: z.string().nullable().default(null),
   /** A practice block's topics as its plan names them, most asked first: what its row says it practises. */
   topics: z.array(z.string()).default([]),
@@ -172,6 +162,28 @@ const blockPayloadSchema = z.object({
   uncheckedMistakeIds: z.array(z.string()).default([]),
   /** Nothing is due; use weak studied topics rather than leaving the day empty. */
   weakest: z.boolean().default(false),
+  wordBoard: z
+    .object({
+      id: uuidSchema(),
+      language: z.string(),
+      pairs: z
+        .array(
+          z.object({
+            due: z.boolean(),
+            left: z.string(),
+            meaning: z.string(),
+            reviewedAt: z.iso.datetime().nullable(),
+            right: z.string(),
+            stage: z.int().nonnegative(),
+            wordId: uuidSchema(),
+          }),
+        )
+        .min(3)
+        .max(MAX_LIGHT_MATCH_PAIRS),
+      question: z.string(),
+      skillId: uuidSchema(),
+    })
+    .optional(),
   writing: writingBlockSchema.optional(),
   writingLessonId: uuidSchema().optional(),
   writingPacing: writingPacingSchema.shape.source.optional(),
@@ -179,6 +191,7 @@ const blockPayloadSchema = z.object({
 });
 
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
+export type WordBoard = NonNullable<BlockPayload["wordBoard"]>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 export type BlockSayIt = z.infer<typeof sayItSchema>;
@@ -216,18 +229,30 @@ export function getUnservedMistakeIds({
   return mistakeIds.filter((id) => !uncheckedMistakeIds.includes(id));
 }
 
+export function getWordBoard(payload: BlockPayload, itemId: string): WordBoard | null {
+  return payload.wordBoard?.id === itemId ? payload.wordBoard : null;
+}
+
 /** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */
 export function getBlockOrder(payload: BlockPayload) {
+  const shuffled = payload.sortsOptions ? "natural" : "shuffled";
+
   return {
-    keepsStoredOrder: !payload.shufflesOptions,
+    choiceOrder: payload.shufflesOptions ? shuffled : "stored",
     separatesMatches: payload.separatesMatches === true,
-  };
+  } as const;
 }
 
 const EMPTY_BLOCK_PAYLOAD: BlockPayload = blockPayloadSchema.parse({});
 
 export function toBlockPayload(fields: Partial<BlockPayload>): BlockPayload {
-  return { ...EMPTY_BLOCK_PAYLOAD, separatesMatches: true, shufflesOptions: true, ...fields };
+  return {
+    ...EMPTY_BLOCK_PAYLOAD,
+    separatesMatches: true,
+    shufflesOptions: true,
+    sortsOptions: true,
+    ...fields,
+  };
 }
 
 /** Reports invalid stored payloads and returns an empty payload rather than interrupting the day. */

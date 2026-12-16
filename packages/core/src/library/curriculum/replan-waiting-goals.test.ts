@@ -6,6 +6,8 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { askForLessons } from "../../lookahead/lessons-ask";
 import * as planToken from "../../plans/_utils/plan-token";
+import { findOpenSet } from "../../sets/_test-utils/set-goal";
+import { ensureOpenSetFor } from "../../sets/ensure-open-set-for";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import {
   WAITING_START,
@@ -122,6 +124,36 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     await expect(listOwed(stale.goal.userId)).resolves.toStrictEqual([]);
     await expect(listOwed(idle.goal.userId)).resolves.toStrictEqual([]);
+  });
+
+  it("fills the open set when a background outline reaches the plan without a lesson request", async () => {
+    const [first, second] = await Promise.all([skillFixture(), skillFixture()]);
+    const ready = await outlineSkill(first);
+    const { goal, plan } = await waitingGoal(first, second);
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: WAITING_START, status: "done" },
+      where: { lessonId: ready[0], planId: plan.id },
+    });
+
+    await ensureOpenSetFor({ goalId: goal.id, userId: goal.userId });
+    const before = await findOpenSet(goal.id);
+
+    expect(before?.stops.map((stop) => stop.lessonId)).toStrictEqual([...ready.slice(1), null]);
+
+    const added = await outlineSkill(second);
+    await replanWaitingGoal(goal.id);
+    const after = await findOpenSet(goal.id);
+
+    expect(after?.stops.map((stop) => stop.lessonId)).toStrictEqual([
+      ...ready.slice(1),
+      added[0],
+      null,
+    ]);
+
+    expect(after?.stops.slice(0, 2)).toStrictEqual(before?.stops.slice(0, 2));
+    expect(after?.stops.at(-1)).toStrictEqual({ ...before?.stops.at(-1), position: 3 });
+    await expect(listOwed(goal.userId)).resolves.toStrictEqual([]);
   });
 
   it("brings an outlined topic onto the path of a learner still answering onboarding", async () => {

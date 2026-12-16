@@ -1,6 +1,7 @@
 import "server-only";
 import { isStillAsked } from "../../../library/items/item-image";
 import { readWritingPrompt } from "../../essays/writing-contract";
+import { getItemMarking } from "../../scoring/mock-points";
 import { isMockAnswerPresent } from "../mock-answer-presence";
 import { type MockView } from "../mock-contract";
 import { getSectionPace } from "../mock-pace";
@@ -41,7 +42,15 @@ export async function loadCurrentSection({
     const item = items.get(itemId);
 
     return item && isStillAsked({ answered: answered.has(itemId), item })
-      ? [{ ...toMockQuestionView({ item, mock }), area: areas.get(item.skillId) ?? null }]
+      ? [
+          {
+            ...toMockQuestionView({ item, mock }),
+            area: areas.get(item.skillId) ?? null,
+            ...(mock.conditions.scoring === "net" && {
+              wrongPenalty: getItemMarking({ conditions: mock.conditions, itemId }).wrongPenalty,
+            }),
+          },
+        ]
       : [];
   });
 

@@ -147,7 +147,7 @@ export function LineCrossingActivity({
   }
 
   return (
-    <ActivityCanvas labelId={labelId}>
+    <ActivityCanvas className="max-sm:gap-2 max-sm:py-2" labelId={labelId}>
       <p className="text-muted-foreground text-sm leading-relaxed">
         <LessonRichText text={fields.change} />
       </p>
