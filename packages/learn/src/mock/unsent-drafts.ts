@@ -10,13 +10,15 @@ import { sameMockAnswer } from "./mock-answer-progress";
 
 const unsentMockDraftSchema = z.object({
   answer: mockAnswerSchema.nullable(),
+  blankPicked: z.boolean().optional(),
   durationMs: z.int().min(0),
   edit: mockAnswerEditSchema.optional(),
   flagged: z.boolean(),
   itemId: z.string().min(1),
 });
 
-export type PendingMockDraft = MockDraft & Pick<z.infer<typeof unsentMockDraftSchema>, "edit">;
+export type PendingMockDraft = MockDraft &
+  Pick<z.infer<typeof unsentMockDraftSchema>, "blankPicked" | "edit">;
 
 const storedMockDraftSchema = z.object({ draft: unsentMockDraftSchema, keptAt: z.int().min(0) });
 

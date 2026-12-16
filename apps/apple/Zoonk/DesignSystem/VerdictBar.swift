@@ -372,13 +372,27 @@ struct VerdictBarAnswer: View {
   let spoken: String
   var missing = false
 
-  @Environment(\.legibilityWeight) private var legibility
-
   private var isDiff: Bool {
     text.runs.contains { $0.strikethroughStyle != nil || $0.backgroundColor != nil }
   }
 
   var body: some View {
+    Group {
+      if text.runs.contains(where: { $0.backgroundColor != nil }) {
+        diff
+      } else {
+        RichInlineText(RichInline(text: text, spoken: spoken))
+      }
+    }
+    .typeStyle(.verdictAnswer)
+    .foregroundStyle(Color(.foreground))
+    .lineLimit(isDiff ? nil : 3)
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.top, 12)
+    .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
+  }
+
+  private var diff: some View {
     var sentence = text
     let marks = InlineMarks(
       underlining: text.runs.map { run in
@@ -389,12 +403,6 @@ struct VerdictBarAnswer: View {
       .textRenderer(
         ChangedChipsRenderer(changed: marks.underlines, tint: Color.success.opacity(0.15))
       )
-      .typeStyle(.verdictAnswer)
-      .foregroundStyle(Color(.foreground))
-      .lineLimit(isDiff ? nil : 3)
-      .fixedSize(horizontal: false, vertical: true)
-      .padding(.top, 12)
-      .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
   }
 
   nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {

@@ -17,7 +17,7 @@ export function MistakesRow({
   availability,
   href,
 }: {
-  availability: MistakeAvailability;
+  availability: Pick<MistakeAvailability, "ready">;
   href: string;
 }) {
   const t = useExtracted();

@@ -44,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -97,6 +96,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.Buddy
@@ -471,7 +471,7 @@ internal fun WorkedExampleView(
                 // Main's polite list reads out each line as it's revealed; a live region on the list would reread every line.
                 ActivityAnnouncement(
                     arrived
-                        ?.let { line -> listOfNotNull(plainText(line.text), line.math?.let { typesetMath(it, words).spoken }) }
+                        ?.let { line -> listOfNotNull(plainText(line.text, words), line.math?.let { typesetMath(it, words).spoken }) }
                         .orEmpty()
                         .joinToString(" "),
                 )
@@ -572,7 +572,7 @@ internal fun CheckView(
                             ) { overflows = true }
                         }
                     } else {
-                        { RichInlineText(text = it.text) }
+                        null
                     },
             )
 
@@ -949,7 +949,7 @@ fun ChoiceOptions(
     label: String = stringResource(R.string.player_answer_options),
     optionReadingContent: (@Composable (ChoiceOption) -> Unit)? = null,
     onReadingOverflow: (() -> Unit)? = null,
-    optionContent: @Composable (ChoiceOption) -> Unit = { RichInlineText(text = it.text) },
+    optionContent: (@Composable (ChoiceOption) -> Unit)? = null,
 ) {
     val shown =
         options.mapIndexed { index, option ->
@@ -967,6 +967,29 @@ fun ChoiceOptions(
         }
 
     val visibleAnswer = LocalVisibleAnswer.current
+
+    fun optionModifier(item: ShownOption): Modifier {
+        if (visibleAnswer == null || item.result != AnswerResult.Right || stacked) return Modifier
+        return Modifier.onGloballyPositioned { row ->
+            val visible = row.boundsInWindow()
+            visibleAnswer.value = item.option.text.takeIf { visible.height >= row.size.height && visible.width >= row.size.width }
+        }
+    }
+
+    if (optionContent == null) {
+        ChoiceRows(
+            options = options.map { it.text },
+            picked = shown.indices.filter { shown[it].picked },
+            enabled = !locked && !isChecked,
+            guessed = isGuess,
+            label = label,
+            result = { shown[it].result },
+            optionModifier = { optionModifier(shown[it]) },
+            onPick = { index -> onSelect(shown[index].takeUnless { it.picked }?.option?.id) },
+        )
+        return
+    }
+
     AnswerOptionGroup(Modifier.semantics { contentDescription = label }, stacked = stacked) {
         shown.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -975,20 +998,7 @@ fun ChoiceOptions(
                         marker = item.marker,
                         picked = item.picked,
                         result = item.result,
-                        modifier =
-                            Modifier.weight(1f).then(
-                                if (visibleAnswer != null && item.result == AnswerResult.Right && !stacked) {
-                                    Modifier.onGloballyPositioned { row ->
-                                        val visible = row.boundsInWindow()
-                                        visibleAnswer.value =
-                                            item.option.text.takeIf {
-                                                visible.height >= row.size.height && visible.width >= row.size.width
-                                            }
-                                    }
-                                } else {
-                                    Modifier
-                                },
-                            ),
+                        modifier = Modifier.weight(1f).then(optionModifier(item)),
                         enabled = !locked && !isChecked,
                         stacked = stacked,
                         guessed = isGuess,

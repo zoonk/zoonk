@@ -153,6 +153,45 @@ describe("language level test", () => {
     },
   );
 
+  it("grades the last amount by its original bank position and saves that position", async () => {
+    const options = ["3 dólares", "6 dólares", "2 dólares", "1 dólar"];
+
+    const bank = {
+      ...BANK,
+      confirmations: [],
+      questions: BANK.questions.map((question) => ({ ...question, options })),
+    };
+
+    const { goal, user } = await goalWithBank({ bank, targetLanguage: "es" });
+    mockSession(user.id);
+    const view = await startLanguageLevelTest({ goalId: goal.id });
+
+    if (
+      view.status !== "ready" ||
+      view.test.status !== "ready" ||
+      view.test.next.kind !== "question"
+    ) {
+      throw new Error("Expected a question");
+    }
+
+    const { attemptId, next } = view.test;
+
+    expect(next.question.options).toStrictEqual(["1 dólar", "2 dólares", "3 dólares", "6 dólares"]);
+
+    const result = await answerLanguageLevelTest({
+      goalId: goal.id,
+      input: { answerIndex: 3, attemptId, questionId: next.question.id },
+    });
+
+    expect(result).toMatchObject({ test: { lastCorrect: true } });
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    expect(readLevelTestProgress(saved, attemptId)?.answers).toMatchObject([
+      { answerIndex: 1, correct: true },
+    ]);
+  });
+
   it("shows each attempt's options in its own order, grades the place tapped and saves the bank's option", async () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);

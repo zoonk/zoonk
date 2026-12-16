@@ -52,7 +52,7 @@ export async function CourseOutlineSection({
         <h2 className="st-h2 st-trim" id="outline-title">
           {titles[kind]}
         </h2>
-        <p className="st-gline st-ohead-facts st-trim">
+        <p className="st-gline st-ohead-facts">
           {kind === "new" ? (
             tMarketing("Lessons are written when you build your plan")
           ) : (

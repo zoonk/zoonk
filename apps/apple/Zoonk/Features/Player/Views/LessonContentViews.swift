@@ -30,8 +30,13 @@ struct LessonRichText: View {
   nonisolated private static func prose(_ text: String, literalNumbers: Bool) -> RichInline {
     LessonMathSegment.split(text).reduce(RichInline(text: AttributedString())) { result, segment in
       switch segment.kind {
-      case .text: result + markdown(segment.text, literalNumbers: literalNumbers)
-      case .math, .displayMath: result + LessonMath.typeset(segment.text)
+      case .text: return result + markdown(segment.text, literalNumbers: literalNumbers)
+      case .math, .displayMath:
+        var math = LessonMath.typeset(segment.text)
+        math.text[FormulaText.self] = FormulaText(
+          spoken: math.said,
+          display: segment.kind == .displayMath || FormulaMark.hasStackedWords(in: math.text))
+        return result + math
       }
     }
   }
@@ -161,14 +166,15 @@ struct LessonContextText: View {
   }
 
   var body: some View {
-    LessonTextBlocks(text)
-      .typeStyle(.lessonContext)
+    ItemSupportView(context: text, image: nil, visual: nil)
   }
 }
 
 /// A question as a VoiceOver heading, with any table or code it asks about above it as a check's
 /// context.
 struct LessonQuestionText: View {
+  @Environment(\.isLessonStepChecked) private var isChecked
+
   let text: String
 
   var body: some View {
@@ -179,11 +185,8 @@ struct LessonQuestionText: View {
     }
 
     if !parts.question.isEmpty {
-      LessonRichText(parts.question)
-        .typeStyle(.question)
-        .dimsOnceChecked()
+      QuestionTitle(text: parts.question, isMuted: isChecked)
         .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
     }
   }
 }

@@ -222,10 +222,12 @@ msgid "Today"
 msgstr "今日"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(app)/(learn)/plan/not-found.tsx
 #: src/app/[lang]/(app)/(learn)/plan/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-data.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
 #: src/components/learn/journey-page-bar.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
@@ -624,12 +626,6 @@ msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
 msgstr "本番と同じ制限時間の模試"
 
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "u5_tO9"
-msgid "What you’ll study until your goal, and what it covers."
-msgstr "目標に向けて学ぶことと、その範囲。"
-
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
@@ -642,6 +638,12 @@ msgstr "目標に向けて学ぶことと、その範囲。"
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "学習計画を作る"
+
+#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
+msgctxt "u5_tO9"
+msgid "What you’ll study until your goal, and what it covers."
+msgstr "目標に向けて学ぶことと、その範囲。"
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"
@@ -1459,6 +1461,7 @@ msgstr "学習なし"
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
+#: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
 #: src/lib/metadata/course-opengraph-image.tsx

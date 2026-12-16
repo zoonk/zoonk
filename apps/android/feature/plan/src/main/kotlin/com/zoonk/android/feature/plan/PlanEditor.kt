@@ -64,7 +64,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.window.core.layout.WindowSizeClass
@@ -83,6 +82,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
@@ -634,12 +634,7 @@ private fun FocusRow(
         busy = edits.isPending(PlanPart.Focus),
         leading = { MarkIcon(R.drawable.ic_my_location) },
         meta = {
-            Text(
-                if (focused.isEmpty()) stringResource(R.string.plan_exam_choice_not_set) else joinList(focused),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            SettingValue(if (focused.isEmpty()) stringResource(R.string.plan_exam_choice_not_set) else joinList(focused))
         },
     )
 }

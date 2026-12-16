@@ -36,10 +36,6 @@ function verdict() {
   return page.getByRole("region", { name: "Answer feedback" });
 }
 
-function result(name: string) {
-  return page.getByRole("radio", { name }).element().dataset.result;
-}
-
 describe("a session question after its check", () => {
   it("closes Explain beside the question with Escape and stays on the question", async () => {
     openQuestionBlock({
@@ -96,22 +92,33 @@ describe("a session question after its check", () => {
     );
   });
 
-  it("keeps False, Leave blank and True on a statement that can be left blank", async () => {
+  it("uses the number keys for True, False and Leave blank in that order", async () => {
     openQuestionBlock({
       block: { netScored: true },
       onAnswer: () => Promise.resolve(missed({ isTrue: false })),
       question: statementQuestion("Lyon is the capital of France."),
     });
 
-    await page.getByRole("radio", { name: "True" }).click();
+    const selected = page.getByRole("radio", { checked: true });
+
+    await userEvent.keyboard("2");
+
+    await expect.element(selected).toHaveAccessibleName("False");
+
+    await userEvent.keyboard("3");
+
+    await expect.element(selected).toHaveAccessibleName("Leave blank");
+
+    await userEvent.keyboard("1");
+
+    await expect.element(selected).toHaveAccessibleName("True");
+
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
 
-    expect(["False", "Leave blank", "True"].map((name) => result(name))).toStrictEqual([
-      "right",
-      undefined,
-      "wrong",
-    ]);
+    const rows = page.getByRole("radio").elements();
+
+    expect(rows.map((row) => row.dataset.result)).toStrictEqual(["wrong", "right", undefined]);
   });
 });

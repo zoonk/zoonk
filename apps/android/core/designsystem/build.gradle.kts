@@ -57,11 +57,13 @@ dependencies {
 }
 
 val rootDir = isolated.rootProject.projectDirectory
+val mathRendering = rootDir.file("../../packages/learn/src/rich-text/native-math-fixtures.json").asFile
 val nativeMathFixtures = rootDir.file("../../packages/utils/src/math-spans-native-fixtures.json").asFile
 val nativeTutorMathFixtures = rootDir.file("../../packages/player/src/questions/tutor-math-native-fixtures.json").asFile
 val syntaxGolden = rootDir.file("../../packages/learn/src/code/fixtures/syntax-golden.json").asFile
 
 tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.mathRendering", mathRendering)
     fixturePath("zoonk.mathFixtures", nativeMathFixtures)
     fixturePath("zoonk.tutorMathFixtures", nativeTutorMathFixtures)
     fixturePath("zoonk.syntaxGolden", syntaxGolden)

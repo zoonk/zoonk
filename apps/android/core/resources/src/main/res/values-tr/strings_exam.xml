@@ -20,7 +20,6 @@
   "exam_coming_today": "cd8305528e3ec7e3f6a566fd09790e4ec894cb3253703b5f75a765409a2a084b",
   "exam_coming_tomorrow": "5725c95e8ee456aaf396933e0cee3f4872283835d4d569275504b0847f565d0e",
   "exam_continue": "d6f2f49cbea3e2f21389432bd9e3395f32e1c48c748536bfb6939458b52abe1f",
-  "exam_current": "37286b2b1e9d0170af07b5ed75f79c3bb330fc89a47630f159b2392a74dba818",
   "exam_cutoff_goal": "7d94770549c76becf3fb901976926e4e232d3daff2de412c1d0ae283fb3e24d7",
   "exam_cutoff_score": "30138925892f6aca62ad4b8f75116f1781348eacd6af0b958dca8aedcb01927e",
   "exam_cutoff_source": "5cbe5bc729dc2318a2127ed06434044019507c0aa81e18b5d2a0be02de8be518",
@@ -195,8 +194,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s sürer</string>
     <string name="exam_about">Sınav hakkında</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">Şu anki</string>
     <string name="exam_scoring_title">Puan nasıl hesaplanır</string>
     <string name="exam_rule_net_cancels">Bir yanlış cevap bir doğru cevabı götürür</string>
     <!-- %1$s is a share, such as 25%. -->

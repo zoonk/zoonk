@@ -345,6 +345,7 @@ describe("a long task between two sets", () => {
     const current = await readNext(goalId);
     const fields = { goalId, setId: current.set.id, timeZone: SET_ZONE };
 
+    expect(current.set.stops).toMatchObject([{ paper: { canDefer: true, day: 1 } }]);
     await expect(deferMock(fields)).resolves.toMatchObject({ next: current });
     await expect(deferMock({ ...fields, day: 2 })).resolves.toMatchObject({ next: current });
 
