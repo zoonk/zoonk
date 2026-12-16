@@ -73,4 +73,5 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/v1/:path*"] };
+// Measurement only: three reads skip the proxy so a preview can time them with and without it.
+export const config = { matcher: ["/v1/((?!me$|countries$|usernames/).*)"] };
