@@ -13,7 +13,11 @@ import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-chang
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
-import { followNoticeGraph, placeFromSharedNotice } from "./path/follow-notice-graph";
+import {
+  followNoticeGraph,
+  lastNoticeRound,
+  placeFromSharedNotice,
+} from "./path/follow-notice-graph";
 import { joinOptionSkills } from "./path/option-skills";
 import {
   type PlanGraph,
@@ -79,12 +83,11 @@ function addSharedExtras(graph: PlanGraph, shared: readonly PlanGraphSkill[]): P
     ),
   );
 
+  const lastRound = lastNoticeRound(graph);
+
   const missing = shared
     .filter((skill) => !existing.has(skill.skillId))
-    .map((skill) => ({
-      ...skill,
-      round: Math.min(skill.round, Math.max(0, graph.phases.length - 1)),
-    }));
+    .map((skill) => ({ ...skill, round: Math.min(skill.round, lastRound) }));
 
   return missing.length === 0
     ? graph

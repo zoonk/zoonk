@@ -104,7 +104,13 @@ export function toGoalPlanGraph({
   return {
     ...(graph.courseOutline && { courseOutline: graph.courseOutline }),
     ...(extras.length > 0 && { extraSkills: extras }),
-    phases: graph.phases.map((phase) => ({ milestone: phase.milestone, name: phase.title })),
+    phases: Array.from(
+      { length: Math.max(0, ...skills.map((skill) => skill.round + 1)) },
+      (_, index) => ({
+        milestone: graph.phases[index]?.milestone || null,
+        name: graph.phases[index]?.title ?? "",
+      }),
+    ),
     skills,
   };
 }

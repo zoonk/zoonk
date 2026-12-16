@@ -2,6 +2,14 @@ import { isDeepStrictEqual } from "node:util";
 import { joinOptionSkills } from "./option-skills";
 import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 
+export function lastNoticeRound(graph: PlanGraph): number {
+  return Math.max(
+    0,
+    ...graph.skills.map((skill) => skill.round),
+    ...(graph.optionSkills ?? []).map((skill) => skill.round),
+  );
+}
+
 export function followNoticeGraph({
   askedExtras = [],
   current,
@@ -18,6 +26,7 @@ export function followNoticeGraph({
   const prior = joinOptionSkills(current).skills;
 
   const skills = [...reading.skills];
+  const lastRound = lastNoticeRound(reading);
 
   prior.forEach((skill, index) => {
     if (skill.extra || noticeIds.has(skill.skillId) || droppedIds.has(skill.skillId)) {
@@ -26,7 +35,7 @@ export function followNoticeGraph({
 
     const next = prior.slice(index + 1).find((later) => noticeIds.has(later.skillId));
     const at = next ? skills.findIndex((item) => item.skillId === next.skillId) : -1;
-    const kept = { ...skill, round: Math.min(skill.round, Math.max(0, graph.phases.length - 1)) };
+    const kept = { ...skill, round: Math.min(skill.round, lastRound) };
 
     if (at === -1) {
       skills.push(kept);

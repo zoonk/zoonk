@@ -5,6 +5,7 @@ import {
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { EmptySkillGraphError } from "./_utils/empty-skill-graph-error";
 import { findRedraftProblems, redraftFlawedSections } from "./_utils/graph-drafts";
+import { normalizeRounds, sumSkillHours } from "./_utils/graph-rounds";
 import { addLibraryCourses, formatLibrarySkills } from "./_utils/library-skills";
 import { type SkillGraph, normalizeSkillGraph, toKey } from "./_utils/normalize-skill-graph";
 import {
@@ -111,7 +112,7 @@ async function generateSectionedGraph({ params, tasks }: Generation) {
 
 /**
  * Code repairs what it can and reports it in `repaired`. A graph it still finds flawed is written
- * once more; a big exam's only in its flawed sections, unless the flaw is in its phases.
+ * once more; a big exam's only in its flawed sections.
  */
 export function runSkillGraphGeneration({ params, tasks }: Generation) {
   // A shared exam's courses are found before its skills are written, so it always has a frame.
@@ -119,11 +120,7 @@ export function runSkillGraphGeneration({ params, tasks }: Generation) {
     return generateCheckedWholeGraph({ params, tasks });
   }
 
-  return draftAgainWhenFlawed({
-    countProblems: ({ data }) =>
-      findRedraftProblems({ data, params }).filter((problem) => problem.keys.length === 0).length,
-    draft: () => generateSectionedGraph({ params, tasks }),
-  });
+  return generateSectionedGraph({ params, tasks });
 }
 
 export function normalizeNoticeSections({
@@ -155,7 +152,7 @@ export function normalizeNoticeSections({
     { ...frame, skills: joinSections([known, ...additions]) },
     outline,
     undefined,
-    { keepPhaseSlots: true },
+    { keepRoundSlots: true },
   );
 
   const originalKeys = new Map(
@@ -172,4 +169,16 @@ export function normalizeNoticeSections({
         prerequisites: skill.prerequisites.map((key) => originalKeys.get(key) ?? `notice-${key}`),
       },
     }));
+}
+
+export function sizeNoticeRounds({
+  roundCount,
+  skills,
+}: {
+  roundCount: number;
+  skills: SkillGraph["skills"];
+}) {
+  const { phases } = normalizeRounds({ keepRoundSlots: true, roundCount, skills });
+
+  return { estimatedHours: sumSkillHours(skills), phases };
 }
