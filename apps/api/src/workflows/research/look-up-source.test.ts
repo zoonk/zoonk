@@ -6,6 +6,7 @@ import {
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
+import { generateSourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
 import {
   type SourceToLookUp,
   toSourceLookupKey,
@@ -190,5 +191,52 @@ describe(lookUpSource, () => {
       searchPlan: { officialDomains: shared.officialDomains, queries: shared.queries },
       sourceId,
     });
+  });
+
+  it("looks up a law a learner's own goal names on the sites planned from its name alone", async () => {
+    const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
+
+    const own: SourceToLookUp = {
+      issuer: "BR",
+      kind: "law",
+      language: "pt",
+      name: `Lei nº 12.813/2013 ${word}`,
+      officialDomains: ["law-copies.example"],
+      queries: ["lei 12.813 law-copies.example"],
+      searchTerms: ["law-copies.example"],
+    };
+
+    const planned = {
+      officialDomains: ["planalto.gov.br"],
+      queries: [`lei 12.813 ${word}`],
+      searchTerms: [word],
+    };
+
+    vi.mocked(generateSourceResearchPlan).mockResolvedValue(
+      taskResult({ ...planned, country: "BR", language: "pt", name: own.name, product: null }),
+    );
+
+    const copy = `https://law-copies.example/${randomUUID()}`;
+    const official = `https://www.planalto.gov.br/${randomUUID()}`;
+    findAndServe([guidelineAddress(copy), guidelineAddress(official)]);
+
+    const sourceId = await lookUpSource({ isPrivate: true, source: own });
+
+    const [lookup, source, stored] = await Promise.all([
+      findLookup(own),
+      prisma.source.findUniqueOrThrow({ where: { id: sourceId ?? "" } }),
+      prisma.source.count({ where: { url: copy } }),
+    ]);
+
+    expect(source.url).toBe(official);
+    expect(stored).toBe(0);
+    expect(lookup).toMatchObject({ searchPlan: planned, sourceId });
+
+    expect(
+      JSON.stringify([
+        vi.mocked(generateSourceResearchPlan).mock.calls,
+        vi.mocked(findOfficialSources).mock.calls[0]?.[0].plan,
+      ]),
+    ).not.toContain("law-copies.example");
   });
 });

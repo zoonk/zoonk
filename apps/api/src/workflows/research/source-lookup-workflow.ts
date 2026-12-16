@@ -9,6 +9,7 @@ import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getWorkflowMetadata } from "workflow";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { findSourcesStep } from "./steps/find-sources-step";
+import { planSharedSourceSearchStep } from "./steps/plan-research-step";
 import {
   acceptSourceStep,
   findStoredSourceStep,
@@ -124,13 +125,42 @@ async function findNewerEdition({
 }
 
 /**
+ * Every lesson naming the law reads what this finds, so one learner's own goal never chooses the
+ * sites. A guideline's are already the ones shared content first named.
+ */
+async function planPrivateLaw(source: SourceToLookUp): Promise<SourceToLookUp> {
+  const { officialDomains, queries, searchTerms } = await planSharedSourceSearchStep({
+    analytics: { contentScope: "personal" },
+    country: source.issuer,
+    language: source.language,
+    name: source.name,
+    topic: "regulation",
+  });
+
+  return { ...source, officialDomains, queries, searchTerms };
+}
+
+/**
  * A search that fails after its retries is recorded as finding nothing new, so lessons go on with
  * what was found before, or without the text, until it's looked up again.
  */
-export async function sourceLookupWorkflow({ source }: { source: SourceToLookUp }): Promise<void> {
+export async function sourceLookupWorkflow({
+  isPrivate = false,
+  source: named,
+}: {
+  isPrivate?: boolean;
+  source: SourceToLookUp;
+}): Promise<void> {
   "use workflow";
 
-  if (await readSourceLookupStep(source)) {
+  if (await readSourceLookupStep(named)) {
+    return;
+  }
+
+  const source = isPrivate && named.kind === "law" ? await planPrivateLaw(named) : named;
+
+  // Recording nothing found would keep other lessons from looking the law up for 30 days.
+  if (source.officialDomains.length === 0) {
     return;
   }
 
