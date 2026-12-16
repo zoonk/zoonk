@@ -168,6 +168,7 @@ export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
 export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
+export type { CourseChapterWhereInput } from "./generated/prisma/models/CourseChapter";
 export type { CourseGetPayload } from "./generated/prisma/models/Course";
 export type {
   LessonGetPayload,

@@ -13,7 +13,11 @@ import {
   releaseConfirmedSetupInputSchema,
 } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
-import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
+import {
+  explanationResponseSchema,
+  onboardingQuerySchema,
+  onboardingResponseSchema,
+} from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -189,9 +193,9 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding": {
     get: {
       description:
-        "The rest of onboarding for a new goal: only the questions the typed goal didn't answer, one per screen, then the age and buddy when needed, placement and the plan.",
+        "The rest of a new goal's setup: the questions the typed goal didn't answer, one per screen, then the buddy when needed, the level test and the plan. Every question can be skipped, and none holds back the first lesson or the plan. Once the learner starts the goal's first lesson, only the plan is left unless `tailor=true`.",
       operationId: "getOnboarding",
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...goalErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
@@ -204,13 +208,13 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding/answers": {
     post: {
       description:
-        "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
       requestBody: {
         content: { "application/json": { schema: pathOnboardingAnswerInputSchema } },
         required: true,
       },
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...goalErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),

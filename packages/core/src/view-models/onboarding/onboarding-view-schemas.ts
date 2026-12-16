@@ -10,6 +10,7 @@ import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
+import { draftOpeningFields } from "./draft-opening-contract";
 import {
   type GoalUnderstandingView,
   MATERIAL_INTENTS,
@@ -208,6 +209,7 @@ export const onboardingDraftViewSchema = z
         description:
           "Material sent with the words is gone: an id no longer names one of the learner's uploads. `sources` leaves it out, and the goal is read and created without it",
       }),
+    ...draftOpeningFields,
     prompt: z.string().meta({ description: "What the learner typed" }),
     sources: z
       .array(draftSourceSchema)

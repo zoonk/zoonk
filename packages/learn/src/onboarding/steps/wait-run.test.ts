@@ -36,7 +36,13 @@ describe(getNoticeStop, () => {
 });
 
 describe(getFirstLesson, () => {
-  const writing = { id: "lesson", status: "writing" as const, title: "Why birds sing at dawn" };
+  const writing = {
+    id: "lesson",
+    minutes: 4,
+    status: "writing" as const,
+    title: "Why birds sing at dawn",
+  };
+
   const ready = { ...writing, status: "ready" as const };
 
   it("takes the run's word once it names the lesson, and the read's until then", () => {
@@ -62,7 +68,7 @@ describe(getFirstLesson, () => {
   });
 
   it("keeps a stopped lesson stopped when the goal replays writing", () => {
-    const read = { id: "lesson", status: "stopped" as const, title: "Dawn" };
+    const read = { id: "lesson", minutes: 4, status: "stopped" as const, title: "Dawn" };
 
     expect(
       getFirstLesson({

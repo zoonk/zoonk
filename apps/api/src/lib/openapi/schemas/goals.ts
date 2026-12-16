@@ -1,5 +1,6 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { pathGoalSchema } from "@zoonk/core/goals/goal-view-schema";
+import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -39,6 +40,12 @@ const allowanceLimitSchema = z
 
 export const goalCreateResponseSchema = z
   .object({
+    firstLesson: onboardingFirstLessonSchema
+      .nullable()
+      .meta({
+        description:
+          "The main goal's first lesson as just saved on it: `ready` when the Library had it written. Null when it still has to be picked, which the goal's run does",
+      }),
     generations: z
       .array(
         z.object({
@@ -54,7 +61,7 @@ export const goalCreateResponseSchema = z
       )
       .meta({
         description:
-          "What is being written for each new goal: stream GET /generations/{generationId}/events for live progress",
+          "The run writing each `explain` goal's explanation: stream GET /generations/{generationId}/events for live progress. A goal with a plan isn't here: its run starts after this response, and `generationId` at GET /goals/{goalId}/onboarding names it once it has",
       }),
     goals: z.array(goalResponseSchema),
     refused: z
@@ -66,17 +73,21 @@ export const goalCreateResponseSchema = z
         }),
       )
       .meta({ description: "Goals the learner's plan didn't allow; the others were created" }),
-    research: z
-      .array(z.object({ goalId: uuidSchema(), researchId: z.string() }))
-      .meta({
-        description: "Research started for exam and learn goals: poll GET /research/{researchId}",
-      }),
   })
   .meta({ id: "GoalCreateResponse" });
 
-export const replacementGoalResponseSchema = goalCreateResponseSchema
-  .pick({ generations: true, research: true })
-  .extend({ goal: goalResponseSchema });
+export const replacementGoalResponseSchema = z.object({
+  generations: goalCreateResponseSchema.shape.generations.meta({
+    description:
+      "What is being written for the goal: stream GET /generations/{generationId}/events for live progress",
+  }),
+  goal: goalResponseSchema,
+  research: z
+    .array(z.object({ goalId: uuidSchema(), researchId: z.string() }))
+    .meta({
+      description: "Research started for exam and learn goals: poll GET /research/{researchId}",
+    }),
+});
 
 export const goalUpdateResponseSchema = z
   .object({ goal: goalResponseSchema })

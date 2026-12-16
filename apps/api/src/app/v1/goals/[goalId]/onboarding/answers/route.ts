@@ -1,9 +1,10 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareGoals } from "@/lib/goal-content";
+import { onboardingQuerySchema } from "@/lib/openapi/schemas/onboarding";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { profileQuestionError } from "@/lib/profile-question-errors";
-import { readBody, readPathParams } from "@/lib/request-input";
+import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
@@ -18,6 +19,8 @@ async function createOnboardingAnswer(
     readBody(request, pathOnboardingAnswerInputSchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
+
+  const { tailor } = readQueryParams(request, onboardingQuerySchema);
 
   const result = await answerPathOnboardingQuestion({
     goalId: path.goalId,
@@ -49,6 +52,7 @@ async function createOnboardingAnswer(
   const read = {
     goalId,
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
+    tailor: tailor === "true",
   };
 
   const current = await getPathOnboarding(read);

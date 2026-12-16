@@ -12,6 +12,7 @@ import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rule
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
 import {
   ONBOARDING_QUESTIONS,
+  type OnboardingFirstLesson,
   type OnboardingView,
   onboardingPlacementSchema,
 } from "./onboarding-contract";
@@ -43,6 +44,20 @@ const dateProblemSchema = z
     description:
       "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
   });
+
+export const onboardingFirstLessonSchema = z
+  .object({
+    id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
+    minutes: z.int().positive().meta({ description: "How long the lesson takes" }),
+    status: z
+      .enum(["done", "ready", "stopped", "writing"])
+      .meta({
+        description:
+          "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
+      }),
+    title: z.string(),
+  })
+  .meta({ id: "OnboardingFirstLesson" }) satisfies z.ZodType<OnboardingFirstLesson>;
 
 export const onboardingViewSchema = z
   .object({
@@ -116,21 +131,11 @@ export const onboardingViewSchema = z
         description:
           "An exam's subjects from its stored notice, with only the options of its choices the learner picked; empty for other goals",
       }),
-    firstLesson: z
-      .object({
-        id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
-        status: z
-          .enum(["done", "ready", "stopped", "writing"])
-          .meta({
-            description:
-              "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
-          }),
-        title: z.string(),
-      })
+    firstLesson: onboardingFirstLessonSchema
       .nullable()
       .meta({
         description:
-          "A learn goal's first lesson, picked and written while the plan is still being built, so the learner can start it before the plan is ready. The goal's run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Null until it's picked, and for goals whose first lesson comes from the plan",
+          "The first lesson of a learn, exam or language goal, which its plan starts with. It's picked when the goal is created if the Library has it written, else by the goal's run, so the learner can start it before the plan is shown. The run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Once the learner starts it, no later plan replaces it. Null until it's picked",
       }),
     followUps: z
       .array(z.string())
@@ -192,7 +197,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "The screens still ahead, in order, always ending with the plan. `dateProblem` says why `targetDate` is back after an answer",
+          "The screens still ahead, in order, always ending with the plan. Only the plan once the learner started `firstLesson`, unless `tailor=true` asked for every one. `dateProblem` says why `targetDate` is back after an answer",
       }),
     warmUp: z
       .object({

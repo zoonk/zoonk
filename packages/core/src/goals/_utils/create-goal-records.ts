@@ -21,6 +21,7 @@ import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
 import { newPathSettings } from "./new-plan-settings";
+import { resolveReadyOpening } from "./ready-opening";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
@@ -66,6 +67,8 @@ type NewGoalRecord = GoalRecord & {
 };
 
 type GoalInsert = GoalRecord & {
+  /** The learner gave material, so its first lesson comes from there. */
+  hasMaterial?: boolean;
   /** The learner reaches this goal's plan without a reveal, so none is owed. */
   planShown?: boolean;
   replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
@@ -77,6 +80,15 @@ export async function insertGoalWithPlan(tx: TransactionClient, goal: GoalInsert
   await oweGoalPreparation(tx, { goalId: goal.id, userId: goal.userId });
 }
 
+function getNewTargetLanguage({
+  draft,
+  examBlueprintId,
+  testedLanguage,
+}: Pick<GoalInsert, "draft" | "testedLanguage"> & { examBlueprintId: string | null | undefined }) {
+  const tested = examBlueprintId ? testedLanguage : null;
+  return tested ?? draft.targetLanguage ?? getCertificateLanguage(draft) ?? null;
+}
+
 /** Owes no preparation, for a seeded goal, which is written as already prepared. */
 export async function insertGoalRecords(
   tx: TransactionClient,
@@ -85,6 +97,7 @@ export async function insertGoalRecords(
     courseStart,
 
     draft,
+    hasMaterial = false,
     id,
     input,
     keptReading,
@@ -119,28 +132,39 @@ export async function insertGoalRecords(
     kind: draft.kind,
   });
 
+  const start = {
+    audience: (courseStart ? courseStart.audience : audience) ?? null,
+    contentCountry: country.contentCountry,
+    details: {
+      ...withoutCoreDetails(details),
+      ...(draft.kind === "language" && { levelTest: { sortsOptions: true } }),
+      ...getCountryDetails(country, details),
+      ...(breadth && { breadth }),
+      ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),
+      ...(courseStart && { courseStart: courseStart.details }),
+    },
+    kind: draft.kind,
+    language: draft.language,
+    primaryCourseId: draft.primaryCourseId ?? null,
+    targetLanguage: getNewTargetLanguage({ draft, examBlueprintId, testedLanguage }),
+    title: draft.title,
+    userId,
+  };
+
+  const opening = planShown
+    ? null
+    : await resolveReadyOpening(tx, { ...start, hasMaterial, productId: null });
+
   await tx.goal.create({
     data: {
-      audience: courseStart ? courseStart.audience : audience,
+      ...start,
+      ...opening,
       audienceChoice,
-      contentCountry: country.contentCountry,
-
-      details: {
-        ...withoutCoreDetails(details),
-        ...(draft.kind === "language" && { levelTest: { sortsOptions: true } }),
-        ...getCountryDetails(country, details),
-        ...(breadth && { breadth }),
-        ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),
-        ...(courseStart && { courseStart: courseStart.details }),
-      },
       displayName: draft.displayName ?? defaultDisplayName(draft),
       examBlueprintId,
       id,
-      kind: draft.kind,
-      language: draft.language,
       ...toCardColumns(card),
       planRevealedAt: planShown ? new Date() : null,
-      primaryCourseId: draft.primaryCourseId ?? null,
       prompt: draft.prompt,
       replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
@@ -148,14 +172,8 @@ export async function insertGoalRecords(
 
       subjectIsDiscipline,
       targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
-      targetLanguage:
-        (examBlueprintId ? testedLanguage : null) ??
-        draft.targetLanguage ??
-        getCertificateLanguage(draft),
       targetRegion: draft.targetRegion ?? null,
       timezone: input.timeZone ?? null,
-      title: draft.title,
-      userId,
     },
   });
 
@@ -303,18 +321,17 @@ export async function createGoal(
         return unchanged(decision);
       }
 
+      const sourceIds = material?.sourceIds ?? sentSourceIds;
+
       await insertGoalWithPlan(transaction, {
         ...record,
         card,
         draft: material && !isExplanation ? withCardMaterialIntent({ draft, material }) : draft,
+        hasMaterial: sourceIds.length > 0,
         planShown: record.sourcePlanId !== undefined,
       });
 
-      await linkMaterial(transaction, {
-        goalId: id,
-        sourceIds: material?.sourceIds ?? sentSourceIds,
-        userId,
-      });
+      await linkMaterial(transaction, { goalId: id, sourceIds, userId });
 
       if (record.select) {
         const activeGoalId = isExplanation

@@ -6,10 +6,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
-import {
-  type AnalyticsGoalKind,
-  type AnalyticsPlatform,
-} from "../../../analytics/shared-properties";
+import { type AnalyticsPlatform } from "../../../analytics/shared-properties";
 import { trackLearnerEvents } from "../../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../../cache/tags";
@@ -28,7 +25,9 @@ import { toIsoDate } from "../../../plans/path/plan-date";
 import { withPlannableDate } from "../../../plans/target-date-range";
 import { type GoalUnderstandingView, type OnboardingDraftView } from "../onboarding-contract";
 import { goalUnderstandingViewSchema } from "../onboarding-view-schemas";
+import { getClassifiedKind } from "./classified-kind";
 import { readDraftSources } from "./draft-material";
+import { readDraftOpening } from "./draft-opening";
 import { type FoundExam } from "./exam-facts";
 import { getMaterialIntent } from "./material-intent";
 import { getLearnerToday, getUnderstoodAim, toUnderstandingView } from "./understanding-view";
@@ -226,12 +225,13 @@ export async function toDraftView({
     userId: draft.userId,
   });
 
-  const activeGoalsLeft = await countActiveGoalsLeft({
-    tier: viewer?.tier ?? "guest",
-    userId: draft.userId,
-  });
+  const [activeGoalsLeft, opening] = await Promise.all([
+    countActiveGoalsLeft({ tier: viewer?.tier ?? "guest", userId: draft.userId }),
+    readDraftOpening({ draft, goalId, understanding }),
+  ]);
 
   return {
+    ...opening,
     activeGoalsLeft,
     generationId: draft.runId,
     goalId,
@@ -330,20 +330,4 @@ export async function completeDraft({
   }
 
   return saved.draft;
-}
-
-function getClassifiedKind(understanding: GoalUnderstandingView): AnalyticsGoalKind | "declined" {
-  switch (understanding.status) {
-    case "goals":
-      return understanding.goals[0]?.draft.kind ?? "learn";
-    case "explain":
-      return "explain";
-    case "instrument":
-      return "learn";
-    case "unclear":
-    case "unsafe":
-      return "declined";
-    default:
-      return "declined";
-  }
 }

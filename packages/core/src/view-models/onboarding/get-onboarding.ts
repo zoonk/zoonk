@@ -8,7 +8,7 @@ import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { readCourseStart } from "../../goals/course-start-details";
 import { type GoalView } from "../../goals/goal-contract";
-import { readGoalOpening } from "../../goals/goal-opening";
+import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
@@ -122,6 +122,8 @@ function chooseOnboardingSteps({
   notice,
   profile,
   profileState,
+  started,
+  tailor,
   view,
 }: {
   bookedExam: boolean;
@@ -132,8 +134,14 @@ function chooseOnboardingSteps({
   notice: Awaited<ReturnType<typeof findExamNotice>>;
   profile: Awaited<ReturnType<typeof findLearningProfileView>>;
   profileState: Awaited<ReturnType<typeof readProfileQuestionState>>;
+  started: boolean;
+  tailor?: boolean;
   view: GoalView;
-}) {
+}): OnboardingStep[] {
+  if (started && !tailor) {
+    return ["plan"];
+  }
+
   const stepOptions = {
     goal: {
       dateProblem: dateProblem?.kind ?? null,
@@ -161,10 +169,13 @@ export async function getPathOnboarding({
   goalId,
   includeCurrentTest = false,
   locale = "en",
+  tailor,
 }: {
   goalId: string;
   includeCurrentTest?: boolean;
   locale?: SupportedLocale;
+  /** Every step still ahead, also once the first lesson was started. */
+  tailor?: boolean;
 }): Promise<OnboardingResult> {
   const owned = await findOwnedGoal(goalId);
 
@@ -180,21 +191,29 @@ export async function getPathOnboarding({
     getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) }),
   );
 
-  const [profile, activeGoalId, goalIds, notice, planReadiness, firstLesson, warmUp, profileState] =
-    await Promise.all([
-      findLearningProfileView({
-        knownProfile: readLearningProfile(userId),
-        readRecentCountries,
-        userId,
-      }),
-      findActiveGoalId(userId),
-      findOnboardingGoalIds(goal),
-      findExamNotice({ details, goal, goalDate, today }),
-      readPlanReadiness({ goalId: goal.id, userId }),
-      readGoalOpening({ lessonId: goal.openingLessonId, userId }),
-      readWarmUpState(goal.warmUpId),
-      readProfileQuestionState(userId),
-    ]);
+  const [
+    profile,
+    activeGoalId,
+    goalIds,
+    notice,
+    planReadiness,
+    { firstLesson, started },
+    warmUp,
+    profileState,
+  ] = await Promise.all([
+    findLearningProfileView({
+      knownProfile: readLearningProfile(userId),
+      readRecentCountries,
+      userId,
+    }),
+    findActiveGoalId(userId),
+    findOnboardingGoalIds(goal),
+    findExamNotice({ details, goal, goalDate, today }),
+    readPlanReadiness({ goalId: goal.id, userId }),
+    readGoalOpening(goal),
+    readWarmUpState(goal.warmUpId),
+    readProfileQuestionState(userId),
+  ]);
 
   const [earlierGoals, [view]] = await Promise.all([
     prisma.goal.count({ where: { id: { notIn: goalIds }, userId } }),
@@ -223,6 +242,8 @@ export async function getPathOnboarding({
     notice,
     profile,
     profileState,
+    started,
+    tailor,
     view,
   });
 

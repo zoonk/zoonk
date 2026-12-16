@@ -7,6 +7,7 @@ import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { getPathOnboarding } from "./get-onboarding";
 
@@ -95,9 +96,9 @@ describe(getPathOnboarding, () => {
 
     await expect(Promise.all(goals.map((goal) => readFirstLesson(goal.id)))).resolves.toStrictEqual(
       [
-        { id: writing.id, status: "writing", title: "Why birds sing at dawn" },
-        { id: ready.id, status: "ready", title: ready.title },
-        { id: setAside.id, status: "stopped", title: setAside.title },
+        { id: writing.id, minutes: 4, status: "writing", title: "Why birds sing at dawn" },
+        { id: ready.id, minutes: 4, status: "ready", title: ready.title },
+        { id: setAside.id, minutes: 4, status: "stopped", title: setAside.title },
       ],
     );
   });
@@ -145,6 +146,39 @@ describe(getPathOnboarding, () => {
     const stopped = await goalFixture({ openingLessonId: setAside.id, userId: user.id });
 
     await expect(readFirstLesson(stopped.id)).resolves.toMatchObject({ status: "stopped" });
+  });
+
+  it("leaves only the plan once the learner opened the first lesson, unless they ask to tailor it", async () => {
+    const [user, lesson] = await Promise.all([
+      userFixture(),
+      libraryLessonFixture({ contentStatus: "completed" }),
+    ]);
+
+    const goal = await goalFixture({
+      details: { answered: [] },
+      openingLessonId: lesson.id,
+      userId: user.id,
+    });
+
+    const open = (startedAt: Date) =>
+      lessonRunFixture({ lessonId: lesson.id, startedAt, userId: user.id });
+
+    const readSteps = async (tailor?: boolean) => {
+      const result = await getPathOnboarding({ goalId: goal.id, tailor });
+      return result.status === "ready" ? result.onboarding.steps : [];
+    };
+
+    mockSession(user.id);
+
+    await open(new Date(goal.createdAt.getTime() - 1000));
+    const setup = await readSteps();
+
+    expect(setup).toContain("level");
+
+    await open(new Date(goal.createdAt.getTime() + 1000));
+
+    await expect(readSteps()).resolves.toStrictEqual(["plan"]);
+    await expect(readSteps(true)).resolves.toStrictEqual(setup);
   });
 
   it("reports the goal's first lesson as done once this learner finished it, not a capsule of it", async () => {

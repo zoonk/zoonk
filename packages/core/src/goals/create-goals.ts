@@ -19,6 +19,7 @@ import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
+import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
 import { type CardPlace, type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
@@ -29,6 +30,7 @@ import {
   type GoalView,
 } from "./goal-contract";
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
+import { readGoalOpening } from "./read-goal-opening";
 
 type CreateOrigin = {
   courseStart?: CourseGoalOrigin;
@@ -41,7 +43,13 @@ type SharedCreateInput = GoalCreateInput;
 export type GoalRefusal = { decision: RefusedUsage; index: number };
 
 type GoalCreateResult<View = GoalView> =
-  | { goals: View[]; refused: GoalRefusal[]; status: "created" }
+  | {
+      /** The main goal's, as saved on it; null while none is picked. */
+      firstLesson: OnboardingFirstLesson | null;
+      goals: View[];
+      refused: GoalRefusal[];
+      status: "created";
+    }
   | { refused: GoalRefusal[]; status: "refused" }
   | { status: "invalidReference" }
   | { status: "unauthorized" };
@@ -289,8 +297,16 @@ async function saveGoals({
       }),
     );
 
+  const main = goals[0];
+
+  const [opening, views] = await Promise.all([
+    main ? readGoalOpening(main) : null,
+    loadGoalViews({ activeGoalId, goals }),
+  ]);
+
   return {
-    goals: await loadGoalViews({ activeGoalId, goals }),
+    firstLesson: opening?.firstLesson ?? null,
+    goals: views,
     refused: results.refused,
     status: "created",
   };
