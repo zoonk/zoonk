@@ -75,7 +75,7 @@ async function graphGoalFixture({
         area: planSkills[index]?.area ?? null,
         lessons: 1,
         name: skill.name,
-        phase: planSkills[index]?.phase ?? 0,
+        round: planSkills[index]?.phase ?? 0,
         skillId: skill.id,
         weight: null,
       })),

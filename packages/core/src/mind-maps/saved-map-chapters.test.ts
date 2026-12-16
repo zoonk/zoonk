@@ -36,7 +36,7 @@ function noticeSubject(name: string, topic: string, shortName?: string) {
 }
 
 function graphSkill(skill: { id: string; name: string }, area: string) {
-  return { area, lessons: 1, name: skill.name, phase: 0, skillId: skill.id };
+  return { area, lessons: 1, name: skill.name, round: 0, skillId: skill.id };
 }
 
 /**

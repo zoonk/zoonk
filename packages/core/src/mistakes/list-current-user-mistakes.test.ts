@@ -152,10 +152,10 @@ describe(listCurrentUserMistakes, () => {
         data: {
           graph: {
             phases: [{ name: "Removed" }, { name: "Kept" }],
-            skills: [removed, kept].map((skill, phase) => ({
+            skills: [removed, kept].map((skill, round) => ({
               lessons: 1,
               name: skill?.name,
-              phase,
+              round,
               skillId: skill?.id,
             })),
           },
@@ -220,10 +220,10 @@ describe(listCurrentUserMistakes, () => {
         data: {
           graph: {
             phases: [{ name: "Removed" }, { name: "Kept" }],
-            skills: skills.map((skill, phase) => ({
+            skills: skills.map((skill, round) => ({
               lessons: 1,
               name: skill.name,
-              phase,
+              round,
               skillId: skill.id,
             })),
           },

@@ -19,8 +19,8 @@ const AREAS = ["Matemática", "Natureza", "Humanas"] as const;
 const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
 const SKILLS = AREAS.flatMap((area) => [
-  { area, lessons: 6, phase: 0, topic: `${area}: fundamentos` },
-  { area, lessons: 6, phase: 1, topic: `${area}: aplicação` },
+  { area, lessons: 6, round: 0, topic: `${area}: fundamentos` },
+  { area, lessons: 6, round: 1, topic: `${area}: aplicação` },
 ]);
 
 async function setup({

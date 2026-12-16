@@ -15,8 +15,8 @@ function exam(items: ChapterLesson[]): ChapterOrder {
     focused: false,
     lessons: 1,
     name: skillId ?? "",
-    phase: 0,
     reduced: false,
+    round: 0,
     skillId: skillId ?? "",
     weight: null,
   }));

@@ -131,7 +131,7 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: unitOf(index) }))),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, round: unitOf(index) }))),
     },
     phases: [{ name: arriving.title }, { name: renting.title }],
   });

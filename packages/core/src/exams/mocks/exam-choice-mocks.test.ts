@@ -84,7 +84,7 @@ async function setup(examChoices: readonly { group: string; subjects: string[] }
         area,
         lessons: 1,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

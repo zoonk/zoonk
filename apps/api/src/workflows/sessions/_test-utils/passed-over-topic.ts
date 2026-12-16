@@ -42,7 +42,7 @@ export async function passedOverTopic() {
           area: "Biologia",
           lessons: 1,
           name: nucleus.name,
-          phase: 0,
+          round: 0,
           skillId: nucleus.id,
           weight: null,
         },

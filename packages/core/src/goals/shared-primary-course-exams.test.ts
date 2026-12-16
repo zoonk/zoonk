@@ -80,7 +80,7 @@ async function sharedCourse({
             courseIds: [course.id],
             lessons: skill.id === missing.id ? 20 * (index + 1) : 1,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             topics: [`${skill.name} for exam ${index}`],
             weight: skill.id === missing.id ? index + 1 : 1,

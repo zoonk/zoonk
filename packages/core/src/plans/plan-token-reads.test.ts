@@ -67,7 +67,7 @@ describe("a plan worked out while the learner changes what it's planned from", (
             area: "Physics",
             lessons: 8,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },

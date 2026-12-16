@@ -25,7 +25,7 @@ async function examGoalFixture() {
     graph: {
       phases: [{ milestone: null, name: "Phase 1" }],
       skills: [
-        { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+        { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
       ],
     },
   });
@@ -40,7 +40,7 @@ async function examGoalFixture() {
 }
 
 function graphSkill(area: string, skill: { id: string; name: string }) {
-  return { area, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null };
+  return { area, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null };
 }
 
 function readPlacement(goalId: string) {

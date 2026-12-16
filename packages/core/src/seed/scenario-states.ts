@@ -5,6 +5,7 @@ import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pe
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
 import { parsePlanGraph } from "../plans/path/plan-state";
+import { toStoredGraph } from "../plans/path/stored-graph";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-rules";
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
 
@@ -111,7 +112,7 @@ async function makeGoalNarrow(goalId: string) {
       where: { id: goalId },
     }),
     prisma.plan.update({
-      data: { connectionsCheckedAt: new Date(), graph: { ...graph, skills } },
+      data: { connectionsCheckedAt: new Date(), graph: toStoredGraph({ ...graph, skills }) },
       where: { id: goal.plan.id },
     }),
   ]);

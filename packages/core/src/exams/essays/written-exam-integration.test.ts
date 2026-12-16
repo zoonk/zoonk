@@ -67,7 +67,7 @@ async function setup(structure = CGU) {
         area: "Writing",
         lessons: 1,
         name: writing.name,
-        phase: 0,
+        round: 0,
         skillId: writing.id,
         weight: null,
       },

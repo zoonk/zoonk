@@ -103,7 +103,7 @@ async function builtGoal({
       courseIds: [course.id],
       lessons: 3,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       weight: 3,
     })),
@@ -306,7 +306,7 @@ async function storedExamGraph() {
         courseIds: [examCourse.id],
         lessons: 2,
         name: english.name,
-        phase: 0,
+        round: 0,
         skillId: english.id,
         weight: 1,
       },
@@ -322,7 +322,7 @@ async function storedExamGraph() {
         lessons: 3,
         name: functions.name,
         outcome: true,
-        phase: 0,
+        round: 0,
         skillId: functions.id,
         topics: ["Funções"],
         weight: 4,
@@ -332,7 +332,7 @@ async function storedExamGraph() {
         courseIds: [examCourse.id, mathCourse.id],
         lessons: 4,
         name: reading.name,
-        phase: 1,
+        round: 1,
         skillId: reading.id,
         weight: null,
       },
@@ -405,7 +405,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
           lessons: 3,
           name: functions.name,
           outcome: true,
-          phase: 0,
+          round: 0,
           skillId: functions.id,
           topics: ["Funções"],
           weight: 4,
@@ -415,7 +415,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
           courseIds: [examCourse.id],
           lessons: 2,
           name: english.name,
-          phase: 0,
+          round: 0,
           skillId: english.id,
           weight: 1,
         },
@@ -424,7 +424,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
           courseIds: [examCourse.id],
           lessons: 4,
           name: reading.name,
-          phase: 1,
+          round: 1,
           skillId: reading.id,
           weight: null,
         },
@@ -474,7 +474,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       courseIds: [course.id],
       lessons: 2,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       ...(topics ? { topics } : {}),
       weight: 2,
@@ -595,7 +595,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
             courseIds: [course.id],
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },
@@ -637,8 +637,8 @@ async function placedChapter({
 
 const examGraphSkill = (
   skill: { id: string; name: string },
-  { area, courseIds, phase = 0 }: { area: string; courseIds?: string[]; phase?: number },
-) => ({ area, courseIds, lessons: 2, name: skill.name, phase, skillId: skill.id, weight: 2 });
+  { area, courseIds, round = 0 }: { area: string; courseIds?: string[]; round?: number },
+) => ({ area, courseIds, lessons: 2, name: skill.name, round, skillId: skill.id, weight: 2 });
 
 async function examOfTwoCourses() {
   const [blueprint, wholeCourse, subjectCourse, own, uncoursed, option, subject] =
@@ -668,7 +668,7 @@ async function examOfTwoCourses() {
     skills: [
       examGraphSkill(own, { area: "Linguagens", courseIds: [wholeCourse.id] }),
       examGraphSkill(uncoursed, { area: "Ciências Humanas" }),
-      examGraphSkill(subject, { area: "Matemática", courseIds: [subjectCourse.id], phase: 1 }),
+      examGraphSkill(subject, { area: "Matemática", courseIds: [subjectCourse.id], round: 1 }),
     ],
   };
 
@@ -755,7 +755,7 @@ describe("the part of an exam's graph a started course plans", () => {
     const reused = await findReusableCurriculum({ inputs, scope });
     const planned = reused ? toGoalPlanGraph(reused) : null;
 
-    expect(planned?.skills.map((skill) => [skill.skillId, skill.area, skill.phase])).toStrictEqual([
+    expect(planned?.skills.map((skill) => [skill.skillId, skill.area, skill.round])).toStrictEqual([
       [uncoursed.id, "Ciências Humanas", 0],
       [subject.id, "Matemática", 1],
     ]);
@@ -787,7 +787,7 @@ describe("the part of an exam's graph a started course plans", () => {
       ],
       skills: [
         examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] }),
-        examGraphSkill(algebra, { area: "Matemática", courseIds: [math.id], phase: 1 }),
+        examGraphSkill(algebra, { area: "Matemática", courseIds: [math.id], round: 1 }),
       ],
     };
 
@@ -1026,7 +1026,7 @@ async function claimedGraph(
       courseIds: [course.id],
       lessons: 12,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       weight: null,
     })),

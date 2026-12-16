@@ -100,7 +100,7 @@ async function anytimeSetup({
         area: areaOf(index),
         lessons: 1,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

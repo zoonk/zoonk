@@ -26,7 +26,7 @@ export function followNoticeGraph({
 
     const next = prior.slice(index + 1).find((later) => noticeIds.has(later.skillId));
     const at = next ? skills.findIndex((item) => item.skillId === next.skillId) : -1;
-    const kept = { ...skill, phase: Math.min(skill.phase, Math.max(0, graph.phases.length - 1)) };
+    const kept = { ...skill, round: Math.min(skill.round, Math.max(0, graph.phases.length - 1)) };
 
     if (at === -1) {
       skills.push(kept);

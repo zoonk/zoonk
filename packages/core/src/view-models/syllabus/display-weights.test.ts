@@ -87,7 +87,7 @@ describe("complete displayed exam weights", () => {
           area: names[index],
           lessons: 2,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
         })),
       },

@@ -42,7 +42,7 @@ describe(withCourseLessonOrder, () => {
       graph: {
         phases: [{ milestone: null, name: "Basics" }],
         skills: [
-          { area: null, lessons: 3, name: TAG.name, phase: 0, skillId: TAG.id, weight: null },
+          { area: null, lessons: 3, name: TAG.name, round: 0, skillId: TAG.id, weight: null },
         ],
       },
       items: [],

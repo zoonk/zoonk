@@ -77,7 +77,7 @@ function toItem({
   saved: ReadonlyMap<string, BuiltPathItem>;
   subjects: ReadonlyMap<string, LessonSubject>;
 }): BuiltPathItem {
-  const { chapterId, key, kind, lessonId, phase, skillId, title } = unit;
+  const { chapterId, key, kind, lessonId, skillId, title } = unit;
   const previous = saved.get(key);
   const subject = skillId ? subjects.get(skillId) : undefined;
   const finished = previous && isWorkFinished(previous.status);
@@ -91,7 +91,7 @@ function toItem({
     kind,
     lessonId,
     lessons: finished ? previous.lessons : (unit.lessons ?? null),
-    phase,
+    phase: unit.round,
     skillId,
     status: previous?.status ?? "todo",
     title,

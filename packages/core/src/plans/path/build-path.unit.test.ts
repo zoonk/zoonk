@@ -4,7 +4,7 @@ import { type PlanGraphSkill, parsePlanSettings } from "../path/plan-state";
 import { type BuildPathInput, buildPath } from "./build-path";
 
 function skill(skillId: string, fields: Partial<PlanGraphSkill> = {}): PlanGraphSkill {
-  return { area: null, lessons: 6, name: skillId, phase: 0, skillId, weight: null, ...fields };
+  return { area: null, lessons: 6, name: skillId, round: 0, skillId, weight: null, ...fields };
 }
 
 function pathInput(overrides: Partial<BuildPathInput> = {}): BuildPathInput {
@@ -15,7 +15,7 @@ function pathInput(overrides: Partial<BuildPathInput> = {}): BuildPathInput {
         { milestone: null, name: "Foundations" },
         { milestone: null, name: "Build" },
       ],
-      skills: [skill("a"), skill("b"), skill("c", { phase: 1 })],
+      skills: [skill("a"), skill("b"), skill("c", { round: 1 })],
     },
     items: [],
     lessons: [],

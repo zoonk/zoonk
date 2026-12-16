@@ -22,9 +22,9 @@ import {
 } from "./placement-steps";
 
 const CHAIN: PlacementSkill[] = [
-  { id: "funcoes", order: 0, phase: 0, prerequisiteIds: [], sectionTitle: "Math" },
-  { id: "graficos", order: 1, phase: 0, prerequisiteIds: ["funcoes"], sectionTitle: "Math" },
-  { id: "modelos", order: 2, phase: 0, prerequisiteIds: ["graficos"], sectionTitle: "Math" },
+  { id: "funcoes", order: 0, prerequisiteIds: [], round: 0, sectionTitle: "Math" },
+  { id: "graficos", order: 1, prerequisiteIds: ["funcoes"], round: 0, sectionTitle: "Math" },
+  { id: "modelos", order: 2, prerequisiteIds: ["graficos"], round: 0, sectionTitle: "Math" },
 ];
 
 const CLAIMED: PlacementSkill[] = [
@@ -33,32 +33,32 @@ const CLAIMED: PlacementSkill[] = [
     foundation: true,
     id: "adm-atos",
     order: 0,
-    phase: 0,
     prerequisiteIds: [],
+    round: 0,
     sectionTitle: "Administrative law",
   },
   {
     band: "intermediate",
     id: "adm-licitacoes",
     order: 1,
-    phase: 1,
     prerequisiteIds: ["adm-atos"],
+    round: 1,
     sectionTitle: "Administrative law",
   },
   {
     band: "beginner",
     id: "pt-ortografia",
     order: 2,
-    phase: 0,
     prerequisiteIds: [],
+    round: 0,
     sectionTitle: "Portuguese",
   },
   {
     band: "intermediate",
     id: "pt-sintaxe",
     order: 3,
-    phase: 1,
     prerequisiteIds: [],
+    round: 1,
     sectionTitle: "Portuguese",
   },
 ];
@@ -68,32 +68,32 @@ const CONTRADICTED: PlacementSkill[] = [
     band: "intermediate",
     id: "principles",
     order: 0,
-    phase: 0,
     prerequisiteIds: [],
+    round: 0,
     sectionTitle: "Law",
   },
   {
     band: null,
     id: "stateLaw",
     order: 1,
-    phase: 0,
     prerequisiteIds: ["principles"],
+    round: 0,
     sectionTitle: "Law",
   },
   {
     band: "beginner",
     id: "oversight",
     order: 2,
-    phase: 0,
     prerequisiteIds: [],
+    round: 0,
     sectionTitle: "Law",
   },
   {
     band: null,
     id: "audits",
     order: 3,
-    phase: 0,
     prerequisiteIds: ["oversight"],
+    round: 0,
     sectionTitle: "Law",
   },
 ];
@@ -143,8 +143,8 @@ describe(readSkillStatuses, () => {
     const skills = ["first", "next"].map((id, order) => ({
       id,
       order,
-      phase: 0,
       prerequisiteIds: [],
+      round: 0,
       sectionTitle: "Law",
     }));
 
@@ -319,10 +319,10 @@ const learners = record({
     foundation: skill.foundation,
     id: `s${index}`,
     order: index,
-    phase: index < phaseSplit ? 0 : 1,
     prerequisiteIds: skill.prerequisites
       .slice(0, index)
       .flatMap((isPrerequisite, earlier) => (isPrerequisite ? [`s${earlier}`] : [])),
+    round: index < phaseSplit ? 0 : 1,
     sectionTitle: skill.area,
   })),
 }));

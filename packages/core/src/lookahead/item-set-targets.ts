@@ -38,13 +38,13 @@ export async function pickItemSetTargets({
     return [];
   }
 
-  const { blueprint, firstPhase, graph, listening } = plan;
+  const { blueprint, firstRound, graph, listening } = plan;
 
   const needed = mockSkillIds && new Set(mockSkillIds);
 
   const firstSkills = graph.skills.filter(
     (skill) =>
-      (needed ? needed.has(skill.skillId) : skill.phase === firstPhase) &&
+      (needed ? needed.has(skill.skillId) : skill.round === firstRound) &&
       !listening.has(skill.skillId),
   );
 

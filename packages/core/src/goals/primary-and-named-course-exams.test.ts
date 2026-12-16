@@ -57,7 +57,7 @@ async function primaryAndNamedCourse() {
               courseIds: [shared.id],
               lessons: 1,
               name: band.skill.name,
-              phase: 0,
+              round: 0,
               skillId: band.skill.id,
               topics: [band.skill.name],
               weight: 1,

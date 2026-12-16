@@ -12,9 +12,9 @@ import {
 import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 import { type PathLinkOutline } from "./plan-link-contract";
 
-function countLessons({ graph, phase }: { graph: PlanGraph; phase?: number }): number {
+function countLessons({ graph, round }: { graph: PlanGraph; round?: number }): number {
   return graph.skills
-    .filter((skill) => phase === undefined || skill.phase === phase)
+    .filter((skill) => round === undefined || skill.round === round)
     .reduce((total, skill) => total + skill.lessons, 0);
 }
 
@@ -47,7 +47,7 @@ async function readLink(planId: string) {
       language: plan.goal.language,
       lessons: size?.lessonCount ?? countLessons({ graph }),
       phases: graph.phases.map((phase, index) => ({
-        lessons: countLessons({ graph, phase: index }),
+        lessons: countLessons({ graph, round: index }),
         milestone: phase.milestone,
         name: phase.name,
       })),

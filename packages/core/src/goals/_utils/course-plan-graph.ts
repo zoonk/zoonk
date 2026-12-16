@@ -139,7 +139,7 @@ export function toCoursePlanGraph({
           name: skill.name,
           outcome: evidence?.outcome,
           outlined: true,
-          phase: levels.indexOf(chapter.level),
+          round: levels.indexOf(chapter.level),
           skillId: skill.id,
           topics: examGraph && !evidence ? [] : evidence?.topics,
           weight: evidence?.weight ?? null,
@@ -153,7 +153,7 @@ export function toCoursePlanGraph({
     ...(examGraph?.extraSkills && {
       extraSkills: examGraph.extraSkills.map((skill) => ({
         ...skill,
-        phase: Math.max(0, levels.length - 1),
+        round: Math.max(0, levels.length - 1),
       })),
     }),
     phases: levels.map((level) => ({ milestone: null, name: names[level] })),

@@ -28,7 +28,7 @@ describe(loadGoalCurriculumInputs, () => {
       courseFixture({ language: "pt", title: "Cálculo vetorial" }),
     ]);
 
-    const skill = { area: null, lessons: 1, phase: 0, weight: null };
+    const skill = { area: null, lessons: 1, round: 0, weight: null };
 
     await planFixture({
       goalId: goal.id,

@@ -39,7 +39,7 @@ async function examGoal() {
     graph: {
       phases: [{ milestone: null, name: "Foundations" }],
       skills: [
-        { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: 1 },
+        { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 1 },
       ],
     },
   });

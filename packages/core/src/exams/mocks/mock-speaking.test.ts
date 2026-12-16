@@ -82,7 +82,7 @@ async function speakingSetup() {
           area: "Lectura",
           lessons: 1,
           name: reading.name,
-          phase: 0,
+          round: 0,
           skillId: reading.id,
           weight: null,
         },

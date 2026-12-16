@@ -91,7 +91,7 @@ export async function loadMeasuredSkills({
       seen.add(skillId);
 
       skills.push({
-        areaId: `phase:${skill.phase}`,
+        areaId: `phase:${skill.round}`,
         memberSkillIds: [skillId],
         section: getSkillArea({ graph, skill }),
         skillId,

@@ -126,7 +126,7 @@ export async function examTestGoalFixture({
         area: skill.area,
         lessons: 1,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

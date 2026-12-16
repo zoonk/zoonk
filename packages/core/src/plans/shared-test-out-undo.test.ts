@@ -29,7 +29,7 @@ async function setup(status: "active" | "paused" = "active") {
     phases: ["Basics", "Next steps"],
     skills: [
       { area: "Math", lessons: 6 },
-      { area: "Math", lessons: 6, phase: 1 },
+      { area: "Math", lessons: 6, round: 1 },
     ],
   });
 

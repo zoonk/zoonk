@@ -21,7 +21,7 @@ async function datedPlanFixture() {
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Fundamentals" }],
-        skills: [{ lessons: 2, name: "Fundamentals", outlined: true, phase: 0, skillId: skill.id }],
+        skills: [{ lessons: 2, name: "Fundamentals", outlined: true, round: 0, skillId: skill.id }],
       },
       inputsKey: null,
     }),

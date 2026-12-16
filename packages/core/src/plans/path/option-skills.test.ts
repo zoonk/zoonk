@@ -12,8 +12,8 @@ import { type PlanGraph, parsePlanGraph } from "./plan-state";
 const ENGLISH = "Lengua Extranjera: inglés";
 const FRENCH = "Lengua Extranjera: francés";
 
-function skill(skillId: string, area: string, phase = 0) {
-  return { area, lessons: 2, name: skillId, phase, skillId, weight: null };
+function skill(skillId: string, area: string, round = 0) {
+  return { area, lessons: 2, name: skillId, round, skillId, weight: null };
 }
 
 const GRAPH: PlanGraph = {
@@ -88,13 +88,13 @@ describe(addSharedOptionSkills, () => {
       ...GRAPH,
       skills: GRAPH.skills
         .filter((item) => item.area !== ENGLISH && item.area !== FRENCH)
-        .map((item) => (item.skillId === "history" ? { ...item, phase: 1 } : item)),
+        .map((item) => (item.skillId === "history" ? { ...item, round: 1 } : item)),
     };
 
     const graph = addSharedOptionSkills({ areas: new Set([FRENCH]), graph: old, shared: GRAPH });
 
     expect(ids(graph)).toStrictEqual(["reading", "fr-1", "history", "essay"]);
-    expect(graph.skills.find((item) => item.skillId === "fr-1")?.phase).toBe(0);
+    expect(graph.skills.find((item) => item.skillId === "fr-1")?.round).toBe(0);
   });
 });
 

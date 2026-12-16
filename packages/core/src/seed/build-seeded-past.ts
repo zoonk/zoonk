@@ -154,7 +154,7 @@ async function fillBoss({
   const plan = await loadGoalPlan(goal.id);
 
   const skillIds = plan.skills
-    .filter((skill) => skill.phase === item.phase)
+    .filter((skill) => skill.round === item.phase)
     .map((skill) => skill.id);
 
   const candidates = await loadCheckpointCandidates({

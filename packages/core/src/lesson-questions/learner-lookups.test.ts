@@ -44,8 +44,8 @@ async function plannedLearner({ open = true }: { open?: boolean } = {}) {
   const library = await planLibraryFixture({
     phases: ["Math", "Biology"],
     skills: [
-      { area: "Math", lessons: 2, phase: 0 },
-      { area: "Biology", lessons: 2, phase: 1 },
+      { area: "Math", lessons: 2, round: 0 },
+      { area: "Biology", lessons: 2, round: 1 },
     ],
   });
 

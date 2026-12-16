@@ -330,7 +330,7 @@ describe("course certificates", () => {
         goalId: fixture.goal.id,
         items: [{ ...todo, skillIds: [todo.skillId ?? ""] }],
         knownSkillIds: new Set([todo.skillId ?? "", placed.id]),
-        placedSkills: [{ id: placed.id, phase: 0 }],
+        placedSkills: [{ id: placed.id, round: 0 }],
         testedOutAt: new Date(),
         timeZone: TIME_ZONE,
       }),
@@ -357,7 +357,7 @@ describe("course certificates", () => {
         goalId: fixture.goal.id,
         items: [{ ...todo, skillIds: [todo.skillId ?? ""] }],
         knownSkillIds: new Set([todo.skillId ?? "", placed.id]),
-        placedSkills: [{ id: placed.id, phase: 0 }],
+        placedSkills: [{ id: placed.id, round: 0 }],
         testedOutAt: new Date(),
         timeZone: TIME_ZONE,
       }),
@@ -863,7 +863,7 @@ async function sharedLevelsPlan({ shared = true }: { shared?: boolean } = {}) {
     graph: {
       skills: plannedSkills([
         { ...basics, lessons: 8 },
-        { ...advanced, lessons: 6, phase: 1 },
+        { ...advanced, lessons: 6, round: 1 },
       ]).map((skill) => ({ ...skill, courseIds: [course.id], outlined: true })),
     },
     items: [
@@ -942,7 +942,7 @@ describe("a course level, its skills where its course teaches them", () => {
       graph: {
         skills: plannedSkills([
           { ...basics, lessons: 6 },
-          { ...advanced, lessons: 6, phase: 1 },
+          { ...advanced, lessons: 6, round: 1 },
         ]).map((skill) => ({ ...skill, outlined: true })),
       },
       items: [
@@ -961,7 +961,7 @@ describe("a course level, its skills where its course teaches them", () => {
           skillIds: item.skillId ? [item.skillId] : [],
         })),
         knownSkillIds: new Set([basics.id]),
-        placedSkills: [{ id: basics.id, phase: 0 }],
+        placedSkills: [{ id: basics.id, round: 0 }],
         testedOutAt: new Date(),
         timeZone: TIME_ZONE,
       }),

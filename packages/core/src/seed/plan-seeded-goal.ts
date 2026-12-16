@@ -98,7 +98,7 @@ async function addTestedOutStandIns({
       completedAt: testOut.completedAt,
       kind: "lesson" as const,
       lessons: standIns.get(skill.skillId) ?? null,
-      phase: skill.phase,
+      phase: skill.round,
       planId: plan.id,
       position: lastPosition + 1 + index,
       skillId: skill.skillId,

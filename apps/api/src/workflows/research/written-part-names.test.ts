@@ -70,7 +70,7 @@ async function learnerOf({
           lessons: 1,
           name: "Write a full solution",
           outcome: true,
-          phase: 0,
+          round: 0,
           skillId: crypto.randomUUID(),
         },
       ],

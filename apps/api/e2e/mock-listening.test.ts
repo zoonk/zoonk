@@ -82,7 +82,7 @@ async function createListeningExamGoal(userId: string) {
         area: entry.area,
         lessons: 1,
         name: entry.skill.name,
-        phase: 0,
+        round: 0,
         skillId: entry.skill.id,
         weight: null,
       })),

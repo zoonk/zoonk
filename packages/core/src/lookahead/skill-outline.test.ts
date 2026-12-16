@@ -44,7 +44,7 @@ async function farPlan({ beginner = 2, isAnonymous = false } = {}) {
         courseIds: [course.id],
         lessons: 12,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

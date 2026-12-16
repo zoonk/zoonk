@@ -170,7 +170,7 @@ async function lawGoal() {
       graph: {
         phases: [{ name: "Basics" }],
         skills: [
-          { area: "Law", lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: 3 },
+          { area: "Law", lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 3 },
         ],
       },
     }),

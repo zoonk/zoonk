@@ -39,14 +39,14 @@ async function examGoal() {
   const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id });
 
   const layout = [
-    { area: "Reading", phase: 0, weight: 5 },
-    { area: "Reading", phase: 0, weight: 3 },
-    { area: "Reading", phase: 0, weight: 1 },
-    { area: "Reading", phase: 0, weight: 4 },
-    { area: "Law", phase: 0, weight: 2 },
-    { area: "Law", phase: 0, weight: 1 },
-    { area: "Math", phase: 0, weight: 9 },
-    { area: "History", phase: 1, weight: 9 },
+    { area: "Reading", round: 0, weight: 5 },
+    { area: "Reading", round: 0, weight: 3 },
+    { area: "Reading", round: 0, weight: 1 },
+    { area: "Reading", round: 0, weight: 4 },
+    { area: "Law", round: 0, weight: 2 },
+    { area: "Law", round: 0, weight: 1 },
+    { area: "Math", round: 0, weight: 9 },
+    { area: "History", round: 1, weight: 9 },
   ];
 
   await planFixture({
@@ -60,7 +60,7 @@ async function examGoal() {
         area: layout[index]?.area ?? null,
         lessons: 1,
         name: skill.name,
-        phase: layout[index]?.phase ?? 0,
+        round: layout[index]?.round ?? 0,
         skillId: skill.id,
         weight: layout[index]?.weight ?? null,
       })),

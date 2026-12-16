@@ -40,7 +40,7 @@ async function createLearner() {
           courseIds: [course.id],
           lessons: size,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),

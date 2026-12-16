@@ -37,7 +37,7 @@ export async function readItemExamPlan(goalId: string) {
   }
 
   const graph = parsePlanGraph(goal.plan?.graph);
-  const firstPhase = Math.min(...graph.skills.map((skill) => skill.phase));
+  const firstRound = Math.min(...graph.skills.map((skill) => skill.round));
 
   const blueprint = await toLearnerBlueprint({
     blueprint: goal.examBlueprint,
@@ -50,7 +50,7 @@ export async function readItemExamPlan(goalId: string) {
     graph,
   });
 
-  return { blueprint, firstPhase, graph, listening };
+  return { blueprint, firstRound, graph, listening };
 }
 
 export type PlacementItemExam = {

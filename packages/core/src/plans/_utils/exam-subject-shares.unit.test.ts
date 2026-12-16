@@ -16,7 +16,7 @@ function graphOf(areas: string[]): PlanGraph {
       area,
       lessons: 4,
       name: `Skill ${index}`,
-      phase: 0,
+      round: 0,
       skillId: `skill-${index}`,
       weight: 3,
     })),

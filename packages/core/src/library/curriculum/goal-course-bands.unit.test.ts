@@ -53,7 +53,7 @@ describe(groupGoalCourseBands, () => {
     expect(result[1]?.bands.map((band) => band.level)).toStrictEqual(["beginner", "intermediate"]);
 
     expect(result[1]?.bands[0]).toStrictEqual({
-      firstPhase: 2,
+      firstRound: 2,
       level: "beginner",
       skills: [
         {
@@ -133,7 +133,7 @@ describe(toGoalCourses, () => {
 
     expect(courseA?.bands).toStrictEqual([
       {
-        firstPhase: 2,
+        firstRound: 2,
         level: "beginner",
         skills: [
           {

@@ -51,7 +51,7 @@ export async function learnerGoalFixture({
     goalId: goal.id,
     graph: {
       phases: named,
-      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: phaseOf[index] }))),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, round: phaseOf[index] }))),
     },
     phases: named,
   });

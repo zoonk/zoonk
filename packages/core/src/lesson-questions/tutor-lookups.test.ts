@@ -547,7 +547,7 @@ describe(lookUpTutorData, () => {
 });
 
 function graphSkill(skill: { id: string; name: string }, area: string) {
-  return { area, lessons: 2, name: skill.name, phase: 0, skillId: skill.id };
+  return { area, lessons: 2, name: skill.name, round: 0, skillId: skill.id };
 }
 
 async function oabLearner() {

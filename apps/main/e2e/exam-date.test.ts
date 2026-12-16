@@ -62,7 +62,7 @@ async function createTopic({ chapterId, position }: { chapterId: string; positio
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
   ]);
 
-  return { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null };
+  return { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null };
 }
 
 async function openExamPlan(

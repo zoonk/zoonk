@@ -218,7 +218,7 @@ describe("the buddy on a screen inside a goal", () => {
       graph: {
         phases: [],
         skills: [
-          { goalConnection: sentence, lessons: 1, name: skill.name, phase: 0, skillId: skill.id },
+          { goalConnection: sentence, lessons: 1, name: skill.name, round: 0, skillId: skill.id },
         ],
       },
     });

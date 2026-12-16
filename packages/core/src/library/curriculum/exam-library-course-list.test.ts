@@ -25,7 +25,7 @@ async function saveExamGraph(placed: readonly { courseId: string; skillId: strin
           courseIds: [courseId],
           lessons: 4,
           name: "Fixture skill",
-          phase: 0,
+          round: 0,
           skillId,
           topics: [],
           weight: 3,

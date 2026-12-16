@@ -128,7 +128,7 @@ describe(getPathProgressView, () => {
             area: "Math",
             lessons: 1,
             name: skill.name,
-            phase: index < 2 ? 0 : 1,
+            round: index < 2 ? 0 : 1,
             skillId: skill.id,
             weight: index === 1 ? 5 : 1,
           })),

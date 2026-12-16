@@ -58,7 +58,7 @@ async function createToolGoal(userId: string) {
           area: null,
           lessons: LESSONS,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },

@@ -65,11 +65,11 @@ export async function listGoalFieldItemTargets({
 }): Promise<FieldItemTarget[]> {
   const plan = await prisma.plan.findUnique({ select: { graph: true }, where: { goalId } });
   const { skills } = parsePlanGraph(plan?.graph);
-  const firstPhase = Math.min(...skills.map((skill) => skill.phase));
+  const firstRound = Math.min(...skills.map((skill) => skill.round));
 
   return findSkillsWithoutFieldItems({
     field,
-    skillIds: skills.filter((skill) => skill.phase === firstPhase).map((skill) => skill.skillId),
+    skillIds: skills.filter((skill) => skill.round === firstRound).map((skill) => skill.skillId),
   });
 }
 

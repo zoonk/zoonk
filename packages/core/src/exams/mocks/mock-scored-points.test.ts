@@ -136,7 +136,7 @@ async function setup(examStructure: object = structure({ p2Points: 2 })) {
         area: AREAS[index]?.name ?? "",
         lessons: 1,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

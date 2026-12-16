@@ -128,7 +128,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
         area,
         lessons: 1,
         name,
-        phase: 0,
+        round: 0,
         skillId: id(name),
         ...(written && area === "Extended-Response Problems" ? { outcome: true } : {}),
       })),
@@ -217,7 +217,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
           goalId: goal.id,
           graph: {
             skills: [
-              { area: skill.name, lessons: 1, name: skill.name, phase: 0, skillId: skill.id },
+              { area: skill.name, lessons: 1, name: skill.name, round: 0, skillId: skill.id },
             ],
           },
         });

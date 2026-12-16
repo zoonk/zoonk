@@ -187,7 +187,7 @@ describe(loadGoalPlannerLessons, () => {
             courseIds: [course.id],
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },
@@ -205,7 +205,7 @@ describe(loadGoalPlannerLessons, () => {
 describe(chooseExamOptionSkills, () => {
   it("loads the same exam estimates for plans with different saved sizes", async () => {
     const blueprint = await choiceBlueprintFixture();
-    const item = { area: MATH, name: "Algebra", phase: 0, skillId: "algebra", weight: 1 };
+    const item = { area: MATH, name: "Algebra", round: 0, skillId: "algebra", weight: 1 };
     const option = { ...item, area: ENGLISH, name: "Read a passage", skillId: "reading" };
     const own = { ...item, lessons: 3, name: "Practice", skillId: "private-skill" };
 

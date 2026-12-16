@@ -523,7 +523,7 @@ describe(freshnessWorkflow, () => {
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Basics" }],
-        skills: [{ lessons: 2, name: skill.name, phase: 0, skillId: skill.id }],
+        skills: [{ lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
       },
       phases: [],
     });
@@ -766,7 +766,7 @@ describe(freshnessWorkflow, () => {
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Basics" }],
-        skills: [{ lessons: 2, name: skill.name, phase: 0, skillId: skill.id }],
+        skills: [{ lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
       },
       phases: [],
     });
@@ -948,7 +948,7 @@ describe(freshnessWorkflow, () => {
       courseIds: [course.id],
       lessons: 5,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: knownTopics,
       weight: 3,
@@ -1058,7 +1058,7 @@ describe(freshnessWorkflow, () => {
               courseIds: [course.id],
               lessons: 5,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
             },
           ],

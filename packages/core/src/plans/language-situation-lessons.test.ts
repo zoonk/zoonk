@@ -98,7 +98,7 @@ async function aimedGoal({
         courseIds: [courseId],
         lessons: skill.lessons,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

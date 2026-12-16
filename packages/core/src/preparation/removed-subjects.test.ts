@@ -44,11 +44,11 @@ describe("preparation after taking a subject out", () => {
             graph: {
               phases: subjects.map((name) => ({ name })),
               skills: [
-                ...skills.map((skill, phase) => ({
-                  area: source === "phaseArea" && phase === 0 ? undefined : subjects[phase],
+                ...skills.map((skill, round) => ({
+                  area: source === "phaseArea" && round === 0 ? undefined : subjects[round],
                   lessons: 1,
                   name: skill.name,
-                  phase,
+                  round,
                   skillId: skill.id,
                   topics: [skill.name],
                 })),
@@ -56,7 +56,7 @@ describe("preparation after taking a subject out", () => {
                   area: "Past basics",
                   lessons: 1,
                   name: advanced.name,
-                  phase: 4,
+                  round: 4,
                   skillId: advanced.id,
                   topics: [advanced.name],
                 },

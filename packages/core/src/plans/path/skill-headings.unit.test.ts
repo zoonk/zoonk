@@ -5,7 +5,7 @@ import { listSkillHeadings } from "./skill-headings";
 const HUMANITIES = "Ciências Humanas";
 
 function skill(skillId: string, attrs: Partial<PlanGraphSkill>): PlanGraphSkill {
-  return { area: HUMANITIES, lessons: 3, name: skillId, phase: 0, skillId, weight: null, ...attrs };
+  return { area: HUMANITIES, lessons: 3, name: skillId, round: 0, skillId, weight: null, ...attrs };
 }
 
 const subject = {

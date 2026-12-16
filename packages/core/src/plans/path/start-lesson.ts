@@ -4,7 +4,7 @@ import { listBuiltOnSkills } from "./skill-order";
 /**
  * The lesson already being written for the learner to open first stays first while the plan still
  * holds it: only its place moves, so the plan covers the same lessons. It never jumps an earlier
- * phase, its own skill's earlier lessons or a skill its skill builds on.
+ * round, its own skill's earlier lessons or a skill its skill builds on.
  */
 export function putStartLessonFirst({
   lessonId,
@@ -31,7 +31,7 @@ export function putStartLessonFirst({
 
   const waits = ahead.some(
     (unit) =>
-      unit.phase < start.phase ||
+      unit.round < start.round ||
       unit.skillId === start.skillId ||
       (unit.skillId !== null && builtOn.has(unit.skillId)),
   );

@@ -8,7 +8,7 @@ const GRAPH: PlanGraph = {
     area,
     lessons: 1,
     name: area,
-    phase: 0,
+    round: 0,
     skillId: String(index),
     weight: null,
   })),

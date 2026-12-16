@@ -27,7 +27,7 @@ export async function followWithOutdatedSummary(examBlueprintId: string) {
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Basics" }],
-      skills: [{ lessons: 2, name: skill.name, phase: 0, skillId: skill.id }],
+      skills: [{ lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
     },
     phases: [],
   });

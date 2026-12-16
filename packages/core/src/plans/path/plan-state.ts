@@ -1,4 +1,5 @@
 import { CourseLevel } from "@zoonk/db/enums";
+import { isJsonObject } from "@zoonk/utils/json";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
@@ -35,8 +36,15 @@ const graphPhaseSchema = z.object({
   name: z.string(),
 });
 
+/** A graph saved before `round` existed holds it as `phase`. */
+function withRound(skill: unknown): unknown {
+  return isJsonObject(skill) && skill.round === undefined
+    ? { ...skill, round: skill.phase }
+    : skill;
+}
+
 /** `weight` is the exam weight, 1 to 5, or null. */
-const graphSkillSchema = z.object({
+const graphSkillFields = z.object({
   area: z.string().nullable().default(null),
   courseIds: z.array(z.string()).optional(),
   domain: z
@@ -59,7 +67,11 @@ const graphSkillSchema = z.object({
   outlined: z.boolean().optional(),
   /** A language plan leaves it out because the learner's level already covers it. */
   pastLevel: z.boolean().optional(),
-  phase: z.int().min(0),
+  /**
+   * The pass over the material it belongs to: the simple version or an exam's foundations first (0),
+   * deeper later.
+   */
+  round: z.int().min(0),
   skillId: z.string(),
   subject: z.string().optional(),
   /** The source's topic texts exactly, so the syllabus can tick each one; absent when unknown. */
@@ -67,7 +79,12 @@ const graphSkillSchema = z.object({
   weight: z.number().nullable().default(null),
 });
 
-const optionSkillSchema = graphSkillSchema.extend({ after: z.string().nullable().default(null) });
+const graphSkillSchema = z.preprocess(withRound, graphSkillFields);
+
+const optionSkillSchema = z.preprocess(
+  withRound,
+  graphSkillFields.extend({ after: z.string().nullable().default(null) }),
+);
 
 export const planGraphSchema = z.object({
   courseOutline: z

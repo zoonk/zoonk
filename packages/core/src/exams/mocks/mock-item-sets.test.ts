@@ -59,7 +59,7 @@ async function setsSetup() {
     graph: {
       phases: [{ milestone: null, name: "Basics" }],
       skills: [
-        { area: SUBJECT, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+        { area: SUBJECT, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
       ],
     },
   });

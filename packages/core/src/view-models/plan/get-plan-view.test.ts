@@ -125,7 +125,7 @@ describe(getPlanTabPathView, () => {
           area: "Quantum physics",
           lessons: 20,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
         })),
       },

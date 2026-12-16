@@ -196,7 +196,7 @@ export async function linkExplanationToGoal({
     graph: {
       phases: [{ milestone: null, name: title }],
       skills: [
-        { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+        { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
       ],
     },
   });

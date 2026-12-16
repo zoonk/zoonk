@@ -83,7 +83,7 @@ function addSharedExtras(graph: PlanGraph, shared: readonly PlanGraphSkill[]): P
     .filter((skill) => !existing.has(skill.skillId))
     .map((skill) => ({
       ...skill,
-      phase: Math.min(skill.phase, Math.max(0, graph.phases.length - 1)),
+      round: Math.min(skill.round, Math.max(0, graph.phases.length - 1)),
     }));
 
   return missing.length === 0

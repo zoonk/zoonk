@@ -33,7 +33,7 @@ async function createFarGoal({ userId }: { userId: string }) {
           courseIds: [course.id],
           lessons: 12,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },

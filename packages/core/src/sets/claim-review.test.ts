@@ -31,11 +31,11 @@ async function passedOverBasics() {
   const library = await planLibraryFixture({
     phases: ["Basics", "Deeper"],
     skills: [
-      { area: "English", lessons: 2, phase: 0 },
-      { area: "English", lessons: 2, phase: 0 },
-      { area: "English", builds: 0, lessons: 2, phase: 1 },
-      { area: "English", builds: 1, lessons: 2, phase: 1 },
-      { area: "Law", lessons: 4, phase: 0 },
+      { area: "English", lessons: 2, round: 0 },
+      { area: "English", lessons: 2, round: 0 },
+      { area: "English", builds: 0, lessons: 2, round: 1 },
+      { area: "English", builds: 1, lessons: 2, round: 1 },
+      { area: "Law", lessons: 4, round: 0 },
     ],
   });
 
