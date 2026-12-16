@@ -60,7 +60,7 @@ describe("words a change puts on a screen", () => {
   it("asks about them on every platform, and not in tests", () => {
     assert.deepEqual(
       names([
-        file("packages/learn/src/shell/level-link.tsx", ['<span>{t("Yellow")}</span>']),
+        file("packages/learn/src/shell/level-link.tsx", ["<span>{colorName(level.color)}</span>"]),
         file("apps/apple/Zoonk/Navigation/ShellToolbar.swift", ["Text(belt.shortTitle)"]),
         file("apps/android/core/ui/src/main/kotlin/Belt.kt", ["Text(stringResource(belt.label))"]),
         file("apps/apple/ZoonkTests/ShellTests.swift", ['Text("Yellow")']),

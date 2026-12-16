@@ -261,7 +261,7 @@ async function writeReadingSheet({ inputs, sheet }: { inputs: string[]; sheet: s
     "",
     ...sortLines(pictures, link),
     "",
-    `Then list every word the after shows and its before doesn't: a name beside a mark, a noun or a unit on a number, a label made longer, a line under a title or a row. For each, say what a learner would do wrong without it. "Nothing" makes it a finding, and its fix is to take the word off the screen (\`${WORDS}\`).`,
+    `Then list every word the change added to the interface: a name beside a mark, a noun or a unit on a number, a label made longer, a line under a title or a row. Content, a value that differs between the two learners and what only moved into view aren't added words. For each, say what a learner would do wrong without it. "Nothing" makes it a finding, and its fix is to take the word off the screen (\`${WORDS}\`).`,
     "",
     "## Report",
     "",

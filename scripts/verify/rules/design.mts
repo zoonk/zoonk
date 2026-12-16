@@ -3,10 +3,10 @@ import { type Rule, SCREEN, UI } from "./shared.mts";
 export const DESIGN_RULES: Rule[] = [
   {
     files: SCREEN,
-    line: /\bt(?:\.rich)?\(|\bmessage:|\bText\(|\bLabel\(|\bstringResource\(/u,
+    line: /\bt(?:\.rich)?\(|\bmessage:|>\{(?!children\b)[^{}]+\}<\/|\bText\(|\bLabel\(|\bstringResource\(/u,
     name: "Words on a screen",
     question:
-      'For each one a learner sees on an app screen: what would they do wrong without it? "Nothing" means it goes, or becomes the accessible name. A name beside a mark, a unit or a noun on a number, a longer label or a line that says what something is makes the screen worse (zoonk-design\'s Words, An "unclear" finding).',
+      'For each one the interface adds to an app screen (never lesson or question text): what would a learner do wrong without it? "Nothing" means it goes, or becomes the accessible name. A name beside a mark, a unit or a noun on a number, a longer label or a line that says what something is makes the screen worse (zoonk-design\'s Words, An "unclear" finding).',
     role: "design",
   },
   {
