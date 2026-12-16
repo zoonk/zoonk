@@ -18,33 +18,13 @@ import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import {
-  MAX_SPOKEN_ANSWER_DURATION_MS,
-  MAX_SPOKEN_AUDIO_BYTES,
-  isSpokenAudioMediaType,
-} from "../spoken-answer-contract";
-import {
   type SpokenAnswerMatch,
   type SpokenWordResult,
   matchSpokenAnswer,
 } from "../spoken-answer-match";
-import { readPlayedMs } from "./played-length";
+import { type SpokenAudio } from "./spoken-audio";
 import { type TakeClips } from "./take-clips";
 import { needsSurnameCheck, transcriptReading } from "./transcript-reading";
-
-export type SpokenAudio = { bytes: Uint8Array; mediaType: string };
-
-export async function isValidSpokenAudio(audio: SpokenAudio): Promise<boolean> {
-  if (
-    audio.bytes.byteLength === 0 ||
-    audio.bytes.byteLength > MAX_SPOKEN_AUDIO_BYTES ||
-    !isSpokenAudioMediaType(audio.mediaType)
-  ) {
-    return false;
-  }
-
-  const playedMs = await readPlayedMs(audio.bytes);
-  return playedMs !== null && playedMs <= MAX_SPOKEN_ANSWER_DURATION_MS;
-}
 
 type HeardSentence = { match: SpokenAnswerMatch; transcript: string };
 

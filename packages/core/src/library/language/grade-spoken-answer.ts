@@ -22,11 +22,11 @@ import { getSession } from "../../users/get-session";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import { gradeSpokenRecording, readSpokenGrade } from "./_utils/grade-spoken-recording";
-import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
 import {
   recordSpokenLessonAnswer,
   toSpokenLessonAnswer,
 } from "./_utils/record-spoken-lesson-answer";
+import { type SpokenAudio, isValidSpokenAudio } from "./_utils/spoken-audio";
 import { TakeClips } from "./_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,

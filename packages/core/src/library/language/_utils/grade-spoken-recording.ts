@@ -3,9 +3,10 @@ import { inLearnerScript } from "../../../language/reading-script/_utils/learner
 import { type GradedRecording, toGradedRecording } from "../../../spoken-takes/_utils/held-takes";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
 import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
-import { type SpokenAudio, hearSpokenSentence } from "./hear-spoken-sentence";
+import { hearSpokenSentence } from "./hear-spoken-sentence";
 import { loadPracticeWords } from "./practice-words";
 import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
+import { type SpokenAudio } from "./spoken-audio";
 import { type TakeClips } from "./take-clips";
 
 export async function gradeSpokenRecording({
