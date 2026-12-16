@@ -2,6 +2,7 @@ import { type GatewayProviderOptions } from "@ai-sdk/gateway";
 import { type LanguageModelCallOptions } from "ai";
 import { getModelFamily } from "./_utils/model-family";
 import { getOfferedServiceTiers } from "./pricing/call-cost";
+import { TASK_WAITS } from "./task-waits";
 
 export type Reasoning = NonNullable<LanguageModelCallOptions["reasoning"]>;
 export type ImageGenerationQuality = "auto" | "low" | "medium" | "high";
@@ -205,7 +206,7 @@ export type ServiceTier = Extract<GatewayProviderOptions["serviceTier"], "flex" 
  */
 export type CallReuse = "bounded" | "library" | "personal";
 
-/** `learner` while a learner watches a wait, `soon` within minutes, `later` in hours or days. */
+/** `learner` blocks the next interaction, `soon` is needed within minutes, `later` can queue. */
 export type CallWait = "learner" | "later" | "soon";
 
 /**
@@ -224,17 +225,23 @@ export function chooseServiceTier({ wait }: { wait: CallWait }): ServiceTier | u
   return undefined;
 }
 
+export type TaskId = keyof typeof TASK_WAITS;
+
+export function taskServiceTier(task: TaskId): ServiceTier | undefined {
+  return chooseServiceTier({ wait: TASK_WAITS[task] });
+}
+
 /**
  * A provider refuses a tier its model doesn't offer (GPT-6.2 Sol has no flex), and the gateway then
  * retries the call on its own credits instead of our key. The first model in the chain that takes
  * tiers decides, since Anthropic's models take none.
  */
-function getOfferedServiceTier({
+export function getOfferedServiceTier({
   chain,
   serviceTier,
 }: {
   chain: readonly ChainModel[];
-  serviceTier?: ServiceTier;
+  serviceTier: ServiceTier | undefined;
 }): ServiceTier | undefined {
   const tiered = chain
     .map(({ model }) => getOfferedServiceTiers(model))
@@ -259,7 +266,7 @@ export function buildProviderOptions({
 }: {
   model: string;
   reasoning?: Reasoning;
-  serviceTier?: ServiceTier;
+  serviceTier: ServiceTier | undefined;
   speed?: ServedSpeed;
   useFallback: boolean;
   fallbackModels: readonly FallbackModel[];

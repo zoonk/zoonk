@@ -37,11 +37,11 @@ struct CertificateNameEditor: View {
         .foregroundStyle(Color(.foreground))
 
       HStack(spacing: 8) {
-        TextField(
+        LabeledTextField(
           text: $name,
           prompt: Text(
             "Your full name", tableName: "Certificates"
-          ).fieldPrompt()
+          )
         ) {
           label
         }

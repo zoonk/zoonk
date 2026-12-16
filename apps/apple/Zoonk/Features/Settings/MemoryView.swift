@@ -29,18 +29,6 @@ struct MemoryView: View {
               comment:
                 "Under memory's switch: what it gives, and what turning it off does to the notes listed"
             ))
-        } footer: {
-          SectionFooter {
-            if let deleted = changes.deletedFact {
-              MemoryUpdated(
-                changes: [MemoryUpdated.Change(fact: nil, previous: deleted.statement)],
-                status: changes.undoStatus
-              ) {
-                changes.undo(settings: settings)
-              }
-              .padding(.top, 4)
-            }
-          }
         }
 
         if changes.saveFailed {
@@ -86,6 +74,14 @@ struct MemoryView: View {
         }
       }
     }
+    .safeAreaBar(edge: .bottom) {
+      if let removal = changes.removal {
+        RemovalNotice(removal: removal, undo: { changes.undo(removal, settings: settings) }) {
+          changes.dismiss(removal)
+        }
+        .id(removal.id)
+      }
+    }
     .loads(settings.memory)
     .onDisappear { changes.leave() }
     .editTextSheet($editing)
@@ -124,6 +120,62 @@ struct MemoryView: View {
   }
 }
 
+private struct RemovalNotice: View {
+  let removal: MemoryChanges.Removal
+  let undo: () -> Void
+  let dismiss: () -> Void
+
+  @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+  @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+
+  var body: some View {
+    AccessibilityStack(spacing: 12, stackedSpacing: 4) {
+      switch removal.status {
+      case .changedSince:
+        FailureLine(
+          message: LocalizedStringResource("Couldn't undo. It changed since.", table: "Settings"),
+          reports: nil)
+      case .failed:
+        FailureLine(
+          message: LocalizedStringResource("Couldn't undo. Try again.", table: "Settings"))
+      default:
+        Text("Removed from memory", tableName: "Settings")
+      }
+
+      if removal.status != .changedSince {
+        BusyButton(isBusy: removal.status == .undoing, action: undo) {
+          Text(
+            "Undo", tableName: "Settings",
+            comment: "Undoes a change to what Zoonk remembers about the learner")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+
+      if voiceOver || switchControl {
+        Button(role: .close, action: dismiss)
+          .disabled(removal.status == .undoing)
+      }
+    }
+    .typeStyle(.note)
+    .padding(.horizontal)
+    .padding(.vertical, 8)
+    .panel()
+    .padding()
+    .keepsOffFold()
+    .onAppear {
+      if removal.status == nil {
+        announcePolitely(String(localized: "Removed from memory", table: "Settings"))
+      }
+    }
+    .task(id: removal.status) {
+      guard removal.status != .undoing, !voiceOver, !switchControl else { return }
+      try? await Task.sleep(for: .seconds(8))
+      if !Task.isCancelled { dismiss() }
+    }
+  }
+}
+
 /// What the learner changed in Memory and how it went: the page's, so leaving it ends what's still
 /// out and says nothing of it, and the next visit starts with no notice. The memory itself saves
 /// and stays in `SettingsStore`.
@@ -137,9 +189,15 @@ final class MemoryChanges {
     case deletion(String)
   }
 
-  /// "Memory updated", with its Undo.
-  private(set) var deletedFact: MemoryFact?
-  private(set) var undoStatus: MemoryUndo?
+  struct Removal: Equatable {
+    let id: Int
+    let fact: MemoryFact
+    var status: MemoryUndo?
+  }
+
+  private var removals: [Removal] = []
+  var removal: Removal? { removals.last }
+
   private var failed: Set<Control> = []
   @ObservationIgnored private var latest: [Control: Int] = [:]
   @ObservationIgnored private var lastRun = 0
@@ -175,8 +233,7 @@ final class MemoryChanges {
 
       switch result {
       case .done(let deleted):
-        self.deletedFact = deleted
-        self.undoStatus = nil
+        self.removals.append(Removal(id: run, fact: deleted))
         self.end(control, run: run, saved: true)
       case .failed?, nil:
         self.end(control, run: run, saved: false)
@@ -186,22 +243,25 @@ final class MemoryChanges {
     }
   }
 
-  func undo(settings: SettingsStore) {
-    guard let deleted = deletedFact, undoStatus?.canUndo ?? true else {
-      return
-    }
+  func dismiss(_ offer: Removal) {
+    removals.removeAll { $0 == offer }
+  }
 
-    undoStatus = .undoing
+  func undo(_ offer: Removal, settings: SettingsStore) {
+    guard removal == offer, offer.status?.canUndo ?? true else { return }
+
+    removals[removals.count - 1].status = .undoing
 
     tasks.run {
-      let status = await settings.undoDeletion(of: deleted)
+      let status = await settings.undoDeletion(of: offer.fact)
+      guard !Task.isCancelled, let index = self.removals.firstIndex(where: { $0.id == offer.id })
+      else { return }
 
-      // A deletion made meanwhile has its own notice and its own undo.
-      guard !Task.isCancelled, self.deletedFact?.id == deleted.id else {
-        return
+      if status == .undone || status == nil {
+        self.removals.remove(at: index)
+      } else {
+        self.removals[index].status = status
       }
-
-      self.undoStatus = status
     }
   }
 
@@ -209,8 +269,7 @@ final class MemoryChanges {
     tasks.cancel()
     failed = []
     latest = [:]
-    deletedFact = nil
-    undoStatus = nil
+    removals = []
   }
 
   private func begin(_ control: Control) -> Int {

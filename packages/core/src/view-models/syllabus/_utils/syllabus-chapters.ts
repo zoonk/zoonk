@@ -1,8 +1,7 @@
 import { getFarTopicSkill, sumPlannedLessons } from "../../../plans/_utils/stand-in-lessons";
-import { getWorkProgress, isWorkFinished } from "../../../plans/_utils/work-progress";
 import { isWritingItem } from "../../../plans/path/plan-item-rules";
 import { type SyllabusChapter } from "../syllabus-contract";
-import { uniquePlanItems } from "./subject-progress";
+import { getSubjectProgress, uniquePlanItems } from "./subject-progress";
 import { type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 
 export type KeyedChapter = SyllabusChapter & { key: string };
@@ -33,23 +32,17 @@ type UnnumberedChapter = Omit<KeyedChapter, "position">;
 function buildChapters({
   chapterTitles,
   items,
-  lessonsOf,
   nextKey,
   skillNames,
   taughtSkillIds,
 }: {
   chapterTitles: ReadonlyMap<string, string>;
   items: readonly SyllabusItem[];
-  /** How many lessons each item is (`countItemLessons`): a stand-in, the ones the plan teaches. */
-  lessonsOf: (item: SyllabusItem) => number;
   nextKey: string | null;
   skillNames: ReadonlyMap<string, string>;
   taughtSkillIds: ReadonlySet<string>;
 }): KeyedChapter[] {
   const keys = [...new Set(items.map((item) => chapterKeyOf(item)))];
-
-  const sum = (list: readonly SyllabusItem[]) =>
-    uniquePlanItems(list).reduce((total, item) => total + lessonsOf(item), 0);
 
   const chapters = keys.flatMap((key): UnnumberedChapter[] => {
     const inChapter = items.filter((item) => chapterKeyOf(item) === key);
@@ -60,8 +53,8 @@ function buildChapters({
       return [];
     }
 
-    const finished = inChapter.filter((item) => isWorkFinished(item.status));
-    const done = finished.length === inChapter.length;
+    const { lessonsDone, lessonsKnown, lessonsTotal } = getSubjectProgress(inChapter);
+    const done = lessonsDone + lessonsKnown === lessonsTotal;
     const standInTitle = first.skillId ? skillNames.get(first.skillId) : undefined;
     const writing = !written && isWritingItem(first) && !done;
 
@@ -72,9 +65,10 @@ function buildChapters({
         chapterId: written?.chapterId ?? null,
         far,
         key,
-        known: done && inChapter.every((item) => getWorkProgress(item.status) === "testedOut"),
-        lessonsDone: sum(finished),
-        lessonsTotal: sum(inChapter),
+        known: lessonsKnown === lessonsTotal,
+        lessonsDone: lessonsDone + lessonsKnown,
+        ...(lessonsKnown > 0 && { lessonsKnown }),
+        lessonsTotal,
         plannedLessons: writing ? sumPlannedLessons(inChapter) : null,
         skillId: getFarTopicSkill({ far, skillIds: [first.skillId], taughtSkillIds }),
         state: getChapterState({ done, key, nextKey }),
@@ -115,7 +109,7 @@ export function listSubjectChapters<Subject extends { own: readonly SyllabusItem
       .map(({ index, key }) => [key, index]),
   );
 
-  const all = subjects.flatMap((subject) => subject.own);
+  const all = uniquePlanItems(subjects.flatMap((subject) => subject.own));
 
   const listed = subjects.map((_, index) =>
     buildChapters({
@@ -144,7 +138,9 @@ export function getItemAreas({
   skills: readonly SyllabusSkill[];
 }): (item: SyllabusItem) => string | null {
   const skillAreas = new Map(skills.map((skill) => [skill.skillId, skill.area]));
-  const areaOf = (item: SyllabusItem) => (item.skillId ? skillAreas.get(item.skillId) : undefined);
+
+  const areaOf = (item: SyllabusItem) =>
+    item.subject?.area ?? (item.skillId ? skillAreas.get(item.skillId) : undefined);
 
   const chapterAreas = new Map(
     items

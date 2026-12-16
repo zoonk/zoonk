@@ -138,7 +138,7 @@ function ResetPlace({
   }
 
   return (
-    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-start">
+    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-stretch [&>div>button]:w-full">
       {onReset && (
         <Button
           aria-hidden={isSwapped || undefined}
@@ -202,7 +202,7 @@ export function SandboxRunBar({
   const t = useExtracted();
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 *:grow">
       {needsRetry({ problem, runtimeStatus }) ? (
         <Button
           disabled={isLocked}

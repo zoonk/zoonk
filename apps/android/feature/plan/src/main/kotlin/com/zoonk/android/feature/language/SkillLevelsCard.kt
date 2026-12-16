@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.plan.CEFR_LEVELS
 import com.zoonk.android.feature.plan.LevelRanges
 import com.zoonk.android.feature.plan.RangeRow
 import com.zoonk.android.feature.plan.RangeRows
@@ -117,7 +118,6 @@ fun parseCefrScore(label: String): Double? {
     return minOf(MAX_CEFR_SCORE, band + if (level.endsWith("+")) HALF_STEP else 0.0)
 }
 
-private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private const val MAX_CEFR_SCORE = 5.0
 private const val HALF_STEP = 0.5
 

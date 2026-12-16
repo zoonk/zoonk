@@ -21,7 +21,12 @@ import {
   renameWritingNames,
 } from "./rename-stored-names";
 import { renameWritingAttempts } from "./rename-writing-attempts";
-import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import {
+  listSettledAreaNames,
+  renameLessonSubjects,
+  settleStoredAreas,
+  storedSkills,
+} from "./settle-stored-areas";
 
 type RenameInput = {
   examBlueprintId: string;
@@ -30,11 +35,15 @@ type RenameInput = {
   outline: ReturnType<typeof toExamOutline>;
 };
 
+type PlanRenameInput = Omit<RenameInput, "names"> & {
+  names: Pick<ExamRenames, "areas" | "topics">;
+};
+
 const storedJson = z.record(z.string(), z.json());
 
 async function renameSharedGraphs(
   tx: TransactionClient,
-  { examBlueprintId, language, names, outline }: RenameInput,
+  { examBlueprintId, language, names, outline }: PlanRenameInput,
 ): Promise<void> {
   const graphs = await tx.examSkillGraph.findMany({
     select: { graph: true, id: true },
@@ -82,7 +91,7 @@ async function renameSharedGraphs(
 
 async function renamePlans(
   tx: TransactionClient,
-  { examBlueprintId, language, names, outline }: RenameInput,
+  { examBlueprintId, language, names, outline }: PlanRenameInput,
 ): Promise<void> {
   const plans = await tx.plan.findMany({
     select: { goal: { select: { userId: true } }, graph: true, id: true, settings: true },
@@ -107,9 +116,14 @@ async function renamePlans(
         });
       }
 
-      const settings = renameSettingNames(
-        renameSettingNames(plan.settings, names.areas),
-        listSettledAreaNames({ after: graph, before: renamed }),
+      const settled = listSettledAreaNames({ after: graph, before: renamed });
+      const settings = renameSettingNames(renameSettingNames(plan.settings, names.areas), settled);
+      const areas = new Map([...names.areas, ...settled]);
+
+      await renameLessonSubjects(
+        tx,
+        plan.id,
+        new Map([...areas].map(([from, to]) => [from, settled.get(to) ?? to])),
       );
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
@@ -286,14 +300,17 @@ export async function renameExamNames(
   const input = { examBlueprintId, language: getBaseLanguage(language), names, outline };
 
   await Promise.all([
-    changed.plans && renameSharedGraphs(tx, input),
+    changed.plans && renamePlanAreas(tx, input),
     changed.writing && renameWritingItems(tx, input),
     changed.writing && renameListeningSets(tx, input),
     changed.writing && renameWritingAttempts(tx, input),
-    changed.plans && renamePlans(tx, input),
     changed.results && renameResults(tx, input),
     changed.histories && renameHistories(tx, input),
     (changed.plans || changed.histories || changed.writing) &&
       renameLearnerRecords(tx, { ...input, names: names.areas }),
   ]);
+}
+
+export async function renamePlanAreas(tx: TransactionClient, input: PlanRenameInput) {
+  await Promise.all([renameSharedGraphs(tx, input), renamePlans(tx, input)]);
 }

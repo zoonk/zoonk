@@ -8,13 +8,38 @@ struct LanguageLevelBar: View {
 
   nonisolated static let bands = ["A1", "A2", "B1", "B2", "C1", "C2"]
   let value: Value
+  var start: String?
 
   static func share(_ score: Double) -> Double {
     score >= Double(bands.count - 1) ? 1 : (score + 0.5) / Double(bands.count)
   }
 
   var body: some View {
-    MeterParts(parts: Self.bands.indices.map { MeterParts.Part(fill: fill($0)) })
+    ZStack {
+      MeterParts(parts: Self.bands.indices.map { MeterParts.Part(fill: fill($0)) })
+      if let start {
+        HStack(spacing: 2) {
+          ForEach(Self.bands, id: \.self) { band in
+            Group {
+              if band == start {
+                Text(verbatim: start)
+                  .font(.caption.monospaced().weight(.medium))
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.6)
+                  .padding(.horizontal, 6)
+                  .padding(.vertical, 2)
+                  .foregroundStyle(.background)
+                  .background(Color.primary, in: Capsule())
+              } else {
+                Color.clear.frame(height: 0)
+              }
+            }
+            .frame(maxWidth: .infinity)
+          }
+        }
+      }
+    }
+    .accessibilityHidden(true)
   }
 
   private func fill(_ band: Int) -> MeterParts.Part.Fill {
@@ -33,7 +58,6 @@ struct LanguageLevelBar: View {
 
 struct LanguageLevelRanges: View {
   let ranges: [String: LevelRange]?
-  var captioned = false
   var stacked = false
 
   var body: some View {
@@ -47,12 +71,6 @@ struct LanguageLevelRanges: View {
       }
 
       row(skill)
-    }
-
-    // The caption under the rows is about every row: right under the last one, it would
-    // read as that row's own line.
-    if captioned {
-      RowDivider()
     }
   }
 

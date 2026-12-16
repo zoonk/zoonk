@@ -13,6 +13,7 @@ struct LanguageTestResultView: View {
   var onboarding = false
   /// Onboarding's: the learner's own language, which the app can switch to.
   var appLanguage: String?
+  var onRetake: (() -> Void)?
   let onContinue: () -> Void
   let onTestOut: () -> Void
 
@@ -22,15 +23,16 @@ struct LanguageTestResultView: View {
 
     ZoonkList {
       StepHeader(
-        title: restored
-          ? Text(PlacementTestCopy.lessonsSkipped(0))
-          : Text(
-            "Your \(Locale.current.languageName(targetLanguage)) level", tableName: "Onboarding"),
-        description: undo?.restored ?? lead.map { Text(verbatim: $0) })
+        title: restored ? Text(PlacementTestCopy.lessonsSkipped(0)) : title,
+        description: undo?.restored)
 
       Section {
         SkippedCaption(lessons: skipped) {
-          LanguageLevelRanges(ranges: result?.ranges, captioned: skipped > 0)
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(skills, id: \.self) { skill in
+              row(skill)
+            }
+          }
         }
       }
 
@@ -42,10 +44,16 @@ struct LanguageTestResultView: View {
         AppLanguageAction(language: appLanguage)
       }
 
-      if let testOutLevel, !onboarding {
+      if let onRetake {
+        Button(action: onRetake) { Text(PlacementTestCopy.takeTestAgain).softLink() }
+          .resultLinkRow()
+          .disabled(pressed != nil || undo?.request.isRunning == true)
+      }
+
+      if let testOutLevel, !onboarding, onRetake == nil, !restored {
         BusyButton(isBusy: pressed == .other, action: onTestOut) {
-          Text(verbatim: PlacementTestCopy.testOut(testOutLevel))
-            .underline()
+          Text("Take a test to skip \(testOutLevel)", tableName: "Onboarding")
+            .softLink()
         }
         .resultLinkRow()
         .disabled(pressed == .main || undo?.request.isRunning == true)
@@ -59,7 +67,7 @@ struct LanguageTestResultView: View {
         canContinue: undo?.request.isRunning != true,
         continueLabel: onboarding
           ? nil
-          : result?.nextLesson == nil || restored
+          : onRetake != nil || result?.nextLesson == nil || restored
             ? Text(TestCopy.done) : Text(TestCopy.startLesson),
         onContinue: onContinue)
     }
@@ -68,17 +76,62 @@ struct LanguageTestResultView: View {
     .environment(\.isSavingAnswer, pressed != nil || undo?.request.isRunning == true).testTop(.open)
   }
 
-  /// None when the test skipped lessons: the caption under the levels says so.
-  private var lead: String? {
-    if result?.lessonsSkipped ?? 0 > 0 {
-      return nil
-    }
+  private let skills: [LevelTest.Skill] = [.reading, .listening]
 
-    if result?.ranges?[LevelTest.Skill.reading.rawValue] != nil, result?.listeningUntested == true {
-      return String(localized: TestCopy.testAgainLater)
+  private var title: Text {
+    if let level = result?.startLevel {
+      return Text("Start at \(label(level))", tableName: "Onboarding")
     }
+    return Text(
+      "Your \(Locale.current.languageName(targetLanguage)) level", tableName: "Onboarding")
+  }
 
-    return String(
-      localized: "Your lessons keep adjusting as you answer.", table: "Onboarding")
+  private func label(_ code: String) -> String {
+    let name: String
+    switch code {
+    case "A1": name = String(localized: "Beginner", table: "Onboarding")
+    case "A2": name = String(localized: "Elementary", table: "Onboarding")
+    case "B1": name = String(localized: "Intermediate", table: "Onboarding")
+    case "B2": name = String(localized: "Upper intermediate", table: "Onboarding")
+    case "C1": name = String(localized: "Advanced", table: "Onboarding")
+    case "C2": name = String(localized: "Proficient", table: "Onboarding")
+    default: return code
+    }
+    return "\(code) (\(name))"
+  }
+
+  private func row(_ skill: LevelTest.Skill) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(verbatim: languageSkillName(skill.rawValue))
+        .accessibilityLabel(Text(verbatim: heading(skill)))
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+      if let range = result?.ranges?[skill.rawValue] {
+        if range.high == range.low {
+          Text(verbatim: label(range.low))
+        } else {
+          Text("\(label(range.low)) to \(label(range.high))", tableName: "Onboarding")
+        }
+        LanguageLevelBar(
+          value: .range(range),
+          start: undo?.restored == nil && result?.startingSkill == skill.rawValue
+            ? result?.startLevel : nil)
+      } else {
+        Text(TestCopy.notTested).foregroundStyle(.mutedForeground)
+      }
+    }
+    .typeStyle(.body.weight(.medium))
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.vertical, 12)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func heading(_ skill: LevelTest.Skill) -> String {
+    if undo?.restored == nil, result?.startingSkill == skill.rawValue {
+      return skill == .reading
+        ? String(localized: "Your reading answers set the starting level.", table: "Onboarding")
+        : String(localized: "Your listening answers set the starting level.", table: "Onboarding")
+    }
+    return languageSkillName(skill.rawValue)
   }
 }

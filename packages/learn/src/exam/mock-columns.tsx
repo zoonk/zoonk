@@ -123,7 +123,9 @@ function TakenColumn({
 
   const content = (
     <>
-      <ColumnLabel className={cn("text-foreground font-medium", crowded && CROWDED_PERCENT_CLASS)}>
+      <ColumnLabel
+        className={cn("text-foreground font-sans font-medium", crowded && CROWDED_PERCENT_CLASS)}
+      >
         {labeled && percent}
       </ColumnLabel>
       <span className={cn(BAR_CLASS, "bg-muted")}>
@@ -224,6 +226,15 @@ function ExamFlag() {
   );
 }
 
+export function useRightAnswers() {
+  const t = useExtracted();
+
+  return t({
+    description: "[accuracy-rate] The share of answers that were correct.",
+    message: "Right answers",
+  });
+}
+
 export function MockColumnsChart({ exam }: { exam: ExamView }) {
   const taken = exam.mocks.toSorted((one, other) => one.finishedAt.localeCompare(other.finishedAt));
   const running = exam.runningMocks;
@@ -254,6 +265,7 @@ export function hasMockColumns(exam: ExamView): boolean {
 
 export function MockColumns() {
   const t = useExtracted();
+  const rightAnswers = useRightAnswers();
   const { exam } = useExamScreen();
 
   if (!hasMockColumns(exam)) {
@@ -266,12 +278,7 @@ export function MockColumns() {
         <PageSectionTitle id={TITLE_ID}>{t("Mock exams")}</PageSectionTitle>
         {exam.mocks.length > 0 && (
           <PageSectionDetail>
-            {exam.scoring.method === "net"
-              ? t("Score")
-              : t({
-                  description: "[accuracy-rate] The share of answers that were correct.",
-                  message: "Right answers",
-                })}
+            {exam.mocks.every((mock) => mock.scoring === "net") ? t("Score") : rightAnswers}
           </PageSectionDetail>
         )}
       </PageSectionHeader>

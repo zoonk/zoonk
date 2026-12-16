@@ -1,5 +1,6 @@
 "use client";
 
+import { observeScrollBox } from "@zoonk/ui/lib/scroll-overflow";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
@@ -21,35 +22,7 @@ function useTakesFocus(ref: React.RefObject<HTMLDivElement | null>): boolean {
       setTakesFocus(box.scrollWidth > box.clientWidth + 1 && !box.querySelector(FOCUSABLE));
     };
 
-    // What's inside can be swapped for wider content (a program's next output) or stop taking
-    // focus (keys disabled after Check), so each change is checked again.
-    const resized = new ResizeObserver(check);
-
-    const watch = () => {
-      resized.disconnect();
-      resized.observe(box);
-
-      for (const child of box.children) {
-        resized.observe(child);
-      }
-
-      check();
-    };
-
-    watch();
-
-    const changed = new MutationObserver(watch);
-
-    changed.observe(box, {
-      attributeFilter: ["disabled", "href", "tabindex"],
-      childList: true,
-      subtree: true,
-    });
-
-    return () => {
-      resized.disconnect();
-      changed.disconnect();
-    };
+    return observeScrollBox({ box, check });
   }, [ref]);
 
   return takesFocus;

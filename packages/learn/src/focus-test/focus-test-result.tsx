@@ -15,7 +15,7 @@ import {
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusSubjects, OtherSubjects } from "./focus-test-subjects";
+import { FocusComparison, OtherSubjects } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
@@ -99,8 +99,13 @@ function FocusTestResult({
       subject={t("Focus test")}
       title={words.title({ focus, lessonsSkipped })}
     >
-      {focus && <FocusSubjects rows={focus.rows} subjects={focusTest.subjects} />}
-
+      {focus && (
+        <FocusComparison
+          applied={answer?.decision === "applied"}
+          focus={focus}
+          subjects={focusTest.subjects}
+        />
+      )}
       {focus && lessonsSkipped > 0 && (
         <p className="text-muted-foreground text-sm">
           {t(
@@ -174,7 +179,7 @@ export function FocusTestCheckpoint({
         pressed={decision}
         proposal={proposal}
         repriced={repriced !== null}
-        rows={focus.rows}
+        focus={focus}
         subjects={focusTest.subjects}
       />
     );

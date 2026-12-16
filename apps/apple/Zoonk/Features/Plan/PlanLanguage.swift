@@ -34,7 +34,7 @@ struct LessonLevelValue: View {
         .foregroundStyle(.mutedForeground)
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 4) {
         Text(verbatim: standing.lessonLabel)
-          .typeStyle(standing.level == nil ? .nextBlockTitle : .momentReadout)
+          .typeStyle(standing.level == nil ? .stepHeading : .momentReadout)
         if let target = standing.target {
           Text(verbatim: target.goalText)
             .typeStyle(.readoutTarget)
@@ -91,9 +91,13 @@ struct LanguageLevelSheet: View {
 
   let standing: LanguageStanding
   let assessment: PlacementTestResult?
+  var testRow: PlanTestRow? = nil
 
   var body: some View {
     ZoonkList {
+      if standing.level == nil, assessment == nil, let testRow {
+        Section { testRow }
+      }
       Section {
         SectionTitle(
           Text("Lesson level", tableName: "Plan", comment: "The level of the lessons in the plan")

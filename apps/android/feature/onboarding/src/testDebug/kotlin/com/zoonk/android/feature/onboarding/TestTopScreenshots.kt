@@ -111,11 +111,21 @@ class TestTopScreenshots(
             compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
         }
 
+    @Test
+    fun listeningMissing() = language("listening-missing", listeningQuestion())
+
     /** A message that didn't play: the row's own button is the retry, and the note only says why. */
     @Test
     fun listeningFailed() =
-        language("listening-failed", listeningQuestion()) {
+        language("listening-failed", listeningQuestion(audioUrl = "$CLIP?missing")) {
             compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
+        }
+
+    @Test
+    fun listeningReadFailed() =
+        language("listening-read-failed", listeningQuestion(audioPending = true)) { api ->
+            api.levelTestReadFailure = ApiException(ApiError.Network)
+            repeat(3) { compose.mainClock.advanceTimeBy(3500) }
         }
 
     @Test
@@ -147,7 +157,7 @@ class TestTopScreenshots(
         name: String,
         next: String?,
         answered: Int = 5,
-        act: () -> Unit = {},
+        act: (FakeOnboardingApi) -> Unit = {},
     ) {
         val api =
             FakeOnboardingApi().apply {
@@ -163,7 +173,7 @@ class TestTopScreenshots(
                     next?.let { levelTestOf(next = it, answered = answered, attemptId = ATTEMPT, canStop = true) }
                         ?: levelTestOf(answered = answered, attemptId = ATTEMPT)
             }
-        capture(name, api, act)
+        capture(name, api) { act(api) }
     }
 
     private fun capture(
@@ -221,7 +231,7 @@ class TestTopScreenshots(
                         .Builder()
                         .request(chain.request())
                         .protocol(Protocol.HTTP_1_1)
-                        .code(200)
+                        .code(if (chain.request().url.query == "missing") 404 else 200)
                         .message("")
                         .body("mp3".toResponseBody())
                         .build()

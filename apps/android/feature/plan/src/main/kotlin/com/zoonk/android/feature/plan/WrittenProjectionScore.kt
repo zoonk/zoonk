@@ -49,11 +49,7 @@ internal fun WrittenProjectionScore(
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (combined != null && max != null) {
             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    stringResource(R.string.plan_estimated_score),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                PreparationLabel(stringResource(R.string.plan_estimated_score))
                 PointsReadout(combined.low, combined.high, max, decimals = 0)
             }
         }

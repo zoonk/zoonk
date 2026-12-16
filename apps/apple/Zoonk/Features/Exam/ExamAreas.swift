@@ -42,11 +42,14 @@ struct BandScale: View {
   let min: Double
   let max: Double
   var size = Size.row
+  var previous: Double?
 
   var body: some View {
     let span = max - min
     let start = span > 0 ? Swift.min(1, Swift.max(0, (low - min) / span)) : 0
-    let width = span > 0 ? Swift.max(0.02, (high - low) / span) : 1
+    let end = span > 0 ? Swift.min(1, Swift.max(start, (high - min) / span)) : 1
+    let left = Swift.min(start, 0.98)
+    let width = Swift.max(0.02, end - left)
 
     VStack(spacing: 8) {
       Canvas { context, canvas in
@@ -56,10 +59,14 @@ struct BandScale: View {
         context.fill(
           Path(
             roundedRect: CGRect(
-              x: start * canvas.width, y: 0,
-              width: Swift.min(width, 1 - start) * canvas.width, height: canvas.height),
+              x: left * canvas.width, y: 0,
+              width: width * canvas.width, height: canvas.height),
             cornerRadius: canvas.height / 2),
           with: .color(.success))
+        if let previous, span > 0 {
+          let x = Swift.min(1, Swift.max(0, (previous - min) / span)) * (canvas.width - 2)
+          context.fill(Path(CGRect(x: x, y: 0, width: 2, height: canvas.height)), with: .foreground)
+        }
       }
       .frame(height: size == .page ? 10 : 6)
 

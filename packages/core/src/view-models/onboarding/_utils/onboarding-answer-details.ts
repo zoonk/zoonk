@@ -17,8 +17,39 @@ export type GoalAnswerInput = Exclude<
 
 type Details = Record<string, unknown>;
 
-const LEVEL_ANSWER_KEYS = new Set(["knownSubjects", "level", "placementRequested"]);
-const REASON_ANSWER_KEYS = new Set(["reason", "targetScore"]);
+const LEVEL_ANSWER_KEYS = ["knownSubjects", "level", "placementRequested"];
+const REASON_ANSWER_KEYS = ["reason", "reasonChoice", "targetScore"];
+const ROLE_ANSWER_KEYS = ["role", "targetPosition", "tasks"];
+
+/** What an answer can write, so a cleared or skipped field doesn't keep the one it replaces. */
+function getReplacedKeys({
+  details,
+  input,
+}: {
+  details: Details;
+  input: GoalAnswerInput;
+}): readonly string[] {
+  switch (input.question) {
+    case "level":
+      return LEVEL_ANSWER_KEYS;
+    case "reason":
+      return REASON_ANSWER_KEYS;
+    case "role":
+      return ROLE_ANSWER_KEYS;
+    case "target":
+      return [getTargetField(details)];
+    case "buddy":
+    case "contentCountry":
+    case "examChoice":
+    case "followUps":
+    case "placement":
+    case "purpose":
+    case "targetDate":
+      return [];
+    default:
+      return input satisfies never;
+  }
+}
 
 export function withoutReplacedAnswer({
   details,
@@ -27,15 +58,8 @@ export function withoutReplacedAnswer({
   details: Details;
   input: GoalAnswerInput;
 }): Details {
-  if (input.question === "reason") {
-    return Object.fromEntries(
-      Object.entries(details).filter(([key]) => !REASON_ANSWER_KEYS.has(key)),
-    );
-  }
-
-  return input.question === "level"
-    ? Object.fromEntries(Object.entries(details).filter(([key]) => !LEVEL_ANSWER_KEYS.has(key)))
-    : details;
+  const replaced = new Set(getReplacedKeys({ details, input }));
+  return Object.fromEntries(Object.entries(details).filter(([key]) => !replaced.has(key)));
 }
 
 function compactAnswers(answers: Record<string, string | null | undefined>): Details {

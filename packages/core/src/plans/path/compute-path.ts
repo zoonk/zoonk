@@ -72,6 +72,25 @@ export function getPathEffect({
   };
 }
 
+export function pathInputsKey({
+  goal,
+  items,
+  state,
+}: {
+  goal: Pick<PlanContext["goal"], "kind">;
+  items: BuiltPath["items"];
+  state: PlanState;
+}) {
+  return `path:${hashKeyed({
+    aim: state.goal.aim,
+    date: goal.kind === "exam" ? state.goal.targetDate : null,
+    graph: state.graph,
+    items: items.map(({ completedAt: _completedAt, id: _id, ...item }) => item),
+    languageFocus: state.goal.languageFocus,
+    settings: state.settings,
+  })}`;
+}
+
 export async function computePath({
   client,
   context,
@@ -101,24 +120,14 @@ export async function computePath({
   });
 
   const built = buildPath(loaded.input);
-  const { settings } = built;
   const saved = { ...state, graph: loaded.fullGraph, settings: built.settings };
-
-  const inputsKey = `path:${hashKeyed({
-    aim: state.goal.aim,
-    date: context.goal.kind === "exam" ? state.goal.targetDate : null,
-    graph: loaded.fullGraph,
-    items: built.items.map(({ completedAt: _completedAt, id: _id, ...item }) => item),
-    languageFocus: state.goal.languageFocus,
-    settings,
-  })}`;
 
   return {
     bases: loaded.bases,
     built,
     effect: getPathEffect({ built, context }),
     examSubjects: loaded.examSubjects,
-    inputsKey,
+    inputsKey: pathInputsKey({ goal: context.goal, items: built.items, state: saved }),
     pathSet: loaded.pathSet,
     reopenedItemIds: loaded.reopenedItemIds,
     state: saved,

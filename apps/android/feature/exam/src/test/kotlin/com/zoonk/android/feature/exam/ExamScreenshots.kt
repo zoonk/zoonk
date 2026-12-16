@@ -281,17 +281,17 @@ class ExamScreenshots {
             """
             "stage":"finalStretch","daysEstimated":true,"daysLeft":24,
             "days":[{"date":"2026-11-08","label":null,"startTime":"13:30"},{"date":"2026-11-15","label":null,"startTime":"13:30"}],
-            "noticeDay":{"date":"2026-11-22","estimated":true},
+            "noticeDay":{"date":"2026-11-22","dayNumber":1,"estimated":true},
             "runningMocks":[{"answered":12,"deadline":"${Clock.System.now() + 80.minutes}","id":"$BLOCK","number":3,"purpose":"practice","questions":45,
              "shape":{"area":"Mathematics","day":null,"kind":"area"}}],
             "mocks":[{"blockId":"$BLOCK","correct":52,"examQuestions":180,"finishedAt":"2026-10-20T15:00:00Z","measure":52,"number":2,
               "purpose":"practice","scoring":"irt","shape":{"area":null,"day":1,"kind":"full"},"total":90},
              {"blockId":null,"correct":36.5,"examQuestions":null,"finishedAt":"2026-10-01T15:00:00Z","measure":36.5,"number":1,
-              "purpose":"placement","scoring":"irt","shape":null,"total":90}],
+              "purpose":"planned","scoring":"irt","shape":null,"total":90}],
             "progress":{"improved":["Mathematics"],"needsWork":["Languages"],
              "subjects":[{"change":12,"name":"Mathematics","colorKey":"math","percents":[40,52]},{"change":-3,"name":"Languages","colorKey":"languages","percents":[48,45]},
               {"change":null,"name":"Natural Sciences","colorKey":"general","percents":[38]}],
-             "mocks":[{"finishedAt":"2026-10-01T15:00:00Z","number":1,"percent":41,"purpose":"placement","shape":null},
+             "mocks":[{"finishedAt":"2026-10-01T15:00:00Z","number":1,"percent":41,"purpose":"planned","shape":null},
               {"finishedAt":"2026-10-20T15:00:00Z","number":2,"percent":58,"purpose":"practice","shape":{"area":null,"day":1,"kind":"full"}}]},
             "format":[{"date":"2026-11-08","day":1,"minutes":330,"parts":[{"name":"Languages","questions":45,"written":false},
               {"name":"Human Sciences","questions":45,"written":false},{"name":"Essay","questions":null,"written":true}]},
@@ -306,7 +306,7 @@ class ExamScreenshots {
             PREPARING
                 .replace(""""daysEstimated":true""", """"daysEstimated":false""")
                 .replace(""""stage":"finalStretch"""", """"stage":"preparing"""")
-                .replace(""""noticeDay":{"date":"2026-11-22","estimated":true}""", """"noticeDay":null""")
+                .replace(""""noticeDay":{"date":"2026-11-22","dayNumber":1,"estimated":true}""", """"noticeDay":null""")
                 .replace(""""daysLeft":24""", """"daysLeft":${LocalDate.parse("2027-03-28").toEpochDay() - LocalDate.now().toEpochDay()}""")
                 .replace("2026-10-01T15:00:00Z", "${LocalDate.now().minusYears(1)}T15:00:00Z")
                 .replace(

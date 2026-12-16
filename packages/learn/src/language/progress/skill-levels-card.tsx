@@ -10,7 +10,7 @@ import { usePlanScreen } from "../../plan/plan-context";
 import { getLevelShare } from "../_utils/level-scale";
 import { useSkillName } from "../_utils/use-skill-name";
 import { LevelBar } from "../level-bar";
-import { LevelRanges } from "../level-test/level-test-parts";
+import { SavedLevelRanges } from "../level-test/level-test-parts";
 import { useLevelTestName } from "../level-test/use-level-test-name";
 import { NoLessonLevel } from "./level-value";
 
@@ -165,7 +165,7 @@ export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }
               <PageSectionTitle className="col-span-full">
                 {testName(progress.goal.targetLanguage)}
               </PageSectionTitle>
-              <LevelRanges aligned ranges={ranges} />
+              <SavedLevelRanges ranges={ranges} />
             </section>
           )}
         </div>

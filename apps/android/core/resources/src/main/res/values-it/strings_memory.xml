@@ -16,6 +16,7 @@
   "memory_empty": "4088260578d51e34a13144f16e2d3a1f9cadaa77869f2f42c746cbeb3fd17693",
   "memory_fact_options": "38f05b3ab48235538df2860ca0cb5295d902466dab2bf3164003f2b58bb1d158",
   "memory_fact_source": "92ea104036ccfdb28c411e90aa029ab87dae4a7933576cb9b4cf1071ef392c42",
+  "memory_removed": "feab62e0b6b5fb8fa3f2e948d1deca39b8f7156760d50737f0a5558beef16d61",
   "memory_save_failed": "314650bfb5a5edebd8709c2c38f78085de4a64ab169b69b4c9967310e797da66",
   "memory_source_call": "b295bd10f23aebca04ee685833fe91dc6eba79d452be7d3adc8e59f12285ffd8",
   "memory_source_chat": "882467a24f3b126331834325074ee828b7cdf73df43a3dd31f679dda68ed5612",
@@ -58,6 +59,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Scrivila in modo che ti rispecchi.</string>
     <string name="memory_edit_label">Cosa ricorda Zoonk</string>
+    <string name="memory_removed">Rimosso dalla memoria</string>
     <string name="memory_updated">Memoria aggiornata:</string>
     <plurals name="memory_updated_more">
         <item quantity="one">e %d altra modifica</item>
