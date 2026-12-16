@@ -484,8 +484,8 @@ struct SuggestionSheet<Content: View>: View {
 
 /// How tall a suggestion sheet's body is, so the sheet takes that height.
 @Observable final class SuggestionSheetSize {
+  /// Without the bar's note, which comes and goes over a body that keeps its opening height.
   var height: CGFloat?
-  /// What a note adds to a body that keeps its opening height.
   var noteRoom: CGFloat = 0
 }
 
@@ -501,6 +501,9 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
   @Environment(SuggestionSheetSize.self) private var size: SuggestionSheetSize?
 
   var body: some View {
+    let noteRoom = size?.noteRoom ?? 0
+    let isNoteMeasured = (note != nil) == (noteRoom > 0)
+
     ScrollView {
       VStack(alignment: .leading, spacing: 8) {
         content
@@ -513,21 +516,21 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
     .onScrollGeometryChange(for: CGFloat?.self) { geometry in
-      if !tracksHeight && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
+      if !isNoteMeasured
+        || !tracksHeight
+          && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
       {
         return nil
       }
       return geometry.contentSize.height + geometry.contentInsets.top
-        + geometry.contentInsets.bottom
+        + geometry.contentInsets.bottom - noteRoom
     } action: { _, height in
       if let height, tracksHeight || size?.height == nil { size?.height = height }
     }
     .bottomBar(note: note) {
       actions
     }
-    .onPreferenceChange(BarNoteRoomKey.self) { room in
-      if !tracksHeight { size?.noteRoom = room }
-    }
+    .onPreferenceChange(BarNoteRoomKey.self) { size?.noteRoom = $0 }
   }
 }
 

@@ -225,14 +225,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
       .scrollEdgeEffectHidden(noteIsInBar || note != nil, for: .bottom)
-      .onScrollGeometryChange(for: Bool.self) { scroll in
-        // A list's container counts the room under the bar and a scroll view's doesn't; what's
-        // visible counts it in both.
-        isInSheet
-          && scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
-      } action: { _, hasMore in
-        hasMoreBelow = hasMore
-      }
+      .modifier(MoreBelow(isRead: isInSheet) { hasMoreBelow = $0 })
   }
 
   private var bar: some View {
@@ -260,8 +253,29 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   }
 }
 
-/// How much height a note the bar draws itself adds to it, for a sheet that keeps its opening height
-/// to grow by.
+/// Whether more of the page waits under its bar. Read only where the answer shows: a page outside a
+/// sheet can hold two lists under one bar, which this can't read.
+private struct MoreBelow: ViewModifier {
+  let isRead: Bool
+  let report: (Bool) -> Void
+
+  func body(content: Content) -> some View {
+    if isRead {
+      content.onScrollGeometryChange(for: Bool.self) { scroll in
+        // A list's container counts the room under the bar and a scroll view's doesn't; what's
+        // visible counts it in both.
+        scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
+      } action: { _, hasMore in
+        report(hasMore)
+      }
+    } else {
+      content
+    }
+  }
+}
+
+/// How much height a note the bar draws itself adds to it, for a sheet as tall as its words to grow
+/// by.
 struct BarNoteRoomKey: PreferenceKey {
   static let defaultValue: CGFloat = 0
 
