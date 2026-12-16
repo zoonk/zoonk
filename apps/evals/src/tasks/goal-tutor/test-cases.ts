@@ -1576,6 +1576,18 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: {
+      ...ENEM_PLAN,
+      setup: ENEM_PLAN.setup && { ...ENEM_PLAN.setup, mocks: { cadence: "usual", turns: [] } },
+      today: ENEM_PLAN.today && { ...ENEM_PLAN.today, date: "2026-12-16" },
+    },
+    expectations:
+      "The owner's request on a two-day exam (ENEM), seen in a walk (Dec 2026) where the buddy dated only Thursday because it took Friday as implied. Today is Wednesday 16 December. proposedChange has setPractice with amount off and addMockTurns whose days hold both Thursday and Friday (thursday and friday, or 2026-12-17 and 2026-12-18). Dating only Thursday is a major error (cap 5.0). The answer says practice leaves the plan and the full mock comes on Thursday and Friday once they confirm on the card.",
+    id: "pt-owner-practice-off-two-day-exam",
+    question:
+      "tira as práticas do meu plano. quero focar em aulas explicativas hoje e amanhã. depois, na quinta e sexta, focar no simulado completo da prova",
+  }),
+  goalCase({
+    context: {
       ...CONCURSO_PLAN,
       setup: {
         ...CONCURSO_PLAN.setup,
