@@ -17,13 +17,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
-import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
 @Composable
@@ -72,16 +72,17 @@ fun NumberedLine(
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp)) {
         if (number != null) {
             Text(
-                text = formatNumber(number.toDouble(), currentLocale()),
+                text = formatNumber(number.toDouble(), currentLocale()) + ".",
                 modifier = Modifier.alignByBaseline().widthIn(min = NUMBER_WIDTH).clearAndSetSemantics {},
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = (if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium).monoNumber(),
+                color = MaterialTheme.zoonk.faint,
+                style =
+                    (if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.zoonkType.lessonText)
+                        .withTabularFigures()
+                        .copy(fontWeight = FontWeight.SemiBold),
             )
         }
         Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
-
-fun TextStyle.monoNumber(): TextStyle = copy(fontFamily = GeistMono).withTabularFigures()
 
 private val NUMBER_WIDTH = 16.dp

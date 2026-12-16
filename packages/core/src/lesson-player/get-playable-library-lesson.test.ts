@@ -18,6 +18,7 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-orders-constants";
+import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { readSavedStepMarks } from "../library/marks/step-marks";
 import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
@@ -140,9 +141,72 @@ describe(getPlayableLibraryLesson, () => {
     await expect(readTiles()).resolves.toStrictEqual(first);
   });
 
+  it.each([
+    {
+      choices: ["About 100", "About a million", "About a billion", "About 10,000"],
+      order: [0, 3, 1, 2],
+    },
+    { choices: ["Very few", "Many", "None", "Some"], order: [0, 1, 2, 3] },
+  ])("keeps the public guess order for $choices in the player", async ({ choices, order }) => {
+    const content = {
+      options: choices.map((text, index) => ({ id: String(index), isCorrect: index === 1, text })),
+      question: "How many meters are in 1,000 kilometers?",
+      reveal: "A kilometer is 1,000 meters.",
+      variant: "guess",
+    };
+
+    const { lesson } = await setupPlayableLesson({
+      guest: true,
+      steps: [{ content, kind: "hook" }, "summary"],
+    });
+
+    const lessonId = lesson.id;
+    const page = await getPublicLibraryLesson({ lessonId });
+    const player = await getPlayableLibraryLesson({ lessonId });
+    const step = player?.status === "ready" ? player.lesson.steps[0] : null;
+
+    const ordered = order.flatMap((index) => content.options[index] ?? []);
+
+    expect(page?.firstScreen).toMatchObject({
+      kind: "choice",
+      options: ordered.map(({ id, text }) => ({ id, text })),
+    });
+
+    expect(step).toMatchObject({ content: { options: ordered } });
+  });
+
+  it("keeps the public check's prices and their option ids in place through a replay", async () => {
+    const prices = ["$20.12", "$20.10", "$20.11"];
+
+    const options = playableStepContent.check.options.map((option, index) => ({
+      ...option,
+      text: prices[index],
+    }));
+
+    const { lesson, steps } = await setupPlayableLesson({
+      steps: [{ content: { ...playableStepContent.check, options }, kind: "check" }, "summary"],
+    });
+
+    const lessonId = lesson.id;
+    const page = await getPublicLibraryLesson({ lessonId });
+    const screen = page?.firstScreen;
+    const shown = screen?.kind === "choice" ? screen.options : [];
+
+    expect(shown.map((option) => option.text)).toStrictEqual(["$20.10", "$20.11", "$20.12"]);
+
+    const ids = shown.map((option) => option.id);
+
+    await expect(shownCheckOrder(lessonId)).resolves.toStrictEqual(ids);
+
+    const { checked } = await sitThrough({ checkId: stepOfKind(steps, "check").id, lessonId });
+
+    expect(checked).toMatchObject({ result: { isCorrect: true } });
+    await expect(shownCheckOrder(lessonId)).resolves.toStrictEqual(ids);
+  });
+
   it("lays a check's options out in one order for a sitting, a new one once the lesson is finished, and grades the option tapped", async () => {
     const { lesson, steps } = await setupPlayableLesson({
-      steps: [{ content: FIVE_OPTION_CHECK, kind: "check" }, "summary"],
+      steps: ["explanation", { content: FIVE_OPTION_CHECK, kind: "check" }, "summary"],
     });
 
     const checkId = stepOfKind(steps, "check").id;

@@ -8,24 +8,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,10 +34,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -56,26 +53,19 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.ForwardIcon
-import com.zoonk.android.ui.components.KindMark
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
+import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
@@ -91,9 +81,6 @@ import java.util.UUID
 
 /** Main's readable column (`max-w-column`) on any window. */
 internal val COLUMN_WIDTH = 640.dp
-
-/** Main's `max-w-[30rem]` for a plan's sentences. */
-internal val RESULT_LINE_WIDTH = 480.dp
 
 /** A visitor reads "no account needed" notes; a learner or guest already has one, and while the session is read nobody does. */
 @Composable
@@ -156,10 +143,6 @@ internal class SwitchThenToday(
     }
 }
 
-/** Scales with the text, as main's `size-10` mark does with the page's font. */
-@Composable
-internal fun markDp(size: Int): Dp = with(LocalDensity.current) { size.sp.toDp() }
-
 /** A language course's flag, else its picture, else main's neutral `SubjectIcon`. */
 @Composable
 internal fun CourseMark(
@@ -168,7 +151,7 @@ internal fun CourseMark(
     languageFlag: String?,
     targetLanguage: String?,
     modifier: Modifier = Modifier,
-    size: Dp = markDp(MARK_SIZE),
+    size: Dp = textIconSize(MARK_SIZE),
 ) {
     val flag = languageFlag?.let(::flagEmoji)
     val context = LocalContext.current
@@ -237,7 +220,7 @@ internal fun LineWithIcon(
         FirstLineIcon(
             icon,
             style,
-            markDp(ICON_SIZE),
+            textIconSize(ICON_SIZE),
             modifier = Modifier.glyphInk(icon),
         )
         ReadingText(text, Modifier.alignByBaseline(), color = color, style = style)
@@ -248,19 +231,19 @@ internal fun LineWithIcon(
 internal fun PlanLine(
     startsHere: Boolean,
     modifier: Modifier = Modifier,
-    untilExam: Boolean = false,
+    lessonCount: Int = 0,
 ) {
     val line =
         when {
-            startsHere -> R.string.catalog_plan_line_chapter
-            untilExam -> R.string.catalog_plan_line_exam
-            else -> R.string.catalog_plan_line
+            startsHere -> stringResource(R.string.catalog_plan_line_chapter)
+            lessonCount > 0 -> pluralStringResource(R.plurals.catalog_at_level, lessonCount, lessonCount)
+            else -> stringResource(R.string.catalog_plan_line)
         }
-    LineWithIcon(icon = R.drawable.ic_map, text = stringResource(line), modifier = modifier)
+    LineWithIcon(icon = R.drawable.ic_map, text = line, modifier = modifier)
 }
 
 /**
- * Main's start block: "Build my plan" (or "Continue your plan" for a goal that follows the course),
+ * Main's start block: "Start course" (or "Continue your plan" for a goal that follows the course),
  * "Try a lesson" where the page has one to scroll to, and the visitor's note under them.
  */
 @Composable
@@ -271,7 +254,8 @@ internal fun StartActions(
     modifier: Modifier = Modifier,
     chapterId: String? = null,
     note: String? = null,
-    onTryLesson: (() -> Unit)? = null,
+    showTryLesson: Boolean = false,
+    secondary: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goal = summary.value?.goalOnCourse(courseId)
@@ -304,17 +288,18 @@ internal fun StartActions(
                 }
             }
 
-            Button(
-                onClick = start,
-                modifier = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}"),
-                busy = saving,
-                trailingIcon = ForwardIcon,
-            ) {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
+            val target = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}")
+            val label = stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course)
+            if (secondary) {
+                OutlinedButton(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
+            } else {
+                Button(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
             }
 
-            if (onTryLesson != null) {
-                OutlinedButton(onClick = onTryLesson) { Text(stringResource(R.string.catalog_try_lesson)) }
+            if (showTryLesson) {
+                val scope = rememberCoroutineScope()
+                val showBlock = LocalShowBlock.current
+                OutlinedButton(onClick = { scope.launch { showBlock("try") } }) { Text(stringResource(R.string.catalog_try_lesson)) }
             }
         }
 
@@ -338,29 +323,33 @@ internal fun TryLessonCard(
     tryLesson: CatalogTryLesson,
     started: Boolean,
     modifier: Modifier = Modifier,
+    showTitle: Boolean = true,
+    lessonTitle: String? = null,
 ) {
     val locale = currentLocale()
 
     OutlinedCard(modifier.widthIn(max = COLUMN_WIDTH)) {
         Column(Modifier.padding(20.dp)) {
-            // Main's `text-label`: uppercase for the eye, as written for TalkBack.
-            val title = stringResource(R.string.catalog_try_free)
-            Text(
-                text = title.uppercase(locale),
-                modifier =
-                    Modifier.clearAndSetSemantics {
-                        heading()
-                        text = AnnotatedString(title)
-                    },
-                color = MaterialTheme.zoonk.faint,
-                style = MaterialTheme.zoonkType.label,
-            )
-            Spacer(Modifier.size(4.dp))
+            if (showTitle && !started) {
+                // Main's `text-label`: uppercase for the eye, as written for TalkBack.
+                val title = stringResource(R.string.catalog_try_lesson)
+                Text(
+                    text = title.uppercase(locale),
+                    modifier =
+                        Modifier.clearAndSetSemantics {
+                            heading()
+                            text = AnnotatedString(title)
+                        },
+                    color = MaterialTheme.zoonk.faint,
+                    style = MaterialTheme.zoonkType.label,
+                )
+                Spacer(Modifier.size(4.dp))
+            }
             Text(
                 text =
                     stringResource(
                         R.string.catalog_try_place,
-                        tryLesson.chapterTitle,
+                        lessonTitle ?: tryLesson.chapterTitle,
                         formatNumber(tryLesson.number.toDouble(), locale),
                     ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -393,12 +382,10 @@ internal fun FirstQuestion(
     }
 
     Column(modifier) {
-        // Inside "Try a lesson" the card's own title says what this is.
         if (!secondary) {
-            LineWithIcon(
+            Eyebrow(
                 icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
                 text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
-                style = MaterialTheme.typography.labelLarge,
             )
         }
 
@@ -461,39 +448,6 @@ private fun ContinueLesson(
     }
 }
 
-internal enum class DayStepState { Done, Current, Ahead }
-
-internal data class DayStep(
-    val id: String,
-    val title: String,
-    val detail: String?,
-    val state: DayStepState,
-)
-
-/** Main's `DayList`: a day's lessons as the shared list's rows, the current one on its tint, done ones marked. */
-@Composable
-internal fun DayList(
-    steps: List<DayStep>,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier.fillMaxWidth()) {
-        steps.forEachIndexed { index, step ->
-            val done = step.state == DayStepState.Done
-            val current = { at: Int -> steps[at].state == DayStepState.Current }
-
-            if (index > 0) ListDivider(Modifier.bleed(LIST_ITEM_INSET), besideHighlight = current(index) || current(index - 1))
-            ListRow(
-                headline = { Text(step.title, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) },
-                modifier = Modifier.bleed(LIST_ITEM_INSET),
-                highlighted = step.state == DayStepState.Current,
-                leading = { if (done) DoneMark() else KindMark(LearnKind.Lesson) },
-                supporting = step.detail?.takeUnless { done }?.let { detail -> { Text(detail) } },
-            )
-        }
-    }
-}
-
-/** A title with its facts beside it ("Lessons · 3 short lessons · 20 min"), as main's section titles. */
 @Composable
 internal fun SectionTitle(
     title: String,
@@ -524,5 +478,5 @@ internal fun CheckLines(
     }
 }
 
-private const val MARK_SIZE = 40
-private const val ICON_SIZE = 16
+private val MARK_SIZE = 40.dp
+private val ICON_SIZE = 16.dp

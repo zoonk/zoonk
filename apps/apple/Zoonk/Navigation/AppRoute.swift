@@ -29,13 +29,14 @@ enum AppRoute: Hashable, Identifiable {
   /// started with its run, so the lesson opens before its block exists.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil)
+    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil,
+    firstAnswer: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)
   case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
-  case focusTest(goalId: String, startsTest: Bool = false)
+  case focusTest(goalId: String?, startsTest: Bool = false)
   /// A learn course's test of what the learner knows, or a language course's walk through its
   /// topics.
   case placementTest(goalId: String)
@@ -77,13 +78,14 @@ enum AppRoute: Hashable, Identifiable {
 
   enum Requirement {
     case none
+    case resolvedSession
     case account
     case activeGoal
     case followedGoal
 
     func isMet(by summary: LearnerSummary) -> Bool {
       switch self {
-      case .none, .account: true
+      case .none, .resolvedSession, .account: true
       case .activeGoal: summary.activeGoalID != nil
       case .followedGoal: !summary.followedGoals.isEmpty
       }
@@ -107,6 +109,8 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
+    case .courseStart, .startGoal, .lesson, .planLink:
+      .resolvedSession
     case .mistakes, .lessons:
       .activeGoal
     case .subject, .exam, .mockChooser, .speaking:

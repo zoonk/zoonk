@@ -22,7 +22,7 @@ export function CantListenSwitch({
       icon={cantListen ? <EarIcon aria-hidden="true" /> : <EarOffIcon aria-hidden="true" />}
       onClick={() => onChange(!cantListen)}
     >
-      {cantListen ? t("I can listen now") : t("I can't listen now")}
+      {cantListen ? t("I can listen now") : t("I can’t listen now")}
     </StepWayOut>
   );
 }

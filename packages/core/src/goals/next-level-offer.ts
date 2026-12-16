@@ -7,33 +7,42 @@ import { LANGUAGE_AIMS, toLanguageAimView } from "../language/aims/language-aims
 import { loadPlanCourse } from "../plans/_utils/plan-course";
 import { type PathItem, loadPathItems } from "../plans/path/path-items";
 import { isPathFinished } from "../plans/path/path-progress";
-import { parsePlanGraph } from "../plans/path/plan-state";
+import { type PlanGraph, parsePlanGraph } from "../plans/path/plan-state";
 import { type PathNextLevelOffer } from "./next-level-offer-contract";
 
-type OfferInput = { goal: Goal; items: readonly PathItem[]; phaseChallengesRequired: boolean };
+type OfferInput = {
+  goal: Goal;
+  graph?: PlanGraph;
+  items: readonly PathItem[];
+  phaseChallengesRequired: boolean;
+  planCourse?: ReturnType<typeof loadPlanCourse>;
+};
 
-async function findLevelOffer({
+type Field = Awaited<ReturnType<typeof loadPlanCourse>>["field"];
+
+async function findLearnOffer({
   goal,
+  graph,
   items,
-}: Pick<OfferInput, "goal" | "items">): Promise<PathNextLevelOffer | null> {
-  if (goal.kind !== "learn") {
-    return null;
-  }
-
-  const [course, started] = await Promise.all([
-    loadPlanCourse({ goal, items }),
+  planCourse,
+}: OfferInput): Promise<PathNextLevelOffer | null> {
+  const [{ course, field }, started] = await Promise.all([
+    planCourse ?? loadPlanCourse({ goal, items }),
     prisma.goal.findUnique({ select: { id: true }, where: { replacesGoalId: goal.id } }),
   ]);
 
-  return course?.nextLevel
-    ? {
-        goalId: goal.id,
-        kind: "level",
-        level: course.nextLevel,
-        startedGoalId: started?.id ?? null,
-        title: goal.displayName,
-      }
-    : null;
+  if (!course?.nextLevel) {
+    return findRelatedOffer({ field, goal, graph });
+  }
+
+  return {
+    ...(field && { field }),
+    goalId: goal.id,
+    kind: "level",
+    level: course.nextLevel,
+    startedGoalId: started?.id ?? null,
+    title: goal.displayName,
+  };
 }
 
 function getAimOffer(goal: Goal): PathNextLevelOffer | null {
@@ -50,13 +59,18 @@ function getAimOffer(goal: Goal): PathNextLevelOffer | null {
   return from && to ? { from, goalId, kind: "aim", to } : null;
 }
 
-async function findRelatedOffer(goal: Goal): Promise<PathNextLevelOffer | null> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true },
-    where: { goalId: goal.id },
-  });
+async function loadGraph(goalId: string) {
+  const plan = await prisma.plan.findUnique({ select: { graph: true }, where: { goalId } });
 
-  const { skills } = parsePlanGraph(plan?.graph);
+  return parsePlanGraph(plan?.graph);
+}
+
+async function findRelatedOffer({
+  goal,
+  graph,
+  field,
+}: Pick<OfferInput, "goal" | "graph"> & { field?: Field }): Promise<PathNextLevelOffer | null> {
+  const { skills } = graph ?? (await loadGraph(goal.id));
   const courseIds = [...new Set(skills.flatMap((skill) => skill.courseIds ?? []))];
   const related = courseIds.filter((id) => id !== goal.primaryCourseId);
 
@@ -68,7 +82,7 @@ async function findRelatedOffer(goal: Goal): Promise<PathNextLevelOffer | null> 
         })
       : [];
 
-  const courses = related.flatMap((courseId) => {
+  const others = related.flatMap((courseId) => {
     const row = rows.find((course) => course.id === courseId);
     const brandSlug = row?.organization?.slug;
 
@@ -77,6 +91,7 @@ async function findRelatedOffer(goal: Goal): Promise<PathNextLevelOffer | null> 
       : [];
   });
 
+  const courses = field ? [field, ...others] : others;
   return courses.length > 0 ? { courses, goalId: goal.id, kind: "related" } : null;
 }
 
@@ -87,7 +102,10 @@ export async function getNextLevelOffer(input: OfferInput): Promise<PathNextLeve
   }
 
   const { goal } = input;
-  return (await findLevelOffer(input)) ?? getAimOffer(goal) ?? findRelatedOffer(goal);
+
+  return goal.kind === "learn"
+    ? findLearnOffer(input)
+    : (getAimOffer(goal) ?? findRelatedOffer(input));
 }
 
 /** Reads the goal fresh, for the story of the activity that finished it. */

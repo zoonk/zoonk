@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type MediaAsset } from "@zoonk/db";
+import { type MediaAsset, prisma } from "@zoonk/db";
 import { type SafeReturn } from "@zoonk/utils/error";
+import { getOtherScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { type RefusedUsage } from "../entitlements/contract";
 import { getSession } from "../users/get-session";
 import { findSpeechClip, toSpeechClip, voiceSpeechClip } from "./_utils/speech-clips";
@@ -33,6 +34,24 @@ function toResult(
     : { clip: toSpeechClip(voiced.data), status: "ready" };
 }
 
+/** Older clients ask for a missing bank recording as ordinary shared speech. */
+async function isListeningPassage({ language, text }: { language: string; text: string }) {
+  const passages = await prisma.$queryRaw<{ passage: string }[]>`
+    SELECT message #>> '{}' AS passage
+    FROM language_level_tests,
+      LATERAL jsonb_path_query(content, '$.*[*] ? (@.skill == "listening").passage') AS message
+    WHERE target_language = ${language} AND jsonb_typeof(message) = 'string'`;
+
+  const script = getOtherScript(language);
+
+  return passages.some(
+    ({ passage }) =>
+      normalizeSpeechText(passage) === text ||
+      (script &&
+        normalizeSpeechText(inReadingScript({ language, script, text: passage })) === text),
+  );
+}
+
 /**
  * Requires a signed-in learner or guest. Call only after a learner action: a new clip spends AI help.
  * A failed clip carries its error, without the learner's words, for the caller to report.
@@ -60,7 +79,10 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
     return { clip: toSpeechClip(stored), status: "ready" };
   }
 
-  if (parsed.data.text.length > NEW_SPEECH_CLIP_MAX_CHARACTERS) {
+  if (
+    parsed.data.text.length > NEW_SPEECH_CLIP_MAX_CHARACTERS ||
+    (!ownerId && (await isListeningPassage({ language, text })))
+  ) {
     return { status: "invalid" };
   }
 

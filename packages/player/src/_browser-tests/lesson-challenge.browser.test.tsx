@@ -32,7 +32,7 @@ describe("challenge lesson", () => {
 
       await expect.element(figures).toBeVisible();
 
-      await page.getByRole("button", { name: /^Check/u }).click();
+      await page.getByRole("button", { name: /^Confirm/u }).click();
 
       await expect
         .element(page.getByRole("heading", { name: "Priya has doubts. What now?" }))
@@ -62,14 +62,14 @@ describe("challenge lesson", () => {
       .toBeVisible();
 
     await page.getByRole("radio", { name: "Go ahead and launch" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Confirm/u }).click();
 
     await expect
       .element(page.getByRole("heading", { name: "Priya has doubts. What now?" }))
       .toBeVisible();
 
     await page.getByRole("radio", { name: "Keep it live" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Confirm/u }).click();
 
     await press("Enter");
 

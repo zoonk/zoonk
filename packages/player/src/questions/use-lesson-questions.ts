@@ -15,6 +15,7 @@ import { type LessonQuestionConnection } from "./lesson-question-api";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { getLessonQuestionScope } from "./lesson-question-scope";
 import { type LessonQuestionState, type OfferedSuggestion } from "./lesson-question-state";
+import { hasTutorOffer } from "./lesson-question-status";
 import { preloadTutorMarkdown } from "./tutor-markdown-preload";
 import { useLessonQuestionAnswers } from "./use-lesson-question-answers";
 import { useLessonQuestionRecovery } from "./use-lesson-question-recovery";
@@ -23,6 +24,7 @@ import {
   useLessonQuestionSessions,
 } from "./use-lesson-question-sessions";
 import { useLessonQuestionThread } from "./use-lesson-question-thread";
+import { useRefreshTutorOffers } from "./use-refresh-tutor-offers";
 import { useSendLessonQuestion } from "./use-send-lesson-question";
 
 export type LessonQuestionHost = {
@@ -66,6 +68,7 @@ export type LessonQuestionController = {
   checkAnswer: (questionId: string) => Promise<void>;
   chooseSuggestion: (suggestion: OfferedSuggestion) => void;
   close: () => void;
+  latestOffer: LessonQuestionResource | undefined;
   load: () => Promise<boolean>;
   loadEarlier: () => Promise<void>;
   open: (context: LessonQuestionContext, options?: { keepDraft?: boolean }) => void;
@@ -104,6 +107,14 @@ export function useLessonQuestions({
     dispatch,
     dispatchToContext,
     getState,
+    state,
+    target,
+  });
+
+  useRefreshTutorOffers({
+    connection,
+    dispatch,
+    shown: canAskQuestions && (page || state.isOpen),
     state,
     target,
   });
@@ -210,6 +221,7 @@ export function useLessonQuestions({
     checkAnswer,
     chooseSuggestion,
     close,
+    latestOffer: state.questions.findLast(hasTutorOffer),
     load,
     loadEarlier,
     open,

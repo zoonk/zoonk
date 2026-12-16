@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_after_this_chapter": "fa95cb1474030a38739072d14dee4c9bebcb219e5f3220f4507a8fb2c2212fa1",
   "catalog_all": "a3a206528629484a7a1269894f8a6405573cee445b98d59062ebd45c68242684",
   "catalog_answer_starts_lesson": "03decf3163ccb4b0fff401124d1811deec4952420e3b095df399543fb30fa438",
-  "catalog_audience": "9a732f26f56c149da39b5d2e23264b8c5e13fd18e4bd415b11ae379baa363963",
-  "catalog_build_plan": "7d40d2570e94e5be5e6720129796f354a25de499a103981a025a108f1fb2033f",
+  "catalog_at_level": "25e556e2189fa72c00b9cd399a1fb868fa0ee9425d81c123be971fd7fce44090",
+  "catalog_audience": "a926687d0cc2f13fb98fb834e71ba0b02bc970e69a9c13da1e256f9aca00ac68",
   "catalog_categories": "78193f0acdb67eaa2388a7ae036ce7d4c08e0bd38132efe205ad02daef0468ed",
   "catalog_category_title": "129dabba0d63f76a8ff398bf0eaa9336e29211b4e6925481de1e616ec7bd5589",
   "catalog_chapter_closing": "b8d8b97b53e9883787e3bb55331fc7dc48b771b7f346a737b5303715b0edac05",
   "catalog_chapter_closing_steps": "72d30df1233db71017032367bf3389e9be7d8fdbe2cc8f4f296f9ec1734b5616",
   "catalog_chapter_heading": "fd25d949d64b304040a9ebb4ab51e2c76bc4740d5b72b7227d4ac4e4687be570",
   "catalog_chapter_position": "a102a26ee4b7537d8086fcc6303a45c71c54fe8d84bea31a3943d997d8d84e1c",
-  "catalog_chapter_strip": "af7633c39e3a9de932f006c0fb3e67f154f77ec686e877423d349a4bc12e4512",
   "catalog_chapter_writes_lessons": "d752f108de16e1f229b9c337035826a3e22e933eeb011ab890eaf5db86a1a407",
   "catalog_chapters": "476643f33b65b4ca055633a43a8b68af073c99fe75611a3de671d3633044213c",
   "catalog_closing_follows": "4124de777d6c20a9398ad7091c43d34ebcabf1fa59acc07c8deec38095ed4b27",
@@ -23,9 +21,8 @@
   "catalog_continue_plan": "ec94a75a966e113278d515af4425918e82ca60f4610c18b06667059a68dd6122",
   "catalog_course_meta": "94a0bd179bf057356664556e7e58117e5359e647e471240d50591fdb5d854660",
   "catalog_edition_notice": "a2302f4d2a3a3f74b116afbf6ca868a4eaf351a53792dc21f07f15399b24f4cd",
-  "catalog_empty_description": "52f8efbb8d6142ebe191a83887808b5f3f642113f09ce772ede80c7f4fdb96ab",
+  "catalog_empty_description": "2bd06bfac312b6fe680db85afbe0837f7b9a4abd64787422b430333353e0fe15",
   "catalog_empty_title": "ea7cc237f7998ddb930d4c5e46c7d58a56c6f7f21d96b4888b3bccff18a1998e",
-  "catalog_example_plan": "7c2b64146b863c295403c00cb67d29f5478af37b7ec7b7d61d2e6e3370373af7",
   "catalog_expand": "a36c3478113b9a0e9a6a5df68fc66e8ae9807e90bc4719ec525e9b9eb9e10b17",
   "catalog_for_everyone": "e700a5ea425a4bfc2d155d3e96029a032591e9032446fb6c83e59dafbf2953d7",
   "catalog_for_professionals": "82a466bcc02b629d28581b90c9f93a27ecb300f76046d905af6c6f943cea031a",
@@ -33,7 +30,7 @@
   "catalog_goal_example_arts": "5403fe3a4ee615381cf723bf6dae4949c233d37520a68c70ec2e9c50ddb507b7",
   "catalog_goal_example_business": "fa5296fc08891f3a45f54633939d9ade268d4adca81cbdba60fe12372ba58d9a",
   "catalog_goal_example_communication": "69495ba5e2444800ced6bccb3afc04acf135c1d6ba59a4b38ce5aaceee954161",
-  "catalog_goal_example_culture": "0c7cfebbd4509b65f8923be5300892c84a72ec1437915de9441de85ea1461c7e",
+  "catalog_goal_example_culture": "4c6ddb70ee7d447cfc668cde55c313f1aa13068445a6163eb8bba5f0af97b9e6",
   "catalog_goal_example_economics": "07898486d01f456efc2863e0c888f136c6ea4f588acc09619e6b373b4fa04e57",
   "catalog_goal_example_engineering": "6c464ce901cb6f4a4b0765b949cfd96da71c6754d87b00aba3726858eec297ea",
   "catalog_goal_example_exams": "181c30fb59e1a7cb7ff82d42f3f292dc31a262c17dfb9364d53322800d36a916",
@@ -46,10 +43,10 @@
   "catalog_goal_example_science": "d7af3783b6566d5ee8c7330f79ddd6627ddfb0aac5217bfe9ceac1afa295473f",
   "catalog_goal_example_society": "2cae92fe2862c4539090537a1a25af87995aa1a8049985b9e72c8b87c1c64f29",
   "catalog_goal_example_tech": "fdf71031db2f5446ace7f42c7d4399f81f31782f5167db012ce0008f64a77ae0",
-  "catalog_guess_chip": "76c66ba75c9b4db5ed86b106da47bcc7265bc411f2e30d33b921c8082890bdfc",
+  "catalog_guess_chip": "5273451407869816939269c517a703e2633c9b2af470b1909658e711b8ba1133",
   "catalog_ideas": "91aaeec5ff08cc06da8c15892bd0156723b72f330f18db54c4bf0773a7ea1acd",
   "catalog_keep_going_with": "be8a7c7e20f21346dab3bc7a1d09045deba16ec76fcfffd8f9c0d53f40c0a6a4",
-  "catalog_lesson_started": "a1840b730ba770da20c6c8a698bd5b10dfc41e5f464b3d023a3688dbd62c30a7",
+  "catalog_lesson_started": "2a80cf3ccd4829a95fd7521a12c1b5294142e69b084dcea0d97c052998e083dc",
   "catalog_lessons": "621bb0dd1c99b2431a59a485e37da8216fdfbf2d5ca37cc907d75632ef5ee591",
   "catalog_level_advanced": "445b52457167df5e7ac795d26866df261c669aae8af199f868f3ef125a3c385a",
   "catalog_level_beginner": "c0218f318afeef5757ba928805a5554c596e56148f2fc0c9e775840ff4e674df",
@@ -60,18 +57,19 @@
   "catalog_load_more_failed": "6238a4fdbc4a0bf48994032357f849ec8b04a7741d1c273005327a360b177618",
   "catalog_loading_more": "c3fb2775e1431d99bfcea7e06141aab175f2e0f514700725e6c0cbbc30350bc9",
   "catalog_open_course": "dcc6880b6e9ee57b2f6713d3d0494a2681667e06963ace010ab182e426a6f292",
-  "catalog_outcomes": "c560aa013140ae432a9c0d7de3354f00e4b14999ffdaa50a4d6f17958e94b1dc",
+  "catalog_outcomes": "6f539aa0d0e1a937244b4bb47790b9eeaff70512c19fdd41b019177612a536e0",
   "catalog_outline": "90df6ce86319608f5056b261a1af3fd93566b8892f034d8f9d7c59abb57cac1f",
-  "catalog_outline_unwritten": "4c96ec203700c020d711729d8c2911b4c73952013c495cf4df3ad4a168b9f66c",
-  "catalog_plan_first_lessons": "e6629ad8c35b5949d15ebbe4d5e4b5587167eea876fdf96ea7ffe30fe4759aef",
-  "catalog_plan_how": "37b2d6d52f365ea9d2487047043fc0f18b47e2982e980c54ad19acb8dec1ea23",
+  "catalog_outline_unwritten": "12d44b2806449a823b64a9e29352370f31efa353bd343899987769f34c73d714",
+  "catalog_part_of": "ba04cdd20993a85101c9dbb907890d60656d6ea71d2cdf0609dcc324ef1e0a6f",
   "catalog_plan_lessons": "b36f2d74a987b1cdbee2493f770c6e0f4b03357f8401ba54b3587f2a18ebc701",
-  "catalog_plan_line": "ab9241076bba262ac27a6194a005fc72d58c9303e8f88f67016b674a980948ac",
+  "catalog_plan_line": "ec8b86d6b87ad47cdbfbdff64e54d69934529ace57d887a35939653c652e4eb4",
   "catalog_plan_line_chapter": "11b32ad62c7fc578131dd6848f821a202399d57dd425c9fbfd109faf9c2ac0f5",
-  "catalog_plan_line_exam": "92a11e8889f7ac04d20d7c085e04e28ce3270b42290b980918c10668209fe8b5",
   "catalog_quick_question": "dac25b32be702b1a4b70bfe8cd16d373dc5da0734535aab1359f9298306fc19c",
+  "catalog_release": "15415cee8d6409fb27ddd0e0a915ff765b7422956d00312e4733cea9fd9c370e",
+  "catalog_release_pinned": "62356792de373b057ec4f78848ead16fc6d20b6624cf199708508ac8f743ed45",
   "catalog_show_fewer_chapters": "2fd2395af6afa30844b80e2e1653e6ce7bd165456ddd3b470183da00f01d9f82",
   "catalog_show_more_chapters": "ff6b6bf37ec4d0aa62d4d80b9db6019cbc809b7a4699e252f83420d7d23dd3e3",
+  "catalog_start_course": "3054ded4c2bc82303a0c13860a7e1b3d0a74a45b349061c22ad7e045f9a832cb",
   "catalog_start_free": "7cd34ca13ae7ca553c35c562f71006c45491d007f96fae7f4d92cb903de7e446",
   "catalog_start_lesson": "f0677f086a59439ffe6d07ff4f6c48ab4b0e3a527132d3eee2c3773baeb59675",
   "catalog_start_this_lesson": "f88a81df2d80b096c87d2e7919082a4be0206ad5864c0b0450aa933191f36bc7",
@@ -91,13 +89,13 @@
   "catalog_subject_science": "c724b03d9f578deaa00d0712eb49fe36e3ba8c26fa510adf60553bd10aaa07fd",
   "catalog_subject_society": "dad046865e0ab59dd5f2b5e997a4ac1e08b0667f3a90650384cbe2ba84d6c155",
   "catalog_subject_tech": "03c8b5934b4997627fb5ca77f44d560e1d37bb7c72dbc14f1f6fbef560aeeeb7",
-  "catalog_subtitle": "4e81e77522953e2b7d1a5e7234509be838bb6336d183591edb57c9e57c271fb1",
+  "catalog_subtitle": "2a2a2c8f1003577967998fe328566fa5d9fe80beb723ca32dfb31ea1b19d22a0",
   "catalog_this_chapter": "09db9012fa14ebab501a0cc52d90fd5d804d33dc9c519e98606870cb5b84177e",
+  "catalog_this_version_only": "1bd8432cd73d103f6ba6fe084afe0a0b8e26e1c3b62ee427bd5846ec387f68e0",
   "catalog_title": "a1e30725156d30de28badb496324cf06a8f51c876ef27dafbfc873cb1162fc03",
-  "catalog_try_free": "02765445581299a4bb49885fdb4cd3a77366bdad86965500b387d7bdac2f671a",
   "catalog_try_lesson": "54713760961146221e78c0708d34eb689db8e6fb1d8803f702b4246546d04a33",
   "catalog_try_place": "7ec8a4019f2726fdb7cbdea9718dc42a81b4a1c9f7cc0c23c00345d6bcab9997",
-  "catalog_what_you_learn": "574ad34eaa3f084993e24574e59b2cffcb12ee80d508e16d9a0f070b2dce74b5",
+  "catalog_what_you_learn": "3e4ea58fa070c3db322397cc86654e098c615f1964ba2d69d4706230ffba6827",
   "catalog_you_are_here": "fec0111c39b9a4db041975b5ff97ada34419ba923888974bd876c39a0acf5723"
 }
 -->
@@ -120,6 +118,38 @@
     <string name="catalog_subject_tech">Tecnologia</string>
     <string name="catalog_title">Esplora i corsi</string>
     <string name="catalog_category_title">Corsi di %1$s</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_arts">imparare a disegnare persone</string>
+    <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->
+    <string name="catalog_goal_example_business">trovare i miei primi 10 clienti</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_communication">parlare con sicurezza durante le riunioni</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_culture">capire le religioni del mondo</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_economics">capire perché i prezzi aumentano</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_engineering">capire come fanno i ponti a restare in piedi</string>
+    <!-- The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”. -->
+    <string name="catalog_goal_example_exams">prepararmi alla maturità</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_geography">capire come funzionano le zone climatiche</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_health">capire le etichette nutrizionali</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_history">capire la Guerra fredda</string>
+    <!-- The goal box's example after “I want to” on Explore courses and the Languages courses page. Each language shows its own learners' example here, not a translation, naming a language its learners want: in Brazilian Portuguese “falar inglês para morar em Londres”. -->
+    <string name="catalog_goal_example_languages">parlare inglese per vivere a Londra</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_law">capire come funzionano i contratti</string>
+    <!-- The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”. -->
+    <string name="catalog_goal_example_math">passare l\'esame di algebra lineare</string>
+    <!-- The goal box's example after “I want to” on the Science courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “entender física quântica”. -->
+    <string name="catalog_goal_example_science">capire la fisica quantistica</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_society">capire come funzionano le elezioni</string>
+    <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
+    <string name="catalog_goal_example_tech">diventare data analyst</string>
     <string name="catalog_subtitle">Parti da un corso o racconta a Zoonk per cosa ti stai preparando.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tutte</string>
@@ -135,24 +165,22 @@
     <string name="catalog_loading_more">Stiamo caricando altri corsi…</string>
     <string name="catalog_load_more_failed">Qualcosa è andato storto. Riprova.</string>
     <string name="catalog_edition_notice">Questo corso è disponibile anche nella tua lingua.</string>
-    <string name="catalog_plan_line">Ti prepariamo un piano di studio che parte da ciò che sai già, con poche lezioni alla volta.</string>
+    <string name="catalog_plan_line">Un piano di lezioni brevi, a partire dal tuo livello</string>
+    <plurals name="catalog_at_level">
+        <item quantity="one">%1$d lezione, a partire dal tuo livello</item>
+        <item quantity="many">%1$d lezioni, a partire dal tuo livello</item>
+        <item quantity="other">%1$d lezioni, a partire dal tuo livello</item>
+    </plurals>
     <string name="catalog_plan_line_chapter">Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta.</string>
-    <string name="catalog_plan_line_exam">Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta.</string>
-    <string name="catalog_build_plan">Crea il mio piano</string>
+    <string name="catalog_start_course">Inizia il corso</string>
     <string name="catalog_continue_plan">Continua il tuo piano</string>
     <string name="catalog_try_lesson">Prova una lezione</string>
     <string name="catalog_start_free">Inizia gratis, non serve un account.</string>
-    <string name="catalog_try_free">Prova una lezione · gratis</string>
     <string name="catalog_try_place">%1$s · lezione %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">È solo un’ipotesi, non conta</string>
     <string name="catalog_quick_question">Una domanda al volo</string>
     <string name="catalog_answer_starts_lesson">La lezione inizia quando rispondi.</string>
-    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
-    <string name="catalog_example_plan">Poche lezioni alla volta</string>
-    <string name="catalog_plan_how">Studia le prossime lezioni, poi fai un breve esercizio su quello che hai imparato. Il piano salta ciò che sai già.</string>
-    <!-- Heading over the first few lessons a new learner of this course studies. -->
-    <string name="catalog_plan_first_lessons">Le tue prime lezioni</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d lezione</item>
         <item quantity="many">%1$d lezioni</item>
@@ -194,10 +222,9 @@
     <string name="catalog_chapter_closing">Inizia da questo capitolo</string>
     <string name="catalog_chapter_closing_steps">Hai un piano che parte da questo capitolo e prosegue fino alla fine del corso, con poche lezioni alla volta.</string>
     <string name="catalog_lessons">Lezioni</string>
+    <string name="catalog_part_of">Parte di %1$s</string>
     <string name="catalog_chapter_position">Capitolo %1$s di %2$s</string>
-    <string name="catalog_chapter_strip">Dove si trova questo capitolo nel corso</string>
     <string name="catalog_this_chapter">Questo capitolo</string>
-    <string name="catalog_after_this_chapter">Dopo questo capitolo</string>
     <string name="catalog_start_lesson">Inizia la lezione</string>
     <string name="catalog_start_this_lesson">Inizia questa lezione</string>
     <string name="catalog_open_course">Apri il corso</string>
@@ -215,36 +242,7 @@
     <string name="catalog_for_professionals">Per professionisti</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">Per tutti</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_arts">imparare a disegnare persone</string>
-    <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->
-    <string name="catalog_goal_example_business">trovare i miei primi 10 clienti</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_communication">parlare con sicurezza durante le riunioni</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_culture">capire le religioni del mondo</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_economics">capire perché i prezzi aumentano</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_engineering">capire come fanno i ponti a restare in piedi</string>
-    <!-- The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”. -->
-    <string name="catalog_goal_example_exams">prepararmi alla maturità</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_geography">capire come funzionano le zone climatiche</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_health">capire le etichette nutrizionali</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_history">capire la Guerra fredda</string>
-    <!-- The goal box's example after “I want to” on Explore courses and the Languages courses page. Each language shows its own learners' example here, not a translation, naming a language its learners want: in Brazilian Portuguese “falar inglês para morar em Londres”. -->
-    <string name="catalog_goal_example_languages">parlare inglese per vivere a Londra</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_law">capire come funzionano i contratti</string>
-    <!-- The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”. -->
-    <string name="catalog_goal_example_math">passare l\'esame di algebra lineare</string>
-    <!-- The goal box's example after “I want to” on the Science courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “entender física quântica”. -->
-    <string name="catalog_goal_example_science">capire la fisica quantistica</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_society">capire come funzionano le elezioni</string>
-    <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
-    <string name="catalog_goal_example_tech">diventare data analyst</string>
+    <string name="catalog_release">Scritto per %1$s</string>
+    <string name="catalog_release_pinned">Resta su %1$s</string>
+    <string name="catalog_this_version_only">Solo questa versione</string>
 </resources>

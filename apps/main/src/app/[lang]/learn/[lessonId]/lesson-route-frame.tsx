@@ -12,6 +12,7 @@ import {
   TaskAside,
   TaskAsideContent,
   TaskBody,
+  TaskHeaderMiddle,
   getTaskAsideRootProps,
 } from "@zoonk/learn/_components/task-layout";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
@@ -43,14 +44,16 @@ export function LessonRouteFrame({
       data-aside={asideRoot["data-aside"]}
     >
       <TaskHeader className="bg-background sticky top-0">
-        <TaskHeaderBar>
+        <TaskHeaderBar data-lesson="">
           <TaskHeaderSide align="start">
             <WaitTopBarBack>
               <TaskClose href={exitHref} link={Link} />
             </WaitTopBarBack>
           </TaskHeaderSide>
 
-          <TaskHeaderTitle title={lesson.title} />
+          <TaskHeaderMiddle>
+            <TaskHeaderTitle heading={!lead} title={lesson.title} />
+          </TaskHeaderMiddle>
 
           <TaskHeaderSide align="end">
             <TaskStudyBlockSkipMenu />

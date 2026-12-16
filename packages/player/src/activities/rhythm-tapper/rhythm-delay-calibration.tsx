@@ -24,7 +24,7 @@ function CalibrationStatus({ phase }: { phase: CalibrationPhase }) {
   }
 
   if (phase.kind === "done" && phase.delayMs === null) {
-    return t("We couldn't match enough taps to the clicks. Try again, tapping with each one.");
+    return t("We couldn’t match enough taps to the clicks. Try again, tapping with each one.");
   }
 
   if (phase.kind === "done" && phase.delayMs !== null) {

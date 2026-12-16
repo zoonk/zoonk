@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
-import { Button, ButtonSkeleton } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -93,7 +93,7 @@ function OnboardingBarMenu({
             disabled={disabled}
             onClick={onDeclineProfile}
           >
-            {t("Don't ask me these again")}
+            {t("Don’t ask me these again")}
             <span className="text-muted-foreground text-xs">
               {t("You can still answer them anytime in Settings › About you.")}
             </span>
@@ -148,9 +148,14 @@ function StartOverMenu({ onStartOver, ...menu }: MenuProps) {
 
 export function StartOverMenuSkeleton() {
   return (
-    <ButtonSkeleton edge="end" size="icon-bar" variant="ghost">
-      <EllipsisIcon aria-hidden="true" />
-    </ButtonSkeleton>
+    <Button
+      aria-hidden="true"
+      disabled
+      edge="end"
+      icon={<EllipsisIcon aria-hidden="true" />}
+      size="icon-bar"
+      variant="ghost"
+    />
   );
 }
 

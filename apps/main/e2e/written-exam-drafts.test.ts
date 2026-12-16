@@ -96,6 +96,13 @@ test.describe("Written answer drafts", () => {
       });
 
       await expect(dialog).toBeVisible();
+
+      await expect(dialog.getByRole("definition")).toHaveText([
+        "Stale device draft",
+        "New server draft",
+      ]);
+
+      await expect(dialog).toContainText("The version you choose will replace the other one.");
       await expect(secondField).toHaveValue("Stale device draft");
       expect(await savedDraftText(blockId)).toBe("New server draft");
 
@@ -156,7 +163,7 @@ test.describe("Written answer drafts", () => {
       await sending;
       await second.getByLabel("Your answer").fill("Unsaved in the second tab");
 
-      await expect(second.getByText("Not saved yet. It's kept on this device.")).toBeVisible();
+      await expect(second.getByText("Not saved yet. It’s kept on this device.")).toBeVisible();
 
       release(null);
       await first.getByRole("link", { exact: true, name: "Leave" }).click();
@@ -221,7 +228,7 @@ test.describe("Written answer drafts", () => {
   }) => {
     const learner = await createWrittenExamGoal();
     const page = await openAs(browser, learner.user);
-    const notSaved = page.getByText("Not saved yet. It's kept on this device.");
+    const notSaved = page.getByText("Not saved yet. It’s kept on this device.");
 
     try {
       const { blockId } = await startWrittenQuestion(page);
@@ -245,7 +252,7 @@ test.describe("Written answer drafts", () => {
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
 
       await page
-        .getByRole("alertdialog", { name: "Your answer isn't saved yet" })
+        .getByRole("alertdialog", { name: "Your answer isn’t saved yet" })
         .getByRole("button", { name: "Keep writing" })
         .click();
 
@@ -307,7 +314,7 @@ test.describe("Written answer drafts", () => {
 
       await page.getByRole("button", { name: "Grade answer" }).click();
 
-      await expect(page.getByText(/That didn't go through/u)).toBeVisible();
+      await expect(page.getByText(/That didn’t go through/u)).toBeVisible();
 
       let lateSaves = 0;
 
@@ -325,7 +332,11 @@ test.describe("Written answer drafts", () => {
 
       const rewrite = page.getByRole("button", { exact: true, name: "Rewrite" });
 
+      const heading = page.getByRole("heading", { level: 1 });
+
       await expect(note).toBeVisible();
+      await expect(heading).toHaveAccessibleName("Your answer 30 of 30");
+      await expect(heading).toBeFocused();
       await expect(rewrite).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
 

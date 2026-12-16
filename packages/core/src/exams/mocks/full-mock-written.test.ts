@@ -7,7 +7,9 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mergeSkills } from "../../_test-utils/merge-skills";
 import { mockSession } from "../../_test-utils/mock-session";
+import { endFollowUp, listFollowUps } from "../../follow-ups/follow-up-rows";
 import { loadWrittenSamples } from "../../learner/facts/written-samples";
 import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
@@ -16,6 +18,7 @@ import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
 import { expectSet } from "../../sets/_test-utils/play-stop";
 import { finishedSets } from "../../sets/_test-utils/set-goal";
+import { loadMockPaper } from "../../sets/_utils/long-task-size";
 import { getGoalNext } from "../../sets/get-goal-next";
 import { startStop } from "../../sets/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
@@ -31,15 +34,17 @@ import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
 import { loadWrittenProjection } from "../estimates/load-goal-estimates";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { submitAndSettle } from "./_test-utils/settle-handed-in";
+import { readMockSupplyRequest } from "./_utils/mock-supply-request";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { gradeMockEssays } from "./grade-mock-essays";
+import { gradeMockEssays, gradeOwedMockEssay } from "./grade-mock-essays";
 import { mockAnswerInputSchema } from "./mock-answer-contract";
 import { type MockShape, mockConditionsSchema } from "./mock-contract";
+import { getMockPaperWriting } from "./mock-paper-writing";
 import { listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { submitMockSection } from "./submit-mock-section";
 
 // Stub the model provider to keep mock grading off the network.
 vi.mock("@zoonk/ai/tasks/grading/grade-essay", () => ({ gradeWritingEvidence: vi.fn() }));
@@ -172,6 +177,27 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
   mockSession(user.id);
 
   return { blueprint, goal, long, objective, prompt, short, user, writing };
+}
+
+/** The notice with a short objective test, so a full mock's hand-in stays quick to grade. */
+function shortObjective(questions: number): ExamStructure {
+  const structure = structuredClone(CGU);
+
+  if (!structure.mock?.scoring) {
+    throw new Error("Expected an exam notice");
+  }
+
+  structure.mock.totalQuestions = questions;
+
+  for (const entry of [
+    ...structure.mock.sections,
+    ...(structure.mock.scoring.parts ?? []),
+    ...structure.subjects,
+  ]) {
+    entry.questions &&= questions;
+  }
+
+  return structure;
 }
 
 /** The notice with only its written test, so a full mock is the essays alone. */
@@ -320,6 +346,8 @@ describe("written mock sittings", () => {
         ],
       },
     });
+
+    await expect(loadMockPaper({ goal })).resolves.toMatchObject({ minutes: 510, questions: 170 });
 
     const key = JSON.stringify([shape.kind, null, null]);
 
@@ -517,8 +545,17 @@ describe("written mock sittings", () => {
       current: {
         questionTotal: 2,
         questions: [
-          { itemId: short.id, number: 1, writing: { taskKey: "short" } },
-          { itemId: long?.id, number: 2, writing: { taskKey: "long" } },
+          {
+            area: "Written test",
+            itemId: short.id,
+            number: 1,
+            writing: { part: "Written test", place: { number: 1, total: 2 }, taskKey: "short" },
+          },
+          {
+            itemId: long?.id,
+            number: 2,
+            writing: { part: "Written test", place: { number: 2, total: 2 }, taskKey: "long" },
+          },
         ],
       },
       minutes: 210,
@@ -553,7 +590,7 @@ describe("written mock sittings", () => {
     ).resolves.toMatchObject({ durationMs: 5000 });
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + SESSION_LENGTH_MS - 1000));
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(view(id)).resolves.toMatchObject({
       essays: [
@@ -574,11 +611,15 @@ describe("written mock sittings", () => {
       },
     });
 
-    await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toStrictEqual({
-      status: "graded",
-    });
+    const followUps = await listFollowUps(user.id);
+    const owed = followUps.find((task) => task.kind === "gradeMockEssays");
 
-    await gradeMockEssays({ blockId: id, input: UTC });
+    expect(owed?.input).toMatchObject({ itemIds: [short.id] });
+
+    await Promise.all([
+      gradeOwedMockEssay({ itemId: short.id, mockId: id, timeZone: "UTC", userId: user.id }),
+      gradeMockEssays({ blockId: id, input: UTC }),
+    ]);
 
     expect(gradeWritingEvidence).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ text: text.slice(0, cut) }),
@@ -595,7 +636,11 @@ describe("written mock sittings", () => {
           },
           status: "graded",
           unsure: true,
-          writing: { partMinimum: PART_MINIMUM },
+          writing: {
+            part: "Written test",
+            partMinimum: PART_MINIMUM,
+            place: { number: 1, total: 2 },
+          },
         },
         { grade: null, status: "blank" },
       ],
@@ -788,15 +833,31 @@ describe("written mock sittings", () => {
 
     expect(afterPartRemoval.history).toStrictEqual([{ answers: [], trend: [] }]);
     expect(afterPartRemoval.detail).toMatchObject({ status: "ready" });
+
+    const survivor = await skillFixture();
+    await mergeSkills({ duplicateId: writing.id, survivorId: survivor.id });
+
+    await expect(
+      loadWritingEvidence({
+        examBlueprintId: blueprint.id,
+        skillIds: new Set([survivor.id]),
+        tx: prisma,
+        userId: user.id,
+      }),
+    ).resolves.toStrictEqual(before.evidence.map((entry) => ({ ...entry, skillId: survivor.id })));
   });
 
   it("starts a full mock with both assigned essays, and retries a failed answer without regrading the saved answer", async () => {
-    const { goal, long, short } = await setup({ objectiveCount: 170 });
+    const { blueprint, goal, long, short, user } = await setup({
+      objectiveCount: 30,
+      structure: shortObjective(30),
+    });
+
     const id = await start(goal.id, FULL);
     const started = await view(id);
 
     expect(started.sections).toMatchObject([
-      { questions: 170 },
+      { questions: 30 },
       { essays: 2, minutes: 210, questions: 0 },
     ]);
 
@@ -822,7 +883,7 @@ describe("written mock sittings", () => {
       }),
     ).resolves.toStrictEqual({ status: "saved" });
 
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(view(id)).resolves.toMatchObject({
       current: {
@@ -842,25 +903,63 @@ describe("written mock sittings", () => {
 
     await save({ id, itemId: short.id, text: "Short answer" });
     await save({ id, itemId: long?.id ?? "", text: "Long answer" });
-    await submitMockSection({ blockId: id, input: UTC, section: 1 });
+    const submit = () => submitAndSettle({ blockId: id, input: UTC, section: 1 });
+    await Promise.all([submit(), submit()]);
+    await submit();
 
     await expect(view(id)).resolves.toMatchObject({
-      essays: [{ status: "pending" }, { status: "pending" }],
-      result: { points: { written: [{ pending: true, range: null }] }, total: 170 },
+      essays: [
+        { grading: true, status: "pending" },
+        { grading: true, status: "pending" },
+      ],
+      result: { points: { written: [{ pending: true, range: null }] }, total: 30 },
       status: "finished",
     });
 
     expect(gradeWritingEvidence).not.toHaveBeenCalled();
 
+    const followUps = await listFollowUps(user.id);
+    const tasks = followUps.filter((task) => task.kind === "gradeMockEssays");
+
+    expect(tasks).toMatchObject([
+      { input: { goalId: goal.id, itemIds: [short.id, long?.id], mockId: id }, revision: 0 },
+    ]);
+
+    const [task] = tasks;
+
+    if (!task || !long) {
+      throw new Error("Expected both written answers to be owed.");
+    }
+
+    const grade = (itemId: string) =>
+      gradeOwedMockEssay({
+        itemId,
+        mockId: task.input.mockId,
+        timeZone: task.input.timeZone,
+        userId: task.userId,
+      });
+
+    await prisma.examBlueprint.update({ data: { language: "pt" }, where: { id: blueprint.id } });
+
+    await expect(grade(short.id)).rejects.toThrow("no en wording yet");
+    expect(gradeWritingEvidence).not.toHaveBeenCalled();
+
+    await prisma.examBlueprint.update({
+      data: { language: blueprint.language },
+      where: { id: blueprint.id },
+    });
+
     vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(new Error("Provider unavailable"));
 
-    await expect(gradeMockEssays({ blockId: id, input: UTC })).rejects.toThrow(
-      "Provider unavailable",
-    );
+    await expect(grade(short.id)).rejects.toThrow("Provider unavailable");
 
-    await expect(view(id)).resolves.toMatchObject({
-      essays: [{ status: "pending" }, { status: "graded" }],
-    });
+    await Promise.all([grade(long.id), grade(long.id)]);
+    await endFollowUp(task);
+
+    const partial = await view(id);
+
+    expect(partial.essays).toMatchObject([{ status: "pending" }, { status: "graded" }]);
+    expect(partial.essays[0]?.grading).toBeUndefined();
 
     await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toStrictEqual({
       status: "graded",
@@ -929,7 +1028,7 @@ describe("written mock sittings", () => {
     });
 
     await save({ id, itemId: short.id, text: "Answer to the written test" });
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(view(id)).resolves.toMatchObject({
       essays: [{ itemId: short.id, status: "pending", unsure: false }, { status: "blank" }],
@@ -1003,7 +1102,7 @@ describe("written mock sittings", () => {
     await expect(save({ id, itemId: short.id, text })).resolves.toMatchObject({ status: "saved" });
     await expect(save({ id, itemId: long.id, text })).resolves.toMatchObject({ status: "saved" });
 
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toMatchObject({
       status: "graded",
@@ -1111,6 +1210,91 @@ describe("written mock sittings", () => {
     });
   });
 
+  it("keeps a mixed day a full mock and counts its objective questions separately", async () => {
+    const { goal } = await setup();
+    await finishedSets({ count: 5, goalId: goal.id });
+    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+
+    expect(set.stops).toMatchObject([
+      {
+        kind: "mock",
+        minutes: 510,
+        questions: 170,
+        summary: "Short question · Long question",
+        title: null,
+      },
+    ]);
+  });
+
+  it("resumes the planned paper after a different practice request", async () => {
+    const { goal } = await setup({ shortOnly: true });
+    await finishedSets({ count: 5, goalId: goal.id });
+    const input = { goalId: goal.id, timeZone: "UTC" };
+    const read = await getGoalNext(input);
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+
+    await expect(startStop({ ...input, setId: set.id, stopKey: "mock" })).resolves.toMatchObject({
+      status: "writingNeeded",
+    });
+
+    await expect(
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
+    ).resolves.toMatchObject({ status: "preparing" });
+
+    await expect(getMockPaperWriting({ goalId: goal.id })).resolves.toMatchObject({
+      paper: JSON.stringify(["written", null, null]),
+    });
+
+    await expect(getMockPaperWriting({ goalId: goal.id, source: "plan" })).resolves.toMatchObject({
+      paper: JSON.stringify(["full", null, null]),
+    });
+
+    await expect(getGoalNext(input)).resolves.toMatchObject({
+      next: { set: { stops: [{ paper: { requested: true }, status: "todo" }] } },
+    });
+  });
+
+  it("keeps one request across starts and reloads while the written paper is being prepared", async () => {
+    const { goal, user } = await setup({ shortOnly: true, structure: writtenOnly() });
+    await finishedSets({ count: 5, goalId: goal.id });
+    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+    const input = { goalId: goal.id, setId: set.id, stopKey: "mock", timeZone: "UTC" };
+
+    await expect(startStop(input)).resolves.toMatchObject({
+      status: "writingNeeded",
+      writing: { kind: "mock" },
+    });
+
+    await expect(startStop(input)).resolves.toMatchObject({
+      status: "writingNeeded",
+      writing: { kind: "mock" },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      next: { set: { stops: [{ paper: { requested: true }, status: "todo" }] } },
+    });
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: user.id } }),
+    ).resolves.toBe(1);
+
+    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await prisma.goal.update({
+      data: { requestedMock: { ...readMockSupplyRequest(saved.requestedMock), papers: [] } },
+      where: { id: goal.id },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      next: { set: { stops: [{ paper: { requested: false }, status: "todo" }] } },
+    });
+  });
+
   it("admits a mock stop's essays after the day's extra writing is used", async () => {
     const { goal, user } = await setup({ structure: writtenOnly() });
 
@@ -1118,7 +1302,15 @@ describe("written mock sittings", () => {
     const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
     const { set } = expectSet(read.status === "ready" ? read.next : undefined);
 
-    expect(set.stops).toMatchObject([{ kind: "mock", minutes: 210, questions: 2 }]);
+    expect(set.stops).toMatchObject([
+      {
+        kind: "mock",
+        minutes: 210,
+        questions: null,
+        summary: "Short question · Long question",
+        title: "Written test",
+      },
+    ]);
 
     await useExtraWriting(user.id);
 

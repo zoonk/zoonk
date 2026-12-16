@@ -123,12 +123,18 @@ fun Suggestion(
 
             SuggestionLayout.Panel -> {
                 val framing = LocalFraming.current
-                val top = if (framing == Framing.Headed) 0.dp else 16.dp
+                val top = if (framing == Framing.Headed) 0.dp else NOTICE_PADDING
                 val panel =
                     @Composable {
                         CompositionLocalProvider(LocalPresentation provides Presentation.Panel) {
                             Column(
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = top),
+                                modifier =
+                                    Modifier.padding(
+                                        start = NOTICE_PADDING,
+                                        end = NOTICE_PADDING,
+                                        bottom = NOTICE_PADDING,
+                                        top = top,
+                                    ),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 SuggestionContentScope(this, close = held::close, focus = { moveFocus(frame.focus) }).content()
@@ -176,7 +182,7 @@ fun SuggestionCard(
         } else {
             Surface(modifier.belowList().fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
                 CompositionLocalProvider(LocalPresentation provides Presentation.Card) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.height(lineHeight(MaterialTheme.typography.titleSmall)), contentAlignment = Alignment.Center) {
                             Mark(PANEL_MARK)
                         }
@@ -217,7 +223,10 @@ class SuggestionContentScope internal constructor(
     column: ColumnScope,
     val close: () -> Unit,
     val focus: () -> Unit,
-) : ColumnScope by column
+) : ColumnScope by column {
+    val descriptionTextStyle: TextStyle
+        @Composable get() = descriptionStyle()
+}
 
 @Composable
 fun SuggestionOpen(text: String = stringResource(R.string.suggestion_view)) {
@@ -258,7 +267,7 @@ fun SuggestionDescription(text: AnnotatedString) {
 /** On a [SuggestionCard], what focus moves to once the answer replaces the controls. */
 @Composable
 fun SuggestionResult(text: String) {
-    val card = LocalPresentation.current == Presentation.Card
+    val card = LocalPresentation.current != Presentation.Sheet
     Text(
         text = text,
         modifier =
@@ -387,7 +396,7 @@ private fun SuggestionLine(
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = if (row) null else frameBorder()) {
         CompositionLocalProvider(LocalPresentation provides Presentation.Line) {
             LineLayout(
-                modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = if (row) 0.dp else 16.dp, vertical = 8.dp),
+                modifier = if (row) Modifier.heightIn(min = 56.dp).padding(vertical = 8.dp) else Modifier.padding(NOTICE_PADDING),
                 firstLine = lineHeight(summaryStyle),
                 // A line that failed to save shows the alert mark in the done mark's place, as the failure notice does.
                 mark = {
@@ -405,7 +414,7 @@ private fun SuggestionLine(
                 summary = {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = failure ?: summary,
+                            text = if (answered) summary else failure ?: summary,
                             modifier =
                                 Modifier
                                     .focusRequester(LocalFrame.current.focus)
@@ -420,8 +429,9 @@ private fun SuggestionLine(
                                     ),
                             style = summaryStyle.balanced(),
                             fontWeight = FontWeight.Medium,
-                            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            color = if (failed && !answered) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
+                        if (answered && failure != null) SuggestionSaveError(failure)
                         description?.let { SuggestionDescription(it) }
                     }
                 },
@@ -642,6 +652,8 @@ private class Frame(
 private val LocalPresentation = staticCompositionLocalOf { Presentation.Panel }
 private val LocalFrame = staticCompositionLocalOf { Frame(SuggestionMark.New, FocusRequester(), FocusRequester()) {} }
 private val LocalFraming = staticCompositionLocalOf { Framing.Own }
+
+val NOTICE_PADDING = 16.dp
 
 private val PANEL_MARK = 18.dp
 private val LINE_GAP = 10.dp

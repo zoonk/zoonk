@@ -80,6 +80,7 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
   let conversation: Conversation?
   let goalId: String?
   let grammarTips: [Tip]
+  var lessonChange: ChapterLessonChange?
   let lessons: [GoalChapter.Lesson]
   let mistakes: [Mistake]
   let pattern: Pattern?
@@ -109,7 +110,6 @@ struct LanguageUnitScreen: View {
   @Environment(GoalContentStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
-  @State private var isReporting = false
 
   let chapterId: String
 
@@ -130,7 +130,7 @@ struct LanguageUnitScreen: View {
           StateMessage {
             Label {
               Text(
-                "This unit isn't in your plan", tableName: "Plan",
+                "This unit isn’t in your plan", tableName: "Plan",
                 comment: "Shown for a unit that isn't in the learner's plan")
             } icon: {
               Image(systemName: "character.book.closed")
@@ -141,7 +141,7 @@ struct LanguageUnitScreen: View {
           PageLoadFailure {
             Label {
               Text(
-                "Couldn't load this unit", tableName: "Plan",
+                "Couldn’t load this unit", tableName: "Plan",
                 comment: "Title shown when a language unit failed to load")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
@@ -150,7 +150,7 @@ struct LanguageUnitScreen: View {
             await unit.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(
@@ -159,33 +159,9 @@ struct LanguageUnitScreen: View {
             localized: "Unit", table: "Navigation",
             comment: "Title shown instead of a unit of a language plan until it can open")
       )
-      .toolbar {
-        ToolbarItem(placement: .primaryAction) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Plan",
-                  comment: "Opens the feedback form about the unit page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              Text("Unit options", tableName: "Plan", comment: "Spoken label of the unit's … menu")
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
-        }
-      }
-      .feedbackSheet(
-        isPresented: $isReporting,
-        context: FeedbackContext(contentID: chapterId, contentKind: .chapter, screen: "unit"),
-        isReport: true
+      .reportProblemMenu(
+        FeedbackContext(contentID: chapterId, contentKind: .chapter, screen: "unit"),
+        label: Text("Unit options", tableName: "Plan", comment: "Spoken label of the unit's … menu")
       )
       .loads(resources)
     }
@@ -199,6 +175,7 @@ struct LanguageUnitContent: View {
   /// Above the split: folding iPhone Duo recreates its panes, and the call's picker is in one.
   @State private var callMinutes: Int?
   @State private var callSetup = PracticeCallSetup()
+  @State private var changingLessons = VisitRequest<Bool>()
   @State private var practicing = VisitRequest<PracticeEnd>()
   /// Above the split too, so folding keeps the lessons the plan leaves out open.
   @State private var showsLeftOut: Bool?
@@ -276,6 +253,7 @@ struct LanguageUnitContent: View {
     }
     .onDisappear {
       callSetup.start.leave()
+      changingLessons.leave()
       practicing.leave()
     }
   }
@@ -285,22 +263,13 @@ struct LanguageUnitContent: View {
     let lessons = unit.lessons
     let done = lessons.filter { $0.state == .done }.count
 
-    Section {
-      PageHeader(unit.unit.title)
-
-      if !lessons.isEmpty {
-        LessonsMeter(lessons: lessons, place: place)
-          .listRowSeparator(.hidden)
-      } else if let place {
-        Text(verbatim: place)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
-    }
+    LessonListHeader(title: unit.unit.title, lessons: lessons, place: place)
 
     if !lessons.isEmpty {
-      LessonListSection(lessons: lessons, upNext: isCurrentUnit, showsLeftOut: $showsLeftOut)
+      LessonListSection(
+        lessons: lessons, upNext: isCurrentUnit, showsLeftOut: $showsLeftOut,
+        change: unit.lessonChange, goalId: unit.goalId, chapterId: unit.unit.chapterId,
+        changing: changingLessons, unit: true)
     }
 
     if !unit.unit.objectives.isEmpty {
@@ -380,13 +349,16 @@ struct LanguageUnitContent: View {
       "Practice a conversation", tableName: "Plan", comment: "Section of the unit's practice call")
 
     if conversation.paused {
-      ListRow(
-        title,
-        description: Text(
-          "Calls are paused", tableName: "Plan", comment: "Practice calls are paused for everyone")
-      ) {
+      ListRow(title) {
         KindDot(kind: .conversation)
+      } trailing: {
+        HStack(spacing: 4) {
+          Image(systemName: "pause.fill").accessibilityHidden(true)
+          Text("Paused", tableName: "Plan", comment: "[status] Practice calls are paused.")
+        }
+        .typeStyle(.meta)
       }
+      .keepsChevronColumn()
     } else {
       Button {
         callSetup.isOpen = true
@@ -642,7 +614,7 @@ struct PracticeCallSection: View {
             "Calls are paused", tableName: "Plan", comment: "Practice calls are paused for everyone"
           )
           Text(
-            "It's the same for everyone right now. Try again later.", tableName: "Plan",
+            "It’s the same for everyone right now. Try again later.", tableName: "Plan",
             comment: "Explains paused practice calls"
           )
           .typeStyle(.note)
@@ -658,7 +630,7 @@ struct PracticeCallSection: View {
         {
           FailureLine(
             message: LocalizedStringResource(
-              "The call didn't start. Try again in a moment.", table: "Plan",
+              "The call didn’t start. Try again in a moment.", table: "Plan",
               comment: "Says the practice call didn't start"))
         }
       }
@@ -728,7 +700,7 @@ struct PracticeCallSection: View {
         title: Text(
           "Writing your call", tableName: "Plan", comment: "A practice call is being written"),
         hint: Text(
-          "Your call opens as soon as it's ready.", tableName: "Plan",
+          "Your call opens as soon as it’s ready.", tableName: "Plan",
           comment: "A practice call opens by itself once it's written"))
     case .start(let isEnabled):
       BusyButton(isBusy: start.isStarting, isRow: true) {
@@ -798,15 +770,14 @@ enum PracticeCallAction: Equatable {
   }
 }
 
-/// Main's `CanDoMark`: a ring for what a unit will teach, filled green once it has.
-private struct CanDoMark: View {
+struct CanDoMark: View {
   let done: Bool
 
   var body: some View {
-    Image(systemName: done ? "circle.fill" : "circle")
+    Image(systemName: done ? "checkmark" : "circle")
       .imageScale(.small)
       .typeStyle(.small)
-      .foregroundStyle(done ? Color.success : Color(.foreground).opacity(0.3))
+      .foregroundStyle(done ? Color.successText : Color(.foreground).opacity(0.3))
       .markColumn()
       .accessibilityHidden(true)
   }

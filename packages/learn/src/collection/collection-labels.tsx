@@ -21,7 +21,7 @@ export function useGlassesActionLabel(buddy: LearnBuddy | null): (glasses: Buddy
       case "aviator":
         return t("Beat the Trickster");
       case "catEye":
-        return t("Do today's missions");
+        return t("Do today’s missions");
       case "retro":
         return tCollection({
           description:

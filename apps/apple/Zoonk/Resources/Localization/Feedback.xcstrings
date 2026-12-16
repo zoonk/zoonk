@@ -404,7 +404,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź adres e-mail i treść wiadomości, a potem spróbuj ponownie."
+            "value" : "Sprawdź adres e-mail i treść wiadomości, a potem spróbuj ponownie."
           }
         },
         "pt" : {
@@ -715,7 +715,7 @@
         }
       }
     },
-    "I couldn't save my answers." : {
+    "I couldn’t save my answers." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1362,7 +1362,7 @@
         }
       }
     },
-    "We couldn't send your message. Try again, or email us at hello@zoonk.com." : {
+    "We couldn’t send your message. Try again, or email us at hello@zoonk.com." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1420,7 +1420,7 @@
         }
       }
     },
-    "We'll use this email to contact you." : {
+    "We’ll use this email to contact you." : {
       "comment" : "Explains why the feedback form asks for an email address.",
       "localizations" : {
         "de" : {
@@ -1462,7 +1462,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyjemy tego adresu e-mail, by się z tobą skontaktować."
+            "value" : "Użyjemy tego adresu e-mail, by się z tobą skontaktować."
           }
         },
         "pt" : {
@@ -1520,7 +1520,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co poszło nie tak i co wtedy robiłeś?"
+            "value" : "Co poszło nie tak i co wtedy robiłeś?"
           }
         },
         "pt" : {
@@ -1595,7 +1595,7 @@
         }
       }
     },
-    "What's your message about?" : {
+    "What’s your message about?" : {
       "comment" : "Names the Question, Problem and Idea choices on the Help page.",
       "localizations" : {
         "de" : {
@@ -1713,7 +1713,7 @@
         }
       }
     },
-    "Your email, if you'd like a reply" : {
+    "Your email, if you’d like a reply" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1767,6 +1767,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevap almak istersen e-posta adresin"
+          }
+        }
+      }
+    },
+    "reportProblemAction" : {
+      "comment" : "Action that opens the form to report a problem. Use the imperative.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem melden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report a problem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar un problema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un problème"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnala un problema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題を報告する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 신고"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgłoś problem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relatar um problema"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorun bildir"
           }
         }
       }

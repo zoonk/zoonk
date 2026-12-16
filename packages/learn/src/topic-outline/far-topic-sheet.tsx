@@ -43,7 +43,7 @@ function useStateCopy(shown: TopicOutlineShown): { action: string | null; messag
   if (shown === "unreachable") {
     return {
       action: t("Try again"),
-      message: t("We couldn't reach the server. Check your connection."),
+      message: t("We couldn’t reach the server. Check your connection."),
     };
   }
 
@@ -108,12 +108,14 @@ function FarTopicBody({
 
   return (
     <div className="flex flex-col gap-4" data-slot="far-topic" ref={slot}>
-      <div className="flex items-start gap-3" role={shown === "writing" ? "status" : undefined}>
-        {shown === "writing" && (
-          <Spinner aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-        )}
-        <p className={TEXT_CLASS}>{copy.message}</p>
-      </div>
+      {!isCapped && (
+        <div className="flex items-start gap-3" role={shown === "writing" ? "status" : undefined}>
+          {shown === "writing" && (
+            <Spinner aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+          )}
+          <p className={TEXT_CLASS}>{copy.message}</p>
+        </div>
+      )}
 
       {copy.action && (
         <EnterButton

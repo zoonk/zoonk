@@ -8,10 +8,8 @@ import {
   gradeSpokenRecording,
   readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
-import {
-  type SpokenAudio,
-  isValidSpokenAudio,
-} from "../library/language/_utils/hear-spoken-sentence";
+import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
+import { TakeClips } from "../library/language/_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -28,8 +26,10 @@ import {
 import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
+import { recordRoundStep } from "./_utils/practice-round";
 import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
 import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
+import { startPracticeRound } from "./_utils/start-practice-round";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
 import { getDrillKind } from "./mistake-drills";
@@ -73,14 +73,7 @@ export async function gradeSpokenMistake({
 
   const [saved, scope] = await Promise.all([
     findSavedAttempt({ attemptId, userId }),
-    getPracticeAnswerScope({
-      blockId: fields.blockId,
-      goalId: fields.goalId,
-      mistakeId: mistake.id,
-      mockId: fields.mockId,
-      timeZone: fields.timeZone,
-      userId,
-    }),
+    getPracticeAnswerScope({ ...fields, mistakeId: mistake.id, userId }),
   ]);
 
   if (!scope) {
@@ -93,6 +86,8 @@ export async function gradeSpokenMistake({
       blockId: fields.blockId,
       goalId: scope.goalId,
       mockId: fields.mockId,
+      roundId: fields.roundId,
+      skillId: fields.skillId,
     },
     timeZone: scope.timeZone,
   };
@@ -120,9 +115,18 @@ export async function gradeSpokenMistake({
     return { status: "invalidAudio" };
   }
 
+  const started = await startPracticeRound({ ...input, attemptId, mistakeId: mistake.id, userId });
+
+  if (!started) {
+    return { status: "notFound" };
+  }
+
+  const clips = new TakeClips();
+
   const result = await gradeOpenRecording({
     attemptId,
     audio,
+    clips,
     fields,
     input,
     lesson: replay.lesson,
@@ -131,7 +135,7 @@ export async function gradeSpokenMistake({
     userId,
   });
 
-  return readSpokenGrade(result, { language: replay.lesson.targetLanguage, userId });
+  return readSpokenGrade(result, { clips, language: replay.lesson.targetLanguage, userId });
 }
 
 type SpokenPractice = {
@@ -147,13 +151,14 @@ type SpokenPractice = {
 async function gradeOpenRecording({
   attemptId,
   audio,
+  clips,
   fields,
   input,
   lesson,
   mistake,
   step,
   userId,
-}: SpokenPractice & { audio: SpokenAudio }): Promise<GradeSpokenAnswerResult> {
+}: SpokenPractice & { audio: SpokenAudio; clips: TakeClips }): Promise<GradeSpokenAnswerResult> {
   const graded = await runAnswerGrade({
     acceptsSaved: (saved) => namesGradedRecording(saved, "graded"),
     attemptId,
@@ -162,10 +167,12 @@ async function gradeOpenRecording({
       const result = await gradeSpokenRecording({
         audio,
         cacheExplanation: false,
+        clips,
         micStartupMs: fields.micStartupMs,
         step: {
           id: step.id,
           learnerLanguage: lesson.language,
+          lessonId: lesson.lessonId,
           romanization: step.content.romanization,
           storedContent: step.content,
           targetLanguage: step.content.language,
@@ -193,10 +200,9 @@ async function gradeOpenRecording({
   }
 
   if (graded.status !== "ready") {
-    if (
-      fields.blockId &&
-      (graded.status === "limitReached" || graded.status === "signUpRequired")
-    ) {
+    const limited = graded.status === "limitReached" || graded.status === "signUpRequired";
+
+    if (fields.blockId && limited) {
       await countRunSoFar({ input, userId });
     }
 
@@ -212,12 +218,10 @@ async function gradeOpenRecording({
     return { status: "noSpeech" };
   }
 
-  const grade = recordingGradeSchema.parse(graded.result.grade);
-
   return recordSpokenPractice({
     attemptId,
     fields,
-    grade,
+    grade: recordingGradeSchema.parse(graded.result.grade),
     input,
     lesson,
     mistake,
@@ -241,10 +245,8 @@ async function recordSpokenPractice({
   grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
   recording: GradedRecording;
 }): Promise<GradeSpokenAnswerResult> {
-  const kind = getDrillKind(mistake.cause);
-
   const drilled = applyDrillRules({
-    drill: { kind },
+    drill: { kind: getDrillKind(mistake.cause) },
     isCorrect: grade.isCorrect,
     misconception: null,
   });
@@ -298,6 +300,8 @@ async function recordSpokenPractice({
 
   if (!drilled.isCorrect) {
     const held = await holdSpokenTake({
+      canHold: (tx) =>
+        recordRoundStep(tx, { answerId: attemptId, mistakeId: mistake.id, run: input.run, userId }),
       context: answer,
       id: attemptId,
       language: step.content.language,
@@ -313,6 +317,10 @@ async function recordSpokenPractice({
       userLanguage: lesson.language,
       words: grade.words,
     });
+
+    if (held === "unavailable") {
+      return { status: "notFound" };
+    }
 
     if (held === "held") {
       return graded(heldPracticeFeedback({ attemptId, feedback, mistake }), attemptId);

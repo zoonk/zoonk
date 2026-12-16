@@ -3,12 +3,7 @@ import { createHash } from "node:crypto";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
-import {
-  type OfficeContentNode,
-  type OfficeParserAST,
-  type SupportedFileType,
-  parseOffice,
-} from "officeparser";
+import { type OfficeContentNode, type OfficeParserAST, type SupportedFileType } from "officeparser";
 import {
   type ArchiveMember,
   findOfficePackageType,
@@ -198,6 +193,7 @@ async function parseOfficeDocument({
   reading: Reading;
 }): Promise<ParsedDocument> {
   const needsPdfGeometry = fileType === "pdf" && reading.separatesPdfNumbers;
+  const { parseOffice } = await import("officeparser");
 
   const ast = await parseOffice(Buffer.from(bytes), {
     ...OFFICE_LIMITS,

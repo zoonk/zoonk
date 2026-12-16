@@ -26,11 +26,13 @@ export function togglePick(picks: readonly number[], index: number): number[] {
 export function PickRule({ select }: { select: OptionSelect }) {
   const t = useExtracted();
 
+  if (select === "all") {
+    return null;
+  }
+
   return (
     <p className="text-muted-foreground text-sm font-medium">
-      {select === "all"
-        ? t("Select all that apply.")
-        : t("{count, plural, one {Choose # option.} other {Choose # options.}}", { count: select })}
+      {t("{count, plural, one {Choose # option.} other {Choose # options.}}", { count: select })}
     </p>
   );
 }

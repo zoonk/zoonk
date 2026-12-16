@@ -70,11 +70,11 @@ async function handInMock(page: Page) {
 
   await expect(sheet.getByRole("button", { name: "Question 2, not sure" })).toBeVisible();
   await expect(sheet.getByText("2 not sure")).toBeVisible();
-  await sheet.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { exact: true, name: "Hand in" }).click();
 
   const dialog = page.getByRole("alertdialog");
 
-  await expect(dialog).toContainText("You're not sure of 2 answers.");
+  await expect(dialog).toContainText("You’re not sure of 2 answers.");
   await dialog.getByRole("button", { name: "Hand in" }).click();
 }
 

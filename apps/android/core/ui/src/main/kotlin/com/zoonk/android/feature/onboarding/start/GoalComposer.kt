@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -85,10 +86,13 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.largeButtonHeight
+import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -117,6 +121,7 @@ fun AttachButton(
     enabled: Boolean = true,
     onSignUp: (() -> Unit)? = null,
     openAtStart: Boolean = false,
+    trigger: (@Composable (open: () -> Unit) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val resolver = context.contentResolver
@@ -147,7 +152,8 @@ fun AttachButton(
     val hasCamera = remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
 
     Box(modifier) {
-        PaperclipButton(onClick = { onSignUp?.invoke() ?: run { open = true } }, enabled = enabled)
+        val show = { onSignUp?.invoke() ?: run { open = true } }
+        if (trigger == null) PaperclipButton(onClick = show, enabled = enabled) else trigger(show)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (hasCamera) {
                 AttachItem(R.string.onboarding_attach_take_photo, R.drawable.ic_photo_camera) {
@@ -178,7 +184,7 @@ fun PaperclipButton(
 ) {
     // On its own row the glyph lines up with the words' start; beside the words it sits centered, as main's at `@xl`.
     val edge = if (LocalControlsBesideWords.current) Alignment.Center else Alignment.CenterStart
-    IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+    IconButton(onClick = onClick, modifier = modifier.fillMaxHeight().size(largeButtonHeight()), enabled = enabled) {
         Box(Modifier.fillMaxSize(), contentAlignment = edge) {
             Icon(
                 painterResource(R.drawable.ic_attach_file),
@@ -506,7 +512,7 @@ fun ComposerNotes(
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
-    val failure = composer.failure
+    val failure = composer.failure?.takeUnless { limitLifted(it.uploadLimit?.reached) }
     val refused = failure.uploadLimit != null
     val capped = uploads?.limit?.takeIf { canAttach && !refused }
     val signUp = !canAttach && (signUpAsked || composer.chips.isNotEmpty())
@@ -556,7 +562,7 @@ private fun OverBoundNote(
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     val link = stringResource(R.string.onboarding_create_account)
-    Text(
+    LinkText(
         buildAnnotatedString {
             withStyle(SpanStyle(color = ink)) { append(statusLink(link, onCreateAccount)) }
             append(" ")
@@ -605,7 +611,14 @@ fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
     val current = allowance?.collectShown()?.value?.value ?: read
     // A reused file can return exactly the same allowance.
     val counted = remember(current, allowance?.revision) { landedUploads }
-    return current.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    val uploads = current.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    return uploads?.takeUnless { limitLifted(it.limit) }
+}
+
+@Composable
+fun MaterialComposer.canUpload(uploads: ShownAllowance?): Boolean {
+    val limit = failure.uploadLimit?.reached
+    return uploads?.limit == null && (limit == null || limitLifted(limit))
 }
 
 @Composable
@@ -635,7 +648,7 @@ fun SignUpPrompt(
         stringResource(if (holding) R.string.onboarding_material_sign_up_holding else R.string.onboarding_material_sign_up, link)
     val at = sentence.indexOf(link)
     val ink = MaterialTheme.colorScheme.onSurface
-    Text(
+    LinkText(
         buildAnnotatedString {
             if (at < 0) {
                 append(sentence)

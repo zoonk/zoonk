@@ -6,11 +6,11 @@ import { type MemoryGate, gateMemoryCandidate } from "@zoonk/core/memory/remembe
 
 export type ProposedMemory = NonNullable<Awaited<ReturnType<typeof proposeOnboardingMemory>>>;
 
-type Candidate = ProposedMemory["candidates"][number];
+type CandidateInput = Parameters<typeof gateMemoryCandidate>[0];
 
-async function gateMemoryCandidateStep(candidate: Candidate): Promise<MemoryGate | null> {
+async function gateMemoryCandidateStep(input: CandidateInput): Promise<MemoryGate | null> {
   "use step";
-  return gateMemoryCandidate(candidate);
+  return gateMemoryCandidate(input);
 }
 
 async function rememberMemoryCandidateStep(
@@ -31,17 +31,11 @@ async function rememberInBatches(
   }
 }
 
-async function rememberCandidate({
-  candidate,
-  context,
-}: {
-  candidate: Candidate;
-  context: ProposedMemory["context"];
-}): Promise<void> {
-  const gate = await gateMemoryCandidateStep(candidate);
+async function rememberCandidate(input: CandidateInput): Promise<void> {
+  const gate = await gateMemoryCandidateStep(input);
 
   if (gate) {
-    await rememberInBatches({ candidate, context, gate });
+    await rememberInBatches({ ...input, gate });
   }
 }
 

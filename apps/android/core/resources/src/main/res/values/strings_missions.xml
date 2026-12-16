@@ -28,14 +28,14 @@
     <string name="missions_practice_area">Practice %1$s</string>
 
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
-    <string name="missions_open_review">Go to today\'s review</string>
-    <string name="missions_open_new_lesson">Go to today\'s new lesson</string>
-    <string name="missions_open_chapter">Go to the chapter\'s next lesson</string>
+    <string name="missions_open_review">Go to today’s review</string>
+    <string name="missions_open_new_lesson">Go to today’s new lesson</string>
+    <string name="missions_open_chapter">Go to the chapter’s next lesson</string>
     <string name="missions_open_challenge">Go to the challenge</string>
     <string name="missions_open_mock_chooser">Choose a mock exam</string>
-    <string name="missions_open_mock">Go to today\'s mock</string>
-    <string name="missions_open_essay">Go to today\'s essay</string>
-    <string name="missions_open_practice">Go to today\'s practice</string>
+    <string name="missions_open_mock">Go to today’s mock</string>
+    <string name="missions_open_essay">Go to today’s essay</string>
+    <string name="missions_open_practice">Go to today’s practice</string>
     <string name="missions_open_pronunciation">Go to pronunciation practice</string>
     <string name="missions_open_call">Choose a call</string>
     <!-- %1$s is the learner's buddy's name. -->

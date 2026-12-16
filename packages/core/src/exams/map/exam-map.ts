@@ -70,14 +70,13 @@ function toTopics({
   );
 }
 
-function toLevel({
-  skills,
-  subject,
-}: {
-  skills: readonly ExamMapSkill[];
-  subject: string;
-}): ExamMapLevel | null {
-  const own = skills.filter((skill) => skill.area && namesMatch(skill.area, subject));
+function toLevel(
+  byArea: ReadonlyMap<string | null, ExamMapSkill[]>,
+  subject: string,
+): ExamMapLevel | null {
+  const own = [...byArea].flatMap(([area, skills]) =>
+    area && namesMatch(area, subject) ? skills : [],
+  );
 
   if (own.length === 0) {
     return null;
@@ -106,6 +105,7 @@ export function buildExamMap({
   structure: ExamStructure;
 }): ExamMap {
   const scores = listSubjectScores(structure);
+  const byArea = Map.groupBy(skills, (skill) => skill.area);
 
   const subjects = orderByQuestions(
     scores.map(({ score, subject }) => {
@@ -115,7 +115,7 @@ export function buildExamMap({
       return {
         frequency: top,
         group: getGroupLabel({ structure, subject }),
-        level: toLevel({ skills, subject: subject.name }),
+        level: toLevel(byArea, subject.name),
         name: subject.name,
         questions: getSubjectQuestions({ structure, subject }),
         ...score,

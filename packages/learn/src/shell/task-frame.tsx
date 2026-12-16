@@ -16,11 +16,11 @@ import {
   type TaskSegment,
 } from "../_components/task-header";
 import {
-  TASK_HEADER_MIDDLE_CLASS,
   TaskActionBar,
   TaskAside,
   type TaskAsideWidth,
   TaskBody,
+  TaskHeaderMiddle,
   getTaskAsideRootProps,
 } from "../_components/task-layout";
 import { goBackToApp } from "./app-history";
@@ -137,6 +137,7 @@ export function TaskFrame({
         asideRoot?.className,
       )}
       data-aside={asideRoot?.["data-aside"]}
+      data-fit={fit}
       data-slot="task-frame"
       ref={frame}
     >
@@ -153,9 +154,9 @@ export function TaskFrame({
               toApp={exitToApp}
             />
           </TaskHeaderSide>
-          <div className={cn(TASK_HEADER_MIDDLE_CLASS, "text-foreground text-sm font-medium")}>
+          <TaskHeaderMiddle className="text-foreground text-sm font-medium">
             {headerTitle}
-          </div>
+          </TaskHeaderMiddle>
           <TaskHeaderSide align="end">{headerEnd}</TaskHeaderSide>
         </TaskHeaderBar>
 
@@ -223,11 +224,20 @@ export function TaskMainButton({
 }
 
 export function TaskMainLink({
+  busy,
   children,
   className,
   href,
+  ref,
   toApp = false,
-}: NoGlyph & { children: React.ReactNode; className?: string; href: string; toApp?: boolean }) {
+}: NoGlyph & {
+  busy?: boolean;
+  children: React.ReactNode;
+  className?: string;
+  href: string;
+  ref?: React.Ref<HTMLAnchorElement>;
+  toApp?: boolean;
+}) {
   const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     const isPlainClick =
       event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -238,7 +248,7 @@ export function TaskMainLink({
   };
 
   return (
-    <EnterLink className={className} href={href} onClick={onClick}>
+    <EnterLink busy={busy} className={className} href={href} onClick={onClick} ref={ref}>
       {children}
     </EnterLink>
   );

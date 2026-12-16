@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const robots = { follow: false, index: false };
 
   if (!read) {
-    return { robots, title: t("We couldn't find this certificate") };
+    return { robots, title: t("We couldn’t find this certificate") };
   }
 
   const { facts } = read;

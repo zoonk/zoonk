@@ -10,12 +10,14 @@
   "session_block_practice_mistakes": "7a1e0034a0db19db22ee1a50818726e54caab18735fb2112eec537e56a81e6ca",
   "session_block_practice_pattern": "efc5e7805cb1761049683613345c601cd75e95765202c1d74b59bee3ebb8ee94",
   "session_block_practice_subject": "1aaa61832903d5e6a112a682e1cdd1bfb7baf79d83c79d07fbe9f02878a5daff",
-  "session_block_questions": "2cf1a4dc73bbb9721e41a711720a11bd8de11a7370d1d51b1689c5f77709c8fd",
+  "session_block_questions": "3f9311b3bb4890371f6ccc0a425eb35f5db727cc4cf56478bed78d16883c92b1",
   "session_block_rematch": "97ceaac13b0649108561637bc9a0adf6988715d276a9af999b4fe9c62613dc0d",
   "session_block_review": "893d17cae9055b3aa6e1ec98b9de1f6ce0bac63cd45788b7fb1122d1b3afa9fb",
   "session_block_what_you_know": "9b5359a0466c6ad81b838068ba12c7cb8eccecf2617c2939bf4cd846dcc3a2bf",
   "session_day_done_caption": "b72da27623ae8d4a254dca87419b212f46a57e98df300160eeade7d1e4c6354d",
+  "session_defer_mock": "db84538c3777197abfa04ebed1da24d93013ab62de3798598c46ac4353ec414e",
   "session_next_continue": "43842b11264159fbce04c87dc7ee8b057a0176c607cff018b07f7fd34ac4cab7",
+  "session_next_lesson_failed": "52e3c04c665a8537b781fbecd6600849564e9f0a49e047226eaab9ab71b98247",
   "session_next_lesson_ready": "aa2b76d34f9c61bd20fcebf1f72f4bcca88c0329f097f822979199ad5a3207d6",
   "session_next_review_now": "634b3567ef12a6b1be938baf19a60cea473d4b00ca1c87744c446c0b81d872b7",
   "session_next_start": "97f92d4ba845627b50c7151e63c3dac0dd9795510ccee99574971bb68c5972e0",
@@ -23,11 +25,11 @@
   "session_opening_slow": "b8cce8b3e48a2581e50e48730313e0269e43065e40bf5f5991f2365baa698a8a",
   "session_opening_very_slow": "568ce72e3057f0884faab9cced37072d21a74c526c01ea1047d35f3e24165536",
   "session_review_intro_early": "146ef70a194c7a59fe68828f7d0d8ce43b89637fe6a5e3a1746767f5bd21c3c6",
-  "session_review_intro_forget": "38b77fe1f28dbe543ab1d63c37be90ec6714385b74555cba71f1b35afd0da282",
+  "session_review_intro_forget": "18fb155704b39114e9e56aba0dd8b43eeb7c0feeb2dd2f62545d6371005fc4ed",
   "session_review_intro_forget_title": "3ceba81b725cfc466243c5b72769b67a528124b447f55d5c937f92229a515a99",
   "session_review_intro_short": "3dd21661bd1a5c7c57fee0d7ac32756a9233a75ced826f0ff86b556a2627e858",
   "session_review_intro_short_title": "27fa00d3262bdb42b944ac5a97038fd1792ff46baf125db46a2c085366a6f866",
-  "session_review_intro_spacing": "fd339a3a5ae9eace9ef325fd08f573bc182f073597e9eb446bf5acef290e9927",
+  "session_review_intro_spacing": "3026cdc6f29847c05cd1bb56c96b44c10c8fa946f40aee08284b74d307d2adc0",
   "session_review_intro_spacing_title": "16e3a8c5f3429cf4408a5e882071629b74484b50f0392b97b892d74f853ea9e2",
   "session_review_intro_title": "a82ad3dced9e21281c4aba1953014e27dc69a8acd1a01c968e185aea426cf383",
   "session_set_lessons": "770dfb5f3d1ef742fdb81af595292d05863853a89ed35652ac99cd422021c065",
@@ -65,11 +67,11 @@
     </plurals>
     <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
     <string name="session_block_practice_pattern">Prática: %1$s</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
-        <item quantity="one">%d questão</item>
-        <item quantity="many">%d questões</item>
-        <item quantity="other">%d questões</item>
+        <item quantity="one">%d pergunta</item>
+        <item quantity="many">%d perguntas</item>
+        <item quantity="other">%d perguntas</item>
     </plurals>
     <string name="session_opening_slow">Abrindo seu próximo passo…</string>
     <string name="session_opening_very_slow">Isso está demorando mais que o normal. Vai abrir sozinho, não precisa tocar de novo.</string>
@@ -77,6 +79,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Começar</string>
     <string name="session_next_continue">Continuar</string>
+    <string name="session_next_lesson_failed">Esta aula não terminou de ser criada.</string>
     <string name="session_review_intro_title">Como funcionam as revisões</string>
     <string name="session_review_intro_forget_title">Pouco antes de você esquecer</string>
     <string name="session_review_intro_forget">Cada ideia que você estuda volta pouco antes de você começar a esquecer.</string>
@@ -113,4 +116,5 @@
         <item quantity="many">%1$s aulas</item>
         <item quantity="other">%1$s aulas</item>
     </plurals>
+    <string name="session_defer_mock">Mover para depois do próximo bloco de aulas</string>
 </resources>

@@ -147,6 +147,30 @@ type FailureSender = {
   captureMessage: (message: string, context: CaptureContext) => unknown;
 };
 
+const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
+
+/** A library's fixed code, such as Prisma's `P2028` or Node's `ECONNRESET`, never a value. */
+function getErrorCode(error: unknown): string | undefined {
+  const code: unknown = error instanceof Error && Reflect.get(error, "code");
+  return typeof code === "string" && ERROR_CODE.test(code) ? code : undefined;
+}
+
+/**
+ * Prisma gives `P2028` both to a transaction that never got a connection and to one that ran past
+ * its limit, and only these fixed words of its message tell them apart.
+ */
+function getTransactionTimeout(error: unknown): "start" | "run" | undefined {
+  if (!(error instanceof Error) || getErrorCode(error) !== "P2028") {
+    return undefined;
+  }
+
+  if (error.message.includes("Unable to start a transaction")) {
+    return "start";
+  }
+
+  return error.message.includes("expired transaction") ? "run" : undefined;
+}
+
 /**
  * One issue per operation and key, whatever was thrown, so a newly failing action or route opens
  * its own and one failing from two places stays one, titled by both. A thrown Error goes with its
@@ -156,9 +180,13 @@ export function sendFailureReport(sentry: FailureSender, report: FailureReport):
   const { error, key, operation } = report;
   const scope = key ? [operation, key] : [operation];
   const fingerprint = ["failure", ...scope];
+  const code = getErrorCode(error);
+  const transactionTimeout = getTransactionTimeout(error);
 
   const tags = {
     ...report.tags,
+    ...(code && { "error.code": code }),
+    ...(transactionTimeout && { "error.transaction_timeout": transactionTimeout }),
     "failure.operation": operation,
     ...(key && { "failure.key": key }),
   };

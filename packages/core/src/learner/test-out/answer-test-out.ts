@@ -76,7 +76,11 @@ export async function answerTestOut({
       return unchanged<Saved>({ status: "invalidItem" });
     }
 
-    const graded = gradePlacementAnswer({ answer: input.answer, item });
+    const graded = gradePlacementAnswer({
+      answer: input.answer,
+      item,
+      sortsOptions: next?.sortsOptions === true,
+    });
 
     const recorded = await persistLearnerAnswer({
       input: {

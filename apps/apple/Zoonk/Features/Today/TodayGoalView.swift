@@ -23,7 +23,6 @@ struct TodayGoalView: View {
   @State private var tapTask = VisitRequest<Tap>()
   @State private var examOver = ExamOverSave()
   @State private var disclosures = TodayDisclosures()
-  @State private var writingStalled = false
   /// The notice Today opened with stays while the learner is here, so answering it shows what the
   /// answer did; the next waits for the next visit. Today opens on its first settled read, not on
   /// the stored one shown while a newer read loads.
@@ -45,29 +44,27 @@ struct TodayGoalView: View {
   private var failed: Tap? { tapTask.outcome }
 
   var body: some View {
-    // Today's list keeps its sections as the aside comes and goes beside it, so a card's open sheet
-    // and what was done in it stay through a rotation, a resize or a fold.
-    PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
+    // The list with the notice stays mounted through a resize, keeping its sheet and draft.
+    PaneBeside(primaryShare: 0.55) {
       ZoonkList {
-        UnfinishedGoalSection()
-        status(leadsNotice: false)
-        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
-      }
-    } content: { isBeside in
-      ZoonkList {
-        ForEach(TodayPart.order(isBeside: isBeside), id: \.self) { part in
-          switch part {
-          case .header: header
-          case .notice:
-            if isBeside || !noticeIsRow {
-              notice
-            }
-          case .next: next
-          case .rest: rest
-          }
-        }
+        header
+        next
       }
       .bottomBar(note: barNote) { actions }
+    } content: { isBeside in
+      ZoonkList {
+        if !isBeside {
+          header
+          next
+        }
+        notice
+        UnfinishedGoalSection()
+        status
+        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
+      }
+      .bottomBar(note: isBeside ? nil : barNote) {
+        if !isBeside { actions }
+      }
     }
     .onAppear(perform: startVisit)
     .onChange(of: isCovered) {
@@ -90,12 +87,31 @@ struct TodayGoalView: View {
       }
     }
     .modifier(LanguageTodayLoading(goal: view.goal))
+    .environment(
+      \.barHoldsMainAction,
+      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: view.next.isWriting)
+    )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
+    .task(id: isCovered ? [] : view.writtenLessonIDs) {
+      guard !isCovered, let lessonPlayer else { return }
+      await withTaskGroup(of: Void.self) { group in
+        for id in view.writtenLessonIDs {
+          let lesson = lessonPlayer.lesson(id: id)
+          if case .notGenerated = lesson.value {
+            group.addTask { await lesson.refresh() }
+          } else {
+            group.addTask { await lesson.load() }
+          }
+        }
+      }
+    }
     .task(id: isCovered ? [] : view.writingLessonIDs) {
       await store.followWriting(lessonIDs: isCovered ? [] : view.writingLessonIDs)
     }
-    .task(id: view.next.isWriting && !isCovered) {
-      await rereadWhilePreparing()
+    .task(id: view.next.isWriting && !isCovered ? view.goal.id : nil) {
+      if view.next.isWriting, !isCovered {
+        await store.followOutline(goalID: view.goal.id)
+      }
     }
     .task(id: view.dayEndsAt) {
       await rereadTomorrow()
@@ -142,27 +158,18 @@ struct TodayGoalView: View {
         start(stop, as: .stop(stop.key))
       }
     case .preparing:
-      TodayNextWait(isWriting: isPreparing)
+      TodayNextWait(isWriting: view.next.isWriting)
     case .finished(let offer, _):
       TodayFinished(offer: offer)
     }
   }
 
-  @ViewBuilder
-  private var rest: some View {
-    UnfinishedGoalSection()
-    status(leadsNotice: true)
-    TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
-  }
-
-  /// Beside the set, the notice leads it instead; under it, a notice that is a row leads these rows,
-  /// as main's `TodayStatusRows` does.
-  private func status(leadsNotice: Bool) -> some View {
+  private var status: some View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
       uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
     ) {
-      if leadsNotice, noticeIsRow, let rebuild = view.rebuild {
+      if noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
       }
     }
@@ -175,7 +182,7 @@ struct TodayGoalView: View {
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
     } else {
-      TodayActions(next: view.next, isWriting: isPreparing, busy: busy, tap: act)
+      TodayActions(next: view.next, isWriting: view.next.isWriting, busy: busy, tap: act)
     }
   }
 
@@ -188,7 +195,7 @@ struct TodayGoalView: View {
     case .main:
       return BarNote(
         LocalizedStringResource(
-          "We couldn't open the next step. Try again.", table: "Today",
+          "We couldn’t open the next step. Try again.", table: "Today",
           comment: "Opening the day's next step failed"))
     case .keepGoing, .prepare, .skip:
       return BarNote(SuggestionSaveError.message)
@@ -226,10 +233,6 @@ struct TodayGoalView: View {
     if case .finished = view.next { true } else { false }
   }
 
-  private var isPreparing: Bool {
-    view.next.isWriting && !writingStalled
-  }
-
   private var isAfterExam: Bool { view.exam?.stage == .afterExam }
 
   private var asksAfterExam: Bool {
@@ -248,12 +251,6 @@ struct TodayGoalView: View {
   @ViewBuilder
   private var notice: some View {
     switch shownNotice ?? view.notice {
-    case .rebuild:
-      if let rebuild = view.rebuild {
-        Section {
-          TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
-        }
-      }
     case .insight:
       if let insight = view.insight ?? answeredInsight {
         Section {
@@ -268,7 +265,6 @@ struct TodayGoalView: View {
             answeredInsight = insight
           }
         }
-        .listRowBackground(Color.clear)
       }
     case .practice:
       TodayLanguagePracticeSection(view: view, language: language)
@@ -292,8 +288,6 @@ struct TodayGoalView: View {
       if let request = answeredUpload?.request ?? view.uploadRequest {
         TodayUploadRequestSection(
           request: request, answer: answeredUpload, composer: uploadComposer,
-          besideMainAction: asksAfterExam
-            || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing),
           dismissal: uploadDismissal
         ) { source in
           holdShownNotice()
@@ -302,7 +296,7 @@ struct TodayGoalView: View {
           answeredUpload?.source.readStatus = status
         }
       }
-    case nil:
+    case .rebuild, nil:
       EmptyView()
     }
   }
@@ -329,7 +323,7 @@ struct TodayGoalView: View {
     guard case .set(let next) = view.next else { return }
 
     // Past the free lessons, the stop's own screen says so, with no request to be refused.
-    if stop.hold != nil {
+    if stop.hold != nil || stop.needsIntro {
       tapTask.outcome = nil
       router.openStudy(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key)))
       return
@@ -338,7 +332,7 @@ struct TodayGoalView: View {
     let request = StopRequest(stop, in: next, goalID: view.goal.id)
 
     // Main links a written lesson: it opens at once, and its stop starts with its run.
-    if stop.kind == .lesson, let lessonID = stop.lessonId, view.lessonStatus[lessonID] == .ready {
+    if let lessonID = view.writtenLessonID(for: stop) {
       tapTask.outcome = nil
       router.openLesson(lessonID, startingStop: request)
       return
@@ -418,36 +412,20 @@ struct TodayGoalView: View {
   private func openMission(_ mission: StudyMission) {
     guard let opens = mission.opens else { return }
 
-    if let request = opens.stop {
-      start(request, as: .mission(mission.kind))
-    } else {
+    guard let request = opens.stop else {
       router.open(opens, goalID: view.goal.id)
-    }
-  }
-
-  /// The API names no run for the next lessons' outlines (one can wait for its course before any run
-  /// starts), so Today is read again as main's `usePoll` does: through the learner's 15-minute ask
-  /// plus one read, then it offers to get them. Not while a task covers Today.
-  private func rereadWhilePreparing() async {
-    writingStalled = false
-
-    guard view.next.isWriting, !isCovered else {
       return
     }
 
-    let deadline = ContinuousClock.now + .seconds(905)
-
-    while ContinuousClock.now < deadline {
-      do {
-        try await Task.sleep(for: .seconds(5))
-      } catch {
-        return
-      }
-
-      await store.today.refresh()
+    if case .set(let next) = view.next,
+      let stop = next.stops.first(where: {
+        StopRequest($0, in: next, goalID: view.goal.id) == request
+      })
+    {
+      start(stop, as: .mission(mission.kind))
+    } else {
+      start(request, as: .mission(mission.kind))
     }
-
-    writingStalled = true
   }
 
   /// The review, the missions and the week belong to the learner's day, so Today is read again as
@@ -549,19 +527,5 @@ private struct LanguageTodayLoading: ViewModifier {
     } else {
       content
     }
-  }
-}
-
-/// Today's parts in its list. The same ids in either order, so a part keeps its identity, and its
-/// open sheet, as the aside's pane comes and goes.
-private enum TodayPart: Hashable {
-  case header
-  case notice
-  case next
-  case rest
-
-  /// A notice asks for a decision, so it leads the set where the set has room beside it.
-  static func order(isBeside: Bool) -> [TodayPart] {
-    isBeside ? [.header, .notice, .next] : [.header, .next, .notice, .rest]
   }
 }

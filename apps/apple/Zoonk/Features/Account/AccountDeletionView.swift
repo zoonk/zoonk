@@ -200,13 +200,13 @@ struct AccountDeletionView: View {
       if hasSentCode {
         FittedTextInput(text: $code.text, limit: EmailVerificationCode.length, digitsOnly: true) {
           text, selection in
-          TextField(
+          LabeledTextField(
             text: text, selection: selection,
             prompt: Text(
               "6-digit code",
               tableName: "Account",
               comment: "Placeholder for the account deletion verification code"
-            ).fieldPrompt()
+            )
           ) {
             Text(
               "Verification code",
@@ -216,12 +216,6 @@ struct AccountDeletionView: View {
           .keyboardType(.asciiCapableNumberPad)
           .textContentType(.oneTimeCode)
           .focused($isCodeFocused)
-          .accessibilityLabel(
-            Text(
-              "Verification code",
-              tableName: "Account",
-              comment: "Account deletion verification code field label")
-          )
           .disabled(session.isWorking)
         }
       }
@@ -328,7 +322,7 @@ struct AccountDeletionView: View {
   private var deletedForGood: String {
     String(
       localized:
-        "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone.",
+        "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone.",
       table: "Account")
   }
 
@@ -405,13 +399,13 @@ struct AccountDeletionView: View {
     switch provider {
     case .apple:
       Text(
-        "Deleting your account doesn't cancel Plus from the App Store. Cancel it there.",
+        "Deleting your account doesn’t cancel Plus from the App Store. Cancel it there.",
         tableName: "Account",
         comment:
           "Shown only to subscribers, in the box that deletes their account.")
     case .google:
       Text(
-        "Deleting your account doesn't cancel Plus from Google Play. Cancel it there.",
+        "Deleting your account doesn’t cancel Plus from Google Play. Cancel it there.",
         tableName: "Account",
         comment:
           "Shown only to subscribers, in the box that deletes their account.")

@@ -8,6 +8,7 @@ struct LessonStageView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.activityRenderers) private var activityRenderers
   @State private var isCheckSlow = false
+  @State private var visibleRightAnswer: String?
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
   @State private var recordInBar = RecordInBar()
@@ -70,7 +71,7 @@ struct LessonStageView: View {
     if state.checkFailed {
       return BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Player"))
+          "We couldn’t check your answer this time. Try again.", table: "Player"))
     }
 
     if isCheckSlow, state.phase == .checking {
@@ -108,7 +109,8 @@ struct LessonStageView: View {
 
     return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing, dispute: dispute) {
       LessonBarVerdict(
-        shown: shown, language: store.lesson?.language, save: save,
+        shown: shown, language: store.lesson?.language, visibleAnswer: visibleRightAnswer,
+        save: save,
         streak: state.hyperdriveStreak(for: step.id), dispute: dispute,
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
@@ -152,17 +154,16 @@ struct LessonStageView: View {
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
         let recap = state.recap
-        let map = store.lesson?.taggedSummary
+        let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
-        let opensWithMap = step.opensLesson && map != nil
         let isUnsupported = step.kind == .unsupported
         let bankAtBottom = spread == nil && step.keepsBankAtBottom(spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
             ScrollViewReader { scroll in
-              LessonPage(store: store, fillsHeight: opensWithMap) {
+              LessonPage(store: store) {
                 LessonNotice(state: state, store: store)
 
                 VStack(alignment: .leading, spacing: 20) {
@@ -196,9 +197,7 @@ struct LessonStageView: View {
           }
 
           ScrollViewReader { scroll in
-            LessonPage(
-              store: store, fillsHeight: bankAtBottom || (spread == nil && opensWithMap)
-            ) {
+            LessonPage(store: store, fillsHeight: bankAtBottom) {
               if spread == nil {
                 LessonNotice(state: state, store: store)
               }
@@ -223,11 +222,15 @@ struct LessonStageView: View {
                 }
                 .id(Self.turnId)
               }
+              .id(Self.screenId)
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
               {
-                LessonSpokenWordsView(heard: heard, language: content.language)
+                LessonSpokenWordsView(
+                  heard: heard, language: content.language,
+                  transcript: state.currentResult?.answerText,
+                  take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
               if spread == nil, offersDidntGetIt {
@@ -271,7 +274,11 @@ struct LessonStageView: View {
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  scroll.scrollTo(ActivityStepView.answerId)
+                  if step.showsSortedBoard {
+                    scroll.scrollTo(Self.screenId, anchor: .top)
+                  } else {
+                    scroll.scrollTo(ActivityStepView.answerId)
+                  }
                 }
               }
             }
@@ -293,6 +300,9 @@ struct LessonStageView: View {
             band: band(shown, step: step, explains: explains)
           ) {
             LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
+          }
+          .transformEnvironment(\.windowWidth) { width in
+            if isPanelBeside, let pages { width = pages.primary }
           }
           .environment(recordInBar)
           // The hinge is the trailing page's safe area, so its content and the action bar stay
@@ -322,6 +332,7 @@ struct LessonStageView: View {
           }
         }
         .paneSplit(spread != nil)
+        .onPreferenceChange(VisibleRightAnswer.self) { visibleRightAnswer = $0 }
         .environment(\.isLessonStepChecked, isChecked)
         .environment(\.answerArrives, !state.reviewing)
         .environment(
@@ -420,7 +431,7 @@ extension LessonPlayerState.Notice {
     switch self {
     case .answerNotSaved:
       String(
-        localized: "Your answer here didn't save. Answer it again to finish the lesson.",
+        localized: "Your answer here didn’t save. Answer it again to finish the lesson.",
         table: "Player")
     case .pictureReady:
       String(
@@ -497,7 +508,7 @@ struct LessonActionBar: View {
           store.dontKnow()
         } label: {
           Text(
-            "I don't know yet", tableName: "Player"
+            "I don’t know yet", tableName: "Player"
           )
         }
         // Main's `QuestionDontKnow`: tighter on a phone, so Check keeps the larger part of the row.
@@ -587,16 +598,40 @@ struct LessonActionBar: View {
     step.flatMap(activityRenderers.grade(for:))
   }
 
-  private enum PrimaryKind {
+  enum PrimaryKind {
     case check, continueLesson, dontKnow, tryAgain
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.
-  private struct PrimaryAction {
+  struct PrimaryAction {
     let action: PrimaryKind
     let title: LocalizedStringResource
     var isBusy = false
     var isDisabled = false
+
+    static func challenge(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
+      guard case .challenge(let content) = step.content else { return nil }
+      switch ChallengeProgress(
+        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
+      {
+      case .intro:
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
+      case .ended:
+        return PrimaryAction(
+          action: .check,
+          title: LocalizedStringResource(
+            "See result", table: "Player"))
+      case .deciding(_, _, _, let pending):
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Confirm", table: "Player"),
+          isDisabled: pending == nil)
+      }
+    }
   }
 
   private var primaryAction: PrimaryAction {
@@ -646,28 +681,7 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if case .challenge(let content) = step.content {
-      switch ChallengeProgress(
-        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
-      {
-      case .intro:
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
-      case .ended:
-        return PrimaryAction(
-          action: .check,
-          title: LocalizedStringResource(
-            "See result", table: "Player"))
-      case .deciding(_, _, _, let pending):
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Confirm", table: "Player"),
-          isDisabled: pending == nil)
-      }
-    }
+    if let challenge = PrimaryAction.challenge(step, state: state) { return challenge }
 
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.
@@ -700,6 +714,16 @@ struct LessonActionBar: View {
 }
 
 extension LessonStep {
+  @MainActor
+  var showsSortedBoard: Bool {
+    if case .activity(let content) = self.content,
+      content.template == ActivityRenderer.categorize.template
+    {
+      return true
+    }
+    return checksEachPair
+  }
+
   /// Main's `checksEachPair`: a board that checks each pair as it's made and sends itself with the
   /// last one.
   @MainActor
@@ -754,7 +778,16 @@ private struct LessonNotice: View {
   let store: LessonPlayerStore
 
   var body: some View {
-    if let quickCheck = state.quickCheckProgress {
+    if let step = state.currentStep, store.refusedSteps.contains(step.id), state.notice == nil {
+      let message = [
+        String(localized: "An answer wasn’t saved.", table: "Mock"),
+        String(localized: "This question comes back at the end of the lesson", table: "Player"),
+      ].joined(separator: " ")
+      Label(message, systemImage: "icloud.slash")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .announcesStatus(message)
+    } else if let quickCheck = state.quickCheckProgress {
       Chip(
         Text(
           "Quick check · \(quickCheck.current) of \(quickCheck.total)", tableName: "Player"),

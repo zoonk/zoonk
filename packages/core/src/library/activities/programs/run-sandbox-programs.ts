@@ -35,6 +35,7 @@ async function runOne({
 
 async function checkLanguage(language: SandboxLanguage, jobs: IndexedSandboxJob[]) {
   const sandbox = await sandboxDriver.fork({
+    deleteOnStop: true,
     language,
     name: `check-${randomUUID()}`,
     timeoutMs: Math.max(30 * MS_PER_SECOND, jobs.length * runBudgetMs(language)),

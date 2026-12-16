@@ -1,6 +1,6 @@
 import "server-only";
 import { type PageReading } from "@zoonk/ai/tasks/research/read-page-tool";
-import { type OfficeContentNode, parseOffice } from "officeparser";
+import { type OfficeContentNode } from "officeparser";
 import { decodePage } from "./decode-page";
 import { type FetchedDocument, fetchDocument } from "./fetch-document";
 import { hashDocument, parseDocument } from "./parse-document";
@@ -48,6 +48,7 @@ async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
   }
 
   const page = decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true });
+  const { parseOffice } = await import("officeparser");
   const ast = await parseOffice(Buffer.from(page), { fileType: "html", ignorePageGeometry: true });
 
   resolveLinks({ base: findBaseUrl({ page, url: document.url }), nodes: ast.content });

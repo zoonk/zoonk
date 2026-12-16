@@ -1,14 +1,17 @@
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type Mock, afterEach, describe, expect, it, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
+import { press } from "../_test-utils/activity-player";
 import { TestIntl } from "../_test-utils/render";
 import {
   LEARNER_ID,
   buildAdapters,
   lessonPlayerElement,
   renderLessonPlayer,
+  runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { LESSON_PRIMARY_ID } from "../lesson/_utils/lesson-focus";
@@ -20,7 +23,7 @@ import {
 } from "../lesson/lesson-player-types";
 import { CHECK_BOUNDS } from "../lesson/use-step-grading";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
+import { activityStep, languageStep, teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 const WRONG_OPTION = "The electron's exact path";
@@ -111,6 +114,84 @@ describe("saving answers", () => {
   afterEach(() => {
     vi.useRealTimers();
     localStorage.clear();
+  });
+
+  it("asks for dates before Finish when only this device has an earlier timeline order", async () => {
+    const first = languageStep("fillBlank");
+    const timeline = activityStep({ content: activityContentFixtures.timeline });
+    const lesson = buildLesson([first, timeline]);
+
+    const saved = [
+      runAnswer({ answer: { kind: "fillBlank", userAnswers: ["cloud"] }, stepId: first.id }),
+    ];
+
+    const run = startedRun({ answers: saved });
+    const attemptId = crypto.randomUUID();
+
+    keepUnsentAnswer({
+      answer: {
+        answer: { answer: { ids: ["cleo", "moon"], kind: "order" }, kind: "activity" },
+        answeredAt: new Date().toISOString(),
+        attemptId,
+        durationMs: 3000,
+        isCorrect: true,
+        runId: run.runId,
+        stepId: timeline.id,
+        usedHelp: false,
+      },
+      learnerId: LEARNER_ID,
+      lessonId: lesson.id,
+    });
+
+    const checkStep = vi
+      .fn<LessonPlayerAdapters["checkStep"]>()
+      .mockResolvedValueOnce({ status: "failed" })
+      .mockResolvedValueOnce({ status: "refused" })
+      .mockImplementation(buildAdapters(lesson).checkStep);
+
+    const adapters = buildAdapters(lesson, { checkStep, startLesson: async () => run });
+    renderLessonPlayer({ adapters, lesson, resume: saved });
+
+    await expect.element(page.getByRole("button", { name: "Finish" })).not.toBeInTheDocument();
+
+    await page.getByRole("main", { name: "Lesson content" }).click();
+
+    await expect.element(notSaved()).toBeVisible();
+
+    globalThis.dispatchEvent(new Event("online"));
+
+    await expect.poll(unsentKeys).toStrictEqual([]);
+
+    await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
+    await press("End");
+    await page.getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" }).click();
+    await press("ArrowDown", 9);
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+
+    expect(checkStep.mock.calls.map(([input]) => input.attemptId)).toStrictEqual([
+      attemptId,
+      attemptId,
+      expect.not.stringMatching(attemptId),
+    ]);
+
+    expect(checkStep.mock.calls.at(-1)?.[0]).toMatchObject({
+      answer: {
+        answer: {
+          kind: "timeline",
+          placements: [
+            { id: "moon", year: 2000 },
+            { id: "cleo", year: -50 },
+          ],
+        },
+      },
+      stepId: timeline.id,
+    });
+
+    expect(adapters.completeLesson).toHaveBeenCalledOnce();
+    expect(unsentKeys()).toStrictEqual([]);
   });
 
   it("saves a screen's answers in the order they were given", async () => {
@@ -231,10 +312,10 @@ describe("saving answers", () => {
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.timeoutMs.typed + 1000);
 
     await expect
-      .element(page.getByText("We couldn't check your answer this time. Try again."))
+      .element(page.getByText("We couldn’t check your answer this time. Try again."))
       .toBeVisible();
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
@@ -281,7 +362,7 @@ describe("saving answers", () => {
     await expect
       .element(
         page.getByText(
-          "Some answers aren't saved yet. We'll keep trying while this lesson is open.",
+          "Some answers aren’t saved yet. We’ll keep trying while this lesson is open.",
         ),
       )
       .toBeVisible();
@@ -447,7 +528,14 @@ describe("saving answers", () => {
     other.unmount();
 
     const server = fakeServer(lesson);
-    renderLessonPlayer({ adapters: buildAdapters(lesson, server), lesson });
+    const runId = sessionEnded.mock.calls[0]?.[0].runId ?? "";
+    const unrelated = keepOnDevice({ isCorrect: false, lesson, stepId: lesson.steps[0]?.id });
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, server),
+      lesson,
+      viewer: { guestRuns: [{ guestId: LEARNER_ID, runId }], learnerId: "linked-account" },
+    });
 
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
 
@@ -455,9 +543,81 @@ describe("saving answers", () => {
 
     await expect.poll(() => server.checkStep.mock.calls.length).toBe(1);
 
+    expect(unsentKeys()).toStrictEqual([
+      `lesson-unsent:${LEARNER_ID}:${lesson.id}:${unrelated.attemptId}`,
+    ]);
+
     expect(server.checkStep.mock.calls[0]?.[0].attemptId).toBe(
       sessionEnded.mock.calls[0]?.[0].attemptId,
     );
+  });
+
+  it("keeps a linked guest answer when the account's saved place comes back online", async () => {
+    const check = teachingStep("check");
+    const lesson = buildLesson([check, teachingStep("explanation"), teachingStep("summary")]);
+    const learnerId = "linked-account";
+    const offline = vi.fn().mockResolvedValue(null);
+    const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
+
+    const first = renderLessonPlayer({
+      adapters: buildAdapters(lesson, {
+        startLesson: async () => startedRun({ answers: resume, learnerId }),
+        updateLessonPlace: offline,
+      }),
+      lesson,
+      resume,
+      viewer: { learnerId },
+    });
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.poll(() => offline.mock.calls.length).toBe(1);
+
+    first.unmount();
+
+    const { runId } = keepOnDevice({ isCorrect: true, lesson, stepId: check.id });
+
+    const updateLessonPlace = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ status: "updated" });
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, { updateLessonPlace }),
+      lesson,
+      viewer: { guestRuns: [{ guestId: LEARNER_ID, runId }], learnerId },
+    });
+
+    await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
+    expect(updateLessonPlace).toHaveBeenCalledOnce();
+
+    globalThis.dispatchEvent(new Event("online"));
+
+    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+  });
+
+  it("distinguishes a refused verdict from pending work without retrying it", async () => {
+    const lesson = buildLesson([teachingStep("check"), teachingStep("explanation")]);
+
+    const checkStep = vi
+      .fn<LessonPlayerAdapters["checkStep"]>()
+      .mockResolvedValue({ status: "refused" });
+
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+    await answer(RIGHT_OPTION, "Correct!");
+
+    await expect
+      .element(
+        page.getByText("An answer wasn’t saved. This question comes back at the end of the lesson"),
+      )
+      .toBeVisible();
+
+    globalThis.dispatchEvent(new Event("online"));
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByText(/An answer wasn’t saved/u)).not.toBeInTheDocument();
+    expect(checkStep).toHaveBeenCalledOnce();
+    expect(unsentKeys()).toStrictEqual([]);
   });
 
   it("goes back to an answer the server refused when it was sent again, as the lesson ends", async () => {
@@ -495,7 +655,7 @@ describe("saving answers", () => {
 
     await expect
       .element(
-        page.getByText("Your answer here didn't save. Answer it again to finish the lesson."),
+        page.getByText("Your answer here didn’t save. Answer it again to finish the lesson."),
       )
       .toBeVisible();
 

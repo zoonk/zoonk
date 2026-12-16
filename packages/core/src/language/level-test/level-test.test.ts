@@ -153,6 +153,45 @@ describe("language level test", () => {
     },
   );
 
+  it("grades the last amount by its original bank position and saves that position", async () => {
+    const options = ["3 dólares", "6 dólares", "2 dólares", "1 dólar"];
+
+    const bank = {
+      ...BANK,
+      confirmations: [],
+      questions: BANK.questions.map((question) => ({ ...question, options })),
+    };
+
+    const { goal, user } = await goalWithBank({ bank, targetLanguage: "es" });
+    mockSession(user.id);
+    const view = await startLanguageLevelTest({ goalId: goal.id });
+
+    if (
+      view.status !== "ready" ||
+      view.test.status !== "ready" ||
+      view.test.next.kind !== "question"
+    ) {
+      throw new Error("Expected a question");
+    }
+
+    const { attemptId, next } = view.test;
+
+    expect(next.question.options).toStrictEqual(["1 dólar", "2 dólares", "3 dólares", "6 dólares"]);
+
+    const result = await answerLanguageLevelTest({
+      goalId: goal.id,
+      input: { answerIndex: 3, attemptId, questionId: next.question.id },
+    });
+
+    expect(result).toMatchObject({ test: { lastCorrect: true } });
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    expect(readLevelTestProgress(saved, attemptId)?.answers).toMatchObject([
+      { answerIndex: 1, correct: true },
+    ]);
+  });
+
   it("shows each attempt's options in its own order, grades the place tapped and saves the bank's option", async () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
@@ -389,7 +428,7 @@ describe("language level test", () => {
     }
   });
 
-  it("saves one of two submissions of the same question that raced, and refuses the other", async () => {
+  it("returns the next question for both racing submissions and a lost reply", async () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
@@ -415,7 +454,12 @@ describe("language level test", () => {
 
     const results = await both;
 
-    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["invalid", "ready"]);
+    for (const result of [...results, await answer()]) {
+      expect(result).toMatchObject({
+        status: "ready",
+        test: { answered: 1, next: { question: { id: "reading-B1-0" } } },
+      });
+    }
   });
 
   it("counts the time the test took as study time, once", async () => {
@@ -632,15 +676,7 @@ describe("a post-start level test", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { ...pair, details: levels }, where: { id: goal.id } }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: { ...BANK, confirmations: [] },
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        },
-      }),
+      storeLevelTestBankFixture({ content: { ...BANK, confirmations: [] }, pair }),
     ]);
 
     mockSession(user.id);
@@ -833,15 +869,7 @@ describe("a post-start level test", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { ...pair, details: { level: "C2" } }, where: { id: goal.id } }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: { ...BANK, confirmations: CONFIRMATIONS },
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        },
-      }),
+      storeLevelTestBankFixture({ content: { ...BANK, confirmations: CONFIRMATIONS }, pair }),
       prisma.skill.updateMany({
         data: { cefrLevel: "B2" },
         where: { id: { in: skills.map(({ id }) => id) } },
@@ -954,15 +982,7 @@ describe("a post-start level test", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { ...pair, details: { level: "C2" } }, where: { id: goal.id } }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: { ...BANK, confirmations: CONFIRMATIONS },
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        },
-      }),
+      storeLevelTestBankFixture({ content: { ...BANK, confirmations: CONFIRMATIONS }, pair }),
       prisma.skill.updateMany({
         data: { cefrLevel: "A1" },
         where: { id: { in: [low.id, mixed.id] } },

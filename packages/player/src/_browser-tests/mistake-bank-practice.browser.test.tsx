@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { moveWithKeyboard } from "../_test-utils/keyboard";
 import { atLargeTextOnSmallPhone } from "../_test-utils/large-text";
@@ -26,6 +26,36 @@ async function openExplain() {
 }
 
 describe("exact standalone bank mistake practice", () => {
+  it("opens the question while the recap saves and keeps those ideas in Explain on a later question", async () => {
+    const saving = Promise.withResolvers<boolean>();
+    const acknowledgeIdeas = vi.fn<Actions["acknowledgeIdeas"]>().mockReturnValue(saving.promise);
+    const lesson = { id: "lesson", ideas: ["Divide the whole by five."], title: "Percentages" };
+    const [first] = practiceEntries(null, question("numeric"), { kind: "reteach", lesson });
+
+    openPractice(
+      null,
+      { acknowledgeIdeas, answer: async () => bankFeedback() },
+      undefined,
+      undefined,
+      { practice: [first!, { ...first!, ideasFirst: false, mistakeId: "second" }] },
+    );
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await expect.element(page.getByRole("textbox")).toBeVisible();
+
+    saving.resolve(true);
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    const explain = await openExplain();
+
+    await expect.element(explain.getByText("Divide the whole by five.")).toBeVisible();
+    expect(acknowledgeIdeas).toHaveBeenCalledOnce();
+  });
+
   it("keeps the original numeric values and draft after a lost response", async () => {
     const answer = vi
       .fn<Actions["answer"]>()
@@ -62,6 +92,38 @@ describe("exact standalone bank mistake practice", () => {
     await expect.element(explain.getByText("40 × 0.2 = 8")).toBeVisible();
   });
 
+  it("reads a Portuguese grouped number and shows the correction in the question's language", async () => {
+    const answer = vi
+      .fn<Actions["answer"]>()
+      .mockResolvedValue({
+        ...practiceFeedback(false),
+        answerId: "saved-answer",
+        correctAnswer: { number: 1234.5 },
+        formattedAnswer: "1.234,5 m",
+        lessonResult: null,
+      });
+
+    const numeric = question("numeric");
+    assert(numeric.format === "numeric");
+
+    openPractice(
+      null,
+      { answer },
+      {
+        ...numeric,
+        entry: { kind: "number", locale: "pt", places: null },
+        question: "Qual é a distância?",
+        unit: { position: "suffix", symbol: "m" },
+      },
+    );
+
+    await page.getByRole("textbox").fill("1.234");
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect.element(verdict().getByText("Right answer: 1.234,5 m")).toBeVisible();
+    expect(answer.mock.calls[0]?.[0]).toMatchObject({ answer: { number: 1234 } });
+  });
+
   it("checks a typed bank answer and shows its correct original wording as typed", async () => {
     const answer = vi
       .fn<Actions["answer"]>()
@@ -92,13 +154,17 @@ describe("exact standalone bank mistake practice", () => {
     );
   });
 
-  it("keeps the bank ordering controls and sends the selected order", async () => {
+  it("shows the right order and where each step started, even when two read alike", async () => {
     const answer = vi
       .fn<Actions["answer"]>()
-      .mockResolvedValue({ ...bankFeedback(), correctAnswer: { order: [1, 0] } });
+      .mockResolvedValue({
+        ...practiceFeedback(false),
+        correctAnswer: { order: [2, 0, 1] },
+        lessonResult: null,
+      });
 
     openPractice(null, { answer }, question("order"));
-    await moveWithKeyboard({ from: 2, item: "Second step", to: 1 });
+    await moveWithKeyboard({ from: 2, item: "Plant", to: 1 });
 
     expect(answer).not.toHaveBeenCalled();
 
@@ -106,14 +172,15 @@ describe("exact standalone bank mistake practice", () => {
 
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
-    const places = page.getByRole("listitem").filter({ hasText: "Right place" });
+    const places = page.getByRole("listitem");
 
-    await expect.element(places.first()).toHaveTextContent("1Second stepRight place");
-    await expect.element(places.last()).toHaveTextContent("2First stepRight place");
+    await expect.element(places.first()).toMatchTextContent(/Step 1, you had it 3rd:Wait$/u);
+    await expect.element(places.nth(1)).toMatchTextContent(/Step 2, where you had it:Wait$/u);
+    await expect.element(places.last()).toMatchTextContent(/Step 3, you had it 1st:Plant$/u);
     await expect.element(page.getByRole("radio")).not.toBeInTheDocument();
 
     expect(answer).toHaveBeenCalledWith(
-      expect.objectContaining({ answer: { order: [1, 0] }, itemId: "original-bank-item" }),
+      expect.objectContaining({ answer: { order: [1, 0, 2] }, itemId: "original-bank-item" }),
     );
   });
 
@@ -159,7 +226,7 @@ describe("exact standalone bank mistake practice", () => {
 
     await expect
       .element(
-        page.getByText(/Electron and Positive charge don't go together.*Proton → Positive charge/u),
+        page.getByText(/Electron and Positive charge don’t go together.*Proton → Positive charge/u),
       )
       .toBeInTheDocument();
 

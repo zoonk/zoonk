@@ -7,7 +7,7 @@ import {
   type PlacementResult,
 } from "../onboarding/onboarding-actions";
 import { type PlacementQuestionWait } from "../onboarding/steps/use-placement-question-poll";
-import { type PlacementFinishOutcome } from "./placement-test-actions";
+import { type PlacementFinishOutcome, type PlacementTestActions } from "./placement-test-actions";
 
 export type PlacementQuestionPhase = {
   attempt: PlacementAttemptView;
@@ -58,14 +58,14 @@ const FAILED: PlacementOutcome = { status: "failed" };
  */
 export async function answerOrRead({
   answer,
-  question,
+  input,
   read,
 }: {
-  answer: () => Promise<PlacementOutcome>;
-  question: PlacementQuestion;
+  answer: PlacementTestActions["answer"];
+  input: Parameters<PlacementTestActions["answer"]>[0];
   read: () => Promise<PlacementOutcome>;
 }): Promise<PlacementOutcome | typeof LEFT | null> {
-  const answered = await untilNavigation(answer().catch(() => FAILED));
+  const answered = await untilNavigation(answer(input).catch(() => FAILED));
 
   if (answered === LEFT) {
     return LEFT;
@@ -78,7 +78,10 @@ export async function answerOrRead({
     return LEFT;
   }
 
-  const stillAsked = now.status === "ready" && now.next?.itemId === question.itemId;
+  const stillAsked =
+    now.status === "ready" &&
+    (now.attempt?.id ?? now.focusTest?.sitting?.id) === input.attemptId &&
+    now.next?.itemId === input.itemId;
 
   return now.status === "failed" || stillAsked ? null : now;
 }

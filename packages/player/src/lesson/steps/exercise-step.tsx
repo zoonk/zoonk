@@ -98,6 +98,7 @@ export function ExerciseStepView({
   const stepResult: StepResult | undefined = result
     ? {
         answer: selectedAnswer,
+        checked: result.checked,
         result: {
           correctAnswer: result.correctAnswer,
           feedback: result.feedback,
@@ -142,7 +143,7 @@ export function ExerciseStepView({
         />
       );
     case "matchColumns":
-      return <MatchColumnsStep {...shared} />;
+      return <MatchColumnsStep {...shared} revealed={Boolean(result && !answer)} />;
     case "multipleChoice":
       return <MultipleChoiceStep {...shared} result={stepResult} />;
     case "reading":

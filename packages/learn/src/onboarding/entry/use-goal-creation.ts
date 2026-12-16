@@ -17,7 +17,7 @@ function useCreateError() {
   return (outcome: Exclude<CreateGoalsOutcome, { status: "created" }>): LimitText =>
     outcome.status === "limitReached"
       ? limitWords(outcome)
-      : t("We couldn't save your goal. Try again in a moment.");
+      : t("We couldn’t save your goal. Try again in a moment.");
 }
 
 /** A goal made while its screen was hidden (the learner went to another page) opens when they're back on it. */
@@ -44,7 +44,7 @@ export function useGoalCreation() {
     onLimit,
     run,
   }: {
-    onCreated: (goalId: string) => void;
+    onCreated: (goalId: string, goalIds?: string[]) => void;
     onLimit?: () => void;
     run: () => Promise<CreateGoalsOutcome>;
   }) => {
@@ -58,7 +58,7 @@ export function useGoalCreation() {
       const outcome: CreateGoalsOutcome = data ?? { status: "failed" };
 
       if (outcome.status === "created") {
-        const open = () => onCreated(outcome.goalId);
+        const open = () => onCreated(outcome.goalId, outcome.goalIds);
 
         if (shown.current?.()) {
           open();
@@ -94,5 +94,12 @@ export function useGoalCreation() {
     }
   };
 
-  return { clearActiveGoalsError, clearError: () => setError(null), create, error, isCreating };
+  return {
+    clearActiveGoalsError,
+    clearError: () => setError(null),
+    create,
+    error,
+    isCreating,
+    setError,
+  };
 }

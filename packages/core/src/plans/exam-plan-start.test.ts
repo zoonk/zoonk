@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonsFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
@@ -6,7 +7,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
-import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -96,9 +96,12 @@ describe("an exam plan after placement", () => {
 
     await Promise.all(
       bank.map(({ answer, item }) =>
-        answerPlacementQuestion({
-          goalId: goal.id,
-          input: { answer, durationMs: 4000, itemId: item.id, timeZone: "UTC" },
+        attemptFixture({
+          answer,
+          isPlacement: true,
+          itemId: item.id,
+          skillId: item.skillId,
+          userId: goal.userId,
         }),
       ),
     );

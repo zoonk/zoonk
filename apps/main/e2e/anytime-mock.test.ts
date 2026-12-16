@@ -4,16 +4,12 @@ import { prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { isJsonObject } from "@zoonk/utils/json";
 import { WRITTEN_ESSAY } from "./anytime-mock-exams";
-import {
-  answerMockQuestions,
-  createAnytimeMockLearner,
-  failEssayGrading,
-} from "./anytime-mock-fixtures";
+import { answerMockQuestions, createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { continueToStep } from "./result-steps";
 import { openAs } from "./study-flow";
-import { findTodayStart, seedMockStop } from "./study-set";
+import { seedMockStop } from "./study-set";
 
 async function confirmMockHandIn(page: Page) {
   const mockId = new URL(page.url()).pathname.split("/").at(-1);
@@ -68,7 +64,7 @@ test.describe("Mocks whenever the learner wants", () => {
     await page.getByRole("button", { name: "Hand in section" }).click();
     await confirmMockHandIn(page);
 
-    await expect(page.getByText(/^Written part · Mathematics$/u)).toBeVisible();
+    await expect(page.locator('[data-slot="mock-meta"]')).toContainText("Prova discursiva");
 
     await expect(page.getByRole("timer", { name: "Time left" })).toHaveText(
       /^(?:30:00|29:[0-5]\d)$/u,
@@ -84,14 +80,30 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect(page.getByText(/^about \d+ of 30 lines$/u)).toBeVisible();
 
-    const resumeGrading = await failEssayGrading(page);
+    await page.getByRole("button", { exact: true, name: "Hand in" }).click();
 
-    await page
-      .getByRole("complementary", { name: "Answer sheet" })
-      .getByRole("button", { name: "Hand in" })
-      .click();
+    // The server accepts the hand-in, but this tab never receives the response.
+    const accepted = Promise.withResolvers<number>();
 
-    await confirmMockHandIn(page);
+    await page.route(page.url(), async (route) => {
+      const request = route.request();
+      const input: unknown = request.method() === "POST" ? request.postDataJSON() : null;
+
+      if (Array.isArray(input) && input[1] === 1) {
+        const response = await route.fetch();
+        accepted.resolve(response.status());
+        await route.abort();
+        return;
+      }
+
+      await route.fallback();
+    });
+
+    await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
+
+    await expect(accepted.promise).resolves.toBe(200);
+
+    await page.reload();
 
     await expect(
       page.getByRole("heading", { level: 1, name: /^Mock exam 1\s*8 of 8$/u }),
@@ -110,10 +122,8 @@ test.describe("Mocks whenever the learner wants", () => {
     await continueToStep(page, "Controle externo");
 
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
-    await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Grade it" })).toBeEnabled();
-
-    await resumeGrading();
+    await expect(page.getByText(/Grading it with the exam’s rubric/u)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
 
     const essay = await prisma.item.findFirstOrThrow({
       where: { examBlueprintId: goal.examBlueprintId, format: "essay" },
@@ -177,6 +187,8 @@ test.describe("Mocks whenever the learner wants", () => {
       },
     });
 
+    await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
+
     await prisma.item.delete({ where: { id: essay.id } });
     await page.reload();
 
@@ -184,7 +196,10 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await continueToStep(page, "Thesis");
 
-    await expect(page.getByText("Controle externo", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Prova discursiva · Controle externo", { exact: true }),
+    ).toBeVisible();
+
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
   });
@@ -223,7 +238,21 @@ test.describe("Mocks whenever the learner wants", () => {
       );
 
       await page.goto("/today");
-      await findTodayStart(page).click();
+      await page.getByRole("link", { name: "View test" }).click();
+      const start = page.getByRole("button", { exact: true, name: "Start" });
+
+      await expect(start).toBeEnabled();
+
+      await page.reload();
+
+      await expect(start).toBeEnabled();
+      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await expect(
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      ).resolves.toMatchObject({ requestedMock: null });
+
+      await start.click();
       const response = await lookup;
 
       expect(new URL(response.url()).searchParams.get("source")).toBe("plan");
@@ -236,6 +265,13 @@ test.describe("Mocks whenever the learner wants", () => {
       await expect(writing).toBeHidden();
       await expect(page.getByText(/About .* left/u)).toBeHidden();
 
+      await page.goto("/today");
+      await page.getByRole("link", { name: "View test" }).click();
+
+      await expect(page.getByText("Getting your mock exam ready", { exact: true })).toBeVisible();
+      await expect(writing).toBeHidden();
+      await expect(start).toBeHidden();
+
       const stream = page.waitForRequest(
         (request) =>
           request.method() === "GET" &&
@@ -246,8 +282,6 @@ test.describe("Mocks whenever the learner wants", () => {
       const request = await stream;
 
       expect(new URL(request.url()).searchParams.get("namespace")).toBe(namespace);
-
-      const start = page.getByRole("button", { exact: true, name: "Start" });
 
       await expect(writing).toBeVisible();
       await expect(page.getByText(/Writing the questions.*About .* left/u)).toBeVisible();
@@ -271,6 +305,7 @@ test.describe("Mocks whenever the learner wants", () => {
       events.push({ at: Date.now(), status: "completed", step: "mockPaperReady" });
 
       await expect(start).toBeEnabled();
+      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
       await start.click();
 

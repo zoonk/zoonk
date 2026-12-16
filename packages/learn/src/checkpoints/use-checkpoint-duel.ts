@@ -3,7 +3,8 @@
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { type ListeningSetView } from "@zoonk/core/library/listening/listening-set-view";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
-import { useEffect, useReducer, useRef } from "react";
+import { useReducer } from "react";
+import { useQuestionClock } from "../_utils/use-activity-clock";
 import {
   type CheckpointAnswer,
   type CheckpointDuelState,
@@ -27,8 +28,6 @@ export type CheckpointActions = {
   finish: () => Promise<StudyBlockCompletionView | null>;
 };
 
-const MAX_ANSWER_MS = 3_600_000;
-
 export type CheckpointDuel = {
   confirm: () => Promise<void>;
   next: () => Promise<void>;
@@ -45,11 +44,7 @@ export function useCheckpointDuel({
   checkpoint: CheckpointView;
 }): CheckpointDuel {
   const [state, dispatch] = useReducer(checkpointDuelReducer, checkpoint, createDuelState);
-  const shownAt = useRef<number | null>(null);
-
-  useEffect(() => {
-    shownAt.current ??= Date.now();
-  }, []);
+  const clock = useQuestionClock();
 
   async function finish() {
     dispatch({ type: "pending" });
@@ -75,11 +70,7 @@ export function useCheckpointDuel({
     dispatch({ answer, type: "confirm" });
 
     const result = await actions
-      .answer({
-        answer,
-        durationMs: Math.min(MAX_ANSWER_MS, shownAt.current ? Date.now() - shownAt.current : 0),
-        itemId: question.itemId,
-      })
+      .answer({ answer, durationMs: clock.durationMs(), itemId: question.itemId })
       .catch(() => null);
 
     if (!result) {
@@ -106,7 +97,7 @@ export function useCheckpointDuel({
     }
 
     dispatch({ type: "next" });
-    shownAt.current = Date.now();
+    clock.restart();
   }
 
   async function retry() {

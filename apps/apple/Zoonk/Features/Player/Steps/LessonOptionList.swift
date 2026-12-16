@@ -10,13 +10,23 @@ struct LessonOption: Identifiable {
   var picture: LessonStepImage?
 }
 
+struct VisibleRightAnswer: PreferenceKey {
+  static let defaultValue: String? = nil
+  static func reduce(value: inout String?, nextValue: () -> String?) {
+    value = value ?? nextValue()
+  }
+}
+
 struct LessonOptionList: View {
+  @State private var visibleRightId: String?
+
   @Environment(\.lessonScreenHeight) private var screenHeight
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
 
   let options: [LessonOption]
   let selectedId: String?
   let isChecked: Bool
+  var pickedCorrect: Bool?
   let isLocked: Bool
   /// A guess is never wrong: a missed pick says "Your guess".
   var isGuess = false
@@ -64,6 +74,13 @@ struct LessonOptionList: View {
             select(option.id)
           }
           .practiceFocus(marker == 1 ? .answer : nil)
+          .onScrollVisibilityChange(threshold: 1) { visible in
+            if option.isCorrect == true { visibleRightId = visible ? option.id : nil }
+          }
+          .preference(
+            key: VisibleRightAnswer.self,
+            value: isChecked && visibleRightId == option.id && option.isCorrect == true
+              ? option.text : nil)
         }
       }
     }
@@ -216,11 +233,15 @@ struct LessonOptionList: View {
       return nil
     }
 
-    if option.isCorrect == true {
+    let picked = option.id == selectedId
+    if picked
+      ? (pickedCorrect ?? option.isCorrect == true)
+      : (pickedCorrect != true && option.isCorrect == true)
+    {
       return .right
     }
 
-    guard option.id == selectedId else {
+    guard picked else {
       return nil
     }
 
