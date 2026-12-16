@@ -1,5 +1,5 @@
 import { createChoiceEvaluation } from "@/lib/evaluation-routes";
-import { type TestCase, type Task } from "@/lib/types";
+import { type Task, type TestCase } from "@/lib/types";
 import {
   type PlanEditParams,
   interpretPlanEdit,
@@ -11,7 +11,12 @@ import { type PlanEditExpected, scorePlanEditIntent } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 /** The kinds the buddy hands this task with their words, the only calls it gets in production. */
-const RESOLVED_KINDS = new Set<string>(["addTopics", "deepenTopic", "focusAreas", "reviseDeepening"]);
+const RESOLVED_KINDS = new Set<string>([
+  "addTopics",
+  "deepenTopic",
+  "focusAreas",
+  "reviseDeepening",
+]);
 
 /**
  * The buddy names the kind of change before this task reads its words, so a case whose every
@@ -30,9 +35,12 @@ function withBuddyKind(
   // A revised deepening comes back as a deepening; the buddy asks for it as a revision.
   const kinds = new Set(
     answers.flatMap((changes) =>
-      changes.map((change) => ("revise" in change && change.revise ? "reviseDeepening" : change.kind)),
+      changes.map((change) =>
+        "revise" in change && change.revise ? "reviseDeepening" : change.kind,
+      ),
     ),
   );
+
   const [kind] = kinds;
 
   return kinds.size === 1 && kind && RESOLVED_KINDS.has(kind)

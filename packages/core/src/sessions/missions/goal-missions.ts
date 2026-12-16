@@ -122,7 +122,10 @@ async function loadOutsideCandidates({
 
 /** A learner who took practice out of their plan isn't sent to practise by a mission either. */
 async function hasPracticeOff({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
-  const plan = await prisma.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } });
+  const plan = await prisma.plan.findUnique({
+    select: { settings: true },
+    where: { goalId: goal.id },
+  });
 
   return (
     plan !== null &&

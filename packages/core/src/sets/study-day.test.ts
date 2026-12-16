@@ -169,7 +169,10 @@ describe("the day Today opens", () => {
 
     const edit = await changeGoalPath({
       goalId,
-      input: { operations: [{ amount: "more", kind: "setPractice", until: null }], timeZone: "UTC" },
+      input: {
+        operations: [{ amount: "more", kind: "setPractice", until: null }],
+        timeZone: "UTC",
+      },
     });
 
     if (edit.status !== "applied") {

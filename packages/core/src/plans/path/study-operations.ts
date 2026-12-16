@@ -78,10 +78,7 @@ function addMockTurns({
     .filter((turn) => !taken.has(turn.from))
     .map(({ day, from }) => ({ day, from, id: getHashedUuid(`mockTurn:${from}:${day ?? 0}`) }));
 
-  return {
-    ...mocks,
-    turns: [...kept, ...added].toSorted((a, b) => a.from.localeCompare(b.from)),
-  };
+  return { ...mocks, turns: [...kept, ...added].toSorted((a, b) => a.from.localeCompare(b.from)) };
 }
 
 export type StudyOperation = Extract<
@@ -124,7 +121,9 @@ export function applyStudyOperation({
         : { error: "notExam" };
     case "addMockTurns":
       return goalKind === "exam"
-        ? withSettings({ mocks: addMockTurns({ mocks: state.settings.mocks, turns: operation.turns }) })
+        ? withSettings({
+            mocks: addMockTurns({ mocks: state.settings.mocks, turns: operation.turns }),
+          })
         : { error: "notExam" };
     case "setDifficultyBias":
       return withSettings({ difficultyBias: operation.bias });

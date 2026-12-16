@@ -15,6 +15,7 @@ import {
   type GoalTutorLookUpResult,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
+import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { keepAllowedMarkdownLinks } from "@zoonk/utils/markdown-links";
@@ -36,7 +37,6 @@ import {
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { offerTutorTool } from "./offer-tutor-tool";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
-import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { createAnswerLinks } from "./tutor-app-links";
 import { type TutorToolOffer } from "./tutor-tool-offer-contract";
 

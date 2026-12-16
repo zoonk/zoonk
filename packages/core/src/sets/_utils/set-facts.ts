@@ -23,9 +23,9 @@ import { getStartOfWeek } from "../../plans/path/plan-date";
 import {
   type PlanGraph,
   type PlanSettings,
+  type PracticeAmount,
   parsePlanGraph,
   parsePlanPhases,
-  type PracticeAmount,
   parsePlanSettings,
 } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";

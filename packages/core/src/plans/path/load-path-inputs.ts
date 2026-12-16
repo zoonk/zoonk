@@ -42,7 +42,10 @@ function heldLongTask({
     return false;
   }
 
-  const dates = after.mocks.turns.some((turn) => !before.mocks.turns.some((old) => old.id === turn.id));
+  const dates = after.mocks.turns.some(
+    (turn) => !before.mocks.turns.some((old) => old.id === turn.id),
+  );
+
   return dates || (kind !== "essay" && after.mocks.cadence === "off");
 }
 

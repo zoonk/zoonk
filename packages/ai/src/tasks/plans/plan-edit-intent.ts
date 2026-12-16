@@ -58,9 +58,7 @@ export type PlanEditKind = (typeof PLAN_EDIT_KINDS)[number];
 const changeSchema = z.object({
   activities: z.array(z.enum(LANGUAGE_ACTIVITIES)).nullable(),
   areas: z.array(z.string()).nullable(),
-  bias: z
-    .enum(["easier", "standard", "harder"])
-    .nullable(),
+  bias: z.enum(["easier", "standard", "harder"]).nullable(),
   cadence: z.enum(WRITTEN_CADENCES).nullable(),
   date: z.string().nullable(),
   focus: z.enum(LANGUAGE_FOCUSES).nullable(),

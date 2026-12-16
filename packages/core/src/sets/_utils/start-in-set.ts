@@ -280,7 +280,7 @@ export async function startDatedMock(
   tx: TransactionClient,
   start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, now, plan, setId } = start;
+  const { plan, setId } = start;
   const facts = await loadStartFacts(tx, start);
   const turn = facts?.turns.find((candidate) => candidate.id === setId);
 

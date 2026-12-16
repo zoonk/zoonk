@@ -35,9 +35,7 @@ function toStatus({
   turn: MockTurn;
 }): TurnState["status"] {
   if (turn.blockId) {
-    return !block || block.status === "completed" || block.status === "skipped"
-      ? "over"
-      : "active";
+    return !block || block.status === "completed" || block.status === "skipped" ? "over" : "active";
   }
 
   return turn.from <= today ? "due" : "waiting";

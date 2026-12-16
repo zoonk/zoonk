@@ -137,7 +137,11 @@ export async function undoPathChange({
       context: { ...context, items },
       state: testedOut
         ? context.state
-        : keepLiveTurns({ live: context.state, operations: payload.operations, restored: snapshot.state }),
+        : keepLiveTurns({
+            live: context.state,
+            operations: payload.operations,
+            restored: snapshot.state,
+          }),
     }),
     testedOut && !payload.startedPastSkillIds
       ? loadPlanItemSkillIds({ goalId: context.goal.id, planItemIds: payload.planItemIds })

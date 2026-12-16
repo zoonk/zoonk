@@ -1,12 +1,12 @@
-import { isReviewOff, readPracticeAmount } from "../path/study-choices";
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
+import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import { type PlanView } from "../plan-view-contract";
 import { listPlanAreaNames } from "./plan-area-order";
 import { type PlanContext } from "./plan-context";
@@ -71,7 +71,9 @@ export function buildSteeringView({
       goalKind === "exam"
         ? {
             cadence: settings.mocks.cadence,
-            turns: settings.mocks.turns.map(({ day, from }) => ({ day, from })),
+            turns: settings.mocks.turns.flatMap(({ blockId, day, from }) =>
+              blockId ? [] : [{ day, from }],
+            ),
           }
         : null,
     practice: { amount, until: amount === "usual" ? null : settings.practice.until },

@@ -31,6 +31,11 @@ const tutorLinkSchema = z
   ])
   .nullable();
 
+const snapshotMocksSchema = z.object({
+  cadence: z.string(),
+  turns: z.array(z.object({ day: z.number().nullable(), from: z.string() })),
+});
+
 const planScopeSnapshotSchema = z.object({
   challenges: z.array(z.object({ link: tutorLinkSchema, locked: z.boolean() })),
   course: courseOutlineSchema.nullable(),
@@ -117,12 +122,7 @@ const planScopeSnapshotSchema = z.object({
       ),
       difficultyBias: z.string(),
       // Snapshots saved before the learner could choose these have none of them.
-      mocks: z
-        .object({
-          cadence: z.string(),
-          turns: z.array(z.object({ day: z.number().nullable(), from: z.string() })),
-        })
-        .optional(),
+      mocks: snapshotMocksSchema.optional(),
       ownLevel: z.string().nullable(),
       practice: z.object({ amount: z.string(), until: z.string().nullable() }).optional(),
       review: z.object({ off: z.boolean(), until: z.string().nullable() }).optional(),

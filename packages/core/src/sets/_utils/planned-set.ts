@@ -116,7 +116,10 @@ function withTurnSittings({
   sittings: LongTaskFacts["turnSittings"];
   weekStart: Date;
 }): ReturnType<typeof getHistory> {
-  const last = Math.max(history.lastAfterSets ?? -1, ...sittings.map((sitting) => sitting.afterSets));
+  const last = Math.max(
+    history.lastAfterSets ?? -1,
+    ...sittings.map((sitting) => sitting.afterSets),
+  );
 
   return {
     lastAfterSets: last === -1 ? null : last,

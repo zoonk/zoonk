@@ -112,7 +112,6 @@ export type GoalTutorAppToolRequest = {
 
 export type OfferGoalAppTool = (input: GoalTutorAppToolRequest) => Promise<GoalTutorAppToolResult>;
 
-
 /**
  * A message shows at most one plan-change card, holding every plan change it asked for, and at
  * most one feature's card beside it. Calls run in order and never reject, so the queue never
@@ -192,9 +191,7 @@ export function createCardTools({
       description:
         "Proposes changes to the learner's study plan, one entry per thing they asked, in their order. The app shows them together as one card under your answer, and nothing changes until the learner confirms it there. The result answers each entry.",
       execute: ({ changes }) => inTurn(() => propose(changes)),
-      inputSchema: z.object({
-        changes: z.array(planChangeRequestSchema).min(1).max(MAX_CHANGES),
-      }),
+      inputSchema: z.object({ changes: z.array(planChangeRequestSchema).min(1).max(MAX_CHANGES) }),
     }),
   };
 }

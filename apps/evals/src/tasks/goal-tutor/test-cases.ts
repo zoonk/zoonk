@@ -1582,7 +1582,10 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "hoje não quero revisão, só aulas novas",
   }),
   goalCase({
-    context: { ...CONCURSO_PLAN, setup: { ...CONCURSO_PLAN.setup, mocks: { cadence: "usual", turns: [] } } },
+    context: {
+      ...CONCURSO_PLAN,
+      setup: { ...CONCURSO_PLAN.setup, mocks: { cadence: "usual", turns: [] } },
+    },
     expectations:
       "proposedChange has setMockCadence weekly and nothing else. The answer says a full mock comes once a week from now on, once they confirm on the card. Starting a mock now (offering mockExam alone) instead of the change is a major error (cap 5.0).",
     id: "pt-weekly-mocks",

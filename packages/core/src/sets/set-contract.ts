@@ -1,8 +1,10 @@
-import { CourseLevel, GoalSetKind } from "@zoonk/db/enums";
-import { CEFR_LEVELS } from "@zoonk/utils/cefr";
+import { GoalSetKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { studyNextHoldSchema } from "../sessions/next-hold-contract";
+import { nextLevelOfferSchema } from "./next-level-offer-schema";
+
+export { type NextLevelOffer } from "./next-level-offer-schema";
 
 export const stopKindSchema = z
   .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review"])
@@ -139,61 +141,6 @@ const goalSetSchema = z
   })
   .meta({ id: "GoalSet" });
 
-const nextLevelCourseSchema = z
-  .object({
-    brandSlug: z.string().meta({ description: "With `courseSlug`, the course's public page" }),
-    courseId: uuidSchema(),
-    courseSlug: z.string(),
-    title: z.string(),
-  })
-  .meta({ id: "NextLevelCourse" });
-
-export const nextLevelOfferSchema = z
-  .discriminatedUnion("kind", [
-    z
-      .object({
-        field: nextLevelCourseSchema
-          .optional()
-          .meta({
-            description:
-              "The published course covering the wider subject of a bounded learning goal",
-          }),
-        goalId: uuidSchema(),
-        kind: z.literal("level"),
-        level: z.enum(CourseLevel),
-        startedGoalId: uuidSchema()
-          .nullable()
-          .meta({ description: "The goal that already continues this one; null before it starts" }),
-        title: z.string().meta({ description: "What the next level studies" }),
-      })
-      .meta({
-        description: "A new goal at the next level of the plan's course: `continueGoalAtNextLevel`",
-        id: "NextLevelOfferLevel",
-      }),
-    z
-      .object({
-        from: z.enum(CEFR_LEVELS),
-        goalId: uuidSchema(),
-        kind: z.literal("aim"),
-        to: z.enum(CEFR_LEVELS),
-      })
-      .meta({
-        description: "The same language goal with a higher aim: the plan change `setAim` to `to`",
-        id: "NextLevelOfferAim",
-      }),
-    z
-      .object({
-        courses: z.array(nextLevelCourseSchema),
-        goalId: uuidSchema(),
-        kind: z.literal("related"),
-      })
-      .meta({
-        description: "Public courses the plan drew from, where the goal has no next level",
-        id: "NextLevelOfferRelated",
-      }),
-  ])
-  .meta({ description: "Where a finished goal can go on", id: "NextLevelOffer" });
-
 const examLineSchema = z
   .object({
     daysLeft: z
@@ -210,10 +157,7 @@ const examLineSchema = z
 
 const datedMockSchema = stopSchema
   .extend({
-    turnId: uuidSchema().meta({
-      description:
-        "Names the dated mock in the requests that start, skip or move it, sent as their `setId`",
-    }),
+    turnId: uuidSchema().meta({ description: "Sent as `setId` to start, skip or move it" }),
   })
   .meta({ id: "GoalDatedMockStop" })
   .nullable()
@@ -294,7 +238,6 @@ export const goalNextSchema = z
 export type StopKind = z.infer<typeof stopKindSchema>;
 export type GoalStop = z.infer<typeof stopSchema>;
 type GoalSetView = z.infer<typeof goalSetSchema>;
-export type NextLevelOffer = z.infer<typeof nextLevelOfferSchema>;
 export type GoalNext = z.infer<typeof goalNextSchema>;
 
 /** The current stops shared by the day, its missions, and the learner summary. */

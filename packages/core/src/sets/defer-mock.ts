@@ -69,9 +69,23 @@ async function movePaper(
 }
 
 /** "Later" on a mock the learner dated moves it to their next day, nothing else. */
-async function deferTurn({ facts, goal, input }: { facts: SetFacts; goal: Goal; input: DeferMockInput }) {
+async function deferTurn({
+  facts,
+  goal,
+  input,
+}: {
+  facts: SetFacts;
+  goal: Goal;
+  input: DeferMockInput;
+}) {
   const result = await writeStop({ facts, goal, timeZone: input.timeZone }, async (tx, locked) => {
-    const current = await loadSetFacts({ client: tx, goal: locked, now: new Date(), timeZone: input.timeZone });
+    const current = await loadSetFacts({
+      client: tx,
+      goal: locked,
+      now: new Date(),
+      timeZone: input.timeZone,
+    });
+
     const turn = current?.turns.find((candidate) => candidate.id === input.setId);
 
     if (!current || turn?.status !== "due") {

@@ -84,7 +84,13 @@ export type PlanEditContext = {
   writtenParts?: readonly string[];
 };
 
-function toAreas({ context, values }: { context: PlanEditContext; values: readonly string[] | null }) {
+function toAreas({
+  context,
+  values,
+}: {
+  context: PlanEditContext;
+  values: readonly string[] | null;
+}) {
   return matchAreas({ areas: context.areas, values });
 }
 

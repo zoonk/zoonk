@@ -1,6 +1,7 @@
 import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { checkMockTurns } from "../../sets/_utils/dated-mocks";
 import { findOfficialDate } from "../_utils/official-date-conflict";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { applyChangeOperations } from "../_utils/part-areas";
@@ -21,7 +22,6 @@ import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
-import { checkMockTurns } from "../../sets/_utils/dated-mocks";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
@@ -57,7 +57,9 @@ async function evaluatePathEdit({
   );
 
   const refused =
-    turns.length > 0 ? await checkMockTurns({ goal: context.goal, today: context.today, turns }) : null;
+    turns.length > 0
+      ? await checkMockTurns({ goal: context.goal, today: context.today, turns })
+      : null;
 
   if (refused) {
     return { error: refused, status: "invalid" } as const;

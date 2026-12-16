@@ -1,5 +1,5 @@
-import { type PlanSettings, type PracticeAmount } from "./plan-state";
 import { toIsoDate } from "./plan-date";
+import { type PlanSettings, type PracticeAmount } from "./plan-state";
 
 /** A choice with an `until` holds through that local day, then the usual comes back on its own. */
 function holds({ today, until }: { today: Date; until: string | null }): boolean {

@@ -8,10 +8,7 @@ import {
 } from "./goal-tutor-cards";
 import { type PlanChangeRequest } from "./plan-change-requests";
 
-const QUESTION: ModelMessage = {
-  content: "tira as práticas e quero uma chamada",
-  role: "user",
-};
+const QUESTION: ModelMessage = { content: "tira as práticas e quero uma chamada", role: "user" };
 
 const CALL: GoalTutorAppToolRequest = {
   area: null,

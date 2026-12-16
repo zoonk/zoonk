@@ -6,167 +6,22 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { checkMockTurns } from "../../sets/_utils/dated-mocks";
 import { loadPaperDays } from "../../sets/_utils/long-task-size";
 import { isPathOperation } from "../path/path-operations";
-import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
-import { readPracticeAmount, isReviewOff } from "../path/study-choices";
-import { type PlanOperation } from "../plan-contract";
+import { type PlanOperation, anyPlanOperationSchema } from "../plan-contract";
 import { type OpenDeepening, type PlanEditLesson, type PlannedTopic } from "./deepen-request";
 import { withTopicPart } from "./focus-topic-part";
 import { type PlanContext } from "./plan-context";
 import { toPlanEditInput } from "./plan-edit-input";
+import {
+  type Facts,
+  type Resolved,
+  findSettingResolver,
+  resolveRequestDay,
+} from "./plan-request-settings";
 import { interpretPlanWords } from "./plan-words";
 
-const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-const DAYS_PER_WEEK = 7;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
-
-/**
- * The learner's own date for a day the buddy passed on: `today`, `tomorrow`, the next weekday of
- * that name (today included) or a date. Null for anything else.
- */
-function resolveRequestDay({ day, today }: { day: string; today: Date }): string | null {
-  const word = day.trim().toLowerCase();
-
-  if (word === "today") {
-    return toIsoDate(today);
-  }
-
-  if (word === "tomorrow") {
-    return toIsoDate(addDays(today, 1));
-  }
-
-  const weekday = WEEKDAYS.indexOf(word);
-
-  if (weekday !== -1) {
-    return toIsoDate(addDays(today, (weekday - today.getUTCDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK));
-  }
-
-  return ISO_DATE.test(word) && toIsoDate(fromIsoDate(word)) === word ? word : null;
-}
-
-type Resolved =
-  | { dates?: string[]; datesLeftOut?: string[]; operation: PlanOperation }
-  | { reason: PlanChangeReason };
-
-type Facts = {
-  context: PlanContext;
-  /** The exam's paper days in order, read once for the dated mocks. */
-  paperDays: () => Promise<(number | null)[]>;
-};
-
-/** A day that has passed, or one no date can be made of, holds nothing: it's not a later day. */
-function resolveUntil({ day, today }: { day: string | null; today: Date }) {
-  if (day === null) {
-    return { until: null };
-  }
-
-  const until = resolveRequestDay({ day, today });
-  return until && until >= toIsoDate(today) ? { until } : null;
-}
-
-function resolvePractice({ context }: Facts, request: PlanChangeRequest): Resolved {
-  const { settings } = context.state;
-  const held = resolveUntil({ day: request.until, today: context.today });
-
-  if (!request.amount || !held) {
-    return { reason: "invalid" };
-  }
-
-  const current = readPracticeAmount({ settings, today: context.today });
-
-  if (current === request.amount && settings.practice.until === held.until) {
-    return { reason: "alreadySet" };
-  }
-
-  return { operation: { amount: request.amount, kind: "setPractice", until: held.until } };
-}
-
-function resolveReview({ context }: Facts, request: PlanChangeRequest): Resolved {
-  const { settings } = context.state;
-  const held = resolveUntil({ day: request.until, today: context.today });
-
-  if (request.off === null || !held) {
-    return { reason: "invalid" };
-  }
-
-  const off = isReviewOff({ settings, today: context.today });
-
-  if (off === request.off && (!off || settings.review.until === held.until)) {
-    return { reason: "alreadySet" };
-  }
-
-  return { operation: { kind: "setReview", off: request.off, until: request.off ? held.until : null } };
-}
-
-function resolveMockCadence({ context }: Facts, request: PlanChangeRequest): Resolved {
-  if (context.goal.kind !== "exam") {
-    return { reason: "notExam" };
-  }
-
-  if (!request.mockCadence) {
-    return { reason: "invalid" };
-  }
-
-  return context.state.settings.mocks.cadence === request.mockCadence
-    ? { reason: "alreadySet" }
-    : { operation: { cadence: request.mockCadence, kind: "setMockCadence" } };
-}
-
-/**
- * Each day the learner named gets the exam's whole paper: a multi-day exam's days in order, the
- * first named day on its first day; a one-day exam's paper on every day. A day in the exam's last
- * days gets none, since a full paper there would take the place of rest.
- */
-async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promise<Resolved> {
-  const { context } = facts;
-
-  if (context.goal.kind !== "exam") {
-    return { reason: "notExam" };
-  }
-
-  const today = toIsoDate(context.today);
-
-  const dates = [
-    ...new Set(
-      (request.days ?? []).flatMap((day) => resolveRequestDay({ day, today: context.today }) ?? []),
-    ),
-  ]
-    .filter((date) => date >= today)
-    .toSorted();
-
-  const checks = await Promise.all(
-    dates.map((from) => checkMockTurns({ goal: context.goal, today: context.today, turns: [{ from }] })),
-  );
-
-  const allowed = dates.filter((_, index) => checks[index] === null);
-
-  if (allowed.length === 0) {
-    return { reason: checks.includes("plusRequired") ? "plusRequired" : dates.length > 0 ? "tooCloseToExam" : "invalid" };
-  }
-
-  const paperDays = await facts.paperDays();
-
-  const left = dates.filter((date) => !allowed.includes(date));
-
-  return {
-    dates: allowed,
-    ...(left.length > 0 && { datesLeftOut: left }),
-    operation: {
-      kind: "addMockTurns",
-      turns: allowed.map((from, index) => ({
-        day: paperDays[index % paperDays.length] ?? null,
-        from,
-      })),
-    },
-  };
-}
-
-function resolveTyped(
-  { context }: Facts,
-  request: PlanChangeRequest,
-): Resolved {
+function resolveTyped({ context }: Facts, request: PlanChangeRequest): Resolved {
   const input = toPlanEditInput({ context });
   const { goal } = context;
 
@@ -213,11 +68,13 @@ function resolveTyped(
     input,
   });
 
-  if (!operation || !isPathOperation(operation as PlanOperation, goal.kind)) {
+  const parsed = anyPlanOperationSchema.safeParse(operation);
+
+  if (!parsed.success || !isPathOperation(parsed.data, goal.kind)) {
     return { reason: describeMismatch({ goalKind: goal.kind, kind: request.kind }) };
   }
 
-  return { operation: operation as PlanOperation };
+  return { operation: parsed.data };
 }
 
 function describeMismatch({
@@ -237,15 +94,21 @@ function describeMismatch({
   return language.includes(kind) && goalKind !== "language" ? "notLanguage" : "invalid";
 }
 
-/** Words the buddy wrote for a change that has to find its skills or lessons in the plan. */
-const RESOLVED_KINDS = new Set<PlanChangeRequest["kind"]>([
-  "addTopics",
-  "deepenTopic",
-  "reviseDeepening",
-]);
+type WordsKind = "addTopics" | "deepenTopic" | "focusAreas" | "reviseDeepening";
+
+/** The kind of a change whose words must find its skills or lessons in the plan; null otherwise. */
+function toWordsKind(request: PlanChangeRequest): WordsKind | null {
+  const { kind } = request;
+
+  if (kind === "addTopics" || kind === "deepenTopic" || kind === "reviseDeepening") {
+    return kind;
+  }
+
+  return kind === "focusAreas" && request.words ? kind : null;
+}
 
 function needsWords(request: PlanChangeRequest): boolean {
-  return RESOLVED_KINDS.has(request.kind) || (request.kind === "focusAreas" && Boolean(request.words));
+  return toWordsKind(request) !== null;
 }
 
 type ResolvedWords = {
@@ -265,7 +128,7 @@ async function resolveWords({
   context: PlanContext;
   lesson?: PlanEditLesson;
   open?: OpenDeepening;
-  request: PlanChangeRequest;
+  request: PlanChangeRequest & { kind: WordsKind };
 }): Promise<ResolvedWords> {
   const text = [request.words, request.areas?.length ? `(${request.areas.join(", ")})` : ""]
     .filter(Boolean)
@@ -273,7 +136,7 @@ async function resolveWords({
 
   const { data, provenance } = await interpretPlanWords({
     context,
-    kind: request.kind as "addTopics" | "deepenTopic" | "focusAreas" | "reviseDeepening",
+    kind: request.kind,
     lesson,
     open,
     text,
@@ -298,18 +161,17 @@ async function resolveWords({
 }
 
 function resolveSetting(facts: Facts, request: PlanChangeRequest): Promise<Resolved> | Resolved {
-  switch (request.kind) {
-    case "setPractice":
-      return resolvePractice(facts, request);
-    case "setReview":
-      return resolveReview(facts, request);
-    case "setMockCadence":
-      return resolveMockCadence(facts, request);
-    case "addMockTurns":
-      return resolveMockTurns(facts, request);
-    default:
-      return resolveTyped(facts, request);
-  }
+  return (findSettingResolver(request.kind) ?? resolveTyped)(facts, request);
+}
+
+function once<T>(load: () => Promise<T>): () => Promise<T> {
+  const memo: { value?: Promise<T> } = {};
+  return () => (memo.value ??= load());
+}
+
+/** A card for more lessons stands alone, so the other words wait unread until it's answered. */
+function deepens(request: PlanChangeRequest): boolean {
+  return request.kind === "deepenTopic" || request.kind === "reviseDeepening";
 }
 
 export type ResolvedRequests = {
@@ -335,24 +197,18 @@ export async function resolvePlanRequests({
   open?: OpenDeepening;
   requests: readonly PlanChangeRequest[];
 }): Promise<ResolvedRequests> {
-  const once = <T>(load: () => Promise<T>) => {
-    const memo: { value?: Promise<T> } = {};
-    return () => (memo.value ??= load());
-  };
-
-  const facts: Facts = {
-    context,
-    paperDays: once(() => loadPaperDays(context.goal)),
-  };
+  const facts: Facts = { context, paperDays: once(() => loadPaperDays(context.goal)) };
 
   type Answer = { request: PlanChangeRequest; resolved: Resolved; words?: ResolvedWords };
 
   const resolveOne = async (request: PlanChangeRequest): Promise<Answer> => {
-    if (!needsWords(request)) {
+    const kind = toWordsKind(request);
+
+    if (!kind) {
       return { request, resolved: await resolveSetting(facts, request) };
     }
 
-    const words = await resolveWords({ context, lesson, open, request });
+    const words = await resolveWords({ context, lesson, open, request: { ...request, kind } });
     const [operation] = words.operations;
     return { request, resolved: operation ? { operation } : { reason: "unresolved" }, words };
   };
@@ -360,25 +216,24 @@ export async function resolvePlanRequests({
   const isDeepening = (answer: Answer) =>
     "operation" in answer.resolved && answer.resolved.operation.kind === "deepenTopic";
 
-  // A card for more lessons stands alone, so the other words wait unread until it's answered.
-  const deepens = (request: PlanChangeRequest) =>
-    request.kind === "deepenTopic" || request.kind === "reviseDeepening";
-
   const first = await Promise.all(
-    requests.map((request) => (deepens(request) ? resolveOne(request) : null)),
+    requests.map((request) => (deepens(request) ? resolveOne(request) : Promise.resolve(null))),
   );
 
   const early = first.find((answer) => answer && isDeepening(answer)) ?? undefined;
 
   const answers = await Promise.all(
-    requests.map(
-      (request, index): Promise<Answer> =>
-        first[index]
-          ? Promise.resolve(first[index])
-          : early && needsWords(request)
-            ? Promise.resolve({ request, resolved: { reason: "afterDeepening" } })
-            : resolveOne(request),
-    ),
+    requests.map((request, index): Promise<Answer> => {
+      const known = first[index];
+
+      if (known) {
+        return Promise.resolve(known);
+      }
+
+      return early && needsWords(request)
+        ? Promise.resolve({ request, resolved: { reason: "afterDeepening" } })
+        : resolveOne(request);
+    }),
   );
 
   const deepening = answers.find((answer) => isDeepening(answer));

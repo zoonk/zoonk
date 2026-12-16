@@ -13,8 +13,9 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
+import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
-import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
+import { buildGoalNext } from "./_utils/load-goal-next";
 import {
   type ReadSetBlueprint,
   type SetFacts,
@@ -22,7 +23,6 @@ import {
   startBlueprint,
 } from "./_utils/set-facts";
 import {
-  type StartedBlock,
   type StopStart,
   passOverStop,
   startDailyReview,
@@ -35,7 +35,7 @@ import {
   planReviewBlock,
   planStopBlock,
 } from "./_utils/stop-blocks";
-import { getStopOpening } from "./_utils/stop-opening";
+import { answerChanged, answerStarted } from "./_utils/stop-start-answers";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { writeMockStop } from "./_utils/write-mock-stop";
 import { changedStop, writeStop } from "./_utils/write-stop";
@@ -44,44 +44,6 @@ import { type StartStopInput, type StartStopResult } from "./stop-action-contrac
 type Attempt = { afterWriting: boolean; goal: Goal; input: StartStopInput };
 
 type Refusal = Exclude<StartStudyBlockResult, { status: "ready" }>;
-
-async function answerChanged({ goal }: Pick<Attempt, "goal">): Promise<StartStopResult> {
-  const next = await loadGoalNext({ goal, now: new Date() });
-  return next ? { next, status: "changed" } : { status: "notFound" };
-}
-
-async function answerStarted({
-  goal,
-  input,
-  readBlueprint,
-  started,
-}: Pick<Attempt, "goal" | "input"> & {
-  readBlueprint: ReadSetBlueprint;
-  started: StartedBlock;
-}): Promise<StartStopResult> {
-  const [next, block] = await Promise.all([
-    loadGoalNext({ goal, now: new Date(), readBlueprint, timeZone: input.timeZone }),
-    prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
-  ]);
-
-  const shown = [
-    ...(next?.datedMock ? [next.datedMock] : []),
-    ...(next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : []),
-  ];
-
-  const stop = shown.find((candidate) => candidate.key === input.stopKey);
-
-  if (!next || !block || !stop) {
-    return next ? { next, status: "changed" } : { status: "notFound" };
-  }
-
-  return {
-    next,
-    opening: getStopOpening({ block, sessionId: started.sessionId }),
-    status: "started",
-    stop,
-  };
-}
 
 /** A stop that already has its block goes on with it, so nothing is built for it again. */
 async function planTarget({
@@ -185,47 +147,6 @@ async function answerQuestionsNeeded({
   return request
     ? { status: "writingNeeded", writing: { kind: "questions", request } }
     : startOwnedStop({ ...attempt, afterWriting: true });
-}
-
-/**
- * A dated mock whose paper isn't written yet asks for it once, while the turn still waits to start,
- * the same way a mock stop does.
- */
-async function oweDatedPaper({
-  attempt,
-  facts,
-  paper,
-  turnId,
-}: {
-  attempt: Attempt;
-  facts: SetFacts;
-  paper: Parameters<typeof mockPaperKey>[0];
-  turnId: string;
-}): Promise<StartStopResult> {
-  const { goal, input } = attempt;
-
-  const result = await writeStop({ facts, goal, timeZone: input.timeZone }, async (tx, locked) => {
-    const current = await loadSetFacts({ client: tx, currentOnly: true, goal: locked, now: new Date() });
-    const turn = current?.turns.find((candidate) => candidate.id === turnId);
-
-    if (!turn || turn.status !== "due") {
-      return null;
-    }
-
-    await oweMockPaper({ goal: locked, paper, planned: true, tx });
-    return { status: "requested" as const };
-  });
-
-  if (result.status === "stale") {
-    return changedStop(input);
-  }
-
-  revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
-
-  return {
-    status: "writingNeeded",
-    writing: { goalId: goal.id, kind: "mock", paper: mockPaperKey(paper) },
-  };
 }
 
 async function answerRefusal({

@@ -4,6 +4,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/languag
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
+import { MOCK_CADENCES, PRACTICE_AMOUNTS } from "@zoonk/core/plans/path/plan-state";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planCourseSchema } from "@zoonk/core/plans/plan-course-contract";
 import {
@@ -11,7 +12,6 @@ import {
   planPathFieldsSchema,
 } from "@zoonk/core/plans/plan-path-view-contract";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "@zoonk/core/plans/plan-tools-contract";
-import { MOCK_CADENCES, PRACTICE_AMOUNTS } from "@zoonk/core/plans/path/plan-state";
 import { planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
 import { writtenPracticeSchema } from "@zoonk/core/plans/written-practice-contract";
 import { GoalKind } from "@zoonk/db";
@@ -47,6 +47,46 @@ const planToolSchema = z
       .meta({ description: "The device the setup lesson is for; phone means no computer" }),
   })
   .meta({ id: "PlanTool" });
+
+const untilSchema = z.iso
+  .date()
+  .nullable()
+  .meta({ description: "The last learner-local day it holds; null until changed" });
+
+const mockTurnSchema = z.object({
+  day: z
+    .int()
+    .positive()
+    .nullable()
+    .meta({ description: "The exam day whose paper it sits; null for a one-day exam" }),
+  from: z.iso.date().meta({ description: "The learner-local day it's due from" }),
+});
+
+const steeringMocksSchema = z
+  .object({
+    cadence: z.enum(MOCK_CADENCES),
+    turns: z
+      .array(mockTurnSchema)
+      .meta({
+        description: "Mock exams the learner dated and hasn't started yet, each due from its day",
+      }),
+  })
+  .nullable()
+  .meta({
+    description:
+      "Exam goals only: when mock exams come on their own (`setMockCadence`) and the ones the learner dated (`addMockTurns`); null for other goals",
+  });
+
+const steeringPracticeSchema = z
+  .object({ amount: z.enum(PRACTICE_AMOUNTS), until: untilSchema })
+  .meta({
+    description:
+      "The practice that closes the learner's sets today (`setPractice`): off, less (every second set), usual or more (ten questions)",
+  });
+
+const steeringReviewSchema = z
+  .object({ off: z.boolean(), until: untilSchema })
+  .meta({ description: "Whether the daily review is off today (`setReview`)" });
 
 export const planResponseSchema = z
   .object({
@@ -125,51 +165,9 @@ export const planResponseSchema = z
           description:
             "Lessons of the plan the learner studied, not the ones placement skipped; ask how it's going only after the first",
         }),
-      mocks: z
-        .object({
-          cadence: z.enum(MOCK_CADENCES),
-          turns: z
-            .array(
-              z.object({
-                day: z
-                  .int()
-                  .positive()
-                  .nullable()
-                  .meta({ description: "The exam day whose paper it sits; null for a one-day exam" }),
-                from: z.iso.date().meta({ description: "The learner-local day it's due from" }),
-              }),
-            )
-            .meta({
-              description:
-                "Mock exams the learner dated, each due from its day until it's taken or skipped (taken ones included)",
-            }),
-        })
-        .nullable()
-        .meta({
-          description:
-            "Exam goals only: when mock exams come on their own (`setMockCadence`) and the ones the learner dated (`addMockTurns`); null for other goals",
-        }),
-      practice: z
-        .object({
-          amount: z.enum(PRACTICE_AMOUNTS),
-          until: z.iso
-            .date()
-            .nullable()
-            .meta({ description: "The last learner-local day it holds; null until changed" }),
-        })
-        .meta({
-          description:
-            "The practice that closes the learner's sets today (`setPractice`): off, less (every second set), usual or more (ten questions)",
-        }),
-      review: z
-        .object({
-          off: z.boolean(),
-          until: z.iso
-            .date()
-            .nullable()
-            .meta({ description: "The last learner-local day it holds; null until changed" }),
-        })
-        .meta({ description: "Whether the daily review is off today (`setReview`)" }),
+      mocks: steeringMocksSchema,
+      practice: steeringPracticeSchema,
+      review: steeringReviewSchema,
       skippedActivities: z
         .array(z.enum(LANGUAGE_ACTIVITY_TYPES))
         .meta({ description: "Language practice left out of lessons; empty for other goals" }),

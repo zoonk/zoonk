@@ -90,7 +90,10 @@ async function skipReview(
 }
 
 /** Skipping a mock the learner dated takes it off their plan, with its sitting when one started. */
-async function skipTurn(tx: TransactionClient, { goal, input, now, projected }: Skip): Promise<SkipOutcome> {
+async function skipTurn(
+  tx: TransactionClient,
+  { goal, input, now, projected }: Skip,
+): Promise<SkipOutcome> {
   const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone: input.timeZone });
   const turn = facts?.turns.find((candidate) => candidate.id === input.setId);
 

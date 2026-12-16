@@ -46,7 +46,9 @@ const MAX_DAYS = 7;
  */
 const daySchema = z
   .string()
-  .regex(/^(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{4}-\d{2}-\d{2})$/u);
+  .regex(
+    /^(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{4}-\d{2}-\d{2})$/u,
+  );
 
 export const planChangeRequestSchema = z.object({
   activities: z

@@ -1,8 +1,8 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { type PlanSettings } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";
-import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { settleOpenSet } from "./settle-stop";
 
 /**
@@ -59,6 +59,11 @@ export async function oweDatedPapers(
 
   for (const turn of added) {
     // oxlint-disable-next-line no-await-in-loop -- each request reads the one the last one saved
-    await oweMockPaper({ goal, paper: { area: null, day: turn.day, kind: "full" }, planned: true, tx });
+    await oweMockPaper({
+      goal,
+      paper: { area: null, day: turn.day, kind: "full" },
+      planned: true,
+      tx,
+    });
   }
 }

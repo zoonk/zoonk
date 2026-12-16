@@ -1,13 +1,16 @@
 import "server-only";
-import { type PlanChangeEntryResult, type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
+import {
+  type PlanChangeEntryResult,
+  type PlanChangeRequest,
+} from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toProvenanceData } from "../library/_utils/library-rows";
 import { isPlanReady } from "../plans/_utils/apply-plan-change";
 import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/change-cautions";
 import { type PlannedTopic } from "../plans/_utils/deepen-request";
+import { describePlanOperation } from "../plans/_utils/describe-plan-operation";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { type PlanContext } from "../plans/_utils/plan-context";
-import { describePlanOperation } from "../plans/_utils/describe-plan-operation";
 import { resolvePlanRequests } from "../plans/_utils/plan-requests";
 import { isPathOperation } from "../plans/path/path-operations";
 import { type PlanOperationError } from "../plans/path/plan-operations";
@@ -71,11 +74,7 @@ async function proposeForGoal({
 
   const input = await loadTutorDeepenInput({ answering, context: owned.context });
 
-  const resolved = await resolvePlanRequests({
-    ...input,
-    context: owned.context,
-    requests,
-  });
+  const resolved = await resolvePlanRequests({ ...input, context: owned.context, requests });
 
   const { entries, operations, plannedTopic } = resolved;
   const deepening = operations.some((operation) => operation.kind === "deepenTopic");
@@ -97,7 +96,9 @@ async function proposeForGoal({
     provenance: resolved.provenance ? toProvenanceData(resolved.provenance) : null,
     reason: operations
       .flatMap((operation) =>
-        isPathOperation(operation, owned.context.goal.kind) ? [describePlanOperation(operation)] : [],
+        isPathOperation(operation, owned.context.goal.kind)
+          ? [describePlanOperation(operation)]
+          : [],
       )
       .join("; "),
     source: "planEdit",

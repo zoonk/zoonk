@@ -31,8 +31,8 @@ export function toPlanChangeModelResult(
     case "proposed":
       if (result.change.deepen) {
         return {
-          keptArea: result.change.deepen.keptArea,
           entries: result.entries,
+          keptArea: result.change.deepen.keptArea,
           status: "deepening",
           topic: result.change.deepen.topic,
         };
