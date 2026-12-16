@@ -202,14 +202,14 @@ struct SubscriptionView: View {
   }
 
   /// Reads the account again first: it can be a guest's, which no purchase could be restored to, or
-  /// have got Plus elsewhere, which the page then shows instead of the App Store's sheet.
+  /// have got Plus elsewhere, which the page then shows instead of the App Store's sheet. The account
+  /// is read last, so another window can't switch it between the answer and the purchase.
   private func buy(
     _ plan: Product, for buyer: String
   ) async -> AppStoreSubscriptionPurchaseOutcome {
-    let account = await session.refreshAccount()
     await learner.summary.load()
 
-    guard let account, account.user.id == buyer,
+    guard let account = await session.refreshAccount(), account.user.id == buyer,
       let appAccountToken = UUID(uuidString: buyer),
       let isGuest = learner.summary.value?.identity.isAnonymous
     else {
