@@ -3,7 +3,9 @@ package com.zoonk.android.feature.onboarding
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Surface
@@ -88,6 +90,7 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
@@ -1303,7 +1306,12 @@ class OnboardingScreenshots {
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
                 "course-start-monthly-goals" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE), MONTHLY_GOALS_USED) },
                 "material-notices" to { MaterialNotices() },
-                "declined" to { DeclinedGoalPage("how do I pick a lock?") {} },
+                // As a declined question's explanation frames it.
+                "declined" to {
+                    TaskScaffold(onClose = {}, lonePage = true) { padding ->
+                        Box(Modifier.fillMaxSize().padding(padding)) { DeclinedGoalPage("how do I pick a lock?") {} }
+                    }
+                },
                 "level-test-intro" to { LevelTest(FakeOnboardingApi(), targetLanguage = "ja", native = "pt") },
                 "level-test-reading" to
                     { LevelTest(FakeOnboardingApi().apply { levelTest = levelTestOf(answered = 3, attemptId = ATTEMPT) }) },

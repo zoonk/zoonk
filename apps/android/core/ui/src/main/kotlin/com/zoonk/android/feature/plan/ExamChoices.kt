@@ -52,6 +52,81 @@ fun ExamChoicePicks(
 }
 
 /**
+ * Main's `toggleExamOption`: [picked] after a tap on [option], in the notice's order. An option taken only in a fixed
+ * pick ticks or unticks that whole pick in place of the rest; one that combines joins the others that combine, up to
+ * `take`, and is null once they're full.
+ */
+fun ExamChoice.toggled(
+    picked: List<String>,
+    option: String,
+): List<String>? {
+    val fixedPickOf = { name: String -> options.find { it.name == name }?.fixedPick }
+    val fixed = fixedPickOf(option)
+    if (fixed != null) return if (picked.containsAll(fixed)) emptyList() else fixed
+    val combined = picked.filter { fixedPickOf(it) == null }
+    return when {
+        option in combined -> combined - option
+        combined.size >= take -> null
+        else -> options.map { it.name }.filter { it in combined || it == option }
+    }
+}
+
+internal fun ExamChoice.canSave(draft: List<String>) = draft.isNotEmpty() && draft.toSet() != subjects.toSet()
+
+/** Main's `useExamChoiceQuestion`: the question an exam choice asks, on the Plan and on Today alike. */
+@Composable
+fun examChoiceQuestion(choice: ExamChoice): String =
+    stringResource(
+        when {
+            choice.unavailable == listOf(choice.group) -> R.string.plan_exam_replace_subject
+            choice.take > 1 -> R.string.plan_exam_choice_question_several
+            else -> R.string.plan_exam_choice_question
+        },
+        choice.group,
+    )
+
+/** Main's `ExamPickLimit`: how many options a choice takes, where nothing above the picks says it already. */
+@Composable
+fun ExamPickLimit(take: Long) {
+    Text(
+        text = stringResource(R.string.exam_choice_pick_up_to, take),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+fun ExamChoiceDescription(choice: ExamChoice) {
+    UnavailableChoice(choice)
+    if (choice.take == 1L && !choice.unavailable.isNullOrEmpty()) return
+    SuggestionDescription(
+        if (choice.take > 1) {
+            stringResource(R.string.exam_choice_left_out_several, choice.take)
+        } else {
+            stringResource(R.string.exam_choice_left_out)
+        },
+    )
+}
+
+@Composable
+fun ExamChoiceButtons(
+    choice: ExamChoice,
+    enabled: Boolean,
+    onChoose: (subjects: List<String>) -> Unit,
+) {
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        choice.options.forEach { option ->
+            SuggestionAction(
+                onClick = { onChoose(listOf(option.name)) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = enabled,
+                secondary = true,
+            ) { Text(option.shortName ?: option.name) }
+        }
+    }
+}
+
+/**
  * Main's `ExamOptionChecks`: one check row per pick a tap makes, up to `take` that combine or one fixed pick whole,
  * which a tap swaps for the rest. Options taken only together share a row ("A + B"), and an option that fills every
  * place alone says so.
@@ -94,52 +169,6 @@ fun ExamOptionChecks(
     )
 }
 
-/**
- * Main's `toggleExamOption`: [picked] after a tap on [option], in the notice's order. An option taken only in a fixed
- * pick ticks or unticks that whole pick in place of the rest; one that combines joins the others that combine, up to
- * `take`, and is null once they're full.
- */
-fun ExamChoice.toggled(
-    picked: List<String>,
-    option: String,
-): List<String>? {
-    val fixedPickOf = { name: String -> options.find { it.name == name }?.fixedPick }
-    val fixed = fixedPickOf(option)
-    if (fixed != null) return if (picked.containsAll(fixed)) emptyList() else fixed
-    val combined = picked.filter { fixedPickOf(it) == null }
-    return when {
-        option in combined -> combined - option
-        combined.size >= take -> null
-        else -> options.map { it.name }.filter { it in combined || it == option }
-    }
-}
-
-internal fun ExamChoice.canSave(draft: List<String>) = draft.isNotEmpty() && draft.toSet() != subjects.toSet()
-
-fun ExamChoice.pickedNames(): List<String> = options.filter { it.name in subjects }.map { it.shortName ?: it.name }
-
-/** Main's `useExamChoiceQuestion`: the question an exam choice asks, on the Plan and on Today alike. */
-@Composable
-fun examChoiceQuestion(choice: ExamChoice): String =
-    stringResource(
-        when {
-            choice.unavailable == listOf(choice.group) -> R.string.plan_exam_replace_subject
-            choice.take > 1 -> R.string.plan_exam_choice_question_several
-            else -> R.string.plan_exam_choice_question
-        },
-        choice.group,
-    )
-
-/** Main's `ExamPickLimit`: how many options a choice takes, where nothing above the picks says it already. */
-@Composable
-fun ExamPickLimit(take: Long) {
-    Text(
-        text = stringResource(R.string.exam_choice_pick_up_to, take),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
 @Composable
 fun UnavailableChoice(choice: ExamChoice) {
     choice.unavailable?.takeIf { it.isNotEmpty() && it != listOf(choice.group) }?.let { names ->
@@ -153,36 +182,5 @@ fun UnavailableChoice(choice: ExamChoice) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-@Composable
-fun ExamChoiceDescription(choice: ExamChoice) {
-    UnavailableChoice(choice)
-    if (choice.take == 1L && !choice.unavailable.isNullOrEmpty()) return
-    SuggestionDescription(
-        if (choice.take > 1) {
-            stringResource(R.string.exam_choice_left_out_several, choice.take)
-        } else {
-            stringResource(R.string.exam_choice_left_out)
-        },
-    )
-}
-
-@Composable
-fun ExamChoiceButtons(
-    choice: ExamChoice,
-    enabled: Boolean,
-    onChoose: (subjects: List<String>) -> Unit,
-) {
-    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        choice.options.forEach { option ->
-            SuggestionAction(
-                onClick = { onChoose(listOf(option.name)) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = enabled,
-                secondary = true,
-            ) { Text(option.shortName ?: option.name) }
-        }
     }
 }

@@ -268,3 +268,7 @@ private fun PrepTimeLeft(deadline: Long) {
 private const val MS_PER_MINUTE = 60_000.0
 
 private const val TICK_MS = 500L
+
+@Composable
+internal fun taskRoleNoun(partner: Boolean) =
+    stringResource(if (partner) R.string.conversation_role_partner else R.string.conversation_role_examiner)

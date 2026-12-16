@@ -177,3 +177,5 @@ fun PlanAudienceLine(
         )
     }
 }
+
+internal fun ExamChoice.pickedNames(): List<String> = options.filter { it.name in subjects }.map { it.shortName ?: it.name }

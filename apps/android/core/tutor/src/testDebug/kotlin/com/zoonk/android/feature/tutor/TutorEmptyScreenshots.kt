@@ -29,7 +29,7 @@ import java.io.File
 
 /**
  * Review screenshots of an empty conversation with a short and a tall buddy, written only on demand:
- * `./gradlew :feature:plan:testDebugUnitTest --tests '*TutorEmptyScreenshots*' --rerun -Pzoonk.shots=<folder>`.
+ * `./gradlew :core:tutor:testDebugUnitTest --tests '*TutorEmptyScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

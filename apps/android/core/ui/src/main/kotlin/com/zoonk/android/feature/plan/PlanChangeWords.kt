@@ -66,15 +66,6 @@ fun planChangeWords(change: PlanChange): ChangeWords {
     return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
 }
 
-/** The title alone, where a change shows in one line. */
-@Composable
-fun planChangeSentence(change: PlanChange): String = planChangeWords(change).title
-
-/** Whom lessons are written for, as the catalog names it: one name everywhere. */
-@Composable
-fun audienceName(practitioner: Boolean): String =
-    stringResource(if (practitioner) R.string.catalog_for_professionals else R.string.catalog_for_everyone)
-
 /** The switch's one question, wherever it's asked (Today's offer, Adjust plan's confirm). */
 @Composable
 fun audienceQuestion(practitioner: Boolean): String =

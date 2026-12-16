@@ -10,7 +10,7 @@ import com.zoonk.android.R
  * estimated date, "The day is here" on it (never on an estimated one), nothing once it has passed.
  */
 @Composable
-fun goalCountdown(
+internal fun goalCountdown(
     days: Int?,
     estimated: Boolean,
 ): PlanDateWords? =

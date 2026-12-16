@@ -216,7 +216,6 @@ dependencies {
     testImplementation(testFixtures(project(":core:designsystem")))
     testImplementation(testFixtures(project(":core:navigation")))
     testImplementation(testFixtures(project(":core:designsystem")))
-    testImplementation(testFixtures(project(":core:lesson")))
     testImplementation(composeBom)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.ext.junit)

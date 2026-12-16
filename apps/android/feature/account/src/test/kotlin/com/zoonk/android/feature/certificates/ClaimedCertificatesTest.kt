@@ -1,10 +1,11 @@
 package com.zoonk.android.feature.certificates
 
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -14,6 +15,8 @@ import com.zoonk.android.data.account
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.CertificateImageUrls
 import com.zoonk.api.models.OwnedCertificate
@@ -26,11 +29,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
 import java.net.URI
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ClaimedCertificatesTest {
     @get:Rule
     val rule = createComposeRule()
@@ -56,6 +62,10 @@ class ClaimedCertificatesTest {
         rule.runOnIdle { app.certificates.certificates.replace(listOf(api.certificate)) }
         rule.onNodeWithText(appString(R.string.certificates_gate_title)).assertIsDisplayed()
         assertEquals(listOf(CODE), api.acknowledged)
+        System.getProperty("zoonk.shots").orEmpty().takeIf { it.isNotEmpty() }?.let { folder ->
+            val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
+            writeRender(File(folder, "claimed-certificate-phone.png").apply { parentFile?.mkdirs() }, bitmap)
+        }
     }
 }
 

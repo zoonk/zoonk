@@ -171,6 +171,7 @@ class TutorScreenshots {
                                 {},
                             )
                         }
+                        TutorOffer(offer(SETTING_OFFERS.last()), ROUTES, OfferSave.Saved, {})
                     }
                 }
             }

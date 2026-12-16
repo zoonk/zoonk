@@ -31,10 +31,6 @@ fun taskMinutes(
 fun taskRoleLabel(partner: Boolean) =
     stringResource(if (partner) R.string.conversation_role_partner_label else R.string.conversation_role_examiner_label)
 
-@Composable
-fun taskRoleNoun(partner: Boolean) =
-    stringResource(if (partner) R.string.conversation_role_partner else R.string.conversation_role_examiner)
-
 /** Main's `useCriterionGloss`: the criterion in the learner's words, its official name otherwise. */
 @Composable
 fun criterionGloss(
