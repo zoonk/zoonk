@@ -14,8 +14,9 @@ const CLEARANCE = 4;
 const TALLEST_STRIP = 48;
 
 const LIGHTEST_INK = 235;
+const PAPER = "#fff";
 
-type MarkPlace = { height: number; left: number; top: number; width: number };
+type Size = { height: number; width: number };
 
 function countBlankRowsFromBottom({
   pixels,
@@ -33,45 +34,91 @@ function countBlankRowsFromBottom({
   return lastInkedRow === undefined ? rows : rows - 1 - lastInkedRow;
 }
 
-/**
- * The bottom right corner, in the blank strip the drawing leaves under its summary: centered in
- * the strip, and smaller when the strip is short, so the mark never sits on the map's words.
- */
-async function placeMark(image: Uint8Array): Promise<MarkPlace> {
-  const { height: pictureHeight, width: pictureWidth } = await sharp(image).metadata();
-  const toPixels = (size: number) => Math.max(1, Math.round((size * pictureWidth) / DRAWN_WIDTH));
-
-  const fullWidth = Math.min(pictureWidth, Math.ceil(toPixels(MARK_HEIGHT) * BRAND_MARK_ASPECT));
-  const inset = Math.min(toPixels(SIDE_INSET), pictureWidth - fullWidth);
-  const left = pictureWidth - inset - fullWidth;
-  const rows = Math.min(pictureHeight, toPixels(TALLEST_STRIP));
+/** The rows above the bottom edge the drawing leaves blank where the mark goes. */
+async function measureBlankCorner({
+  image,
+  left,
+  picture,
+  rows,
+}: {
+  image: Uint8Array;
+  left: number;
+  picture: Size;
+  rows: number;
+}): Promise<number> {
+  const width = picture.width - left;
 
   const pixels = await sharp(image)
-    .extract({ height: rows, left, top: pictureHeight - rows, width: pictureWidth - left })
+    .extract({ height: rows, left, top: picture.height - rows, width })
     .greyscale()
     .raw()
     .toBuffer();
 
-  const blank = countBlankRowsFromBottom({ pixels, rows, width: pictureWidth - left });
-  const clearance = toPixels(CLEARANCE);
-
-  const height = Math.min(
-    pictureHeight,
-    toPixels(MARK_HEIGHT),
-    Math.max(toPixels(SMALLEST_MARK_HEIGHT), blank - 2 * clearance),
-  );
-
-  const strip = Math.min(pictureHeight, Math.max(blank, height + 2 * clearance));
-
-  return { height, left, top: pictureHeight - Math.round((strip + height) / 2), width: fullWidth };
+  return countBlankRowsFromBottom({ pixels, rows, width });
 }
 
-/** A drawn map as it's stored and shared: the brand's mark in its corner, as WebP. */
-export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
-  const { left, top, ...size } = await placeMark(image);
+/** The whole drawing a little smaller, on the same sheet, with `rows` of paper under it. */
+function makeRoomUnder({
+  image,
+  picture,
+  rows,
+}: {
+  image: Uint8Array;
+  picture: Size;
+  rows: number;
+}): Promise<Buffer> {
+  const height = picture.height - rows;
+  const width = Math.round((picture.width * height) / picture.height);
+  const sides = picture.width - width;
 
   return sharp(image)
-    .composite([{ input: drawBrandMark(size), left, top }])
+    .resize({ fit: "fill", height, width })
+    .extend({
+      background: PAPER,
+      bottom: rows,
+      left: Math.floor(sides / 2),
+      right: Math.ceil(sides / 2),
+    })
+    .png()
+    .toBuffer();
+}
+
+/**
+ * A drawn map as it's stored and shared: the brand's mark in its bottom right corner, as WebP.
+ * The mark sits centered in the blank strip the drawing leaves under its summary and shrinks with
+ * a short strip. A drawing that leaves less than the smallest mark needs is drawn a little smaller
+ * to make the room, so the mark never covers the map.
+ */
+export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
+  const picture = await sharp(image).metadata();
+  const toPixels = (size: number) => Math.max(1, Math.round((size * picture.width) / DRAWN_WIDTH));
+
+  const width = Math.min(picture.width, Math.ceil(toPixels(MARK_HEIGHT) * BRAND_MARK_ASPECT));
+  const left = picture.width - Math.min(toPixels(SIDE_INSET), picture.width - width) - width;
+  const clearance = toPixels(CLEARANCE);
+  const smallestStrip = toPixels(SMALLEST_MARK_HEIGHT) + 2 * clearance;
+
+  const blank = await measureBlankCorner({
+    image,
+    left,
+    picture,
+    rows: Math.min(picture.height, toPixels(TALLEST_STRIP)),
+  });
+
+  const missing = Math.min(Math.max(0, smallestStrip - blank), picture.height - 1);
+  const strip = blank + missing;
+  const height = Math.max(1, Math.min(toPixels(MARK_HEIGHT), strip - 2 * clearance));
+
+  const sheet = missing > 0 ? await makeRoomUnder({ image, picture, rows: missing }) : image;
+
+  return sharp(sheet)
+    .composite([
+      {
+        input: drawBrandMark({ height, width }),
+        left,
+        top: picture.height - Math.round((strip + height) / 2),
+      },
+    ])
     .webp({ quality: DEFAULT_IMAGE_QUALITY })
     .toBuffer();
 }

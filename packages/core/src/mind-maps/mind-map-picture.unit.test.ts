@@ -4,7 +4,10 @@ import { finishMindMapPicture } from "./mind-map-picture";
 
 const SIDE = 1024;
 const SUMMARY_HEIGHT = 60;
-const CORNER_WIDTH = 120;
+const SMALLEST_STRIP = 22;
+
+/** Where the mark goes, short of the sides a smaller drawing leaves blank. */
+const CORNER = { left: SIDE - 120, width: 100 };
 
 /** A white sheet whose last drawn thing is a black box, `strip` rows above the bottom edge. */
 async function drawSheet(strip: number): Promise<Buffer> {
@@ -30,7 +33,7 @@ async function readCornerRows({
   to: number;
 }): Promise<number[]> {
   const pixels = await sharp(picture)
-    .extract({ height: to - from, left: SIDE - CORNER_WIDTH, top: from, width: CORNER_WIDTH })
+    .extract({ ...CORNER, height: to - from, top: from })
     .greyscale()
     .raw()
     .toBuffer();
@@ -39,11 +42,11 @@ async function readCornerRows({
 }
 
 describe(finishMindMapPicture, () => {
-  it.each([{ strip: 40 }, { strip: 18 }])(
+  it.each([{ strip: 40 }, { strip: 22 }, { strip: 0 }])(
     "stamps the mark under the drawing, never on it, with a blank strip of $strip rows",
     async ({ strip }) => {
       const picture = await finishMindMapPicture(await drawSheet(strip));
-      const summaryBottom = SIDE - strip;
+      const summaryBottom = SIDE - Math.max(strip, SMALLEST_STRIP);
 
       const summary = await readCornerRows({
         from: summaryBottom - SUMMARY_HEIGHT + 4,
