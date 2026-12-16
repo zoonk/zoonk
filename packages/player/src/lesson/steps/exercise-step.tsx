@@ -56,8 +56,7 @@ export function ExerciseStepView({
   onAnswer,
   result,
   step,
-  wayOut,
-}: LessonStepViewProps<PlayableLanguageStep> & { wayOut?: React.ReactNode }) {
+}: LessonStepViewProps<PlayableLanguageStep>) {
   const { exercise } = step;
   const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
   const selectedAnswer = toSelectedAnswer(answer);
@@ -100,16 +99,13 @@ export function ExerciseStepView({
           isLocked={isLocked}
           result={stepResult}
           wayOuts={
-            <>
-              {wayOut}
-              {getPlayerStepAudioUrl(exercise) !== null && (
-                <CantListenSwitch
-                  cantListen={cantListen}
-                  disabled={isLocked}
-                  onChange={setCantListen}
-                />
-              )}
-            </>
+            getPlayerStepAudioUrl(exercise) !== null && (
+              <CantListenSwitch
+                cantListen={cantListen}
+                disabled={isLocked}
+                onChange={setCantListen}
+              />
+            )
           }
         />
       );

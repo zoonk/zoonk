@@ -24,9 +24,7 @@ struct LanguageStepView: View {
     case (.fillBlank, .turn):
       FillBlankView(exercise: exercise, context: context)
     case (.reading, _), (.listening, _):
-      ArrangeWordsView(exercise: exercise, context: context, part: part, cantListen: $cantListen) {
-        EmptyView()
-      }
+      ArrangeWordsView(exercise: exercise, context: context, part: part, cantListen: $cantListen)
     case (.matchColumns, .screen):
       LessonQuestionText(
         text: exercise.content.question
@@ -595,7 +593,7 @@ private struct FillBlankView: View {
   }
 }
 
-struct ArrangeWordsView<WayOut: View>: View {
+struct ArrangeWordsView: View {
   private enum WordFocus: Hashable {
     case placed(Int)
     case tile(Int)
@@ -610,7 +608,6 @@ struct ArrangeWordsView<WayOut: View>: View {
   let context: LessonStepContext
   let part: LessonStepPart
   @Binding var cantListen: Bool
-  @ViewBuilder let wayOut: () -> WayOut
 
   private var isListening: Bool { exercise.kind == .listening }
 
@@ -638,11 +635,6 @@ struct ArrangeWordsView<WayOut: View>: View {
   private func screen(_ sentence: LanguageExercise.Sentence) -> some View {
     if isListening {
       ClosingColumn(spacing: 12) {
-        wayOut()
-        if exercise.promptAudio != nil {
-          CantListenButton(cantListen: cantListen) { cantListen.toggle() }
-            .modifier(LessonWayOut(isLocked: context.isLocked))
-        }
         if exercise.promptAudio(cantListen: cantListen) != nil || sentence.readsItself {
           Text(
             "What do you hear?", tableName: "Player"
@@ -684,6 +676,10 @@ struct ArrangeWordsView<WayOut: View>: View {
               ))
             LessonQuestionText(text: sentence.sentence)
           }
+        }
+        if exercise.promptAudio != nil {
+          CantListenButton(cantListen: cantListen) { cantListen.toggle() }
+            .modifier(LessonWayOut(isLocked: context.isLocked))
         }
       }
     } else {

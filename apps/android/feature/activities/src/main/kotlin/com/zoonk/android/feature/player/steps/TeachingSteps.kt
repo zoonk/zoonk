@@ -696,23 +696,22 @@ internal fun SpokenAnswerView(
     val listening = state.shownStep(step, actions.cantTalk, actions.cantListen).content as? StepContent.Language
 
     if (listening != null) {
-        LanguageStepView(listening, answer, state.results[step.id] ?: state.missedTry, locked, language, actions, part) {
-            StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now), hidden = locked) { switchTo(false) }
-        }
+        LanguageStepView(
+            listening,
+            answer,
+            state.results[step.id] ?: state.missedTry,
+            locked,
+            language,
+            actions,
+            part,
+            spokenFallback = true,
+        )
         return
     }
 
     QuestionScene {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (mode == SpokenMode.Speak) {
-                    StepWayOut(
-                        R.drawable.ic_mic_off,
-                        stringResource(R.string.player_cant_talk_now),
-                        leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
-                        hidden = locked,
-                    ) { switchTo(true) }
-                }
                 TargetText(spoken)
                 if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
                     SpeakCue(voice.recorder, checking = voice.checking || state.phase == LessonPhase.Checking)
@@ -728,6 +727,12 @@ internal fun SpokenAnswerView(
 
                 SpokenMode.Speak -> {
                     if (!locked || state.phase == LessonPhase.Checking) VoiceAnswerLimit(voice, navigator)
+                    StepWayOut(
+                        R.drawable.ic_mic_off,
+                        stringResource(R.string.player_cant_talk_now),
+                        leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
+                        hidden = locked,
+                    ) { switchTo(true) }
                 }
 
                 SpokenMode.Listen, null -> {

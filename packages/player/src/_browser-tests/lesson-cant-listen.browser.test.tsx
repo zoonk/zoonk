@@ -141,9 +141,9 @@ describe("a learner who can't listen now", () => {
 
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
 
-    await page.getByRole("button", { name: "I can talk now" }).click();
-
-    await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "I can talk now" }))
+      .not.toBeInTheDocument();
   });
 
   it("keeps a spoken step answered by listening quiet when the learner comes back after turning listening off", async () => {

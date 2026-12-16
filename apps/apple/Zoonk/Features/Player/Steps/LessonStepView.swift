@@ -509,10 +509,7 @@ private struct SpokenAnswerStepView: View {
   var body: some View {
     if mode == .listen, let listening {
       ArrangeWordsView(
-        exercise: listening, context: context, part: part, cantListen: $cantListen
-      ) {
-        modeSwitch
-      }
+        exercise: listening, context: context, part: part, cantListen: $cantListen)
     } else {
       switch part {
       case .screen: screen
@@ -524,7 +521,6 @@ private struct SpokenAnswerStepView: View {
   @ViewBuilder
   private var screen: some View {
     ClosingColumn(spacing: 12) {
-      modeSwitch
       VStack(alignment: .leading, spacing: 4) {
         Text(content.targetText)
           .typeStyle(.spokenSentence)
@@ -539,6 +535,7 @@ private struct SpokenAnswerStepView: View {
       if mode == .speak, !context.isLocked {
         RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
       }
+      modeSwitch
     }
   }
 

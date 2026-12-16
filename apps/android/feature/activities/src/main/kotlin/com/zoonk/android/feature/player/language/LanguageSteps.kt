@@ -112,7 +112,7 @@ fun LanguageStepView(
     language: LessonLanguage,
     actions: StepActions,
     part: StepPart,
-    canTalkNow: (@Composable () -> Unit)? = null,
+    spokenFallback: Boolean = false,
 ) {
     val languages = language.languages
     val prompt = language.prompt
@@ -204,8 +204,6 @@ fun LanguageStepView(
                 // lesson leaves it out while the learner can't listen, and mistake practice offers "I don't know yet".
                 val listen = @Composable {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        canTalkNow?.invoke()
-                        if (sentence.audioUrl != null) CantListenWayOut(actions, locked)
                         if ((url != null && prompt != null) || sentence.readsItself) {
                             QuestionText(stringResource(R.string.player_language_what_do_you_hear))
                             if (url != null && prompt != null) PromptAudioControls(url, prompt)
@@ -226,6 +224,7 @@ fun LanguageStepView(
                                 text = stripWrappingQuotes(sentence.sentence).takeUnless { sentence.readsItself },
                             )
                         }
+                        if (sentence.audioUrl != null) CantListenWayOut(actions, locked)
                     }
                 }
                 QuestionWithTurn(part, listen) { question ->
@@ -242,7 +241,7 @@ fun LanguageStepView(
                         language = languages.learner,
                         speech = speech,
                         onAnswer = { words ->
-                            select(if (words == null && canTalkNow != null) LessonAnswer.Listening(emptyList()) else words)
+                            select(if (words == null && spokenFallback) LessonAnswer.Listening(emptyList()) else words)
                         },
                         onRestore = restore,
                         prompt = question,

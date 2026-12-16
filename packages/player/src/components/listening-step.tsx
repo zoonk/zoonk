@@ -20,9 +20,11 @@ import { QuestionText } from "./question-text";
 function AudioPrompt({
   audio,
   sentence,
+  wayOuts,
 }: {
   audio: PromptAudio | null;
   sentence: NonNullable<SerializedStep["sentence"]>;
+  wayOuts: React.ReactNode;
 }) {
   const { lesson } = useLessonPlayerConfig();
   const t = useExtracted();
@@ -46,17 +48,23 @@ function AudioPrompt({
           <PromptAudioButton audio={audio} variant="icon" />
         </SoundInBar>
       )}
+
+      <div className="flex flex-wrap gap-2 empty:hidden">{wayOuts}</div>
     </div>
   );
 }
 
-function TextPrompt({ sentence }: { sentence: string }) {
+function TextPrompt({ sentence, wayOuts }: { sentence: string; wayOuts: React.ReactNode }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-2">
-      <Eyebrow>{t("Translate")}</Eyebrow>
-      <QuestionText>{sentence}</QuestionText>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
+        <Eyebrow>{t("Translate")}</Eyebrow>
+        <QuestionText>{sentence}</QuestionText>
+      </div>
+
+      <div className="flex flex-wrap gap-2 empty:hidden">{wayOuts}</div>
     </div>
   );
 }
@@ -74,6 +82,7 @@ export function ListeningStep({
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
   step: SerializedStep;
+  /** Ways around listening ("I can't listen now"), under the question, away from the word bank. */
   wayOuts?: React.ReactNode;
 }) {
   const audio = usePromptAudio();
@@ -92,11 +101,10 @@ export function ListeningStep({
       selectedAnswer={selectedAnswer}
       wordBankOptions={step.wordBankOptions}
     >
-      <div className="flex flex-col items-start gap-2 empty:hidden">{wayOuts}</div>
       {audio || step.sentence.readsItself ? (
-        <AudioPrompt audio={audio} sentence={step.sentence} />
+        <AudioPrompt audio={audio} sentence={step.sentence} wayOuts={wayOuts} />
       ) : (
-        <TextPrompt sentence={step.sentence.sentence} />
+        <TextPrompt sentence={step.sentence.sentence} wayOuts={wayOuts} />
       )}
     </ArrangeWordsInteraction>
   );

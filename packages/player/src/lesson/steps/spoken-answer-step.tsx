@@ -179,15 +179,13 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
   const spoken = useSpokenText();
   const { answer, isLocked, onAnswer, step } = props;
   const answerMode = useAnswerMode(props);
-  const wayOut = <ModeSwitch answerMode={answerMode} isLocked={isLocked} />;
 
   if (answerMode.presented.kind === "listening") {
-    return <ExerciseStepView {...props} step={answerMode.presented} wayOut={wayOut} />;
+    return <ExerciseStepView {...props} step={answerMode.presented} />;
   }
 
   return (
     <InteractiveStepLayout>
-      {wayOut}
       <TargetText step={step} />
 
       {answerMode.mode === "type" && (
@@ -205,6 +203,8 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
       {answerMode.mode === null && !answerMode.canSpeak && (
         <p className="text-muted-foreground text-sm">{t("This device can’t record your voice.")}</p>
       )}
+
+      <ModeSwitch answerMode={answerMode} isLocked={isLocked} />
     </InteractiveStepLayout>
   );
 }

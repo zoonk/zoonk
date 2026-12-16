@@ -20,7 +20,7 @@ describe("a spoken question answered by listening", () => {
     vi.restoreAllMocks();
   });
 
-  it("keeps the talk switch under a second tap and the bank still as the answer grows", async () => {
+  it("asks the question first, under it only the listening way out, and keeps the bank still as the answer grows", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
       const listening = languageStep("listening", {}, { sound: true }).exercise;
@@ -28,22 +28,20 @@ describe("a spoken question answered by listening", () => {
       const lesson = buildLesson([step], { language: "pt", targetLanguage: "en" });
       const adapters = buildAdapters(lesson, { gradeSpokenAnswer: vi.fn() });
       renderLessonPlayer({ adapters, lesson });
-      const talk = page.getByRole("button", { name: "I can’t talk now" });
+      await page.getByRole("button", { name: "I can’t talk now" }).click();
 
-      await expect.element(talk).toBeVisible();
+      const question = page.getByText("What do you hear?");
+      const cantListen = page.getByRole("button", { name: "I can’t listen now" });
 
-      const { left, top, width, height } = talk.element().getBoundingClientRect();
-      await talk.click();
+      await expect.element(cantListen).toBeVisible();
 
-      const undo = page.getByRole("button", { name: "I can talk now" });
+      expect(question.element().getBoundingClientRect().bottom).toBeLessThan(
+        cantListen.element().getBoundingClientRect().top,
+      );
 
-      await expect.element(undo).toBeVisible();
-
-      const button = document
-        .elementFromPoint(left + width / 2, top + height / 2)
-        ?.closest("button");
-
-      expect(button).toBe(undo.element());
+      await expect
+        .element(page.getByRole("button", { name: "I can talk now" }))
+        .not.toBeInTheDocument();
 
       const start = bank.element().getBoundingClientRect();
 
