@@ -23,21 +23,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function EssaySkeleton() {
   return (
-    <TaskSkeleton
-      aside={<Skeleton className="h-40 w-full" />}
-      title={<Skeleton className="h-4 w-40" />}
-    >
-      <div className="flex flex-col gap-3 lg:hidden">
-        <Skeleton className="h-3 w-32" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+    <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-6 w-full" />
-        <Skeleton className="h-6 w-5/6" />
+        <Skeleton className="h-7 w-5/6" />
+        <Skeleton className="h-4 w-48" />
       </div>
-      <div className="flex flex-1 flex-col gap-2">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="min-h-72 w-full flex-1 rounded-lg lg:min-h-36" />
+      <div className="mt-4 flex flex-col gap-3">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+      <div className="mt-4 flex flex-col gap-3">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-24 w-full" />
       </div>
     </TaskSkeleton>
   );

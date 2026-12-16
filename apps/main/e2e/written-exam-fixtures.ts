@@ -21,6 +21,14 @@ export const SHORT_TITLES = new RegExp(`^(${SHORT_TITLE}|${SHORT_OTHER_TITLE})$`
 /** In an exam's last days, a goal that practises written answers on "final weeks" brings one each week. */
 const DAYS_TO_EXAM = 2;
 
+const SUPPORT_SENTENCES = 20;
+
+/** As long as a board's own support text, which alone fills a laptop's screen. */
+const SUPPORT_TEXT =
+  "The Constitution gives Congress, with the Court of Accounts, the external control. ".repeat(
+    SUPPORT_SENTENCES,
+  );
+
 function promptContent({
   key,
   skillId,
@@ -33,7 +41,7 @@ function promptContent({
   const { lines, points } = task(key);
 
   return {
-    context: "The Constitution gives Congress, with the Court of Accounts, the external control.",
+    context: SUPPORT_TEXT.trim(),
     keyPoints: ["Name both controls"],
     question: "Write about the control of public administration.",
     rubric: CRITERIA.map(({ text }) => ({ criterion: text, description: text, points: null })),

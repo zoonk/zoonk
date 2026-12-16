@@ -143,7 +143,7 @@ export function WriteScreen({
       }
       headerEnd={
         <>
-          <span className="flex lg:hidden">
+          <span className="with-aside:hidden flex">
             <DetailsDrawer label={questionLabel} title={essay.writing.title} trigger="bar">
               <div className="flex flex-col gap-8">
                 {question}
@@ -161,7 +161,7 @@ export function WriteScreen({
       headerTitle={<TaskHeaderTitle title={label} />}
     >
       <TaskBody className="min-h-0 pb-4">
-        <TaskAsideContent className="flex flex-col gap-6 max-lg:hidden">
+        <TaskAsideContent className="without-aside:hidden flex flex-col gap-6">
           {question}
           <WritingCriteriaSection writing={essay.writing} />
         </TaskAsideContent>
