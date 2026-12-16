@@ -104,7 +104,7 @@ describe(lessonImagesWorkflow, () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows each new picture before its check against its alt, then replaces one its check rejects with a redraw", async () => {
+  it("checks each new picture against its alt and replaces one its check rejects with a redraw", async () => {
     const lesson = await libraryLessonFixture();
     const [rejectedPrompt, passedPrompt] = [`globe ${randomUUID()}`, `compass ${randomUUID()}`];
     await markedScreens({ lessonId: lesson.id, prompts: [rejectedPrompt, passedPrompt] });
@@ -173,9 +173,14 @@ describe(lessonImagesWorkflow, () => {
     await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
   });
 
-  it("shows a numbered picture only once it passes its check, so a rejected one is never seen", async () => {
+  it("shows a picture only once it passes its check, so a rejected one is never seen", async () => {
     const lesson = await libraryLessonFixture();
-    const step = await numberedScreen({ lessonId: lesson.id });
+
+    const step = await libraryStepFixture({
+      content: explanation(`anchor ${randomUUID()}`),
+      lessonId: lesson.id,
+    });
+
     const linkedAtEachCheck: (string | null)[] = [];
 
     vi.mocked(checkLessonImage).mockImplementation(async () => {
