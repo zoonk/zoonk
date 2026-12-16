@@ -1502,7 +1502,7 @@ msgstr "Nowy punkt przecięcia: {value}."
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "D4Ki1f"
 msgid "{count} of {total} clues found"
-msgstr "{count} z {total} wskazówek znaleziono"
+msgstr "{count} z {total} wskazówek znaleziono"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "-Jv0vH"
