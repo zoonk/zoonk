@@ -1,5 +1,6 @@
 import "server-only";
 import { type StepKind, type TransactionClient } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
   loadLanguageStepEvidence,
@@ -47,22 +48,6 @@ export type LessonStepCheckOutcome =
   | { status: "notFound" }
   | { status: "runEnded" }
   | { status: "unauthorized" };
-
-/** Model grading is allowed only for answers that can still be recorded and remain under the daily cap. */
-async function gradeRunAnswer({
-  answer,
-  isRecorded,
-  lesson,
-  step,
-  userId,
-}: Omit<Parameters<typeof gradeLessonAnswer>[0], "useModel"> & { isRecorded: boolean }) {
-  const useModel =
-    step.kind === "typedAnswer" &&
-    isRecorded &&
-    (await claimModelGrade({ question: { stepId: step.id }, userId }));
-
-  return gradeLessonAnswer({ answer, lesson, step, useModel, userId });
-}
 
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
 
@@ -189,19 +174,6 @@ async function recordCheck({
   };
 }
 
-async function loadSavedCheck({
-  key,
-  stepId,
-  userId,
-}: {
-  key?: string;
-  stepId: string;
-  userId: string;
-}) {
-  const attemptId = key ? getAnswerAttemptId({ key, questionId: stepId, userId }) : undefined;
-  return { attemptId, saved: attemptId ? await findSavedAttempt({ attemptId, userId }) : null };
-}
-
 /** Requires an open lesson run; reuse attemptId to replay its saved verdict. Over-cap or unrecognized code-only answers are not recorded. */
 export async function checkLessonStep({
   input,
@@ -257,7 +229,13 @@ async function checkRunStep({
   stepId: string;
   userId: string;
 }): Promise<LessonStepCheckOutcome> {
-  const { attemptId, saved } = await loadSavedCheck({ key: input.attemptId, stepId, userId });
+  const owner = getString(run.contentIds, "guestId") ?? userId;
+
+  const attemptId = input.attemptId
+    ? getAnswerAttemptId({ key: input.attemptId, questionId: stepId, userId: owner })
+    : undefined;
+
+  const saved = attemptId ? await findSavedAttempt({ attemptId, userId }) : null;
 
   // Saved answers remain replayable after their run ends. A refused answer moved past nothing, so
   // it leaves the lesson's held takes to the run still open.
@@ -301,7 +279,19 @@ async function checkRunStep({
       userId,
     })) === null;
 
-  const verdict = await gradeRunAnswer({ answer, isRecorded, lesson: row.lesson, step, userId });
+  const useModel =
+    step.kind === "typedAnswer" &&
+    isRecorded &&
+    (await claimModelGrade({ question: { stepId: step.id }, userId }));
+
+  const verdict = await gradeLessonAnswer({
+    answer,
+    lesson: row.lesson,
+    savedIsCorrect: saved?.isCorrect,
+    step,
+    useModel,
+    userId,
+  });
 
   const excused = saved ? null : await excuseFixedAnswer({ run, screen: row, verdict });
 

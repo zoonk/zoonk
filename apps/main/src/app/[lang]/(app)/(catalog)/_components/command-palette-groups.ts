@@ -145,7 +145,9 @@ export function usePaletteGroups({
       {
         id: "help",
         items: helpItems,
-        label: t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
+        label: showsAccount
+          ? "Zoonk"
+          : t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
       },
     ],
     query,

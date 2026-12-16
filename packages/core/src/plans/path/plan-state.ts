@@ -111,7 +111,15 @@ const baseChoiceSchema = z.object({
 
 const planSettingsSchema = z.object({
   baseChoices: z.array(baseChoiceSchema).default([]),
+  chapterLessons: z
+    .array(
+      z.object({ chapterId: z.string(), included: z.boolean(), lessonIds: z.array(z.string()) }),
+    )
+    .optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
+  deferredMock: z
+    .object({ afterSet: z.int().positive(), day: z.int().positive().nullable() })
+    .optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),

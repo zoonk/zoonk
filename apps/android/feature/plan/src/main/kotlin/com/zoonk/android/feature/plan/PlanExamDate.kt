@@ -39,10 +39,12 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MonthReadout
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatMonthName
 import com.zoonk.api.models.PathExamDate
 import kotlinx.datetime.toJavaLocalDate
 import java.time.Instant
@@ -99,7 +101,7 @@ private fun ExamDayText(
     val year = formatDay(date, "y", locale)
     if (namedMonth) {
         val text = formatDate(date, locale, DateStyle.MonthShort)
-        MonthReadout(mark + text, year, formatDate(date, locale, DateStyle.MonthShortAlone), style = style)
+        MonthReadout(mark + text, year, formatMonthName(date, locale), style = style)
         return
     }
     val day = formatDate(date, locale, DateStyle.DayNoYear)
@@ -139,7 +141,7 @@ internal fun ExamDateRow(
         onClick = onOpen,
         busy = busy,
         leading = { MarkIcon(R.drawable.ic_flag) },
-        meta = { Text(examDateValue(examDate), color = MaterialTheme.colorScheme.onSurface) },
+        meta = { SettingValue(examDateValue(examDate)) },
     )
 }
 
@@ -193,12 +195,18 @@ internal fun ExamDateSheet(
         examDate.noticeDay?.let { day ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.Start) {
                 Text(
-                    noticeDayText(day.date.toJavaLocalDate(), day.estimated),
+                    noticeDayText(day.date.toJavaLocalDate(), day.estimated, day.dayNumber?.toInt()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedButton(onClick = { onPick(day.date.toJavaLocalDate()) }, size = ButtonSize.Large) {
-                    Text(stringResource(R.string.plan_use_this_date))
+                    Text(
+                        if (day.dayNumber == null) {
+                            stringResource(R.string.plan_use_this_date)
+                        } else {
+                            stringResource(R.string.exam_use_date, longDate(day.date.toJavaLocalDate()))
+                        },
+                    )
                 }
             }
         }

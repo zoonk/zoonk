@@ -34,7 +34,6 @@ import {
 import {
   type OutlineChapter,
   type SavedOutlineChapter,
-  saveOutlineChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import { planSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
 import { writeOutlineBand } from "@zoonk/core/library/curriculum/write-course-outline";
@@ -45,11 +44,12 @@ import {
 import { type CourseOutlineStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { logWarning } from "@zoonk/utils/logger";
-import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 import { isRunActive } from "../../_shared/run-activity";
 import { progressStep } from "../../_shared/stream-status";
+import { saveChapter } from "./save-chapter";
+import { saveEarlyChapter } from "./save-early-chapter";
 
 export type CourseOutlineStreamStep = CourseOutlineStepName | typeof WORKFLOW_ERROR_STEP;
 
@@ -168,10 +168,9 @@ export async function coverBandSkillsStep(
 
 export async function writeOutlineBandStep(input: BandInput & BandWait) {
   "use step";
-  return writeOutlineBand({ deliverCourseContent, input });
+  return writeOutlineBand({ input, saveEarly: saveEarlyChapter });
 }
 
-/** One chapter per step, so a chapter that fails retries alone. */
 export async function saveOutlineChapterStep({
   analytics,
   chapter,
@@ -189,21 +188,17 @@ export async function saveOutlineChapterStep({
   position: number;
   provenance: OutlineProvenance;
 }): Promise<CourseContentWrite<SavedOutlineChapter>> {
-  "use step";
-
-  return collectCourseContentTags(() =>
-    saveOutlineChapter({
-      analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
-      chapter,
-      courseId,
-      goalSkills,
-      level,
-      position,
-      provenance,
-      scope,
-      workflowRunId,
-    }),
-  );
+  return saveChapter({
+    analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
+    chapter,
+    courseId,
+    goalSkills,
+    level,
+    position,
+    provenance,
+    scope,
+    workflowRunId,
+  });
 }
 
 export async function placeChaptersAfterStep(

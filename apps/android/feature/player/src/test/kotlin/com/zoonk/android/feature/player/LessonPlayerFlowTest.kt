@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.player
 
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assert
@@ -37,6 +39,7 @@ import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.ApiJson
@@ -49,6 +52,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetwork
+import org.robolectric.shadows.ShadowNetworkCapabilities
 
 @RunWith(AndroidJUnit4::class)
 class LessonPlayerFlowTest {
@@ -316,6 +322,23 @@ class LessonPlayerFlowTest {
     }
 
     @Test
+    fun aChangedSortingActivityExplainsWhyTheAnswerWasNotChecked() {
+        play(listOf(ActivityFixtures.step("categorize", id = "sort"), summaryStep("end"))) {
+            grade = { _, _ -> checkResult(isCorrect = false, checked = false) }
+        }
+
+        rule.onRoot().performKeyInput {
+            pressKey(Key.Tab)
+            repeat(3) { pressKey(Key.Two) }
+        }
+        tap(appString(R.string.player_action_check))
+        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+
+        rule.onNodeWithText(appString(R.string.player_verdict_unchecked)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_unchecked_updated)).assertExists()
+    }
+
+    @Test
     fun aGradedSpokenTakeMarksTheLessonStarted() {
         play(listOf(spokenStep("say"), summaryStep("end"))) {
             spokenGrade = {
@@ -377,11 +400,39 @@ class LessonPlayerFlowTest {
         assertEquals(listOf(RUN_ID), api.dismissedOffers)
         rule.onNodeWithText(appString(R.string.player_next_lesson)).assertIsEnabled()
         tap(appString(R.string.player_back_to_chapter))
-        assertEquals(1, closed)
+        assertEquals(listOf(AppRoute.Chapter(harness.chapterKey.chapterId.toString())), harness.replaced)
+    }
+
+    private fun reconnect() {
+        val manager = requireNotNull(rule.activity.getSystemService(ConnectivityManager::class.java))
+        val network = ShadowNetwork.newInstance(8)
+        val usable = ShadowNetworkCapabilities.newInstance()
+        shadowOf(usable).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        val callbacks = shadowOf(manager).networkCallbacks
+        rule.runOnIdle { callbacks.forEach { it.onLost(network) } }
+        rule.waitForIdle()
+        repeat(2) {
+            rule.runOnIdle { callbacks.forEach { it.onCapabilitiesChanged(network, usable) } }
+            rule.waitForIdle()
+        }
     }
 
     @Test
-    fun aFinishThatFailedTriesAgainWhenTheLessonComesBack() {
+    fun reconnectResendsTheSameCheckOnceWithoutAdvancingOrFinishing() {
+        play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
+        tap(RIGHT_OPTION)
+        tap(appString(R.string.player_action_check))
+        rule.waitUntil { api.checks.size == 1 }
+        reconnect()
+        rule.waitUntil { api.checks.size >= 2 }
+        assertEquals(2, api.checks.size)
+        assertEquals(api.checks.first(), api.checks.last())
+        rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
+        assertTrue(api.completions.isEmpty())
+    }
+
+    @Test
+    fun aFinishThatFailedTriesAgainWhenTheConnectionComesBack() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { completeFailures = 1 }
 
         tap(RIGHT_OPTION)
@@ -397,7 +448,7 @@ class LessonPlayerFlowTest {
         rule.waitUntil { status() == CompletionStatus.Failed }
         assertEquals(emptyList<String>(), api.completions)
 
-        rule.runOnIdle { viewModel.retryFailedFinish() }
+        reconnect()
 
         rule.waitUntil { status() == CompletionStatus.Saved }
         assertEquals(listOf(RUN_ID), api.completions)
@@ -764,6 +815,18 @@ class LessonPlayerFlowTest {
         )
         assertEquals(1, api.checks.size)
         assertTrue(!reopened.hasUnsent)
+    }
+
+    @Test
+    fun backToUnitOpensTheLanguageUnitThatContainsTheLesson() {
+        harness.play(listOf(checkStep("quiz")), targetLanguage = "es")
+
+        tap(RIGHT_OPTION)
+        tap(appString(R.string.player_action_check))
+        tap(appString(R.string.player_action_continue))
+        tap(appString(R.string.player_back_to_unit))
+
+        assertEquals(listOf(AppRoute.LanguageUnit(harness.chapterKey.chapterId.toString())), harness.replaced)
     }
 
     @Test

@@ -87,7 +87,7 @@ export function DeleteConversation({
           {memoryRow}
         </AlertDialogHeader>
         {state === "failed" && (
-          <p role="alert">{t("Couldn't delete the conversation. Try again.")}</p>
+          <p role="alert">{t("Couldn’t delete the conversation. Try again.")}</p>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={saving}>{t("Cancel")}</AlertDialogCancel>

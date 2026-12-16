@@ -20,7 +20,6 @@ import {
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { type BuddyPageRead } from "./buddy-first-page";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
@@ -77,7 +76,6 @@ function BuddyConversation({
 export function BuddyClient({
   canAsk,
   conversations,
-  firstPage,
   goalId,
   readAt,
   situation,
@@ -87,8 +85,6 @@ export function BuddyClient({
   canAsk: boolean;
   /** Null for a guest, who can't ask and so has none. */
   conversations: BuddyConversations | null;
-  /** What the page drawn with this layout read, in the same server render. */
-  firstPage: BuddyPageRead | null;
   goalId: string;
   readAt: number;
   situation: TutorSituation;
@@ -98,7 +94,7 @@ export function BuddyClient({
   const router = useRouter();
   const { decide, tools } = useTutorCardActions(goalId);
 
-  const pages = useBuddyPages(firstPage);
+  const pages = useBuddyPages(null);
 
   const [conversation, setConversation] = useState<{
     id: string;

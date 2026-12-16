@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
@@ -77,7 +78,7 @@ internal fun WritingQuestionPage(
     question: String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(writing.title, Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+        StepTitle(writing.title, Modifier.pageTitle())
         // Its facts wrap between one another, so a line never starts with their separator.
         Facts(writingFacts(writing, pacing))
     }

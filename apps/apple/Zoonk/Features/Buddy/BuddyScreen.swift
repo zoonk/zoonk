@@ -29,9 +29,7 @@ struct BuddyScreen: View {
   }
 
   private var loading: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .lonePage()
+    PageLoading()
       .barTitleAfterHero(summary.buddyDisplayName)
   }
 
@@ -175,7 +173,7 @@ private struct BuddyContent: View {
         tableName: "Buddy")
     }
     .alert(
-      Text("Couldn't delete the conversation. Try again.", tableName: "Buddy"),
+      Text("Couldn’t delete the conversation. Try again.", tableName: "Buddy"),
       isPresented: Binding(
         get: { deletion.outcome == false }, set: { if !$0 { deletion.outcome = nil } }
       )
@@ -382,7 +380,7 @@ private struct BuddyContent: View {
   private func conversationView(listsBeside: Bool) -> some View {
     if let goalId {
       if let scope {
-        let mistakes = practice.mistakes(goalId: goalId, fixed: false)
+        let mistakes = practice.mistakes(goalId: goalId, status: .open)
 
         TutorThreadView(
           scope: scope,
@@ -414,8 +412,7 @@ private struct BuddyContent: View {
           await list?.refresh()
         }
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       }
     } else {
       BuddyGoalStart(name: name, goal: $goalDraft) {
@@ -440,7 +437,7 @@ private struct BuddyContent: View {
       }
 
       Text(
-        "Hi! I'm \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
+        "Hi! I’m \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
         tableName: "Buddy",
         comment: "The buddy's hello at the top of its conversation; the argument is its name"
       )
@@ -449,7 +446,7 @@ private struct BuddyContent: View {
       if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't save your buddy. Try again.", table: "Buddy",
+            "We couldn’t save your buddy. Try again.", table: "Buddy",
             comment: "Saving the buddy failed")
         )
         .typeStyle(.note)
@@ -479,7 +476,7 @@ private struct BuddyContent: View {
     case .idle, .loading:
       return []
     case .loaded(let list):
-      hasMistake = list.counts.open + list.counts.fixed > 0
+      hasMistake = list.counts.open + list.counts.fixed + list.counts.unavailable > 0
     case .empty, .failed:
       hasMistake = false
     }
@@ -563,7 +560,7 @@ private struct BuddyContent: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        "\(name)'s Energy", tableName: "Buddy",
+        "\(name)’s Energy", tableName: "Buddy",
         comment: "The buddy's Energy; the argument is its name")
     )
     .accessibilityValue(

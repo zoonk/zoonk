@@ -41,7 +41,6 @@ private struct MatchPairsCanvas: View {
   let fields: MatchPairsFields
   let context: ActivityCanvasContext
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @ActivityState private var progress: MatchPairs.Progress
   @ActivityState("picking") private var picking = MatchPicking()
   @ActivityState("missNote") private var missNote: MissNote? = nil
@@ -57,7 +56,7 @@ private struct MatchPairsCanvas: View {
   }
 
   private var pairIds: [String] { fields.pairs.map(\.id) }
-  private var isComplete: Bool { progress.matched.count == pairIds.count }
+  private var isComplete: Bool { isChecked || progress.matched.count == pairIds.count }
 
   var body: some View {
     let columns = MatchPairs.columns(fields)
@@ -71,14 +70,13 @@ private struct MatchPairsCanvas: View {
       }
       .matchBoardFeedback($picking, locked: progress.matched.count, isPlaying: !isChecked)
 
-      if let missNote {
+      if !isChecked, let missNote {
         Label {
-          missLine(missNote, spoken: false)
+          FeedbackLine.notQuite(missNote.explanation)
         } icon: {
           Image(systemName: "xmark.circle")
             .foregroundStyle(.destructive)
         }
-        .accessibilityLabel(missLine(missNote, spoken: true))
         .typeStyle(.body)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -96,21 +94,11 @@ private struct MatchPairsCanvas: View {
     }
   }
 
-  private func missLine(_ miss: MissNote, spoken: Bool) -> Text {
-    let explanation = LessonRichText.typeset(miss.explanation)
-      .quoted(spoken: spoken, legibility: legibilityWeight)
-
-    return Text(
-      "\(Text("Not quite:", tableName: "Activities", comment: "Starts the explanation of why the learner's answer is wrong.").typeWeight(.semibold, legibility: legibilityWeight)) \(explanation)",
-      tableName: "Activities",
-      comment: "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'")
-  }
-
   private func cardButton(
     _ ref: MatchCardRef, columns: (left: [MatchCard], right: [MatchCard])
   ) -> some View {
     let card = ref.side == .left ? columns.left[ref.index] : columns.right[ref.index]
-    let isMatched = progress.matched.contains(card.id)
+    let isMatched = isChecked || progress.matched.contains(card.id)
     let others = ref.side == .left ? columns.right : columns.left
 
     return MatchEntry(
@@ -136,6 +124,7 @@ private struct MatchPairsCanvas: View {
         : picking.kept(ref, pair: owner + 1)
     }
 
+    if isChecked { return .idle }
     if picking.isMissed(ref) {
       return .wrong(picking.missCount)
     }

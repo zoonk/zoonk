@@ -4,6 +4,12 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 
 export type AnswerExplanationTarget = { itemId: string } | { stepId: string };
 
+type Answer = string | { spoken: string };
+
+function explanationKey(answer: Answer): string {
+  return typeof answer === "string" ? normalizeTypedAnswer(answer) : `spoken:${answer.spoken}`;
+}
+
 function getUniqueWhere({
   language,
   normalizedAnswer,
@@ -23,11 +29,11 @@ export async function findAnswerExplanation({
   language,
   target,
 }: {
-  answer: string;
+  answer: Answer;
   language: string;
   target: AnswerExplanationTarget;
 }): Promise<AnswerExplanation | null> {
-  const normalizedAnswer = normalizeTypedAnswer(answer);
+  const normalizedAnswer = explanationKey(answer);
 
   if (!normalizedAnswer) {
     return null;
@@ -74,14 +80,14 @@ export async function saveAnswerExplanation({
   target,
   targetContent,
 }: {
-  answer: string;
+  answer: Answer;
   explanation: string;
   language: string;
   provenance: LibraryProvenance;
   target: AnswerExplanationTarget;
   targetContent: unknown;
 }): Promise<AnswerExplanation | null> {
-  const normalizedAnswer = normalizeTypedAnswer(answer);
+  const normalizedAnswer = explanationKey(answer);
 
   if (!normalizedAnswer) {
     throw new Error("A blank answer has no explanation to store.");

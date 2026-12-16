@@ -1,10 +1,7 @@
 "use client";
 
 import { type CheckpointChallenge } from "@zoonk/core/language/conversations/checkpoint-call-contract";
-import {
-  GenerationTimelineDescription,
-  GenerationTimelineTitle,
-} from "@zoonk/ui/components/generation-timeline";
+import { GenerationTimelineTitle } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import { TaskActions } from "../../_components/task-layout";
 import { WritingWait } from "../../generation/writing-wait";
@@ -36,9 +33,6 @@ export function CheckpointCallPreparing({
       <TaskFrame exitHref={exitHref} headerEnd={<TaskStudyBlockSkipMenu />} headerTitle={title}>
         <WritingWait kind="conversationCall" writing={call.writing}>
           <GenerationTimelineTitle>{t("Getting your call ready")}</GenerationTimelineTitle>
-          <GenerationTimelineDescription>
-            {t("This takes about half a minute.")}
-          </GenerationTimelineDescription>
         </WritingWait>
       </TaskFrame>
     );
@@ -65,7 +59,7 @@ export function CheckpointCallPreparing({
         <p className="text-muted-foreground">
           {t("A short voice call with an AI character, about this unit.")}
         </p>
-        <CallStartNote call={call} failed={t("The call didn't start. Try again in a moment.")} />
+        <CallStartNote call={call} failed={t("The call didn’t start. Try again in a moment.")} />
       </header>
     </TaskFrame>
   );

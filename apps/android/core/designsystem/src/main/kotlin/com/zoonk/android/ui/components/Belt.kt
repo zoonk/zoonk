@@ -3,6 +3,7 @@ package com.zoonk.android.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
@@ -34,17 +35,18 @@ import com.zoonk.android.ui.theme.zoonk
 
 enum class Belt(
     @param:StringRes val label: Int,
+    @param:StringRes val shortLabel: Int,
 ) {
-    White(R.string.belt_white),
-    Yellow(R.string.belt_yellow),
-    Orange(R.string.belt_orange),
-    Green(R.string.belt_green),
-    Blue(R.string.belt_blue),
-    Purple(R.string.belt_purple),
-    Brown(R.string.belt_brown),
-    Red(R.string.belt_red),
-    Gray(R.string.belt_gray),
-    Black(R.string.belt_black),
+    White(R.string.belt_white, R.string.stats_belt_white),
+    Yellow(R.string.belt_yellow, R.string.stats_belt_yellow),
+    Orange(R.string.belt_orange, R.string.stats_belt_orange),
+    Green(R.string.belt_green, R.string.stats_belt_green),
+    Blue(R.string.belt_blue, R.string.stats_belt_blue),
+    Purple(R.string.belt_purple, R.string.stats_belt_purple),
+    Brown(R.string.belt_brown, R.string.stats_belt_brown),
+    Red(R.string.belt_red, R.string.stats_belt_red),
+    Gray(R.string.belt_gray, R.string.stats_belt_gray),
+    Black(R.string.belt_black, R.string.stats_belt_black),
     ;
 
     companion object {
@@ -130,8 +132,7 @@ fun BeltMark(
 }
 
 /**
- * Read as "Yellow belt, Level 3"; the button around it says where it goes (`onClickLabel`). [inWords] says "Level 3"
- * beside the belt where there's room for it, as main's sidebar does; a phone's bar keeps the number.
+ * The compact label shows only the belt color and number. TalkBack also names the account level.
  */
 @Composable
 fun BeltLevel(
@@ -142,7 +143,8 @@ fun BeltLevel(
 ) {
     val name = stringResource(belt.label)
     val number = formatNumber(level.toDouble(), currentLocale())
-    val description = stringResource(R.string.belt_level_description, name, number)
+    val accountLevel = stringResource(R.string.account_level, number)
+    val description = "$name, $accountLevel"
 
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
@@ -150,11 +152,14 @@ fun BeltLevel(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BeltMark(belt, Modifier.width(22.dp))
-        Text(
-            text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge.withTabularFigures(),
-        )
+        Column {
+            Text(stringResource(belt.shortLabel), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Text(
+                text = if (inWords) accountLevel else number,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+            )
+        }
     }
 }
 

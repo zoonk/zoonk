@@ -4,21 +4,21 @@
   "buddy_delete": "ba9f15c1806892d10ef44f17b0e490eadbc1a60d0a2c051d097ed7810ffc9156",
   "buddy_delete_cancel": "81b6abf026b569800bd01f25ecb31a81b5b6a370a4bcbcf4168ae9c8e0eb7d63",
   "buddy_delete_confirm": "d402e1f2f594150462475b339ec413ea94d057b629a2fef20a160e9e23b60f80",
-  "buddy_delete_failed": "94245a90a4aa581423a710f1026175e3bb4b71afc175fa67fff65b54c89efe78",
-  "buddy_delete_message": "6d07a2aad4d7378e747965eed9d01263d14592284ee06cb373d187337f51653c",
+  "buddy_delete_failed": "2b247e896d5dbea4596a4ba2982d36686a882c72cb8c2966f17d3138228c3d2c",
+  "buddy_delete_message": "7b46cdbb134412721d4e2672ca2c1a48e73aeca9cd7801b6f7eef323d2903f59",
   "buddy_delete_title": "95173b341f6718e8c17a6eae88249f191a376baf16aa679a178809dda342062b",
   "buddy_page_change": "2299d3cc2789985404bd0ac7fb8b57b412757ca2536c06e17bc429dbd25171a6",
   "buddy_page_choose": "9b89581393d1c7d61b4239b7808d515b786d8e3226cd5067fbd43e16c4c30fcc",
   "buddy_page_conversations": "1cb09fd1fbe6189fd4fb9b303abcfc1d6877e146493c3a0bd2260742fbd2a0a6",
-  "buddy_page_conversations_more_failed": "318ca2d63d7e246ecca0fcd864a3d7a0725c818f6db116c8e9afb63ff7792a27",
-  "buddy_page_energy_named": "a4fe232c86987aacdf4b5a8460110f90dbd92d4371a25f1d5f172bd6ecd085c1",
-  "buddy_page_goal_greeting": "7ab9533f1456becbecc3fe5f7a64b7dd3e6acb5da5c493cca41853caece0941e",
+  "buddy_page_conversations_more_failed": "f8c834eec399ad53bc891057b81e0c960a90259776b62de0675a9e36395929f5",
+  "buddy_page_energy_named": "5acdfa2fdc06f100c8dc024ad1c8fca558ec6e8537ba7e235122b9e7a1511f59",
+  "buddy_page_goal_greeting": "89e1aafc55f821356a1475b7d0add1550ac29eea435b918d181c1e2f7055eb41",
   "buddy_page_goal_label": "f8663439b4e3877ae187735479ad03f6a9351f517cf107529e9f1e28d05c5932",
   "buddy_page_goal_placeholder": "2efa14ecb0d8398bdde85ae1b98d2b16af1ae63db3acfa3844301bdf48cfa68e",
-  "buddy_page_greeting": "4c2caf7fcc71c63ca108ee73663646297da4c2b81b7bb2424a254716e2d80f9e",
+  "buddy_page_greeting": "c12258acf15af57c8f1f535cd1dda6f0b87f4916e3916c9358d3eb74d84feb87",
   "buddy_page_new_conversation": "6b50d945cebcfb4ec634a5b6524760c3f590f125b887c7387fb927aa2dce8a68",
   "buddy_page_past_conversations": "48ca03df11a1dc7cf9bc51b115f32cabecf25a65e9102fcc7959647b18926848",
-  "buddy_page_placeholder": "665155520fbf7cb01ade2b2def4bb48d058b2282d7f769578aea89b54b206923",
+  "buddy_page_placeholder": "aa3306a9ca8114d113c0f57dd68fde0fd8f8464c37a550024de1a2ecd3114a2e",
   "buddy_page_remembers": "a5680268e9c220eb9aa45cd6dc438e425ec2cfc21899136c2e15c5fbc1a0f3d8",
   "buddy_page_show_more": "ab966b43b1aa71eec6180163f47f84f779425c44286731be2b2234fcb464521c",
   "buddy_page_suggest_focus": "c7e6292e955ad8c4595fe50ea5bfc3fad28070678ee5e350614a21685a5a3cf9",
@@ -34,11 +34,11 @@
     <string name="buddy_page_weekly_summary">Podsumowanie tygodnia</string>
     <string name="buddy_page_past_conversations">Wcześniejsze czaty</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
-    <string name="buddy_page_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie.</string>
+    <string name="buddy_page_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie.</string>
     <string name="buddy_page_goal_placeholder">Czego chcesz się nauczyć</string>
     <string name="buddy_page_goal_label">Twój cel</string>
-    <string name="buddy_page_goal_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan.</string>
-    <string name="buddy_page_placeholder">Zapytaj o cokolwiek</string>
+    <string name="buddy_page_goal_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan.</string>
+    <string name="buddy_page_placeholder">Zapytaj o cokolwiek</string>
     <string name="buddy_page_suggest_next">Czego mam się teraz uczyć?</string>
     <string name="buddy_page_suggest_known">Czy mogę pominąć to, co już znam?</string>
     <string name="buddy_page_suggest_mistake">Wyjaśnij mój ostatni błąd</string>
@@ -55,7 +55,7 @@
     <string name="buddy_page_remembers">Co pamięta %1$s</string>
     <string name="buddy_delete">Usuń czat</string>
     <string name="buddy_delete_title">Usunąć ten czat?</string>
-    <string name="buddy_delete_message">Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną.</string>
+    <string name="buddy_delete_message">Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną.</string>
     <string name="buddy_delete_failed">Nie udało się usunąć czatu. Spróbuj ponownie.</string>
     <string name="buddy_delete_cancel">Anuluj</string>
     <string name="buddy_delete_confirm">Usuń</string>

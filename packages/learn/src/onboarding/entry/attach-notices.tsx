@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { useLearnerAllowance } from "../../_components/allowance-context";
 import { findShownAllowance } from "../../_components/allowance-item";
 import { toHelpLimit } from "../../_components/comes-back-words";
-import { HelpLimitNotice } from "../../_components/help-limit-notice";
+import { HelpLimitNotice, useLiveLimit } from "../../_components/help-limit-notice";
 import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
@@ -36,21 +36,21 @@ function useAttachError() {
           message: "This text is too long to add. Save it as a file and attach that instead.",
         });
       case "slowDown":
-        return t("You're adding material quickly. Try again in a few minutes.");
+        return t("You’re adding material quickly. Try again in a few minutes.");
       case "unreadableLink":
         return t({
           description:
             "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
-          message: "We couldn't read that page. Try another link or paste its text.",
+          message: "We couldn’t read that page. Try another link or paste its text.",
         });
       case "unsupported":
-        return t("We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.");
+        return t("We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text.");
       case "signInRequired":
         return t("Create an account to add your own material.");
       case "failed":
-        return t("We couldn't add that. Try again in a moment.");
+        return t("We couldn’t add that. Try again in a moment.");
       default:
-        return t("We couldn't add that. Try again in a moment.");
+        return t("We couldn’t add that. Try again in a moment.");
     }
   };
 }
@@ -88,11 +88,7 @@ export function AttachFailureNotice({ failure }: { failure: AttachFailure | null
 function toSignUpLink({ href, onLeave }: { href: string; onLeave?: () => void }) {
   return function SignUpLink(chunks: React.ReactNode) {
     return (
-      <PendingLink
-        className="text-foreground font-medium underline underline-offset-4"
-        href={href}
-        onClick={onLeave}
-      >
+      <PendingLink className="text-foreground soft-link font-medium" href={href} onClick={onLeave}>
         {chunks}
       </PendingLink>
     );
@@ -156,7 +152,9 @@ function UploadsLeft({ allowance }: { allowance: Allowance }) {
 
 /** A free learner's uploads, once three or fewer are left, and the limit once none are. */
 export function useShownUploads() {
-  return findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+  const uploads = findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+  const limit = useLiveLimit(uploads?.limit ?? null);
+  return uploads?.limit && !limit ? null : uploads;
 }
 
 /** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */

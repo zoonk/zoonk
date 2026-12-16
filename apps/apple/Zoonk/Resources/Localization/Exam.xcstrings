@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ o %2$@"
+            "value" : "%1$@ o %2$@"
           }
         },
         "pt" : {
@@ -755,7 +755,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1333,7 +1333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Długopis z czarnym wkładem i przezroczystą obudową"
+            "value" : "Długopis z czarnym wkładem i przezroczystą obudową"
           }
         },
         "pt" : {
@@ -1350,7 +1350,7 @@
         }
       }
     },
-    "A good night's sleep" : {
+    "A good night’s sleep" : {
       "comment" : "Checklist",
       "localizations" : {
         "de" : {
@@ -1451,7 +1451,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium."
+            "value" : "Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium."
           }
         },
         "pt" : {
@@ -1763,7 +1763,7 @@
         }
       }
     },
-    "Answer only when you're more than %@ sure." : {
+    "Answer only when you’re more than %@ sure." : {
       "comment" : "When answering pays",
       "localizations" : {
         "de" : {
@@ -2339,7 +2339,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perguntas fáceis valem mais"
+            "value" : "Questões fáceis valem mais"
           }
         },
         "tr" : {
@@ -2640,7 +2640,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z poprzednich egzaminów"
+            "value" : "Z poprzednich egzaminów"
           }
         },
         "pt" : {
@@ -2817,7 +2817,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin próbny IELTS z mówienia"
+            "value" : "Egzamin próbny IELTS z mówienia"
           }
         },
         "pt" : {
@@ -2999,7 +2999,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W egzaminach próbnych: %1$lld z %2$lld poprawnych odpowiedzi, gdy masz pewność, i %3$lld z %4$lld poprawnych, gdy wybierasz „Niepewne”."
+            "value" : "W egzaminach próbnych: %1$lld z %2$lld poprawnych odpowiedzi, gdy masz pewność, i %3$lld z %4$lld poprawnych, gdy wybierasz „Niepewne”."
           }
         },
         "pt" : {
@@ -3016,7 +3016,7 @@
         }
       }
     },
-    "It's the same for everyone right now. Try again later." : {
+    "It’s the same for everyone right now. Try again later." : {
       "comment" : "Why calls are paused",
       "localizations" : {
         "de" : {
@@ -3589,7 +3589,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dokument tożsamości ze zdjęciem i karta rejestracyjna"
+            "value" : "Dokument tożsamości ze zdjęciem i karta rejestracyjna"
           }
         },
         "pt" : {
@@ -3648,7 +3648,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium."
+            "value" : "Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium."
           }
         },
         "pt" : {
@@ -3661,71 +3661,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cümleleri tekrar et, ardından bir değerlendiriciyle kısa bir görüşme yap. Sonunda her ölçüt için 1 ile 6 arasında tahmini bir puan alırsın."
-          }
-        }
-      }
-    },
-    "Report a problem" : {
-      "comment" : "Opens the feedback form about the exam page",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problem melden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Report a problem"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reportar un problema"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signaler un problème"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segnala un problema"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "問題を報告する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문제 신고"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zgłoś problem"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relatar um problema"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorun bildir"
           }
         }
       }
@@ -4260,7 +4195,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "comment" : "Changing the date failed\nSaving the result failed",
       "localizations" : {
         "de" : {
@@ -4545,7 +4480,7 @@
         }
       }
     },
-    "The mock didn't start. Try again in a moment." : {
+    "The mock didn’t start. Try again in a moment." : {
       "comment" : "Starting the speaking mock failed",
       "localizations" : {
         "de" : {
@@ -4604,7 +4539,7 @@
         }
       }
     },
-    "The official dates aren't out yet. We'll tell you when they are." : {
+    "The official dates aren’t out yet. We’ll tell you when they are." : {
       "comment" : "Opened from the Estimated dates tag",
       "localizations" : {
         "de" : {
@@ -5018,7 +4953,7 @@
       }
     },
     "Use %@" : {
-      "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'",
+      "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'\n[date-button] The date the plan will use",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5076,7 +5011,7 @@
         }
       }
     },
-    "We'll tell you the day once it's set." : {
+    "We’ll tell you the day once it’s set." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5252,7 +5187,7 @@
         }
       }
     },
-    "What's on the exam" : {
+    "What’s on the exam" : {
       "comment" : "The exam's subjects",
       "localizations" : {
         "de" : {
@@ -5353,7 +5288,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Godziny zamknięcia wejścia i rozpoczęcia egzaminu"
+            "value" : "Godziny zamknięcia wejścia i rozpoczęcia egzaminu"
           }
         },
         "pt" : {
@@ -5370,7 +5305,7 @@
         }
       }
     },
-    "When you're not sure, leave it blank: those answers cost more than they earn." : {
+    "When you’re not sure, leave it blank: those answers cost more than they earn." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5428,7 +5363,7 @@
         }
       }
     },
-    "When you're not sure, still answer: those answers earn points." : {
+    "When you’re not sure, still answer: those answers earn points." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5469,7 +5404,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty."
+            "value" : "Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty."
           }
         },
         "pt" : {
@@ -5722,7 +5657,7 @@
         }
       }
     },
-    "Your exam didn't load" : {
+    "Your exam didn’t load" : {
       "comment" : "Loading the exam failed",
       "localizations" : {
         "de" : {
@@ -5781,7 +5716,7 @@
         }
       }
     },
-    "Your exam's areas, how ready you are for each, and its mock exams." : {
+    "Your exam’s areas, how ready you are for each, and its mock exams." : {
       "comment" : "What the exam page shows, for a goal that isn't an exam",
       "localizations" : {
         "de" : {
@@ -5823,7 +5758,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obszary twojego egzaminu, poziom przygotowania do każdego z nich i egzaminy próbne."
+            "value" : "Obszary twojego egzaminu, poziom przygotowania do każdego z nich i egzaminy próbne."
           }
         },
         "pt" : {
@@ -5840,7 +5775,7 @@
         }
       }
     },
-    "Your mock opens as soon as it's ready." : {
+    "Your mock opens as soon as it’s ready." : {
       "comment" : "A speaking mock opens by itself once it's written",
       "localizations" : {
         "de" : {
@@ -5941,7 +5876,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan dojazdu z zapasem czasu"
+            "value" : "Plan dojazdu z zapasem czasu"
           }
         },
         "pt" : {

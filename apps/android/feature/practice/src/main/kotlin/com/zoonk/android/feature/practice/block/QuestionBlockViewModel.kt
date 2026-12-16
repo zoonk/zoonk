@@ -39,6 +39,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.AnsweredMark
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.api.models.CheckpointQuestionsInner
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.SayItListeningInput
@@ -96,6 +97,7 @@ data class SayItTask(
 data class SayItState(
     val task: SayItTask,
     val lesson: LessonPlayerState,
+    val take: VoiceRecording? = null,
     val refused: Boolean = false,
     val failures: Int = 0,
     val isCorrect: Boolean? = null,
@@ -121,7 +123,7 @@ class QuestionBlockViewModel(
     private val store: QuestionBlockStore,
     choices: TodayChoices,
     private val sessions: SessionSource,
-    private val now: () -> Long = SystemClock::elapsedRealtime,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel(),
     RunControls {
     /** The block's visit: a finish that didn't save says so only on it. */
@@ -144,7 +146,7 @@ class QuestionBlockViewModel(
 
     internal val sessionId get() = key.sessionId
 
-    private var shownAt = now()
+    internal val questionClock = QuestionClock(now)
     private val shownRead = MutableStateFlow<BlockQuestions?>(null)
 
     /** The block as this visit plays it; null until a say-it's place is decided, which waits on the day's choices. */
@@ -214,7 +216,7 @@ class QuestionBlockViewModel(
         val begun = read.begin()
         run.value = begun
         saying.value = read.sayIt?.takeIf { begun.index == read.sayItIndex && begun.phase == RunPhase.Answering }?.let(::sayItState)
-        shownAt = now()
+        questionClock.restart()
     }
 
     override fun startDrill() = run.update { it?.start() }
@@ -224,7 +226,7 @@ class QuestionBlockViewModel(
         answer: Answer,
         sender: AnswerSender,
     ) {
-        send(Submission.of(question, answer, sender, now() - shownAt, unsaved = sent))
+        send(Submission.of(question, answer, sender, questionClock.durationMs(), unsaved = sent))
     }
 
     override fun retry() {
@@ -261,7 +263,7 @@ class QuestionBlockViewModel(
     override fun next(questions: List<Question>) {
         if (run.value?.phase == RunPhase.AlreadyAnswered) return reread()
         if (run.value?.phase !is RunPhase.Checked) return
-        shownAt = now()
+        questionClock.restart()
         run.update { it?.next(questions) }
         val read = shownRead.value
         val sayIt = read?.sayIt
@@ -347,7 +349,7 @@ class QuestionBlockViewModel(
             }
         saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
         viewModelScope.launch {
-            when (val result = store.listenSayIt(key, step.id, answer, attemptId, now() - shownAt, reason)) {
+            when (val result = store.listenSayIt(key, step.id, answer, attemptId, questionClock.durationMs(), reason)) {
                 is MutationResult.Done -> {
                     sayItAnswered(result.value.toStepResult(null))
                 }
@@ -364,17 +366,21 @@ class QuestionBlockViewModel(
     /** The say-it said out loud. A check refused for its help limit turns it into its listening version, quietly. */
     suspend fun gradeSayIt(recording: VoiceRecording): GradeOutcome<Unit> {
         val state = saying.value ?: return GradeOutcome.Obsolete
-        if (state.answered) return GradeOutcome.Obsolete
+        if (state.answered || state.lesson.phase == LessonPhase.Checking) return GradeOutcome.Obsolete
         val step = state.task.step
         val attemptId =
             sayItSpoken?.takeIf { it.first.contentEquals(recording.audio) }?.second
                 ?: UUID.randomUUID().also { sayItSpoken = recording.audio to it }
-        saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
+        val checking = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
+        saying.value = checking
         val result = store.speakSayIt(key, step.id, recording, attemptId)
+        if (saying.value !== checking) return GradeOutcome.Obsolete
         return when (val outcome = result.toGradeOutcome()) {
             is GradeOutcome.Graded -> {
                 val target = (step.content as? StepContent.SpokenAnswer)?.content?.targetText.orEmpty()
-                sayItAnswered(outcome.value.toStepResult(target))
+                val grade = outcome.value
+                val take = recording.takeIf { grade.wordsToPractice.any { it.takeClip != null } }
+                sayItAnswered(grade.toStepResult(target), take)
                 GradeOutcome.Graded(Unit)
             }
 
@@ -403,7 +409,10 @@ class QuestionBlockViewModel(
         }
     }
 
-    private fun sayItAnswered(result: StepResult) {
+    private fun sayItAnswered(
+        result: StepResult,
+        take: VoiceRecording? = null,
+    ) {
         sayItHeard = null
         sayItSpoken = null
         saying.update { state ->
@@ -411,6 +420,7 @@ class QuestionBlockViewModel(
                 lesson = state.lesson.copy(phase = LessonPhase.Feedback, results = state.lesson.results + (state.task.step.id to result)),
                 failures = 0,
                 isCorrect = result.isCorrect,
+                take = take,
             )
         }
     }

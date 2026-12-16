@@ -22,7 +22,7 @@ export const cn = createCn({
        * later `px-0` replaces a `px-frame` and a `min-h-control` replaces a `min-h-11`.
        */
       spacing: ["frame", "control"],
-      text: ["2xs", "block", "compact", "reading"],
+      text: ["2xs", "block", "compact", "reading", "readout-public"],
     },
   },
 });

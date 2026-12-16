@@ -114,11 +114,11 @@ function ChoicePicked({ onUndone, picked }: { onUndone: () => void; picked: Pick
         {undoButton}
       </SuggestionLine>
 
-      <SuggestionContent>
+      <SuggestionContent statement>
         <SuggestionResult>{result}</SuggestionResult>
         {undoButton && <SuggestionActions>{undoButton}</SuggestionActions>}
-        {failed && <SuggestionSaveError />}
       </SuggestionContent>
+      {failed && <SuggestionSaveError className="mt-2 px-4" />}
     </>
   );
 }

@@ -129,7 +129,29 @@ final class MaterialComposer {
 
   /// Words typed where the words are the material, as an answer to an ask.
   var words = ""
-  private(set) var failure: MaterialFailure?
+  private let refusalClock = OpeningAlarm()
+  private let allowanceClock = OpeningAlarm()
+  private var lastFailure: MaterialFailure?
+  private(set) var failure: MaterialFailure? {
+    get {
+      if case .notice(let limit) = lastFailure,
+        limit.isOpen(at: refusalClock.now(waking: limit.availableAt))
+      {
+        return nil
+      }
+      return lastFailure
+    }
+    set { lastFailure = newValue }
+  }
+
+  func shownUploads(_ read: PlanAllowance?) -> (allowance: Allowance, limit: HelpLimit?)? {
+    guard let uploads = read?.shownUploads(spent: spentUploads) else { return nil }
+    if let limit = uploads.limit, limit.isOpen(at: allowanceClock.now(waking: limit.availableAt)) {
+      return nil
+    }
+    return uploads
+  }
+
   var showsSignUp = false
   private(set) var isSending = false
   /// Uploads this box started since the allowance was last read, as main's `useSpendAllowance`: a
@@ -512,17 +534,17 @@ extension MaterialComposer {
     switch error as? OnboardingError {
     case .slowDown:
       LocalizedStringResource(
-        "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",
+        "You’re adding material quickly. Try again in a few minutes.", table: "Onboarding",
         comment: "Material is added too quickly")
     case .unsupported where kind == .link:
       LocalizedStringResource(
-        "We couldn't read that page. Try another link or paste its text.", table: "Onboarding",
+        "We couldn’t read that page. Try another link or paste its text.", table: "Onboarding",
         comment:
           "When a link the learner added leads to a page with nothing we can read on it. Nothing was added."
       )
     case .unsupported:
       LocalizedStringResource(
-        "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.",
+        "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text.",
         table: "Onboarding", comment: "A file of a kind that can't be read")
     case .signUpRequired:
       LocalizedStringResource(
@@ -536,7 +558,7 @@ extension MaterialComposer {
         comment: "The learner sent again a document research already read for an earlier ask")
     default:
       LocalizedStringResource(
-        "We couldn't add that. Try again in a moment.", table: "Onboarding",
+        "We couldn’t add that. Try again in a moment.", table: "Onboarding",
         comment: "Adding material failed")
     }
   }

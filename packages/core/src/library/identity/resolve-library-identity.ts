@@ -14,7 +14,8 @@ import { getLessonIdentitySearch, loadLessonCandidates } from "./kinds/lesson-id
 import { getMindMapIdentitySearch, loadMindMapCandidates } from "./kinds/mind-map-identity";
 import { getSkillIdentitySearch, loadSkillCandidates } from "./kinds/skill-identity";
 import { getSourceIdentitySearch, loadSourceCandidates } from "./kinds/source-identity";
-import { writeSearchTerms } from "./write-search-terms";
+import { resolvePreparedIdentities } from "./resolve-prepared-identities";
+import { writeTermBatch } from "./write-search-terms";
 
 export type LibraryIdentityResolution =
   | {
@@ -101,7 +102,7 @@ async function loadCandidates(
   return new Map(loaded.flat().map((candidate) => [candidate.id, candidate]));
 }
 
-async function decideIdentity({
+export async function decideIdentity({
   analytics,
   candidates,
   search,
@@ -109,20 +110,9 @@ async function decideIdentity({
 }: {
   analytics?: IdentityAnalytics;
   candidates: readonly LibraryIdentityCandidate[];
-  search: IdentityKindSearch;
+  search: Pick<IdentityKindSearch, "identityKey" | "aiSubject">;
   searchTerms: string[];
 }): Promise<LibraryIdentityResolution> {
-  const generate = {
-    identityKey: search.identityKey,
-    kind: "generate" as const,
-    searchTerms,
-    verdicts: [],
-  };
-
-  if (candidates.length === 0) {
-    return generate;
-  }
-
   const { match, verdicts } = await decideLibraryIdentity({
     analytics,
     candidates: [...candidates],
@@ -134,7 +124,7 @@ async function decideIdentity({
     return { id, kind: "existing", match: "search", probability, verdicts };
   }
 
-  return { ...generate, verdicts };
+  return { identityKey: search.identityKey, kind: "generate", searchTerms, verdicts };
 }
 
 type IdentityEntry = {
@@ -143,30 +133,6 @@ type IdentityEntry = {
   request: LibraryIdentityRequest;
   search: IdentityKindSearch;
 };
-
-async function getSearchTerms({
-  analytics,
-  searchTerms,
-  searching,
-  serviceTier,
-}: {
-  analytics?: IdentityAnalytics;
-  searchTerms?: readonly (readonly string[])[];
-  searching: readonly IdentityEntry[];
-  serviceTier?: IdentityTier;
-}): Promise<Map<IdentityEntry, readonly string[]>> {
-  if (searchTerms) {
-    return new Map(searching.map((entry) => [entry, searchTerms[entry.index] ?? []]));
-  }
-
-  const written = await writeSearchTerms({
-    analytics,
-    serviceTier,
-    subjects: searching.map((entry) => entry.search.aiSubject),
-  });
-
-  return new Map(searching.map((entry, position) => [entry, written[position] ?? []]));
-}
 
 function isSearched(entry: IdentityEntry): boolean {
   const { request } = entry;
@@ -183,18 +149,14 @@ function resolveUnsearched(entry: IdentityEntry): LibraryIdentityResolution {
   return { identityKey: entry.search.identityKey, kind: "generate", searchTerms: [], verdicts: [] };
 }
 
-/** Internal workflow bridge: owner ids must come from the authenticated public boundary. Results preserve request order. */
-export async function resolveLibraryIdentities({
-  analytics,
-  requests,
-  searchTerms,
-  serviceTier,
-}: {
+export type IdentityBatch = {
   analytics?: IdentityAnalytics;
   requests: readonly LibraryIdentityRequest[];
   searchTerms?: readonly (readonly string[])[];
   serviceTier?: IdentityTier;
-}): Promise<LibraryIdentityResolution[]> {
+};
+
+export async function prepareLibraryIdentities({ requests, ...input }: IdentityBatch) {
   const entries = await Promise.all(
     requests.map(async (request, index): Promise<IdentityEntry> => {
       const search = getIdentitySearch(request);
@@ -203,37 +165,52 @@ export async function resolveLibraryIdentities({
   );
 
   const searching = entries.filter((entry) => isSearched(entry));
-  const terms = await getSearchTerms({ analytics, searchTerms, searching, serviceTier });
 
+  return {
+    analytics: input.analytics,
+    known: entries.map((entry) => (isSearched(entry) ? null : resolveUnsearched(entry))),
+    requests: searching.map((entry) => entry.request),
+    searchTerms:
+      input.searchTerms && searching.map((entry) => input.searchTerms?.[entry.index] ?? []),
+    serviceTier: input.serviceTier,
+    subjects: searching.map((entry) => entry.search.aiSubject),
+  };
+}
+
+export async function findIdentityChoices({
+  requests,
+  terms,
+}: {
+  requests: readonly LibraryIdentityRequest[];
+  terms: readonly (readonly string[])[];
+}) {
   const searches = await Promise.all(
-    searching.map(async (entry) => ({
-      entry,
-      ...(await findCandidateIds({ search: entry.search, terms: terms.get(entry) ?? [] })),
-    })),
-  );
+    requests.map(async (request, index) => {
+      const search = getIdentitySearch(request);
 
-  const candidates = await loadCandidates(
-    searches.map(({ entry, ids }) => ({ ids, kind: entry.request.kind })),
-  );
-
-  const searched = new Map(searches.map((found) => [found.entry, found]));
-
-  return Promise.all(
-    entries.map(async (entry) => {
-      const found = searched.get(entry);
-
-      if (!found) {
-        return resolveUnsearched(entry);
-      }
-
-      return decideIdentity({
-        analytics,
-        candidates: found.ids.flatMap((id) => candidates.get(id) ?? []),
-        search: entry.search,
-        searchTerms: found.searchTerms,
-      });
+      return {
+        kind: request.kind,
+        search: { aiSubject: search.aiSubject, identityKey: search.identityKey },
+        ...(await findCandidateIds({ search, terms: terms[index] ?? [] })),
+      };
     }),
   );
+
+  const candidates = await loadCandidates(searches);
+
+  return searches.map(({ ids, search, searchTerms }) => ({
+    candidates: ids.flatMap((id) => candidates.get(id) ?? []),
+    search,
+    searchTerms,
+  }));
+}
+
+export async function resolveLibraryIdentities(input: IdentityBatch) {
+  return resolvePreparedIdentities(await prepareLibraryIdentities(input), {
+    decide: decideIdentity,
+    find: findIdentityChoices,
+    write: writeTermBatch,
+  });
 }
 
 export async function resolveLibraryIdentity({

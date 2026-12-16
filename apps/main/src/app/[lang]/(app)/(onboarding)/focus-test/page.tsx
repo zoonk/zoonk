@@ -1,13 +1,11 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
-import { FOCUS_TEST_GOAL_PARAM } from "@/lib/focus-test/focus-test-href";
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { FOCUS_TEST_GOAL_PARAM, getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
+import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -22,27 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Focus test") };
 }
 
-/** A goal named in the address is the one being set up; otherwise the test is the current goal's. */
-function findGoal({
-  goals,
-  named,
-}: {
-  goals: readonly GoalView[];
-  named: string | null;
-}): GoalView | null {
-  return goals.find((goal) => (named ? goal.id === named : goal.isActive)) ?? null;
-}
-
 async function FocusTestContent({ searchParams }: Props) {
-  const [locale, query, list] = await Promise.all([
-    lang(),
-    searchParams,
-    listCurrentUserGoalPaths(),
-  ]);
-
-  const param = query[FOCUS_TEST_GOAL_PARAM];
-  const named = typeof param === "string" && isUuid(param) ? param : null;
-  const goal = findGoal({ goals: list?.goals ?? [], named });
+  const [locale, query] = await Promise.all([lang(), searchParams]);
+  const named = query[FOCUS_TEST_GOAL_PARAM];
+  const goal = Array.isArray(named) ? null : await getTestGoal(named);
 
   if (!goal) {
     const t = await getExtracted();
@@ -59,12 +40,12 @@ async function FocusTestContent({ searchParams }: Props) {
 
   // Only an exam goal has the test; any other chooses its focus on the plan.
   if (goal.kind !== "exam") {
-    redirect({ href: { pathname: "/plan", query: { focus: "choose" } }, locale });
+    redirect({ href: getChooseFocusHref(goal.id), locale });
     return null;
   }
 
   // The goal still being set up goes back to its plan's reveal, where the test was offered.
-  const backHref = named ? (`/start/${goal.id}` as const) : "/plan";
+  const backHref = named && query.from !== "plan" ? (`/start/${goal.id}` as const) : "/plan";
 
   const initial = await readInitialPlacement(goal.id);
 

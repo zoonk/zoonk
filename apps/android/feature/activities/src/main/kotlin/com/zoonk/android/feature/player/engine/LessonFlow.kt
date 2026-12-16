@@ -212,17 +212,15 @@ fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
 }
 
 private fun LessonPlayerState.offerSelfCorrection(
-    isFirst: Boolean,
     stepId: String,
     result: StepResult,
 ): LessonPlayerState =
     copy(
         checkFailed = false,
-        firstVerdicts = if (isFirst) firstVerdicts + (stepId to false) else firstVerdicts,
+        firstVerdicts = firstVerdicts + (stepId to false),
         missedTry = result,
         notice = null,
         phase = LessonPhase.Playing,
-        selfCorrected = selfCorrected + stepId,
     )
 
 private fun LessonPlayerState.missesAfter(
@@ -243,8 +241,8 @@ fun LessonPlayerState.resolveCheck(
     val isFirst = counts && stepId !in firstVerdicts
     val isMiss = counts && !result.isCorrect
 
-    if (isMiss && step != null && step.canSelfCorrect && quickCheck == null && stepId !in selfCorrected) {
-        return offerSelfCorrection(isFirst, stepId, result)
+    if (isMiss && isFirst && quickCheck == null && step?.canSelfCorrect(answers[stepId]) == true) {
+        return offerSelfCorrection(stepId, result)
     }
 
     val willRetry =

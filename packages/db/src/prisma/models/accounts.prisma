@@ -44,6 +44,7 @@ model User {
   learnerSkills         LearnerSkill[]
   attempts              Attempt[]
   mistakes              Mistake[]
+  mistakePracticeRounds MistakePracticeRound[]
   studySessions         StudySession[]
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]
@@ -52,6 +53,7 @@ model User {
   evaluationRuns        EvaluationRun[]
   aiCalls               AiCall[]
   pronunciationReviews  PronunciationReview[]
+  wordMeaningReviews    WordMeaningReview[]
   spokenTakes           SpokenTake[]              @relation("SpokenTakeLearner")
   labeledSpokenTakes    SpokenTake[]              @relation("SpokenTakeLabeler")
   milestones            Milestone[]

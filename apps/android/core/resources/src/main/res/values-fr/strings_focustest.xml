@@ -5,17 +5,19 @@
   "focustest_answer_more": "60b3a4f40d83d7c39d83652a4eb7ee19b85963322c4cf862688c3300845b2e9a",
   "focustest_answers_saved_title": "1998147f2e85ea68f73af5255873a58221fe61ce848acd1126b241a7fe0db8d2",
   "focustest_change_focus": "e1deb3cb4f492ed68894571504c386e7459b2b428c85a5f853daf2bd574128a1",
+  "focustest_changed": "6b726a32b56d250b305841a2e6914ba34477c8840c152b9ddb418b935fa56839",
   "focustest_chip_current": "10bb3c9b17e42c0350126ca4d137c8d3da86f38e82753b3f452fb8351139c2c1",
   "focustest_chip_current_single": "5c94e909e3118b5637edb3ab35391e4c4c7afe4eeed55b67d84f0f6b859dcaa5",
   "focustest_chip_declined": "f1ab16e119fb2210628da17470050f793123a4c4c6794eb816a19fa86982398f",
   "focustest_chip_hand_picked": "e703930cfd1a80f1aa370b074051ffeb28b1fb3040fdf9690861cd49bdb869be",
+  "focustest_confirmed": "5346a68bad9ad21fb685a85a1ab335c03664998b40a1f0262bdd2c5bed17c0f6",
   "focustest_continue": "bfff87e95340357255b5b4f7609b4f2e8eab9dc8dd0399574f8b1c59a2273453",
   "focustest_done": "825264726407a9584d03e7296c1468d83a148a46dd4aa924a42d78787e310347",
   "focustest_find_focus": "7e8fdf87bdc55f5334542bd0de9c238f2ed11bb97e3b2387b3e4d2f1f2404732",
   "focustest_find_start": "12ef0318ecc70339b95ec65b0bf0cf7b0440cfb5edf5afd1a674ce8cc03202a7",
   "focustest_in_progress": "e29ee4cf02702e58a413e0ba0ee29b2ac3243a5db2755239a4e7979bd73faac9",
   "focustest_listening_not_checked": "9a2351edc8a4e9814aa2ef602d0e6ff78041d9003edaf6ddec133c00987563dc",
-  "focustest_many_unknown": "b9729f74aca4a7de62292b5be57ea4a6bf367406c382a379d226ddef9fea4936",
+  "focustest_many_unknown": "5038315472c6a710a2acd9a556fe6c136fe309dba8c9d2c83e2493ba1b0008fc",
   "focustest_more_questions": "c158de7d238dbbb68fb811c25ad90cb3c3e4794e4329fb01a56f4d4ecf911dde",
   "focustest_not_in_test": "521d928e8aeabf71cd0aebf043e1fd6b9dc9eb34f25e9df854ecf1430949a227",
   "focustest_not_known_yet": "ec34ead3b8e0974a39f29741cdc45dab00861c9e143b4af381daa8742a2d69d1",
@@ -23,7 +25,7 @@
   "focustest_offer_line": "db73b1778ef74ee49547ca5ccca62296b175c4968e37fc71bcd3097e55de8a9a",
   "focustest_offer_sentence": "449b8b3daa184abaf5be74a097c477970cbdfbe9151d5011a43d75729440cd1e",
   "focustest_other_subjects": "980718e8cbc32556a28973d198a2a1749be430f57766f0013f343e0f65af7f29",
-  "focustest_plan_focus": "022843fec910e17fb799ebf432165fe5d006f4463bc7e0943e2627392c447bf1",
+  "focustest_plan_focus": "a9f861f949edc38863f6a173846ab45816d0ea3a01c8b1329da4cd446a2c31aa",
   "focustest_practical_not_checked": "685b7b5c581a3bfc9b96bc732864030e7b9bedb6d846f671b6e9411d3fa5d297",
   "focustest_proposal_applied": "e14a6843e5228c9923ede90cce64a6520fbe0a0e34e321a2a1e5b0932639c208",
   "focustest_proposal_declined": "03ff9a84105ebbedc7e2bdc214ac05a79e8ee66cb7806d8f29c5f419452cebfa",
@@ -152,4 +154,6 @@
     <string name="focustest_chip_declined">Aucun</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Plus de questions</string>
+    <string name="focustest_changed">Tes réponses ont modifié les priorités suggérées.</string>
+    <string name="focustest_confirmed">Les priorités suggérées n’ont pas changé.</string>
 </resources>

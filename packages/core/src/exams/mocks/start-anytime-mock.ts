@@ -1,11 +1,12 @@
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import "server-only";
 import { getLearnerModelCacheTag } from "../../cache/tags";
+import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { getExamPrepAccess } from "../../entitlements/limits";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { loadSubmittedName } from "../../library/exams/words/submitted-names";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
-import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
 import {
   type AnytimeMockSetup,
   findRunningAnytimeMock,
@@ -76,10 +77,14 @@ export async function startAnytimeMock({
     return { status: "goalNotActive" };
   }
 
-  const access = await getAnytimeMockAccess(goal);
+  const viewer = await getEntitlementViewer();
 
-  if (access !== "open") {
-    return { status: access };
+  if (!viewer) {
+    return { status: "unauthorized" };
+  }
+
+  if (!getExamPrepAccess(viewer.tier).includesMockExams) {
+    return { status: "plusRequired" };
   }
 
   await ensureGoalExamWords(goal);

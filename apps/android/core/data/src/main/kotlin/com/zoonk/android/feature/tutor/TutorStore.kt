@@ -27,7 +27,9 @@ class TutorStore(
 ) {
     /** Before its first question a conversation reads as an empty thread, so a sent one can be added to it. */
     val threads: KeyedResources<TutorThreadKey, TutorThread> =
-        cache.keyed(Audience.SignedIn) { session, key -> api.thread(key, cursor = null, session) ?: TutorThread.Empty }
+        cache.keyed(Audience.SignedIn, setOf(DataDomain.UserSubscription)) { session, key ->
+            api.thread(key, cursor = null, session) ?: TutorThread.Empty
+        }
 
     /** Each goal's buddy conversations, by goal id; a guest's list is never read. */
     val conversations: KeyedResources<String, BuddyConversationList> =

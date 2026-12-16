@@ -236,8 +236,7 @@ struct LevelTest: Decodable, Equatable, Sendable {
     let audio: Audio?
     /// The bank's run may still be voicing the message.
     var audioPending: Bool
-    /// The wait for the message's clip stopped hearing back, so nothing said whether one is coming:
-    /// the play button asks for the message, and skipping still skips this question only.
+    /// The last reads failed. Retry checks the bank again.
     var audioUnconfirmed = false
 
     private enum CodingKeys: String, CodingKey {
@@ -325,7 +324,10 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func understand(goal: String, material: SentMaterial, token: String) async throws
+  func understand(
+    goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement?,
+    token: String
+  ) async throws
     -> OnboardingDraft
   {
     let output = try await clients.perform(token: token) { client in
@@ -335,11 +337,14 @@ struct OnboardingAPI: Sendable {
             goal: goal,
             language: Self.language,
             materialIntent: material.intent,
+            replacing: replacing.map { .init(value1: $0) },
             sourceIds: material.sourceIDs,
             timeZone: TimeZone.current.identifier)))
     }
 
     switch output {
+    case .conflict:
+      throw OnboardingError.refused
     case .created(let response):
       return try response.body.json
     case .accepted(let response):
@@ -402,6 +407,30 @@ struct OnboardingAPI: Sendable {
       return try response.body.json
     case .ok(let response):
       return try response.body.json
+    case .code402(let response):
+      throw Self.error(try response.body.json)
+    case .forbidden(let response):
+      throw Self.error(try response.body.json)
+    case .tooManyRequests(let response):
+      throw Self.error(try response.body.json)
+    case .unauthorized:
+      throw APIError.unauthorized
+    default:
+      throw APIError.unavailable
+    }
+  }
+
+  func releaseConfirmedSetup(draftID: String, goalIDs: [String], token: String) async throws {
+    let output = try await clients.perform(token: token) { client in
+      try await client.releaseConfirmedSetup(
+        path: .init(understandingId: draftID), body: .json(.init(goalIds: goalIDs)))
+    }
+
+    switch output {
+    case .noContent:
+      return
+    case .conflict:
+      throw OnboardingError.refused
     case .code402(let response):
       throw Self.error(try response.body.json)
     case .forbidden(let response):
@@ -643,13 +672,18 @@ struct OnboardingAPI: Sendable {
 
   /// Ends placement: what was answered sets where each phase starts, or every phase starts at its
   /// beginning. An exam goal's answer is its Focus test as it stands after it.
-  func completePlacement(goalID: String, fromScratch: Bool, token: String) async throws
+  func completePlacement(
+    goalID: String, fromScratch: Bool, sitting: FocusTest.Sitting?, token: String
+  ) async throws
     -> FocusTest?
   {
     let output = try await clients.perform(token: token) { client in
       try await client.completeGoalPlacement(
         path: .init(goalId: goalID),
-        body: .json(.init(fromScratch: fromScratch, timeZone: TimeZone.current.identifier)))
+        body: .json(
+          .init(
+            attemptId: sitting?.id, answered: sitting?.answered ?? 0, fromScratch: fromScratch,
+            timeZone: TimeZone.current.identifier)))
     }
 
     switch output {

@@ -3,16 +3,8 @@ import SwiftUI
 enum DuelCopy {
   static func decisionLine(_ decision: DuelDecision) -> LocalizedStringResource {
     decision == .won
-      ? LocalizedStringResource(
-        "Shield broken", table: "Practice",
-        comment:
-          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won."
-      )
-      : LocalizedStringResource(
-        "Its shield held", table: "Practice",
-        comment:
-          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it."
-      )
+      ? LocalizedStringResource("You won", table: "Practice")
+      : LocalizedStringResource("The Trickster won", table: "Practice")
   }
 
   static func word(isCorrect: Bool) -> LocalizedStringResource {
@@ -44,6 +36,24 @@ enum DuelCopy {
   }
 }
 
+struct DuelTrickster: View {
+  let state: CheckpointDuelState
+
+  var body: some View {
+    let cracks = TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
+
+    if let decision = state.decision {
+      TricksterCharacter(beaten: decision == .won, won: decision == .lost, cracks: cracks)
+    } else if let feedback = state.feedback {
+      CharacterActor(
+        art: TricksterArt(cracks: cracks),
+        expression: .sly,
+        reaction: ActReaction(act: feedback.isCorrect ? .flinch : .smug)
+      )
+    }
+  }
+}
+
 /// A fight's answer is a beat of the fight: no "Correct" or "Not quite", and never the right
 /// answer, which waits for the end. He reacts to it; the header above already draws the shield and
 /// the misses.
@@ -58,13 +68,8 @@ struct DuelBand: View {
 
     VerdictBar(tone: isCorrect ? .right : .wrong) {
       HStack(spacing: 16) {
-        CharacterActor(
-          art: TricksterArt(
-            cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)),
-          expression: .sly,
-          reaction: ActReaction(act: isCorrect ? .flinch : .smug)
-        )
-        .frame(width: size, height: size)
+        DuelTrickster(state: state)
+          .frame(width: size, height: size)
 
         VStack(alignment: .leading, spacing: isShort ? 6 : 12) {
           HStack(spacing: 8) {
@@ -86,7 +91,9 @@ struct DuelBand: View {
               .typeStyle(.section)
               .foregroundStyle(Color(.foreground))
           } else {
-            BigQuantity(DuelCopy.count(isCorrect: isCorrect, state: state))
+            BigQuantity(
+              DuelCopy.count(isCorrect: isCorrect, state: state),
+              style: isShort ? .section.monospacedDigit() : .pageTitle.monospacedDigit())
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

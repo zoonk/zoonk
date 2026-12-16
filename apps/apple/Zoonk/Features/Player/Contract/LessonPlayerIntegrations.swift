@@ -6,30 +6,38 @@ import SwiftUI
 /// A lesson screen gives its sounds its own owner (`owned(by:)`), so leaving it stops only them.
 /// `play` and `speak` return once the sound has played or was stopped.
 struct LessonAudio: Sendable {
+  enum Playback: Sendable {
+    case ended, failed
+  }
+
   private var owner = "lesson"
   private let playing:
-    @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String) async -> Void
+    @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String) async -> Playback
   private let speaking:
     (
       @MainActor @Sendable (
         _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
       ) async -> Void
     )?
+  typealias PlayTake = @MainActor @Sendable (Data, Range<Int>, String) async throws -> Void
+  private let playingTake: PlayTake?
   private let stopping: @MainActor @Sendable (_ owner: String) -> Void
 
   init(
     play:
       @escaping @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String)
-      async -> Void,
+      async -> Playback,
     speak: (
       @MainActor @Sendable (
         _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
       ) async -> Void
     )?,
+    playTake: PlayTake? = nil,
     stop: @escaping @MainActor @Sendable (_ owner: String) -> Void
   ) {
     playing = play
     speaking = speak
+    playingTake = playTake
     stopping = stop
   }
 
@@ -38,7 +46,10 @@ struct LessonAudio: Sendable {
 
   /// Starts a recording and returns at once.
   static let system = LessonAudio(
-    play: { url, rate, _, _ in SystemAudioPlayer.shared.play(url, rate: rate) },
+    play: { url, rate, _, _ in
+      SystemAudioPlayer.shared.play(url, rate: rate)
+      return .ended
+    },
     speak: nil,
     stop: { _ in SystemAudioPlayer.shared.stop() })
 
@@ -61,8 +72,15 @@ struct LessonAudio: Sendable {
   }
 
   @MainActor
-  func play(_ url: URL, rate: Float = 1, autoplay: Bool = false) async {
+  @discardableResult
+  func play(_ url: URL, rate: Float = 1, autoplay: Bool = false) async -> Playback {
     await playing(url, rate, autoplay, owner)
+  }
+
+  @MainActor
+  func playTake(_ data: Data, milliseconds: Range<Int>) async throws {
+    guard let playingTake else { throw APIError.unavailable }
+    try await playingTake(data, milliseconds, owner)
   }
 
   /// A sound still loading never starts.
@@ -113,11 +131,9 @@ struct SpokenAnswerVerdict: Hashable, Sendable {
 
 struct SpokenMistakeTarget: Sendable {
   let mistakeId: String
-  let attemptId: String
-  let goalId: String?
-  var blockId: String? = nil
-  var mockId: String? = nil
-  let answerIds: [String]
+  var attemptId: String
+  let run: MistakeRun
+  let onStale: @MainActor @Sendable () -> Void
   let questionStartedAt: Date
   var practiceDurationMs: Int? = nil
 }

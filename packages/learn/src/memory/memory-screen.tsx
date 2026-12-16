@@ -100,22 +100,24 @@ function useUndoToast(undo: MemoryActions["undo"]) {
   const t = useExtracted();
   const removed = t("Removed from memory");
   const undoLabel = t("Undo");
-  const failed = t("Couldn't undo. Try again.");
-  const changed = t("Couldn't undo. It changed since.");
+  const failed = t("Couldn’t undo. Try again.");
+  const changed = t("Couldn’t undo. It changed since.");
 
-  return (change: MemoryChange) =>
-    showSuccessToast(removed, {
-      label: undoLabel,
-      onClick: async () => {
-        const { data: outcome } = await safeAsync(() =>
-          untilNavigation(undo(toMemoryChangeReferences([change]))),
-        );
+  return (change: MemoryChange) => {
+    const references = toMemoryChangeReferences([change]);
 
-        if (outcome !== LEFT && outcome !== "undone") {
-          showErrorToast(outcome === "conflict" ? changed : failed);
-        }
-      },
-    });
+    async function restore() {
+      const { data: outcome } = await safeAsync(() => untilNavigation(undo(references)));
+
+      if (outcome === "conflict") {
+        showErrorToast(changed);
+      } else if (outcome !== LEFT && outcome !== "undone") {
+        showErrorToast(failed, { label: undoLabel, onClick: restore });
+      }
+    }
+
+    showSuccessToast(removed, { label: undoLabel, onClick: restore });
+  };
 }
 
 function useMemoryScreen({ actions, memory }: { actions: MemoryActions; memory: MemoryView }) {

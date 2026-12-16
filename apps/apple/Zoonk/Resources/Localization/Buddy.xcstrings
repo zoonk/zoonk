@@ -60,7 +60,7 @@
         }
       }
     },
-    "%@'s Energy" : {
+    "%@’s Energy" : {
       "comment" : "The buddy's Energy; the argument is its name",
       "localizations" : {
         "de" : {
@@ -242,7 +242,7 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld wygrane w wyzwaniach"
+                  "value" : "%lld wygrane w wyzwaniach"
                 }
               },
               "many" : {
@@ -254,7 +254,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld wygrana w wyzwaniu"
+                  "value" : "%lld wygrana w wyzwaniu"
                 }
               },
               "other" : {
@@ -352,7 +352,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -832,7 +832,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o cokolwiek"
+            "value" : "Zapytaj o cokolwiek"
           }
         },
         "pt" : {
@@ -1599,7 +1599,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostajesz je razem z kumplem"
+            "value" : "Dostajesz je razem z kumplem"
           }
         },
         "pt" : {
@@ -1734,7 +1734,7 @@
         }
       }
     },
-    "Couldn't delete the conversation. Try again." : {
+    "Couldn’t delete the conversation. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1792,7 +1792,7 @@
         }
       }
     },
-    "Couldn't load more conversations. Try again." : {
+    "Couldn’t load more conversations. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1850,7 +1850,7 @@
         }
       }
     },
-    "Couldn't load more wins. Try again." : {
+    "Couldn’t load more wins. Try again." : {
       "comment" : "Earlier challenge wins didn't load",
       "localizations" : {
         "de" : {
@@ -1951,7 +1951,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciekawa świata istota z kosmosu"
+            "value" : "Ciekawa świata istota z kosmosu"
           }
         },
         "pt" : {
@@ -2201,7 +2201,7 @@
         }
       }
     },
-    "Do today's missions" : {
+    "Do today’s missions" : {
       "comment" : "Opens Today, with its missions",
       "localizations" : {
         "de" : {
@@ -3010,7 +3010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z twoich ostatnich odpowiedzi"
+            "value" : "Z twoich ostatnich odpowiedzi"
           }
         },
         "pt" : {
@@ -3128,7 +3128,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
+            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
           }
         },
         "pt" : {
@@ -3246,7 +3246,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
+            "value" : "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
           }
         },
         "pt" : {
@@ -3617,7 +3617,7 @@
         }
       }
     },
-    "Hi! I'm %@, your AI study buddy. Ask me anything, or tell me what to change in your plan." : {
+    "Hi! I’m %@, your AI study buddy. Ask me anything, or tell me what to change in your plan." : {
       "comment" : "The buddy's hello at the top of its conversation; the argument is its name",
       "localizations" : {
         "de" : {
@@ -3659,7 +3659,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
+            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
           }
         },
         "pt" : {
@@ -3676,7 +3676,7 @@
         }
       }
     },
-    "Hi! I'm %@, your AI study buddy. Tell me what you want to learn, and I'll build your plan." : {
+    "Hi! I’m %@, your AI study buddy. Tell me what you want to learn, and I’ll build your plan." : {
       "comment" : "The buddy's hello before the learner has a goal; the argument is its name",
       "localizations" : {
         "de" : {
@@ -3718,7 +3718,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
+            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
           }
         },
         "pt" : {
@@ -5428,7 +5428,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mówić na rozmowie o pracę w języku: %@"
+            "value" : "Mówić na rozmowie o pracę w języku: %@"
           }
         },
         "pt" : {
@@ -5958,7 +5958,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną."
+            "value" : "Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną."
           }
         },
         "pt" : {
@@ -6152,7 +6152,7 @@
         }
       }
     },
-    "We couldn't save your answer. Try again." : {
+    "We couldn’t save your answer. Try again." : {
       "comment" : "Answering an insight failed",
       "localizations" : {
         "de" : {
@@ -6211,7 +6211,7 @@
         }
       }
     },
-    "We couldn't save your buddy. Try again." : {
+    "We couldn’t save your buddy. Try again." : {
       "comment" : "Saving the buddy failed",
       "localizations" : {
         "de" : {
@@ -6683,7 +6683,7 @@
         }
       }
     },
-    "Win your plan's last challenge" : {
+    "Win your plan’s last challenge" : {
       "comment" : "How the monocle is earned",
       "localizations" : {
         "de" : {
@@ -6725,7 +6725,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wygraj ostatnie wyzwanie w swoim planie"
+            "value" : "Wygraj ostatnie wyzwanie w swoim planie"
           }
         },
         "pt" : {

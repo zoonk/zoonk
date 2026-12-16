@@ -111,6 +111,38 @@ describe("exam option choices", () => {
     vi.useRealTimers();
   });
 
+  it.each([true, false])(
+    "replaces only the missing subject and refuses an unlisted replacement (built: %s)",
+    async (built) => {
+      const { goal, plan } = await setup({ built });
+
+      await prisma.plan.update({
+        data: { settings: { examSubjects: ["Física", MATH] } },
+        where: { id: plan.id },
+      });
+
+      const choose = (subject: string) =>
+        choosePathExamOption({
+          goalId: goal.id,
+          input: { group: "Física", subjects: [subject], timeZone: TIME_ZONE },
+        });
+
+      await expect(choose("Química")).resolves.toStrictEqual({
+        error: "unknownOption",
+        status: "invalid",
+      });
+
+      await expect(choose(LANGUAGES)).resolves.toMatchObject({ status: "applied" });
+
+      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
+      expect(parsePlanSettings(saved.settings)).toMatchObject({
+        examChoices: [],
+        examSubjects: [LANGUAGES, MATH],
+      });
+    },
+  );
+
   it("applies a choice on the path and keeps the next choice off the dated planner", async () => {
     const { goal, plan } = await setup();
 

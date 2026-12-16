@@ -1,17 +1,20 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
 import { loadProduce } from "../../exams/essays/_utils/load-produce";
 import { toProduceBlock } from "../../exams/essays/produce-block";
 import {
   type WritingSupplyInput,
   loadWritingSupply,
 } from "../../library/items/writing-prompt-pool";
-import { type SetFacts } from "./set-facts";
 import { type StopBlockPlan, type StopInput } from "./stop-blocks";
 
 /** The written task an essay stop serves: the one the learner is due. It writes nothing. */
-export function loadEssayTask({ facts, goal }: { facts: SetFacts; goal: Goal }) {
+export async function loadEssayTask({
+  facts,
+  goal,
+  readBlueprint,
+}: Pick<StopInput, "facts" | "goal" | "readBlueprint">) {
   return loadProduce({
+    blueprint: await readBlueprint?.(),
     goal,
     planGraph: facts.graph,
     planSettings: facts.settings,
@@ -24,8 +27,9 @@ export async function planEssay({
   afterWriting,
   facts,
   goal,
+  readBlueprint,
 }: StopInput & { afterWriting: boolean }): Promise<StopBlockPlan> {
-  const produce = await loadEssayTask({ facts, goal });
+  const produce = await loadEssayTask({ facts, goal, readBlueprint });
 
   if (!produce) {
     return { status: "nothing" };

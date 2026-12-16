@@ -14,6 +14,7 @@ import { useAudioPreload } from "./use-audio-preload";
 
 /** `playing` says which of the two speeds is heard, so each button shows its own pause. */
 export type PromptAudio = {
+  failed: boolean;
   playing: PromptSpeed | null;
   toggle: () => void;
   toggleSlow: () => void;
@@ -37,23 +38,43 @@ export function PlayerAudioProvider({
 }) {
   const player = useSpeechPlayer();
   const ownerRef = useRef({});
+  const [failure, setFailure] = useState<string | null>(null);
+  const failed = audioUrl !== null && failure === audioUrl;
   const [playing, setPlaying] = useState<PromptSpeed | null>(null);
   const sourceFor = useAudioPreload([audioUrl]);
 
   const start = useCallback(
-    (speed: PromptSpeed) => {
+    ({
+      speed,
+      autoplay = false,
+      retry = false,
+    }: {
+      speed: PromptSpeed;
+      autoplay?: boolean;
+      retry?: boolean;
+    }) => {
       if (!player || !audioUrl) {
         return;
       }
 
       void player
         .play({
-          onStart: () => setPlaying(speed),
+          autoplay,
+          onStart: () => {
+            setPlaying(speed);
+            setFailure(null);
+          },
           owner: ownerRef.current,
           rate: speed === "slow" ? SLOW_RATE : 1,
-          url: sourceFor(audioUrl),
+          url: retry ? audioUrl : sourceFor(audioUrl),
         })
-        .then(() => setPlaying((current) => (current === speed ? null : current)));
+        .then((end) => {
+          if (end === "failed") {
+            setFailure(audioUrl);
+          }
+
+          setPlaying((current) => (current === speed ? null : current));
+        });
     },
     [audioUrl, player, sourceFor],
   );
@@ -65,23 +86,23 @@ export function PlayerAudioProvider({
         return;
       }
 
-      start(speed);
+      start({ retry: failed, speed });
     },
-    [playing, player, start],
+    [playing, player, start, failed],
   );
 
   useEffect(() => {
     const owner = ownerRef.current;
-    start("normal");
+    start({ autoplay: true, speed: "normal" });
     return () => player?.stop(owner);
   }, [player, start]);
 
   const value = useMemo(
     () =>
       audioUrl && player
-        ? { playing, toggle: () => press("normal"), toggleSlow: () => press("slow") }
+        ? { failed, playing, toggle: () => press("normal"), toggleSlow: () => press("slow") }
         : null,
-    [audioUrl, player, playing, press],
+    [audioUrl, failed, player, playing, press],
   );
 
   return <PlayerAudioContext value={value}>{children}</PlayerAudioContext>;

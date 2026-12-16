@@ -2,13 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import {
-  BellIcon,
-  GuitarIcon,
-  HandHeartIcon,
-  LightbulbIcon,
-  MessageCircleQuestionIcon,
-} from "lucide-react";
+import { BellIcon, GuitarIcon, HandHeartIcon, LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLimitText } from "../../_components/comes-back-words";
 import { useLiveLimit } from "../../_components/help-limit-notice";
@@ -32,7 +26,7 @@ import { GoalLimitNotice, isPlusGoalLimit } from "./goal-limit-notice";
 const BUBBLE_CLASS =
   "bg-muted self-end rounded-xl rounded-br-sm px-3.5 py-2.5 text-reading leading-relaxed whitespace-pre-wrap";
 
-const ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
+export const OUTCOME_ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
 
 /** What starting a goal couldn't do. The way on (an account to create) is `GoalActions`' or the alert's. */
 export function GoalErrorMessage({ error }: { error: GoalError | null }) {
@@ -131,7 +125,7 @@ export function ExplainGoal({
       }
     >
       <TypedGoal goal={goal} />
-      <span aria-hidden="true" className={ICON_CLASS}>
+      <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
         <LightbulbIcon />
       </span>
       <OnboardingHeading>
@@ -140,7 +134,7 @@ export function ExplainGoal({
           {t({
             description:
               "Offers a quick explanation of the learner's question, written once they tap Explain it",
-            message: "We'll write you a short explanation that takes about 5 minutes to read.",
+            message: "We’ll write you a short explanation that takes about 5 minutes to read.",
           })}
         </OnboardingDescription>
       </OnboardingHeading>
@@ -162,40 +156,15 @@ export function DeclinedGoal({ goal, onRetry }: { goal: string; onRetry: () => v
       }
     >
       <TypedGoal goal={goal} />
-      <span aria-hidden="true" className={ICON_CLASS}>
+      <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
         <HandHeartIcon />
       </span>
       <OnboardingHeading>
-        <OnboardingTitle>{t("We can't help with this goal")}</OnboardingTitle>
+        <OnboardingTitle>{t("We can’t help with this goal")}</OnboardingTitle>
         <OnboardingDescription>
           {t(
-            "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?",
+            "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?",
           )}
-        </OnboardingDescription>
-      </OnboardingHeading>
-    </OnboardingColumn>
-  );
-}
-
-export function UnclearGoal({ goal, onRetry }: { goal: string; onRetry: () => void }) {
-  const t = useExtracted();
-
-  return (
-    <OnboardingColumn
-      bar={
-        <OnboardingActions>
-          <OnboardingPrimaryButton onClick={onRetry}>{t("Edit goal")}</OnboardingPrimaryButton>
-        </OnboardingActions>
-      }
-    >
-      <TypedGoal goal={goal} />
-      <span aria-hidden="true" className={ICON_CLASS}>
-        <MessageCircleQuestionIcon />
-      </span>
-      <OnboardingHeading>
-        <OnboardingTitle>{t("Write your goal again")}</OnboardingTitle>
-        <OnboardingDescription>
-          {t("We couldn't tell what you want to learn.")}
         </OnboardingDescription>
       </OnboardingHeading>
     </OnboardingColumn>
@@ -215,7 +184,7 @@ function WaitlistNote({
   if (outcome === "joined") {
     return (
       <p className="text-success-text text-sm font-medium" role="status">
-        {t("You're on the list. We'll let you know when lessons for playing are ready.")}
+        {t("You’re on the list. We’ll let you know when lessons for playing are ready.")}
       </p>
     );
   }
@@ -225,10 +194,7 @@ function WaitlistNote({
       <p className="text-muted-foreground text-sm" role="status">
         {t("Create an account so we can let you know.")}
         {space}
-        <PendingLink
-          className="text-foreground font-medium underline underline-offset-4"
-          href={signUpHref}
-        >
+        <PendingLink className="text-foreground soft-link font-medium" href={signUpHref}>
           {t("Create a free account")}
         </PendingLink>
       </p>
@@ -284,7 +250,7 @@ export function InstrumentGoal({
     >
       <TypedGoal goal={goal} />
 
-      <span aria-hidden="true" className={ICON_CLASS}>
+      <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
         <GuitarIcon />
       </span>
 
@@ -293,7 +259,7 @@ export function InstrumentGoal({
           {t({
             description:
               '{instrument} names what the learner wants to play, or singing, like "guitar".',
-            message: "We can't teach {instrument} yet",
+            message: "We can’t teach {instrument} yet",
             values: { instrument },
           })}
         </OnboardingTitle>

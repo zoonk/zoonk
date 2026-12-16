@@ -19,7 +19,7 @@ export function WritingAnswerScreen({
   return (
     <TaskFrame
       exitHref={exitHref}
-      headerTitle={<TaskHeaderTitle title={answer.writing.title || label} />}
+      headerTitle={<TaskHeaderTitle heading={false} title={answer.writing.title || label} />}
     >
       <WritingResultView grade={answer.grade} prompt={answer.writing} text={answer.text} />
     </TaskFrame>

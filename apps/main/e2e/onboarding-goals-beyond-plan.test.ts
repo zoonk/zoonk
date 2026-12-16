@@ -20,7 +20,7 @@ const STATISTICS = { kind: "learn", subject: "Statistics", title: "Learn statist
 
 const LOCKED_NOTE = /More goals at once need a subscription/u;
 
-const FULL = "That's all the goals you can study at once";
+const FULL = "That’s all the goals you can study at once";
 
 async function createLearnerFollowing(count: number) {
   const user = await createE2EUser(getBaseURL());
@@ -71,7 +71,7 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
   await page.getByRole("textbox", { name: "I want to" }).fill(words);
   await page.getByRole("button", { name: "Build my plan" }).click();
 
-  await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
 
   return words;
 }
@@ -171,6 +171,57 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
     await expect(page.getByText(FULL, { exact: true })).toHaveCount(0);
     await expect(page.getByText(LOCKED_NOTE)).toBeVisible();
+
+    await page.context().close();
+  });
+
+  test("a refused resume works on returning to Plan after pausing another goal", async ({
+    browser,
+  }) => {
+    const { user } = await createLearnerFollowing(3);
+
+    const paused = await goalFixture({
+      status: "paused",
+      title: "Learn photography",
+      userId: user.id,
+    });
+
+    await planFixture({ goalId: paused.id });
+
+    await prisma.userLearningProfile.update({
+      data: { activeGoalId: paused.id },
+      where: { userId: user.id },
+    });
+
+    const page = await openAs(browser, user);
+    const resume = page.getByRole("button", { exact: true, name: "Resume" });
+    await page.goto("/plan");
+    await resume.click();
+    await page.getByRole("button", { exact: true, name: "Your goals" }).click();
+    await page.getByRole("menuitemradio", { name: "Followed goal 2" }).click();
+    const switcher = page.getByRole("button", { name: /^Followed goal 2.*Switch goal$/u });
+
+    await expect(switcher).toBeVisible();
+
+    await page.getByRole("button", { name: "Plan options" }).click();
+    await page.getByRole("menuitem", { name: "Pause goal" }).click();
+
+    await expect(resume).toBeVisible();
+
+    await switcher.click();
+    await page.getByRole("menuitemradio", { name: /Learn photography/u }).click();
+
+    await expect(
+      page.getByRole("button", { name: /^Learn photography.*Switch goal$/u }),
+    ).toBeVisible();
+
+    await resume.click();
+
+    await expect(resume).toBeHidden();
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: paused.id } }),
+    ).resolves.toMatchObject({ status: "active" });
 
     await page.context().close();
   });

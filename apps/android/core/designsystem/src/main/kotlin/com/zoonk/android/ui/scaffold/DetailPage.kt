@@ -27,7 +27,7 @@ import androidx.window.core.layout.WindowSizeClass
 
 /**
  * Main's `DetailLayout`: one column from the window's start margin, capped at a readable measure
- * (wider windows give it room, never wider margins), and [aside] beside it behind a hairline where
+ * (wider windows give it room, never wider margins), with [mainBar] pinned under the column and [aside] beside it behind a hairline where
  * there's room, with [asideBar] pinned under it. Where there isn't, [content] is told so and shows
  * what the aside and its bar hold its own way, as main does under `lg`. A [BottomBar] under both panes
  * passes its [noteRoom], so each pane's scrolling content ends clear of the note drawn over them, and the column holds a note too
@@ -41,6 +41,7 @@ fun DetailPage(
     listState: LazyListState = rememberLazyListState(),
     asideBar: (@Composable () -> Unit)? = null,
     noteRoom: BarNoteRoom? = null,
+    mainBar: (@Composable () -> Unit)? = null,
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
     val padding = pagePadding().plusBottom(noteRoom?.height ?: 0.dp)
@@ -59,7 +60,7 @@ fun DetailPage(
                                     .weight(1f)
                                     .fillMaxWidth()
                                     .verticalScroll(rememberScrollState())
-                                    .padding(padding),
+                                    .padding(if (mainBar == null) padding else pagePadding()),
                                 verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
                                 content = it,
                             )
@@ -70,14 +71,17 @@ fun DetailPage(
             },
     ) { asideBeside ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.widthIn(max = DETAIL_PAGE_WIDTH).fillMaxSize().barNoteViewport(noteRoom),
-                contentPadding = padding,
-                verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
-            ) {
-                content(asideBeside)
-                noteRoom?.let { barNoteInPage(it) }
+            Column(Modifier.widthIn(max = DETAIL_PAGE_WIDTH).fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxWidth().barNoteViewport(noteRoom),
+                    contentPadding = padding,
+                    verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
+                ) {
+                    content(asideBeside)
+                    noteRoom?.let { barNoteInPage(it) }
+                }
+                mainBar?.invoke()
             }
         }
     }

@@ -31,7 +31,7 @@ struct MindMapReader: View {
         } else if case .failed = list.state {
           MindMapUnreachable { Task { await list.refresh() } }
         } else {
-          ProgressView()
+          PageLoading()
         }
       }
       .loads(list, refreshable: false)
@@ -194,7 +194,7 @@ struct MindMapReader: View {
         StateMessage {
           Label {
             Text(
-              "This map isn't available anymore.", tableName: "MindMaps")
+              "This map isn’t available anymore.", tableName: "MindMaps")
           } icon: {
             KindMark(kind: .mindMap)
           }
@@ -211,8 +211,7 @@ struct MindMapReader: View {
     if case .failed = lessons.state {
       MindMapUnreachable { Task { await lessons.refresh() } }
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     }
   }
 
@@ -418,7 +417,7 @@ struct MindMapPage: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           Text(
-            "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps"
+            "Its picture had mistakes, so here’s the mind map as text.", tableName: "MindMaps"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)

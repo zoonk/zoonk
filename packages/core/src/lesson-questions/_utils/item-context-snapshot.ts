@@ -6,6 +6,7 @@ import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
   getAnsweredShowing,
+  getMistakeShowing,
   gradeMistakeItem,
   toMistakeQuestion,
 } from "../../mistakes/mistake-item";
@@ -135,7 +136,10 @@ async function buildMistakeItemContext({
     ? await findLatestAnswer({ itemId, mistakeId: mistake.id, sessionId: null, userId })
     : null;
 
-  const showing = getAnsweredShowing({ answer: attempt?.answer, mistake });
+  const showing = attempt
+    ? getAnsweredShowing({ answer: attempt.answer, mistake })
+    : getMistakeShowing(mistake, replay);
+
   const question = toMistakeQuestion({ replay, showing });
 
   return {
@@ -174,6 +178,8 @@ export async function buildItemContextSnapshot({
           : {
               OR: [
                 { attempts: { some: { userId } } },
+                // A handed-in paper's answers become attempts a moment later, once it settles.
+                { mockUses: { some: { mockExam: { status: "handedIn" }, userId } } },
                 { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } },
               ],
             }),

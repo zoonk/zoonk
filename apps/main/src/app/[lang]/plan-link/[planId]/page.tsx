@@ -1,5 +1,4 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { HERO_CLASS, HERO_LEAD_CLASS } from "@/components/public/landing-styles";
 import { PublicNotFound } from "@/components/public/public-not-found";
@@ -34,14 +33,14 @@ import "@/components/public/public-site.css";
 type Props = PageProps<"/[lang]/plan-link/[planId]">;
 
 const READOUT_CLASS =
-  "text-muted-foreground text-compact font-medium [&_strong]:text-readout [&_strong]:text-foreground [&_strong]:me-1";
+  "text-muted-foreground text-compact font-medium [&_strong]:text-foreground [&_strong]:me-1";
 
 function strongLessons(chunks: React.ReactNode) {
-  return <strong className="text-5xl">{chunks}</strong>;
+  return <strong className="text-readout sm:text-readout-public">{chunks}</strong>;
 }
 
 function strongCount(chunks: React.ReactNode) {
-  return <strong className="text-3xl">{chunks}</strong>;
+  return <strong className="text-readout text-3xl">{chunks}</strong>;
 }
 
 async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
@@ -121,11 +120,7 @@ async function PlanLinkBody({ params }: Props) {
   const heldGoals = await loadHeldGoals(Boolean(session));
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
+    return <PublicNotFound />;
   }
 
   if (result.owner) {
@@ -210,7 +205,7 @@ async function PlanLinkBody({ params }: Props) {
           id="plan-link-phases"
           title={t({
             description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
-            message: "What's in it",
+            message: "What’s in it",
           })}
         >
           <ClientMessagesProvider scope="learn">

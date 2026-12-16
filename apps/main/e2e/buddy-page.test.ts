@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Locator } from "@playwright/test";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -9,7 +10,7 @@ import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 import { proposeMorePractice, stubBuddy, toProposal } from "./tutor-answer";
 
-const REPRICED = "Your plan changed since you saw this. Here's what it does now.";
+const REPRICED = "Your plan changed since you saw this. Here’s what it does now.";
 
 function readChangeStatus(changeId: string) {
   return prisma.planChange
@@ -45,11 +46,13 @@ function conversationFixture({
   askedAt = new Date(),
   goalId,
   question,
+  toolOffer,
   userId,
 }: {
   askedAt?: Date;
   goalId: string;
   question: string;
+  toolOffer?: TutorToolOffer;
   userId: string;
 }) {
   return prisma.lessonQuestionThread.create({
@@ -68,6 +71,7 @@ function conversationFixture({
           requestFingerprint: randomUUID(),
           requestId: randomUUID(),
           status: "completed",
+          toolOffer,
         },
       },
       updatedAt: askedAt,
@@ -225,12 +229,67 @@ test.describe("Buddy tab", () => {
       await confirm.click();
 
       await expect(dialog.getByRole("alert")).toHaveText(
-        "Couldn't delete the conversation. Try again.",
+        "Couldn’t delete the conversation. Try again.",
       );
 
       await dialog.getByRole("button", { name: "Cancel" }).click();
 
       await expect(page.getByText("Answer to: Which words should I review?")).toBeVisible();
+    });
+  });
+
+  test("a focus choice still edits the offered plan after another device switches goals", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
+      const { goalId } = user;
+
+      const thread = await conversationFixture({
+        goalId,
+        question: "Where should I focus?",
+        toolOffer: { goalId, kind: "chooseFocus" },
+        userId: user.id,
+      });
+
+      await page.goto(`/buddy/${thread.id}`);
+
+      const open = page
+        .getByRole("region", { name: "Choose where to focus" })
+        .getByRole("link", { name: "Open" });
+
+      await open.click();
+
+      const sheet = page.getByRole("dialog", { name: "Where to focus" });
+
+      await sheet.getByRole("button", { name: "Close" }).click();
+      await page.goBack();
+      await open.click();
+
+      await expect(sheet).toBeVisible();
+
+      const other = await goalFixture({ userId: user.id });
+
+      await prisma.userLearningProfile.update({
+        data: { activeGoalId: other.id },
+        where: { userId: user.id },
+      });
+
+      await page.reload();
+
+      const plan = () =>
+        prisma.plan.findUniqueOrThrow({ select: { settings: true }, where: { goalId } });
+
+      const before = await plan();
+
+      await sheet.getByRole("checkbox", { checked: false }).last().click();
+      await sheet.getByRole("button", { name: "Save" }).click();
+
+      await expect(sheet.getByRole("button", { name: "Undo" })).toBeVisible();
+      expect(await plan()).not.toStrictEqual(before);
+
+      await expect(
+        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+      ).resolves.toMatchObject({ activeGoalId: other.id });
     });
   });
 
@@ -427,10 +486,17 @@ test.describe("Buddy tab", () => {
       await expect(conversation.getByText("Answer to: What should I review today?")).toBeVisible();
       await expect(page.getByText("A question about my other goal")).toBeHidden();
 
-      await page.goto(`/buddy/${theirs.id}`);
+      const release = await holdScripts(page);
+      await page.goto(`/buddy/${theirs.id}`, { waitUntil: "domcontentloaded" });
 
-      await expect(page.getByText("This page isn't here")).toBeVisible();
-      await expect(page.getByText("A stranger's own question")).toBeHidden();
+      await expect(page.getByText("This page isn’t here")).toBeVisible();
+      await expect(page.getByText("A stranger's own question")).toHaveCount(0);
+
+      await page.getByRole("button", { name: "Search for buddy" }).click();
+      await release();
+
+      await expect(page.getByRole("dialog", { name: "Search or ask" })).toBeVisible();
+      await expect(page.getByText("A stranger's own question")).toHaveCount(0);
     });
   });
 

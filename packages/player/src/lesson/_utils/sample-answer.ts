@@ -1,7 +1,7 @@
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult } from "../lesson-player-types";
 
-function fromSampleAnswer(sampleAnswer: string): LessonStepResult {
+export function fromSampleAnswer(sampleAnswer: string): LessonStepResult {
   return {
     answerText: null,
     checked: false,
@@ -29,6 +29,7 @@ export function showSampleAnswer(state: LessonPlayerState, stepId: string): Less
     ...state,
     checkFailed: false,
     checkIssue: null,
+    failedTake: undefined,
     phase: "feedback",
     results: { ...state.results, [stepId]: fromSampleAnswer(step.content.sampleAnswer) },
     skippedWritingStepIds: [...new Set([...state.skippedWritingStepIds, stepId])],

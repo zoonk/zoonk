@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.mock.runner
 
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockExamSectionsInnerNavigation
 
 /** Main's `getSectionMoves`: where the learner may go in a section and what may still change. */
@@ -78,32 +76,6 @@ val MockDraft?.isAnswered: Boolean
             else -> true
         }
 
-/**
- * The answers a question's options give, in order, or null when it isn't answered by picking. A
- * statement's "Leave blank" gives none; it's offered only where a wrong answer cancels a right one
- * (Cebraspe), and never in a section that asks for an answer before moving on.
- */
-fun MockRun.optionAnswers(question: MockQuestion): List<Answer?>? {
-    val kit = question.question
-    return when {
-        question.essay || kit.format == QuestionFormat.Numeric || kit.format == QuestionFormat.Typed -> {
-            null
-        }
-
-        kit.format == QuestionFormat.TrueFalse -> {
-            val statements = listOf(Answer.TrueFalse(true), Answer.TrueFalse(false))
-            if (view.scoring == MockExam.Scoring.NET && !moves.mustAnswer) statements + null else statements
-        }
-
-        else -> {
-            kit.options
-                .orEmpty()
-                .indices
-                .map(Answer::Choice)
-        }
-    }
-}
-
 /** "12 of 45" among a section's counted questions; null for an essay, which isn't counted. */
 data class SectionPlace(
     val number: Int,
@@ -115,7 +87,10 @@ fun MockRun.sectionPlace(
     index: Int = position,
 ): SectionPlace? {
     val total = view.current?.questionTotal?.toInt()
-    if (question.essay && (total == null || total <= 1 || question.number > total)) return null
+    if (question.essay) {
+        val place = question.writing?.place ?: return null
+        return if (place.total > 1) SectionPlace(place.number.toInt(), place.total.toInt()) else null
+    }
     return SectionPlace(
         number = if (total == null) index + 1 else question.number,
         total = total ?: questions.count { !it.essay },

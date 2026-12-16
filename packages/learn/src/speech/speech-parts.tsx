@@ -40,7 +40,7 @@ export function withoutFailure(state: SpokenAudioState): SpokenAudioState {
   return state.status === "failed" ? { status: "idle" } : state;
 }
 
-export function canRetrySpeech(limit: HelpLimit | null): boolean {
+function canRetrySpeech(limit: HelpLimit | null): boolean {
   return !limit || limit.status === "slowDown";
 }
 
@@ -68,6 +68,7 @@ export function SpeechFailedNote({
   language,
   limit,
   onRetry,
+  retryLabel,
   text,
 }: {
   className?: string;
@@ -75,6 +76,7 @@ export function SpeechFailedNote({
   limit: HelpLimit | null;
   /** Absent where the screen's own play control is the retry. */
   onRetry?: () => void;
+  retryLabel?: string;
   text?: string;
 }) {
   const t = useExtracted();
@@ -87,9 +89,9 @@ export function SpeechFailedNote({
 
       {(text || !limit) && (
         <p className="text-muted-foreground">
-          {!limit && t("The audio didn't play.")}
+          {!limit && t("The audio didn’t play.")}
           {!limit && space}
-          {text && t("Here's what it says:")}
+          {text && t("Here’s what it says:")}
         </p>
       )}
 
@@ -102,7 +104,7 @@ export function SpeechFailedNote({
       {canRetry && onRetry && (
         <Button onClick={onRetry} size="sm" type="button" variant="outline">
           <RotateCcwIcon aria-hidden="true" />
-          {t("Try again")}
+          {retryLabel ?? t("Try again")}
         </Button>
       )}
 

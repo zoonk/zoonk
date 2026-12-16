@@ -90,7 +90,7 @@ async function writtenSitting({ expired }: { expired: boolean }) {
   return { mock, user };
 }
 
-test.describe("Mock essays need a learner's grading request", () => {
+test.describe("Mock essays grade after hand-in", () => {
   test("section expiry saves the time spent after the written answer autosaved", async ({
     browser,
   }) => {
@@ -118,7 +118,7 @@ test.describe("Mock essays need a learner's grading request", () => {
 
       await page.clock.fastForward(60_000);
 
-      await expect(page.getByRole("heading", { name: "Time's up" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Time’s up" })).toBeVisible();
 
       await expect
         .poll(async () => {
@@ -200,10 +200,10 @@ test.describe("Mock essays need a learner's grading request", () => {
         await other.context().close();
       }
 
-      await page.getByRole("button", { exact: true, name: "Hand in" }).first().click();
+      await page.getByRole("button", { exact: true, name: "Hand in" }).click();
       await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
 
-      await expect(page.getByText("An answer wasn't saved.")).toBeVisible();
+      await expect(page.getByText("An answer wasn’t saved.")).toBeVisible();
 
       await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
         status: "active",
@@ -218,7 +218,7 @@ test.describe("Mock essays need a learner's grading request", () => {
   });
 
   for (const mode of ["expired", "section"] as const) {
-    test(`${mode} timeout closes answers without requesting AI grading`, async ({ browser }) => {
+    test(`${mode} timeout waits for See result before scheduling grading`, async ({ browser }) => {
       const expired = mode === "expired";
       const { mock, user } = await writtenSitting({ expired });
       const page = await openAs(browser, user);
@@ -268,7 +268,7 @@ test.describe("Mock essays need a learner's grading request", () => {
         await page.clock.fastForward(120_000);
       }
 
-      await expect(page.getByRole("heading", { name: "Time's up" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Time’s up" })).toBeVisible();
       await expect(page.getByLabel("Your answer")).toBeHidden();
 
       await expect(
@@ -293,15 +293,33 @@ test.describe("Mock essays need a learner's grading request", () => {
 
       await continueToStep(page, "Controle externo");
 
-      await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
-      expect(gradingRequests).toHaveLength(1);
+      await expect(page.getByText(/Grading it with the exam’s rubric/u)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
+      expect(gradingRequests).toHaveLength(0);
       expect(sectionRequests).toHaveLength(1);
       await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(1);
 
+      // Simulate the workflow exhausting its attempts without saving a grade.
+      await prisma.followUp.deleteMany({ where: { key: mock.id, kind: "gradeMockEssays" } });
+
       await page.getByRole("button", { name: "Grade it" }).click();
 
-      await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
-      await expect.poll(() => gradingRequests.length).toBe(2);
+      await expect(page.getByText("That didn’t go through. Try again in a moment.")).toBeVisible();
+      await expect.poll(() => gradingRequests.length).toBe(1);
+
+      const skip = page
+        .getByRole("button", { exact: true, name: "Skip" })
+        .or(page.getByRole("link", { exact: true, name: "Skip" }));
+
+      await skip.click();
+
+      await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
+
+      await expect(
+        prisma.mockExamAnswer.findFirstOrThrow({ where: { mockExamId: mock.id } }),
+      ).resolves.toMatchObject({ answer: { text: ESSAY_TEXT } });
+
+      expect(gradingRequests).toHaveLength(1);
 
       await page.context().close();
     });

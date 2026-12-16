@@ -84,7 +84,7 @@ import com.zoonk.android.feature.questions.QuestionVerdict
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
-import com.zoonk.android.feature.questions.initialAnswer
+import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
@@ -115,8 +115,6 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
-import com.zoonk.android.ui.components.TaskSegment
-import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
@@ -186,6 +184,7 @@ internal fun RunFrame(
     note: (@Composable () -> Unit)? = null,
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
+    singlePage: Boolean = false,
     spokenTitle: Boolean = false,
     duel: Boolean = false,
     help: (@Composable () -> Unit)? = null,
@@ -215,7 +214,7 @@ internal fun RunFrame(
     val skip = LocalStudyBlockSkip.current
     val pickSound = rememberAnswerSounds(verdict?.isCorrect, place, duel)
 
-    SpreadScreen {
+    SpreadScreen(singlePage = singlePage) {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
 
@@ -353,38 +352,6 @@ internal val PAGE_PADDING = 8.dp
 /** The gap between a run's parts on its page. */
 internal val PAGE_SPACING = 16.dp
 
-@Composable
-internal fun RunSegments(
-    questions: List<Question>,
-    run: QuestionRun,
-) {
-    if (questions.isEmpty()) return
-    RunMeter(index = run.index, total = questions.size, segments(questions, run))
-}
-
-@Composable
-internal fun RunMeter(
-    index: Int,
-    total: Int,
-    segments: List<TaskSegment>,
-    done: Int = index,
-) {
-    val label = stringResource(R.string.practice_progress, minOf(index + 1, total), total)
-
-    RunHeader { TaskSegments(segments, contentDescription = label, done = done) }
-}
-
-/** A run's progress over its question, on the question's edges. */
-@Composable
-internal fun RunHeader(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.taskColumn().padding(bottom = 8.dp).then(modifier)) { content() }
-    }
-}
-
 /** [part] says what of the question this page draws: the question, or the learner's turn and feedback. */
 @Composable
 internal fun RunQuestion(
@@ -398,7 +365,7 @@ internal fun RunQuestion(
     inlineSet: Boolean,
     draft: Answer?,
     onDraft: (Answer?) -> Unit,
-    netScored: Boolean = false,
+    netScore: NetTally? = null,
 ) {
     val drill = question.drill
     val checked = run.phase as? RunPhase.Checked
@@ -412,10 +379,10 @@ internal fun RunQuestion(
     }
 
     if (part.showsScreen) {
-        if (netScored) SwipeScore(netTally(questions, run))
+        if (netScore != null) SwipeScore(netScore, words)
 
         if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
-            DrillNote(drill, openLesson, answered = checked != null)
+            DrillNote(drill, openLesson)
         }
     }
     if (part.showsScreen) {
@@ -437,7 +404,7 @@ internal fun RunQuestion(
     QuestionAnswer(
         question = question,
         words = words,
-        allowBlank = netScored,
+        allowBlank = netScore != null,
         check = checked?.let { AnswerCheck(it.answer, it.feedback.correctAnswer, it.feedback.isCorrect) },
         draft = draft,
         enabled = run.canAnswer,
@@ -542,7 +509,7 @@ internal fun AnswerActions(
     ask: @Composable () -> Unit,
     openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
-    notSureOnEvery: Boolean = false,
+    netScored: Boolean = false,
 ) {
     val phase = run.phase
     val answeredElsewhere = phase == RunPhase.AlreadyAnswered
@@ -568,14 +535,23 @@ internal fun AnswerActions(
         }
         if (answeredElsewhere) AlreadyAnsweredText()
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
-            notSureOffer(question, every = notSureOnEvery)?.takeUnless { done }?.let { offer ->
+            val canLeaveBlank = netScored && question.format != QuestionFormat.TrueFalse
+            val offer = notSureOffer(question.drill, canLeaveBlank || question.format == QuestionFormat.Typed || question.key != null)
+            if (!done && offer != null) {
                 NotSureButton(
                     onClick = { controls.submit(question, Answer.DontKnow, AnswerSender.NotSure) },
                     modifier = if (sender == AnswerSender.NotSure) Modifier.focusOnShow() else Modifier,
                     enabled = run.canAnswer,
                     busy = sender == AnswerSender.NotSure,
                     focusableWhenDisabled = sender != null,
-                    dontKnowYet = offer == NotSure.DontKnowYet,
+                    label =
+                        stringResource(
+                            when {
+                                offer == NotSure.Drill -> R.string.questions_drill_not_sure
+                                canLeaveBlank -> R.string.questions_leave_blank
+                                else -> R.string.questions_dont_know_yet
+                            },
+                        ),
                 )
             }
             // One button through Check and Continue, so focus stays on it as it changes.
@@ -636,7 +612,7 @@ internal fun runTutorScope(
     val checked = run.phase as? RunPhase.Checked
     return when {
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
-        !question.tutorAvailable -> null
+        !question.tutorAvailable || !question.isBankQuestion -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
     }
 }
@@ -689,7 +665,7 @@ internal fun runReportTarget(
     question: Question?,
     run: QuestionRun,
 ): FeedbackTarget? {
-    if (question == null || run.stage == DrillStage.Ideas) return null
+    if (question == null || !question.isBankQuestion || run.stage == DrillStage.Ideas) return null
     return FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(question.itemId))
 }
 
@@ -707,7 +683,7 @@ internal data class Draft(
 internal fun Draft?.answerFor(
     step: Int,
     question: Question?,
-): Answer? = this?.takeIf { it.step == step && it.itemId == question?.itemId }?.answer ?: question?.initialAnswer
+): Answer? = this?.takeIf { it.step == step && it.itemId == question?.itemId }?.answer
 
 /** A run belongs to the account that started it: another account signing in gets its own. */
 @Composable

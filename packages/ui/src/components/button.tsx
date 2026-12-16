@@ -47,7 +47,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground held-menu:bg-muted held-menu:text-foreground dark:hover:bg-muted/50 border-transparent [--button-variant:ghost]",
         // Underlined at rest: a touch screen has no hover to show it's a link.
-        link: "text-foreground decoration-foreground/30 hover:decoration-foreground inline h-auto min-h-0 rounded-sm border-0 p-0 text-start whitespace-normal underline underline-offset-4 [--button-variant:link] in-[p]:text-[length:inherit] has-data-[icon=inline-end]:pr-0 has-data-[icon=inline-start]:pl-0",
+        link: "text-foreground soft-link inline h-auto min-h-0 rounded-sm border-0 p-0 text-start whitespace-normal [--button-variant:link] in-[p]:text-[length:inherit] has-data-[icon=inline-end]:pr-0 has-data-[icon=inline-start]:pl-0",
         outline:
           "border-input hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground held-menu:bg-muted held-menu:text-foreground bg-transparent [--button-variant:outline]",
         secondary:

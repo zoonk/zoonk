@@ -14,6 +14,7 @@ import { NextIntlClientProvider, useExtracted } from "next-intl";
 import NextError from "next/error";
 import { useEffect, useState } from "react";
 import { PageErrorMessage } from "./page-error-message";
+import "@/app/utilities.css";
 
 type Catalog = { locale: SupportedLocale; messages: Record<string, unknown> };
 

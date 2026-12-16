@@ -84,6 +84,42 @@ describe("spoken answers", () => {
     expect(gradeSpokenAnswer.mock.calls[2]?.[0]).not.toHaveProperty("micStartupMs");
   });
 
+  it("resends the same failed take until a new recording or a change of mode", async () => {
+    allowMicrophone();
+    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({ status: "failed" });
+    openSpokenLesson({ gradeSpokenAnswer, step: spokenSentenceStep() });
+    await sayIt();
+    const retry = page.getByRole("button", { exact: true, name: "Try sending again" });
+
+    await expect.element(page.getByText("Not checked this time")).toBeVisible();
+
+    await retry.click();
+
+    await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(2);
+
+    expect(gradeSpokenAnswer.mock.calls[1]?.[0]).toStrictEqual(
+      gradeSpokenAnswer.mock.calls[0]?.[0],
+    );
+
+    expect(gradeSpokenAnswer.mock.calls[1]?.[0].audio).toBe(
+      gradeSpokenAnswer.mock.calls[0]?.[0].audio,
+    );
+
+    await sayIt();
+
+    await expect.element(retry).toBeVisible();
+
+    expect(gradeSpokenAnswer.mock.calls[2]?.[0].attemptId).not.toBe(
+      gradeSpokenAnswer.mock.calls[0]?.[0].attemptId,
+    );
+
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
+
+    await expect.element(retry).not.toBeInTheDocument();
+
+    await expect.element(page.getByText("Not checked this time")).not.toBeInTheDocument();
+  });
+
   it("keeps the way back in place, turned off, while a recording is checked", async () => {
     allowMicrophone();
     const pending = Promise.withResolvers<SpokenAnswerOutcome>();
@@ -128,7 +164,7 @@ describe("spoken answers", () => {
     });
 
     await expect
-      .element(page.getByRole("heading", { name: "You've used your free lessons" }))
+      .element(page.getByRole("heading", { name: "You’ve used your free lessons" }))
       .toBeVisible();
 
     await expect.element(page.getByText("more tomorrow", { exact: true })).toBeVisible();
@@ -144,11 +180,11 @@ describe("spoken answers", () => {
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
 
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     const bank = page.getByRole("group", { name: "Word bank" });
 
-    for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel\?$/iu]) {
+    for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel$/iu]) {
       // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
       await bank.getByRole("button", { name: word }).click();
     }
@@ -219,11 +255,11 @@ describe("spoken answers", () => {
 
     await sayIt();
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.timeoutMs.spoken + 1000);
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     const bank = page.getByRole("group", { name: "Word bank" });
 
-    for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel\?$/iu]) {
+    for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel$/iu]) {
       // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
       await bank.getByRole("button", { name: word }).click();
     }
@@ -257,7 +293,7 @@ describe("spoken answers", () => {
 
     await expect.element(blocked).toBeVisible();
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "I can't talk now" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "I can’t talk now" })).toBeVisible();
 
     allowMicrophone();
     await page.getByRole("button", { name: "Record" }).click();

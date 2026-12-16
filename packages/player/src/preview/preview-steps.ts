@@ -14,6 +14,7 @@ import { type ExerciseKind } from "@zoonk/core/player/contracts/exercise-content
 import {
   type ExerciseResources,
   serializeExerciseSteps,
+  withTileWords,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { DRAWN_PICTURE_SIZE } from "@zoonk/learn/_components/picture-box";
 import {
@@ -223,8 +224,10 @@ export function languageStep(
   const word = { ...RENT, ...(taught && { id: crypto.randomUUID(), ...taught }), audioUrl };
   const sentence: Sentence = { ...HOW_MUCH, audioUrl };
 
+  const languages = { language: "pt", targetLanguage: "en" };
+
   const [exercise] = serializeExerciseSteps({
-    languages: { language: "pt", targetLanguage: "en" },
+    languages,
     resources: pairWith(word, sentence),
     steps: [
       {
@@ -243,7 +246,7 @@ export function languageStep(
   }
 
   return {
-    exercise,
+    exercise: withTileWords({ exercise, lesson: languages }),
     id,
     kind,
     position: 0,

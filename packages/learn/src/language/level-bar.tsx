@@ -1,33 +1,31 @@
-import { cn } from "@zoonk/ui/lib/utils";
-import { CEFR_LEVELS } from "@zoonk/utils/cefr";
-import { getBandFill } from "./_utils/level-scale";
-
-const PERCENT = 100;
+import { MeterFill, MeterPart, MeterParts } from "@zoonk/ui/components/meter";
+import { CEFR_LEVELS, type CefrLevel } from "@zoonk/utils/cefr";
+import { DaySegment } from "../today/day-segments";
+import { getBandFill, getRangeStates } from "./_utils/level-scale";
 
 type LevelBarValue =
   | { range?: never; score: number }
-  /** The bands a skill's level lies within, lowest to highest, as indexes of `CEFR_LEVELS`. */
-  | { range: { high: number; low: number }; score?: never };
+  | { range: { high: CefrLevel; low: CefrLevel } | undefined; score?: never };
 
-function getFill({ band, range, score }: LevelBarValue & { band: number }): number {
-  if (range) {
-    return band >= range.low && band <= range.high ? 1 : 0;
-  }
-
-  return getBandFill({ band, score });
-}
-
-export function LevelBar({ className, ...value }: LevelBarValue & { className?: string }) {
+export function LevelBar({ range, score, start }: LevelBarValue & { start?: string }) {
   return (
-    <span aria-hidden="true" className={cn("flex h-1 gap-0.75", className)} data-slot="level-bar">
-      {CEFR_LEVELS.map((band, index) => (
-        <span className="bg-surface-3 flex-1 overflow-hidden rounded-xs" key={band}>
-          <span
-            className="bg-success block h-full"
-            style={{ width: `${getFill({ ...value, band: index }) * PERCENT}%` }}
-          />
-        </span>
-      ))}
-    </span>
+    <MeterParts as="span" className={start ? "my-2" : undefined} data-slot="level-bar">
+      {score === undefined
+        ? getRangeStates(range).map(({ id, state }) => (
+            <span className="relative flex min-w-1 flex-1" key={id}>
+              <DaySegment state={state} />
+              {id === start && (
+                <span className="bg-foreground text-background absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full px-1.5 font-mono text-xs leading-5 font-medium">
+                  {start}
+                </span>
+              )}
+            </span>
+          ))
+        : CEFR_LEVELS.map((level, band) => (
+            <MeterPart as="span" key={level}>
+              <MeterFill as="span" className="bg-success" share={getBandFill({ band, score })} />
+            </MeterPart>
+          ))}
+    </MeterParts>
   );
 }

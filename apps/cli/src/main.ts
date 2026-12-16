@@ -164,6 +164,7 @@ async function run(argv: string[]) {
     printJson(
       await runRepairPages({
         apply: command.apply,
+        body: command.body,
         path: command.path,
         send: (request) => sendJson({ file, origin, request }),
       }),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { namesAnyProduct, toNameKey, toRegistrableDomain, toVersionKey } from "./product-keys";
+import { namesAnyProduct, toNameKey, toVersionKey } from "./product-keys";
 
 describe(toNameKey, () => {
   it("gives the ways learners write a product one key", () => {
@@ -25,13 +25,6 @@ describe(toVersionKey, () => {
 
     expect(toVersionKey("Vista")).toBe("vista");
     expect(toVersionKey("3.12")).not.toBe(toVersionKey("3.1.2"));
-  });
-});
-
-describe(toRegistrableDomain, () => {
-  it("tells apart two sites hosted on one platform", () => {
-    expect(toRegistrableDomain("https://first.github.io/docs")).toBe("first.github.io");
-    expect(toRegistrableDomain("https://second.github.io/docs")).toBe("second.github.io");
   });
 });
 

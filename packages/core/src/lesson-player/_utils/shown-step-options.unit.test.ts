@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type PlayableLanguageStep } from "../playable-lesson";
 import { showStepOptions } from "./shown-step-options";
 
+const lesson = { language: "pt", targetLanguage: "en" };
 const SENTENCE = ["I", "like", "green", "apples"];
 const BANK = ["apples", "green", "I", "like", "red", "you"];
 
@@ -65,7 +66,7 @@ describe(showStepOptions, () => {
       };
 
       for (const seed of ["first", "second", "third", "fourth"]) {
-        const shown = showStepOptions({ seed, step });
+        const shown = showStepOptions({ lesson, seed, step });
 
         if (shown.kind !== "matchColumns") {
           throw new Error("Expected a matching step");
@@ -75,13 +76,13 @@ describe(showStepOptions, () => {
 
         expect(column.toSorted()).toStrictEqual(rights);
         expect(column.some((right, index) => right === rights[index])).toBe(false);
-        expect(showStepOptions({ seed, step })).toStrictEqual(shown);
+        expect(showStepOptions({ lesson, seed, step })).toStrictEqual(shown);
       }
     }
   });
 
   it("keeps a reading's sentence in its order, since apps check the arranged answer against it", () => {
-    const shown = showStepOptions({ seed: "sitting", step: reading });
+    const shown = showStepOptions({ lesson, seed: "sitting", step: reading });
 
     expect(words(shown, "sentence")).toStrictEqual(SENTENCE);
     expect(words(shown, "bank")).not.toStrictEqual(BANK);
@@ -114,7 +115,7 @@ describe(showStepOptions, () => {
     };
 
     const answers = Array.from({ length: 40 }, (_, index) =>
-      words(showStepOptions({ seed: `sitting-${index}`, step: greeting }), "bank").filter(
+      words(showStepOptions({ lesson, seed: `sitting-${index}`, step: greeting }), "bank").filter(
         (word) => word !== "こんばんは",
       ),
     );

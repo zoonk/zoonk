@@ -1,9 +1,12 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { type ExamAreaColorKey } from "../../../exams/exam-area-colors";
 import { type TrueFalseLabels } from "../../../library/exams/true-false-labels";
 import { type GoalPlan, loadPlacementPlan } from "../../_utils/goal-skill-graph";
+import { getAnswerTimeZone } from "../../_utils/owned-goal";
+import { getRequestInstant } from "../../facts/request-instant";
 import { loadWritingSkillIds } from "../../writing-skills";
 import { type FocusTestView } from "../focus-test-contract";
 import { type PlacementStatus } from "../placement-contract";
@@ -59,6 +62,13 @@ export type PlacementLoad = {
   state: PlacementState;
 };
 
+export async function readPlacementDay(goal: Goal) {
+  return getDateInTimeZone({
+    date: await getRequestInstant(),
+    timeZone: getAnswerTimeZone({ goal }),
+  });
+}
+
 type PlacementRead = {
   checkReadiness?: boolean;
   ignoreAttempt?: boolean;
@@ -66,6 +76,7 @@ type PlacementRead = {
   /** A level the request gave; the one stored on the goal otherwise. */
   ownLevel?: OwnLevel | null;
   plan?: GoalPlan;
+  today?: Date;
   userId: string;
   tx?: TransactionClient;
 };
@@ -121,7 +132,8 @@ async function loadPlacementFacts({
     seen: answersRead.seenItemIds.has(item.id) || answeredItems.has(item.id),
   }));
 
-  return { ...answersRead, build, exam, items, ownLevel };
+  const sortsOptions = exam.test?.record?.sitting?.sortsOptions === true;
+  return { ...answersRead, build, exam, items, ownLevel, sortsOptions };
 }
 
 type PlacementFacts = Awaited<ReturnType<typeof loadPlacementFacts>>;
@@ -133,6 +145,7 @@ export async function loadPlacementWithSummary({
   ignoreAttempt = false,
   ownLevel: requestedLevel,
   plan: goalPlan,
+  today,
   userId,
   tx = prisma,
 }: PlacementRead): Promise<PlacementLoad> {
@@ -159,7 +172,20 @@ export async function loadPlacementWithSummary({
   const plan = { ...livePlan, skills: livePlan.skills.filter((skill) => !written.has(skill.id)) };
   const skillIds = plan.skills.map((skill) => skill.id);
   const facts = await loadPlacementFacts({ exam, goalId, requestedLevel, skillIds, tx, userId });
-  const read = await loadLegacyPlacement({ checkReadiness, facts, plan, tx });
+
+  const read = await loadLegacyPlacement({
+    checkReadiness,
+    facts,
+    plan,
+    today:
+      today ??
+      getDateInTimeZone({
+        date: new Date(),
+        timeZone: getAnswerTimeZone({ goal: exam.test?.goal ?? null }),
+      }),
+    tx,
+  });
+
   read.state.result = await readPlacementResult({ goalId, placement: facts.exam.placement, tx });
   return read;
 }
@@ -171,18 +197,20 @@ async function checkFirstFocusQuestion({
   itemId: string | undefined;
   tx: TransactionClient;
 }): Promise<boolean> {
-  return (await loadQuestion(itemId, tx)) !== null;
+  return (await loadQuestion({ itemId, sortsOptions: true, tx })) !== null;
 }
 
 async function loadLegacyPlacement({
   checkReadiness,
   facts,
   plan,
+  today,
   tx,
 }: {
   checkReadiness: boolean;
   facts: PlacementFacts;
   plan: GoalPlan;
+  today: Date;
   tx: TransactionClient;
 }): Promise<PlacementLoad> {
   const skills = plan.skills;
@@ -208,7 +236,7 @@ async function loadLegacyPlacement({
 
   const askable = isAskable(turn);
 
-  const { questionStatuses, statuses } = readStatuses({
+  const { questionStatuses, questions, statuses } = readStatuses({
     answeredOnly,
     answers: confirmationAnswers,
     evidence,
@@ -217,6 +245,7 @@ async function loadLegacyPlacement({
     ownLevel,
     skills,
     testSkills,
+    today,
     turn,
   });
 
@@ -237,13 +266,15 @@ async function loadLegacyPlacement({
       statuses: questionStatuses,
     },
     firstSitting: turn?.progress.sitting?.kind === "first",
-    items,
+    items: questions,
     preparingSkillIds: build.preparingSkillIds,
     quickFormat,
     waitsForExam: build.waitsForExam,
   });
 
-  const next = askable ? await loadQuestion(found.item?.id, tx) : null;
+  const next = askable
+    ? await loadQuestion({ itemId: found.item?.id, sortsOptions: facts.sortsOptions, tx })
+    : null;
 
   const firstQuestionReady =
     checkReadiness && (await checkFirstFocusQuestion({ itemId: found.item?.id, tx }));

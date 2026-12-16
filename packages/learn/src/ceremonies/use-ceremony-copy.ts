@@ -8,6 +8,7 @@ import { BUDDY_GLASSES } from "../buddies/buddy-labels";
 import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 
 export type CeremonyMilestone = {
+  beltStartBrainPower?: number;
   id: string;
   /** The belt color, the buddy stage, the glasses, or `trapHunter:<boss>` for a badge. */
   key: string;
@@ -38,7 +39,7 @@ function useGlassesCopy(glasses: BuddyGlasses | null): Omit<CeremonyCopy, "actio
     case "retro":
       return { detail: t("For finishing 50 reviews."), title: t("Retro glasses!") };
     case "monocle":
-      return { detail: t("For winning your plan's last challenge."), title: t("A monocle!") };
+      return { detail: t("For winning your plan’s last challenge."), title: t("A monocle!") };
     case "diamond":
       return { detail: t("For asking your first question."), title: t("Diamond glasses!") };
     case "heart":
@@ -85,7 +86,7 @@ function useStageLine({ buddyName, key }: { buddyName: string; key: string }): s
   }
 }
 
-function useBeltCopy(color: BeltColor | null): Omit<CeremonyCopy, "action"> {
+function useBeltCopy(color: BeltColor | null, threshold?: number): Omit<CeremonyCopy, "action"> {
   const t = useExtracted();
   const format = useFormatter();
   const beltName = useBeltName();
@@ -95,8 +96,8 @@ function useBeltCopy(color: BeltColor | null): Omit<CeremonyCopy, "action"> {
   }
 
   return {
-    detail: t("You reached {points} Brain Power by learning.", {
-      points: format.number(getBeltStartBrainPower(color)),
+    detail: t("{points} Brain Power", {
+      points: format.number(threshold ?? getBeltStartBrainPower(color)),
     }),
     title: t("{belt}!", { belt: beltName(color) }),
   };
@@ -116,7 +117,7 @@ export function useCeremonyCopy({
   const buddyName = useBuddyName(buddy);
   const glasses = useGlassesCopy(toBuddyGlasses(milestone.key));
   const stageLine = useStageLine({ buddyName, key: milestone.key });
-  const belt = useBeltCopy(toBeltColor(milestone.key));
+  const belt = useBeltCopy(toBeltColor(milestone.key), milestone.beltStartBrainPower);
   const continueLabel = t("Continue");
 
   switch (milestone.kind) {
