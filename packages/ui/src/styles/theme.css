@@ -294,7 +294,10 @@
 }
 
 @utility task-header-row {
+  --task-control: var(--control-height);
+
   @variant max-lg {
+    --task-control: min(var(--control-height), 48px);
     gap: min(0.5rem, 8px);
     padding-block: min(0.5rem, 12px);
 
@@ -303,9 +306,8 @@
     }
 
     & :is([data-slot="task-close"], [data-size="icon-bar"]) {
-      --control-size: min(var(--control-height), 48px);
+      --control-size: var(--task-control);
       --icon-size: min(1.25rem, 28px);
-      margin-block: max(-0.25rem, -4px);
     }
 
     & [data-slot="task-close"] {

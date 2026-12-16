@@ -88,7 +88,12 @@ export function TestOutPreparing({
           <TestOutStart limit={limit} onStart={onStart} starting={starting} />
         )
       }
-      headerTitle={<TaskHeaderTitle title={t("Test: {chapter}", { chapter: title })} />}
+      headerTitle={
+        <TaskHeaderTitle
+          heading={!run || run.status === "failed"}
+          title={t("Test: {chapter}", { chapter: title })}
+        />
+      }
     >
       {run ? (
         <GenerationWait retryInBar kind="testOutQuestions" run={run}>
