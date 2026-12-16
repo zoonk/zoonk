@@ -95,9 +95,7 @@
   "onboarding_language_test_play": "a24dc77827aed32a87c3bbe6acb25cf64a6a7e05254694c2deb22b0a6e43cdb3",
   "onboarding_language_test_play_again": "0ef5c05be22119419ede52db09ac5e3fa6fe6a21c1818cf2b185cb6d8303aead",
   "onboarding_language_test_reading": "c077d2b97434eafda710e3c909b6ec95172d965c4192eb053e549fe7949624f9",
-  "onboarding_language_test_speaking": "00907f2b68c5fa08834f29dd191f65a64144ef228b20924683b88c46c747789f",
   "onboarding_language_test_use_app_in": "bb0ea541a5d8fe4c5b0f44e866f43a169417bbe30b47f61f1be9dbc20c1f1379",
-  "onboarding_language_test_writing": "d68212f3a4f4a4c2e2650f728b6a44d6db6e17ac5fe39d355205f733f8bba002",
   "onboarding_level_advanced": "19d1f86d8f3b7adb70c1bd712227cb8ff78938fb0f1c6cafefa0ae499efd46a1",
   "onboarding_level_advanced_description": "1f4838de130daffefe7df24518faa899d572cecbddf7f578a219d16c30eddeb4",
   "onboarding_level_basic": "67a64cf349d8e2337c48e9ff4bdc4857be16be67a1f6a9ee7a21195cb5600fc8",
@@ -541,8 +539,6 @@
     <string name="onboarding_language_test_play_again">Riascolta il messaggio</string>
     <string name="onboarding_language_test_reading">Lettura</string>
     <string name="onboarding_language_test_listening">Ascolto</string>
-    <string name="onboarding_language_test_speaking">Parlato</string>
-    <string name="onboarding_language_test_writing">Scrittura</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Stiamo creando il tuo piano</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->

@@ -4949,12 +4949,6 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "完了：{percent}"
 
-#: src/journey/plan-summary.tsx
-#: src/language/level-test/level-test-parts.tsx
-msgctxt "yaK5-i"
-msgid "Not tested yet"
-msgstr "未受験"
-
 #. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
@@ -5178,13 +5172,6 @@ msgstr "同時に進められる目標の数が上限に達しています。こ
 msgctxt "3y9DGg"
 msgid "Resume"
 msgstr "再開する"
-
-#: src/journey/standing-sheet.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zSuk_8"
-msgid "Your {language} level"
-msgstr "{language}のレベル"
 
 #: src/journey/standing-sheet.tsx
 #: src/mock/mock-result-plan.tsx
@@ -6496,6 +6483,11 @@ msgctxt "f6VAT_"
 msgid "Your listening answers set the starting level."
 msgstr "リスニングの回答をもとに開始レベルが決まりました。"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "yaK5-i"
+msgid "Not tested yet"
+msgstr "未受験"
+
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
 msgctxt "rO0aqI"
@@ -6517,6 +6509,11 @@ msgstr "アプリを{language}で使う"
 msgctxt "1JUjrI"
 msgid "Start at {level}"
 msgstr "{level}から始める"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "zSuk_8"
+msgid "Your {language} level"
+msgstr "{language}のレベル"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "8Wn8kL"
@@ -6614,16 +6611,23 @@ msgid "Your recent mistakes were typos, not a rule you’re missing. There’s n
 msgstr "最近の間違いは入力ミスで、ルールの理解不足ではありません。練習が必要な項目はありません。"
 
 #: src/language/progress/can-do-list.tsx
-#: src/language/unit/unit-sections.tsx
-msgctxt "ckVYxx"
-msgid "I can already…"
-msgstr "できるようになったこと…"
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "スキル"
+
+#. [stat-placeholder] A stat without a value yet
+#: src/language/progress/level-value.tsx
+msgctxt "lessonLevelPending"
+msgid "Not yet"
+msgstr "まだありません"
 
 #: src/language/progress/level-value.tsx
-msgctxt "slNkkm"
-msgid "goal"
-msgstr "目標"
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "oEQjpO"
+msgid "Lesson level"
+msgstr "レッスンレベル"
 
+#: src/language/progress/level-value.tsx
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "jnRTbQ"
 msgid "Goal {level}"
@@ -6650,26 +6654,6 @@ msgid "Estimated writing level: {level}"
 msgstr "ライティングの推定レベル：{level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "-OF3zL"
-msgid "Listening went up to {level}"
-msgstr "リスニングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "msgwoN"
-msgid "Reading went up to {level}"
-msgstr "リーディングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "rkXFzw"
-msgid "Speaking went up to {level}"
-msgstr "スピーキングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "NRJ7bO"
-msgid "Writing went up to {level}"
-msgstr "ライティングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
 msgstr "開始時より上がっています"
@@ -6679,11 +6663,10 @@ msgctxt "-OMMIa"
 msgid "down since you started"
 msgstr "開始時より下がっています"
 
-#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "4DuYAS"
-msgid "{skills} went up"
-msgstr "{skills}のレベルが上がりました"
+msgctxt "JinbRe"
+msgid "Practice estimates"
+msgstr "練習用の推定レベル"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "gShZPM"
@@ -6867,6 +6850,11 @@ msgstr "語彙"
 msgctxt "-o0CFi"
 msgid "All mistakes"
 msgstr "すべての間違い"
+
+#: src/language/unit/unit-sections.tsx
+msgctxt "ckVYxx"
+msgid "I can already…"
+msgstr "できるようになったこと…"
 
 #: src/language/unit/unit-sections.tsx
 msgctxt "P_b2Sz"
