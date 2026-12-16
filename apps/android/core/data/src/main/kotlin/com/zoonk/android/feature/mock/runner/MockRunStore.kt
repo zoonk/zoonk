@@ -258,6 +258,9 @@ class MockRunStore(
         blockId: String,
     ): DraftHandle<List<MockDraft>> = drafts.open(session, "mock:$blockId", ListSerializer(MockDraft.serializer()))
 
+    /** The app's, so answers still waiting when the mock's screen goes are sent too. */
+    val saveScope get() = cache.scope
+
     suspend fun save(
         blockId: String,
         draft: MockDraft,

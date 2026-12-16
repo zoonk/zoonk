@@ -297,6 +297,24 @@ final class MockDraftQueueTests: XCTestCase {
     XCTAssertEqual(queue.status, .saved)
   }
 
+  func testLeavingSendsTheCorrectionStillWaitingBehindASlowAnswer() async {
+    let gate = TestGate()
+    var saved: [MockDraft] = []
+    let queue = MockDraftQueue { draft in
+      await gate.wait()
+      saved.append(draft)
+      return .stored
+    }
+
+    queue.add(draft("a", .choice(0)))
+    queue.add(draft("a", .choice(1)))
+    queue.stop()
+    gate.open()
+    await queue.idle()
+
+    XCTAssertEqual(saved.map(\.answer), [.choice(0), .choice(1)])
+  }
+
   func testABlankDraftIsNotAnswered() {
     XCTAssertFalse(draft("a", nil).isAnswered)
     XCTAssertFalse(draft("a", .text("  \n")).isAnswered)

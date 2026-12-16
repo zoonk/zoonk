@@ -174,12 +174,8 @@ final class OnboardingStoreTests: XCTestCase {
     await server.serve(Self.draft(prompt: "Spanish", goalsLeft: 1))
     await card.refresh()
     await server.serve(Self.draft(prompt: "Spanish, fixed", goalsLeft: 1))
-    saving.cancel()
     await server.releaseHeldEdit()
-    do {
-      try await saving.value
-      XCTFail("The closed editor must not act on the saved change")
-    } catch is CancellationError {}
+    try await saving.value
 
     XCTAssertEqual(card.value?.prompt, "Spanish, fixed", "The read doesn't hide the fix")
     XCTAssertEqual(card.freshState, .loading, "The edit's room may be older than the read's")

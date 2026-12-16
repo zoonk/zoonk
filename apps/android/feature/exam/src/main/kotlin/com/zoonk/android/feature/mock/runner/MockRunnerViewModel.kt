@@ -149,7 +149,7 @@ class MockRunnerViewModel(
 ) : ViewModel() {
     private val owner: AuthenticatedSession? = sessions.current
     private val unsent = owner?.let { store.unsent(it, blockId) }
-    private val queue = MockSaveQueue(scope = viewModelScope, send = ::send, onPendingChange = ::keepOnDevice)
+    private val queue = MockSaveQueue(scope = store.saveScope, send = ::send, onPendingChange = ::keepOnDevice)
     private var questionTimeUp = isLastQuestionExpired(opened.view)
     private val kept = opened.keptHere
     private val run = MutableStateFlow(start(opened.view, kept))
@@ -248,6 +248,8 @@ class MockRunnerViewModel(
     fun timeOutQuestion() = move(run.value.position + 1, timedOut = true)
 
     fun retrySaves() = queue.retryNow()
+
+    override fun onCleared() = queue.finish()
 
     private var leavingOn: Int? = null
 

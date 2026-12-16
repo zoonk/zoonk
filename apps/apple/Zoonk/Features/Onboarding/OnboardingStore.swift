@@ -19,7 +19,7 @@ final class OnboardingStore {
   @ObservationIgnored private var onboardings: [String: Resource<GoalOnboarding>] = [:]
   @ObservationIgnored private var planLinks: [String: Resource<Components.Schemas.PlanLink>] = [:]
   @ObservationIgnored private var revealNexts: [String: Resource<GoalNext>] = [:]
-  /// What the learner answered, fixed or finished, which saves even when they leave while it's on its way.
+  /// What the learner answered or finished, which saves even when they leave while it's on its way.
   @ObservationIgnored private let saves: LearnerSaves
 
   init(clients: APIClientFactory, cache: AppCache, session: SessionStore) {
@@ -125,13 +125,15 @@ final class OnboardingStore {
     let card = draft(id: draftID)
     let shown = card.revision
 
-    _ = try await cache.learnerWrite(through: saves) { [api] identity in
-      try await api.revise(id: draftID, edit: draftEdit, token: identity.bearerToken)
-    } settled: { [self] outcome in
-      switch outcome {
-      case .success(let revised): show(revised, since: shown)
-      case .failure: card.invalidate()
+    do {
+      let revised = try await cache.onboardingWrite { [api] identity in
+        try await api.revise(id: draftID, edit: draftEdit, token: identity.bearerToken)
       }
+
+      show(revised, since: shown)
+    } catch let failure as OnboardingError {
+      card.invalidate()
+      throw failure
     }
   }
 
@@ -602,14 +604,15 @@ final class OnboardingStore {
   }
 
   func finishLanguageTest(goalID: String, attemptID: String?) async throws -> PlacementTestResult? {
-    try await cache.learnerWrite(
+    let result = try await cache.learnerWrite(
       through: saves, invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
     ) { [api] identity in
       try await api.finishLanguageTest(
         goalID: goalID, attemptID: attemptID, token: identity.bearerToken)
-    } settled: { [self] outcome in
-      if case .success = outcome { onboarding(goalID: goalID).invalidate() }
     }
+
+    onboarding(goalID: goalID).invalidate()
+    return result
   }
 
   /// A goal made from a draft's card. A create the server answered changes the draft only if it made
@@ -664,25 +667,13 @@ extension AppCache {
 
   /// What the learner answered, finished or started over, which saves even when its screen closes
   /// first (`LearnerSaves`), so what it changes is read again once the server has it, never by a leave
-  /// that cut the request short. `settled` changes what the store keeps, there either way.
+  /// that cut the request short.
   func learnerWrite<Value: Sendable>(
-    through saves: LearnerSaves, invalidating domains: Set<DataDomain> = [],
-    _ write: @escaping @MainActor (AuthenticatedSession) async throws -> Value,
-    settled: @escaping @MainActor (Result<Value, OnboardingError>) -> Void = { _ in }
+    through saves: LearnerSaves, invalidating domains: Set<DataDomain>,
+    _ write: @escaping @MainActor (AuthenticatedSession) async throws -> Value
   ) async throws -> Value {
-    let result = await saves.save {
-      let result = await self.onboardingMutation(invalidating: domains, write)
-
-      switch result {
-      case .done(let outcome): settled(outcome)
-      case .failed(let error): settled(.failure(.failed(error)))
-      case .obsolete: break
-      }
-
-      return result
-    }
-
-    return try Self.onboardingValue(result)
+    try Self.onboardingValue(
+      await saves.save { await self.onboardingMutation(invalidating: domains, write) })
   }
 
   private func onboardingMutation<Value: Sendable>(

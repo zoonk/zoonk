@@ -522,11 +522,12 @@ struct ChallengeScreen: View {
     } catch let error as APIError {
       if error == .unauthorized {
         await session.expire(identity)
-      } else if session.authenticatedSession != identity {
+      } else if session.authenticatedSession != identity || Task.isCancelled {
         return
       }
       load = .failed(error)
     } catch {
+      guard !Task.isCancelled else { return }
       load = .failed(.unavailable)
     }
   }

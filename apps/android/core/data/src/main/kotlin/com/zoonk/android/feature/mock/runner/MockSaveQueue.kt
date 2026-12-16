@@ -52,7 +52,8 @@ enum class SendResult { Stored, Refused, Unreachable, Stop }
  * lands after a newer one, and retries one that couldn't reach the server, with a growing wait,
  * before what follows. A newer answer to a question still waiting replaces the older one, since
  * each holds everything about its question. [onPendingChange] runs whenever [pending] changes, so
- * the device can keep it. Call it on the main thread.
+ * the device can keep it. Once the screen leaves ([finish]), it sends what's waiting and then ends. Call it on the main
+ * thread, on a [scope] that outlives the screen.
  */
 class MockSaveQueue(
     private val scope: CoroutineScope,
@@ -68,6 +69,7 @@ class MockSaveQueue(
         private set
     private var retry: Job? = null
     private var stopped = false
+    private var finishing = false
     private val state = MutableStateFlow(DraftSaveStatus.Saved)
 
     val status: StateFlow<DraftSaveStatus> = state.asStateFlow()
@@ -81,7 +83,7 @@ class MockSaveQueue(
         get() = (listOfNotNull(sending) + waiting).associateBy(MockDraft::itemId).values.toList()
 
     fun add(draft: MockDraft) {
-        if (stopped) return
+        if (stopped || finishing) return
         val index = waiting.indexOfFirst { it.itemId == draft.itemId }
         if (index == -1) waiting += draft else waiting[index] = draft
         onPendingChange()
@@ -107,6 +109,20 @@ class MockSaveQueue(
         sendNext()
     }
 
+    /** The screen is gone. What can't reach the server stays on the device for the mock's next opening. */
+    fun finish() {
+        finishing = true
+        if (retry != null) stop()
+    }
+
+    private fun stop() {
+        stopped = true
+        retry?.cancel()
+        retry = null
+        waiting.clear()
+        settle()
+    }
+
     private fun sendNext() {
         if (sending != null || retry != null || stopped) return settle()
         val draft = waiting.removeFirstOrNull() ?: return settle()
@@ -116,6 +132,10 @@ class MockSaveQueue(
             val result = send(draft)
             sending = null
             when (result) {
+                SendResult.Unreachable if finishing -> {
+                    stop()
+                }
+
                 SendResult.Unreachable -> {
                     // First in line again, unless a newer answer to its question replaced it meanwhile.
                     if (waiting.none { it.itemId == draft.itemId }) waiting.add(0, draft)
@@ -124,9 +144,7 @@ class MockSaveQueue(
                 }
 
                 SendResult.Stop -> {
-                    stopped = true
-                    waiting.clear()
-                    settle()
+                    stop()
                 }
 
                 SendResult.Stored, SendResult.Refused -> {

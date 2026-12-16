@@ -417,6 +417,9 @@ class MindMapStore(
         return revision != before
     }
 
+    /** The app's, so a picture the learner picked a file for is written once its screen is gone too. */
+    val pictureScope get() = cache.scope
+
     suspend fun picture(
         session: AuthenticatedSession?,
         url: String,
