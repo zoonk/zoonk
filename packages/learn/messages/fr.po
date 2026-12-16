@@ -11753,7 +11753,7 @@ msgstr "partie entière supérieure de"
 #: src/rich-text/use-spoken-text.ts
 msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
-msgstr "{value} parmi {base}"
+msgstr "{base} parmi {value}"
 
 #. Screen reader words for logical disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts

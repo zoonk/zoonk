@@ -611,7 +611,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ parmi %2$@"
+            "value" : "%2$@ parmi %1$@"
           }
         },
         "it" : {

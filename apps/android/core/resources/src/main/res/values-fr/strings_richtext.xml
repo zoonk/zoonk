@@ -18,7 +18,7 @@
   "richtext_math_boxed": "2fb371861087dcb8204376c7616367c7905dc7c4f173561366afa03d26f0c713",
   "richtext_math_cancelled": "0be95c6aa3867aece59b37a8cfd550d98985c0b0b44affe25fbe035bc949d3fa",
   "richtext_math_ceiling": "10f6f86261db172761dada1c9c537d98ebcf6f8f7bf35b0405bc7ee73abce094",
-  "richtext_math_choose": "0a3b996bf33be0d8ec20ca920bf334c002de9b11f3358720aa29b323d7c4049c",
+  "richtext_math_choose": "90d61799676a4dff253181145fa43850875d8f0c87fbe52828432eeab78a2c73",
   "richtext_math_cube_root": "b1a62cf1d48a8b0014ea2a1f4018456b25e58e93098c2ffb2991cdc6e26a3039",
   "richtext_math_cubed": "3504efa72e143bbd4d61ed2845cd64f8a9a62ddb99c0dfba9c33bfffc0535dcc",
   "richtext_math_dot": "710be6c5aa6f8d051852808ba556c3a87d2eb39586dc3004f281500972ae3bac",
@@ -100,7 +100,7 @@
     <!-- Screen reader words for an actuarial angle in a formula. -->
     <string name="richtext_math_actuarial">%1$s avec une barre en haut et à droite</string>
     <!-- Screen reader words for a binomial coefficient in a formula. -->
-    <string name="richtext_math_choose">%1$s parmi %2$s</string>
+    <string name="richtext_math_choose">%2$s parmi %1$s</string>
     <!-- Screen reader words for a label above a symbol in a formula. -->
     <string name="richtext_math_above">%1$s au-dessus de %2$s</string>
     <!-- Screen reader words for a label below a symbol in a formula. -->
