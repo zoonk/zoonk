@@ -491,3 +491,11 @@ model ChapterMindMap {
 
   @@map("chapter_mind_maps")
 }
+
+/// First lesson versions that use reading exercises for a language without an enabled runner.
+model CodeLanguageDemand {
+  language String @id
+  lessons  Int
+
+  @@map("code_language_demand")
+}
