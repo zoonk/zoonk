@@ -59,6 +59,7 @@ public enum AppStoreSubscriptionAlert: Equatable {
 @Observable
 public final class AppStoreSubscriptionStore {
   public private(set) var alert: AppStoreSubscriptionAlert?
+  public private(set) var isPurchasing = false
   public private(set) var isRestoring = false
 
   private let client: any AppStoreSubscriptionClient
@@ -68,8 +69,26 @@ public final class AppStoreSubscriptionStore {
     self.client = client
   }
 
-  /// True only when Plus reached the owner that is still signed in.
-  public func handlePurchase(
+  /// One purchase at a time across the app's windows, so a second tap never pays twice. True only
+  /// when Plus reached the owner that is still signed in.
+  public func purchase(
+    _ buy: @MainActor () async -> AppStoreSubscriptionPurchaseOutcome,
+    owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
+    synchronize:
+      @escaping @MainActor @Sendable (String, String?) async
+      -> AccountSubscriptionSynchronizationResult
+  ) async -> Bool {
+    guard !isPurchasing else {
+      return false
+    }
+
+    isPurchasing = true
+    defer { isPurchasing = false }
+
+    return await handlePurchase(await buy(), owner: owner, synchronize: synchronize)
+  }
+
+  func handlePurchase(
     _ outcome: AppStoreSubscriptionPurchaseOutcome,
     owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
     synchronize:

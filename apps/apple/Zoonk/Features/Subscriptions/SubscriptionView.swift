@@ -3,10 +3,8 @@ import SwiftUI
 
 struct SubscriptionScreen: View {
   @Environment(\.dismiss) private var dismiss
-  @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
-  @Environment(SettingsStore.self) private var settings
 
   var body: some View {
     NavigationStack {
@@ -15,34 +13,8 @@ struct SubscriptionScreen: View {
           AccountUnavailable()
         } else if session.state == .restoring {
           ProgressView()
-        } else if !isGuest, let account = session.account,
-          let appAccountToken = UUID(uuidString: account.user.id)
-        {
-          SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)
         } else {
-          ScrollView {
-            SubscriptionMarketingContent(
-              freePlan: settings.freePlan, viewer: isGuest ? .guest : .visitor
-            )
-            .scenePadding()
-          }
-          .loads(settings.freePlan, refreshable: false)
-          .bottomBar {
-            Button {
-              router.present(.signIn)
-            } label: {
-              if isGuest {
-                Text(
-                  "Create a free account", tableName: "Subscriptions")
-              } else {
-                Text(
-                  "Log in", tableName: "Subscriptions",
-                  comment: "Asks a visitor to log in before subscribing")
-              }
-            }
-            .buttonStyle(.mainAction)
-            .keyboardShortcut(.defaultAction)
-          }
+          SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)
         }
       }
       .subscriptionPageTitle()
@@ -50,8 +22,9 @@ struct SubscriptionScreen: View {
     }
   }
 
-  private var isGuest: Bool {
-    learner.summary.value?.identity.isAnonymous == true
+  private var appAccountToken: UUID? {
+    guard learner.summary.value?.identity.isAnonymous != true else { return nil }
+    return session.account.flatMap { UUID(uuidString: $0.user.id) }
   }
 }
 
@@ -70,13 +43,19 @@ private struct SubscriptionHeader: View {
 }
 
 struct SubscriptionView: View {
+  @Environment(\.purchase) private var purchase
   @Environment(AppStoreSubscriptionStore.self) private var subscriptions
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(SettingsStore.self) private var settings
   @State private var openedPlan: AccountSubscription?
   @State private var boughtHere = false
+  @State private var pickedPlan = AppStoreSubscriptionProduct.plusMonthly
+  @State private var isPaymentPending = false
+  @State private var isSigningIn = false
 
-  let appAccountToken: UUID
+  /// Nil for a visitor and a guest, who log in before they subscribe.
+  let appAccountToken: UUID?
   let restorePlacement: ToolbarItemPlacement
 
   var body: some View {
@@ -95,7 +74,7 @@ struct SubscriptionView: View {
     // Plus bought elsewhere since the account was read must show as the plan, not as an offer to
     // pay twice.
     .loads(settings.webPlus, refreshable: false)
-    .task {
+    .task(id: appAccountToken) {
       await session.reconcileSynchronizedCredential()
       openedPlan = session.account?.account.subscription
     }
@@ -132,45 +111,101 @@ struct SubscriptionView: View {
       boughtHere: boughtHere)
   }
 
+  private var viewer: PlusViewer {
+    if appAccountToken == nil {
+      return learner.summary.value?.identity.isAnonymous == true ? .guest : .visitor
+    }
+
+    return settings.allowance.value?.tier == .free ? .free : .subscribed
+  }
+
   private var offer: some View {
-    SubscriptionStoreView(productIDs: AppStoreSubscriptionProduct.productIDs) {
-      SubscriptionMarketingContent(
-        freePlan: settings.freePlan,
-        viewer: settings.allowance.value?.tier == .free ? .free : .subscribed,
-        allowance: settings.allowance.value
-      )
-      // StoreKit makes its filled capsule the button style of everything in the store, so a
-      // question's row would be drawn as one.
-      .buttonStyle(.borderless)
+    PlusOfferPage(
+      plans: settings.plusPlans, picked: $pickedPlan, canPick: !isPaymentPending,
+      freePlan: settings.freePlan, viewer: viewer, allowance: settings.allowance.value,
+      signIn: { isSigningIn = true }
+    )
+    .disabled(subscriptions.isPurchasing)
+    .bottomBar {
+      if !settings.plusPlans.state.hasNoPlans {
+        subscribeAction
+      }
     }
-    .subscriptionStoreControlStyle(PlusStoreControls(), placement: .buttonsInBottomBar)
-    .storeButton(.hidden, for: .cancellation)
-    .storeButton(.hidden, for: .restorePurchases)
-    .storeButton(.visible, for: .policies)
-    .subscriptionStorePolicyDestination(url: AccountLinks.terms, for: .termsOfService)
-    .subscriptionStorePolicyDestination(url: AccountLinks.privacy, for: .privacyPolicy)
-    .inAppPurchaseOptions { _ in
-      [.appAccountToken(appAccountToken)]
+    // Over the offer, so signing in leads back to it with the plan still picked.
+    .sheet(isPresented: $isSigningIn) {
+      AccountSheet(signsIn: true)
+        .zoonkSheet()
     }
-    .onInAppPurchaseStart { product in
-      boughtHere = true
-      UsageAnalytics.track(.subscriptionCheckoutStarted(.init(productID: product.id)))
+    .loads(settings.allowance, settings.freePlan, settings.plusPlans, refreshable: false)
+    .toolbar {
+      if appAccountToken != nil {
+        ToolbarItem(placement: restorePlacement) {
+          restorePurchasesButton
+        }
+      }
     }
-    .onInAppPurchaseCompletion { _, result in
-      boughtHere = await subscriptions.handlePurchase(
-        StoreKitSubscriptionClient.purchaseOutcome(from: result),
+  }
+
+  private var pendingLine: String? {
+    isPaymentPending
+      ? String(
+        localized: "Your payment is pending. Plus starts once the App Store confirms it.",
+        table: "Subscriptions",
+        comment:
+          "Over the Subscribe button, after buying Plus when the payment waits for a parent's or a bank's approval"
+      ) : nil
+  }
+
+  /// What a tap buys stays over the button wherever the page is scrolled. The button fills the bar
+  /// on every width, under the price centered over it.
+  private var subscribeAction: some View {
+    let plan = settings.plusPlans.value?.plan(pickedPlan)
+
+    return VStack(spacing: 8) {
+      if let pendingLine {
+        Text(pendingLine)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.center)
+      } else {
+        PlanPrice(plan: plan)
+      }
+
+      BusyButton(isBusy: subscriptions.isPurchasing) {
+        if let plan { subscribe(to: plan) }
+      } label: {
+        Text("Subscribe", tableName: "Subscriptions")
+      }
+      .buttonStyle(.mainAction)
+      .environment(\.mainActionFillsRow, true)
+      .disabled(plan == nil || isPaymentPending)
+    }
+    .announcesStatus(pendingLine)
+  }
+
+  private func subscribe(to plan: Product) {
+    guard let appAccountToken else {
+      isSigningIn = true
+      return
+    }
+
+    boughtHere = true
+    UsageAnalytics.track(.subscriptionCheckoutStarted(.init(productID: plan.id)))
+
+    Task {
+      boughtHere = await subscriptions.purchase(
+        {
+          let outcome = await StoreKitSubscriptionClient.purchaseOutcome {
+            try await purchase(plan, options: [.appAccountToken(appAccountToken)])
+          }
+          if case .pending = outcome { isPaymentPending = true }
+          return outcome
+        },
         owner: { session.subscriptionOwner },
         synchronize: { signedTransaction, expectedAccountID in
           await session.synchronizeAppleSubscription(
             signedTransaction: signedTransaction,
             expectedAccountID: expectedAccountID)
         })
-    }
-    .loads(settings.allowance, settings.freePlan, refreshable: false)
-    .toolbar {
-      ToolbarItem(placement: restorePlacement) {
-        restorePurchasesButton
-      }
     }
   }
 
@@ -317,51 +352,37 @@ struct SubscriptionView: View {
   }
 }
 
-/// StoreKit's plan picker with the price and "Subscribe" drawn as main draws them: StoreKit fixes
-/// the type and ink of its own button and renewal terms, and those terms are too faint to read.
-/// StoreKit keeps the button in the bottom bar only for a style with the picker's placement. The
-/// button fills the bar on every width, under the price centered over it.
-private struct PlusStoreControls: SubscriptionStoreControlStyle {
-  typealias Placement = PickerSubscriptionStoreControlStyle.Placement
+/// The picked plan's price with how often it's paid; while prices load, the room it will take.
+private struct PlanPrice: View {
+  let plan: Product?
 
-  func makeBody(configuration: Configuration) -> some View {
-    SubscriptionStorePicker {
-      ForEach(configuration.options) { option in
-        SubscriptionPickerOption(option)
-      }
-    } confirmation: { option in
-      VStack(spacing: 8) {
-        FactSegments(facts: [price(of: option)])
-          .typeStyle(.body.weight(.medium))
-
-        Button(action: option.subscribe) {
-          Text("Subscribe", tableName: "Subscriptions")
-        }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .environment(\.mainActionFillsRow, true)
-      }
-    }
+  var body: some View {
+    FactSegments(facts: [
+      FactSegments.Fact(
+        text: price, unit: per, spoken: per.map { "\(price) \($0)" })
+    ])
+    .typeStyle(.body.weight(.medium))
+    .multilineTextAlignment(.center)
+    .redacted(reason: plan == nil ? .placeholder : [])
+    .accessibilityHidden(plan == nil)
   }
 
-  private func price(of option: Configuration.Option) -> FactSegments.Fact {
-    let period = option.subscriptionPeriod
-    let per: String? =
-      switch (period?.unit, period?.value) {
-      case (.month, 1):
-        String(
-          localized: "per month", table: "Subscriptions",
-          comment: "After a plan's price, such as “$9.90 per month”")
-      case (.year, 1):
-        String(
-          localized: "per year", table: "Subscriptions",
-          comment: "After a plan's price, such as “$99.00 per year”")
-      default: nil
-      }
+  private var price: String {
+    plan?.displayPrice ?? PlusPlans.placeholderPrice
+  }
 
-    return FactSegments.Fact(
-      text: option.displayPrice, unit: per,
-      spoken: per.map { "\(option.displayPrice) \($0)" })
+  private var per: String? {
+    switch plan?.id {
+    case AppStoreSubscriptionProduct.plusMonthly:
+      String(
+        localized: "per month", table: "Subscriptions",
+        comment: "After a plan's price, such as “$9.90 per month”")
+    case AppStoreSubscriptionProduct.plusYearly:
+      String(
+        localized: "per year", table: "Subscriptions",
+        comment: "After a plan's price, such as “$99.00 per year”")
+    default: nil
+    }
   }
 }
 
@@ -392,72 +413,255 @@ private enum PlusViewer {
   case subscribed
 }
 
-private struct SubscriptionMarketingContent: View {
+/// Plus leads with its plans, over what the learner has for free: Subscribe is always in the bar, so
+/// the plans it buys are on the first screen at every text size.
+private struct PlusOfferPage: View {
+  let plans: Resource<PlusPlans>
+  @Binding var picked: Product.ID
+  let canPick: Bool
   let freePlan: Resource<FreePlan>
   let viewer: PlusViewer
-  var allowance: PlanAllowance?
+  let allowance: PlanAllowance?
+  let signIn: () -> Void
 
   var body: some View {
     let current = viewer == .free ? allowance.flatMap(FreeAllowanceCard.init) : nil
 
-    VStack(alignment: .leading, spacing: 24) {
-      SubscriptionHeader()
-
-      current
-
-      VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "Plus", tableName: "Subscriptions",
-          comment:
-            "The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have."
-        )
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-
-        Text(
-          "Every goal\u{00A0}· every lesson",
-          tableName: "Subscriptions",
-          comment: "What Zoonk Plus includes, in one line"
-        )
-        .typeStyle(.section.weight(.regular))
-        .foregroundStyle(.mutedForeground)
+    ZoonkList {
+      Section {
+        SubscriptionHeader()
       }
 
-      PlusBenefits()
+      card {
+        PlusCard(plans: plans, picked: $picked, canPick: canPick)
+      }
+
+      if let current {
+        card { current }
+      }
 
       switch freePlan.state {
       case .loaded(let limits):
         if viewer != .subscribed, current == nil {
-          FreePlanCard(limits: limits, viewer: viewer)
+          card {
+            FreePlanCard(limits: limits, viewer: viewer, signIn: signIn)
+          }
         }
 
         PlusQuestions(limits: limits, viewer: viewer)
       case .failed, .empty:
-        VStack(alignment: .leading, spacing: 8) {
-          Text(
-            "We couldn’t load what the free plan includes.", tableName: "Subscriptions",
-            comment: "The free plan's limits failed to load on the Plus screen"
-          )
-          .foregroundStyle(.mutedForeground)
-
-          Button {
-            Task { await freePlan.refresh() }
-          } label: {
-            Text(
-              "Try again", tableName: "Subscriptions", comment: "Loads the free plan's limits again"
-            )
+        card {
+          LoadRetry(
+            message: Text(
+              "We couldn’t load what the free plan includes.", tableName: "Subscriptions",
+              comment: "The free plan's limits failed to load on the Plus screen")
+          ) {
+            await freePlan.refresh()
           }
-          .buttonStyle(.outline)
         }
       case .idle, .loading:
         EmptyView()
       }
+
+      Section {
+        PolicyLinks()
+      }
     }
-    .frame(maxWidth: 560, alignment: .leading)
-    .frame(maxWidth: .infinity)
-    .padding(.horizontal)
+    // The price in the bar stays readable over the page scrolling under it.
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
+  /// A list row's buttons act as one; in a card each acts on its own.
+  private func card(@ViewBuilder _ content: () -> some View) -> some View {
+    Section {
+      content()
+        .buttonStyle(.borderless)
+        .listRowSeparator(.hidden)
+        .rowInsets(.all, 0)
+    }
+  }
+}
+
+private struct LoadRetry: View {
+  let message: Text
+  let retry: () async -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      message
+        .foregroundStyle(.mutedForeground)
+
+      Button {
+        Task { await retry() }
+      } label: {
+        Text(
+          "Try again", tableName: "Subscriptions",
+          comment: "Loads the prices or the free plan's limits again")
+      }
+      .buttonStyle(.outline)
+    }
+  }
+}
+
+/// The links App Review asks for beside a subscription.
+private struct PolicyLinks: View {
+  var body: some View {
+    AccessibilityStack(spacing: 20, stackedSpacing: 12) {
+      Link(destination: AccountLinks.terms) {
+        Text(
+          "Terms of Service", tableName: "Account", comment: "Link to the terms of service"
+        )
+        .softLink()
+      }
+
+      Link(destination: AccountLinks.privacy) {
+        Text("Privacy Policy", tableName: "Account", comment: "Link to the privacy policy")
+          .softLink()
+      }
+    }
+    .typeStyle(.note)
+    .buttonStyle(.borderless)
+    .foregroundStyle(.mutedForeground)
+  }
+}
+
+/// Main's Plus card: the plans to pick from, both prices and what a year saves in sight, over what
+/// Plus includes.
+private struct PlusCard: View {
+  let plans: Resource<PlusPlans>
+  @Binding var picked: Product.ID
+  /// False while a payment waits for approval, which the pick has to keep matching.
+  let canPick: Bool
+
+  var body: some View {
+    GroupBox {
+      VStack(alignment: .leading, spacing: 16) {
+        switch plans.state {
+        case .loaded(let plans):
+          choice(plans)
+        case .idle, .loading:
+          choice(nil)
+        case .failed, .empty:
+          LoadRetry(
+            message: Text(
+              "We couldn’t load the prices.", tableName: "Subscriptions",
+              comment: "On the Plus card, when the App Store didn't answer with the plans' prices")
+          ) {
+            await plans.refresh()
+          }
+        }
+
+        Divider()
+
+        Text(
+          "Every goal\u{00A0}· every lesson", tableName: "Subscriptions",
+          comment: "What Zoonk Plus includes, in one line"
+        )
+        .typeStyle(.body.weight(.medium))
+
+        PlusBenefits()
+      }
+      .padding(.top, 8)
+    } label: {
+      Text(
+        "Plus", tableName: "Subscriptions",
+        comment:
+          "The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have."
+      )
+      .typeStyle(.section)
+      .accessibilityAddTraits(.isHeader)
+    }
+  }
+
+  private func choice(_ plans: PlusPlans?) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      DividedRows {
+        ForEach(plans?.products.map(\.id) ?? AppStoreSubscriptionProduct.productIDs, id: \.self) {
+          row($0, plans: plans)
+        }
+      }
+      .disabled(plans == nil || !canPick)
+      .accessibilityElement(children: .contain)
+      .accessibilityHidden(plans == nil)
+      .accessibilityLabel(
+        Text(
+          "Billing period", tableName: "Subscriptions",
+          comment: "VoiceOver: names the choice between paying for Plus monthly and yearly"))
+
+      Text("Cancel anytime.", tableName: "Subscriptions")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+    }
+  }
+
+  @ViewBuilder
+  private func row(_ id: Product.ID, plans: PlusPlans?) -> some View {
+    let words = PlanWords(id: id, plans: plans)
+
+    if plans?.products.count == 1 {
+      words
+    } else {
+      ChoiceRow(isPicked: picked == id) {
+        picked = id
+      } words: {
+        words
+      }
+    }
+  }
+}
+
+/// A plan's name and what a year saves, with its price at the row's end. Stacked, the price follows
+/// the name, so the saving is never in sight without it.
+private struct PlanWords: View {
+  let id: Product.ID
+  let plans: PlusPlans?
+
+  @Environment(\.stacksContent) private var isStacked
+
+  var body: some View {
+    Group {
+      if isStacked {
+        VStack(alignment: .leading, spacing: 2) {
+          ChoiceWords(title: title)
+          price
+          saving?
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+      } else {
+        HStack(spacing: 12) {
+          ChoiceWords(title: title, detail: saving)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          price
+        }
+      }
+    }
+    .redacted(reason: plans == nil ? .placeholder : [])
+  }
+
+  private var isYearly: Bool { id == AppStoreSubscriptionProduct.plusYearly }
+
+  private var title: Text {
+    isYearly
+      ? Text("Yearly", tableName: "Subscriptions") : Text("Monthly", tableName: "Subscriptions")
+  }
+
+  private var price: some View {
+    Text(verbatim: plans?.plan(id)?.displayPrice ?? PlusPlans.placeholderPrice)
+      .typeStyle(.section)
+      .foregroundStyle(Color(.foreground))
+  }
+
+  private var saving: Text? {
+    guard isYearly, let amount = plans == nil ? PlusPlans.placeholderPrice : plans?.yearlySavings
+    else {
+      return nil
+    }
+
+    return Text(
+      "save \(amount)", tableName: "Subscriptions",
+      comment: "Beside the yearly plan: how much less a year costs than twelve months")
+  }
 }
 
 /// What Zoonk Plus includes, as main's `PlusBenefits` lists it.
@@ -1004,10 +1208,9 @@ private func renews(on date: Date) -> Text {
 
 /// Main's Free card: what the free plan includes, against Plus above it.
 private struct FreePlanCard: View {
-  @Environment(AppRouter.self) private var router
-
   let limits: FreePlan
   let viewer: PlusViewer
+  let signIn: () -> Void
 
   var body: some View {
     GroupBox {
@@ -1015,9 +1218,7 @@ private struct FreePlanCard: View {
         switch viewer {
         case .guest:
           VStack(alignment: .leading, spacing: 8) {
-            Button {
-              router.present(.signIn)
-            } label: {
+            Button(action: signIn) {
               Text(
                 "Create a free account", tableName: "Subscriptions"
               )
@@ -1183,17 +1384,17 @@ private struct FreeAllowanceCard: View {
 
         Spacer(minLength: 0)
 
-        Label {
+        HStack(spacing: 6) {
+          Image(systemName: "checkmark.circle")
+            .accessibilityHidden(true)
+
           Text(
             "What you have now", tableName: "Subscriptions",
             comment:
               "On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan."
           )
-        } icon: {
-          Image(systemName: "checkmark.circle")
         }
         .typeStyle(.note.weight(.medium))
-        .labelStyle(.titleAndIcon)
       }
     }
   }
@@ -1205,21 +1406,7 @@ private struct PlusQuestions: View {
   let viewer: PlusViewer
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(
-          "Common questions", tableName: "Subscriptions", comment: "Title of the pricing questions"
-        )
-        .typeStyle(.section)
-
-        Text(
-          "Still unsure? \(AttributedString.askUs).", tableName: "Subscriptions",
-          comment: "Under the pricing questions' title; the argument is the link “Ask us”"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
-
+    Section {
       DisclosureGroup {
         freePlanAnswer
       } label: {
@@ -1271,6 +1458,20 @@ private struct PlusQuestions: View {
       } label: {
         question(
           Text("Can I get a refund?", tableName: "Subscriptions"))
+      }
+    } header: {
+      VStack(alignment: .leading, spacing: 4) {
+        SectionTitle(
+          Text(
+            "Common questions", tableName: "Subscriptions",
+            comment: "Title of the pricing questions"))
+
+        Text(
+          "Still unsure? \(AttributedString.askUs).", tableName: "Subscriptions",
+          comment: "Under the pricing questions' title; the argument is the link “Ask us”"
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
       }
     }
   }
@@ -1382,14 +1583,15 @@ private struct CheckItem: View {
   let title: Text
 
   var body: some View {
-    Label {
-      title
-    } icon: {
+    // Not a `Label`, which a list centers on both lines of a wrapped title.
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
       Image(systemName: "checkmark")
         .imageScale(.small)
         .fontWeight(.semibold)
         .foregroundStyle(.mutedForeground)
         .accessibilityHidden(true)
+
+      title
     }
   }
 }
