@@ -206,6 +206,7 @@ class CallLimitScreenshots {
                 LoadState.Loaded(page),
                 {},
                 {},
+                {},
                 { true },
                 route = AppRoute.Speaking(task = task, history = history),
                 paper = paper,
