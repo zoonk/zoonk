@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -249,10 +248,8 @@ private fun TimeReadout(
                 strong = CLOCK_FIGURE.find(time)?.value.orEmpty(),
                 modifier = Modifier.semantics { contentDescription = "$timeLabel $time" },
                 style =
-                    MaterialTheme.typography.displayLarge.copy(
+                    MaterialTheme.typography.displayMedium.copy(
                         color = if (canChange) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = TIME_SIZE,
-                        lineHeight = TIME_SIZE,
                     ),
             )
             if (canChange) {
@@ -362,7 +359,5 @@ private fun PushRows(
         )
     }
 }
-
-private val TIME_SIZE = 60.sp
 
 private val CLOCK_FIGURE = Regex("""\d+[:.]\d+""")

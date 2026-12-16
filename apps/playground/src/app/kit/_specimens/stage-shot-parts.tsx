@@ -87,7 +87,7 @@ export function Answers({ arrives, marks }: { arrives: boolean; marks: readonly 
 export function Time({ minutes, label = "studied" }: { label?: string; minutes: number }) {
   return (
     <Readout label={label} size="stage">
-      <BigQuantity>{`${minutes} min`}</BigQuantity>
+      <BigQuantity className="text-[length:inherit]">{`${minutes} min`}</BigQuantity>
     </Readout>
   );
 }

@@ -185,7 +185,7 @@ extension AppSheet {
     case .account: .settings
     case .examDateNote: .exam
     case .feedback: .support
-    case .makeRoom: .plan
+    case .chooseFocus, .makeRoom: .plan
     case .mindMapMaker: .mindMaps
     case .signIn: .login
     case .subscription: .subscription

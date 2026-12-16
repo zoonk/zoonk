@@ -84,6 +84,7 @@ fun PlanScreen(
     app: AppContainer,
     navigator: AppNavigator,
     focus: String? = null,
+    focusGoalId: String? = null,
 ) {
     val navigation = viewModel { PlanNavigationModel(app.goalSwitch) }
     VisitOf(navigation.visit)
@@ -94,6 +95,7 @@ fun PlanScreen(
     TabRootScaffold { padding ->
         val loaded = summary.value
         val goal = loaded?.planGoal
+        val otherGoal = focusGoalId?.takeUnless { it == goal?.id?.toString() }
 
         when {
             loaded == null && summary is LoadState.Failed -> {
@@ -109,7 +111,60 @@ fun PlanScreen(
             }
 
             else -> {
-                key(goal.id) { GoalPlan(goal, loaded, app, navigator, padding, focus) }
+                key(goal.id) { GoalPlan(goal, loaded, app, navigator, padding, focus.takeIf { otherGoal == null }) }
+            }
+        }
+
+        if (loaded != null && otherGoal != null) {
+            val offered = loaded.goals.firstOrNull { it.id.toString() == otherGoal }
+            if (offered == null || offered.isSettingUp) {
+                LaunchedEffect(otherGoal) { navigator.open(AppRoute.Plan()) }
+            } else {
+                key(offered.id) { OtherGoalFocus(offered, app, navigator) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OtherGoalFocus(
+    goal: LearnerSummaryGoal,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val resource = app.plans.plan[goal.id]
+    val state by resource.collectShown()
+    val model = planViewModel(app, goal.id)
+    val scope = rememberCoroutineScope()
+    VisitOf(model.visit)
+    PlanEvents(model, app.snackbars)
+    val close = { navigator.open(AppRoute.Plan()) }
+
+    PlanSheet(close) {
+        val plan = state.value?.plan
+        when {
+            plan != null && plan.ready -> {
+                ChooseFocusBody(
+                    page = goal.editorState(plan),
+                    edits = planEdits(model) {},
+                    onFocusTest = {
+                        close()
+                        navigator.open(AppRoute.FocusTest(goal.id.toString()))
+                    },
+                    onDone = close,
+                )
+            }
+
+            state is LoadState.Idle || state is LoadState.Loading -> {
+                PageLoading()
+            }
+
+            state is LoadState.Failed -> {
+                LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
+            }
+
+            else -> {
+                LaunchedEffect(Unit) { close() }
             }
         }
     }

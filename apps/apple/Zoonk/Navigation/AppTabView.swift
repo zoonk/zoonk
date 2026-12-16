@@ -254,6 +254,8 @@ struct AppSheetView: View {
       switch sheet {
       case .account(let page):
         AccountSheet(page: page)
+      case .chooseFocus(let goalId):
+        PlanFocusArrival(goalId: goalId)
       case .feedback(let screen):
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .examDateNote(let label, let text):

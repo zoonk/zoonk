@@ -184,9 +184,6 @@ private struct ReminderTimeReadout: View {
       HStack(alignment: .lastTextBaseline, spacing: 16) {
         BigQuantity(
           ReminderTime.formatted(ReminderTime.string(time)),
-          style: TypeStyle(
-            size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true),
           color: canChange ? Color(.foreground) : .mutedForeground
         )
         .lineLimit(1)

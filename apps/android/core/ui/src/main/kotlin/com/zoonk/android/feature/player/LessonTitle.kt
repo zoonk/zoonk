@@ -7,10 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 
-/**
- * Main's task frame keeps the lesson's name small, so the screen below leads. A long name takes a
- * second line, centered, before it's cut, so a phone's header still shows it whole.
- */
+/** Main's task frame keeps the lesson's name small and on one line, so the screen below leads and never moves. */
 @Composable
 fun LessonTitle(
     title: String,
@@ -19,7 +16,7 @@ fun LessonTitle(
     Text(
         title,
         modifier,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.titleSmall,

@@ -23,14 +23,16 @@ function WritingNextStep({
   const t = useExtracted();
   const zeroTitle = useZeroStepTitle();
   const step = getNextStep({ grade, text });
+  const hasScore = grade.kind === "points" || Boolean(grade.zeroReason);
 
   if (step.kind === "done") {
-    return <NothingLeftComment />;
+    return <NothingLeftComment hasScore={hasScore} />;
   }
 
   if (step.kind === "short") {
     return (
       <NextStepCard
+        hasScore={hasScore}
         example={null}
         quote={null}
         text={t("This answer is too short to grade. Add more and send it again.")}
@@ -42,6 +44,7 @@ function WritingNextStep({
   if (step.kind === "limit") {
     return (
       <NextStepCard
+        hasScore={hasScore}
         example={null}
         quote={null}
         text={
@@ -62,9 +65,10 @@ function WritingNextStep({
     const title = zeroTitle(step.zeroKind);
 
     return title ? (
-      <NextStepCard example={null} quote={null} title={title} />
+      <NextStepCard hasScore={hasScore} example={null} quote={null} title={title} />
     ) : (
       <NextStepCard
+        hasScore={hasScore}
         example={null}
         quote={null}
         text={step.text || t("Rewrite it following the rule above.")}
@@ -75,6 +79,7 @@ function WritingNextStep({
 
   return (
     <NextStepCard
+      hasScore={hasScore}
       example={step.example}
       quote={step.quote}
       text={step.text}

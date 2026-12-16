@@ -10,10 +10,10 @@ import { DoneMark } from "./status-mark";
 export type StudiedDay = { date: string; studied: boolean };
 
 /** A week's seven days across the column, Monday first as the plan's week runs. */
-export const WEEK_ROW_CLASS = "flex w-full justify-between";
+export const WEEK_ROW_CLASS = "flex w-full justify-between gap-1";
 
 /** A day of the row: its ring, then its letter under it. */
-export const WEEK_DAY_CLASS = "flex flex-col items-center gap-1.5";
+export const WEEK_DAY_CLASS = "flex min-w-0 flex-col items-center gap-1.5";
 
 const DAY_LETTER_CLASS = "text-2xs font-mono uppercase";
 

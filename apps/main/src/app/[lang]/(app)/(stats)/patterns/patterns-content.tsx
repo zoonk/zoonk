@@ -35,7 +35,7 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
           <p
             className={
               finding.names.length === 1
-                ? "text-readout text-[min(3rem,12cqi)] wrap-anywhere first-letter:uppercase"
+                ? "text-readout wrap-anywhere [--readout-max:12cqi] first-letter:uppercase"
                 : "text-readout text-[min(1.875rem,10cqi)] wrap-anywhere first-letter:uppercase"
             }
           >

@@ -152,7 +152,7 @@ export function TrophySheet({
         <DrawerContent className="flex flex-col items-center gap-6 pt-2">
           <div className="flex flex-col items-center gap-2">
             <ChallengeMedal className="size-24" tier={trophy.tier} />
-            <BigQuantity className="text-5xl">{format.number(trophy.count)}</BigQuantity>
+            <BigQuantity>{format.number(trophy.count)}</BigQuantity>
           </div>
 
           <TrophyLadder count={trophy.count} />

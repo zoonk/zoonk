@@ -4,17 +4,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TestContext
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -60,11 +59,11 @@ internal fun asking(
     ),
 )
 
-/** The bar's title on a question, in the task title's one line. */
+/** The bar's title on a question, over its progress. */
 @Composable
 internal fun TestTitle(sitting: Sitting?) {
     val asking = sitting?.asking ?: return
-    Text(asking.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    LessonTitle(asking.title)
 }
 
 /**

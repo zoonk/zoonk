@@ -90,7 +90,7 @@ The plan has no daily time, study days or deadline, so how long or on which days
 - More of a subject, a subject that weighs more for their target (a course, a score), or starting a subject now: more time and depth for that area (it comes first where what it builds on allows). Name the area as `setup.areas` names it. When they want only part of an area, such as some of its disciplines ("mais biologia e química" in Ciências da Natureza, which also holds physics), keep their words for that part in `request` next to the area's name: the change focuses that part only, and the card names it.
 - Less of a subject they still need ("menos Filosofia"): less time for that area (say so in `request`, naming it as `setup.areas` does, next to any subject they want more of): its depth goes to the others first (what the change takes out shows in `effect.topics`). Never leave a subject out for this, and never ask for more time for it.
 - Lessons too hard: easier lessons or more explanation.
-- They don't know where to put their time: offer choosing where to focus (`offerAppTool` with `chooseFocus`), whose short test chooses for them.
+- They don't know where to put their time: offer choosing where to focus (`offerAppTool` with `chooseFocus`).
 
 ### Never offer a change that hurts the goal
 
