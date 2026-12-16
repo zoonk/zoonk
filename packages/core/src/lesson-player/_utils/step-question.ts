@@ -24,9 +24,17 @@ function getExerciseQuestion({ content, kind, sentence, word }: SerializedStep):
   }
 }
 
+/** Every app's text reads a run of underscores as a gap, never as emphasis. */
+const SHOWN_BLANK = "______";
+
 function getContentQuestion(content: object): string | null {
   const question = "question" in content ? content.question : null;
-  const template = "template" in content ? content.template : null;
+
+  const template =
+    "template" in content && typeof content.template === "string"
+      ? content.template.replaceAll("[BLANK]", SHOWN_BLANK)
+      : null;
+
   const context = "context" in content ? content.context : null;
 
   const text = [context, question ?? template].filter(
