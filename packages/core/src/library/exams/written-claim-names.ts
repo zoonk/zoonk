@@ -12,13 +12,16 @@ const MIN_QUOTED_WORDS = 3;
 /** A PDF's text layer prints a footnote mark as a plain number between a bracket and ";". */
 const FOOTNOTE_MARK = /(?<=\))\d{1,2}(?=;)/gu;
 
+/** A reading may write the list labels ("I)", "IV)") a PDF's text layer leaves out. */
+const LIST_LABEL = /(?<![\p{L}\p{N}])[ivx]{1,4}\)/giu;
+
 const ELLIPSIS = /…|\.{3}/u;
 
 /** Room for a label before a quoted row and its points after it. */
 const ROW_MARGIN = 120;
 
 function toWordLine(text: string): string {
-  return ` ${normalizeText(text).match(WORD_PATTERN)?.join(" ") ?? ""} `;
+  return ` ${normalizeText(text.replaceAll(LIST_LABEL, " ")).match(WORD_PATTERN)?.join(" ") ?? ""} `;
 }
 
 /** A document's own text, with its footnote marks dropped when `marked` is false. */
@@ -95,11 +98,12 @@ export function isQuotedInRow({
 
     for (let at = line.indexOf(rule); at !== -1; at = line.indexOf(rule, at + 1)) {
       const from = Math.max(0, at - ROW_MARGIN);
-      const row = line.slice(from, at + rule.length + ROW_MARGIN);
+      const to = at + rule.length + ROW_MARGIN;
+      const row = line.slice(from, to);
       const ends = [at + 1, at + rule.length - 2].map((position) => position - from);
 
       if (
-        hasInOrder({ line: row, stretches }) &&
+        hasInOrder({ line: line.slice(0, to), stretches }) &&
         ends.every((position) => coversPosition({ line: row, position, stretches }))
       ) {
         return true;
@@ -133,8 +137,9 @@ function quotedOpening({ passage, quoted, text }: QuotedRule): string | null {
 
   for (let count = LEVEL_LABEL_WORDS; count >= MIN_QUOTED_WORDS; count -= 1) {
     const opening = words.slice(0, count).join(" ");
+    const endsOnLabel = toWordLine(words[count - 1] ?? "").trim() === "";
 
-    if (stretches.some((stretch) => stretch.includes(toWordLine(opening)))) {
+    if (!endsOnLabel && stretches.some((stretch) => stretch.includes(toWordLine(opening)))) {
       return opening;
     }
   }

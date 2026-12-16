@@ -18,6 +18,9 @@ const EXPANSION =
 const REPEATED_ENDING =
   "The answer states all relevant laws and correctly defines every symbol used in the calculation; the correct answer without working earns no credit; all steps must support the correct answer";
 
+const LISTED_SOLUTION =
+  "Full answer, which includes: the laws it needs are written down; every new symbol is described; the transformations lead to the right number; the right answer is given with its units";
+
 const LINES = {
   argument: "Argument (0–4 marks): how well the essay supports its position.",
   argumentDrawn: `${DRAWN_SOLUTION} | 3 |`,
@@ -30,6 +33,8 @@ const LINES = {
   average: "The essay mark is the mean of the two criteria, given in half marks.",
   cap: "An essay that ignores the set question scores at most 1 mark for Argument.",
   convention: "Quoting the source text without comment earns no credit.",
+  criterionTwo: `Criterion 2 | ${DRAWN_SOLUTION}, and every symbol is described | 3 |`,
+  criterionTwoListed: `${LISTED_SOLUTION} | 2 |`,
   language: "Language (0–4 marks): accuracy and range of vocabulary and grammar.",
   rounding: "Marks are rounded down to the nearest half mark.",
   zero: "A blank answer scores 0.",
@@ -275,6 +280,28 @@ describe("citing a written task's scoring sheet", () => {
 
     expect(said.get("criteria.0.awards.0")).toContain(
       'the level that begins "The answer states all relevant laws and correctly defines every symbol"',
+    );
+  });
+
+  it("names a long level by its opening words when its passage opens with its criterion's name and the reading numbers its list", () => {
+    const level = {
+      ...award({
+        passage:
+          "Criterion 2 … Full answer, which includes: … IV) the right answer is given with its units … 2",
+        points: 2,
+      }),
+      text: LISTED_SOLUTION.replace("includes: the", "includes: I) the")
+        .replace("; every", "; II) every")
+        .replace("; the transformations", "; III) the transformations")
+        .replace("; the right", "; IV) the right"),
+    };
+
+    const [criterion] = sheet().criteria;
+    assert(criterion);
+    const said = statements(sheet({ criteria: [{ ...criterion, awards: [level] }] }));
+
+    expect(said.get("criteria.0.awards.0")).toContain(
+      'an answer at the level that begins "Full answer, which includes:" earns 2 points',
     );
   });
 
