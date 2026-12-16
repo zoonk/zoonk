@@ -2,6 +2,7 @@ package com.zoonk.android.feature.plan
 
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathPlanOperation
+import com.zoonk.api.models.PathPlanOperationAddMockTurns
 import com.zoonk.api.models.PathPlanOperationFocusAreas
 import com.zoonk.api.models.PathPlanOperationOutput
 import com.zoonk.api.models.PathPlanOperationReduceAreas
@@ -15,12 +16,15 @@ import com.zoonk.api.models.PathPlanOperationSetDifficultyBias
 import com.zoonk.api.models.PathPlanOperationSetExtras
 import com.zoonk.api.models.PathPlanOperationSetFullCourse
 import com.zoonk.api.models.PathPlanOperationSetLanguageFocus
-import com.zoonk.api.models.PathPlanOperationSetPracticeBias
+import com.zoonk.api.models.PathPlanOperationSetMockCadence
+import com.zoonk.api.models.PathPlanOperationSetPractice
+import com.zoonk.api.models.PathPlanOperationSetReview
 import com.zoonk.api.models.PathPlanOperationSetTargetDate
 import com.zoonk.api.models.PathPlanOperationSetWrittenCadence
 import com.zoonk.api.models.PathPlanOperationSkipActivities
 import com.zoonk.api.models.PathPlanOperationSkipAreas
 import com.zoonk.api.models.PlanFocusPart
+import com.zoonk.api.models.PlanSteeringMocksTurnsInner
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -72,9 +76,22 @@ sealed interface PlanOp {
         val activities: List<String>,
     ) : PlanOp
 
-    /** `moreExplanation`, `balanced` or `morePractice`. */
-    data class PracticeBias(
-        val bias: String,
+    data class Practice(
+        val amount: String,
+        val until: LocalDate? = null,
+    ) : PlanOp
+
+    data class Review(
+        val off: Boolean,
+        val until: LocalDate?,
+    ) : PlanOp
+
+    data class MockCadence(
+        val cadence: String,
+    ) : PlanOp
+
+    data class AddMockTurns(
+        val turns: List<PlanSteeringMocksTurnsInner>,
     ) : PlanOp
 
     /** `easier`, `standard` or `harder`. */
@@ -206,8 +223,20 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             PlanOp.RestoreActivities(json.strings("activities"))
         }
 
-        "setPracticeBias" -> {
-            PlanOp.PracticeBias(json.string("bias").orEmpty())
+        "setPractice" -> {
+            PlanOp.Practice(json.string("amount").orEmpty(), json.string("until")?.let(LocalDate::parse))
+        }
+
+        "setReview" -> {
+            PlanOp.Review(json.boolean("off"), json.string("until")?.let(LocalDate::parse))
+        }
+
+        "setMockCadence" -> {
+            PlanOp.MockCadence(json.string("cadence").orEmpty())
+        }
+
+        "addMockTurns" -> {
+            PlanOp.AddMockTurns(json.objects("turns").map { ApiJson.decodeFromJsonElement(it) })
         }
 
         "setDifficultyBias" -> {
@@ -311,9 +340,31 @@ fun PlanOp.toOperation(): PathPlanOperation? =
             )
         }
 
-        is PlanOp.PracticeBias -> {
-            PathPlanOperation.PathPlanOperationSetPracticeBiasValue(
-                PathPlanOperationSetPracticeBias(contractEnum(bias), PathPlanOperationSetPracticeBias.Kind.SET_PRACTICE_BIAS),
+        is PlanOp.Practice -> {
+            PathPlanOperation.PathPlanOperationSetPracticeValue(
+                PathPlanOperationSetPractice(
+                    contractEnum(amount),
+                    PathPlanOperationSetPractice.Kind.SET_PRACTICE,
+                    until?.toKotlinLocalDate(),
+                ),
+            )
+        }
+
+        is PlanOp.Review -> {
+            PathPlanOperation.PathPlanOperationSetReviewValue(
+                PathPlanOperationSetReview(PathPlanOperationSetReview.Kind.SET_REVIEW, off, until?.toKotlinLocalDate()),
+            )
+        }
+
+        is PlanOp.MockCadence -> {
+            PathPlanOperation.PathPlanOperationSetMockCadenceValue(
+                PathPlanOperationSetMockCadence(contractEnum(cadence), PathPlanOperationSetMockCadence.Kind.SET_MOCK_CADENCE),
+            )
+        }
+
+        is PlanOp.AddMockTurns -> {
+            PathPlanOperation.PathPlanOperationAddMockTurnsValue(
+                PathPlanOperationAddMockTurns(PathPlanOperationAddMockTurns.Kind.ADD_MOCK_TURNS, turns),
             )
         }
 

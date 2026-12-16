@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -21,13 +22,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.PlanEffectDiff
+import com.zoonk.android.feature.plan.PlanOp
+import com.zoonk.android.feature.plan.op
 import com.zoonk.android.feature.plan.planChangeOfficialDateLine
 import com.zoonk.android.feature.plan.planChangeWords
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatDate
 import com.zoonk.api.models.PathPlanOperationOutput.PathPlanOperationOutputDeepenTopicValue
 import com.zoonk.api.models.PlanChange
+import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.api.models.PathPlanChangeDecisionInput.Status as Decision
 
 /** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
@@ -45,7 +58,9 @@ internal fun TutorPlanChange(
     val waiting = change.status == PlanChange.Status.PROPOSED
     val proposed = waiting && live
     val replaced = change.status == PlanChange.Status.REPLACED || (waiting && !live)
-    val words = planChangeWords(change)
+    val operations = change.operations.map { it.op }
+    val words = planChangeWords(change, operations)
+    val turns = operations.filterIsInstance<PlanOp.AddMockTurns>().flatMap { it.turns }
     val deepen = change.deepen
     val title = deepen?.topic ?: words.title
 
@@ -63,6 +78,21 @@ internal fun TutorPlanChange(
                 )
                 words.why?.takeIf { deepen == null }?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+
+            if (turns.isNotEmpty()) {
+                Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                    val label = stringResource(R.string.session_block_mock_exam)
+                    turns.forEachIndexed { index, turn ->
+                        if (index > 0) ListDivider()
+                        ListRow(
+                            modifier = Modifier.semantics(mergeDescendants = true) {},
+                            leading = { KindMark(LearnKind.Mock, Modifier.semantics { contentDescription = label }) },
+                            headline = { Text(formatDate(turn.from.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort)) },
+                            meta = turn.day?.let { day -> { Text(stringResource(R.string.exam_format_day, day)) } },
+                        )
+                    }
                 }
             }
 

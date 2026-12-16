@@ -48,6 +48,7 @@ import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.statusLink
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 
@@ -150,7 +151,7 @@ fun ExamOptionChecks(
 
                     else -> {
                         val label = labelOf(option.name)
-                        Choice(option.name, if (pick == null) label else "$label · $fillsAll")
+                        Choice(option.name, if (pick == null) label else factsLine(label, fillsAll))
                     }
                 }
             },

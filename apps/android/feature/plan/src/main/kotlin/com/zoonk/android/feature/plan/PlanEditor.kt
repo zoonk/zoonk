@@ -97,7 +97,6 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamChoice
-import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.PathPlanChangeDecisionInput
@@ -349,7 +348,12 @@ internal fun ColumnScope.PlanEditorBody(
     EditorSettings(panel, edits) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
-        PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
+        if (page.isExam) {
+            PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
+        } else {
+            PlanPractice(page, edits, Modifier.bleed(LIST_ITEM_INSET))
+            if (edits.hasFailed(PlanPart.Practice)) SaveFailedText()
+        }
         PlanBases(page, edits, drafts)
         page.variety?.let { variety ->
             VarietyRow(
@@ -568,16 +572,7 @@ internal fun ChoiceRow(
     )
 }
 
-/** Main's `hasPlanChoices`: a plan with nothing to adjust has no editor, and the Plan no "Adjust plan". */
-internal fun hasPlanChoices(page: PlanEditorState): Boolean =
-    page.isExam ||
-        page.kind == LearnerSummaryGoal.Kind.LANGUAGE ||
-        page.plan.tools.isNotEmpty() ||
-        !page.plan.bases
-            ?.items
-            .isNullOrEmpty() ||
-        page.audience != null ||
-        page.contentCountry?.editable == true
+internal fun hasPlanChoices(page: PlanEditorState): Boolean = page.plan.state != Plan.State.FINISHED
 
 /**
  * Main's `PlanExam`: an exam's own settings as one list of rows, each opening its own sheet or options: the exam's day,
@@ -591,7 +586,6 @@ private fun PlanExamSettings(
     drafts: EditorDrafts,
     section: (PlanSection) -> Modifier,
 ) {
-    if (!page.isExam) return
     val (several, ofOne) = page.plan.examChoices.partition { it.take > 1 }
     val firstChoice =
         page.plan.examChoices
@@ -603,6 +597,8 @@ private fun PlanExamSettings(
             if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, section(PlanSection.Date)) }
             if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
             ofOne.forEach { choice -> add { key(choice.group) { ExamChoiceRow(choice, edits, choiceModifier(choice)) } } }
+            add { PlanPractice(page, edits) }
+            if (page.plan.steering.mocks != null) add { PlanMockCadence(page, edits) }
             if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
         }
 
@@ -616,7 +612,7 @@ private fun PlanExamSettings(
             KeepStudyingRow(page, edits, Modifier)
         }
         if (edits.hasFailed(PlanPart.ExamChoices) && several.isEmpty()) SaveFailedText()
-        if (edits.hasFailed(PlanPart.Writing)) SaveFailedText()
+        if (edits.hasFailed(PlanPart.Practice) || edits.hasFailed(PlanPart.Mocks) || edits.hasFailed(PlanPart.Writing)) SaveFailedText()
     }
     several.forEach { choice -> key(choice.group) { ExamChoiceSection(choice, edits, choiceModifier(choice)) } }
     if (edits.hasFailed(PlanPart.ExamChoices) && several.isNotEmpty()) SaveFailedText()

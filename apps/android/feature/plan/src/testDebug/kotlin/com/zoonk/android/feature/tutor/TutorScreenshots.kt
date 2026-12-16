@@ -96,6 +96,31 @@ class TutorScreenshots {
     fun planChanges() = capture("tutor-plan-changes", dark = false, turns = planChangeTurns())
 
     @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    fun datedMocks() {
+        val change =
+            planChange(
+                operations = """[{"kind":"setPractice","amount":"off","until":null},
+                {"kind":"addMockTurns","turns":[{"day":1,"from":"2026-12-17"},{"day":2,"from":"2026-12-18"}]}]""",
+                status = "proposed",
+            )
+        val reply =
+            turn(
+                "mocks",
+                TutorTurn.Status.Completed,
+                "Here’s the change.",
+                question = "Take practice out and give me full mocks on Thursday and Friday.",
+                toolOffer = offer("""{"kind":"chooseFocus","goalId":"$ID"}"""),
+            ).copy(planChange = change)
+        val vm = viewModel(listOf(reply))
+        compose.setContent {
+            ZoonkTheme { Surface { TutorPanel(vm, TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES) } }
+        }
+        compose.waitForIdle()
+        write("tutor-dated-mocks")
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h3800dp-night-xhdpi")
     fun planChangesDark() = capture("tutor-plan-changes-dark", dark = true, turns = planChangeTurns())
 
@@ -439,7 +464,7 @@ class TutorScreenshots {
                 effect = effect(added = 2, topics = listOf("Mathematics")),
             ),
             planChange(
-                operations = """[{"kind":"setPracticeBias","bias":"morePractice"}]""",
+                operations = """[{"kind":"setPractice","amount":"more","until":null}]""",
                 status = "proposed",
                 effect = effect(added = 4, topics = listOf("Sets", "Tuples")),
             ),
@@ -448,7 +473,7 @@ class TutorScreenshots {
                 status = "proposed",
                 effect = effect(removed = 3, topics = listOf("Loops")),
             ),
-            planChange(operations = """[{"kind":"setPracticeBias","bias":"morePractice"}]"""),
+            planChange(operations = """[{"kind":"setPractice","amount":"more","until":null}]"""),
             planChange(operations = """[{"kind":"setDifficultyBias","bias":"harder"}]""", status = "declined"),
             planChange(operations = """[{"kind":"setDifficultyBias","bias":"easier"}]""", status = "replaced"),
             planChange(

@@ -66,7 +66,6 @@ import com.zoonk.android.feature.plan.ActiveGoalsMenu
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.player.model.LessonLoad
-import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.navigation.AccountUnavailable
@@ -253,7 +252,7 @@ private fun TodayRead(
                                 callSecondsLeft = summary.value?.places?.callSecondsLeft,
                                 lessons = summary.value?.places?.lessons == true,
                                 readyMistakes = summary.value?.places?.readyMistakes ?: 0,
-                                mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
+                                mockIsNext = read.next.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
                         },

@@ -81,7 +81,7 @@ internal class UpNextHarness(
 
         fun shown(
             name: String,
-            next: GoalNextView.OnSet = onSet(name),
+            next: GoalNextView = requireNotNull(goalNext(name).toView()),
         ) = ShownStop(TODAY_GOAL, next, next.next!!)
 
         /** The set while its next lesson is written, with the day's Review free to do meanwhile. */

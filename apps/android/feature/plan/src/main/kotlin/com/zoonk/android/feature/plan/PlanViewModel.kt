@@ -60,6 +60,8 @@ enum class PlanPart {
     Bases,
     Activities,
     Writing,
+    Practice,
+    Mocks,
     Steering,
     Tools,
     FullCourse,
