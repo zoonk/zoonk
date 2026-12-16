@@ -49,7 +49,7 @@ test.describe("Sending a goal", () => {
       "learn to cook for my family",
     );
 
-    await expect(page.getByRole("heading", { name: "What's your goal?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
 
     await expect
       .poll(() =>
@@ -81,7 +81,7 @@ test.describe("Sending a goal", () => {
     await sendGoal(page, goal);
     await posted.promise;
     const input = page.getByRole("textbox", { name: "I want to" });
-    await page.getByRole("button", { exact: true, name: "Back to What's your goal?" }).click();
+    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
 
     await expect(input).toHaveValue(goal);
 
@@ -107,7 +107,7 @@ test.describe("Sending a goal", () => {
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
     await sendGoal(page, goal);
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
 
     const release = Promise.withResolvers<null>();
 
@@ -191,9 +191,9 @@ test.describe("Coming back", () => {
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Back to What's your goal?" }).click();
+    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
 
     await expect(box).toHaveValue(goal);
     await expect(offer).toHaveCount(0);
@@ -207,7 +207,7 @@ test.describe("Coming back", () => {
     await offer.getByRole("link", { name: "Continue" }).click();
 
     await expect(page).toHaveURL(`/start?draft=${draft.id}`);
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
   });
 
   test("a goal that needs one more detail asks for it, and the answer is read with the goal", async ({
@@ -348,7 +348,7 @@ test.describe("Coming back", () => {
 
     release.resolve(null);
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
     await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
   });
 });

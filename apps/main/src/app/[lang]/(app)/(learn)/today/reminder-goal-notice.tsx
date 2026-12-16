@@ -66,7 +66,7 @@ export function ReminderGoalNotice({ goal }: { goal: ReminderGoal }) {
 
         {failed && (
           <p className="text-destructive-text mt-2 text-sm" role="alert">
-            {t("We couldn't switch goals. Try again.")}
+            {t("We couldn’t switch goals. Try again.")}
           </p>
         )}
       </NoticeCardContent>

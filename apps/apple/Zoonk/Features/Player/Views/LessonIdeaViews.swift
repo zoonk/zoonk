@@ -120,7 +120,7 @@ struct LessonOpeningMap: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(
-        "What you'll learn in this lesson", tableName: "Player",
+        "What you’ll learn in this lesson", tableName: "Player",
         comment: "Heading above the ideas on a lesson's opening screen."
       )
       .typeStyle(.reading.weight(.semibold))

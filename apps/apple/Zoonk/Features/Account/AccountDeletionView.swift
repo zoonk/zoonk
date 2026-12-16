@@ -322,7 +322,7 @@ struct AccountDeletionView: View {
   private var deletedForGood: String {
     String(
       localized:
-        "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone.",
+        "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone.",
       table: "Account")
   }
 
@@ -399,13 +399,13 @@ struct AccountDeletionView: View {
     switch provider {
     case .apple:
       Text(
-        "Deleting your account doesn't cancel Plus from the App Store. Cancel it there.",
+        "Deleting your account doesn’t cancel Plus from the App Store. Cancel it there.",
         tableName: "Account",
         comment:
           "Shown only to subscribers, in the box that deletes their account.")
     case .google:
       Text(
-        "Deleting your account doesn't cancel Plus from Google Play. Cancel it there.",
+        "Deleting your account doesn’t cancel Plus from Google Play. Cancel it there.",
         tableName: "Account",
         comment:
           "Shown only to subscribers, in the box that deletes their account.")

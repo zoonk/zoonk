@@ -479,7 +479,7 @@
         }
       }
     },
-    "Couldn't open your next step. Try again." : {
+    "Couldn’t open your next step. Try again." : {
       "comment" : "Continue from search couldn't start the goal's next step",
       "localizations" : {
         "de" : {
@@ -1895,7 +1895,7 @@
         }
       }
     },
-    "We couldn't switch goals. Try again." : {
+    "We couldn’t switch goals. Try again." : {
       "comment" : "Switching to another goal from search didn't go through",
       "localizations" : {
         "de" : {

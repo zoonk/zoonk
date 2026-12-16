@@ -165,7 +165,7 @@ export function GoalSwitcher({
   waitingGoals: WaitingGoal[];
 }) {
   const t = useExtracted("goalSwitcher");
-  const startFailed = t("We couldn't start this goal. Try again.");
+  const startFailed = t("We couldn’t start this goal. Try again.");
   const { isPending, select, selectedId, startTransition } = useGoalSwitch(activeGoalId, onSelect);
   const { followed, explanations } = groupGoals(goals);
 

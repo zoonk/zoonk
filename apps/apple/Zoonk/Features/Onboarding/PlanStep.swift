@@ -136,7 +136,7 @@ enum PlanNext {
   /// Under the ready title while a learner who played stays.
   var readyDescription: LocalizedStringResource {
     LocalizedStringResource(
-      "See it whenever you're ready.", table: "Onboarding",
+      "See it whenever you’re ready.", table: "Onboarding",
       comment: "Under \"Your plan is ready\" when the plan shows next")
   }
 
@@ -437,10 +437,10 @@ struct NoticeReadingView: View {
 
     return lastEdition
       ? Text(
-        "Reading the last edition's official documents", tableName: "Onboarding",
+        "Reading the last edition’s official documents", tableName: "Onboarding",
         comment: "Title while the last edition of an exam's official documents is read")
       : Text(
-        "Reading the exam's official documents", tableName: "Onboarding",
+        "Reading the exam’s official documents", tableName: "Onboarding",
         comment: "Title while an exam's official documents are read")
   }
 
@@ -451,18 +451,18 @@ struct NoticeReadingView: View {
 
     if lastEdition {
       return Text(
-        "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out.",
+        "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out.",
         tableName: "Onboarding", comment: "While the last edition of an exam's documents is read")
     }
 
     switch document {
     case .notice:
       return Text(
-        "Your plan will follow the exam's subjects, topics and dates.",
+        "Your plan will follow the exam’s subjects, topics and dates.",
         tableName: "Onboarding", comment: "While an exam's public notice is read")
     case .guide:
       return Text(
-        "Your plan will follow the official guide's parts, topics and dates.",
+        "Your plan will follow the official guide’s parts, topics and dates.",
         tableName: "Onboarding", comment: "While a language certificate's official guide is read")
     }
   }
@@ -532,7 +532,7 @@ private struct PlanReveal: View {
           } footer: {
             SectionFooter {
               Text(
-                "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today.",
+                "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today.",
                 tableName: "Onboarding",
                 comment: "Under a plan revealed before its exam's official documents were read")
             }
@@ -587,19 +587,19 @@ private struct PlanReveal: View {
     case .save:
       return BarNote(
         LocalizedStringResource(
-          "That didn't save. Try again.", table: "Onboarding",
+          "That didn’t save. Try again.", table: "Onboarding",
           comment: "A change couldn't be saved"))
     case .open:
       return BarNote(
         LocalizedStringResource(
-          "We couldn't open this step. Try again.", table: "Today",
+          "We couldn’t open this step. Try again.", table: "Today",
           comment: "Under a step of the day, or a mission, that didn't open"))
     case nil:
       guard learner.summary.value?.identity.isAnonymous == true else { return nil }
 
       return BarNote(
         LocalizedStringResource(
-          "Save your plan so it's here next time.", table: "Onboarding",
+          "Save your plan so it’s here next time.", table: "Onboarding",
           comment: "A guest's plan isn't saved to an account yet"),
         tone: .status,
         action: BarNote.Action(

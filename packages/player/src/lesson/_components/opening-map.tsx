@@ -91,7 +91,7 @@ export function OpeningMap({ ideas }: { ideas: readonly MapIdea[] }) {
       <h2 className="text-base font-semibold">
         {t({
           description: "Heading above the ideas on a lesson's opening screen.",
-          message: "What you'll learn in this lesson",
+          message: "What you’ll learn in this lesson",
         })}
       </h2>
       <ListGroup>

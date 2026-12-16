@@ -196,7 +196,7 @@ describe("lesson marks", () => {
     await expect.element(page.getByText(SCENE)).toBeVisible();
 
     await expect
-      .element(page.getByText("What you'll learn in this lesson"))
+      .element(page.getByText("What you’ll learn in this lesson"))
       .not.toBeInTheDocument();
 
     await next();
