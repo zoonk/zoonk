@@ -27,7 +27,7 @@ const SIDE_ROWS: readonly (readonly string[])[] = [
 
 /**
  * A mind map is read clockwise from the top right: the first half of the branches runs down the
- * right side and the rest runs up the left, so the last one ends beside the first.
+ * right side and the rest runs up the left.
  */
 function listBranchPlaces(count: number): string[] {
   const right = Math.ceil(count / 2);
@@ -96,7 +96,7 @@ export function formatMindMapImageContent({
 
 TOP CENTER: a small green rounded label "${headings.centralIdea}" and under it, in small print: "${structure.centralIdea}"
 
-AROUND THE CENTER: ${structure.branches.length} numbered branches read clockwise like a clock face: number 1 at the top right, the next ones down the right side, then up the left side, so the last one ends at the top left. Each is a rounded label box outlined in its own color and joined to the center cloud by a curved line of that color. Under each label: its sentence in small print, then a dashed rounded box in the same color with its bullets.
+AROUND THE CENTER: ${structure.branches.length} numbered branches read clockwise like a clock face: number 1 at the top right, the next ones down the right side, then up the left side. Each is a rounded label box outlined in its own color and joined to the center cloud by a curved line of that color. Under each label: its sentence in small print, then a dashed rounded box in the same color with its bullets.
 ${branches.join("\n")}
 ${describeComparison(structure.comparison)}
 BOTTOM: a long rounded box with a small lightbulb sketch on its left and the text "${headings.summary}: ${structure.summary}". Under it, along the image's bottom edge, a strip of plain white as tall as a line of small print stays empty.
