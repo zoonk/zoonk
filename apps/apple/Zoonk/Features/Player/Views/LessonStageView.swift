@@ -232,7 +232,8 @@ struct LessonStageView: View {
               {
                 LessonSpokenWordsView(
                   heard: heard, language: content.language,
-                  transcript: state.currentResult?.answerText)
+                  transcript: state.currentResult?.answerText,
+                  take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
               if spread == nil, offersDidntGetIt {

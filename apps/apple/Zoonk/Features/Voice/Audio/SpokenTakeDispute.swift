@@ -40,6 +40,8 @@ final class SpokenTakeDispute {
     let send: @MainActor (_ takeId: String, _ audio: Data) async -> MutationResult<Bool>
   }
 
+  var localTake: Data? { status == .open ? audio : nil }
+
   let takeId: String
   private(set) var status = Status.open
   /// Nil when there's nothing to ask: the server doesn't want the recording, or the audio is gone.
