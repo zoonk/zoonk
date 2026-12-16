@@ -19,7 +19,6 @@ import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
-import { mockSearchTerms } from "../identity/_test-utils/identity-mocks";
 import { createStepImage, createStepOptionPicture } from "./_test-utils/create-step-image";
 import {
   TEST_IMAGE_HEIGHT,
@@ -160,7 +159,6 @@ describe(createStepImage, () => {
     const lesson = await scienceLesson();
     const step = await libraryStepFixture({ content: explanation(), lessonId: lesson.id });
     mockImageScene(testScene({ focalObject: `a ${randomUUID()} tag` }));
-    mockSearchTerms([]);
     const draw = mockDrawnImages([await drawTestImage()]);
     vi.mocked(put).mockRejectedValueOnce(new Error("Blob unavailable"));
 
@@ -178,7 +176,6 @@ describe(createStepImage, () => {
     });
 
     mockImageScene(scene);
-    mockSearchTerms([]);
     const drawSpy = mockDrawnImages([await drawTestImage()]);
 
     const outcome = await createStepImage({ stepId: step.id });
@@ -273,7 +270,6 @@ describe(createStepImage, () => {
       ),
     );
 
-    mockSearchTerms([]);
     mockImageScene(testScene({ focalObject: `a ${randomUUID()} heart` }));
     const drawSpy = mockDrawnImages([await drawTestImage()]);
 
@@ -304,7 +300,6 @@ describe(createStepImage, () => {
       libraryStepFixture({ content: heart, lessonId: lesson.id, position: 0, version: 2 }),
     ]);
 
-    mockSearchTerms([]);
     mockImageScene(testScene({ focalObject: `a ${randomUUID()} heart` }));
     mockDrawnImages([await drawTestImage()]);
 
@@ -343,7 +338,6 @@ describe(createStepImage, () => {
       status: "none",
     });
 
-    mockSearchTerms([]);
     mockImageScene(testScene({ focalObject: `a ${randomUUID()} heart` }));
     mockDrawnImages([await drawTestImage()]);
 
@@ -377,7 +371,6 @@ describe(createStepImage, () => {
       }),
     ]);
 
-    mockSearchTerms([]);
     mockImageScene(testScene({ focalObject: `a ${randomUUID()} coin` }));
     const drawSpy = mockDrawnImages([await drawBlankImage(), await drawTestImage()]);
 
@@ -392,7 +385,6 @@ describe(createStepImage, () => {
     );
 
     resetImageModels();
-    mockSearchTerms([]);
     mockImageScene(testScene({ focalObject: `a ${randomUUID()} bill` }));
     mockDrawnImages([await drawBlankImage(), await drawBlankImage()]);
 
@@ -446,7 +438,6 @@ describe(createStepImage, () => {
 
     resetImageModels();
     const sceneSpy = mockImageScene(testScene({ focalObject: `a ${randomUUID()} house` }));
-    mockSearchTerms([]);
     mockDrawnImages([await drawTestImage()]);
 
     await createStepImage({ stepId: languageStep.id });
@@ -549,7 +540,6 @@ describe("pictures questions are asked about", () => {
     });
 
     const sceneSpy = mockImageScene(testScene({ focalObject: `a ${randomUUID()} doorway` }));
-    mockSearchTerms([]);
     const drawSpy = mockDrawnImages([await drawTestImage()]);
 
     const outcome = await createStepOptionPicture({ optionId: "gothic", stepId: step.id });
@@ -594,7 +584,6 @@ describe("pictures questions are asked about", () => {
       }),
     );
 
-    mockSearchTerms([]);
     mockDrawnImages([await drawTestImage()]);
 
     const outcome = await createStepImage({ stepId: step.id });

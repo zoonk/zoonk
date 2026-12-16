@@ -140,19 +140,6 @@ const SINGLE_TEST_CASES: LibrarySearchTermsTestCase[] = [
     },
   }),
   searchCase({
-    id: "en-image-budget-chart",
-    library: [
-      { id: "target", text: "Circle graph of monthly spending split into rent, food and savings" },
-      { id: "bar", text: "Bar graph comparing rainfall in four cities" },
-      { id: "coins", text: "A jar of coins on a kitchen table" },
-    ],
-    subject: {
-      item: { title: "A pie chart with three slices showing a household budget" },
-      kind: "image",
-      language: "en",
-    },
-  }),
-  searchCase({
     id: "pt-lesson-rule-of-three",
     library: [
       {
@@ -253,19 +240,6 @@ const SINGLE_TEST_CASES: LibrarySearchTermsTestCase[] = [
     subject: {
       item: { publisher: "Inep", title: "Edital ENEM 2026" },
       kind: "source",
-      language: "pt",
-    },
-  }),
-  searchCase({
-    id: "pt-image-animal-cell",
-    library: [
-      { id: "target", text: "Diagrama de uma célula eucariótica mostrando organelas" },
-      { id: "bacteria", text: "Bactéria em forma de bastonete com flagelo" },
-      { id: "plant", text: "Folha verde ao sol com gotas de orvalho" },
-    ],
-    subject: {
-      item: { title: "Célula animal com núcleo, mitocôndrias e membrana plasmática" },
-      kind: "image",
       language: "pt",
     },
   }),

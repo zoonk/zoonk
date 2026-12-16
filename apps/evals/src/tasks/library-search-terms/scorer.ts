@@ -20,10 +20,6 @@ const FOUND_SCORE = 10;
 type ItemScore = { conclusion: string | null; found: boolean; score: number };
 
 function getBaseTerms(subject: LibraryIdentitySubject): string[] {
-  if (subject.kind === "image") {
-    return [];
-  }
-
   return [subject.item.title, ...(subject.item.skills ?? [])];
 }
 

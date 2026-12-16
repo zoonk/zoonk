@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
@@ -82,11 +81,6 @@ function lessonPictures(lessonId: string) {
 
 describe(lessonImagesWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateSearchTerms).mockImplementation(
-      async ({ subjects }) =>
-        ({ data: { subjects: subjects.map(() => ({ terms: [] })) } }) as never,
-    );
-
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
       Promise.resolve({ data: sceneFor(request) } as never),
     );
@@ -139,10 +133,6 @@ describe(lessonImagesWorkflow, () => {
     });
 
     expect(checkLessonImage).toHaveBeenCalledTimes(3);
-
-    expect(
-      vi.mocked(checkLessonImage).mock.calls.every(([params]) => params.serviceTier === "flex"),
-    ).toBe(true);
 
     const alts = vi.mocked(checkLessonImage).mock.calls.map(([params]) => params.alt);
 

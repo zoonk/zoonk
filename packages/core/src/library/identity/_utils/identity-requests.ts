@@ -1,5 +1,4 @@
 import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { type ContentAudience, type CourseLevel } from "@zoonk/db";
 import { type TextSearch } from "./text-search-sql";
 
@@ -58,14 +57,6 @@ export type SourceIdentityRequest = IdentityRequestBase & {
   publisher: string | null;
 };
 
-export type ImageIdentityRequest = IdentityRequestBase & {
-  kind: "image";
-  canvas: ImageCanvas;
-  prompt: string;
-  hasLabels: boolean;
-  textAllowed: boolean;
-};
-
 /** A public topic map: only the title and scope the request reader wrote, never anyone's words. */
 export type MindMapIdentityRequest = {
   kind: "mindMap";
@@ -79,7 +70,6 @@ export type LibraryIdentityRequest =
   | ChapterIdentityRequest
   | MindMapIdentityRequest
   | CourseIdentityRequest
-  | ImageIdentityRequest
   | LessonIdentityRequest
   | SkillIdentityRequest
   | SourceIdentityRequest;
