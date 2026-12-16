@@ -60,7 +60,8 @@ class VoiceAnswerWindowTest {
         rule.waitForIdle()
         graded.complete(GradeOutcome.Failed)
 
-        rule.onNodeWithText(appString(R.string.audio_check_failed)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_verdict_unchecked)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_send_recording_again)).assertIsDisplayed()
         assertEquals(1, VoiceAnswerWindow.gradings)
     }
 }

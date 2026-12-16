@@ -88,6 +88,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -252,8 +253,14 @@ private fun ChallengeConversation(
     val upcoming = (progress as? ChallengeProgress.Deciding)?.walk?.node
     val upcomingVisual = remember(upcoming?.visual) { upcoming?.visual?.recode<StepVisual, LessonVisual>() }
 
+    val words = rememberMathWords()
+
     fun said(message: ChallengeMessage): String =
-        resources.getString(R.string.player_challenge_said, names.names[message.from] ?: message.from, plainText(names.fill(message.text)))
+        resources.getString(
+            R.string.player_challenge_said,
+            names.names[message.from] ?: message.from,
+            plainText(names.fill(message.text), words),
+        )
 
     // A new decision comes into view with its chart when both fit, and from the chart's top when they don't.
     LaunchedEffect(moves.size) {

@@ -50,6 +50,7 @@ import com.zoonk.android.feature.practice.checked
 import com.zoonk.android.feature.practice.ideasHelp
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
+import com.zoonk.android.feature.practice.rememberOffline
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.MistakeNote
@@ -272,7 +273,7 @@ private fun PracticeDone(
             action = stringResource(R.string.mistakes_practice_done),
             saving = state.finishing,
             onClose = viewModel::leave,
-            error = unsavedLine(state, first = R.string.practice_save_error),
+            error = unsavedLine(state, first = R.string.player_not_saved),
             actions = { if (state.unsaved) RetryFinish(state, viewModel) },
         ) {}
         return
@@ -292,7 +293,7 @@ private fun PracticeDone(
             if (again && state.again == AgainLoad.Failed) {
                 @Composable {
                     Text(
-                        stringResource(R.string.practice_save_error),
+                        stringResource(R.string.player_not_saved),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,
@@ -405,6 +406,7 @@ private fun unsavedLine(
 ): String? =
     when {
         !state.unsaved || state.finishing -> null
+        rememberOffline() -> stringResource(R.string.generation_connection_lost)
         state.finishFailures > 1 -> stringResource(R.string.practice_save_error_repeat)
         else -> stringResource(first)
     }
@@ -414,6 +416,7 @@ private fun RetryFinish(
     state: PracticeState,
     viewModel: MistakePracticeViewModel,
 ) {
+    rememberOffline { if (state.unsaved && !state.finishing) viewModel.retryFinish() }
     TaskActions { width ->
         Button(busy = state.finishing, onClick = viewModel::retryFinish, modifier = width.focusOnShow()) {
             Text(stringResource(R.string.practice_try_again))

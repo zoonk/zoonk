@@ -8,16 +8,15 @@ import { ChangeSaveError } from "../_components/save-error";
 import {
   SuggestionAction,
   SuggestionActions,
+  SuggestionContent,
   SuggestionDescription,
   SuggestionHeader,
-  SuggestionResult,
   SuggestionSaveError,
-  useMainActionVariant,
 } from "../_components/suggestion";
 import { useNoWordsHint } from "../onboarding/entry/attached-chips";
 import { useFollowReading } from "../onboarding/entry/use-follow-reading";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
-import { RequestMaterialBox } from "./request-material-box";
+import { MaterialField, useMaterialDraft } from "./request-material-box";
 
 /**
  * `alreadyRead`: research read these uploads for an earlier ask, so it needs a different one.
@@ -36,11 +35,7 @@ type UploadRequestActions = {
   dismiss: () => Promise<boolean>;
 };
 
-type CardState = "answered" | "asking" | "dismissed";
-
 type Failure = Exclude<UploadAnswer, "answered" | "unreadable">;
-
-type Unreadable = Pick<AttachedSource, "title">;
 
 /**
  * Follows an answered upload until its read settles; `onUnreadable` once nothing on it could be read.
@@ -83,7 +78,7 @@ export function useRequestCopy(request: UploadRequestView) {
   const copy = useAskCopy(request);
   const hint = request.unreadableUpload ? noWordsHint([request.unreadableUpload]) : null;
 
-  return { ...copy, summary: hint ?? copy.title };
+  return { ...copy, hint, summary: hint ?? copy.title };
 }
 
 function useAskCopy({
@@ -122,7 +117,7 @@ function useAskCopy({
   );
 
   if (reason === "unverified") {
-    return { action, body, title: t("We couldn’t confirm the exam’s details") };
+    return { action, body, title: t("We couldn’t confirm your exam’s details") };
   }
 
   return {
@@ -140,52 +135,35 @@ export function UploadRequestCard({
   actions,
   language,
   request,
+  onUnreadable,
 }: {
   actions: UploadRequestActions;
   language: string;
   request: UploadRequestView;
+  onUnreadable: (source: AttachedSource) => void;
 }) {
+  const draft = useMaterialDraft({ attach: actions.attach, language });
   const t = useExtracted();
   const copy = useRequestCopy(request);
-  const variant = useMainActionVariant();
-  const noWordsHint = useNoWordsHint();
-  const [state, setState] = useState<CardState>("asking");
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [unreadable, setUnreadable] = useState<Unreadable | null>(request.unreadableUpload ?? null);
   const [isPending, startTransition] = useTransition();
-  // A fresh box after an upload nothing could be read on, so it isn't sent again as is.
-  const [attempt, setAttempt] = useState(0);
-  const hint = unreadable && state !== "answered" ? noWordsHint([unreadable]) : null;
 
   const dismiss = () =>
     startTransition(async () => {
       setFailure(null);
       const dismissed = await untilNavigation(actions.dismiss()).catch(() => false);
 
-      if (dismissed === LEFT) {
-        return;
-      }
-
-      if (dismissed) {
-        setState("dismissed");
-      } else {
+      if (!dismissed) {
         setFailure("failed");
       }
     });
 
-  const backToAsking = (source: Unreadable) => {
-    setUnreadable(source);
-    setAttempt((current) => current + 1);
-  };
-
-  /** Nothing to read on it: answering would only bring the ask back. */
   const attached = (source: AttachedSource) =>
     startTransition(async () => {
       setFailure(null);
-      setUnreadable(null);
 
       if (source.readStatus === "unreadable") {
-        backToAsking(source);
+        onUnreadable(source);
         return;
       }
 
@@ -198,55 +176,40 @@ export function UploadRequestCard({
       }
 
       if (outcome === "unreadable") {
-        backToAsking(source);
-      } else if (outcome === "answered") {
-        setState("answered");
-      } else {
+        onUnreadable(source);
+      } else if (outcome !== "answered") {
         setFailure(outcome);
       }
     });
 
-  if (state === "dismissed") {
-    return null;
-  }
-
   return (
-    <>
+    <SuggestionContent>
       <SuggestionHeader>{copy.title}</SuggestionHeader>
 
-      {hint && (
+      {copy.hint && (
         <SuggestionDescription className="text-destructive-text" role="alert">
-          {hint}
+          {copy.hint}
         </SuggestionDescription>
       )}
 
-      {state === "answered" && (
-        <SuggestionResult>
-          {t("Thanks. We’re reading it now, and your plan will update in a few minutes.")}
-        </SuggestionResult>
-      )}
+      <MaterialField
+        action={copy.action}
+        draft={draft}
+        busy={isPending}
+        instructions={!copy.hint && <SuggestionDescription>{copy.body}</SuggestionDescription>}
+        onReady={([source]) => attached(source)}
+      />
 
-      {state === "asking" && (
-        <>
-          <RequestMaterialBox
-            action={copy.action}
-            attach={actions.attach}
-            busy={isPending}
-            instructions={<SuggestionDescription>{copy.body}</SuggestionDescription>}
-            key={attempt}
-            language={language}
-            variant={variant}
-            onReady={([source]) => attached(source)}
-          />
-
-          <SuggestionActions>
-            <SuggestionAction onClick={dismiss} busy={isPending} variant="outline">
-              {t("Not now")}
-            </SuggestionAction>
-          </SuggestionActions>
-        </>
-      )}
-
+      <SuggestionActions>
+        <SuggestionAction
+          onClick={dismiss}
+          disabled={draft.sending}
+          busy={isPending}
+          variant="outline"
+        >
+          {t("Not now")}
+        </SuggestionAction>
+      </SuggestionActions>
       {failure === "alreadyRead" && (
         <ChangeSaveError expected>
           {t("We already read this document. Upload a different one.")}
@@ -254,6 +217,6 @@ export function UploadRequestCard({
       )}
 
       {failure === "failed" && <SuggestionSaveError />}
-    </>
+    </SuggestionContent>
   );
 }

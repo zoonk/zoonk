@@ -329,7 +329,7 @@ internal fun MistakeLessonQuestion(
                     DrillNote(task.drill, openLesson)
                 }
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
-                if (part.showsTurn) HeardWords(lesson, task.step)
+                if (part.showsTurn) HeardWords(lesson, task.step, state.dispute?.localTake)
             }
         }
     }

@@ -15,7 +15,7 @@ import { useQuestionClock } from "@zoonk/learn/_utils/use-activity-clock";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { type SayItListenOutcome, type StudySayIt } from "@zoonk/learn/session/session-types";
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type LessonPlayerAdapters, type SpokenAnswerOutcome } from "./lesson-player-types";
 import { LessonPracticeStep } from "./lesson-practice-step";
 import { CANT_TALK_TODAY, useTodayChoice } from "./use-today-choice";
@@ -38,7 +38,7 @@ export type SayItActions = {
   refresh: () => void;
 };
 
-type Verdict = { result: PracticeProps["result"]; spoken: PracticeProps["spoken"] };
+type Verdict = { audio?: Blob; result: PracticeProps["result"]; spoken: PracticeProps["spoken"] };
 
 type Phase =
   | { kind: "answering"; selected: Answer | null }
@@ -119,8 +119,16 @@ export function SayItStep({
   const [failures, setFailures] = useState(0);
   const [recordIssue, setRecordIssue] = useState<PracticeProps["recordIssue"]>(null);
   const clock = useQuestionClock();
+  const activeTake = useRef<string | null>(null);
   const checkNote = useCheckNote({ checking: phase.kind === "checking" });
   const placedNote = usePlacedMainActionNote();
+
+  useEffect(
+    () => () => {
+      activeTake.current = null;
+    },
+    [],
+  );
 
   const { listening } = lesson.step;
 
@@ -160,6 +168,7 @@ export function SayItStep({
   };
 
   const record = async (recording: Recording, attemptId = crypto.randomUUID()) => {
+    activeTake.current = attemptId;
     const said = { kind: "spokenAnswer" as const, text: "" };
     setRecordIssue(null);
     setPhase({ kind: "checking", selected: said });
@@ -168,8 +177,20 @@ export function SayItStep({
       .record({ ...recording, attemptId, stepId: lesson.step.id })
       .catch(() => ({ status: "failed" as const }));
 
+    if (activeTake.current !== attemptId) {
+      return;
+    }
+
+    activeTake.current = null;
+
     if (outcome.status === "graded") {
-      showVerdict(said, outcome.grade.isCorrect, { result: null, spoken: outcome.grade });
+      showVerdict(said, outcome.grade.isCorrect, {
+        audio: outcome.grade.wordsToPractice.some((word) => word.takeClip)
+          ? recording.audio
+          : undefined,
+        result: null,
+        spoken: outcome.grade,
+      });
     } else if (outcome.status === "limitReached" || outcome.status === "signUpRequired") {
       setRefused(true);
       setPhase({ kind: "answering", selected: null });
@@ -207,6 +228,7 @@ export function SayItStep({
             recordIssue={recordIssue}
             result={feedback?.result ?? null}
             runCode={runCode}
+            sayItAudio={feedback?.audio}
             spoken={feedback?.spoken}
             spokenTakes={undefined}
             verdictEnd={null}

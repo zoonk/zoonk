@@ -12,7 +12,7 @@
   "player_again": "289abe48b19eb8436e2b2c85cab78c697465a1b7ea4eb0da9c70441abb47ddc1",
   "player_ai_note": "1b427d9de684bf3b3ee6b31f980af6da1c0e072bc973f305dfe32e001822e4d2",
   "player_already_knew": "ea7cdd1a89d9979fcf2e153dfd24945d2f43fc9561307a67907a63d7e18fa9e1",
-  "player_also_correct_label": "689f540528983d09072a7dbd27e56470d207fae5cf9b5830db4fb9f884d163d0",
+  "player_also_correct_label": "18326cd307f7132912c3f5bb03fdd255019db2ec838ca9509a65f0ba5f61eb60",
   "player_answer_options": "60c900f851047ce70d7af0b0e4fa1de4d1a9c02efeef9084dea1e4a14ba5fd69",
   "player_back": "0b35ae88d3b6a0a2ce1d32955404917d15c29a252a2fdb181135bfa2f9ca0ae9",
   "player_back_to_chapter": "e42f1bc9d787999f980711b92845b5df766c8a04b0ebd269d2429d44ed5303e7",
@@ -110,9 +110,6 @@
   "player_offer_taking_time": "07a7964ad76bc6785c1b40101010a1207321f1ef158c395b4afbab1203e6ffee",
   "player_open_failed": "c5aa8bb5befc1fd00f4dcd7389bfaebd5393205c82136550ab83e5f472469cbb",
   "player_opening_lesson": "93a1a95fac960dea805841cba36cb2798df9781534e7671fe01312cfc0be691a",
-  "player_opening_map_hint": "962f86521870ac20e071fd42dbdc7fc11c8896fb135204d625b98188658f2a33",
-  "player_opening_map_idea": "40f6c1aa9f29849073cb09f7ac60b28ccab29be0355e61926a52f0600711c893",
-  "player_opening_map_show": "fbf3228b7bbebe65741b778352f356f3959fef8191c9ca0b6eae38c62452bcf3",
   "player_opening_map_title": "a3ad0ec06282c40bfa0b1f2acda3dc756dd7422c4e6946302e0b49ff61da5d28",
   "player_part_of": "518d25a23829ae2574e885a4a260be68744f9e586691ea2b2664a7572d454f66",
   "player_phase_draw": "3fd99af78b49241cd98725ab49e373822c31ec25fafeefe5de17a162718b1700",
@@ -124,7 +121,6 @@
   "player_quick_check": "c38d1463f420bd218fb5945117117b75c10f022ddec6ca892535c553d040b6d0",
   "player_ready_now": "eb3c30106cb0eea6df872114e3ba8d2c8b897aac447884ec4ac407d6294b497e",
   "player_review_ideas": "0bc279247074a777c60e36e01699a99949c9a9e70c9d474681a3904b426cb429",
-  "player_save_failed": "fe7a1f3bc6ca980db64ebe1088092ed0ba6e24da08a0441a905025284574f24d",
   "player_saving_progress": "1b97c936b457ec649c07c3914d357ef065ef365d1876f3a26d014053761a7678",
   "player_screen_options": "95751c6cf9db4249ccaaf7fa72763b2ce39d1d554b7e2b6c687b49c2353fcd6b",
   "player_set_aside_description": "c0927e7bf0dae246abb111715ddecf5154947be4da51be81ea262da60cd42a6f",
@@ -133,14 +129,14 @@
   "player_slow_down_title": "c578344b1f3c1b2b6b46c937e7ad8591eb6e31acba2d0835089b7881461ae521",
   "player_slowly": "52e63eb3bb3c7d8da2bc126322e7cd917f8945f33bcd835ad4d628f1ebba6b7d",
   "player_sounds_like": "e7851a4d4f22a52488be26a9fbd58a6806282b05950c1a62a3cc07ec84aa52b4",
-  "player_spelled": "8e7c21678ecb3900843a76a0ff4dd9b89b7a2723b44c6b55c7f7f82b8fc89acf",
+  "player_spelled": "2f2b8e50eec714066ff00dec27c37c42433627e6d29beb8e9b6bd83bc6c93b14",
   "player_start_failed_description": "de98ee78104a4116a5718bf3a16dea6feb653ec201c26c6a2889a2c79bfaefe0",
   "player_start_failed_title": "3a677b3facbefcfddca4760f9d92dc057d3ce4d671c6dd1b263173c842c1dbdd",
   "player_start_note": "2c4fdc44691664fe9b50e2efcfb1093bcde37d4513a4db70f15dd225bc07a213",
   "player_start_the_lesson": "04a6d309b12c122f9ab5ac6a9c32c6bbff89211b98764cf8679305e04351b32b",
   "player_start_this_challenge": "8c1b6cbe5ee8b8a70dd2d65f6c92e8d54646cb932c8c019d417006403707ffa6",
   "player_start_this_lesson": "8a06e1ebf5cfd00eb1a14fc0d9421a303548fce39806e1a2f2d267142102afca",
-  "player_stated": "4ae12e5f8f24b8b56e145bd6b59ae6fa593da673658aa61650220927e6e901c2",
+  "player_stated": "e45a81a4aa13e4e896a1bfb24bfba593bf66f30ad9552c0b385484fac4f18baf",
   "player_summary": "662e443f1c50af361c3b3a3ef31819590792d7092b92938e7d2e658db059be66",
   "player_summary_ideas": "1693857678708108e9bde80eacae9c9432860ee9ab55def2f5928f61a3428820",
   "player_try_again": "98c42e59730cf58e9c534343d929414f919eb4b3d2e66179d23be4828287cd4e",
@@ -186,14 +182,8 @@
     <string name="player_idea_position">ポイント%1$s/%2$s</string>
     <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">例</string>
-    <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
+    <!-- Heading above the ideas on a lesson's opening screen. -->
     <string name="player_opening_map_title">このレッスンで学ぶこと</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">ポイントをタップすると学ぶ内容がわかります</string>
-    <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
-    <string name="player_opening_map_idea">ポイント%1$s</string>
-    <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
-    <string name="player_opening_map_show">内容を見る</string>
     <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">よくわからない</string>
     <string name="player_progress">レッスンの進み具合</string>
@@ -234,9 +224,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">今回は答え合わせをしていません</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">始めた後にこの問題が更新されたため、今回の回答は採点されません。</string>
-    <string name="player_spelled">つづり：</string>
+    <string name="player_spelled">つづり：%1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">こちらも正解です：</string>
+    <string name="player_also_correct_label">こちらも正解です：%1$s</string>
     <string name="player_explain_answer">自分の答えの解説を見る</string>
     <string name="player_explain_answer_failed">解説を作成できませんでした。少し待ってからもう一度試してください。</string>
     <string name="player_explain_answer_title">この答えが正解ではない理由</string>
@@ -249,7 +239,7 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">要点%1$s個 / 全%2$s個</item>
     </plurals>
-    <string name="player_stated">含まれている点：</string>
+    <string name="player_stated">含まれている点：%1$s</string>
     <string name="player_correction_yours">答え</string>
     <string name="player_correction_right">正解</string>
     <string name="player_comes_back_at_end">この問題はレッスンの最後にもう一度出てきます</string>
@@ -375,7 +365,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">レッスン完了</string>
     <string name="player_already_knew">もともと知っていました</string>
     <string name="player_saving_progress">学習の進捗を保存しています…</string>
-    <string name="player_save_failed">送信できませんでした。回答はそのまま残っています。</string>
     <string name="player_lesson_not_saved">レッスンはまだ保存されていません</string>
     <string name="player_next_lesson">次のレッスン</string>
     <string name="player_back_to_chapter">章に戻る</string>

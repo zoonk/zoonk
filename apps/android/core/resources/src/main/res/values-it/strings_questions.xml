@@ -10,15 +10,17 @@
   "questions_drill_redo": "7161440288ddca91504d313481e5d4472f0de5be0e0a207d9664940b387d1c91",
   "questions_drill_spot_the_trap": "85e80c362f76133fbc9b1e4702a9c20cce0932ef0778f6455d357dd9fb18cb85",
   "questions_drill_start": "98c4c53a5a5b272fd59615e709ef6e47aed2225858b73806fb61828cf8ea0da7",
-  "questions_drill_trap": "b396a49b45b393fc0294354dc17bdb291f8a37d44a31893929e9471a92b22e45",
+  "questions_drill_trap": "fd550e47041b75b04154e8ace99b3d656b8c8b9baac8034947dfe09b075cf018",
   "questions_entry_decimals": "f697232daa753e1efc84b0b1f891af35811861bb18f3410468f533dfc4bdf616",
   "questions_entry_fraction": "bba07614df3ec12a828b4b495ccf89adde1562154607e7003a6f0ec4f66c1c9b",
   "questions_entry_integer": "93785f1af66ff8386d8a73e3de2d331e1e9ecb2d07cb6f03505f0a932da67986",
   "questions_entry_round_to_whole": "6862ad152038a1e10f1e909eb500095facf4186fe6acd666bd09446dfd4a91ef",
   "questions_false": "2d905561958e19e5721f71a8d8e545478b8ef87b8491a1dba92b9234f8e48b9c",
+  "questions_hold_step": "71a2acfbee24e67293e1b652ceaaf1ddd162c221c8e85dc9e15f76652fb3758a",
   "questions_invalid_fraction": "2495f053daa82243a59138405d29879e0fb4b539e6c06b3dfa8bf3d7e93c3f9d",
   "questions_invalid_integer": "30e8071284756330100b38c5234f998a91a3295b88ca8fff1880d612ec9e7abf",
   "questions_invalid_number": "9c6f0a137a3754fbc74e339bdc5de5f238d2df8b504cf77e372de3f6665f961c",
+  "questions_keep_order": "b3d46cca814b182314fce434b32de8788085701f6cfc397283a69ea7e9e39a27",
   "questions_leave_blank": "8fe750029d3ed8296df3cd2910228c03c5e4040f88891ac935aed9f37ce90233",
   "questions_left_blank": "f9eee1c3651b653ada744bf4b2a7ebe73473da1be2d1e9dd49e075ecd9ba1a12",
   "questions_mark_correct": "4da7f7a561ab1a21781f3ec89dfb2396022ec7452e875e58672aecf66edbe662",
@@ -29,7 +31,6 @@
   "questions_match_unpaired": "7e218f17ffe451273501598009025cfb1ce33033b6346a58f05018829e2e686f",
   "questions_matched_with": "b2638afbeaf521387a821946109267b1ce988655edb4376b1e8b2c7872d91494",
   "questions_not_quite": "a5ab28d499b4c8d4ae819a92fccbe849492eda9eb150bf5fa94557c350ea7b83",
-  "questions_pick_all": "6d28ba82c14953788277725937de6f9c59442c21a9abe9f3cb60750c1cc28570",
   "questions_pick_count": "6afcda4bc467e55e5c793545f9e5c444af132bfb47ef5803389d34e6f27719f9",
   "questions_quoted_source": "1b7ef8b2c116099d3e122f1a8f6346768db27f5118dbf7ff0468ca4c182cebd0",
   "questions_read_again": "437aa0085b042dcc4b36417640021008aacfc932664ecb2e7fcf8cb43c94f8ff",
@@ -48,7 +49,8 @@
 }
 -->
 <resources>
-    <string name="questions_pick_all">Seleziona tutte le opzioni corrette.</string>
+    <string name="questions_hold_step">Tieni premuto un passaggio per spostarlo.</string>
+    <string name="questions_keep_order">Mantieni questo ordine</string>
     <plurals name="questions_pick_count">
         <item quantity="one">Scegli %d opzione.</item>
         <item quantity="many">Scegli %d opzioni.</item>
@@ -104,7 +106,7 @@ Marks the learner's answer as wrong. -->
     <!-- [start-button] Starts the practice questions. -->
     <string name="questions_drill_start">Inizia</string>
     <string name="questions_drill_not_sure_praise">Hai fatto bene. Meglio dire che hai dei dubbi che tirare a indovinare.</string>
-    <string name="questions_drill_trap">La trappola:</string>
+    <string name="questions_drill_trap">La trappola: %1$s</string>
     <string name="questions_drill_not_sure">Ho dei dubbi</string>
     <string name="questions_drill_open_lesson">Ripassa la lezione</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

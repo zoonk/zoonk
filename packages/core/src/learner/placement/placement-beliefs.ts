@@ -165,9 +165,12 @@ const KNOWN_AREA_LEVEL: OwnLevel = "intermediate";
 
 function getMainBandRank(skills: readonly PlacementSkill[]): number {
   const ranks = skills.flatMap((skill) => (skill.band ? [getBandRank(skill.band)] : []));
-  const countOf = (rank: number) => ranks.filter((other) => other === rank).length;
+  const groups = Map.groupBy(ranks, (rank) => rank);
 
-  return ranks.toSorted((a, b) => countOf(b) - countOf(a) || b - a)[0] ?? -1;
+  return (
+    [...groups].toSorted(([a, left], [b, right]) => right.length - left.length || b - a)[0]?.[0] ??
+    -1
+  );
 }
 
 function getAreaBandRanks(skills: readonly PlacementSkill[]): Map<string | null, number> {

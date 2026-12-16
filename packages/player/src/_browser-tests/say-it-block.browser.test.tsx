@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { choiceQuestion, openSayItBlock } from "../_test-utils/question-block";
+import { wavClip } from "../_test-utils/speech-clips";
 import { type SayItActions } from "../lesson/say-it-step";
 import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
 import { spokenSentenceStep } from "../preview/preview-steps";
@@ -148,6 +149,60 @@ describe("a say-it in a practice block", () => {
         stepId: step.id,
       }),
     );
+  });
+
+  it("stops the local word on leaving a say-it and never offers a dispute", async () => {
+    allowMicrophone();
+    const start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+    const stop = vi.spyOn(AudioBufferSourceNode.prototype, "stop");
+    const word = { heard: "tent", status: "different" as const, text: "rent?" };
+
+    const { finish } = sayItBlock({
+      record: async ({ audio }) => {
+        vi.spyOn(audio, "arrayBuffer").mockImplementation(() => wavClip(2).arrayBuffer());
+
+        return {
+          grade: {
+            attemptId: crypto.randomUUID(),
+            disputeId: null,
+            explanation: null,
+            isCorrect: false,
+            score: 0.8,
+            transcript: "How much is the tent?",
+            words: [word],
+            wordsToPractice: [
+              {
+                ...word,
+                audioUrl: null,
+                respelling: null,
+                takeClip: { endMs: 1900, startMs: 400 },
+                tip: null,
+              },
+            ],
+          },
+          status: "graded",
+        };
+      },
+    });
+
+    await answerTheQuestion();
+    await page.getByRole("button", { exact: true, name: "Record" }).click();
+    await page.getByRole("button", { name: /^Stop/u }).click();
+    await page.getByRole("button", { name: "Your answer" }).click();
+
+    await expect.poll(() => start.mock.calls).toContainEqual([0, 0.4, 1.5]);
+
+    await expect
+      .element(page.getByRole("button", { name: "I said it right" }))
+      .not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.poll(() => finish.mock.calls.length).toBe(1);
+
+    await expect
+      .poll(() => stop.mock.contexts)
+      .toContain(start.mock.contexts.find((_, index) => start.mock.calls[index]?.length === 3));
   });
 
   it("turns into its listening screen when a spoken answer's check is refused", async () => {

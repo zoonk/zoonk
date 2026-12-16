@@ -178,6 +178,7 @@ function PracticeBody({
                 message: "We couldn’t mark it done. Check your connection.",
               })
         }
+        onReconnect={run.end}
         onRetry={run.end}
         title={
           answered

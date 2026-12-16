@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.optionalStudyLabel
+import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.QuietDisclosure
@@ -38,6 +39,7 @@ import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusCourseWeights
 import com.zoonk.api.models.PathSyllabusSubject
+import com.zoonk.api.models.WrittenTaskFact
 
 /**
  * The Plan's structure (main's `SyllabusSection`): an exam's subjects or the plan's modules, grouped
@@ -60,7 +62,10 @@ fun PlanSyllabusSection(
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
-        val questions = maxWidth >= QUESTIONS_FROM && !stackNote && syllabus.subjects.all { (it.questions ?: 0) > 0 }
+        val questions =
+            maxWidth >= QUESTIONS_FROM && !stackNote &&
+                syllabus.subjects.any { (it.questions ?: 0) > 0 } &&
+                syllabus.subjects.all { it.writtenPart != null || (it.questions ?: 0) > 0 }
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {
@@ -82,6 +87,7 @@ fun PlanSyllabusSection(
                     SubjectRow(
                         subject = subject,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
+                        tasks = writtenSubject(syllabus.writtenPractice, subject)?.tasks,
                         questions = questions,
                         stackNote = stackNote,
                         barWidth = barWidth,
@@ -128,6 +134,7 @@ fun PlanSyllabusSection(
 private fun SubjectRow(
     subject: PathSyllabusSubject,
     alsoIn: String?,
+    tasks: List<WrittenTaskFact>?,
     questions: Boolean,
     stackNote: Boolean,
     barWidth: Dp,
@@ -149,6 +156,13 @@ private fun SubjectRow(
                 text = subject.shortName,
                 color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
+            if (subject.questions == null && !tasks.isNullOrEmpty()) {
+                Text(
+                    writtenTaskFacts(tasks, locale).joinToString(" · "),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             if (alsoIn != null) {
                 Text(alsoIn, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }

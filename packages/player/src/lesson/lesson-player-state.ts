@@ -3,6 +3,7 @@ import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import {
+  type LessonPlayerAdapters,
   type LessonPlayerAnswer,
   type LessonPlayerCompletionState,
   type LessonPlayerLesson,
@@ -15,6 +16,8 @@ import {
 
 /** `map`: every screen is done and the lesson map shows, before the lesson is saved. */
 type LessonPlayerPhase = "checking" | "completed" | "feedback" | "map" | "playing";
+
+type FailedTake = Parameters<NonNullable<LessonPlayerAdapters["gradeSpokenAnswer"]>>[0];
 
 type CheckIssue = HelpLimit | { status: "missedStart" } | { status: "noSpeech" };
 
@@ -56,6 +59,7 @@ export type LessonPlayerState = {
   actedOn: string[];
   answers: Record<string, LessonPlayerAnswer>;
   checkFailed: boolean;
+  failedTake?: FailedTake;
   checkIssue: CheckIssue | null;
   completion:
     | LessonPlayerCompletionState
@@ -106,14 +110,20 @@ export type LessonPlayerState = {
   stepStartedAt: number;
   steps: Record<string, PlayableLibraryStep>;
   unavailableStepIds: string[];
-  /** Set only by a save that failed, so a resend that gets through at once never shows it. */
+  refusedSteps: string[];
   unsavedAnswers: boolean;
 };
 
 export type LessonPlayerAction =
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
   | { counts: boolean; result: LessonStepResult; stepId: string; type: "checkResolved" }
-  | { attemptId: string; savedMistake: boolean; stepId: string; type: "checkConfirmed" }
+  | {
+      attemptId: string;
+      refused?: boolean;
+      savedMistake: boolean;
+      stepId: string;
+      type: "checkConfirmed";
+    }
   | { dispute: SpokenDispute | null; stepId: string; takeId: string; type: "disputeChanged" }
   | { direction: "next" | "prev"; type: "navigate" }
   | { opening?: boolean; stepId?: string; type: "skipWriting" }
@@ -143,7 +153,7 @@ export type LessonPlayerAction =
       place?: LessonPlace;
       type: "runResynced";
     }
-  | { issue?: CheckIssue; stepId: string; type: "checkFailed" }
+  | { issue?: CheckIssue; failedTake?: FailedTake; stepId: string; type: "checkFailed" }
   /** The same screens written again, such as after the learner picked another script. */
   | { steps: PlayableLibraryStep[]; type: "stepsRewritten" }
   | { stepId: string; type: "checkStarted" }
@@ -188,6 +198,7 @@ export function createInitialState(
     position: 0,
     queue,
     quickCheck: null,
+    refusedSteps: [],
     results: {},
     retried: [],
     revealed: {},

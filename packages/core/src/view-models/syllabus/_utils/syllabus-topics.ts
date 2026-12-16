@@ -57,20 +57,31 @@ function getTopicStatus(items: readonly SyllabusItem[], deferred = false): Sylla
   return done > 0 ? "inProgress" : "toStudy";
 }
 
-function findTopicSkills({ skills, topic }: { skills: readonly SyllabusSkill[]; topic: string }) {
-  const wanted = toTopicKey(topic);
-  return skills.filter((skill) => skill.topics.some((name) => toTopicKey(name) === wanted));
+type TopicSkills = ReadonlyMap<string, readonly SyllabusSkill[]>;
+
+export function indexTopicSkills(skills: readonly SyllabusSkill[]): TopicSkills {
+  const index = new Map<string, SyllabusSkill[]>();
+
+  for (const skill of skills) {
+    const keys = new Set(skill.topics.map((name) => toTopicKey(name)));
+
+    for (const key of keys) {
+      const matches = index.get(key);
+
+      if (matches) {
+        matches.push(skill);
+      } else {
+        index.set(key, [skill]);
+      }
+    }
+  }
+
+  return index;
 }
 
-/** Older notice mappings may name no current topics; display those topics without claiming they are out of plan. */
-export function namesAnyTopic({
-  skills,
-  topics,
-}: {
-  skills: readonly SyllabusSkill[];
-  topics: readonly string[];
-}): boolean {
-  return topics.some((topic) => findTopicSkills({ skills, topic }).length > 0);
+/** Older notices may name no current topics. Extras alone don't establish coverage. */
+export function namesAnyTopic(skills: TopicSkills, topics: readonly string[]): boolean {
+  return topics.some((topic) => skills.get(toTopicKey(topic))?.some((skill) => !skill.extra));
 }
 
 /** Claims status only for mapped topics; prefers the subject's own skills before other subjects. */
@@ -92,7 +103,7 @@ export function buildTopic({
   mapped: boolean;
   pastBasicsSkillIds: ReadonlySet<string>;
   /** Fall back to all skills only when this subject teaches none of the topic. */
-  skills: { all: readonly SyllabusSkill[]; own: readonly SyllabusSkill[] };
+  skills: { all: TopicSkills; own: ReadonlySet<SyllabusSkill> };
   skipped: boolean;
   skippedBaseIds?: ReadonlySet<string>;
   topic: string;
@@ -103,8 +114,9 @@ export function buildTopic({
     return { ...empty, notPlannedReason: null, status: null };
   }
 
-  const own = findTopicSkills({ skills: skills.own, topic });
-  const teaching = own.length > 0 ? own : findTopicSkills({ skills: skills.all, topic });
+  const matches = skills.all.get(toTopicKey(topic)) ?? [];
+  const own = matches.filter((skill) => skills.own.has(skill));
+  const teaching = own.length > 0 ? own : matches;
   const skillIds = new Set(teaching.map((skill) => skill.skillId));
   const lessons = own.length > 0 ? items.own : items.all;
   const taught = lessons.filter((item) => item.skillId && skillIds.has(item.skillId));

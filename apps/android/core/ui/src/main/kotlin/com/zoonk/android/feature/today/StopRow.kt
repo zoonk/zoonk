@@ -33,6 +33,7 @@ import com.zoonk.android.feature.session.StopMark
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.isLong
 import com.zoonk.android.feature.session.stopLine
+import com.zoonk.android.feature.session.stopQuestionCount
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -201,7 +202,8 @@ private fun StopMinutes(minutes: Int) {
 private fun stopFacts(stop: SetStop): List<String> {
     if (!stop.kind.isLong) return emptyList()
     return listOfNotNull(
-        stop.questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
+        stopQuestionCount(stop),
+        stop.summary,
         if (stop.fullPaper) stringResource(R.string.session_stop_real_paper) else null,
     )
 }

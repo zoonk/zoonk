@@ -243,6 +243,7 @@ function standInItem(skillId: string) {
 describe(listTaughtStandInSkills, () => {
   it("lists the stand-ins' skills a chapter of their course already teaches", async () => {
     const user = await userFixture();
+    const other = await courseFixture();
 
     const [goal, course, chapter, lesson, partly, alongside, fresh] = await Promise.all([
       goalFixture({ userId: user.id }),
@@ -259,13 +260,14 @@ describe(listTaughtStandInSkills, () => {
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
       chapterSkillFixture({ chapterId: chapter.id, skillId: partly.id }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: alongside.id }),
+      lessonSkillFixture({ lessonId: lesson.id, skillId: fresh.id }),
     ]);
 
     const graph = {
       phases: [{ milestone: null, name: "One" }],
       skills: [partly, alongside, fresh].map((skill) => ({
         area: null,
-        courseIds: [course.id],
+        courseIds: [skill.id === fresh.id ? other.id : course.id],
         lessons: 10,
         name: skill.name,
         phase: 0,

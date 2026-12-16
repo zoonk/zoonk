@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useAnswerFeel } from "../../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../../_components/answer-option";
 import { QuestionTitle, type QuestionTitleProps } from "../../_components/question-title";
+import { STATEMENT_SIDES } from "../../questions/_utils/statement-answer";
 import { useTrueFalseLabels } from "../../questions/use-true-false-labels";
 import { parseRichBlocks } from "../../rich-text/rich-text-parser";
 import { useSpokenText } from "../../rich-text/use-spoken-text";
@@ -22,13 +23,14 @@ export type TrueFalseResult = { answer: TrueFalseAnswer; correct: boolean | null
 
 type Option = { answer: TrueFalseAnswer; key: "blank" | "false" | "true" };
 
-const FALSE_OPTION: Option = { answer: { isTrue: false }, key: "false" };
-const TRUE_OPTION: Option = { answer: { isTrue: true }, key: "true" };
+const TWO_OPTIONS = STATEMENT_SIDES.map((isTrue): Option => ({
+  answer: { isTrue },
+  key: isTrue ? "true" : "false",
+}));
+
 const BLANK_OPTION: Option = { answer: { dontKnow: true }, key: "blank" };
 
-/** In reading order, so the number keys follow them: false, blank, true. */
-const THREE_OPTIONS = [FALSE_OPTION, BLANK_OPTION, TRUE_OPTION];
-const TWO_OPTIONS = [FALSE_OPTION, TRUE_OPTION];
+const THREE_OPTIONS = [...TWO_OPTIONS, BLANK_OPTION];
 
 function isSameAnswer(a: TrueFalseAnswer | null, b: TrueFalseAnswer): boolean {
   if (!a) {
@@ -87,25 +89,29 @@ function useSwipe({ enabled, onSwipe }: { enabled: boolean; onSwipe: (isTrue: bo
 
 export function TrueFalseQuestion({
   allowBlank,
+  initialPick = null,
   disabled,
   onChange,
   result,
   statement,
   title,
   trueFalseLabels,
+  value,
 }: {
   allowBlank: boolean;
+  initialPick?: TrueFalseAnswer | null;
   disabled: boolean;
   onChange: (answer: TrueFalseAnswer | null) => void;
   result: TrueFalseResult | null;
   statement: string;
   title?: QuestionTitleProps;
   trueFalseLabels: TrueFalseLabels;
+  value?: TrueFalseAnswer | null;
 }) {
   const t = useExtracted();
   const spoken = useSpokenText();
   const { answerLabel } = useTrueFalseLabels(trueFalseLabels);
-  const [picked, setPicked] = useState<TrueFalseAnswer | null>(null);
+  const [picked, setPicked] = useState<TrueFalseAnswer | null>(initialPick);
   const locked = disabled || result !== null;
 
   const scrollsSideways = parseRichBlocks(statement).some(
@@ -114,12 +120,12 @@ export function TrueFalseQuestion({
 
   const canSwipe = !locked && !scrollsSideways;
   const options = allowBlank ? THREE_OPTIONS : TWO_OPTIONS;
-  const shownPick = result?.answer ?? picked;
+  const shownPick = result?.answer ?? (value === undefined ? picked : value);
   const { onPick } = useAnswerFeel();
 
   const pick = (answer: TrueFalseAnswer) => {
     onPick();
-    const next = isSameAnswer(picked, answer) ? null : answer;
+    const next = isSameAnswer(shownPick, answer) ? null : answer;
     setPicked(next);
     onChange(next);
   };

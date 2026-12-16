@@ -25,7 +25,7 @@
   "memory_undo": "5a53793910722e1a31624a451a2691d5ede66e4921f68ca0d76794cc6e17f9dc",
   "memory_undo_failed": "e759aa4cf7a27887879cf30256f1dbf385fd32a90cf5efa29c9c2aa48ebb4d73",
   "memory_undo_retry": "6810b45d8de9ca8fcc2b7fecee8f040090feac2531acbef2a609a4fa6ae46cc2",
-  "memory_updated": "c3716f340c3a00ef57b7ceb7cd7ee3882ac71bd339e2aa792e07de3678298a3b",
+  "memory_updated": "c4e2c073ae6fcbd4b2985605039827a472ee19d23bff2d39fbdf38f316bb12d5",
   "memory_updated_more": "06fbf80b5f49ec9c0599a0b3c222d6e49c842294332a8a37f96ff3f9a66a6aef",
   "memory_use": "fdd21b1842da0e843e8e8ec131358a60279209474dff756d21bc0642c9afc732",
   "memory_use_description": "3438e54ac817221cbc952a1da77d68cb76f1a52674b4785f6dd5b3405e764d30"
@@ -60,7 +60,7 @@
     <string name="memory_edit_description">Napisz to tak, jak jest u ciebie.</string>
     <string name="memory_edit_label">Co pamięta Zoonk</string>
     <string name="memory_removed">Usunięto z pamięci</string>
-    <string name="memory_updated">Zaktualizowano pamięć:</string>
+    <string name="memory_updated">Zaktualizowano pamięć: %1$s</string>
     <plurals name="memory_updated_more">
         <item quantity="one">i jeszcze %d dodatkowa zmiana</item>
         <item quantity="few">i jeszcze %d dodatkowe zmiany</item>

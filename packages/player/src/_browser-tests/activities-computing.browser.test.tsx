@@ -240,19 +240,29 @@ describe("computing activities", () => {
     await expect.element(explain.getByText("A query that works")).toBeVisible();
   });
 
-  it("SQL playground: a join without its condition returns too many rows to check", async () => {
+  it.each([
+    {
+      message: "The query returned too many rows. Is a join missing its condition?",
+      query: "SELECT a.name FROM countries a, countries b, countries c, countries d;",
+      reason: "too many rows",
+    },
+    {
+      message: "Select fewer columns or give them shorter names.",
+      query: `SELECT ${Array.from({ length: 67 }, () => "*").join(",")} FROM countries`,
+      reason: "too many columns",
+    },
+    {
+      message: "Select fewer columns or give them shorter names.",
+      query: `SELECT 1 AS "${"x".repeat(2001)}" WHERE 0`,
+      reason: "a long column name even with no rows",
+    },
+  ])("SQL playground: a result with $reason cannot be checked", async ({ message, query }) => {
     openActivity({ template: "sqlPlayground" });
 
-    await page
-      .getByRole("textbox", { name: "Query" })
-      .fill("SELECT a.name FROM countries a, countries b, countries c, countries d;");
-
+    await page.getByRole("textbox", { name: "Query" }).fill(query);
     await page.getByRole("button", { name: "Run" }).click();
 
-    await expect
-      .element(page.getByText("The query returned too many rows. Is a join missing its condition?"))
-      .toBeVisible();
-
+    await expect.element(page.getByText(message)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
   });
 
