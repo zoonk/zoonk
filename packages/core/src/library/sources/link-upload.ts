@@ -88,7 +88,7 @@ export async function linkUpload({
       return unchanged({ adopted: false, released: false });
     }
 
-    const released = Boolean(previous) || uploaded.count === 0;
+    const released = reowed.count === 0 && (Boolean(previous) || uploaded.count === 0);
 
     if (usage) {
       if (released) {

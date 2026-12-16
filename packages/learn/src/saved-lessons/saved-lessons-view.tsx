@@ -82,7 +82,7 @@ function NothingSaved({ hintTitle }: { hintTitle: string | null }) {
         {t({
           description:
             "On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
-          message: "Tap the bookmark in any lesson.",
+          message: "Use the bookmark in any lesson.",
         })}
       </p>
       <BookmarkHint kind="lesson" title={hintTitle} />

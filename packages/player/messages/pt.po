@@ -12,9 +12,9 @@ msgid "Before and after"
 msgstr "Antes e depois"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "khPfjz"
-msgid "Drag a corner"
-msgstr "Arraste um canto"
+msgctxt "RYBVb_"
+msgid "Move a corner"
+msgstr "Mova um canto"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
@@ -93,9 +93,9 @@ msgid "Real value: {value}"
 msgstr "Valor real: {value}"
 
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "JAWTlP"
-msgid "Drag to guess"
-msgstr "Arraste para dar seu palpite"
+msgctxt "sZ6Tmg"
+msgid "Move the slider to guess"
+msgstr "Use o controle para dar um palpite"
 
 #: src/activities/_components/activity-guess-scale.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -301,9 +301,9 @@ msgid "{note} minor seventh"
 msgstr "{note} menor com sétima"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "B3Vw-p"
-msgid "Drag to split"
-msgstr "Arraste para dividir"
+msgctxt "mdWfPC"
+msgid "Move a line to split"
+msgstr "Mova uma linha para dividir"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
@@ -957,9 +957,9 @@ msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} o
 msgstr "{dominant}: {dominantCount} de {total} · {recessive}: {recessiveCount} de {total}"
 
 #: src/activities/combination-grid/grid-palette.tsx
-msgctxt "fewxxc"
-msgid "Every square is filled. Tap one to change it."
-msgstr "Todos os quadrados estão preenchidos. Toque em um deles para mudar o valor."
+msgctxt "FkQX7P"
+msgid "Every square is filled. Choose one to change it."
+msgstr "Todos os quadrados estão preenchidos. Escolha um para alterar."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -2283,9 +2283,9 @@ msgid "Steps, in your order"
 msgstr "Etapas na sua ordem"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Arraste as etapas para colocá-las em ordem."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Coloque os passos em ordem."
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -2436,9 +2436,9 @@ msgid "All set."
 msgstr "Tudo certo."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "FfrrCO"
-msgid "Tap Start the beat, then tap along"
-msgstr "Toque em Começar o ritmo e depois acompanhe com toques"
+msgctxt "x9GuKJ"
+msgid "Start the beat, then tap along"
+msgstr "Comece a batida e toque junto"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
@@ -2753,11 +2753,6 @@ msgid "{count} of {total} events placed"
 msgstr "{count} de {total} eventos posicionados"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "VvAPB9"
-msgid "Drag onto the timeline."
-msgstr "Arraste para a linha do tempo."
-
-#: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"
 msgid "Place {event} on the timeline"
 msgstr "Posicionar {event} na linha do tempo"
@@ -2850,9 +2845,9 @@ msgid "{item}. {result}."
 msgstr "{item}. {result}."
 
 #: src/components/arrange-words-answer-area.tsx
-msgctxt "vPyO9S"
-msgid "Position {position}: {item}. Tap to remove."
-msgstr "Posição {position}: {item}. Toque para remover."
+msgctxt "fju8oS"
+msgid "Position {position}: {item}. Remove."
+msgstr "Posição {position}: {item}. Remover."
 
 #: src/components/arrange-words-answer-area.tsx
 #: src/lesson/feedback/lesson-explain.tsx
@@ -2913,9 +2908,9 @@ msgstr "Lacuna {position}: {item}. {result}."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.
 #: src/components/fill-blank-step.tsx
-msgctxt "wUEGVH"
-msgid "Blank {position}: {item}. Tap to remove."
-msgstr "Lacuna {position}: {item}. Toque para remover."
+msgctxt "Flyn-O"
+msgid "Blank {position}: {item}. Remove."
+msgstr "Lacuna {position}: {item}. Remover."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
@@ -3561,15 +3556,15 @@ msgstr "Escreva sua resposta"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "g0T0lw"
-msgid "Allow the microphone in your browser settings, then tap Record."
-msgstr "Permita o acesso ao microfone nas configurações do navegador e toque em Gravar."
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "Permita o acesso ao microfone nas configurações do navegador e pressione Gravar."
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "7bAGHZ"
-msgid "We can’t use your microphone. Check it, then tap Record."
-msgstr "Não conseguimos usar seu microfone. Confira se está funcionando e toque em Gravar."
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "A gente não consegue usar seu microfone. Confira e pressione Gravar."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "_pgT1X"

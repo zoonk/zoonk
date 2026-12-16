@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "savedlessons_empty": "e8011631c6ff2d0e115dce434da7879ce066b660e9af39aa714d7b71ccce187c",
+  "savedlessons_empty": "8ef4b942ef32bb402ba20e79d877bc9f13c856f343ca9b9e4871c56d2236b634",
   "savedlessons_no_longer_available": "c8d41cd92cf6be9a5df877e73bd10ba2c68a637bc70e856c2aa21cae1853b4ae",
   "savedlessons_remove": "ad0bf228a8d6f9fd159f39b564e89c876fc39b06fd51eaac5f6361400e8d8d04",
   "savedlessons_remove_failed": "08c7143aa615be7edc4448034a7b805f171049357ab02aceac221ef40060cd95",
@@ -25,7 +25,7 @@
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Usuń z zapisanych</string>
     <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
-    <string name="savedlessons_empty">Stuknij ikonę zakładki w dowolnej lekcji.</string>
+    <string name="savedlessons_empty">Użyj zakładki w dowolnej lekcji.</string>
     <string name="savedlessons_no_longer_available">Już niedostępne</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">Usuń</string>

@@ -897,9 +897,9 @@ msgid "Opening your next step…"
 msgstr "Sonraki adımını açıyoruz…"
 
 #: src/_components/opening-wait-line.tsx
-msgctxt "Pd4dpx"
-msgid "This is taking longer than usual. It opens on its own, no need to tap again."
-msgstr "Bu işlem normalden uzun sürüyor. Kendiliğinden açılacak, tekrar dokunmana gerek yok."
+msgctxt "dsj2WM"
+msgid "This is taking longer than usual. It opens on its own."
+msgstr "Bu normalden uzun sürüyor. Kendiliğinden açılacak."
 
 #: src/_components/page-tabs.tsx
 msgctxt "jzFcrt"
@@ -7382,9 +7382,9 @@ msgid "Lesson maps by chapter"
 msgstr "Ünitelere göre ders haritaları"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "rAR5dw"
-msgid "Tap the bookmark on a map to keep it here."
-msgstr "Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun."
+msgctxt "8sVgf2"
+msgid "Use the bookmark on a map to keep it here."
+msgstr "Haritayı burada tutmak için yer imi simgesini kullan."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -11911,9 +11911,9 @@ msgstr "{title} adlı dersi kaydedilen derslerden kaldır"
 
 #. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
-msgctxt "feDKq9"
-msgid "Tap the bookmark in any lesson."
-msgstr "Herhangi bir derste yer imi simgesine dokun."
+msgctxt "FzaWJT"
+msgid "Use the bookmark in any lesson."
+msgstr "Herhangi bir dersteki yer imi simgesini kullan."
 
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "BwmLVN"

@@ -897,9 +897,9 @@ msgid "Opening your next step…"
 msgstr "Abriendo tu siguiente paso…"
 
 #: src/_components/opening-wait-line.tsx
-msgctxt "Pd4dpx"
-msgid "This is taking longer than usual. It opens on its own, no need to tap again."
-msgstr "Está tardando más de lo normal. Se abrirá automáticamente, no hace falta volver a tocar."
+msgctxt "dsj2WM"
+msgid "This is taking longer than usual. It opens on its own."
+msgstr "Esto está tardando más de lo normal. Se abrirá automáticamente."
 
 #: src/_components/page-tabs.tsx
 msgctxt "jzFcrt"
@@ -7382,9 +7382,9 @@ msgid "Lesson maps by chapter"
 msgstr "Mapas de lecciones por capítulo"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "rAR5dw"
-msgid "Tap the bookmark on a map to keep it here."
-msgstr "Toca el marcador de un mapa para guardarlo aquí."
+msgctxt "8sVgf2"
+msgid "Use the bookmark on a map to keep it here."
+msgstr "Usa el marcador de un mapa para guardarlo aquí."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -11911,9 +11911,9 @@ msgstr "Quitar {title} de las lecciones guardadas"
 
 #. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
-msgctxt "feDKq9"
-msgid "Tap the bookmark in any lesson."
-msgstr "Toca el marcador en cualquier lección."
+msgctxt "FzaWJT"
+msgid "Use the bookmark in any lesson."
+msgstr "Usa el marcador de cualquier lección."
 
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "BwmLVN"

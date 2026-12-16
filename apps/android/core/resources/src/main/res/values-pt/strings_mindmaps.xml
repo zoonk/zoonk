@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "0b8c1b527f9d5447588ba049627f081b8182f4003d7044cea3ae3a328e2de1ab",
   "mindmaps_save_named": "da4ae5bb7f31072a12093c617ae1d7a631feab3f48ec42dde682bd599a449a1b",
   "mindmaps_saved": "380b0a16b6650c9c58968248af84dc05c929c52a1fcb605b67b8a113450b3d0b",
-  "mindmaps_saved_empty": "741a9f5040dc0eda97e0720365d1192f6df9cb91ee8cb4425fdc0b7a909c4389",
+  "mindmaps_saved_empty": "fcbb1fe39f816eb8b1ad08782a2ad178493a6dcc91631bd36d09f258d45c7768",
   "mindmaps_saved_named": "bca87cbd0861bbd96b51585c6636856dc530658d6c460a3e0215dc9d946035c5",
   "mindmaps_saved_state": "be6fc66d881a398211a2f2c0ca5ecd7497662e98c7b28ed0889c7e28df628670",
   "mindmaps_share": "860ef941fd5cc059cd478bce76d7cf64169132d606730321bdd3c820774c4d38",
@@ -231,7 +231,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Mostrar todos os %1$s</string>
     <string name="mindmaps_lessons_empty">Ainda não tem mapas de aulas. Cada aula termina com um.</string>
-    <string name="mindmaps_saved_empty">Para guardar um mapa aqui, toque no ícone de salvar.</string>
+    <string name="mindmaps_saved_empty">Use o ícone de salvar no mapa para deixá-lo aqui.</string>
     <string name="mindmaps_no_longer_available">Não estão mais disponíveis</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Remover</string>

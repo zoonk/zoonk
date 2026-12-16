@@ -8,11 +8,11 @@
   "audio_dispute_failed": "523e7dbb2bce41b5bbae5c53cf4c19860a93468e46440eedf302ccfa359ea3c1",
   "audio_getting_ready": "6a3cb635bc2c931d425df52230fac0f642a557532182b3fa61a3dc8c6556ccc6",
   "audio_here_is_what_it_says": "ec3b9800097884268e8de22db26eb7bc117a759cc9c04174453171a4276a6698",
-  "audio_microphone_ask_again": "88f8abc41bb261f1ec9e2260dcf75c6278455503556f1b1538a0d1d3c123b270",
-  "audio_microphone_blocked": "2c3c48032952420f7f532b39b80a9b9998e23c0e7ac1a95a612ea6cf2b1cd5ca",
+  "audio_microphone_ask_again": "934f7005c31e5ba35f414bf5932dad0ec3603cdabd2f5474e28efef90371c00b",
+  "audio_microphone_blocked": "4f27064241b6c68296240c46638017c11d4d848f3a4eb51e01996da6ac33e84d",
   "audio_microphone_getting_ready": "83427f739e4417b9531f570521ad7f5d28626e73fc4c3a341dea4df967a6d428",
   "audio_microphone_off_title": "8bbbfa02fa1e291c64c1536ad2b82d940365a279e298e90354db96aaab291f39",
-  "audio_microphone_unavailable": "0541276965dae20954bd561c5a6552df879b11fa2c476faf359f9946e9346328",
+  "audio_microphone_unavailable": "b02ab5d16f8fdbfb22b7e5d67e9add5b00ca3bff0d582a9af9dc9fc2c3fdd883",
   "audio_missed_start": "e03856193f20ca92e8b149647640ed0abc90d3f799ba147eede5d7e4fa89f26d",
   "audio_no_speech": "959752a542b2a828c9f39eb8fd5bdb35dd7353d06e21677ac5a59194dcc4434b",
   "audio_not_counted": "edc8d69297d1788167083773f2ea19ffae5e74592eb2c179db89f7139afa140c",
@@ -53,12 +53,12 @@
     <string name="audio_speak_now">지금 말해 보세요</string>
     <string name="audio_missed_start">처음 부분을 놓쳤을 수도 있어요. 다시 말해 보세요.</string>
     <string name="audio_microphone_off_title">마이크가 꺼져 있어요</string>
-    <!-- The learner refused the microphone this time; tapping “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_ask_again">녹음 버튼을 누른 다음 마이크 사용을 허용해 주세요.</string>
+    <!-- The learner refused the microphone this time; pressing “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
+    <string name="audio_microphone_ask_again">녹음을 누르고 마이크 사용을 허용해 주세요.</string>
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_blocked">설정에서 마이크를 허용한 다음 녹음을 누르세요.</string>
+    <string name="audio_microphone_blocked">설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요.</string>
+    <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요.</string>
     <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">설정 열기</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->

@@ -3664,6 +3664,65 @@
         }
       }
     },
+    "Choose a step, then its new place." : {
+      "comment" : "Under the steps of a process to put in order",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Schritt und dann seinen neuen Platz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un paso y luego su nuevo lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une étape, puis son nouvel emplacement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un passaggio, poi la sua nuova posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手順を選び、次に新しい位置を選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단계를 선택한 다음 새 위치를 선택하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz krok, a potem jego nowe miejsce."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma etapa e depois onde ela fica."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir adım, ardından yeni yerini seç."
+          }
+        }
+      }
+    },
     "Claim" : {
       "localizations" : {
         "de" : {
@@ -3839,64 +3898,6 @@
         }
       }
     },
-    "Drag to guess" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Schätzen ziehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra para hacer una suposición"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais glisser pour estimer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina per fare una stima"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ドラッグして予想する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끌어서 예상하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeciągnij, żeby zgadnąć"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste para dar seu palpite"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahmin etmek için sürükle"
-          }
-        }
-      }
-    },
     "Europe" : {
       "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
@@ -4014,60 +4015,60 @@
         }
       }
     },
-    "Every square is filled. Tap one to change it." : {
+    "Every square is filled. Choose one to change it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Felder sind ausgefüllt. Tippe auf ein Feld, um es zu ändern."
+            "value" : "Jedes Kästchen ist ausgefüllt. Wähle eines aus, um es zu ändern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las casillas tienen un valor. Toca una para cambiarlo."
+            "value" : "Todos los cuadros están llenos. Elige uno para cambiarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les cases sont remplies. Appuie sur une case pour la modifier."
+            "value" : "Toutes les cases sont remplies. Choisis-en une pour la modifier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutte le caselle sono compilate. Toccane una per modificarla."
+            "value" : "Tutte le caselle sono piene. Scegline una per modificarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのマスが埋まっています。変更したいマスをタップしてください。"
+            "value" : "すべてのマスが埋まっています。変更するマスを選んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 칸을 채웠어요. 바꿀 칸을 누르세요."
+            "value" : "모든 칸이 채워졌어요. 바꿀 칸을 선택하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każde pole ma wartość. Stuknij pole, aby ją zmienić."
+            "value" : "Każde pole jest wypełnione. Wybierz jedno, aby je zmienić."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os quadrados estão preenchidos. Toque em um deles para mudar o valor."
+            "value" : "Todos os quadrados estão preenchidos. Escolha um para alterar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her kare dolu. Değerini değiştirmek için birine dokun."
+            "value" : "Tüm kareler dolu. Değiştirmek için birini seç."
           }
         }
       }
@@ -5482,6 +5483,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aşağı taşı"
+          }
+        }
+      }
+    },
+    "Move the slider to guess" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätze mit dem Regler"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve el control para estimar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplace le curseur pour deviner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta il cursore per indovinare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予想するにはスライダーを動かす"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬라이더를 움직여 예상해 보세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń suwak, aby zgadnąć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o controle para dar um palpite"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmin için kaydırıcıyı oynat"
           }
         }
       }
@@ -8718,65 +8777,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerekçeyi kaldır"
-          }
-        }
-      }
-    },
-    "Tap a step, then its new place." : {
-      "comment" : "Under the steps of a process to put in order",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf einen Schritt und dann auf seine neue Position."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un paso y luego su nueva posición."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche une étape, puis sa nouvelle position."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un passaggio e poi la sua nuova posizione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手順をタップしてから、移動先をタップしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단계를 누른 다음 옮길 위치를 누르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stuknij krok, a potem jego nowe miejsce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em uma etapa e depois na nova posição."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir adıma, ardından yeni yerine dokun."
           }
         }
       }

@@ -119,7 +119,7 @@ struct ActivityGuessScaleView: View {
             "Your guess: \(format(guess))", tableName: "Activities")
         } else {
           Text(
-            "Drag to guess", tableName: "Activities")
+            "Move the slider to guess", tableName: "Activities")
         }
       }
       .typeStyle(.readout)

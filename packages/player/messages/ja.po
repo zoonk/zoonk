@@ -12,9 +12,9 @@ msgid "Before and after"
 msgstr "変化の前後"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "khPfjz"
-msgid "Drag a corner"
-msgstr "角をドラッグする"
+msgctxt "RYBVb_"
+msgid "Move a corner"
+msgstr "角を動かす"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
@@ -93,9 +93,9 @@ msgid "Real value: {value}"
 msgstr "実際の値：{value}"
 
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "JAWTlP"
-msgid "Drag to guess"
-msgstr "ドラッグして予想する"
+msgctxt "sZ6Tmg"
+msgid "Move the slider to guess"
+msgstr "予想するにはスライダーを動かす"
 
 #: src/activities/_components/activity-guess-scale.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -301,9 +301,9 @@ msgid "{note} minor seventh"
 msgstr "{note}マイナーセブンス"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "B3Vw-p"
-msgid "Drag to split"
-msgstr "ドラッグして分ける"
+msgctxt "mdWfPC"
+msgid "Move a line to split"
+msgstr "線を動かして分割する"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
@@ -957,9 +957,9 @@ msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} o
 msgstr "{dominant}：{dominantCount}マス（全{total}マス） · {recessive}：{recessiveCount}マス（全{total}マス）"
 
 #: src/activities/combination-grid/grid-palette.tsx
-msgctxt "fewxxc"
-msgid "Every square is filled. Tap one to change it."
-msgstr "すべてのマスが埋まっています。変更したいマスをタップしてください。"
+msgctxt "FkQX7P"
+msgid "Every square is filled. Choose one to change it."
+msgstr "すべてのマスが埋まっています。変更するマスを選んでください。"
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -2283,9 +2283,9 @@ msgid "Steps, in your order"
 msgstr "手順（並べた順）"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "手順をドラッグして順番に並べてください。"
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "手順を順番に並べてください。"
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -2436,9 +2436,9 @@ msgid "All set."
 msgstr "準備ができました。"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "FfrrCO"
-msgid "Tap Start the beat, then tap along"
-msgstr "「リズムを始める」をタップして、リズムに合わせてタップしてください"
+msgctxt "x9GuKJ"
+msgid "Start the beat, then tap along"
+msgstr "ビートを鳴らしてから、リズムに合わせてタップ"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
@@ -2753,11 +2753,6 @@ msgid "{count} of {total} events placed"
 msgstr "出来事を{count}/{total}件配置済み"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "VvAPB9"
-msgid "Drag onto the timeline."
-msgstr "タイムラインにドラッグしてください。"
-
-#: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"
 msgid "Place {event} on the timeline"
 msgstr "{event}を年表に配置する"
@@ -2850,9 +2845,9 @@ msgid "{item}. {result}."
 msgstr "{item}。{result}。"
 
 #: src/components/arrange-words-answer-area.tsx
-msgctxt "vPyO9S"
-msgid "Position {position}: {item}. Tap to remove."
-msgstr "{position}番目：{item}。タップで取り除けます。"
+msgctxt "fju8oS"
+msgid "Position {position}: {item}. Remove."
+msgstr "配置{position}：{item}。削除"
 
 #: src/components/arrange-words-answer-area.tsx
 #: src/lesson/feedback/lesson-explain.tsx
@@ -2913,9 +2908,9 @@ msgstr "空欄{position}：{item}。{result}。"
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.
 #: src/components/fill-blank-step.tsx
-msgctxt "wUEGVH"
-msgid "Blank {position}: {item}. Tap to remove."
-msgstr "空欄{position}：{item}。タップすると外せます。"
+msgctxt "Flyn-O"
+msgid "Blank {position}: {item}. Remove."
+msgstr "空欄{position}：{item}。削除"
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
@@ -3561,15 +3556,15 @@ msgstr "答えを書いてください"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "g0T0lw"
-msgid "Allow the microphone in your browser settings, then tap Record."
-msgstr "ブラウザの設定でマイクの使用を許可してから、「録音」をタップしてください。"
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "ブラウザーの設定でマイクを許可してから、「録音する」を押してください。"
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "7bAGHZ"
-msgid "We can’t use your microphone. Check it, then tap Record."
-msgstr "マイクを使用できません。マイクを確認してから、「録音」をタップしてください。"
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "マイクが使えません。マイクを確認してから、「録音する」を押してください。"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "_pgT1X"

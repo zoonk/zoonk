@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_drag_corner": "e67f4f18de055090a423abb57209f4edc63ab798aa5f24520432b9e2dc5d9826",
+  "activities_geometry_badge_drag_corner": "978df31f0724c3401c7a3fe05d1000109873f59494134fa948efcb4fbd42f92c",
   "activities_geometry_badge_move_curve": "68d6921995d95316540c3120ad664036b6ab82146e644ffc9c2a2cf45f6daaaf",
   "activities_geometry_badge_turn_it": "490c068a489b7aaad81c0132fc532dfc42875da0ebcc82cea55ffa4f195ed62d",
   "activities_geometry_board_angles": "1b53938e75b0fc32c05ed25461ee4bc32d8fd789ac62022912ea081101812e7d",
@@ -76,7 +76,7 @@
   "activities_geometry_molecule_remove": "0873ea9f2f39e1715033f8b46deb73f02988c8614271f2b5e0b2d48389447188",
   "activities_geometry_molecule_remove_selected": "f0bd7fe104ef0b17c901d84d94e7f5d58e8ec6d03548a8d4f0af1dd6b67c769f",
   "activities_geometry_molecule_removed": "40b072016a140830a5c9c708b43ab272d2532c242197dc386580f7a818ce01e1",
-  "activities_geometry_molecule_select_hint": "0d75ca5718451087446ee8456128ebbcbbbbeed7ede8b48b59605fa8cf5ece0c",
+  "activities_geometry_molecule_select_hint": "867c2ebd26c5dc89bf23990be8cf26695ee4bc16df53a16ef8b3062ea982371b",
   "activities_geometry_molecule_selected": "4d5a36508dac14fc5d57ce02854f928dc1f560797b8af9d4a20823ccb315bc0e",
   "activities_geometry_molecule_selected_hint": "35b6db4123ada563966086fea8f630eb4eeb159f062f9e9f9cca9a46ac7df3cf",
   "activities_geometry_molecule_single_bond": "5806a79d72d67d002676082a90f0eda897382e3be192d9167b00cc2b91e0c81f",
@@ -109,7 +109,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">no definida</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Arrastra una esquina</string>
+    <string name="activities_geometry_badge_drag_corner">Mueve una esquina</string>
     <string name="activities_geometry_board_corner">Vértice %1$s</string>
     <string name="activities_geometry_board_corner_value">En %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
@@ -183,7 +183,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Cada átomo tiene todos sus enlaces.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s está seleccionado. Elige otro átomo para enlazarlos o un elemento para agregar uno enlazado al seleccionado.</string>
-    <string name="activities_geometry_molecule_select_hint">Toca un átomo para seleccionarlo.</string>
+    <string name="activities_geometry_molecule_select_hint">Elige un átomo.</string>
     <string name="activities_geometry_molecule_added">Se agregó %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Se agregó %1$s, enlazado a %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

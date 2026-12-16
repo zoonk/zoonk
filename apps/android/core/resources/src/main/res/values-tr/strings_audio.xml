@@ -8,11 +8,11 @@
   "audio_dispute_failed": "29ca39b357858db2cc1cc89e1f2843b24f53af45e3db835f1881a473123b1580",
   "audio_getting_ready": "ad8ec761d371f30c6c4114ab5a65ff36ca50106ecf96b77013f781d4b2bed9a2",
   "audio_here_is_what_it_says": "98419850098e0b4de8e4e999a332aa12dc60f7b0a48725dd0ebf39806d83962d",
-  "audio_microphone_ask_again": "c6a342d4b84b8d1bd676acb66b148d91a79f0dff9c5badbdede0d1d7d561c8e6",
-  "audio_microphone_blocked": "4c68ee0493115c0166968677130aabf2995527d89e8d364021ac9ddc72080dca",
+  "audio_microphone_ask_again": "f95b63dfd81407e2a3e00c976376a18fa9e7b8ce4baea644f4477f141359730b",
+  "audio_microphone_blocked": "909a4d09e88f8f89aeaaa37f411bac1fa0fd6fa26ac4d292a54ab0eee291c81d",
   "audio_microphone_getting_ready": "3817c6fb049297efcc377471115f05609fb0aad46c74ed03d9d4c324d942d6be",
   "audio_microphone_off_title": "fc19121e877983c6dfd585ca1121454d7a29b5834b0cbeb0c1f3d487240e1b2b",
-  "audio_microphone_unavailable": "a6ec1484556d18ac8dbbcc9abeefd47f2a8df98409a78c240395e146fad7ed3f",
+  "audio_microphone_unavailable": "c8ef13c7acb3300da115db618d87ca1a4f749f0b3ff2b62a4d3980f67ff4eb08",
   "audio_missed_start": "21403e89b784c45983b39a05f7c56bc6202e661050cf9a48ca6c6cf6faaa6be8",
   "audio_no_speech": "13716afc4810214763410665b3635fc53cf29dbef46527d1db4f2a01e287594d",
   "audio_not_counted": "a4dc769b52b20f846219ed739f6212fc11429e14ca77fa9c46fa2509859af472",
@@ -53,12 +53,12 @@
     <string name="audio_speak_now">Şimdi konuş</string>
     <string name="audio_missed_start">Başlangıcını kaçırmış olabiliriz. Tekrar söyle.</string>
     <string name="audio_microphone_off_title">Mikrofon kapalı</string>
-    <!-- The learner refused the microphone this time; tapping “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_ask_again">Kaydet’e dokun ve mikrofon erişimine izin ver.</string>
+    <!-- The learner refused the microphone this time; pressing “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
+    <string name="audio_microphone_ask_again">Kaydet’e bas ve mikrofon kullanımına izin ver.</string>
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_blocked">Ayarlar’da mikrofona izin ver, ardından Kaydet’e dokun.</string>
+    <string name="audio_microphone_blocked">Ayarlar’da mikrofona izin ver, ardından Kaydet’e bas.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun.</string>
+    <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas.</string>
     <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Ayarları aç</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->

@@ -122,7 +122,7 @@ export function ProcessOrderActivity({
       </SlideIntoPlace>
 
       <p className={cn("text-muted-foreground text-sm", isChecked && "invisible")}>
-        {t("Drag the steps into order.")}
+        {t("Put the steps in order.")}
       </p>
 
       <ActivityTextAlternative>

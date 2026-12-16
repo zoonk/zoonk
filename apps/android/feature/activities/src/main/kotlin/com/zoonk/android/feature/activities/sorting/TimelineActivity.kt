@@ -759,53 +759,49 @@ private fun TimelineTray(
     val end by rememberUpdatedState(onDragEnd)
     val placeLabel = stringResource(R.string.activities_sorting_place_on_timeline, label)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .onGloballyPositioned { coordinates = it }
-                .then(
-                    if (enabled) {
-                        Modifier.pointerInput(Unit) {
-                            detectLift(
-                                onLift = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    held = true
-                                },
-                                onMove = { point -> coordinates?.let { drag(it, point, density) } },
-                                onEnd = { drops ->
-                                    held = false
-                                    end(drops)
-                                },
-                            )
-                        }
-                    } else {
-                        Modifier
-                    },
-                ).graphicsLayer {
-                    shadowElevation = if (held) LIFTED_ELEVATION.toPx() else 0f
-                    this.shape = shape
-                }.clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .then(if (held) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier.dashedOutline(accent, 2.dp))
-                .clickable(enabled = enabled, role = Role.Button, onClick = onPlace)
-                .semantics { contentDescription = placeLabel }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TrackIcon(R.drawable.ic_drag_indicator, MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
-            val progress = pluralStringResource(R.plurals.activities_sorting_events_placed, total, count, total)
-            ActivityCanvasLabel("$count / $total", Modifier.clearAndSetSemantics { contentDescription = progress })
-        }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .onGloballyPositioned { coordinates = it }
+            .then(
+                if (enabled) {
+                    Modifier.pointerInput(Unit) {
+                        detectLift(
+                            onLift = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                held = true
+                            },
+                            onMove = { point -> coordinates?.let { drag(it, point, density) } },
+                            onEnd = { drops ->
+                                held = false
+                                end(drops)
+                            },
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            ).graphicsLayer {
+                shadowElevation = if (held) LIFTED_ELEVATION.toPx() else 0f
+                this.shape = shape
+            }.clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .then(if (held) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier.dashedOutline(accent, 2.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onPlace)
+            .semantics { contentDescription = placeLabel }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TrackIcon(R.drawable.ic_drag_indicator, MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            stringResource(R.string.activities_sorting_drag_onto_timeline),
-            Modifier.clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
+            placeLabel,
+            Modifier.weight(1f).clearAndSetSemantics {},
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
+        val progress = pluralStringResource(R.plurals.activities_sorting_events_placed, total, count, total)
+        ActivityCanvasLabel("$count / $total", Modifier.clearAndSetSemantics { contentDescription = progress })
     }
 }
 

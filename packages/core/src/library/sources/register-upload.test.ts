@@ -449,6 +449,48 @@ describe(registerSourceUpload, () => {
     },
   );
 
+  it("counts a re-upload of a scan whose reading failed, since the scan is read again", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const bytes = await readFile(new URL("_test-fixtures/tiled-scan.pdf", import.meta.url));
+
+    async function sendScan() {
+      const pathname = `sources/${user.id}/${randomUUID()}-notes.pdf`;
+      mockUploadedFile({ bytes, contentType: "application/pdf", pathname });
+      const token = await createSourceUploadToken({ pathname });
+
+      return token.status === "ready"
+        ? registerSourceUpload({ kind: "file", language: "en", pathname })
+        : token;
+    }
+
+    async function failReading() {
+      await prisma.source.updateMany({
+        data: { readState: "failed" },
+        where: { ownerId: user.id },
+      });
+    }
+
+    await expect(sendScan()).resolves.toMatchObject({ status: "ready" });
+
+    await failReading();
+    await Promise.all([sendScan(), sendScan()]);
+
+    await expect(
+      prisma.source.findFirstOrThrow({ where: { ownerId: user.id } }),
+    ).resolves.toMatchObject({ readState: "owed" });
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 1, usedToday: 2 });
+
+    await failReading();
+
+    await expect(sendScan()).resolves.toMatchObject({ status: "ready" });
+
+    await failReading();
+
+    await expect(sendScan()).resolves.toMatchObject({ status: "limitReached" });
+  });
+
   it("stores no source while its file would still expire, so trying again stores it", async () => {
     const user = await userFixture();
     mockSession(user.id);

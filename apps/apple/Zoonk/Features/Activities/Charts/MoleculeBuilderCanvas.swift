@@ -146,7 +146,7 @@ struct MoleculeBuilderCanvas: View {
               tableName: "ActivitiesCharts")
           } else {
             Text(
-              "Tap an atom to select it.", tableName: "ActivitiesCharts",
+              "Pick an atom.", tableName: "ActivitiesCharts",
               comment: "How to start bonding atoms")
           }
         }
