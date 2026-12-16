@@ -127,7 +127,7 @@ struct MockRunnerView: View {
     ) {
       progress
     } stimulus: {
-      MockQuestionMeta(run: run, view: view, question: question)
+      MockQuestionMeta(run: run, question: question)
       MockQuestionCard(run: run, view: view, question: question, part: .stimulus)
     } response: {
       MockQuestionCard(run: run, view: view, question: question, part: .response)
@@ -139,7 +139,7 @@ struct MockRunnerView: View {
 
   @ViewBuilder
   private func questionParts(_ question: MockQuestion) -> some View {
-    MockQuestionMeta(run: run, view: view, question: question)
+    MockQuestionMeta(run: run, question: question)
     MockQuestionCard(run: run, view: view, question: question, part: .stimulus)
     MockQuestionCard(run: run, view: view, question: question, part: .response)
     MovesNote(moves: run.moves)
@@ -234,22 +234,13 @@ struct MockRunnerView: View {
 
 private struct MockQuestionMeta: View {
   let run: MockRun
-  let view: MockView
   let question: MockQuestion
 
   var body: some View {
     AccessibilityStack {
-      if question.format == .essay {
-        let area =
-          question.writing?.part ?? question.area
-          ?? String(localized: "Written part", table: "Mock")
-        Chip(Text(verbatim: [MockLabels.title(number: view.number), area].joinedFacts()))
-      } else if let area = question.area {
-        Chip(Text(area))
-      }
       Spacer(minLength: 0)
       if let place = writtenTestPlace {
-        // A written test counts its questions; the chip already names the test.
+        // A written test counts its questions.
         Text(
           "\(String(place.number)) of \(String(place.total))", tableName: "Mock",
           comment: "A written test question's place, like '1 of 2'")

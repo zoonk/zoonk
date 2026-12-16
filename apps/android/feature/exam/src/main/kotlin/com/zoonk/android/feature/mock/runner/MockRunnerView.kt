@@ -196,7 +196,7 @@ internal fun MockRunnerView(
             }
             // The progress stays under the bar while the answer scrolls, as a written answer's count does.
             Column(Modifier.weight(1f).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
+                RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
                 Box(
                     Modifier
                         .weight(1f)
@@ -330,7 +330,6 @@ private fun runnerKey(
 private fun RunnerProgress(
     run: MockRun,
     pace: State<MockPaceReading?>,
-    titled: Boolean,
     onQuestionTimeUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -368,12 +367,7 @@ private fun RunnerProgress(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val meta = MaterialTheme.typography.labelMedium.withTabularFigures()
-            Text(
-                listOfNotNull(mockTitle(run.view.number).takeIf { titled }, question.question.area).factsLine(),
-                Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = meta,
-            )
+            Box(Modifier.weight(1f)) { if (question.essay) MockEssayCount(run, question) }
             run.moves.itemSeconds?.let { key(question.itemId) { ItemCountdown(it, onTimeUp = onQuestionTimeUp) } }
             if (place != null) {
                 Text(
@@ -383,7 +377,6 @@ private fun RunnerProgress(
                 )
             }
         }
-        if (question.essay) MockEssayCount(run, question, Modifier.padding(bottom = 8.dp))
     }
 }
 
