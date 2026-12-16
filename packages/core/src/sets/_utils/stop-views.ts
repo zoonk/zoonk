@@ -1,4 +1,5 @@
 import "server-only";
+import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
 import { loadEssayTask } from "./essay-block";
@@ -119,18 +120,22 @@ async function countAnswered({
     return lessonStopProgress({ client, facts, goal, lessonId: stop.lessonId, now });
   }
 
-  const itemIds = getBlockItemIds(readBlockPayload(block));
+  const payload = readBlockPayload(block);
+  const itemIds = getBlockItemIds(payload);
 
   const answered =
     itemIds.length > 0
       ? await client.attempt.findMany({
-          distinct: ["itemId"],
-          select: { id: true },
-          where: { itemId: { in: itemIds }, studySessionId: block.sessionId, userId: goal.userId },
+          select: { id: true, itemId: true },
+          where: {
+            OR: getAnswerTargets(payload, itemIds),
+            studySessionId: block.sessionId,
+            userId: goal.userId,
+          },
         })
       : [];
 
-  return { answered: answered.length, screens: null };
+  return { answered: new Set(answered.map(({ id, itemId }) => itemId ?? id)).size, screens: null };
 }
 
 async function loadSize({

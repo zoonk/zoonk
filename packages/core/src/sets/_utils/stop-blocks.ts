@@ -1,7 +1,11 @@
 import "server-only";
 import { type Goal, type GoalSetStop, type StudySessionBlock, prisma } from "@zoonk/db";
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
-import { SHORT_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/checkpoint-rules";
+import {
+  SHORT_TRICKSTER_QUESTIONS,
+  getPassMark,
+  hasTrickster,
+} from "../../checkpoints/checkpoint-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
@@ -11,6 +15,7 @@ import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload"
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { planEssay } from "./essay-block";
 import { planPhaseEvent } from "./event-block";
+import { buildLanguagePractice } from "./language-practice";
 import { deferredDay, loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
 import { isReturningDue, readReturningKey, toReturningPayload } from "./returning-lesson";
@@ -146,13 +151,50 @@ async function loadAskedSkillIds({
   return kept.length > 0 ? kept : asked;
 }
 
-async function planPractice({
-  facts,
-  goal,
-  now,
-  readBlueprint,
-  set,
-}: StopInput): Promise<StopBlockPlan> {
+const EARLIER_LESSONS = 4;
+
+/**
+ * Asks about the lessons the learner studied in the set, else the ones it planned, else the latest
+ * ones they studied before it. With none of these, the practice waits for the set's lessons, and
+ * goes with them once they're all over.
+ */
+async function planLanguagePractice({ facts, goal, set }: StopInput): Promise<StopBlockPlan> {
+  const planned = set.stops.flatMap((stop) => stop.lessonId ?? []);
+
+  const earlier = facts.items
+    .flatMap((item) => (item.lessonId && item.status === "done" ? [item.lessonId] : []))
+    .filter((lessonId) => !planned.includes(lessonId))
+    .slice(-EARLIER_LESSONS);
+
+  const ask = (lessonIds: readonly string[]) => buildLanguagePractice({ facts, goal, lessonIds });
+
+  const practice =
+    (await ask(getSetLessonIds(set))) ?? (await ask(planned)) ?? (await ask(earlier));
+
+  const waits = set.stops.some(
+    (stop) => stop.kind === "lesson" && (stop.status ?? "todo") === "todo",
+  );
+
+  if (!practice && !waits) {
+    return { status: "nothing" };
+  }
+
+  return practice
+    ? {
+        block: { ...practice, canDo: null, kind: "practice", lessonId: null },
+        starts: true,
+        status: "ready",
+      }
+    : { questions: SET_PRACTICE_QUESTIONS, skillIds: [], status: "questionsNotWritten" };
+}
+
+async function planPractice(input: StopInput): Promise<StopBlockPlan> {
+  const { facts, goal, now, readBlueprint, set } = input;
+
+  if (goal.kind === "language") {
+    return planLanguagePractice(input);
+  }
+
   const skillIds = await loadAskedSkillIds({ facts, lessonIds: getSetLessonIds(set), set });
   const practice = await buildSetPractice({ facts, goal, now, readBlueprint, skillIds });
 
@@ -276,7 +318,7 @@ export function planStopBlock(
     case "practice":
       return planPractice(input);
     case "trickster":
-      return planTrickster(input);
+      return hasTrickster(input.goal.kind) ? planTrickster(input) : planPractice(input);
     case "phaseEvent":
       return planPhaseEvent(input);
     case "mock":

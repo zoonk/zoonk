@@ -1,5 +1,5 @@
 import { type GoalKind, type GoalSetStop, type StudySessionBlock } from "@zoonk/db";
-import { SHORT_TRICKSTER_QUESTIONS } from "../../checkpoints/checkpoint-rules";
+import { SHORT_TRICKSTER_QUESTIONS, hasTrickster } from "../../checkpoints/checkpoint-rules";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type HeldStart } from "../../sessions/next-hold-contract";
@@ -93,7 +93,9 @@ function getStopSize({ context, stop }: { context: StopContext; stop: StopSource
     case "practice":
       return sizeQuestions("practice", started);
     case "trickster":
-      return sizeQuestions("trickster", started ?? SHORT_TRICKSTER_QUESTIONS);
+      return hasTrickster(context.goalKind)
+        ? sizeQuestions("trickster", started ?? SHORT_TRICKSTER_QUESTIONS)
+        : sizeQuestions("practice", started);
     case "phaseEvent":
       return sizePhaseEvent(context);
     case "mock":

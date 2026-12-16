@@ -40,6 +40,25 @@ const drillSchema = z.object({
   mistakeId: z.string(),
 });
 
+/** A lesson's own screen asked as a choice, kept in the block because no bank item holds it. */
+const lessonQuestionSchema = z.object({
+  explanation: z.string().nullable(),
+  id: uuidSchema(),
+  language: z.string(),
+  options: z.array(z.object({ isCorrect: z.boolean(), text: z.string() })).min(2),
+  question: z.string(),
+  skillId: uuidSchema(),
+  /** What the screen asks and answers as its lesson stores it, so the notebook brings a miss back as that screen. Null when the question asks about only part of it. */
+  source: z
+    .object({
+      correctAnswer: z.string(),
+      format: z.enum(["fillBlank", "listening", "reading", "translation"]),
+      question: z.string(),
+    })
+    .nullable(),
+  stepId: uuidSchema(),
+});
+
 export const unitCallBlockSchema = z.object({
   chapterId: uuidSchema(),
   characterName: z.string().optional(),
@@ -110,6 +129,7 @@ const blockPayloadSchema = z.object({
   /** Stands in for a missing mock as preparation's test in real conditions. */
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
+  lessonQuestions: z.array(lessonQuestionSchema).optional(),
   lessonRedoId: z.string().optional(),
   maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
@@ -192,6 +212,7 @@ const blockPayloadSchema = z.object({
 
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
 export type WordBoard = NonNullable<BlockPayload["wordBoard"]>;
+export type LessonQuestion = z.infer<typeof lessonQuestionSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 export type BlockSayIt = z.infer<typeof sayItSchema>;
@@ -231,6 +252,18 @@ export function getUnservedMistakeIds({
 
 export function getWordBoard(payload: BlockPayload, itemId: string): WordBoard | null {
   return payload.wordBoard?.id === itemId ? payload.wordBoard : null;
+}
+
+export function getLessonQuestion(payload: BlockPayload, itemId: string): LessonQuestion | null {
+  return payload.lessonQuestions?.find((question) => question.id === itemId) ?? null;
+}
+
+/** The questions the block keeps whole. Each one's id is also its answer's, which points at no bank item. */
+export function getSavedQuestionIds(payload: BlockPayload): string[] {
+  return [
+    ...(payload.wordBoard ? [payload.wordBoard.id] : []),
+    ...(payload.lessonQuestions ?? []).map((question) => question.id),
+  ];
 }
 
 /** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */

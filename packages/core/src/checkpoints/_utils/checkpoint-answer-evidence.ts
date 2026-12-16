@@ -1,4 +1,4 @@
-import { type BlockPayload } from "../../sessions/block-payload";
+import { type BlockPayload, getSavedQuestionIds } from "../../sessions/block-payload";
 
 /** Deleted content clears an attempt's item relation; the block keeps which question it answered. */
 export function restoreCheckpointAnswers<T extends { id: string; itemId: string | null }>({
@@ -12,8 +12,8 @@ export function restoreCheckpointAnswers<T extends { id: string; itemId: string 
     payload.checkpointAnswers.map(({ attemptId, itemId }) => [attemptId, itemId]),
   );
 
-  if (payload.wordBoard) {
-    saved.set(payload.wordBoard.id, payload.wordBoard.id);
+  for (const id of getSavedQuestionIds(payload)) {
+    saved.set(id, id);
   }
 
   return answers.map((answer) => ({
@@ -34,7 +34,7 @@ export function getCheckpointQuestionCount({
 }
 
 export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
-  if (payload.wordBoard?.id === itemId) {
+  if (getSavedQuestionIds(payload).includes(itemId)) {
     return { id: itemId };
   }
 
@@ -47,13 +47,14 @@ export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
 }
 
 export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
-  const ids = payload.checkpointAnswers.map((answer) => answer.attemptId);
-
-  if (payload.wordBoard) {
-    ids.push(payload.wordBoard.id);
-  }
-
-  const stored = { id: { in: ids } };
+  const stored = {
+    id: {
+      in: [
+        ...payload.checkpointAnswers.map((answer) => answer.attemptId),
+        ...getSavedQuestionIds(payload),
+      ],
+    },
+  };
 
   return payload.checkpoint?.weeklyActivity === "trickster"
     ? [stored]

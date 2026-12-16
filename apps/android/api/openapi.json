@@ -34080,7 +34080,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
-                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
+                  "description": "The capsule this question belongs to. `wordMeanings` is a question made of the learner's own words and sentences, in their Review or a language practice. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -34169,7 +34169,7 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -57530,7 +57530,7 @@
                         "type": "string",
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                        "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
+                        "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
                       },
                       "key": {
                         "nullable": true,
@@ -62344,7 +62344,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
-                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
+                  "description": "The capsule this question belongs to. `wordMeanings` is a question made of the learner's own words and sentences, in their Review or a language practice. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -62433,7 +62433,7 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
