@@ -864,7 +864,7 @@ struct SyllabusSubjectRow: View {
         .layoutPart(.label, text: Text(subject.shortName))
 
       if subject.questions == nil, let tasks, !tasks.isEmpty {
-        Text(tasks.map(\.label).joined(separator: " · "))
+        FactSegments(tasks.map(\.label))
           .typeStyle(.meta)
           .foregroundStyle(.mutedForeground)
       }

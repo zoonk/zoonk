@@ -360,7 +360,7 @@ private struct MockChooser: View {
 
   private func optionRow(_ option: MockOption) -> some View {
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = optionDetail(option)
+    let facts = optionFacts(option)
     let title = Text(MockLabels.optionName(option, severalDays: severalDays, tests: tests))
 
     let isPicked = option.id == pickedOption?.id
@@ -390,9 +390,9 @@ private struct MockChooser: View {
           .padding(.top, 8)
           .padding(.bottom, 2)
 
-        if let detail {
-          Text(detail)
-            .layoutPart(.note, text: Text(detail))
+        if !facts.isEmpty {
+          FactSegments(facts)
+            .layoutPart(.note, text: Text(verbatim: facts.joinedFacts()))
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
         }
@@ -415,8 +415,8 @@ private struct MockChooser: View {
     .disabled(busy)
   }
 
-  private func optionDetail(_ option: MockOption) -> String? {
-    guard option.kind != .area else { return nil }
+  private func optionFacts(_ option: MockOption) -> [String] {
+    guard option.kind != .area else { return [] }
     let sections = option.sections ?? []
     var facts: [String] = []
     if severalDays, option.kind == .objective || option.kind == .written {
@@ -433,7 +433,7 @@ private struct MockChooser: View {
       let section = sections.first { $0.kind == .written && $0.name == name }
       facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
     }
-    return facts.isEmpty ? nil : facts.joinedFacts()
+    return facts
   }
 
   private func start() {
