@@ -11,6 +11,14 @@ import kotlinx.coroutines.flow.flow
 import kotlin.time.Instant
 
 class FakeTutorApi : TutorApi {
+    var onDelete: suspend (String, String) -> Unit = { _, _ -> }
+
+    override suspend fun deleteConversation(
+        goalId: String,
+        id: String,
+        session: AuthenticatedSession,
+    ) = onDelete(goalId, id)
+
     class Ask(
         val question: String,
         val requestId: String,

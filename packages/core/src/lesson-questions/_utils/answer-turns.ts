@@ -1,7 +1,7 @@
 import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
-import { activeAnswerWhere } from "../answer-status";
+import { type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { blockingQuestionWhere } from "../answer-status";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
 import { lessonQuestionResourceOmit } from "./question-resource";
@@ -69,32 +69,14 @@ export async function hasBlockingQuestion({
   transaction,
 }: {
   now: Date;
-  question: {
-    status: string;
-    contextSnapshot: unknown;
-    createdAt: Date;
-    id: string;
-    libraryStepId: string | null;
-    threadId: string;
-  };
+  question: LessonQuestion;
   transaction: TransactionClient;
 }) {
   const other = await transaction.lessonQuestion.findFirst({
     select: { id: true },
     where: {
       ...sameStepWhere(question),
-      OR: [
-        activeAnswerWhere(now),
-        {
-          status: "pending",
-          ...(question.status === "pending" && {
-            OR: [
-              { createdAt: { lt: question.createdAt } },
-              { createdAt: question.createdAt, id: { lt: question.id } },
-            ],
-          }),
-        },
-      ],
+      ...blockingQuestionWhere({ now, question }),
       id: { not: question.id },
       threadId: question.threadId,
     },

@@ -26,15 +26,52 @@ export function isAnswerAbandoned({
   return question.status === "running" && question.updatedAt < getAbandonedBefore(now);
 }
 
-export function activeAnswerWhere(now: Date) {
-  return { status: "running" as const, updatedAt: { gte: getAbandonedBefore(now) } };
-}
-
 export function abandonedAnswerWhere(now: Date) {
   return { status: "running" as const, updatedAt: { lt: getAbandonedBefore(now) } };
 }
 
 /** The state learners and staff see: an abandoned answer failed. */
-export function readAnswerStatus({ now, question }: { now: Date; question: AnswerState }) {
+export function readAnswerStatus({
+  now,
+  question,
+}: {
+  now: Date;
+  question: AnswerState & Pick<LessonQuestion, "contextKind">;
+}) {
+  if (
+    question.contextKind === "plan" &&
+    question.status === "pending" &&
+    question.updatedAt < getAbandonedBefore(now)
+  ) {
+    return "failed";
+  }
+
   return isAnswerAbandoned({ now, question }) ? "failed" : question.status;
+}
+
+export function blockingQuestionWhere({
+  now,
+  question,
+}: {
+  now: Date;
+  question?: Pick<LessonQuestion, "contextKind" | "createdAt" | "id" | "status" | "updatedAt">;
+}) {
+  const cutoff = getAbandonedBefore(now);
+  const pending = question && readAnswerStatus({ now, question }) === "pending";
+
+  return {
+    OR: [
+      { status: "running" as const, updatedAt: { gte: cutoff } },
+      {
+        NOT: { contextKind: "plan" as const, updatedAt: { lt: cutoff } },
+        status: "pending" as const,
+        ...(pending && {
+          OR: [
+            { createdAt: { lt: question.createdAt } },
+            { createdAt: question.createdAt, id: { lt: question.id } },
+          ],
+        }),
+      },
+    ],
+  };
 }

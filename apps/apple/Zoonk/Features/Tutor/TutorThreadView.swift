@@ -81,6 +81,7 @@ private struct TutorConversationView<Header: View>: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var position = ScrollPosition(idType: String.self)
+  @State private var decisions = TutorPlanDecisions()
   @State private var pendingAsk: Task<Void, Never>?
 
   var body: some View {
@@ -171,7 +172,10 @@ private struct TutorConversationView<Header: View>: View {
         conversation.prepare(draft)
       }
     }
-    .onDisappear { pendingAsk?.cancel() }
+    .onDisappear {
+      pendingAsk?.cancel()
+      decisions.leave()
+    }
     .onChange(of: conversation.turns.last?.id) { previous, latest in
       if previous != nil || conversation.turns.count == 1 {
         reveal(latest)
@@ -256,7 +260,8 @@ private struct TutorConversationView<Header: View>: View {
           }
 
           TutorTurnView(
-            turn: turn, conversation: conversation, buddyName: buddyName, isPage: isPage,
+            turn: turn, conversation: conversation, decisions: decisions, buddyName: buddyName,
+            isPage: isPage,
             showsTopic: !turn.sharesTopic(with: index > 0 ? turns[index - 1] : nil))
         }
         .environment(\.tutorPrimaryAction, turn.id == latestOffer?.id ? turn.offerAction : .neither)

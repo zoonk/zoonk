@@ -19,8 +19,8 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
-  "Features/Buddy/BuddyScreen.swift: saving":
-    "Zu's page, which holds its PaneBeside: above the day's pane.",
+  "Features/Buddy/BuddyScreen.swift: deletion, saving":
+    "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
     "A certificate's page has no split.",
   "Features/Collection/CollectionScreen.swift: opening, wearing":
@@ -78,7 +78,7 @@ const OWNERS: Record<string, string> = {
     "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
   "Features/Plan/PlanLanguage.swift: callStart":
     "The language progress sheet sits above the Plan's split. Closing it ends the wait to open a speaking mock.",
-  "Features/Plan/PlanScreen.swift: alphabetSkip, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
+  "Features/Plan/PlanScreen.swift: alphabetSkip, decisions, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
     "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
   "Features/Player/Views/LessonEndViews.swift: offerDismissal":
@@ -121,8 +121,8 @@ const OWNERS: Record<string, string> = {
   "Features/Today/TodayScreen.swift: resuming": "A paused goal's Today has no split.",
   "Features/Today/TodayScreen.swift: revealStart":
     "Today itself, above its states: the reveal's start ends the reveal, which swaps Today's reveal for the day before the step opens.",
-  "Features/Tutor/TutorThreadView.swift: pendingAsk":
-    "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
+  "Features/Tutor/TutorThreadView.swift: decisions, pendingAsk":
+    "The conversation holds proposal requests above its turns. An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
   "Features/Tutor/TutorToolOfferCard.swift: start":
     "The practice call's own sheet, which the router presents above any pane: closing it is leaving.",
   "Features/Tutor/TutorTurnView.swift: blockOpen":

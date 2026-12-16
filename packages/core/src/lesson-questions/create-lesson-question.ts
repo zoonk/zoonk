@@ -38,7 +38,7 @@ import {
   findTutorThread,
   getSubjectThreadColumn,
 } from "./_utils/tutor-subject";
-import { activeAnswerWhere } from "./answer-status";
+import { blockingQuestionWhere } from "./answer-status";
 import {
   type CreateLessonQuestionInput,
   type LessonScreenSuggestion,
@@ -177,7 +177,7 @@ async function persistLessonQuestion({
       omit: lessonQuestionResourceOmit,
       where: {
         ...mistakeQuestionWhere(mistakeId),
-        OR: [{ status: "pending" }, activeAnswerWhere(askedAt)],
+        ...blockingQuestionWhere({ now: askedAt }),
         libraryStepId: stepId,
         threadId: thread.id,
       },

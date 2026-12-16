@@ -197,6 +197,9 @@ private struct PlanContent: View {
   @Environment(PlanStore.self) private var store
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
+  @Environment(TutorStore.self) private var tutor
+  @State private var decisions = TutorPlanDecisions()
+  @State private var buddyAnswers: [Components.Schemas.PlanChange] = []
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
@@ -259,7 +262,7 @@ private struct PlanContent: View {
               } header: {
                 EmptyView()
               }
-              testedOutChange
+              planChanges
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
               PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
             }
@@ -271,7 +274,7 @@ private struct PlanContent: View {
         ZoonkList {
           header(context)
           rebuildNotice
-          testedOutChange
+          planChanges
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
             PlanPausedRow(context: context)
@@ -300,6 +303,8 @@ private struct PlanContent: View {
     .onDisappear {
       slotAnswer?.editor.cancel()
       slotAnswer = nil
+      decisions.leave()
+      buddyAnswers = []
       alphabetSkip.leave()
       rebuildRetry.leave()
       testedOutUndo.leave()
@@ -312,7 +317,22 @@ private struct PlanContent: View {
     let restored: Bool
   }
 
-  @ViewBuilder private var testedOutChange: some View {
+  @ViewBuilder private var planChanges: some View {
+    let remaining = (plan.buddyProposals ?? []).filter { proposal in
+      !buddyAnswers.contains { $0.id == proposal.id }
+    }
+    ForEach(buddyAnswers + remaining, id: \.id) { change in
+      TutorPlanChangeCard(change: change, lessonId: nil, decisions: decisions) { decision in
+        switch await tutor.decide(change, goalId: goal.id, decision: decision) {
+        case .done(let saved):
+          buddyAnswers.removeAll { $0.id == saved.id }
+          buddyAnswers.append(saved)
+          return .done(())
+        case .failed(let error): return .failed(error)
+        case .obsolete: return .obsolete
+        }
+      }
+    }
     if let change = plan.changes.first(where: { $0.kind == "testedOut" }),
       change.canUndo || change.status == "undone"
     {

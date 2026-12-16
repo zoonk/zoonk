@@ -44,6 +44,25 @@ class TutorStore(
         return id
     }
 
+    suspend fun deleteConversation(
+        goalId: String,
+        id: String,
+    ): MutationResult<Unit> {
+        val result =
+            cache.mutate(invalidating = setOf(DataDomain.Goals)) { session ->
+                api.deleteConversation(goalId, id, session)
+            }
+        if (result is MutationResult.Done) {
+            threads[TutorThreadKey.Plan(goalId, id)].replace(TutorThread.Empty.copy(deleted = true))
+            val list = conversations[goalId]
+            list.update { page ->
+                page.copy(conversations = page.conversations.filterNot { it.id == id }, currentId = page.currentId?.takeUnless { it == id })
+            }
+            list.invalidate()
+        }
+        return result
+    }
+
     /** Reads the page after [goalId]'s listed conversations into its list; false when it couldn't be read. */
     suspend fun showMoreConversations(goalId: String): Boolean {
         val list = conversations[goalId]

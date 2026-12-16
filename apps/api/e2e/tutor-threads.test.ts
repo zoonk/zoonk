@@ -170,10 +170,12 @@ test.describe("Tutor threads beyond lessons", () => {
         ask({ api: anonymous, context: { kind: "chapter" }, path }),
       ]),
       anonymous.get(`/v1/goals/${id}/buddy/conversations`),
+      anonymous.delete(`/v1/goals/${id}/buddy/conversations/${id}`),
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([
       ...paths.flatMap(() => [401, 401]),
+      401,
       401,
     ]);
 
@@ -259,6 +261,33 @@ test.describe("Tutor threads beyond lessons", () => {
 
     expect(refused.map((response) => response.status())).toStrictEqual([
       404, 404, 404, 404, 404, 400, 409,
+    ]);
+
+    const conversation = `${listPath}/${firstId}`;
+
+    const [notMine, pending] = await Promise.all([
+      other.api.delete(conversation),
+      api.delete(conversation),
+    ]);
+
+    await prisma.lessonQuestion.update({ data: { status: "failed" }, where: { id: first.id } });
+    const deleted = await api.delete(conversation);
+
+    expect(deleted.status()).toBe(204);
+    expect(notMine.status()).toBe(404);
+    expect(pending.status()).toBe(409);
+
+    const [missing, replay, remaining] = await Promise.all([
+      api.get(firstPath),
+      api.post(firstPath, { data }),
+      api.get(listPath),
+    ]);
+
+    expect(missing.status()).toBe(404);
+    expect(replay.status()).toBe(404);
+
+    expect(buddyConversationsSchema.parse(await remaining.json()).conversations).toMatchObject([
+      { id: secondId },
     ]);
 
     await Promise.all([api.dispose(), other.api.dispose()]);

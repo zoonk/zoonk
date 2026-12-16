@@ -1,18 +1,51 @@
 import SwiftUI
 
+@MainActor
+@Observable
+final class TutorPlanDecisions {
+  enum Outcome: Equatable {
+    case saved(PlanChangeDecision)
+    case failed
+  }
+
+  private var requests: [String: VisitRequest<Outcome>] = [:]
+
+  subscript(id: String) -> VisitRequest<Outcome>? { requests[id] }
+
+  func decide(
+    _ decision: PlanChangeDecision, id: String,
+    save: @escaping @MainActor (PlanChangeDecision) async -> MutationResult<Void>
+  ) {
+    guard requests[id]?.isRunning != true else { return }
+    let request = VisitRequest<Outcome>()
+    requests[id] = request
+    request.run {
+      switch await save(decision) {
+      case .done: .saved(decision)
+      case .failed: .failed
+      case .obsolete: nil
+      }
+    }
+  }
+
+  func leave() {
+    for request in requests.values { request.leave() }
+    requests = [:]
+  }
+}
+
 /// Main's `TutorPlanChange`: the question, one consequence, "All changes" and the two answers;
 /// once answered, what it did and Undo while the plan is still as the change left it.
 struct TutorPlanChangeCard: View {
   @Environment(\.tutorPrimaryAction) private var primaryAction
 
   let change: Components.Schemas.PlanChange
-  let turnID: String
-  let conversation: TutorConversation
+  let lessonId: String?
+  let decisions: TutorPlanDecisions
+  let answer: @MainActor (PlanChangeDecision) async -> MutationResult<Void>
 
-  @State private var isSaving = false
-  @State private var failed = false
-  /// The learner's last answer was to apply it.
-  @State private var accepted = false
+  private var isSaving: Bool { decisions[change.id]?.isRunning == true }
+  private var outcome: TutorPlanDecisions.Outcome? { decisions[change.id]?.outcome }
   @AccessibilityFocusState private var isResultFocused: Bool
 
   private struct Facts: Decodable {
@@ -32,7 +65,7 @@ struct TutorPlanChangeCard: View {
       kind: change.kind, source: change.source, status: change.status.rawValue,
       operations: facts?.operations ?? [], reason: change.reason, effect: facts?.effect)
     // Accepted, and still proposed: its numbers moved, so it asks again with today's.
-    let repriced = accepted && change.status == .proposed
+    let repriced = outcome == .saved(.applied) && change.status == .proposed
 
     let title = facts?.deepen?.topic ?? words.title
     GroupBox {
@@ -58,7 +91,7 @@ struct TutorPlanChangeCard: View {
             let anchor = facts?.operations.first { $0.kind == "deepenTopic" }?.anchorLessonId
             TutorDeepenRows(
               deepen: deepen,
-              sameLesson: anchor?.caseInsensitiveCompare(conversation.scope.lessonId ?? "")
+              sameLesson: anchor?.caseInsensitiveCompare(lessonId ?? "")
                 == .orderedSame)
           }
 
@@ -90,7 +123,7 @@ struct TutorPlanChangeCard: View {
 
         actions(overridesNotice: facts?.officialDate != nil)
 
-        if failed {
+        if outcome == .failed {
           FailureLine(
             message: LocalizedStringResource(
               "That didn’t save. Try again.", table: "Tutor")
@@ -101,6 +134,9 @@ struct TutorPlanChangeCard: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .accessibilityElement(children: .contain)
+    .onChange(of: outcome) { _, result in
+      if case .saved = result { isResultFocused = true }
+    }
   }
 
   @ViewBuilder
@@ -170,24 +206,7 @@ struct TutorPlanChangeCard: View {
   }
 
   private func decide(_ decision: PlanChangeDecision) {
-    isSaving = true
-    failed = false
-
-    Task {
-      let result = await conversation.decide(change, in: turnID, decision: decision)
-      isSaving = false
-
-      switch result {
-      case .done:
-        accepted = decision == .applied
-        // The buttons leave with the answer, so VoiceOver lands on what it did.
-        isResultFocused = true
-      case .failed:
-        failed = true
-      case .obsolete:
-        break
-      }
-    }
+    decisions.decide(decision, id: change.id, save: answer)
   }
 }
 

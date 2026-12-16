@@ -6,12 +6,26 @@ import Observation
 final class TutorStore {
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
+  @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var conversations: [String: TutorConversation] = [:]
   @ObservationIgnored private var owner: AuthenticatedSession?
 
   init(api: any TutorAPIClient, cache: AppCache) {
     self.api = api
     self.cache = cache
+    saves = LearnerSaves(cache: cache)
+  }
+
+  func decide(_ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision)
+    async -> MutationResult<Components.Schemas.PlanChange>
+  {
+    await saves.save { [api, cache] in
+      await saveBuddyProposal(change, goalId: goalId, decision: decision, api: api, cache: cache)
+    }
+  }
+
+  func forget(_ scope: TutorScope) {
+    conversations.removeValue(forKey: scope.conversationKey)
   }
 
   /// A later scope for the same conversation (a question now checked) is what its next question is
@@ -54,6 +68,7 @@ final class TutorConversation {
   private let opening: ConversationOpening
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
+  @ObservationIgnored private let saves: LearnerSaves
   /// Main's chosen suggestion: sent by its id while the draft still says it.
   @ObservationIgnored private var draftSuggestion: TutorSuggestion?
   @ObservationIgnored private var preparedOffers: Set<UUID> = []
@@ -66,6 +81,7 @@ final class TutorConversation {
     self.scope = scope
     self.api = api
     self.cache = cache
+    saves = LearnerSaves(cache: cache)
     let key = scope
     let opening = ConversationOpening(isNew: isNew)
     self.opening = opening
@@ -253,30 +269,16 @@ final class TutorConversation {
       return .failed(.unavailable)
     }
 
-    // Declining changes only the proposal; applying or undoing changes the plan and today's
-    // session.
-    let result = await cache.mutate(
-      invalidating: decision == .declined ? [] : [.goals, .userSession]
-    ) { identity in
-      try await api.decidePlanChange(
-        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
-        token: identity.bearerToken)
-    }
-
-    switch result {
-    case .done(let decided):
-      var updated = change
-      updated.canApply = decided.canApply
-      updated.canUndo = decided.canUndo
-      updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
-      updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
-      updated.effect = decided.effect.map { .init(value1: $0.value1) }
-      update(turnID) { $0.planChange = updated }
-      return .done(())
-    case .failed(let error):
-      return .failed(error)
-    case .obsolete:
-      return .obsolete
+    return await saves.save { [self] in
+      let result = await saveBuddyProposal(
+        change, goalId: goalId, decision: decision, api: api, cache: cache)
+      switch result {
+      case .done(let updated):
+        update(turnID) { $0.planChange = updated }
+        return .done(())
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
+      }
     }
   }
 
@@ -585,4 +587,33 @@ struct TutorSuggestion: Identifiable, Hashable, Sendable {
   let id: String
   let label: String
   var lessonSuggestionID: String?
+}
+
+@MainActor
+private func saveBuddyProposal(
+  _ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision,
+  api: any TutorAPIClient, cache: AppCache
+) async -> MutationResult<Components.Schemas.PlanChange> {
+  let result = await cache.mutate(
+    invalidating: decision == .declined ? [.goals] : [.goals, .userSession]
+  ) { identity in
+    try await api.decidePlanChange(
+      goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
+      token: identity.bearerToken)
+  }
+
+  switch result {
+  case .done(let decided):
+    var updated = change
+    updated.canApply = decided.canApply
+    updated.canUndo = decided.canUndo
+    updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
+    updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
+    updated.effect = decided.effect.map { .init(value1: $0.value1) }
+    return .done(updated)
+  case .failed(let error):
+    return .failed(error)
+  case .obsolete:
+    return .obsolete
+  }
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { type Locator } from "@playwright/test";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
@@ -15,6 +16,27 @@ function readChangeStatus(changeId: string) {
   return prisma.planChange
     .findUniqueOrThrow({ where: { id: changeId } })
     .then((change) => change.status);
+}
+
+async function applyAndUndo(card: Locator, changeId: string) {
+  // The fixture saves the change without its effect, as one from an earlier day: the first tap
+  // works it out from today's path and asks again; the second applies it.
+  await card.getByRole("button", { name: "Change my plan" }).click();
+
+  await expect(card.getByText(REPRICED)).toBeVisible();
+  await expect(card).toHaveAccessibleName("More practice?");
+  expect(await readChangeStatus(changeId)).toBe("proposed");
+
+  await card.getByRole("button", { name: "Change my plan" }).click();
+
+  await expect(card).toHaveAccessibleName("More practice from now on.");
+  await expect.poll(() => readChangeStatus(changeId)).toBe("applied");
+
+  await card.getByRole("button", { name: "Undo" }).click();
+
+  await expect(card).toHaveAccessibleName("More practice?");
+  await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
+  await expect.poll(() => readChangeStatus(changeId)).toBe("proposed");
 }
 
 const MS_PER_HOUR = 3_600_000;
@@ -59,6 +81,163 @@ function conversationFixture({
 }
 
 test.describe("Buddy tab", () => {
+  test("deleting only the confirmed conversation opens a blank one and keeps its sibling", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      const scope = { goalId: user.goalId, userId: user.id };
+
+      const [chat] = await Promise.all([
+        conversationFixture({ ...scope, question: "Which topic was difficult?" }),
+        conversationFixture({ ...scope, question: "What is superposition?" }),
+      ]);
+
+      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
+      const change = await proposeMorePractice(plan.id);
+
+      await prisma.lessonQuestion.updateMany({
+        data: { planChangeId: change.id },
+        where: { threadId: chat.id },
+      });
+
+      await page.goto(`/buddy/${chat.id}`);
+      const menu = page.getByRole("button", { exact: true, name: "Otto" });
+      const remove = page.getByRole("menuitem", { name: "Delete conversation" });
+      const composer = page.getByRole("textbox", { name: "Message Otto" });
+      await expectHydrated(composer);
+      await menu.click();
+
+      await expect(remove).toBeVisible();
+
+      await remove.click();
+      const confirmation = page.getByRole("alertdialog");
+
+      await expect(confirmation.getByRole("link", { name: "What Otto remembers" })).toHaveAttribute(
+        "href",
+        /settings\/memory$/u,
+      );
+
+      await confirmation.getByRole("button", { name: "Cancel" }).click();
+
+      await expect(page.getByText("Answer to: Which topic was difficult?")).toBeVisible();
+
+      await menu.click();
+      await remove.click();
+      await confirmation.getByRole("button", { exact: true, name: "Delete" }).click();
+
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(composer).toHaveValue("");
+      await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
+
+      await page.reload();
+
+      await expect(page.getByRole("link", { name: /What is superposition/u })).toBeVisible();
+      await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
+
+      await menu.click();
+
+      await expect(remove).toHaveCount(0);
+
+      await page.goto("/plan");
+      const card = page.getByRole("region", { name: /practice/u });
+      const failure = card.getByRole("alert");
+
+      await page.route("**/plan", (route) =>
+        route.request().postData()?.includes(change.id) ? route.abort() : route.fallback(),
+      );
+
+      await card.getByRole("button", { name: "Not now" }).click();
+
+      await expect(failure).toBeVisible();
+
+      await page.unroute("**/plan");
+      await page.getByRole("link", { exact: true, name: "Today" }).first().click();
+
+      await expect(page).toHaveURL(/\/today$/u);
+
+      await page.goBack();
+
+      await expect(card).toBeVisible();
+      await expect(failure).toHaveCount(0);
+
+      await applyAndUndo(card, change.id);
+      await card.getByRole("button", { name: "Not now" }).click();
+
+      await expect.poll(() => readChangeStatus(change.id)).toBe("declined");
+    });
+  });
+
+  test("leaving Buddy while deleting ends the confirmation even when Back restores the same chat", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      const chat = await conversationFixture({
+        goalId: user.goalId,
+        question: "Which words should I review?",
+        userId: user.id,
+      });
+
+      const held = Promise.withResolvers<null>();
+      const sent = Promise.withResolvers<null>();
+      const path = `**/v1/goals/${user.goalId}/buddy/conversations/${chat.id}`;
+
+      await page.route(path, async (route) => {
+        if (route.request().method() !== "DELETE") {
+          await route.continue();
+          return;
+        }
+
+        sent.resolve(null);
+        await held.promise;
+        await route.fulfill({ status: 409 });
+      });
+
+      await page.goto(`/buddy/${chat.id}`);
+      await expectHydrated(page.getByRole("textbox", { name: "Message Otto" }));
+      await page.getByRole("link", { exact: true, name: "Plan" }).first().click();
+
+      await expect(page).toHaveURL(/\/plan$/u);
+
+      await page.goBack();
+      const menu = page.getByRole("button", { exact: true, name: "Otto" });
+      await menu.click();
+      await page.getByRole("menuitem", { name: "Delete conversation" }).click();
+      const dialog = page.getByRole("alertdialog");
+      const confirm = dialog.getByRole("button", { exact: true, name: "Delete" });
+      await confirm.click();
+      await sent.promise;
+
+      await expect(confirm).toHaveAttribute("aria-busy", "true");
+
+      await page.goForward();
+
+      await expect(page).toHaveURL(/\/plan$/u);
+
+      await page.goBack();
+
+      await expect(menu).toBeVisible();
+      await expect(dialog).toHaveCount(0);
+
+      await menu.click();
+      await page.getByRole("menuitem", { name: "Delete conversation" }).click();
+      const reply = page.waitForResponse(path);
+      held.resolve(null);
+      await reply;
+
+      await expect(dialog.getByRole("alert")).toHaveCount(0);
+
+      await confirm.click();
+
+      await expect(dialog.getByRole("alert")).toHaveText(
+        "Couldn’t delete the conversation. Try again.",
+      );
+
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+
+      await expect(page.getByText("Answer to: Which words should I review?")).toBeVisible();
+    });
+  });
+
   test("a focus choice still edits the offered plan after another device switches goals", async ({
     browser,
   }) => {
@@ -126,13 +305,16 @@ test.describe("Buddy tab", () => {
       });
 
       await stubBuddy({ answers: [{ answer: "Light spreads like a wave." }], page });
-      await page.goto("/buddy");
+      await page.goto("/today");
+      await page.getByRole("link", { name: /^Otto/u }).first().click();
 
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
       const list = page.getByRole("complementary", { name: "Conversations" });
 
       await expectHydrated(composer);
+
+      await expect(composer).toBeFocused();
 
       await expect(list.getByRole("link", { name: /^What is superposition\?/u })).toBeVisible();
       await expect(conversation.getByText("What is superposition?")).toBeHidden();
@@ -355,24 +537,7 @@ test.describe("Buddy tab", () => {
       expect(asked).toStrictEqual([{ question: "I want more practice" }]);
       expect(await readChangeStatus(change.id)).toBe("proposed");
 
-      // The fixture saves the change without its effect, as one from an earlier day: the first tap
-      // works it out from today's path and asks again; the second applies it.
-      await card.getByRole("button", { name: "Change my plan" }).click();
-
-      await expect(card.getByText(REPRICED)).toBeVisible();
-      await expect(card).toHaveAccessibleName(question);
-      expect(await readChangeStatus(change.id)).toBe("proposed");
-
-      await card.getByRole("button", { name: "Change my plan" }).click();
-
-      await expect(card).toHaveAccessibleName("More practice from now on.");
-      await expect.poll(() => readChangeStatus(change.id)).toBe("applied");
-
-      await card.getByRole("button", { name: "Undo" }).click();
-
-      await expect(card).toHaveAccessibleName(question);
-      await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      await expect.poll(() => readChangeStatus(change.id)).toBe("proposed");
+      await applyAndUndo(card, change.id);
     });
   });
 
