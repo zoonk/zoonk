@@ -141,8 +141,9 @@ export function buildSourceIdentityKey({
 }
 
 /**
- * The style isn't part of the key: a style change draws new scenes only, and redrawing stored
- * pictures is a person's call. A landscape picture keeps the key stored pictures already have.
+ * The scene is hashed as written, since "(−1, 1)" and "(1, 1)" are different pictures. The style
+ * isn't part of the key: a style change draws new scenes only, and redrawing stored pictures is a
+ * person's call.
  */
 export function buildImageReuseKey({
   canvas,
@@ -155,7 +156,7 @@ export function buildImageReuseKey({
 }): string {
   const shape = canvas === "square" ? "square:" : "";
 
-  return `image:${shape}${language ?? "any"}:${hashText(normalizeIdentityText(prompt))}`;
+  return `image:${shape}${language ?? "any"}:${hashText(prompt)}`;
 }
 
 /** An exact match never crosses owners, and public search can exclude private keys. */

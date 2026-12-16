@@ -185,8 +185,7 @@ export async function redrawImageAsset({
   return {
     ...file,
     provenance: drawn.provenance,
-    // The old key names the scene that was planned away, and no request makes this one, so only
-    // search, which reads the new prompt, reuses the redraw.
+    // The old key names the scene that was planned away, so its request draws its own picture.
     reuseKey: scopeIdentityKey({ key: `image:replanned:${assetId}`, ownerId: asset.ownerId }),
     scene,
   };
