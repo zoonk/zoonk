@@ -129,12 +129,15 @@ export function LessonStage({
         </PlayerContentFrame>
       )}
 
-      {isShown && !isChecked && !isLanguageStep(presented) && (
-        <LessonCitation citation={presented.citation} />
+      {isShown && (
+        <>
+          {!isChecked && !isLanguageStep(presented) && (
+            <LessonCitation citation={presented.citation} />
+          )}
+          <LessonRecapRow />
+          <UpcomingPictures steps={getUpcomingSteps(state)} />
+        </>
       )}
-
-      {isShown && <LessonRecapRow />}
-      {isShown && <UpcomingPictures steps={getUpcomingSteps(state)} />}
     </div>
   );
 }
