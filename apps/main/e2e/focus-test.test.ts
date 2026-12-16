@@ -127,6 +127,8 @@ async function dropFirstAnswerResponse(page: Page) {
 
     if (!dropped && isAction && isAnswer) {
       dropped = true;
+      // The server saves it, then receives the same request again before the browser recovers.
+      await route.fetch();
       await route.fetch();
       await route.abort();
       return;
@@ -171,7 +173,7 @@ test.describe("An exam's Focus test in onboarding", () => {
   test("counts an answer once on a bad connection, picks up after a reload and leads to the plan", async ({
     noProgressUser,
     userWithoutProgress: page,
-  }) => {
+  }, testInfo) => {
     const goal = await createExamGoalAtFocusTest(noProgressUser.id);
     await dropFirstAnswerResponse(page);
 
@@ -183,11 +185,39 @@ test.describe("An exam's Focus test in onboarding", () => {
 
     await expect(question(page, 1)).toBeVisible();
 
+    // A fast Enter must work on the first frame of the new question.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const second = document.querySelector('[role="progressbar"][aria-label^="Question 2 of"]');
+
+        if (second?.checkVisibility()) {
+          const button = document.querySelector('[data-slot="question-dont-know"]');
+
+          document.documentElement.dataset.readyOnArrival = String(
+            button && !button.matches(':disabled, [aria-disabled="true"]'),
+          );
+
+          observer.disconnect();
+        }
+      });
+
+      observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+    });
+
     // The answer reached the server and only its reply was lost, so a read finds the test moved on.
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
     await expect(question(page, 2)).toBeVisible();
-    await expect(page.getByRole("alert").filter({ hasText: "didn't go through" })).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute("data-ready-on-arrival", "true");
+
+    await page.screenshot({ path: testInfo.outputPath("focus-recovered.png") });
+
+    await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeHidden();
+
+    const other = await page.context().newPage();
+    await other.goto(`/start/${goal.id}`);
+
+    await expect(question(other, 2)).toBeVisible();
 
     const release = await holdScripts(page);
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -200,9 +230,49 @@ test.describe("An exam's Focus test in onboarding", () => {
 
     await expect(answer).toBeChecked();
 
+    // This answer never reaches the server. Reopening must keep the pick and its original duration.
+    const sends: string[] = [];
+
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      const body = request.postData() ?? "";
+
+      if (request.headers()["next-action"] && body.includes('"itemId"')) {
+        sends.push(body);
+
+        if (sends.length === 1) {
+          await route.abort();
+          return;
+        }
+      }
+
+      await route.fallback();
+    });
+
     await page.getByRole("button", { exact: true, name: "Confirm" }).click();
+    const retry = page.getByRole("button", { exact: true, name: "Try again" });
+
+    await expect(retry).toBeVisible();
+
+    await page.reload();
+
+    await expect(retry).toBeVisible();
+    await expect(answer).toBeChecked();
+    await expect(page.getByRole("button", { name: "I don’t know yet" })).toBeDisabled();
+
+    await retry.click();
 
     await expect(question(page, 3)).toBeVisible();
+    expect(sends).toHaveLength(2);
+    expect(sends[1]).toBe(sends[0]);
+
+    // A stop on the old question must follow the other device, leaving the sitting open.
+    await stopTest(other);
+
+    await expect(question(other, 3)).toBeVisible();
+
+    await other.screenshot({ path: testInfo.outputPath("focus-after-stop.png") });
+    await other.close();
 
     await stopTest(page);
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -283,7 +353,7 @@ test("a skip that doesn't save says so on the wait for questions, and the same b
   const skip = page.getByRole("button", { exact: true, name: "Skip" });
   await skip.click();
 
-  await expect(page.getByRole("alert").filter({ hasText: "That didn't save." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "That didn’t save." })).toBeVisible();
   await expect(skip).toBeEnabled();
 
   await allowCompletion();

@@ -37,8 +37,7 @@ async function loadBankDifficulty({
   );
 }
 
-function getGraphDifficulty({ graph, phase }: { graph: PlanGraph; phase: number | null }) {
-  const last = Math.max(0, ...graph.skills.map((skill) => skill.phase));
+function getGraphDifficulty({ last, phase }: { last: number; phase: number | null }) {
   return phase === null || last === 0 ? 0 : phase / last - 1 / 2;
 }
 
@@ -73,6 +72,8 @@ export async function loadSkillImportance({
 
   const graphSkills = new Map(weighed.skills.map((skill) => [survivorOf(skill.skillId), skill]));
 
+  const last = Math.max(0, ...graph.skills.map((skill) => skill.phase));
+
   const importance = new Map(
     skills.map((skill) => {
       const graphSkill = graphSkills.get(skill.skillId);
@@ -82,7 +83,7 @@ export async function loadSkillImportance({
       const difficulty =
         rated > 0
           ? counts.reduce((sum, entry) => sum + entry.sum, 0) / rated
-          : getGraphDifficulty({ graph, phase: graphSkill?.phase ?? null });
+          : getGraphDifficulty({ last, phase: graphSkill?.phase ?? null });
 
       return [
         skill.skillId,

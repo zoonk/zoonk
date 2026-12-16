@@ -128,12 +128,7 @@ describe(projectWritten, () => {
     });
 
     expect(writtenHistory(samples)).toMatchObject([
-      {
-        latestRewrite: { max: 30, range: { high: 21, low: 21 } },
-        max: 30,
-        range: { high: 2, low: 2 },
-        versions: 3,
-      },
+      { latestRewrite: { range: { high: 21, low: 21 } }, range: { high: 2, low: 2 }, versions: 3 },
     ]);
   });
 

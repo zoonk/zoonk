@@ -21,13 +21,17 @@ import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
 import { useAppLocale } from "../_utils/locale";
+import { getFocusAfterMenu } from "../_utils/task-focus";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
   TASK_ASIDE_TOGGLE_ROOM_CLASS,
   TASK_COLUMN_CLASS,
   TASK_HEADER_BAR_CLASS,
   TASK_HEADER_SIDE_CLASS,
+  TASK_TITLE_CLASS,
 } from "./task-layout";
+
+export { getTaskMainAction } from "../_utils/task-focus";
 
 export function TaskHeader({ className, ...props }: React.ComponentProps<"div">) {
   const scrolled = useScrolled();
@@ -92,33 +96,6 @@ export function TaskHeaderAction({
   return <Button className={cn("shrink-0", className)} size="bar" variant="outline" {...props} />;
 }
 
-const MAIN_ACTION_SELECTOR = "[data-enter]:not(:disabled, [aria-disabled='true'])";
-
-export function getTaskMainAction(): HTMLElement | null {
-  return (
-    [...document.querySelectorAll<HTMLElement>(MAIN_ACTION_SELECTOR)].find(
-      (action) => action.getClientRects().length > 0,
-    ) ?? null
-  );
-}
-
-/**
- * In a task's header, a closed "…" sends focus to the task's main action when it can be pressed,
- * or to the task's body: left on "…", Enter would open the menu again when the learner means "go
- * on". Anywhere else focus returns to "…", as after every menu.
- */
-function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | true {
-  if (!trigger?.closest("[data-task-header]")) {
-    return true;
-  }
-
-  return (
-    getTaskMainAction() ??
-    document.querySelector<HTMLElement>("[data-slot='task-frame-body']") ??
-    true
-  );
-}
-
 /**
  * The bare "…" that ends a task's header, a bar or a line. `label` names the menu when it isn't
  * about the screen. In a list's `row` it stays quiet beside the row's own words: a smaller, muted
@@ -129,8 +106,7 @@ export function TaskHeaderMenu({
   label,
   onOpenChange,
   row = false,
-  ...content
-}: Pick<React.ComponentProps<typeof DropdownMenuContent>, "finalFocus"> & {
+}: {
   children: React.ReactNode;
   label?: string;
   onOpenChange?: (open: boolean) => void;
@@ -163,7 +139,6 @@ export function TaskHeaderMenu({
       <DropdownMenuContent
         align="end"
         finalFocus={() => getFocusAfterMenu(trigger.current)}
-        {...content}
         className="w-64"
       >
         {children}
@@ -172,17 +147,17 @@ export function TaskHeaderMenu({
   );
 }
 
-/** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
-export const TASK_TITLE_CLASS = "text-foreground text-sm leading-5 font-medium";
-
 export function TaskHeaderTitle({
   announce = true,
   detail,
+  heading = true,
   spoken = false,
   title,
 }: {
   announce?: boolean;
   detail?: React.ReactNode;
+  /** False when the body names this screen and the bar just names the task. */
+  heading?: boolean;
   /** For a screen whose body shows the same title large: only screen readers get it here. */
   spoken?: boolean;
   title: string;
@@ -191,10 +166,13 @@ export function TaskHeaderTitle({
     return <h1 className="sr-only">{title}</h1>;
   }
 
+  const Title = heading ? "h1" : "span";
+
   return (
-    // One line, so a long title never moves what's under the bar.
     <div className="flex max-w-full min-w-0 flex-col items-center text-center">
-      <h1 className={cn(TASK_TITLE_CLASS, "max-w-full truncate")}>{title}</h1>
+      <Title className={TASK_TITLE_CLASS} data-slot="task-title">
+        {title}
+      </Title>
       {detail && (
         <p
           aria-live={announce ? "polite" : undefined}
@@ -288,12 +266,14 @@ function groupSegments<Item>(items: readonly Item[], groups: readonly number[] |
  * sizes of the task's sections in order, drawn with a wider gap between them.
  */
 export function TaskHeaderSegments({
+  count,
   groups,
   label,
   segments,
   value,
   weights,
 }: {
+  count?: React.ReactNode;
   groups?: readonly number[];
   label: string;
   segments: readonly TaskSegment[];
@@ -306,42 +286,51 @@ export function TaskHeaderSegments({
   return (
     <ProgressRoot
       aria-label={label}
-      className={cn(TASK_COLUMN_CLASS, "pb-1")}
+      className={cn(TASK_COLUMN_CLASS, "pb-1", count && "flex-nowrap items-center")}
       data-slot="task-header-segments"
       locale={getFormattingLocale(locale)}
       value={Math.min(100, Math.max(0, value))}
     >
-      <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
-        {groupSegments(segments, groups).map((group) => (
-          <span
-            className={cn("flex min-w-0 basis-0", gap)}
-            key={group.start}
-            style={{ flexGrow: group.items.length }}
-          >
-            {group.items.map((segment, offset) => (
-              <span
-                className={cn(
-                  "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
-                  SEGMENT_CLASS[segment],
-                )}
-                data-segment={segment}
-                // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
-                key={offset}
-                style={
-                  weights
-                    ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
-                    : undefined
-                }
-              />
-            ))}
-          </span>
-        ))}
-      </span>
+      {count && segments.length > DENSE_SEGMENTS ? (
+        <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
+          <ProgressIndicator className="bg-success rounded-xs" />
+        </ProgressTrack>
+      ) : (
+        <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
+          {groupSegments(segments, groups).map((group) => (
+            <span
+              className={cn("flex min-w-0 basis-0", gap)}
+              key={group.start}
+              style={{ flexGrow: group.items.length }}
+            >
+              {group.items.map((segment, offset) => (
+                <span
+                  className={cn(
+                    "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
+                    segment === "current" && segments.length === 1
+                      ? "ring-success/60 ring-1 ring-inset"
+                      : SEGMENT_CLASS[segment],
+                  )}
+                  data-segment={segment}
+                  // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
+                  key={offset}
+                  style={
+                    weights
+                      ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
+                      : undefined
+                  }
+                />
+              ))}
+            </span>
+          ))}
+        </span>
+      )}
+      {count}
     </ProgressRoot>
   );
 }
 
-/** Follows the `with-aside` variant in `@zoonk/ui`'s `globals.css`; use it only for behavior. */
+/** Follows the `with-aside` variant in `@zoonk/ui`'s `theme.css`; use it only for behavior. */
 export function useTaskAsideShown(): boolean {
   return useSidebarOpen("end");
 }

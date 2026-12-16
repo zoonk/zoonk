@@ -4,13 +4,15 @@ import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contra
 import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { createContext, use, useMemo, useState } from "react";
+import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { type LessonQuestionContext } from "./lesson-question-context";
+import { useQuestionLimit } from "./lesson-question-errors";
 import { type LessonQuestionNavigation } from "./lesson-question-navigation";
 import { LessonQuestionDrawer } from "./lesson-question-panel";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { type OfferedSuggestion } from "./lesson-question-state";
 import { isSameDraftContext } from "./lesson-question-state-helpers";
-import { doesLessonQuestionBlockNewQuestion } from "./lesson-question-status";
+import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 
 type TutorPresentation = "dock" | "drawer";
 
@@ -75,6 +77,7 @@ export function TutorBuddyProvider({
     controller;
 
   const askAbout = controller.ask;
+  const limited = useQuestionLimit(state) !== null;
   const hasConversation = state.questions.length > 0 || state.creating !== null || state.hasMore;
   // A question the limit refuses saves nothing, so the aside keeps its empty state rather than a conversation to go back from.
   const docked = state.isOpen && shown.presentation === "dock" && hasConversation;
@@ -125,9 +128,10 @@ export function TutorBuddyProvider({
 
         const isWaiting =
           isSameDraftContext({ current: state.context, next: context }) &&
-          (state.creating !== null ||
+          (limited ||
+            state.creating !== null ||
             unresolvedQuestion !== null ||
-            state.questions.some(doesLessonQuestionBlockNewQuestion));
+            state.questions.some(isLessonQuestionAnswerInProgress));
 
         if (isWaiting) {
           chooseSuggestion({ question: offered.label, suggestion: offered.id });
@@ -152,6 +156,7 @@ export function TutorBuddyProvider({
     docked,
     drawerOpen,
     identity,
+    limited,
     navigation,
     open,
     screenSuggestion,
@@ -170,6 +175,7 @@ export function TutorBuddyProvider({
       {children}
       {context && (
         <LessonQuestionDrawer
+          finalFocus={() => getLessonFocusTarget() ?? true}
           identity={identity}
           navigation={navigation}
           open={drawerOpen}

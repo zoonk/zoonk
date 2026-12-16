@@ -7,16 +7,17 @@ import { DRAWING_LABEL_HALO } from "../_utils/drawing-label";
 import { type SnapRange } from "../_utils/snap-value";
 
 const PILL_HEIGHT = 26;
+const HANDLE_GAP = 48;
 const PILL_PADDING = 10;
 const CHAR_WIDTH = 8;
 const PILL_OFFSET = 18;
 const TICK_OFFSET = 18;
 const TICK_DROP = 4;
 const MEAN_LABEL_RISE = 4;
-const TICK_CLEARANCE = 28;
+const TICK_CLEARANCE = 36;
 const TAIL_GAP = 6;
-const TAIL_RISE = 14;
-const MIN_TAIL_ROOM = 34;
+const TAIL_RISE = HANDLE_GAP - PILL_OFFSET + PILL_HEIGHT / 2 + TAIL_GAP;
+const MIN_TAIL_ROOM = 48;
 const TARGET_LABEL_DROP = 52;
 const TARGET_CHAR_WIDTH = 7;
 
@@ -28,6 +29,7 @@ export function DistributionHandle({
   disabled,
   label,
   onChange,
+  lower,
   range,
   value,
   valueLabel,
@@ -36,6 +38,7 @@ export function DistributionHandle({
   disabled: boolean;
   label: string;
   onChange: (value: number) => void;
+  lower?: { label: string; value: number };
   range: SnapRange;
   value: number;
   valueLabel: string;
@@ -44,8 +47,16 @@ export function DistributionHandle({
   const { x, y } = usePlotScales();
   const [bottom, top] = y.range;
   const cx = x.toPixel(value);
-  const cy = bottom + PILL_OFFSET;
   const width = pillWidth(valueLabel);
+
+  const crowded =
+    lower &&
+    cx - x.toPixel(lower.value) <
+      Math.max(HANDLE_GAP, (width + pillWidth(lower.label)) / 2 + TICK_DROP);
+
+  const cy = bottom + PILL_OFFSET - (crowded ? HANDLE_GAP : 0);
+
+  const labelX = Math.max(width / 2, Math.min(cx, x.range[1] + x.range[0] - width / 2));
 
   return (
     <ActivityPlaceHandle
@@ -65,14 +76,14 @@ export function DistributionHandle({
         height={PILL_HEIGHT}
         rx={PILL_HEIGHT / 2}
         width={width}
-        x={cx - width / 2}
+        x={labelX - width / 2}
         y={cy - PILL_HEIGHT / 2}
       />
       <text
-        className="fill-background text-compact font-semibold tabular-nums"
+        className="fill-background font-semibold tabular-nums"
         dominantBaseline="central"
         textAnchor="middle"
-        x={cx}
+        x={labelX}
         y={cy}
       >
         {valueLabel}

@@ -8,8 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,8 +37,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -55,6 +54,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
 import com.zoonk.android.feature.practice.RunLoadFailed
@@ -94,6 +94,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -276,7 +277,7 @@ private fun WritingStart(
             TrackShown(AnalyticsEvent.WritingPromptWaitViewed(shown.generationId, AnalyticsEvent.WritingSurface.Practice))
             TaskScaffold(
                 onClose = navigator::closeTask,
-                title = { BarTitle(stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer)) },
+                title = { LessonTitle(stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer)) },
                 actions = { TaskBlockMenu(skip) },
             ) { padding ->
                 RunColumn(Modifier.padding(padding)) {
@@ -315,7 +316,7 @@ internal fun WritingAvailable(
 ) {
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -331,10 +332,9 @@ internal fun WritingAvailable(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+            StepTitle(
                 writingTaskTitle(drill, task?.name, task?.description?.ifBlank { null }),
                 Modifier.pageTitle(),
-                style = MaterialTheme.typography.headlineSmall,
             )
             task?.minutes?.takeIf { it > 0 }?.let {
                 Text(
@@ -358,7 +358,7 @@ internal fun WritingSignUp(
     // The same page a failed question gets, as the web's: the title says what's needed, the bar's one action gives it.
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -368,7 +368,7 @@ internal fun WritingSignUp(
             }
         },
     ) {
-        Text(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+        StepTitle(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle())
     }
 }
 
@@ -384,7 +384,7 @@ internal fun WritingFailed(
 ) {
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -400,10 +400,9 @@ internal fun WritingFailed(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+            StepTitle(
                 stringResource(if (drill) R.string.essay_exercise_failed else R.string.essay_question_failed),
                 Modifier.pageTitle(),
-                style = MaterialTheme.typography.headlineSmall,
             )
             Text(
                 stringResource(R.string.essay_nothing_lost),
@@ -422,7 +421,7 @@ internal fun WritingRemoved(
 ) {
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -432,7 +431,7 @@ internal fun WritingRemoved(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.essay_removed), Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+            StepTitle(stringResource(R.string.essay_removed), Modifier.pageTitle())
             Text(
                 stringResource(R.string.essay_removed_detail),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -470,7 +469,9 @@ private fun EssayLoaded(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
 
     // Asked wherever the answer shows, so a draft from another device never waits behind the question.
-    ui.conflict?.let { DraftConflictDialog(onKeepThis = viewModel::keepThis, onUseOther = viewModel::useOther) }
+    ui.conflict?.let {
+        DraftConflictDialog(here = ui.text, other = it.text, onKeepThis = viewModel::keepThis, onUseOther = viewModel::useOther)
+    }
 
     val saveReport = rememberSaveFailureReport(app, "essay")
     val finishing = ui.finishing || viewModel.leaving.value != null
@@ -517,11 +518,6 @@ private fun EssayLoaded(
 }
 
 @Composable
-private fun BarTitle(title: String) {
-    Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleSmall)
-}
-
-@Composable
 internal fun WritingQuestionScreen(
     essay: Essay,
     ui: EssayUi,
@@ -532,7 +528,7 @@ internal fun WritingQuestionScreen(
     TaskScaffold(
         onClose = navigator::closeTask,
         actions = { TaskBlockMenu(blockSkip) },
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -588,7 +584,7 @@ internal fun WriteScreen(
 
     TaskScaffold(
         onClose = close,
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         actions = {
             if (!taskAsideBeside()) {
                 TextButton(onClick = { questionOpen = true }) { Text(stringResource(R.string.essay_question)) }
@@ -672,6 +668,8 @@ internal fun WriteScreen(
  */
 @Composable
 internal fun DraftConflictDialog(
+    here: String,
+    other: String,
     onKeepThis: () -> Unit,
     onUseOther: () -> Unit,
 ) {
@@ -680,7 +678,13 @@ internal fun DraftConflictDialog(
     AlertDialog(
         onDismissRequest = {},
         title = { Text(stringResource(R.string.essay_conflict_title)) },
-        text = { Text(stringResource(R.string.essay_conflict_body)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.essay_conflict_body))
+                DraftVersion(stringResource(R.string.essay_conflict_here), here)
+                DraftVersion(stringResource(R.string.essay_conflict_other), other)
+            }
+        },
         confirmButton = {
             TextButton(onClick = onKeepThis, modifier = Modifier.focusMoveTarget(keepFocus)) {
                 Text(stringResource(R.string.essay_conflict_keep))
@@ -688,14 +692,27 @@ internal fun DraftConflictDialog(
             LaunchedEffect(keepFocus) { keepFocus.requestFocus() }
         },
         dismissButton = {
-            TextButton(
-                onClick = onUseOther,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
+            TextButton(onClick = onUseOther) {
                 Text(stringResource(R.string.essay_conflict_use_other))
             }
         },
     )
+}
+
+@Composable
+private fun DraftVersion(
+    label: String,
+    answer: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        Text(
+            answer.ifBlank {
+                stringResource(R.string.essay_conflict_empty)
+            },
+            modifier = Modifier.heightIn(max = 128.dp).verticalScroll(rememberScrollState()),
+        )
+    }
 }
 
 /** "about 23 of 30 lines": the count stays in view under the field, and what's past the limit says so. */
@@ -795,7 +812,7 @@ internal fun WritingResultScreen(
 
     TaskScaffold(
         onClose = navigator::closeTask,
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
                 if (ui.unsent != null && !ui.closed) {
@@ -893,12 +910,12 @@ internal fun WritingRefused(
                 modifier = Modifier.size(24.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(stringResource(R.string.essay_no_more_grading), Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+            StepTitle(stringResource(R.string.essay_no_more_grading), Modifier.pageTitle())
             Text(
                 if (returnsOn?.isAfter(LocalDate.now().plusDays(1)) == true) {
                     gradingReturnsLine(returnsOn)
                 } else {
-                    stringResource(R.string.essay_more_tomorrow)
+                    stringResource(R.string.essay_write_tomorrow)
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,
@@ -938,7 +955,7 @@ private fun SkippedEssay(
 ) {
     RunPage(
         onClose = navigator::closeTask,
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -976,7 +993,7 @@ fun WritingAnswerScreen(
         is LoadState.Loaded -> {
             val answer = read.value
             val grade = remember(answer.grade) { answer.grade.toGrade() }
-            RunPage(onClose = navigator::closeTask, title = { BarTitle(answer.writing.title) }) {
+            RunPage(onClose = navigator::closeTask, title = { LessonTitle(answer.writing.title) }) {
                 if (grade != null) WritingResultView(grade, answer.writing, answer.text)
             }
         }

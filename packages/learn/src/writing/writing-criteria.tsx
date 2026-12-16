@@ -110,7 +110,7 @@ function useCriteriaFooter(prompt: WritingPrompt, grade: WritingResult): string 
 
     return turnedBack
       ? null
-      : t("Graded by level. A points estimate isn't available for this answer yet.");
+      : t("Graded by level. A points estimate isn’t available for this answer yet.");
   }
 
   return prompt.keySource === "notice"

@@ -11,7 +11,6 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
 import { loadGoalMaterial } from "./goal-material";
 import {
@@ -21,38 +20,38 @@ import {
 } from "./goal-upload-request";
 import { hashDocument } from "./parse-document";
 import { registerSourceUpload } from "./register-upload";
-import type * as ClaimUsage from "../../entitlements/claim-usage";
-
-// PostgreSQL does not guarantee which waiting writer takes the lock first; pause after the usage claim to queue the next writer.
-vi.mock("../../entitlements/claim-usage", async (importOriginal) => {
-  const actual = await importOriginal<typeof ClaimUsage>();
-  return { ...actual, claimUsage: vi.fn(actual.claimUsage) };
-});
 
 /** A file still takes an upload when it's registered; pasted text takes none. */
 function mockUploadedNotes({ text, userId }: { text: string; userId: string }) {
+  const claimed = Promise.withResolvers<null>();
+  const resume = Promise.withResolvers<null>();
   const pathname = `sources/${userId}/${randomUUID()}-notes.md`;
   const url = `https://store.private.blob.vercel-storage.com/${pathname}`;
   const bytes = new TextEncoder().encode(text);
 
-  vi.mocked(get).mockImplementation(async () => ({
-    blob: {
-      cacheControl: "",
-      contentDisposition: "",
-      contentType: "text/markdown",
-      downloadUrl: url,
-      etag: "etag",
-      pathname,
-      size: bytes.byteLength,
-      uploadedAt: new Date(),
-      url,
-    },
-    headers: new Headers(),
-    statusCode: 200,
-    stream: new Response(bytes).body!,
-  }));
+  vi.mocked(get).mockImplementation(async () => {
+    claimed.resolve(null);
+    await resume.promise;
 
-  return pathname;
+    return {
+      blob: {
+        cacheControl: "",
+        contentDisposition: "",
+        contentType: "text/markdown",
+        downloadUrl: url,
+        etag: "etag",
+        pathname,
+        size: bytes.byteLength,
+        uploadedAt: new Date(),
+        url,
+      },
+      headers: new Headers(),
+      statusCode: 200,
+      stream: new Response(bytes).body!,
+    };
+  });
+
+  return { claimed, pathname, resume };
 }
 
 async function setup() {
@@ -158,19 +157,8 @@ describe("source writes", () => {
         });
       }
 
-      const actual = await vi.importActual<typeof ClaimUsage>("../../entitlements/claim-usage");
-      const claimed = Promise.withResolvers<null>();
-      const resume = Promise.withResolvers<null>();
-
-      vi.mocked(claimUsage).mockImplementationOnce(async (input) => {
-        const decision = await actual.claimUsage(input);
-        claimed.resolve(null);
-        await resume.promise;
-        return decision;
-      });
-
       vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
-      const pathname = mockUploadedNotes({ text, userId: user.id });
+      const { claimed, pathname, resume } = mockUploadedNotes({ text, userId: user.id });
       const upload = registerSourceUpload({ kind: "file", language: "en", pathname });
       await claimed.promise;
 

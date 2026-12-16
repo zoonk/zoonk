@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -8,10 +9,13 @@ import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { writeSiteSheetSources } from "./site-sheet";
 
 const CACHE_IMAGE_DAYS = 30;
 
 const isE2E = process.env.E2E_TESTING === "true";
+
+writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 const catalogs = getBuildCatalogs({ app: "main", e2e: isE2E });
 
 const e2eAliases: Record<string, string> = isE2E
@@ -81,6 +85,23 @@ const stillHeaders = [
   },
 ];
 
+/**
+ * A request with neither a session cookie nor a bearer token is a visitor, so its summary is the one
+ * drawn at build: most of these reads come from people and crawlers who never signed in, and each
+ * started a function.
+ */
+const visitorSummaryRewrite = {
+  destination: "/api/learner/summary/visitor",
+  missing: [
+    ...[true, false].map((secure) => ({
+      key: getSessionCookieName({ secure }),
+      type: "cookie" as const,
+    })),
+    { key: "authorization", type: "header" as const },
+  ],
+  source: "/api/learner/summary",
+};
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: mainCatalogCacheLife,
@@ -96,7 +117,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
     requestInsights: true,
-    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
+    turbopackFileSystemCacheForBuild: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
@@ -121,6 +142,22 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
+  // Plan prefetches its subject links together. Direct visits and other pages need just one subject.
+  rewrites: async () => ({
+    afterFiles: [],
+    beforeFiles: [
+      visitorSummaryRewrite,
+      {
+        destination: "/:lang/plan/subjects/:subject",
+        has: [
+          { key: "sec-fetch-dest", type: "header", value: "empty" },
+          { key: "referer", type: "header", value: "https?://[^/]+/(?:[^/]+/)?plan/?(?:[?].*)?" },
+        ],
+        source: "/:lang/plan/:subject",
+      },
+    ],
+    fallback: [],
+  }),
   // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
   serverExternalPackages: ["mediabunny"],
   turbopack: {

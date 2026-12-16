@@ -89,7 +89,7 @@ class TodayVisitFailureTest {
     private fun resume(leaveFirst: Boolean) {
         todayApi.resumeGate = held
         todayApi.resumeFailure = failure
-        visit(leaveFirst, { resume(GOAL) }) { resumeFailure }
+        visit(leaveFirst, { resume(GOAL) }) { resumeFailure(GOAL) }
     }
 
     private fun focusTest(leaveFirst: Boolean) {
@@ -109,6 +109,22 @@ class TodayVisitFailureTest {
 
     @Test
     fun aResumeFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = resume(leaveFirst = false)
+
+    @Test
+    fun aLateResumeRefusalStaysGoneAfterSwitchingAwayAndBack() =
+        runTest(dispatcher) {
+            todayApi.resumeGate = held
+            todayApi.resumeFailure = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED")
+            val viewModel = today()
+            viewModel.resume(GOAL)
+            runCurrent()
+            viewModel.keepResumeFor(UUID.randomUUID())
+            viewModel.keepResumeFor(GOAL)
+            held.complete(Unit)
+            advanceUntilIdle()
+            assertNull(viewModel.resuming)
+            assertNull(viewModel.resumeFailure(GOAL))
+        }
 
     @Test
     fun aFocusTestNotNowThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = focusTest(leaveFirst = true)

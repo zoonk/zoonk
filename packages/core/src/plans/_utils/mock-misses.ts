@@ -23,13 +23,13 @@ async function findLatestFinishedMock({
   return db.mockExam.findFirst({
     orderBy: [{ finishedAt: "desc" }, { id: "desc" }],
     select: { id: true },
-    where: {
-      NOT: { conditions: { equals: "placement", path: ["purpose"] } },
-      finishedAt: { gte: since },
-      goalId,
-      status: "finished",
-    },
+    where: { finishedAt: { gte: since }, goalId, status: "finished" },
   });
+}
+
+/** The oldest finish whose misses still count. */
+export function getMockMissesSince(now: Date): Date {
+  return new Date(now.getTime() - MOCK_MISSES_DAYS * MS_PER_DAY);
 }
 
 export function findMockToFollow({
@@ -41,11 +41,7 @@ export function findMockToFollow({
   goalId: string;
   now: Date;
 }) {
-  return findLatestFinishedMock({
-    db,
-    goalId,
-    since: new Date(now.getTime() - MOCK_MISSES_DAYS * MS_PER_DAY),
-  });
+  return findLatestFinishedMock({ db, goalId, since: getMockMissesSince(now) });
 }
 
 /**

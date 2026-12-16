@@ -7,14 +7,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -22,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.optionalStudyLabel
+import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.QuietDisclosure
@@ -31,9 +35,11 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusCourseWeights
 import com.zoonk.api.models.PathSyllabusSubject
+import com.zoonk.api.models.WrittenTaskFact
 
 /**
  * The Plan's structure (main's `SyllabusSection`): an exam's subjects or the plan's modules, grouped
@@ -46,14 +52,20 @@ fun PlanSyllabusSection(
     syllabus: PathSyllabus,
     onOpenSubject: (String) -> Unit,
     modifier: Modifier = Modifier,
+    choices: List<ExamChoice> = emptyList(),
 ) {
-    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES)
+    val pending = choices.filter { it.subjects.isEmpty() && it.section != null }.groupBy { it.section }
+    val groups =
+        groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES, pending = pending.keys.filterNotNull())
     val exam = syllabus.isExam
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
-        val questions = maxWidth >= QUESTIONS_FROM && !stackNote
+        val questions =
+            maxWidth >= QUESTIONS_FROM && !stackNote &&
+                syllabus.subjects.any { (it.questions ?: 0) > 0 } &&
+                syllabus.subjects.all { it.writtenPart != null || (it.questions ?: 0) > 0 }
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {
@@ -75,12 +87,33 @@ fun PlanSyllabusSection(
                     SubjectRow(
                         subject = subject,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
+                        tasks = writtenSubject(syllabus.writtenPractice, subject)?.tasks,
                         questions = questions,
                         stackNote = stackNote,
                         barWidth = barWidth,
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
                     )
+                }
+                pending[group.name].orEmpty().forEach { choice ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = PAGE_PADDING, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(choice.group, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Icon(
+                            painterResource(R.drawable.ic_circle_dashed),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            stringResource(R.string.plan_exam_choice_not_set),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
 
@@ -101,6 +134,7 @@ fun PlanSyllabusSection(
 private fun SubjectRow(
     subject: PathSyllabusSubject,
     alsoIn: String?,
+    tasks: List<WrittenTaskFact>?,
     questions: Boolean,
     stackNote: Boolean,
     barWidth: Dp,
@@ -109,7 +143,8 @@ private fun SubjectRow(
 ) {
     val notPlanned = subject.notPlannedReason != null
     // Optional study's count says its progress where a bar goes; a share or a bar would sit under Preparation, which the exam doesn't measure for it.
-    val bar = if (notPlanned || subject.isExtra) null else subject.bar
+    val unmeasured = !module && subject.preparation == null && !subject.isExtra
+    val bar = if (notPlanned || subject.isExtra || unmeasured) null else subject.bar
     val share = bar?.share ?: subject.preparation
     val locale = currentLocale()
     val progressText = share?.takeUnless { subject.isExtra }?.let { formatProgressShare(it, locale) }
@@ -121,6 +156,13 @@ private fun SubjectRow(
                 text = subject.shortName,
                 color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
+            if (subject.questions == null && !tasks.isNullOrEmpty()) {
+                Text(
+                    writtenTaskFacts(tasks, locale).joinToString(" · "),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             if (alsoIn != null) {
                 Text(alsoIn, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
@@ -131,6 +173,7 @@ private fun SubjectRow(
             subject.notPlannedReason == PathSyllabusSubject.NotPlannedReason.SKIPPED -> stringResource(R.string.plan_outside_skipped_base)
             notPlanned -> planOutsideReason(subject.notPlannedReason?.value, module)
             subject.isExtra -> lessonsDoneText(subject)
+            unmeasured -> stringResource(R.string.essay_not_measured)
             else -> null
         }
 

@@ -1,17 +1,19 @@
 "use client";
 
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { PendingMeter } from "../_components/pending-readout";
 import { StepCard } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
-import { hasShareMoved } from "../_utils/share-moved";
 import { ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
-import { MockResultActions, MockResultContinue } from "./mock-result-actions";
+import { MockFinalAction, MockResultActions, MockResultContinue } from "./mock-result-actions";
 import { MockResultAnswers, hasAnswerCounts } from "./mock-result-answers";
 import { MockResultBreakdown, hasBreakdown } from "./mock-result-breakdown";
 import { MockResultDetails } from "./mock-result-details";
@@ -67,6 +69,7 @@ function MockResultSummary({
  */
 export function MockScoreCard({
   children,
+  examName,
   counts,
   result,
   scale,
@@ -75,6 +78,7 @@ export function MockScoreCard({
   verdict,
 }: {
   children?: React.ReactNode;
+  examName?: string | null;
   counts: MockView["scoreNotes"]["counts"];
   result: MockResult;
   scale?: MockView["scoreNotes"]["scale"];
@@ -85,7 +89,14 @@ export function MockScoreCard({
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading counts={counts} result={result} scale={scale} title={title} total={total} />
+        <ScoreHeading
+          examName={examName}
+          counts={counts}
+          result={result}
+          scale={scale}
+          title={title}
+          total={total}
+        />
 
         {verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">
@@ -125,6 +136,7 @@ function ScoreStep({ result }: { result: MockResult }) {
 
   return (
     <MockScoreCard
+      examName={runner.view.examName}
       counts={runner.view.scoreNotes.counts}
       result={result}
       scale={runner.view.scoreNotes.scale}
@@ -165,10 +177,17 @@ function useResultAside({
       <>
         {review && <ResultReview />}
 
+        {runner.view.settling && runner.view.goalId && (
+          <TaskAsideSection title={t("Your preparation")}>
+            <Skeleton className="h-10 w-1/2" />
+            <PendingMeter />
+          </TaskAsideSection>
+        )}
+
         {preparation && (
           <TaskAsideSection title={t("Your preparation")}>
             <p className="w-full">
-              <PreparationReadout change={preparation} className="text-4xl" />
+              <PreparationReadout change={preparation} />
             </p>
             <PreparationMeter change={preparation} />
           </TaskAsideSection>
@@ -190,25 +209,28 @@ function useResultAside({
 
 /**
  * CSS picks between the phone's steps and the wide page, so the server already draws the one for
- * the screen's width.
+ * the screen's width. A mock with a goal always ends its phone steps on the plan step, so the
+ * steps it shows first never change once its settlement measures the preparation.
  */
 function useResultSteps(result: MockResult) {
   const { runner } = useMockScreen();
+  const { view } = runner;
   const essays = useEssayItems();
   const speaking = useSpeakingItems();
-  const change = usePlanChange(runner.view.adapt);
+  const change = usePlanChange(view.adapt);
 
-  const preparation =
-    result.preparation && hasShareMoved(result.preparation) ? result.preparation : null;
+  const planChanged = hasPlanChange(change) || Boolean(result.movedTopics);
 
   const has: Record<MockResultPart, boolean> = {
     essays: essays.length > 0,
-    plan: preparation !== null || hasPlanChange(change) || Boolean(result.movedTopics),
+    plan: view.goalId !== null || planChanged,
     score: result.total > 0 || (essays.length === 0 && speaking.length === 0),
     speaking: speaking.length > 0,
   };
 
-  const aside = useResultAside({ change, has, preparation, result });
+  // A goal's preparation shows beside the report from the first render, so nothing moves when
+  // the settlement measures it, even when it didn't change.
+  const aside = useResultAside({ change, has, preparation: result.preparation, result });
 
   const parts: Record<MockResultPart, StepsItem[]> = {
     essays,
@@ -218,7 +240,8 @@ function useResultSteps(result: MockResult) {
           <MockPlanStep
             change={change}
             movedTopics={result.movedTopics}
-            preparation={preparation}
+            pending={view.settling && view.goalId !== null}
+            preparation={result.preparation}
           />
         ),
         finalAction: change.open && hasPlanChange(change) && <MockPlanAccept change={change} />,
@@ -244,14 +267,19 @@ function MockResultSteps({ result }: { result: MockResult }) {
   const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
+  const [queued, setQueued] = useState(false);
 
-  const earned = getEarnedBeats({
-    ceremony: view.ceremony,
-    certificates: view.certificates,
-    id: view.blockId,
-    missions: view.missionMoment,
-    reached: view.reached,
-  });
+  // What it earned is known once it settles; until then the report has nothing after it.
+  const earned = view.settling
+    ? []
+    : getEarnedBeats({
+        ceremony: view.ceremony,
+        certificates: view.certificates,
+        id: view.blockId,
+        missions: view.missionMoment,
+        reached: view.reached,
+        week: view.week,
+      });
 
   return (
     <ResultStory
@@ -264,14 +292,18 @@ function MockResultSteps({ result }: { result: MockResult }) {
     >
       {(page) => (
         <Steps
-          after={page.after}
+          // The report counts its own steps; what it earned counts itself after Continue.
+          after={0}
           aside={aside}
           ask={ask}
           exitHref={hrefs.exit}
-          finalAction={page.next ?? <MockResultActions />}
-          finalSecondAction={page.next ? null : <MockResultContinue />}
+          finalAction={
+            <MockFinalAction onQueue={() => setQueued(true)} page={page} queued={queued} />
+          }
+          finalSecondAction={page.next || view.settling || queued ? null : <MockResultContinue />}
           headerEnd={<MockResultDetails result={result} />}
           items={items}
+          skipFinalAction={page.skip ?? <MockResultActions skip />}
           startAtEnd={page.startAtEnd}
           title={title(runner.view)}
         />

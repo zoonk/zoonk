@@ -2,13 +2,13 @@ import { readFile } from "node:fs/promises";
 import { zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { hashDocument, isCutText, parseDocument } from "./parse-document";
+import { PAGE_BREAK } from "./source-contract";
 import {
   DOCX_CONTENT_TYPE,
   MAX_SOURCE_UPLOAD_BYTES,
-  PAGE_BREAK,
   PDF_CONTENT_TYPE,
   PPTX_CONTENT_TYPE,
-} from "./source-contract";
+} from "./source-limits";
 
 function readFixture(name: string) {
   return readFile(new URL(`_test-fixtures/${name}`, import.meta.url));

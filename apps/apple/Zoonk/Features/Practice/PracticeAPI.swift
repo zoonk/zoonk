@@ -68,10 +68,13 @@ struct MistakeLessonReplay: Equatable, Decodable {
   let step: LessonStep
 }
 
+typealias MistakeListStatus = Operations.ListCurrentUserMistakes.Input.Query.StatusPayload
+
 /// The original question first.
 struct MistakePracticeEntry: Equatable, Identifiable {
   var cause: Components.Schemas.MistakeCause?
   var drill: PracticeDrill
+  var ideasFirst: Bool
   var mistakeId: String
   var questions: [PracticeQuestion]
   /// The order this entry laid out its options in, sent back with an answer to its question.
@@ -84,6 +87,8 @@ struct MistakePracticeEntry: Equatable, Identifiable {
 }
 
 struct MistakePracticeSet: Equatable {
+  let roundId: String
+  let progress: [Components.Schemas.MistakePracticeProgress]
   var entries: [MistakePracticeEntry]
   var trueFalseLabels: PracticeTrueFalseLabels
   /// The mistakes of entries left out because this build can't play their lesson screen. They stay
@@ -118,7 +123,6 @@ struct MistakePracticeGrade: Equatable {
   /// Right on the day of the miss: it counts, and fixes the entry only on a later day.
   var requiresLaterDay = false
   var lessonResult: LessonStepResult? = nil
-  var notSure = false
   var workedSteps: [String] = []
 }
 
@@ -148,7 +152,7 @@ struct PracticeAPI: Sendable {
   func studyBlock(token: String, sessionId: String, blockId: String) async throws
     -> QuestionBlockDetail
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getStudyBlock(path: .init(sessionId: sessionId, blockId: blockId)) {
       case .ok(let response): return try PracticeJSON.recode(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
@@ -167,7 +171,7 @@ struct PracticeAPI: Sendable {
       itemId: itemId,
       timeZone: timeZone)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createStudyAnswer(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(body))
       {
@@ -191,7 +195,7 @@ struct PracticeAPI: Sendable {
       reason: reason, stepId: stepId, timeZone: timeZone)
     let body: Components.Schemas.SayItListeningInput = try PracticeJSON.recode(request)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createStudySayItAnswer(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(body))
       {
@@ -208,7 +212,7 @@ struct PracticeAPI: Sendable {
   func finishStudyBlock(token: String, sessionId: String, blockId: String) async throws
     -> Components.Schemas.StudyBlockCompletion
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.createStudyBlockCompletion(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(.init(timeZone: timeZone)))
       {
@@ -223,13 +227,14 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func mistakes(token: String, goalId: String?, fixed: Bool, cursor: String?) async throws
+  func mistakes(token: String, goalId: String?, status: MistakeListStatus, cursor: String?)
+    async throws
     -> Components.Schemas.MistakeList
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.listCurrentUserMistakes(
         query: .init(
-          goalId: goalId, limit: 50, status: fixed ? .fixed : .open, timeZone: timeZone,
+          goalId: goalId, limit: 50, status: status, timeZone: timeZone,
           cursor: cursor))
       {
       case .ok(let response): return try response.body.json
@@ -240,7 +245,7 @@ struct PracticeAPI: Sendable {
   }
 
   func openMistakeLesson(token: String, mistakeId: String) async throws -> String {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.openMistakeLesson(path: .init(mistakeId: mistakeId)) {
       case .ok(let response): return try response.body.json.id
       case .unauthorized: throw APIError.unauthorized
@@ -253,7 +258,7 @@ struct PracticeAPI: Sendable {
   func mistakePractice(token: String, goalId: String?, scope: MistakePracticeScope) async throws
     -> MistakePracticeSet
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getCurrentUserMistakePractice(
         query: .init(
           blockId: scope.blockId, goalId: scope.goal(goalId), includeAllFormats: ._true,
@@ -263,10 +268,12 @@ struct PracticeAPI: Sendable {
         let practice = try response.body.json
 
         return MistakePracticeSet(
+          roundId: practice.roundId, progress: practice.progress,
           entries: try practice.practice.map { entry in
             MistakePracticeEntry(
               cause: entry.cause?.value1,
               drill: try PracticeJSON.recode(entry.drill),
+              ideasFirst: entry.ideasFirst,
               mistakeId: entry.mistakeId,
               questions: try entry.questions.map { try PracticeJSON.recode($0) },
               showing: entry.showing,
@@ -281,46 +288,54 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func answerMistake(
-    token: String, mistakeId: String, itemId: String, showing: String, answer: PracticeAnswer,
-    durationMs: Int, attemptId: String, runAnswerIds: [String], goalId: String?,
-    scope: MistakePracticeScope
-  ) async throws -> MistakePracticeGrade {
-    let body: Components.Schemas.MistakePracticeAnswerInput = try PracticeJSON.recode(
-      MistakeAnswerRequest(
-        answer: answer, durationMs: min(durationMs, 3_600_000), itemId: itemId,
-        showing: showing, stepId: nil, attemptId: attemptId,
-        run: .init(answerIds: runAnswerIds, scope: scope, goalId: goalId), timeZone: timeZone))
-
-    return try await perform(token) { client in
-      switch try await client.createMistakePracticeAnswer(
-        path: .init(mistakeId: mistakeId), body: .json(body))
-      {
-      case .ok(let response):
-        let grade = try response.body.json
-
-        return try MistakePracticeGrade(grade)
+  func acknowledgeMistakeIdeas(token: String, mistakeId: String, run: MistakeRun) async throws {
+    let body = Components.Schemas.MistakeIdeasInput(
+      blockId: run.blockId, goalId: run.goalId, mockId: run.mockId, skillId: run.skillId,
+      timeZone: timeZone, mistakeId: mistakeId, roundId: run.roundId)
+    try await clients.perform(token: token) { client in
+      switch try await client.acknowledgeMistakeIdeas(body: .json(body)) {
+      case .noContent: return
       case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
   }
 
+  func answerMistake(
+    token: String, mistakeId: String, itemId: String, showing: String, answer: PracticeAnswer,
+    durationMs: Int, attemptId: String, run: MistakeRun
+  ) async throws -> MistakePracticeGrade {
+    try await submitMistake(
+      token: token, mistakeId: mistakeId,
+      request: MistakeAnswerRequest(
+        answer: answer, durationMs: min(durationMs, 3_600_000), itemId: itemId,
+        showing: showing, stepId: nil, attemptId: attemptId,
+        run: run, timeZone: timeZone))
+  }
+
   func answerLessonMistake(
     token: String, mistakeId: String, stepId: String, answer: LessonAnswer?, durationMs: Int,
-    attemptId: String, runAnswerIds: [String], goalId: String?, scope: MistakePracticeScope
+    attemptId: String, run: MistakeRun
   ) async throws -> MistakePracticeGrade {
     let request = MistakeAnswerRequest(
       answer: LessonMistakeAnswer(answer), durationMs: min(durationMs, 3_600_000),
       itemId: nil, showing: nil, stepId: stepId, attemptId: attemptId,
-      run: .init(answerIds: runAnswerIds, scope: scope, goalId: goalId), timeZone: timeZone)
+      run: run, timeZone: timeZone)
+    return try await submitMistake(token: token, mistakeId: mistakeId, request: request)
+  }
+
+  private func submitMistake<Answer: Encodable>(
+    token: String, mistakeId: String, request: MistakeAnswerRequest<Answer>
+  ) async throws -> MistakePracticeGrade {
     let body: Components.Schemas.MistakePracticeAnswerInput = try PracticeJSON.recode(request)
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createMistakePracticeAnswer(
         path: .init(mistakeId: mistakeId), body: .json(body))
       {
       case .ok(let response): return try MistakePracticeGrade(response.body.json)
       case .unauthorized: throw APIError.unauthorized
+      case .notFound, .unprocessableContent: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
@@ -331,26 +346,27 @@ struct PracticeAPI: Sendable {
   /// because this build can't show them: the block counts them as served, so it ends, and they stay
   /// open.
   func finishMistakePractice(
-    token: String, answerIds: [String], unplayableMistakeIds: [String] = [], goalId: String?,
-    scope: MistakePracticeScope
+    token: String, run: MistakeRun, unplayableMistakeIds: [String] = []
   ) async throws -> Components.Schemas.MistakePracticeCompletion {
     let body = Components.Schemas.MistakePracticeFinishInput(
-      answerIds: answerIds, blockId: scope.blockId, ended: true, goalId: scope.goal(goalId),
-      includeAllFormats: true, mockId: scope.mockId, skillId: scope.skillId, timeZone: timeZone,
-      unplayableMistakeIds: scope.blockId == nil || unplayableMistakeIds.isEmpty
+      answerIds: run.answerIds, blockId: run.blockId, ended: true, goalId: run.goalId,
+      includeAllFormats: true, mockId: run.mockId, roundId: run.roundId, skillId: run.skillId,
+      timeZone: timeZone,
+      unplayableMistakeIds: run.blockId == nil || unplayableMistakeIds.isEmpty
         ? nil : unplayableMistakeIds)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createMistakePracticeCompletion(body: .json(body)) {
       case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
+      case .unprocessableContent: throw PracticeAPIError.invalid(code: nil)
       default: throw APIError.unavailable
       }
     }
   }
 
   func pattern(token: String, patternId: String) async throws -> Components.Schemas.MistakePattern {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getMistakePattern(path: .init(patternId: patternId)) {
       case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
@@ -364,7 +380,7 @@ struct PracticeAPI: Sendable {
     async throws
     -> Components.Schemas.MistakePatternPracticeResult
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.practiceMistakePattern(
         path: .init(patternId: patternId),
         body: .json(.init(answers: answers, requestId: requestId, timeZone: timeZone)))
@@ -377,7 +393,7 @@ struct PracticeAPI: Sendable {
   }
 
   func dismissPattern(token: String, patternId: String) async throws {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.dismissMistakePattern(path: .init(patternId: patternId)) {
       case .noContent: return
       case .unauthorized: throw APIError.unauthorized
@@ -393,7 +409,7 @@ struct PracticeAPI: Sendable {
   {
     let body = try PracticeJSON.recode(scope.body, as: Components.Schemas.TestOutScope.self)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.startTestOut(path: .init(goalId: goalId), body: .json(body)) {
       case .ok(let response):
         guard case .TestOut(let sitting) = try response.body.json else { return .nothingToSkip }
@@ -418,7 +434,7 @@ struct PracticeAPI: Sendable {
   }
 
   func testOut(token: String, goalId: String, testOutId: String) async throws -> TestOutSitting {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getTestOut(path: .init(goalId: goalId, testOutId: testOutId)) {
       case .ok(let response): return try TestOutSitting(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
@@ -438,7 +454,7 @@ struct PracticeAPI: Sendable {
         answer: sent.answer, durationMs: sent.durationMs, itemId: sent.itemId, timeZone: timeZone),
       as: Components.Schemas.TestOutAnswerInput.self)
 
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.answerTestOut(
         path: .init(goalId: goalId, testOutId: testOutId), body: .json(body))
       {
@@ -453,7 +469,7 @@ struct PracticeAPI: Sendable {
   func finishTestOut(token: String, goalId: String, testOutId: String) async throws
     -> TestOutSitting
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.finishTestOut(path: .init(goalId: goalId, testOutId: testOutId)) {
       case .ok(let response): return try TestOutSitting(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
@@ -463,7 +479,7 @@ struct PracticeAPI: Sendable {
   }
 
   func undoPlanChange(token: String, goalId: String, changeId: String) async throws {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.decidePlanChange(
         path: .init(goalId: goalId, changeId: changeId),
         body: .json(.init(status: .undone, timeZone: timeZone)))
@@ -477,7 +493,7 @@ struct PracticeAPI: Sendable {
   }
 
   func challenge(token: String, planItemId: String) async throws -> Components.Schemas.Challenge {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getChallenge(
         path: .init(planItemId: planItemId), query: .init(timeZone: timeZone))
       {
@@ -490,7 +506,7 @@ struct PracticeAPI: Sendable {
   }
 
   func writeChallenge(token: String, planItemId: String) async throws -> PracticeGenerationStart {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.createChallengeGeneration(path: .init(planItemId: planItemId)) {
       case .ok(let response):
         let generation = try response.body.json
@@ -516,7 +532,7 @@ struct PracticeAPI: Sendable {
   func startChallenge(token: String, planItemId: String, afterWriting: Bool) async throws
     -> Components.Schemas.ChallengeStart
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.startChallenge(
         path: .init(planItemId: planItemId),
         body: .json(.init(afterWriting: afterWriting ? true : nil, timeZone: timeZone)))
@@ -538,7 +554,7 @@ struct PracticeAPI: Sendable {
   }
 
   func checkpoint(token: String, blockId: String) async throws -> CheckpointLoad {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getCheckpoint(path: .init(blockId: blockId)) {
       case .ok(let response):
         let checkpoint = try response.body.json
@@ -561,7 +577,7 @@ struct PracticeAPI: Sendable {
   }
 
   func notebookPattern(token: String, goalId: String) async throws -> NoticedPattern? {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getGoalMistakePattern(path: .init(goalId: goalId)) {
       case .ok(let response):
         return try response.body.json.pattern.map {
@@ -574,17 +590,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  private func perform<Output: Sendable>(
-    _ token: String, operation: @Sendable (Client) async throws -> Output
-  ) async throws -> Output {
-    do {
-      return try await operation(clients.makeClient(token: token))
-    } catch let error as PracticeAPIError {
-      throw error
-    } catch {
-      throw apiError(from: error)
-    }
-  }
 }
 
 struct PracticeChoiceAnswer: Equatable, Codable {
@@ -620,20 +625,25 @@ extension PracticeTrueFalseLabels {
   }
 }
 
-private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
-  struct Run: Encodable {
-    let answerIds: [String]
-    let blockId: String?
-    let goalId: String?
-    let mockId: String?
+struct MistakeRun: Encodable, Sendable {
+  let answerIds: [String]
+  let blockId: String?
+  let goalId: String?
+  let mockId: String?
+  let roundId: String
+  let skillId: String?
 
-    init(answerIds: [String], scope: MistakePracticeScope, goalId: String?) {
-      self.answerIds = answerIds
-      blockId = scope.blockId
-      self.goalId = scope.goal(goalId)
-      mockId = scope.mockId
-    }
+  init(roundId: String, answerIds: [String], scope: MistakePracticeScope, goalId: String?) {
+    self.roundId = roundId
+    self.answerIds = answerIds
+    blockId = scope.blockId
+    self.goalId = scope.goal(goalId)
+    mockId = scope.mockId
+    skillId = scope.skillId
   }
+}
+
+private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
   let answer: Answer
   let durationMs: Int
   let itemId: String?
@@ -641,7 +651,7 @@ private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
   let showing: String?
   let stepId: String?
   let attemptId: String
-  let run: Run
+  let run: MistakeRun
   let timeZone: String
 }
 
@@ -684,12 +694,18 @@ private struct LessonMistakeAnswer: Encodable {
 extension MistakePracticeGrade {
   init(_ grade: Components.Schemas.MistakePracticeFeedback) throws {
     self.init(
-      answerId: grade.answerId, correctAnswer: try? PracticeJSON.recode(grade.correctAnswer),
+      answerId: grade.answerId,
+      correctAnswer: grade.formattedAnswer.map(PracticeAnswer.text)
+        ?? (try? PracticeJSON.recode(grade.correctAnswer)),
       explanation: grade.explanation, fixed: grade.fixed, fixedMistakeIds: grade.fixedMistakeIds,
       isCorrect: grade.isCorrect,
       reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
       requiresLaterDay: grade.requiresLaterDay,
-      lessonResult: grade.lessonResult.map { LessonStepResult($0.value1) },
+      lessonResult: grade.lessonResult.map {
+        var result = LessonStepResult($0.value1)
+        result.isSampleAnswer = !result.checked && grade.answerId != nil
+        return result
+      },
       workedSteps: grade.workedSteps)
   }
 }

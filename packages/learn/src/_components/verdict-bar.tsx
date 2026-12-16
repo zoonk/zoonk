@@ -5,6 +5,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
+import { FeedbackLine } from "./feedback-line";
 import { findNextBarControl, useFocusOnRemovedControl } from "./suggestion-focus";
 import { VERDICT_END_CLASS } from "./verdict-bar-end";
 
@@ -48,7 +49,7 @@ function useVerdictWord(verdict: Verdict): string {
     }),
     blank: t("Left blank"),
     correct: t("Correct!"),
-    guess: t("Here's the answer"),
+    guess: t("Here’s the answer"),
     guessRight: t("Good guess!"),
     incorrect: t({
       description:
@@ -60,8 +61,8 @@ function useVerdictWord(verdict: Verdict): string {
         "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
       message: "Not counted",
     }),
-    notSure: t("I don't know yet"),
-    sampleAnswer: t("Here's a good answer"),
+    notSure: t("I don’t know yet"),
+    sampleAnswer: t("Here’s a good answer"),
     typo: t("Right, watch the spelling"),
     unchecked: t({
       description: "Verdict when the learner's answer wasn't checked this time.",
@@ -244,10 +245,9 @@ function useSaveWords(save: VerdictSave): { name: string; word: string } {
 
   if (save === "fixed") {
     return {
-      name: t("Mistake fixed. It leaves your notebook."),
+      name: t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count: 1 }),
       word: t({
-        description:
-          "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+        description: "[mistake-status] One word at a verdict's end: this mistake is fixed.",
         message: "Fixed",
       }),
     };
@@ -309,8 +309,6 @@ export function VerdictBarAnswer({
   missing = false,
   ...props
 }: React.ComponentProps<"p"> & { missing?: boolean }) {
-  const t = useExtracted();
-
   return (
     <p
       className={cn(
@@ -320,8 +318,7 @@ export function VerdictBarAnswer({
       data-slot="verdict-answer"
       {...props}
     >
-      <span className="sr-only">{missing ? t("Missing:") : t("Right answer:")} </span>
-      {children}
+      <FeedbackLine kind={missing ? "missing" : "rightAnswer"}>{children}</FeedbackLine>
     </p>
   );
 }
@@ -347,14 +344,13 @@ export function VerdictBarFix({ className, ...props }: React.ComponentProps<"ins
 }
 
 /**
- * One short reason in ink at reading size: a whole sentence, never a cut one. With Explain under
- * it, everything past four lines is Explain's; without it the reason is whole and the band scrolls.
+ * One short reason in ink at reading size. The band scrolls so a sentence stays whole.
  */
 export function VerdictBarReason({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "text-foreground mt-2 text-base leading-6 wrap-break-word group-has-data-[slot=verdict-door]/verdict:line-clamp-4 [@media(height<36em)]:group-has-data-[slot=verdict-door]/verdict:hidden",
+        "text-foreground mt-2 text-base leading-6 wrap-break-word [@media(height<36em)]:group-has-data-[slot=verdict-door]/verdict:hidden",
         className,
       )}
       data-slot="verdict-reason"

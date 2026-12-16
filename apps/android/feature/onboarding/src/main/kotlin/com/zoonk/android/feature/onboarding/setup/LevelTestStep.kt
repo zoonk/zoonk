@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
@@ -64,11 +63,8 @@ import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
-import com.zoonk.android.feature.audio.canRetrySpeech
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
-import com.zoonk.android.feature.audio.withoutFailure
-import com.zoonk.android.feature.focustest.Note
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.placementtest.Sitting
@@ -82,7 +78,6 @@ import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.Select
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LinkButton
@@ -96,16 +91,13 @@ import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestReadyNextQuestionQuestion
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
 import com.zoonk.api.models.LanguageLevelTestResultResult
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import java.util.UUID
-import androidx.compose.ui.text.intl.LocaleList as TextLocales
 
-/** The app's speech player for listening questions; none in previews and tests, where the message shows as text. */
+/** The app's speech player for listening questions; absent in previews and some tests. */
 val LocalSetupSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
 
 /**
@@ -138,7 +130,8 @@ internal fun ColumnScope.LevelTestSteps(
     val test by store.levelTest(goalId, plan.attemptId).collectShown()
     val phase = vm.phase(test)
     val poll = rememberPoll(active = phase == LevelTestPhase.Waiting && !vm.bank.isStopped) { vm.check() }
-    val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.audioPending }?.id
+    // Until its recording comes, a listening question reads the test again.
+    val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.isListening && it.audio == null }?.id
     val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion) { vm.check() }
     val context =
         TestContext(
@@ -164,6 +157,7 @@ internal fun ColumnScope.LevelTestSteps(
                     question.number - 1L,
                     question.total.toLong(),
                     groups = levelTestGroups(question.total),
+                    hasPassage = !question.question.isListening && !question.question.passage.isNullOrBlank(),
                     stop = TestStop(enabled = !vm.isSaving, onStop = vm::stop).takeIf { question.canStop },
                 )
             } else {
@@ -199,14 +193,13 @@ internal fun ColumnScope.LevelTestSteps(
             SetupContent {
                 FinishFailed(vm.finishFailed)
                 key(phase.question.id) {
-                    val audioPending = audioPoll.status(audioQuestion != null) == PollStatus.Polling
-                    TestQuestion(phase, targetLanguage, audioPending, vm, navigator, onReportSaveFailure)
+                    TestQuestion(phase, targetLanguage, audioPoll, vm, navigator, onReportSaveFailure)
                 }
             }
         }
 
         LevelTestPhase.Done -> {
-            val result = vm.result ?: test.value?.takeIf { plan.onboarding }?.savedResult(plan.attemptId)
+            val result = vm.result ?: test.value?.savedResult(plan.attemptId)
             LaunchedEffect(Unit) {
                 if (plan.onboarding && result == null && !vm.finishFailed) vm.finish()
             }
@@ -227,10 +220,16 @@ internal fun ColumnScope.LevelTestSteps(
     }
 }
 
-private fun LanguageLevelTest.savedResult(attemptId: UUID): LanguageLevelTestResult? {
-    val test = (this as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value ?: return null
-    val saved = test.result?.takeIf { it.attemptId == attemptId } ?: return null
-    return LanguageLevelTestResult(levels = test.levels, result = saved.recode())
+internal fun LanguageLevelTest.savedResult(attemptId: UUID): LanguageLevelTestResult? {
+    val result =
+        when (this) {
+            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.result
+            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.result
+            is LanguageLevelTest.LanguageLevelTestUnknownValue -> null
+        } ?: return null
+    if (result.attemptId != attemptId) return null
+    val levels = (this as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value?.levels.orEmpty()
+    return LanguageLevelTestResult(levels = levels, result = result.recode())
 }
 
 /** Main switches the app to the learner's own language when it isn't showing in it; Android keeps an app's language from API 33. */
@@ -259,20 +258,11 @@ private fun ColumnScope.LevelTestWaiting(
     TrackVisibleWait(AnalyticsEvent.WarmUpSurface.PlacementWait.value, "curriculum", LocalSetupWait.current.goalId)
     SetupContent {
         GenerationWait(GenerationKind.LevelTestBank, run, onRetry) {
-            OnboardingHeading(stringResource(R.string.generation_placement), stringResource(R.string.onboarding_placement_waiting_time))
+            OnboardingHeading(stringResource(R.string.generation_placement))
         }
-        PageActions {
+        PageActions(note = waitNote(R.string.focustest_skip_note.takeIf { onboarding })) {
             OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
-            }
-            if (onboarding) {
-                Text(
-                    text = stringResource(R.string.focustest_skip_note),
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
             }
         }
     }
@@ -281,14 +271,13 @@ private fun ColumnScope.LevelTestWaiting(
 /**
  * Reading questions show their passage; listening ones play it as a voice message. Until the message has played to its
  * end once, the bar's way around it ends the test's listening; after, it's the miss. While the message can't play, its
- * question is skipped instead, which doesn't count toward a level. [audioPending] says the reads are still asking for
- * the recording, which holds the play button; once they stop, a tap can ask for the message itself.
+ * question is skipped instead, which doesn't count toward a level.
  */
 @Composable
 private fun ColumnScope.TestQuestion(
     shown: LevelTestPhase.Question,
     targetLanguage: String,
-    audioPending: Boolean,
+    audioPoll: Poll,
     vm: LevelTestViewModel,
     navigator: AppNavigator,
     onReportSaveFailure: () -> Unit,
@@ -297,12 +286,12 @@ private fun ColumnScope.TestQuestion(
     val listening = question.isListening
     val audio = LocalSetupSpeech.current?.let { rememberSpokenAudio(it, targetLanguage) }
     var heard by rememberSaveable { mutableStateOf(false) }
-    // Until the recording is confirmed delivered, the way around it skips only this question, even once the polls stop;
-    // a message heard to its end makes it the miss either way.
-    val noAudio = listening && !heard && (question.audioPending || audio?.state is SpeechState.Failed)
+    // Without a recording that plays, the way around it skips only this question; a message heard to its end makes it
+    // the miss either way.
+    val noAudio = listening && !heard && (question.audio == null || audio == null || audio.state is SpeechState.Failed)
     val cantListen = stringResource(R.string.onboarding_language_test_cant_listen)
     val notUnderstood = stringResource(R.string.onboarding_language_test_did_not_understand)
-    val skip = stringResource(R.string.onboarding_language_test_skip_question)
+    val skip = stringResource(R.string.onboarding_skip)
     // Every way the question ends is a save (an answer, a skip, a stop), so the message falls silent at its press.
     LaunchedEffect(vm.isSaving) { if (vm.isSaving) audio?.cancel() }
     PlacementQuestion(
@@ -336,33 +325,29 @@ private fun ColumnScope.TestQuestion(
             } else {
                 SecondAction(stringResource(R.string.onboarding_placement_dont_know))
             },
-        media = { if (listening) ListeningMessage(question, targetLanguage, audioPending, audio, navigator, onHeard = { heard = true }) },
+        media = { if (listening) ListeningMessage(question, targetLanguage, audioPoll, audio, navigator, onHeard = { heard = true }) },
     )
 }
 
 /**
  * The voice message as one row: play, a line that fills as it plays, and how long it takes to hear, the same before,
- * during and after a play. A stored recording plays as it is; without one, the learner's tap asks for it, and its length
- * shows once a play has heard it to its end. While the recording is on its way, the button waits and the line says so.
- * A play that failed and can be tried again turns the button into the retry.
+ * during and after a play. Retry checks the bank again after a failed read, or replays its stored file.
  */
 @Composable
 private fun ListeningMessage(
     question: LevelTestQuestion,
     language: String,
-    pending: Boolean,
+    poll: Poll,
     audio: SpokenAudio?,
     navigator: AppNavigator,
     onHeard: () -> Unit,
 ) {
-    if (audio == null) {
-        Text(question.passage, style = MaterialTheme.typography.bodyLarge.copy(localeList = TextLocales(language)))
-        return
-    }
     var played by rememberSaveable { mutableStateOf(false) }
-    val failed = audio.state as? SpeechState.Failed
-    val retry = failed != null && canRetrySpeech(failed.limit)
-    val state = if (retry) audio.state else audio.state.withoutFailure()
+    val recording = question.audio?.url?.toString()
+    // No recording, and none on its way or the reads stopped: the button reads the test again.
+    val pending = recording == null && question.audioPending && !poll.stopped
+    val retryRead = recording == null && !pending
+    val state = if (retryRead) SpeechState.Failed(null) else audio?.state ?: SpeechState.Idle
     val playing = state == SpeechState.Playing
     var heardMs by rememberSaveable { mutableStateOf<Long?>(null) }
     val lengthMs = question.audio?.durationMs?.let(::heardLengthMs) ?: heardMs
@@ -381,10 +366,12 @@ private fun ListeningMessage(
             state,
             stringResource(if (played) R.string.onboarding_language_test_play_again else R.string.onboarding_language_test_play),
         )
-    val play = {
+
+    fun play() {
+        if (recording == null || audio == null) return
         played = true
         audio.speak(
-            listOf(SpokenText(question.passage, recording = question.audio?.url?.toString())),
+            listOf(SpokenText(text = null, recording = recording)),
             rate = LISTENING_RATE,
             onDone = {
                 heardMs = heardMs ?: ((elapsedMs + HALF_SECOND_MS) / 1000 * 1000)
@@ -396,8 +383,14 @@ private fun ListeningMessage(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             FilledIconButton(
-                onClick = { if (audio.isBusy) audio.cancel() else play() },
-                enabled = !pending,
+                onClick = {
+                    when {
+                        retryRead -> poll.restart()
+                        audio?.isBusy == true -> audio.cancel()
+                        else -> play()
+                    }
+                },
+                enabled = !pending && audio != null,
                 modifier = Modifier.size(48.dp).semantics { contentDescription = label },
             ) {
                 if (pending) {
@@ -436,76 +429,33 @@ private fun ListeningMessage(
                 )
             }
         }
-        failed?.let { SpeechFailedNote(language, it.limit, onRetry = null, navigator = navigator) }
+        (state as? SpeechState.Failed)?.let { SpeechFailedNote(language, it.limit, onRetry = null, navigator = navigator) }
     }
 }
 
-/** A skill's row: its name, its level's bar and its level, [muted] when the skill wasn't tested. */
-internal class LevelRow(
-    val name: String,
-    val label: String,
-    val muted: Boolean = false,
-    val bar: @Composable (Modifier) -> Unit,
-)
-
-/**
- * The names and levels take their widest one's width, so every bar starts and ends together. With [captioned], a
- * hairline closes the rows over the caption under them, which is about every row: right under the last row, it would
- * read as that row's own line.
- */
 @Composable
-internal fun LevelRows(
-    levels: List<LevelRow>,
-    captioned: Boolean = false,
+internal fun LevelRow(
+    name: String,
+    label: String,
+    muted: Boolean,
+    description: String?,
+    meter: @Composable () -> Unit,
 ) {
-    val names = levels.map { it.name }
-    val labels = levels.map { it.label }
-    val nameStyle = MaterialTheme.typography.labelLarge
-    val labelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val nameWidth = with(density) { names.maxOf { measurer.measure(it, nameStyle).size.width }.toDp() }
-    val labelWidth = with(density) { labels.maxOf { measurer.measure(it, labelStyle).size.width }.toDp() }
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val nameColumn = nameWidth.coerceAtMost(maxWidth * NAME_SHARE_LIMIT)
-        Column {
-            levels.forEachIndexed { index, level ->
-                if (index > 0) HorizontalDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(names[index], modifier = Modifier.width(nameColumn), style = nameStyle)
-                    level.bar(Modifier.weight(1f))
-                    Text(
-                        labels[index],
-                        modifier = Modifier.width(labelWidth),
-                        color = if (level.muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                        style = if (level.muted) labelStyle.copy(fontWeight = FontWeight.Normal) else labelStyle,
-                        textAlign = layoutEnd(),
-                    )
-                }
-            }
-            if (captioned) HorizontalDivider()
-        }
-    }
-}
-
-@Composable
-internal fun skillName(skill: LanguageLevelTestResultLevelsInner.Skill): String {
-    return stringResource(
-        when (skill) {
-            LanguageLevelTestResultLevelsInner.Skill.READING -> R.string.onboarding_language_test_reading
-            LanguageLevelTestResultLevelsInner.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            LanguageLevelTestResultLevelsInner.Skill.LISTENING -> R.string.onboarding_language_test_listening
-            LanguageLevelTestResultLevelsInner.Skill.SPEAKING -> R.string.onboarding_language_test_speaking
-            LanguageLevelTestResultLevelsInner.Skill.WRITING -> R.string.onboarding_language_test_writing
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {
+            if (description != null) contentDescription = "$description $label"
         },
-    )
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+        )
+        meter()
+    }
 }
 
 private const val TICK_MS = 250L
 private const val HALF_SECOND_MS = 500L
-private const val NAME_SHARE_LIMIT = 0.4f

@@ -120,7 +120,7 @@ final class WrittenStandingRenderTests: XCTestCase {
       GoalPlan.WrittenPractice.Subject.self,
       """
       {"answers":[{"attemptId":"first","date":"2026-11-19","lines":30,"range":{"low":2,"high":2},\
-      "max":30,"latestRewrite":{"max":30,"range":{"low":21,"high":21}},\
+      "latestRewrite":{"range":{"low":21,"high":21}},\
       "taskKey":"q1","title":"Internal and external control","versions":2}],\
       "trend":[],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
       """)

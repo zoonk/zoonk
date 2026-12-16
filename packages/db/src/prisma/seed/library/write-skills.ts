@@ -182,7 +182,7 @@ export async function writeVocabulary({
           word: entry.text,
         },
         update: {},
-        where: { orgWord: { organizationId, targetLanguage, word: entry.text } },
+        where: { orgWord: { organizationId, readingKey: "", targetLanguage, word: entry.text } },
       });
 
       if (entry.pronunciation) {

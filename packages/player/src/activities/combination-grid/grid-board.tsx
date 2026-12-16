@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
@@ -38,16 +39,13 @@ function BlankLine({ className }: { className: string }) {
  * holds its line from the start (`answer` null), so a miss moves nothing at any text size.
  */
 function MissedAnswer({ answer }: { answer: string | null }) {
-  const t = useExtracted();
-
   if (answer === null) {
     return <BlankLine className="text-xs" />;
   }
 
   return (
     <span className="text-destructive-text text-xs line-through">
-      <span className="sr-only">{t("Your answer:")} </span>
-      {answer}
+      <FeedbackLine kind="yourAnswer">{answer}</FeedbackLine>
     </span>
   );
 }
@@ -179,11 +177,14 @@ export function GridBoard({
   const active = activeCell === null ? null : cells[activeCell];
   const columns = cells.filter((cell) => cell.rowIndex === 0);
   const isCompact = columns.length > ROOMY_COLUMNS;
+  const cellWidth = traits ? "5.5rem" : "3rem";
 
   return (
     <div
-      className="grid gap-2"
-      style={{ gridTemplateColumns: `repeat(${columns.length + 1}, minmax(0, 1fr))` }}
+      className="grid gap-2 overflow-x-auto p-0.5"
+      style={{
+        gridTemplateColumns: `minmax(min-content,1fr) repeat(${columns.length}, minmax(${isCompact ? "2rem" : cellWidth},1fr))`,
+      }}
     >
       <span aria-hidden="true" />
       <p

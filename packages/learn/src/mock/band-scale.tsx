@@ -14,6 +14,7 @@ export function BandScale({
   low,
   max,
   min,
+  previous,
   size = "row",
 }: {
   className?: string;
@@ -21,12 +22,15 @@ export function BandScale({
   low: number;
   max: number;
   min: number;
+  previous?: number | null;
   size?: "page" | "row";
 }) {
   const number = useMockNumber();
   const span = max - min;
   const start = span > 0 ? Math.min(1, Math.max(0, (low - min) / span)) : 0;
-  const width = span > 0 ? Math.max(LEAST_WIDTH, (high - low) / span) : 1;
+  const end = span > 0 ? Math.min(1, Math.max(start, (high - min) / span)) : 1;
+  const left = Math.min(start, 1 - LEAST_WIDTH);
+  const width = Math.max(LEAST_WIDTH, end - left);
 
   return (
     <span
@@ -42,8 +46,16 @@ export function BandScale({
       >
         <span
           className="bg-success absolute inset-y-0 rounded-full"
-          style={{ left: `${start * 100}%`, width: `${Math.min(width, 1 - start) * 100}%` }}
+          style={{ insetInlineStart: `${left * 100}%`, width: `${width * 100}%` }}
         />
+        {typeof previous === "number" && span > 0 && (
+          <span
+            className="bg-foreground absolute inset-y-0 w-[2px]"
+            style={{
+              left: `clamp(0px, calc(${((previous - min) / span) * 100}% - 1px), 100% - 2px)`,
+            }}
+          />
+        )}
       </span>
       {size === "page" && (
         <span className="text-muted-foreground flex justify-between font-mono text-xs tabular-nums">

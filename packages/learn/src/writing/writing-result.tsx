@@ -23,14 +23,16 @@ function WritingNextStep({
   const t = useExtracted();
   const zeroTitle = useZeroStepTitle();
   const step = getNextStep({ grade, text });
+  const hasScore = grade.kind === "points" || Boolean(grade.zeroReason);
 
   if (step.kind === "done") {
-    return <NothingLeftComment />;
+    return <NothingLeftComment hasScore={hasScore} />;
   }
 
   if (step.kind === "short") {
     return (
       <NextStepCard
+        hasScore={hasScore}
         example={null}
         quote={null}
         text={t("This answer is too short to grade. Add more and send it again.")}
@@ -42,12 +44,13 @@ function WritingNextStep({
   if (step.kind === "limit") {
     return (
       <NextStepCard
+        hasScore={hasScore}
         example={null}
         quote={null}
         text={
           lines
-            ? t("Graders stop at line {lines}, so the rest isn't read.", { lines: String(lines) })
-            : t("Graders stop at the line limit, so the rest isn't read.")
+            ? t("Graders stop at line {lines}, so the rest isn’t read.", { lines: String(lines) })
+            : t("Graders stop at the line limit, so the rest isn’t read.")
         }
         title={
           lines
@@ -62,9 +65,10 @@ function WritingNextStep({
     const title = zeroTitle(step.zeroKind);
 
     return title ? (
-      <NextStepCard example={null} quote={null} title={title} />
+      <NextStepCard hasScore={hasScore} example={null} quote={null} title={title} />
     ) : (
       <NextStepCard
+        hasScore={hasScore}
         example={null}
         quote={null}
         text={step.text || t("Rewrite it following the rule above.")}
@@ -75,6 +79,7 @@ function WritingNextStep({
 
   return (
     <NextStepCard
+      hasScore={hasScore}
       example={step.example}
       quote={step.quote}
       text={step.text}
@@ -138,8 +143,6 @@ export function WritingResultView({
   prompt: WritingPrompt;
   text: string;
 }) {
-  const t = useExtracted();
-
   return (
     <div className="flex flex-col gap-10" data-slot="writing-result">
       <div className="flex flex-col gap-6">
@@ -155,9 +158,6 @@ export function WritingResultView({
         )}
         {grade.kind === "levels" && grade.zeroReason && (
           <ZeroHeader firstDraft={firstDraft} reason={grade.zeroReason} />
-        )}
-        {firstDraft && grade.kind === "levels" && !grade.zeroReason && (
-          <PageSectionTitle>{t("After feedback")}</PageSectionTitle>
         )}
         {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
         {getNextStep({ grade, text }).kind !== "zero" && <WritingProgress grade={grade} />}

@@ -219,6 +219,14 @@ class GoalContentScreenshots {
                     key: ChapterKey,
                 ): PathGoalChapter = throw ApiException(ApiError.NotFound)
 
+                override suspend fun changeLessons(
+                    session: AuthenticatedSession,
+                    key: ChapterKey,
+                    quote: String,
+                ) {
+                    error("Unexpected plan change")
+                }
+
                 override suspend fun practiceArea(
                     session: AuthenticatedSession,
                     goalId: UUID,
@@ -286,8 +294,11 @@ class GoalContentScreenshots {
                     written.answers.map {
                         it.copy(
                             range = null,
-                            max = null,
-                            latestRewrite = null,
+                            latestRewrite =
+                                it.latestRewrite?.copy(
+                                    range = null,
+                                    criteria = WrittenPracticeSubjectsInnerAnswersInnerCriteria(complete = 3L, total = 4L),
+                                ),
                             criteria = WrittenPracticeSubjectsInnerAnswersInnerCriteria(complete = 1L, total = 4L),
                         )
                     },

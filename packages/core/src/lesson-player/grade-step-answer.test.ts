@@ -283,7 +283,7 @@ describe(gradeStepAnswer, () => {
         language: "en",
         step: fillBlank,
       }),
-    ).toMatchObject({ answerText: "cloud", isCorrect: true });
+    ).toMatchObject({ answerText: "The electron is drawn as a cloud.", isCorrect: true });
   });
 
   it("grades a challenge by its path: the ending reached, and right when half or more was good", () => {

@@ -53,6 +53,7 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.deductionRange
 import com.zoonk.android.feature.writing.formatPoints
+import com.zoonk.android.feature.writing.minimumLine
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.ui.components.ButtonSize
@@ -62,12 +63,11 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatPercent
-import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -104,7 +104,6 @@ internal fun WritingResultView(
             when {
                 points != null -> PointsHeader(points, grade, prompt, text, firstDraft)
                 zeroReason != null -> ZeroHeader(zeroReason, firstDraft)
-                firstDraft != null -> SectionHeader(stringResource(R.string.essay_after_feedback))
             }
             WritingProgress(grade)
             WritingNextStep(step, prompt.lines?.toInt(), headingFirst = points == null && zeroReason == null)
@@ -119,31 +118,40 @@ private fun ScoreHeading(
     firstDraft: WritingGrade?,
     readout: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val first = firstDraft?.points
+    if (first != null || firstDraft?.zeroReason != null) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val first = firstDraft?.points
-            if (first != null || firstDraft?.zeroReason != null) {
-                Column(
-                    Modifier.semantics(mergeDescendants = true) {},
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Eyebrow(stringResource(R.string.essay_first_draft))
-                    PointsReadout(first?.total?.low ?: 0.0, first?.total?.high ?: 0.0, first?.max, decimals = first?.decimals ?: 0)
-                }
+            Column(
+                Modifier.semantics(mergeDescendants = true) {},
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Eyebrow(stringResource(R.string.essay_first_draft))
+                PointsReadout(first?.total?.low ?: 0.0, first?.total?.high ?: 0.0, first?.max, decimals = first?.decimals ?: 0)
             }
             Column(
                 Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Eyebrow(stringResource(if (firstDraft == null) R.string.essay_your_answer else R.string.essay_after_feedback))
+                Eyebrow(stringResource(R.string.essay_after_feedback))
                 readout()
             }
         }
-        Text(
-            stringResource(if (firstDraft == null) R.string.essay_estimated_score else R.string.essay_estimate_rule),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium.balanced(),
-        )
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Eyebrow(stringResource(R.string.essay_your_answer))
+        Column(
+            Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            readout()
+            Text(
+                stringResource(R.string.essay_estimated_score),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
@@ -177,7 +185,7 @@ private fun PointsHeader(
     val partMax = part?.max
     val percent = part?.minimum?.unit?.value == "percent"
     val share = part?.let { minimumShare(percent, it.minimum.value, it.max) }
-    val partPoints = if (percent) partMax?.let { share?.times(it) } else part?.minimum?.value
+
     val sameScale = partMax == points.max
     val decimals = points.decimals
 
@@ -185,27 +193,8 @@ private fun PointsHeader(
         ScoreHeading(firstDraft) { PointsReadout(points.total.low, points.total.high, points.max, decimals = decimals) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             RangeMeter(points.total.low, points.total.high, points.max, minimumShare = share.takeIf { sameScale })
-            val locale = currentLocale()
-            val label =
-                when {
-                    !sameScale && partPoints != null -> {
-                        val minimum = formatPoints(partPoints, locale)
-                        if (partMax == null) {
-                            stringResource(R.string.essay_part_minimum_points, minimum)
-                        } else {
-                            stringResource(R.string.essay_part_minimum_total, minimum, formatPoints(partMax, locale))
-                        }
-                    }
-
-                    share != null -> {
-                        stringResource(R.string.essay_part_minimum, formatPercent(share, locale))
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
-            if (label != null) {
+            if (part != null) {
+                val label = factsLine(prompt.part, minimumLine(part.minimum.value, percent, partMax))
                 if (sameScale) {
                     MinimumLegend(label)
                 } else {
@@ -334,7 +323,7 @@ private fun WritingNextStep(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (step != NextStep.Done) Eyebrow(stringResource(R.string.essay_next_step))
-            Text(title, heading.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(title, heading)
         }
         if (step == NextStep.Done) {
             Text(text.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)

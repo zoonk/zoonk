@@ -171,9 +171,9 @@ export function StatTile({
       <span className="flex min-w-0 flex-col gap-1.5">
         <StatValue className={cn(tone === "brain" && "text-brain-text")}>
           {plainValue ? (
-            <span className="text-readout">{value}</span>
+            value
           ) : (
-            <BigQuantity>{value}</BigQuantity>
+            <BigQuantity className="text-[length:inherit]">{value}</BigQuantity>
           )}
         </StatValue>
         {change ? <StatChangeLine change={change} /> : null}

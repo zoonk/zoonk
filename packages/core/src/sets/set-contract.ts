@@ -8,7 +8,7 @@ export const stopKindSchema = z
   .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review"])
   .meta({
     description:
-      "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review",
+      "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review",
     id: "GoalStopKind",
   });
 
@@ -63,6 +63,18 @@ export const stopSchema = z
         description:
           "A mock's or a test's place among the ones the goal has had, from 1. Null for other stops",
       }),
+    paper: z
+      .object({
+        canDefer: z
+          .boolean()
+          .describe("Whether this unstarted paper can move behind the next lesson set"),
+        day: z.int().positive().nullable().describe("The exam day, null for a single-day exam"),
+        requested: z
+          .boolean()
+          .describe("A request for this paper exists and its preparation can be followed"),
+      })
+      .meta({ id: "GoalStopPaper" })
+      .optional(),
     planItemId: uuidSchema()
       .nullable()
       .meta({
@@ -83,7 +95,10 @@ export const stopSchema = z
         description:
           "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `known`: a lesson a test or a placement found the learner knows, so it was never served",
       }),
-    summary: z.string().nullable().meta({ description: "A lesson's one line on what it teaches" }),
+    summary: z
+      .string()
+      .nullable()
+      .meta({ description: "What a lesson teaches, or the tasks on a written paper" }),
     title: z
       .string()
       .nullable()
@@ -124,10 +139,25 @@ const goalSetSchema = z
   })
   .meta({ id: "GoalSet" });
 
+const nextLevelCourseSchema = z
+  .object({
+    brandSlug: z.string().meta({ description: "With `courseSlug`, the course's public page" }),
+    courseId: uuidSchema(),
+    courseSlug: z.string(),
+    title: z.string(),
+  })
+  .meta({ id: "NextLevelCourse" });
+
 export const nextLevelOfferSchema = z
   .discriminatedUnion("kind", [
     z
       .object({
+        field: nextLevelCourseSchema
+          .optional()
+          .meta({
+            description:
+              "The published course covering the wider subject of a bounded learning goal",
+          }),
         goalId: uuidSchema(),
         kind: z.literal("level"),
         level: z.enum(CourseLevel),
@@ -153,18 +183,7 @@ export const nextLevelOfferSchema = z
       }),
     z
       .object({
-        courses: z.array(
-          z
-            .object({
-              brandSlug: z
-                .string()
-                .meta({ description: "With `courseSlug`, the course's public page" }),
-              courseId: uuidSchema(),
-              courseSlug: z.string(),
-              title: z.string(),
-            })
-            .meta({ id: "NextLevelCourse" }),
-        ),
+        courses: z.array(nextLevelCourseSchema),
         goalId: uuidSchema(),
         kind: z.literal("related"),
       })

@@ -8,7 +8,8 @@ import { type PageReading, withPageReadings } from "./_utils/page-readings";
 import { type ReadScan } from "./read-public-pdf";
 import { renderPdfPage } from "./render-pdf-page";
 import { renderPhotoPage } from "./render-photo-page";
-import { PAGE_BREAK, PDF_CONTENT_TYPE, sourceStructureSchema } from "./source-contract";
+import { PAGE_BREAK, sourceStructureSchema } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { readUploadedBlob, stagePdf } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {

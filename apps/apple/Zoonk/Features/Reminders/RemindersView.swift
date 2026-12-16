@@ -31,27 +31,25 @@ struct RemindersView: View {
           pushRows(reminder)
         }
 
-        let isOff = !(reminder.emailOn || reminder.pushOn)
-
         Section {
           ReminderTimeReadout(
-            time: timeBinding(reminder), zone: ReminderTime.zoneName(reminder.timeZone)
+            time: timeBinding(reminder), zone: ReminderTime.zoneName(reminder.timeZone),
+            canChange: reminder.emailOn || reminder.pushOn
           )
           .layoutBlock(.readout)
-          .disabled(isOff)
-          .opacity(isOff ? 0.4 : 1)
-          .listRowBackground(Color.clear)
         }
 
         if reminder.quiet {
           Section {
             Label {
               Text(
-                "Paused while you're away. Studying turns them back on.", tableName: "Reminders")
+                "Paused while you’re away. Studying turns them back on.", tableName: "Reminders")
             } icon: {
-              Image(systemName: "moon.zzz")
+              Image(systemName: "pause")
             }
             .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .noticeCard()
           }
         }
       }
@@ -173,6 +171,7 @@ struct RemindersView: View {
 private struct ReminderTimeReadout: View {
   @Binding var time: Date
   let zone: String?
+  let canChange: Bool
 
   private var everyDay: String {
     String(
@@ -185,46 +184,46 @@ private struct ReminderTimeReadout: View {
       HStack(alignment: .lastTextBaseline, spacing: 16) {
         BigQuantity(
           ReminderTime.formatted(ReminderTime.string(time)),
-          style: TypeStyle(
-            size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true)
+          color: canChange ? Color(.foreground) : .mutedForeground
         )
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .accessibilityHidden(true)
+        .accessibilityHidden(canChange)
 
         Spacer(minLength: 0)
 
-        let change = String(
-          localized: "Change", table: "Reminders",
-          comment: "Opens the times to pick when the study reminder goes out")
-        Label {
-          Text(verbatim: change)
-        } icon: {
-          Image(systemName: "clock")
-        }
-        .labelStyle(.titleAndIcon)
-        .typeStyle(.smallButton)
-        .padding(.horizontal, 14)
-        .frame(minHeight: 44)
-        .overlay {
-          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-            .strokeBorder(Color.border)
-        }
-        .accessibilityHidden(true)
-        .overlay {
-          // The system's picker lies over Change, so a tap there opens it.
-          let timeLabel = String(
-            localized: "Time", table: "Reminders",
-            comment: "The time of day a study reminder goes out, not an amount of time")
-          DatePicker(selection: $time, displayedComponents: .hourAndMinute) {
-            Text(verbatim: timeLabel)
+        if canChange {
+          let change = String(
+            localized: "Change", table: "Reminders",
+            comment: "Opens the times to pick when the study reminder goes out")
+          Label {
+            Text(verbatim: change)
+          } icon: {
+            Image(systemName: "clock")
           }
-          .labelsHidden()
-          .environment(\.timeZone, .gmt)
-          .opacity(0.02)
-          .accessibilityLabel(Text(verbatim: [change, timeLabel].joinedFacts()))
-          .accessibilityInputLabels([Text(verbatim: change), Text(verbatim: timeLabel)])
+          .labelStyle(.titleAndIcon)
+          .typeStyle(.smallButton)
+          .padding(.horizontal, 14)
+          .frame(minHeight: 44)
+          .overlay {
+            RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+              .strokeBorder(Color.border)
+          }
+          .accessibilityHidden(true)
+          .overlay {
+            // The system's picker lies over Change, so a tap there opens it.
+            let timeLabel = String(
+              localized: "Time", table: "Reminders",
+              comment: "The time of day a study reminder goes out, not an amount of time")
+            DatePicker(selection: $time, displayedComponents: .hourAndMinute) {
+              Text(verbatim: timeLabel)
+            }
+            .labelsHidden()
+            .environment(\.timeZone, .gmt)
+            .opacity(0.02)
+            .accessibilityLabel(Text(verbatim: [change, timeLabel].joinedFacts()))
+            .accessibilityInputLabels([Text(verbatim: change), Text(verbatim: timeLabel)])
+          }
         }
       }
 

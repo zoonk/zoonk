@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -32,7 +33,7 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
-import com.zoonk.android.feature.writing.formatPoints
+import com.zoonk.android.feature.writing.minimumLine
 import com.zoonk.android.feature.writing.minimumPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
@@ -46,7 +47,6 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PathSyllabusSubject
-import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenPractice
@@ -76,13 +76,7 @@ internal fun LazyListScope.subjectWritten(
         sectionTitle(
             key = "written-trend-title",
             title = { stringResource(R.string.goalcontent_written_progress) },
-            detail = {
-                if (trend.size == 1) {
-                    stringResource(R.string.goalcontent_written_last_answer)
-                } else {
-                    pluralStringResource(R.plurals.goalcontent_written_last_answers, trend.size, trend.size)
-                }
-            },
+            detail = { stringResource(R.string.goalcontent_written_last_answer) },
         )
         item(key = "written-trend", contentType = "written-trend") { WrittenTrend(written) }
     }
@@ -101,17 +95,21 @@ internal fun LazyListScope.subjectWritten(
                     val lines = answer.lines?.toInt()
                     val estimated = answer.estimatedLines?.toInt()
                     val versions = answer.versions.toInt()
-                    val first = versionScore(answer.range, answer.max, answer.decimals, answer.criteria?.complete, answer.criteria?.total)
-                    val latest =
-                        answer.latestRewrite?.let {
-                            versionScore(it.range, it.max, it.decimals, it.criteria?.complete, it.criteria?.total)
-                        }
+                    val criteria = answer.criteria?.takeIf { answer.range == null }
+                    val rewrite = answer.latestRewrite
                     ListRow(
                         headline = { Text(answer.title) },
                         onClick = { openAnswer(answer.attemptId) },
                         supporting = {
-                            first?.let { Text(if (latest == null) it else factsLine(stringResource(R.string.essay_first_draft), it)) }
-                            latest?.let { Text(factsLine(stringResource(R.string.essay_after_feedback), it)) }
+                            // A levels answer's result is its own line: as a trailing value it would squeeze the title on a phone.
+                            criteria?.let {
+                                VersionScores(
+                                    first = it.complete.toString(),
+                                    after = rewrite?.criteria?.complete?.toString(),
+                                ) { complete ->
+                                    pluralStringResource(R.plurals.essay_criteria_complete, it.total.toInt(), complete, it.total.toInt())
+                                }
+                            }
                             Text(
                                 factsLine(
                                     stringResource(R.string.essay_short_exercise).takeIf {
@@ -146,6 +144,19 @@ internal fun LazyListScope.subjectWritten(
                                 ),
                             )
                         },
+                        meta =
+                            answer.range?.let {
+                                {
+                                    VersionScores(
+                                        first = pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0),
+                                        after =
+                                            rewrite?.range?.let { after ->
+                                                pointsRange(after.low, after.high, rewrite.decimals?.toInt() ?: 0)
+                                            },
+                                        style = MaterialTheme.zoonkType.data,
+                                    )
+                                }
+                            },
                     )
                 }
             }
@@ -153,24 +164,23 @@ internal fun LazyListScope.subjectWritten(
     }
 }
 
+/** "2 → 21": the first draft, then its latest rewrite. TalkBack hears which is which. */
 @Composable
-private fun versionScore(
-    range: WritingRangeOutput?,
-    max: Double?,
-    decimals: Long?,
-    complete: Long?,
-    total: Long?,
-): String? {
-    if (range != null) {
-        val score = pointsRange(range.low, range.high, decimals?.toInt() ?: 0, headline = true)
-        return if (max == null) {
-            stringResource(R.string.essay_points, score)
-        } else {
-            stringResource(R.string.essay_points_of, score, formatPoints(max, currentLocale()))
-        }
+private fun VersionScores(
+    first: String,
+    after: String?,
+    style: TextStyle = LocalTextStyle.current,
+    format: @Composable (String) -> String = { it },
+) {
+    if (after == null) {
+        Text(format(first), style = style)
+        return
     }
-    if (total == null || complete == null) return null
-    return pluralStringResource(R.plurals.essay_criteria_complete, total.toInt(), complete.toInt(), total.toInt())
+
+    val said =
+        "${stringResource(R.string.essay_first_draft)}: ${format(first)}. " +
+            "${stringResource(R.string.essay_after_feedback)}: ${format(after)}"
+    Text(format("$first → $after"), Modifier.semantics { contentDescription = said }, style = style)
 }
 
 /**
@@ -236,14 +246,7 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
             if (range != null) {
                 PointsReadout(range.low, range.high, max, decimals = decimals)
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("—", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.displaySmall)
-                    Text(
-                        stringResource(R.string.essay_not_measured),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                Text(stringResource(R.string.essay_not_measured), style = MaterialTheme.typography.titleLarge)
             }
             max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = share) }
             val hasVerdict = points.standing == WrittenPartPoints.Standing.MET || points.standing == WrittenPartPoints.Standing.UNMEASURED
@@ -265,7 +268,8 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                 }
             }
         }
-        if (points.tasks.size > 1) {
+        // One question is the part itself, and with none measured the headline already says so.
+        if (points.tasks.size > 1 && points.tasks.any { it.range != null }) {
             Column {
                 points.tasks.forEachIndexed { index, task ->
                     if (index > 0) HorizontalDivider()
@@ -279,16 +283,7 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        if (task.range == null || task.max == null) {
-                            val label = stringResource(R.string.essay_not_measured)
-                            Text(
-                                "—",
-                                Modifier.clearAndSetSemantics { contentDescription = label },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        } else {
-                            PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
-                        }
+                        PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
                     }
                 }
             }

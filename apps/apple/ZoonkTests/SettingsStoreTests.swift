@@ -199,24 +199,24 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertEqual(store.memory.value?.facts, [.sciFi], "the deleted fact stays deleted")
   }
 
-  func testAnUndoAnsweredAfterAnotherDeletionLeavesThatOneUndoable() async {
+  func testAnUndoAnsweredAfterAnotherDeletionLeavesThatOneUndoable() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
     let changes = MemoryChanges()
     await store.memory.load()
     changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await waitUntil { changes.deletedFact == .evenings }
+    await waitUntil { changes.removal?.fact == .evenings }
     await api.holdDeletes()
 
     changes.delete(id: MemoryFact.sciFi.id, settings: store)
     await api.waitForHeldDelete()
-    changes.undo(settings: store)
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
     await api.releaseDeletes(throwing: nil)
     await waitUntil { store.memory.value?.facts == [.evenings] }
-    await waitUntil { changes.deletedFact == .sciFi }
+    await waitUntil { changes.removal?.fact == .sciFi }
 
-    XCTAssertEqual(changes.deletedFact, .sciFi)
-    XCTAssertNil(changes.undoStatus, "the later deletion can still be undone")
+    XCTAssertEqual(changes.removal?.fact, .sciFi)
+    XCTAssertNil(changes.removal?.status, "the later deletion can still be undone")
   }
 
   func testDeletedFactLeavesTheListAndCanComeBack() async {
@@ -240,19 +240,44 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertEqual(restoredFactIds, [MemoryFact.evenings.id])
   }
 
-  func testASecondUndoTapWhileTheFirstRunsRestoresNothingMore() async {
+  func testRemovingTheLastTwoFactsKeepsEachUndoBoundToItsFact() async throws {
+    let store = makeStore(api: SettingsAPIStub())
+    let changes = MemoryChanges()
+    await store.memory.load()
+    changes.delete(id: MemoryFact.sciFi.id, settings: store)
+    await waitUntil { changes.removal?.fact == .sciFi }
+    let first = try XCTUnwrap(changes.removal)
+    changes.delete(id: MemoryFact.evenings.id, settings: store)
+    await waitUntil { changes.removal?.fact == .evenings }
+    XCTAssertEqual(store.memory.value?.facts, [])
+
+    await store.memory.refresh()
+    XCTAssertEqual(store.memory.value?.facts, [])
+    let last = try XCTUnwrap(changes.removal)
+    changes.undo(last, settings: store)
+    await waitUntil { changes.removal == first }
+    XCTAssertEqual(store.memory.value?.facts, [.evenings])
+    changes.undo(last, settings: store)
+    XCTAssertEqual(changes.removal, first)
+    changes.undo(first, settings: store)
+    await waitUntil { changes.removal == nil }
+    await store.memory.refresh()
+    XCTAssertEqual(store.memory.value?.facts, [.sciFi, .evenings])
+  }
+
+  func testASecondUndoTapWhileTheFirstRunsRestoresNothingMore() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
     let changes = MemoryChanges()
     await store.memory.load()
     changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await waitUntil { changes.deletedFact == .evenings }
+    await waitUntil { changes.removal?.fact == .evenings }
 
-    changes.undo(settings: store)
-    changes.undo(settings: store)
-    await waitUntil { changes.undoStatus == .undone }
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
+    await waitUntil { changes.removal == nil }
 
-    XCTAssertEqual(changes.undoStatus, .undone)
+    XCTAssertNil(changes.removal)
     let restoredFactIds = await api.restoredFactIds
     XCTAssertEqual(restoredFactIds, [MemoryFact.evenings.id])
   }
@@ -266,46 +291,46 @@ final class SettingsStoreTests: XCTestCase {
     await waitUntil { changes.saveFailed }
 
     XCTAssertEqual(store.memory.value?.facts, [.sciFi, .evenings])
-    XCTAssertNil(changes.deletedFact)
+    XCTAssertNil(changes.removal)
     XCTAssertTrue(changes.saveFailed)
   }
 
-  func testUndoThatChangedSinceSaysItCouldNotAndIsNotSentAgain() async {
+  func testUndoThatChangedSinceSaysItCouldNotAndIsNotSentAgain() async throws {
     let api = SettingsAPIStub(restoreChangedSince: true)
     let store = makeStore(api: api)
     let changes = MemoryChanges()
     await store.memory.load()
     changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await waitUntil { changes.deletedFact == .evenings }
+    await waitUntil { changes.removal?.fact == .evenings }
 
-    changes.undo(settings: store)
-    await waitUntil { changes.undoStatus == .changedSince }
-    changes.undo(settings: store)
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
+    await waitUntil { changes.removal?.status == .changedSince }
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
 
-    XCTAssertEqual(changes.undoStatus, .changedSince)
+    XCTAssertEqual(changes.removal?.status, .changedSince)
     XCTAssertFalse(changes.saveFailed)
     XCTAssertEqual(store.memory.value?.facts, [.sciFi])
     let restoreCount = await api.restoreCount
     XCTAssertEqual(restoreCount, 1)
   }
 
-  func testUndoThatDidNotGoThroughCanBeTriedAgain() async {
+  func testUndoThatDidNotGoThroughCanBeTriedAgain() async throws {
     let api = SettingsAPIStub(restoreError: APIError.network)
     let store = makeStore(api: api)
     let changes = MemoryChanges()
     await store.memory.load()
     changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await waitUntil { changes.deletedFact == .evenings }
+    await waitUntil { changes.removal?.fact == .evenings }
 
-    changes.undo(settings: store)
-    await waitUntil { changes.undoStatus == .failed }
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
+    await waitUntil { changes.removal?.status == .failed }
 
-    XCTAssertEqual(changes.undoStatus, .failed)
+    XCTAssertEqual(changes.removal?.status, .failed)
     XCTAssertFalse(changes.saveFailed)
     XCTAssertEqual(store.memory.value?.facts, [.sciFi])
 
-    changes.undo(settings: store)
-    await waitUntil { changes.undoStatus == .failed }
+    changes.undo(try XCTUnwrap(changes.removal), settings: store)
+    await waitUntil { changes.removal?.status == .failed }
 
     let restoreCount = await api.restoreCount
     XCTAssertEqual(restoreCount, 2)
@@ -335,7 +360,7 @@ final class SettingsStoreTests: XCTestCase {
     let changes = MemoryChanges()
     await store.memory.load()
     changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await waitUntil { changes.deletedFact == .evenings }
+    await waitUntil { changes.removal?.fact == .evenings }
     await api.holdDeletes()
 
     changes.delete(id: MemoryFact.sciFi.id, settings: store)
@@ -344,8 +369,7 @@ final class SettingsStoreTests: XCTestCase {
     await api.releaseDeletes(throwing: APIError.network)
     await waitUntil { store.memory.value?.facts == [.sciFi] }
 
-    XCTAssertNil(changes.deletedFact)
-    XCTAssertNil(changes.undoStatus)
+    XCTAssertNil(changes.removal)
     XCTAssertFalse(changes.saveFailed, "a failure that lands after leaving says nothing")
   }
 
@@ -497,10 +521,13 @@ private actor SettingsAPIStub: SettingsAPIClient {
     heldUpdateResponse = nil
   }
 
-  nonisolated func getMemory(token: String) async throws -> LearnerMemory {
+  private var deletedIDs: Set<String> = []
+
+  func getMemory(token: String) async throws -> LearnerMemory {
     token == "token-learner-b"
       ? LearnerMemory(enabled: true, facts: [.learnerB])
-      : LearnerMemory(enabled: true, facts: [.sciFi, .evenings])
+      : LearnerMemory(
+        enabled: true, facts: [MemoryFact.sciFi, .evenings].filter { !deletedIDs.contains($0.id) })
   }
 
   nonisolated func setMemoryEnabled(token: String, _ enabled: Bool) async throws {}
@@ -539,6 +566,7 @@ private actor SettingsAPIStub: SettingsAPIClient {
       throw deleteError
     }
 
+    deletedIDs.insert(factId)
     return [MemoryFact.sciFi, .evenings].first { $0.id == factId } ?? .evenings
   }
 
@@ -572,8 +600,9 @@ private actor SettingsAPIStub: SettingsAPIClient {
       return nil
     }
 
+    deletedIDs.remove(factId)
     restoredFactIds.append(factId)
-    return [.evenings]
+    return [MemoryFact.sciFi, .evenings].filter { $0.id == factId }
   }
 
   nonisolated func getAllowance(token: String) async throws -> PlanAllowance {

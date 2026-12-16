@@ -18,7 +18,7 @@
 
 ## Admission
 
-- Work that costs (a model call, a download or parse, paid research) is admitted by a claim before it starts, inside the capability that does the work, so no new caller can reach the work without it. A claim is a row under a unique key, or a count and an insert under the learner's lock in one short write ([`claimUsage`](src/entitlements/claim-usage.ts) and its siblings), never a transaction held open across the work. A cap counts its claims, not what the work saves afterward. A claim keyed by the request charges a retry once, but `claimUsage` still answers it as allowed: to run the work once, only the request whose insert won does it, and the others replay its saved result or follow its run.
+- Before a model call, download, parse or paid research, the capability claims its cost by unique key or by counting and inserting under the learner's lock ([claimUsage](src/entitlements/claim-usage.ts)). Commit before the work. Only the winner runs it. Others replay or follow. Return a slot only for that attempt's server-confirmed empty outcome, preserving spend and partial results. Unregistered uploads hold a slot until token expiry.
 - What decides a charge, a share, a replacement or "already done" lives in a column only core writes, never in a field clients send or edit (`details`, a reported length or count).
 - What a client sends or can later edit (an id it picks, a goal's `details`, a file's own metadata) and text a model or a web page wrote are claims. A decision that spends, publishes, grants, cancels or limits reads facts the server wrote or measured, and acts only on what its check saw: the whole file, not its first pages or its title.
 

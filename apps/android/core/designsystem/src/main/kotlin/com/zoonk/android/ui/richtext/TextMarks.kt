@@ -51,7 +51,7 @@ internal fun textMarks(text: AnnotatedString): List<TextMark> =
 internal const val CODE_SIZE = 0.85f
 
 /** Main's chip: its padding beside the run, kept clear in the text, and above and below Geist Mono's own height. */
-private val CODE_PADDING = 4.sp
+private val CODE_PADDING = 2.sp
 private val CODE_PADDING_Y = 2.sp
 
 /** Geist Mono's ascent and descent, the height main's chip fills around a run. */
@@ -86,6 +86,8 @@ internal fun withCodeRoom(text: AnnotatedString): AnnotatedString {
 
 /** A mark's part on one line: its edges, its baseline, and whether the line reads right to left. */
 internal data class LineSpan(
+    val start: Int,
+    val end: Int,
     val left: Float,
     val right: Float,
     val baseline: Float,
@@ -93,7 +95,7 @@ internal data class LineSpan(
 )
 
 /** A mark's part on each line it covers, so it follows the text across line breaks. */
-private fun TextLayoutResult.lineSpans(
+internal fun TextLayoutResult.lineSpans(
     start: Int,
     end: Int,
 ): List<LineSpan> {
@@ -107,6 +109,8 @@ private fun TextLayoutResult.lineSpans(
         val first = getBoundingBox(from)
         val final = getBoundingBox(to)
         LineSpan(
+            from,
+            to + 1,
             minOf(first.left, final.left),
             maxOf(first.right, final.right),
             getLineBaseline(line),
@@ -258,7 +262,7 @@ fun DrawScope.drawWordLine(
     }
 }
 
-private fun TextLayoutResult.em(): Float {
+internal fun TextLayoutResult.em(): Float {
     val fontSize = layoutInput.style.fontSize
     return with(layoutInput.density) { (if (fontSize.isSpecified) fontSize else 16.sp).toPx() }
 }

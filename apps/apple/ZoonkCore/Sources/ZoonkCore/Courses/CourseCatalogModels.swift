@@ -104,6 +104,16 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
   }
 }
 
+public struct CourseRelease: Codable, Equatable, Sendable {
+  public let isPinned: Bool
+  public let name: String
+
+  public init(isPinned: Bool, name: String) {
+    self.isPinned = isPinned
+    self.name = name
+  }
+}
+
 /// A learner's own private course has no organization and is only readable with their session.
 public struct Course: Codable, Equatable, Identifiable, Sendable {
   /// Oldest first: the first is the course's subject.
@@ -134,12 +144,13 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public let organization: CourseOrganization?
   /// How long starting the course's "Not sure" quick test takes.
   public let quickTestMinutes: Int
+  public let release: CourseRelease?
   public let slug: String
   public let targetLanguage: String?
   public let title: String
   /// The lesson its page offers to try: the first of its first lessons that opens with a question,
   /// nil when none does.
-  public var tryLessonID: String? = nil
+  public var tryLesson: CatalogTryLesson? = nil
 
   public init(
     categories: [CourseCategory],
@@ -161,10 +172,11 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     levels: [CourseLevel],
     organization: CourseOrganization?,
     quickTestMinutes: Int,
+    release: CourseRelease? = nil,
     slug: String,
     targetLanguage: String?,
     title: String,
-    tryLessonID: String? = nil
+    tryLesson: CatalogTryLesson? = nil
   ) {
     self.categories = categories
     self.audience = audience
@@ -185,10 +197,11 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.levels = levels
     self.organization = organization
     self.quickTestMinutes = quickTestMinutes
+    self.release = release
     self.slug = slug
     self.targetLanguage = targetLanguage
     self.title = title
-    self.tryLessonID = tryLessonID
+    self.tryLesson = tryLesson
   }
 
   public var subject: CourseCategory? { categories.first }
@@ -235,8 +248,8 @@ public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
   public let position: Int
   public let slug: String
   public let title: String
-  /// Read on its own, the lesson its page offers to try, as a course's `tryLessonID`.
-  public var tryLessonID: String? = nil
+  /// Read on its own, the lesson its page offers to try, as a course's `tryLesson`.
+  public var tryLesson: CatalogTryLesson? = nil
 
   public init(
     courseID: String,
@@ -251,7 +264,7 @@ public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
     position: Int,
     slug: String,
     title: String,
-    tryLessonID: String? = nil
+    tryLesson: CatalogTryLesson? = nil
   ) {
     self.courseID = courseID
     self.description = description
@@ -265,7 +278,7 @@ public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
     self.position = position
     self.slug = slug
     self.title = title
-    self.tryLessonID = tryLessonID
+    self.tryLesson = tryLesson
   }
 }
 
@@ -344,9 +357,23 @@ public struct CatalogLessonKey: Hashable, Sendable {
   }
 }
 
+public struct CatalogTryLesson: Codable, Equatable, Sendable {
+  public let chapterTitle: String
+  public let lessonId: String
+  public let number: Int
+  public let screen: CatalogLesson.Question
+
+  public init(chapterTitle: String, lessonId: String, number: Int, screen: CatalogLesson.Question) {
+    self.chapterTitle = chapterTitle
+    self.lessonId = lessonId
+    self.number = number
+    self.screen = screen
+  }
+}
+
 /// A Library lesson's public page: what it teaches and its first screen, the same for everyone.
 public struct CatalogLesson: Decodable, Equatable, Sendable {
-  public struct Option: Decodable, Equatable, Identifiable, Sendable {
+  public struct Option: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     public let text: String
 
@@ -356,14 +383,28 @@ public struct CatalogLesson: Decodable, Equatable, Sendable {
     }
   }
 
+  public struct Question: Codable, Equatable, Sendable {
+    public let context: String?
+    public let guess: Bool
+    public let options: [Option]
+    public let question: String
+
+    public init(context: String?, guess: Bool, options: [Option], question: String) {
+      self.context = context
+      self.guess = guess
+      self.options = options
+      self.question = question
+    }
+  }
+
   public enum FirstScreen: Decodable, Equatable, Sendable {
     /// Its options come without the right one: the lesson checks the answer.
-    case choice(context: String?, guess: Bool, options: [Option], question: String)
+    case choice(Question)
     case start
     case text(String)
 
     private enum CodingKeys: String, CodingKey {
-      case context, guess, kind, options, question, text
+      case kind, text
     }
 
     public init(from decoder: any Decoder) throws {
@@ -371,11 +412,7 @@ public struct CatalogLesson: Decodable, Equatable, Sendable {
 
       switch try container.decode(String.self, forKey: .kind) {
       case "choice":
-        self = .choice(
-          context: try container.decodeIfPresent(String.self, forKey: .context),
-          guess: try container.decode(Bool.self, forKey: .guess),
-          options: try container.decode([Option].self, forKey: .options),
-          question: try container.decode(String.self, forKey: .question))
+        self = .choice(try Question(from: decoder))
       case "text":
         self = .text(try container.decode(String.self, forKey: .text))
       default:
@@ -452,9 +489,6 @@ public struct ChapterDetail: Codable, Equatable, Sendable {
     self.lessons = lessons
   }
 
-  public var tryLessonID: String? {
-    chapter?.tryLessonID
-  }
 }
 
 public struct CatalogCourseSearchResult: Codable, Equatable, Identifiable, Sendable {

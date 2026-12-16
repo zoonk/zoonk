@@ -366,6 +366,7 @@ private fun FarTopicRequest(
     val writing = shown == FarTopicShown.Writing
     val failed = shown is FarTopicShown.Unreachable
     val limit = (shown as? FarTopicShown.Refused)?.limit
+    val enabled = limit == null || limit is Limit.SlowDown || limitLifted(limit)
     val message =
         when (shown) {
             FarTopicShown.Writing -> R.string.plan_far_writing
@@ -381,29 +382,30 @@ private fun FarTopicRequest(
         }
 
     if (writing) FollowWhileWritten(topics, open.topic.skillId)
-    Row(
-        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (writing) {
-            val lineHeight =
-                with(LocalDensity.current) {
-                    MaterialTheme.typography.bodyMedium.lineHeight
-                        .toDp()
+    if (enabled) {
+        Row(
+            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (writing) {
+                val lineHeight =
+                    with(LocalDensity.current) {
+                        MaterialTheme.typography.bodyMedium.lineHeight
+                            .toDp()
+                    }
+                Box(Modifier.height(lineHeight), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        Modifier.size(16.dp).clearAndSetSemantics {},
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        strokeWidth = 2.dp,
+                    )
                 }
-            Box(Modifier.height(lineHeight), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    Modifier.size(16.dp).clearAndSetSemantics {},
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    strokeWidth = 2.dp,
-                )
             }
+            FarTopicText(stringResource(message), Modifier.weight(1f))
         }
-        FarTopicText(stringResource(message), Modifier.weight(1f))
     }
 
     if (action != null) {
-        val enabled = limit == null || limit is Limit.SlowDown || limitLifted(limit)
         val label: @Composable RowScope.() -> Unit = { Text(stringResource(action)) }
         if (failed) {
             OutlinedButton(

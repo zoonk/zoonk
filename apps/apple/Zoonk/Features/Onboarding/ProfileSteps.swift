@@ -111,9 +111,6 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var interests: some View {
     Section {
       chips
-    }
-
-    Section {
       LabeledField(
         label: ProfileCopy.favoritesLabel(view.id), prompt: ProfileCopy.favoritesPrompt(view.id),
         text: $draft.text, limit: ProfileDraft.favoritesLimit, multiline: false)
@@ -125,15 +122,12 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var tools: some View {
     Section {
       chips
-    }
-
-    Section {
       ToolField(
         label: ProfileCopy.favoritesLabel(view.id), prompt: ProfileCopy.favoritesPrompt(view.id),
         draft: $draft
       )
       // Main's 12pt between the field and its chips, with the field's own 6pt under it.
-      .listRowInsets(.bottom, 6)
+      .rowInsets(.bottom, 6)
 
       if !draft.typedTools.isEmpty {
         FlowLayout(spacing: 8) {
@@ -143,7 +137,7 @@ struct ProfileQuestionSections: View {
             }
           }
         }
-        .listRowInsets(.top, 0)
+        .rowInsets(.top, 0)
         .listRowSeparator(.hidden)
         .id(Self.typedToolsRow)
         .onAppear {
@@ -179,27 +173,22 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var studies: some View {
     Section {
       chips
-    }
+      let picked = draft.picks.compactMap { id in view.options.first { $0.id == id } }
 
-    let picked = draft.picks.compactMap { id in view.options.first { $0.id == id } }
-
-    if !picked.isEmpty {
-      Section {
-        ForEach(picked, id: \.id) { option in
-          LabeledField(
-            label: option.id == ProfileDraft.otherOption
-              ? Text(
-                "Which field?", tableName: "AboutYou", comment: "Box naming another field studied")
-              : Text(
-                "\(option.label): course or subject (optional)", tableName: "AboutYou",
-                comment:
-                  "Box for the course or subject studied in a field, like journalism in Media"),
-            prompt: option.id == ProfileDraft.otherOption
-              ? nil
-              : Text(
-                "E.g., journalism", tableName: "AboutYou", comment: "Example subject studied"),
-            text: subject(option.id), limit: 80, multiline: false)
-        }
+      ForEach(picked, id: \.id) { option in
+        LabeledField(
+          label: option.id == ProfileDraft.otherOption
+            ? Text(
+              "Which field?", tableName: "AboutYou", comment: "Box naming another field studied")
+            : Text(
+              "\(option.label): course or subject (optional)", tableName: "AboutYou",
+              comment:
+                "Box for the course or subject studied in a field, like journalism in Media"),
+          prompt: option.id == ProfileDraft.otherOption
+            ? nil
+            : Text(
+              "E.g., journalism", tableName: "AboutYou", comment: "Example subject studied"),
+          text: subject(option.id), limit: 80, multiline: false)
       }
     }
   }
@@ -293,9 +282,9 @@ struct ProfileQuestionSections: View {
         if opensNote || !draft.text.isEmpty {
           SectionFooter {
             context.inSettings
-              ? Text("We'll remember this. You can delete it anytime.", tableName: "AboutYou")
+              ? Text("We’ll remember this. You can delete it anytime.", tableName: "AboutYou")
               : Text(
-                "We'll remember this. You can delete it anytime in Settings.",
+                "We’ll remember this. You can delete it anytime in Settings.",
                 tableName: "AboutYou", comment: "Under the box for what helps the learner learn")
           }
         }
@@ -459,7 +448,7 @@ enum ProfileCopy {
       nil
     case .work:
       Text(
-        "We use this to pick examples you'll care about.", tableName: "AboutYou",
+        "We use this to pick examples you’ll care about.", tableName: "AboutYou",
         comment: "Under What do you do now?")
     case .studies:
       Text(
@@ -482,7 +471,7 @@ enum ProfileCopy {
   static func decline(_ question: ProfileQuestion, _ decline: ProfileDraft.Decline) -> Text {
     switch decline {
     case .ratherNotSay:
-      Text("I'd rather not say", tableName: "AboutYou", comment: "Declines an About you question")
+      Text("I’d rather not say", tableName: "AboutYou", comment: "Declines an About you question")
     }
   }
 
@@ -506,7 +495,7 @@ enum ProfileCopy {
         comment: "Box for favorites to read")
     default:
       Text(
-        "Anything else you're into? (optional)", tableName: "AboutYou",
+        "Anything else you’re into? (optional)", tableName: "AboutYou",
         comment: "Box for other things the learner likes to do")
     }
   }
@@ -543,6 +532,8 @@ struct ProfileStep: View {
   let onAnswer: ([String: Any]) -> Void
   /// The conditions Continue leaves for the screen after to check what helps.
   let onPickConditions: ([String]) -> Void
+  /// What Continue sent, for Back to reopen while it saves; Skip sends none.
+  let onSent: (ProfileDraft?) -> Void
 
   @Environment(\.isSavingAnswer) private var isSaving
   @State private var draft: ProfileDraft
@@ -550,12 +541,14 @@ struct ProfileStep: View {
   init(
     question: ProfileQuestionView, context: ProfileScreenContext, draft: ProfileDraft,
     onAnswer: @escaping ([String: Any]) -> Void,
-    onPickConditions: @escaping ([String]) -> Void
+    onPickConditions: @escaping ([String]) -> Void,
+    onSent: @escaping (ProfileDraft?) -> Void
   ) {
     self.question = question
     self.context = context
     self.onAnswer = onAnswer
     self.onPickConditions = onPickConditions
+    self.onSent = onSent
     _draft = State(initialValue: draft)
   }
 
@@ -569,6 +562,7 @@ struct ProfileStep: View {
     let hasAnswer = !draft.isEmpty && draft.isComplete
     let continueWithAnswer = {
       keepConditions()
+      onSent(draft)
       onAnswer(draft.input)
     }
 
@@ -585,13 +579,14 @@ struct ProfileStep: View {
         canContinue: hasAnswer,
         skipLabel: question.id == .addressForm
           ? ProfileCopy.decline(question.id, .ratherNotSay) : nil,
-        skipIcon: .skip,
+        skipIcon: question.id == .addressForm ? .skip : nil,
         onContinue: continueWithAnswer
       ) {
         if question.id == .conditions {
           onPickConditions([])
         }
 
+        onSent(nil)
         onAnswer(draft.skipInput)
       }
     }

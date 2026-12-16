@@ -26,7 +26,7 @@ final class LimitWordsTests: XCTestCase {
   }
 
   func testTheDayIsTheLearnersOwn() {
-    let title = "You've used your free lessons"
+    let title = "You’ve used your free lessons"
 
     // 02:30 UTC on the 14th is still the 13th in São Paulo.
     XCTAssertEqual(
@@ -53,13 +53,13 @@ final class LimitWordsTests: XCTestCase {
 
     XCTAssertEqual(
       lessons(noon, now: lateNight),
-      ["You've used your free lessons", "More tomorrow, or subscribe to keep going."])
+      ["You’ve used your free lessons", "More tomorrow, or subscribe to keep going."])
 
     let midnight = try XCTUnwrap(wake(lateNight))
     XCTAssertEqual(midnight, calendar.startOfDay(for: noon))
     XCTAssertEqual(
       lessons(noon, now: midnight),
-      ["You've used your free lessons", "More later today, or subscribe to keep going."])
+      ["You’ve used your free lessons", "More later today, or subscribe to keep going."])
 
     let opening = try XCTUnwrap(wake(midnight))
     XCTAssertEqual(opening, noon)

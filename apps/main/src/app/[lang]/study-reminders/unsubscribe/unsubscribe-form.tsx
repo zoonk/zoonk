@@ -74,7 +74,7 @@ export function UnsubscribeForm({ token }: { token: string | null }) {
       setResult(data);
 
       if (!data) {
-        showErrorToast(t("That didn't save. Try again."));
+        showErrorToast(t("That didn’t save. Try again."));
       }
     });
 

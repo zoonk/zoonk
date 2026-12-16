@@ -64,7 +64,7 @@ function ResultScreen({
       exitHref={hrefs.exit}
       footer={
         <TaskActions>
-          {closed && <TaskMainLink href={hrefs.exit}>{t("Today")}</TaskMainLink>}
+          {closed && <TaskMainLink href={hrefs.exit}>{t("Done")}</TaskMainLink>}
           {!closed && done && (
             <TaskMainButton busy={finishing.pending} onClick={() => void finishing.finish()}>
               {t("Continue")}
@@ -94,7 +94,7 @@ function ResultScreen({
           )
         )
       }
-      headerTitle={<TaskHeaderTitle title={label} />}
+      headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
       <WritingResultView
         firstDraft={firstDraft?.grade}
@@ -131,7 +131,7 @@ function QuestionScreen({
         </TaskActions>
       }
       headerEnd={<TaskStudyBlockSkipMenu beforeSkip={draft.flush} />}
-      headerTitle={<TaskHeaderTitle title={label} />}
+      headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
       <WritingQuestionScreen question={essay} />
     </TaskFrame>

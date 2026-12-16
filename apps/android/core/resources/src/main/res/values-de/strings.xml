@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "8495080aaf491b18102f978df8e8d5cd39cc14a94433ea119b5c2531e329692b",
   "activities_guess_in_unit": "de505364188d0861d1cce2d72e18a224f39b5103755e7d683a1142e460d010dd",
   "answer_tag_correct": "5883fbf8cd9e1ed51046e78ee01e98faf260fe1baa0f29a1bc6ea8f7d81feab6",
   "answer_tag_your_answer": "39e7a2810ce0ed347fc59c72933a9684c046645875f64bf23f6ecdc3b75f120a",
@@ -10,7 +11,6 @@
   "belt_brown": "7b4058540ab5a1e90f21d931853ac34f1a59de39f6b615b5f775c243d0312dda",
   "belt_gray": "a53da5c9dfe444e2f1b3d1d3a9b36f3c55eb17c4d6908c54c5c0bb8c5c23f981",
   "belt_green": "0f267974f5458635b0d0a5c7270da1ceb1c0d7348c1205f850cdff4123bfcaef",
-  "belt_level_description": "4c2e18a0c852b2237662147504238783103cd6cb2a0ef9a55d2354149c2df550",
   "belt_level_words": "f3d76cf5970eee63b1d52edf03b202ab4b572c757f4568e0e91f14c16ee2b4f3",
   "belt_orange": "818f56446c683afe225683776c9513405ff19762a2336474f0a4bc476b317c50",
   "belt_purple": "e7446787632ef7f0f017eead848662483dfcb038f1673b0e07986e7708c5cd39",
@@ -37,10 +37,10 @@
   "gate_build_plan": "e754babd029181186b8f05df8547c5e74f1e95e9ce03353a3d85ce77c7bdae4e",
   "gate_log_in": "a83605d8917f901db673fe7067bb6ccf8da935238194afa9219561a8ecfebbd3",
   "gate_session_ended_description": "c7671c27ba00821fe437c3b5bdef3421396d064b4d817693a4bae4229d3c90ce",
-  "gate_session_ended_title": "15a0461e060ae2c6e70ba494ac314318db093883755c4bd7ef444aafdadc4a9c",
+  "gate_session_ended_title": "262373170bb84dd8be0d97ae32442c6d72b624c9368239b273a9603ec13ec63f",
   "gate_sign_in_title": "166c6ab99b5990ce770c48ba480c7614550d36b545b8d361e4239a507dbc25b2",
   "gate_start_goal": "00db325afcf89df0605e9e476c2462438ab2d7990cce78599957a4e46f5f9bbe",
-  "gate_start_goal_description": "439a5e8bc7731463512d0030818a8a81426302f817fff72c1d30f01ea562aa76",
+  "gate_start_goal_description": "1c9d2d6827ddd295b3f9126e5d177e6f0bb01e86dc871e73bfd9aef2893923e6",
   "gate_start_goal_title": "ce62479880f78cd9115b282879c068c11fb96217efb0b5e1ef74abdd08f4302e",
   "goal_with_variety": "1b47fb6407622f1c9cea231f39bd3047477672855fcd2cfec5a1d5127ebb0f8a",
   "lesson_summaries_title": "37fa656b2cc87dfd5e703dbe2541fd74f742a436ae9ab03f7494618d8f037025",
@@ -51,7 +51,7 @@
   "lessons_up_next": "ef11f6ef628a2c38972b5201767993d86cfcb76197bb83608905f007df88e0f0",
   "list_row_states": "ab8f1cb9b681aeb774f9d05a3ce3d293b4ef0f51a05cadc15ccfba6862ddcc5f",
   "load_failed_description": "a324053e401fea67703e18cb07dc243736dcde71b67d504f493b62a954fd3393",
-  "load_failed_title": "ad734dc11ee9cc209cc4573be45c70b1f3607946b31ff91ae805cabd23337d43",
+  "load_failed_title": "e021e46fadb1a15f20a6e1ac7e1a1bd56122f77ee41cbfd38f33e9bd28043572",
   "load_failed_try_again": "66c55caebd82532c7b8ac874b156c93fa6f73401887624769384c590c0ba5cce",
   "navigation_back": "991c560fdb8edd1501e082cdc5e49c3efa7cf513e1700404512bf8cfec77c65f",
   "navigation_buddy": "0a4c0246d70328e49f405cd83619102c7527b308aa51a19846fb1b780b448d52",
@@ -68,11 +68,11 @@
   "navigation_user_menu": "5d57cc2419ea568a83c04c978ac8dc88ff024767d3037c91cd3ee121fb73085e",
   "not_found_description": "0bc2f9de7bd79d4b841e8a58a6b012c9e8855f22c5edb7952c2bc3b2e6011f0a",
   "not_found_go_home": "4a2265783e15966bd8bd85b067b222a2cf838839a6ba25c38edc83f67199ba5b",
-  "not_found_title": "7c76fad69ccfab206d1daeb348478509cf70c273825f8cbf08cf64ae85dcbe7c",
+  "not_found_title": "279fa37cdbff9b0dd8e3add21f2c3b7bcdb1011123f680f744807af212d699ad",
   "player_not_saved": "3ef9a97073667e282b1ee412ab06c48d7c6f71b74e66d9ec7acbe7b0f8438bec",
-  "player_not_saved_description": "73a2d464c119c7a41f90e7d08b4eb85e9a9fb3d2db0227b0be6e0646a774ca69",
+  "player_not_saved_description": "908f1c4f92b1cb4c40fd68cc66456f0160df2e931290982425b67c79d1065316",
   "suggestion_other_options": "fda348302dcb64a9bbb7b8a50cd7a96bf957ee59e7e2c4daae10efce212904d4",
-  "suggestion_save_failed": "854133e7f353c777941b184acfbf1158be3385374fe429c3d619f74433444581",
+  "suggestion_save_failed": "aafc6ce015db786b8487f1facb6e8168d76f9d382fc213d01e26896320e50c53",
   "suggestion_view": "50eb71cd92f6c182f3d8422d630b5e5aa95bd81c7df3484085786ed0dac5e0ff",
   "task_leave": "e1bb1d841def987889c30c7e783fa24211f01266bb638d633c974d7082d6f4cf",
   "test_out_chapter": "b6b0922c50a8b6ddadc57a9ab075641a21b56a6bb4d567afcbab8754f8d118a4",
@@ -82,9 +82,7 @@
   "verdict_count_of": "2fd9be1b7ace2e19f8a9224ce48ea97315d6d9168a7f8cae1393dc7ad0a86420",
   "verdict_explain": "0618f402b356a80d3c876fa06444480b352399016109ec2d3d2674848d965b35",
   "verdict_fixed": "bb468e7336697049d9dd281b6461affd8a6f8a2cf26c95870ad3cd11e138d6d9",
-  "verdict_fixed_said": "05eddd94546f6cb5b48fd9258b80b07d23b0dcbafb8dcdbb8b445e1ea14068cd",
-  "verdict_missing": "f25b3df037dfbd6a9245c54775187b933a2763e7b55f7826e3c0ffd0a1a48d08",
-  "verdict_right_answer": "df788c5eaf78f26c0d5ebfd4059a7287dd26d008f7285b3b6619a06ce16df0eb",
+  "verdict_missing": "698384fe3a7e093f9850ddbe3988606c708dd92688f6b8b590b84f58f3fcd813",
   "verdict_saved": "77d8c4cdac4b5208271861ac34dab793f33bf342aa2a6a2d1adb9de2c92f7873",
   "verdict_saved_said": "e4b4a82fde2be043905cb31c17b98df4c6c338bfe12be8dcf46162efb0b57f1e",
   "verdict_streak": "a423c45dc520683dca8b3fbc2f5052401267f44b93e9a75cd32545f8d2267c68",
@@ -129,8 +127,7 @@
     <string name="belt_red">Roter Gürtel</string>
     <string name="belt_gray">Grauer Gürtel</string>
     <string name="belt_black">Schwarzer Gürtel</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, Level %2$s</string>
+    <string name="account_level">Konto-Level %1$s</string>
     <string name="belt_level_words">Level %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Richtig</string>
@@ -170,7 +167,7 @@
     <string name="test_out_unit">Diese Einheit mit einem Test überspringen</string>
     <string name="test_out_skip_chapter">Besteh den Test, um den Rest dieses Kapitels zu überspringen.</string>
     <string name="test_out_skip_unit">Besteh den Test, um den Rest dieser Einheit zu überspringen.</string>
-    <string name="not_found_title">Wir konnten diese Seite nicht finden</string>
+    <string name="not_found_title">Diese Seite gibt es nicht</string>
     <string name="not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
     <string name="not_found_go_home">Heute</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -192,15 +189,13 @@
     <string name="player_not_saved_description">Einige Antworten sind noch nicht gespeichert. Wir versuchen es weiter, solange diese Lektion geöffnet ist.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Einheit: %1$s</string>
-    <string name="verdict_right_answer">Richtige Antwort:</string>
-    <string name="verdict_missing">Fehlt:</string>
+    <string name="verdict_missing">Fehlt: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Gespeichert</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">In deinem Fehlerheft gespeichert</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Korrigiert</string>
-    <string name="verdict_fixed_said">Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Erklärung</string>

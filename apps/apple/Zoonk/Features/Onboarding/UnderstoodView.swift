@@ -21,9 +21,9 @@ final class DraftCreation {
   /// The write is the learner's, not the visit's: it finishes whatever happens to the screen. What
   /// its answer leads to (`then`, or the error it shows) is the visit's, and ends when it leaves.
   @discardableResult
-  func create(
-    from card: Resource<OnboardingDraft>, _ write: @escaping @MainActor () async throws -> String,
-    then: @escaping @MainActor (String) -> Void
+  func create<Value: Sendable>(
+    from card: Resource<OnboardingDraft>, _ write: @escaping @MainActor () async throws -> Value,
+    then: @escaping @MainActor (Value) -> Void
   ) -> Task<Void, Never>? {
     guard !isCreating, Self.canCreate(from: card) else {
       return nil
@@ -37,9 +37,9 @@ final class DraftCreation {
       defer { isCreating = false }
 
       do {
-        let goalID = try await sent.value
+        let created = try await sent.value
         try Task.checkCancellation()
-        then(goalID)
+        then(created)
       } catch is CancellationError {
       } catch {
         if !Task.isCancelled {
@@ -63,8 +63,48 @@ final class DraftCreation {
   }
 }
 
+/// Only a card confirmed on this visit can be revisited from its questions. The snapshot keeps
+/// the room for goals the card had before confirming, even when that used the last place.
+@MainActor
+@Observable
+final class DraftVisit {
+  struct Confirmation {
+    let draft: OnboardingDraft
+    let goals: OnboardingStore.CreatedGoals
+
+    func matches(_ view: GoalOnboarding) -> Bool {
+      !view.planRevealed && view.goal.status == .active && view.onboardingID == draft.id
+        && goals.ids.contains(view.goal.id) && Set(view.goalIds) == Set(goals.ids)
+    }
+  }
+
+  var confirmation: Confirmation? {
+    didSet { editError = nil }
+  }
+  private(set) var isReleasing = false
+  var editError: GoalError?
+
+  func releaseForEdit(using onboarding: OnboardingStore) async throws -> Bool {
+    guard let confirmation else { return true }
+    guard !isReleasing else { throw OnboardingError.failed(.unavailable) }
+    isReleasing = true
+    defer { isReleasing = false }
+
+    do {
+      try await onboarding.releaseConfirmedSetup(
+        draftID: confirmation.draft.id, goalIDs: confirmation.goals.ids)
+      self.confirmation = nil
+      return true
+    } catch let refusal as OnboardingError where refusal.isAnswer {
+      editError = GoalError.creating(refusal)
+      return false
+    }
+  }
+}
+
 struct ReadDraftView: View {
   let card: Resource<OnboardingDraft>
+  let visit: DraftVisit
   let draft: OnboardingDraft
   let creation: DraftCreation
   /// Sent in this flow just now: a question opens its explanation by itself.
@@ -79,7 +119,7 @@ struct ReadDraftView: View {
   /// The card's controls wait while its goal is made, and while a draft read again since may
   /// already have one.
   private var isWaiting: Bool {
-    creation.isCreating || !DraftCreation.canCreate(from: card)
+    creation.isCreating || (visit.confirmation == nil && !DraftCreation.canCreate(from: card))
   }
 
   var body: some View {
@@ -91,15 +131,22 @@ struct ReadDraftView: View {
     case .PathGoalUnderstandingUnknown: EmptyView()
     case .PathGoalUnderstandingGoals(let understood):
       UnderstoodCard(
-        draft: draft, understood: understood, isCreating: isWaiting, error: creation.error,
+        visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
+        error: creation.error,
         onRewrite: onRewrite
       ) {
-        create {
+        if let confirmation = visit.confirmation {
+          onCreated(confirmation.goals.first)
+          return
+        }
+
+        creation.create(from: card) {
           try await onboarding.createGoals(
             understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
             from: draft.id, timeZone: draft.timeZone)
-        } then: {
-          onCreated($0)
+        } then: { goals in
+          visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
+          onCreated(goals.first)
         }
       }
       .onChange(of: draft) {
@@ -135,8 +182,10 @@ struct ReadDraftView: View {
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .PathGoalUnderstandingStatus, nil:
-      UnclearOutcome(goal: draft.prompt, onRetry: onBack)
+    case .PathGoalUnderstandingStatus(let unclear):
+      UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason) { onRewrite(.words($0)) }
+    case nil:
+      UnclearOutcome(goal: draft.prompt, reason: nil) { onRewrite(.words($0)) }
     }
   }
 
@@ -158,6 +207,7 @@ struct ReadDraftView: View {
 }
 
 private struct UnderstoodCard: View {
+  let visit: DraftVisit
   let draft: OnboardingDraft
   let understood: Components.Schemas.PathGoalUnderstandingGoals
   let isCreating: Bool
@@ -195,7 +245,11 @@ private struct UnderstoodCard: View {
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating,
         onRewrite: { onRewrite(.words($0)) })
 
-      StepHeader(title: Text("Here's what we understood", tableName: "Onboarding"))
+      StepHeader(title: Text("Here’s what we understood", tableName: "Onboarding"))
+
+      if let editError = visit.editError {
+        GoalErrorSection(error: editError)
+      }
 
       ForEach(startable, id: \.self) { index in
         Section {
@@ -427,11 +481,22 @@ private struct UnderstoodCard: View {
       return false
     }
 
+    if visit.confirmation != nil, field.editor == .text, let value,
+      rows(goal: goal).first(where: { $0.field == field })?.editValue == value
+    {
+      editing = nil
+      return true
+    }
+
     if field == .targetRegion {
       countryAsked.insert(goal)
     }
 
     do {
+      guard try await visit.releaseForEdit(using: onboarding) else {
+        editing = nil
+        return true
+      }
       try await onboarding.revise(draftID: draft.id, field: field, goal: goal, value: value)
       editing = nil
       return true
@@ -534,6 +599,7 @@ private struct RewritableWords: View {
   private func rewrite() {
     let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !isDisabled, !trimmed.isEmpty else { return }
+    rewriting = false
     onRewrite(trimmed)
   }
 
@@ -574,7 +640,7 @@ private struct RewritableWords: View {
       } footer: {
         SectionFooter {
           Text(
-            "We'll read it again. To fix one detail, use its pencil below.",
+            "We’ll read it again. To fix one detail, use its pencil below.",
             tableName: "Onboarding",
             comment: "Under the typed words while they're being changed")
         }
@@ -666,7 +732,7 @@ private struct UnderstoodRowView: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Onboarding",
+            "That didn’t save. Try again.", table: "Onboarding",
             comment: "A change couldn't be saved")
         )
         .typeStyle(.note)
@@ -730,7 +796,9 @@ private struct UnderstoodRowView: View {
               Label {
                 Text(
                   "Source: \(source.name)", tableName: "Onboarding",
-                  comment: "Where an official fact comes from, a link to it")
+                  comment: "Where an official fact comes from, a link to it"
+                )
+                .softLink()
               } icon: {
                 Image(systemName: "arrow.up.right")
               }
@@ -822,7 +890,7 @@ private struct RowEditor: View {
         FittedTextInput(
           text: $text, limit: field == .displayName ? Self.goalNameLimit : onboardingAnswerLimit
         ) { text, selection in
-          TextField(text: text, selection: selection, prompt: Text(row.label).fieldPrompt()) {
+          LabeledTextField(text: text, selection: selection, prompt: Text(row.label)) {
             Text(row.label)
           }
           .focused($isFocused)
@@ -839,7 +907,7 @@ private struct RowEditor: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Onboarding",
+            "That didn’t save. Try again.", table: "Onboarding",
             comment: "A change couldn't be saved")
         )
         .typeStyle(.note)
@@ -906,6 +974,8 @@ private struct RowEditor: View {
 }
 
 private struct OutcomeHeader: View {
+  @ScaledMetric(relativeTo: .title2) private var handInset = 4.0
+
   let systemImage: String
   let title: Text
   let description: Text
@@ -915,6 +985,7 @@ private struct OutcomeHeader: View {
       VStack(alignment: .leading, spacing: 8) {
         Image(systemName: systemImage)
           .typeStyle(.section.weight(.regular))
+          .padding(.leading, systemImage == "hand.raised" ? -handInset : 0)
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
         // Main's `OnboardingTitle`: the page's title.
@@ -924,7 +995,6 @@ private struct OutcomeHeader: View {
         description
           .foregroundStyle(.mutedForeground)
       }
-      .listRowBackground(Color.clear)
     }
   }
 }
@@ -945,7 +1015,7 @@ private struct ExplainOutcome: View {
         systemImage: "lightbulb",
         title: Text(question),
         description: Text(
-          "We'll write you a short explanation that takes about 5 minutes to read.",
+          "We’ll write you a short explanation that takes about 5 minutes to read.",
           tableName: "Onboarding",
           comment:
             "Offers a quick explanation of the learner's question, written once they tap Explain it"
@@ -990,7 +1060,7 @@ private struct InstrumentOutcome: View {
       OutcomeHeader(
         systemImage: "guitars",
         title: Text(
-          "We can't teach \(instrument) yet", tableName: "Onboarding",
+          "We can’t teach \(instrument) yet", tableName: "Onboarding",
           comment:
             "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'"
         ),
@@ -1018,7 +1088,7 @@ private struct InstrumentOutcome: View {
           if joinFailed {
             FailureLine(
               message: LocalizedStringResource(
-                "That didn't save. Try again.", table: "Onboarding",
+                "That didn’t save. Try again.", table: "Onboarding",
                 comment: "A change couldn't be saved"))
           }
         }
@@ -1052,7 +1122,7 @@ private struct InstrumentOutcome: View {
     switch outcome {
     case .joined:
       String(
-        localized: "You're on the list. We'll let you know when lessons for playing are ready.",
+        localized: "You’re on the list. We’ll let you know when lessons for playing are ready.",
         table: "Onboarding", comment: "After joining the instrument waitlist")
     case .signInRequired:
       String(
@@ -1089,10 +1159,10 @@ struct DeclinedOutcome: View {
       OutcomeHeader(
         systemImage: "hand.raised",
         title: Text(
-          "We can't help with this goal", tableName: "Onboarding",
+          "We can’t help with this goal", tableName: "Onboarding",
           comment: "A goal the app declines"),
         description: Text(
-          "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?",
+          "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?",
           tableName: "Onboarding", comment: "Why a goal is declined"))
     }
     .bottomBar {
@@ -1105,29 +1175,84 @@ struct DeclinedOutcome: View {
   }
 }
 
+/// Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one
+/// more line of it.
 private struct UnclearOutcome: View {
   let goal: String
-  let onRetry: () -> Void
+  let reason: Components.Schemas.PathGoalUnderstandingStatus.UnclearReasonPayload?
+  let onAnswer: (String) -> Void
+
+  @State private var answer: String?
+
+  private var editing: Bool {
+    goal.utf16.count + 1 + onboardingAnswerLimit > SentGoal.promptLimit
+  }
+
+  private var clarification: (title: Text, description: Text) {
+    switch reason {
+    case .exam:
+      (
+        Text(
+          "Which exam are you taking?", tableName: "Onboarding",
+          comment: "An exam with no name or subject"),
+        Text(
+          "Add its name or what it covers, like “IELTS” or “a biology test on cells”.",
+          tableName: "Onboarding", comment: "What to add to an exam goal")
+      )
+    case .task:
+      (
+        Text(
+          "What would you like to learn to do?", tableName: "Onboarding",
+          comment: "A request to do a task for the learner"),
+        Text(
+          "We can teach you how to do it yourself, like writing an essay or fixing a bug.",
+          tableName: "Onboarding", comment: "Turn a task into a skill to learn")
+      )
+    default:
+      (
+        Text(
+          "What do you want to learn?", tableName: "Onboarding", comment: "A goal too vague to plan"
+        ),
+        Text(
+          "Try something like “speak French on my trip” or “pass my driving test”.",
+          tableName: "Onboarding", comment: "Examples of specific goals")
+      )
+    }
+  }
 
   var body: some View {
-    ZoonkList {
-      LearnerBubble(words: goal)
-        .listRowSeparator(.hidden)
+    let field = Binding(get: { answer ?? (editing ? goal : "") }, set: { answer = $0 })
+    let trimmed = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+    let words = editing ? trimmed : "\(goal)\n\(trimmed)"
+    let canContinue = !trimmed.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
+
+    QuestionForm {
+      if !editing {
+        LearnerBubble(words: goal)
+          .listRowSeparator(.hidden)
+      }
 
       OutcomeHeader(
         systemImage: "questionmark.bubble",
-        title: Text(
-          "Tell us a bit more", tableName: "Onboarding", comment: "A goal too vague to plan"),
-        description: Text(
-          "What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”.",
-          tableName: "Onboarding", comment: "Asks for a clearer goal, with examples"))
-    }
-    .bottomBar {
-      StepButtons(
-        continueLabel: Text(
-          "Edit goal", tableName: "Onboarding",
-          comment: "Goes back to write the goal with more detail"),
-        onContinue: onRetry)
+        title: clarification.title, description: clarification.description)
+
+      Section {
+        LabeledField(
+          label: clarification.title,
+          prompt: Text(
+            "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
+          text: field,
+          limit: editing ? SentGoal.promptLimit : onboardingAnswerLimit,
+          multiline: editing, hideLabel: true
+        )
+        .onSubmit {
+          if canContinue && !editing { onAnswer(words) }
+        }
+      }
+    } buttons: {
+      StepButtons(canContinue: canContinue) {
+        onAnswer(words)
+      }
     }
   }
 }

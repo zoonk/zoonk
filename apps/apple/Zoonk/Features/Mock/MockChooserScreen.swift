@@ -19,13 +19,50 @@ private struct MockChooserContent: View {
   var body: some View {
     content
       .loads(options)
+      .onAppear {
+        if options.state.hasContent { options.invalidate() }
+      }
+      .onChange(of: options.freshState) {
+        followDestination()
+      }
+  }
+
+  private func followDestination() {
+    switch options.freshState {
+    case .empty, .failed(.notFound):
+      if isChooserShown { router.showRoot(of: .today) }
+    case .loaded(let view):
+      if let running = view.running {
+        leave(for: .mock(blockId: running.id))
+      } else if view.options.isEmpty {
+        leave(for: .exam())
+      }
+    default:
+      break
+    }
+  }
+
+  private var isChooserShown: Bool {
+    router.shown.page == .place(.mockExam, []) && router.tasks.isEmpty && router.sheet == nil
+  }
+
+  private func leave(for route: AppRoute) {
+    guard isChooserShown else { return }
+
+    // A redirect leaves no chooser to reopen when the learner goes back.
+    if router.selectedTab != .mockExam {
+      router.path(for: router.selectedTab).wrappedValue.removeLast()
+    } else if route.presentation == .task {
+      router.showRoot(of: .exam)
+    }
+    router.open(route)
   }
 
   @ViewBuilder
   private var content: some View {
     switch options.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     case .empty, .failed(.notFound):
       StateMessage {
         Label {
@@ -40,7 +77,7 @@ private struct MockChooserContent: View {
     case .failed:
       PageLoadFailure {
         Label {
-          Text("Mock exams didn't load", tableName: "Mock", comment: "Loading failed")
+          Text("Mock exams didn’t load", tableName: "Mock", comment: "Loading failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -49,7 +86,7 @@ private struct MockChooserContent: View {
       }
     case .loaded(let view):
       MockChooser(goalId: goalId, view: view, readAgain: options.refresh) { id in
-        router.open(.mock(blockId: id))
+        leave(for: .mock(blockId: id))
       }
       .id(goalId)
     }
@@ -84,7 +121,7 @@ private struct MockChooser: View {
   let onStarted: (String) -> Void
 
   private var isOpen: Bool { view.access == .open }
-  private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
+  private var pickedChoice: [String]? { pickedOption.flatMap(pendingChoice) }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
   private var pickedOption: MockOption? {
     view.options.first { $0.id == picked }
@@ -98,34 +135,20 @@ private struct MockChooser: View {
   }
 
   var body: some View {
-    Group {
-      if view.lastMock?.blockId != nil {
-        PaneSplit {
-          ZoonkList {
-            intro
-            choices
-          }
-        } secondary: {
-          ZoonkList {
-            lastMockSection
-          }
-        } single: {
-          ZoonkList {
-            intro
-            choices
-            lastMockSection
-          }
-        }
-      } else {
-        ZoonkList {
-          intro
-          choices
-        }
-        .lonePage()
+    PaneBeside(isAvailable: view.lastMock != nil, paneEdge: .trailing) {
+      ZoonkList {
+        lastMockSection
       }
-    }
-    .bottomBar(note: barNote) {
-      startAction
+    } content: { isBeside in
+      ZoonkList {
+        intro
+        choices
+        if !isBeside {
+          lastMockSection
+        }
+      }
+      .bottomBar(note: barNote) { startAction }
+      .lonePage(!isBeside)
     }
     .task(id: isPreparing) {
       await readAgainWhilePreparing()
@@ -212,9 +235,9 @@ private struct MockChooser: View {
 
   @ViewBuilder
   private var lastMockSection: some View {
-    if let last = view.lastMock, let blockId = last.blockId {
+    if let last = view.lastMock {
       Section {
-        MockSummaryRow(mock: last, blockId: blockId)
+        MockSummaryRow(mock: last)
       } header: {
         SectionTitle(
           Text("Your last mock exam", tableName: "Mock", comment: "The latest mock taken"))
@@ -233,11 +256,11 @@ private struct MockChooser: View {
       LimitWayOn(limit: limit)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
-    } else if isWaitingForChoice {
+    } else if let pickedChoice {
       Button {
         router.showRoot(of: .today)
       } label: {
-        Text("Choose on Today", tableName: "Mock")
+        Text(WritingLabels.choiceAction(pickedChoice))
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -279,7 +302,11 @@ private struct MockChooser: View {
       return BarNote(limit.sentence(), tone: .status)
     }
 
-    if isWaitingForChoice { return nil }
+    if pickedChoice != nil { return nil }
+
+    if let pickedOption, let reason = rowLimit(pickedOption) {
+      return BarNote(reason, tone: .status)
+    }
 
     if isPreparing {
       return BarNote {
@@ -326,14 +353,14 @@ private struct MockChooser: View {
   private var failure: String? {
     status == .failed
       ? String(
-        localized: "We couldn't start the mock exam. Try again.", table: "Mock",
+        localized: "We couldn’t start the mock exam. Try again.", table: "Mock",
         comment: "Start failed")
       : nil
   }
 
   private func optionRow(_ option: MockOption) -> some View {
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = optionDetail(option)
+    let facts = optionFacts(option)
     let title = Text(MockLabels.optionName(option, severalDays: severalDays, tests: tests))
 
     let isPicked = option.id == pickedOption?.id
@@ -363,11 +390,21 @@ private struct MockChooser: View {
           .padding(.top, 8)
           .padding(.bottom, 2)
 
-        ForEach([detail, rowLimit(option)].compactMap { $0 }, id: \.self) { line in
-          Text(line)
-            .layoutPart(.note, text: Text(line))
+        if !facts.isEmpty {
+          FactSegments(facts)
+            .layoutPart(.note, text: Text(verbatim: facts.joinedFacts()))
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
+        }
+        if let groups = pendingChoice(option) {
+          Text(WritingLabels.choiceLine(groups)).typeStyle(.meta).foregroundStyle(.mutedForeground)
+        } else if case .writingLimitReached(let day) = status, option.hasWrittenTest {
+          let today = PlanDate.today()
+          let date =
+            PlanDate.days(from: today, to: day) <= 1
+            ? String(localized: "Tomorrow", table: "Exam")
+            : PlanDate.longDay(day, today: today)
+          Label(date, systemImage: "clock").typeStyle(.meta)
         }
       }
       .multilineTextAlignment(.leading)
@@ -378,8 +415,8 @@ private struct MockChooser: View {
     .disabled(busy)
   }
 
-  private func optionDetail(_ option: MockOption) -> String? {
-    guard option.kind != .area else { return nil }
+  private func optionFacts(_ option: MockOption) -> [String] {
+    guard option.kind != .area else { return [] }
     let sections = option.sections ?? []
     var facts: [String] = []
     if severalDays, option.kind == .objective || option.kind == .written {
@@ -391,18 +428,12 @@ private struct MockChooser: View {
     if !option.areas.isEmpty {
       facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
     }
-    if option.kind != .written {
-      for name in option.written {
-        facts.append(name)
-        if option.questions > 0,
-          let count = sections.first(where: { $0.kind == .written && $0.name == name })?.questions,
-          count > 0
-        {
-          facts.append(MockLabels.questionCount(count))
-        }
-      }
+    for name in option.written {
+      if option.kind != .written { facts.append(name) }
+      let section = sections.first { $0.kind == .written && $0.name == name }
+      facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
     }
-    return facts.isEmpty ? nil : facts.joinedFacts()
+    return facts
   }
 
   private func start() {
@@ -466,24 +497,32 @@ enum MockPreparing {
 struct MockSummaryRow: View {
   @Environment(AppRouter.self) private var router
   let mock: ExamMockSummary
-  let blockId: String
 
   var body: some View {
-    Button {
-      router.open(.mock(blockId: blockId))
-    } label: {
-      ListRow(Text(MockLabels.title(number: mock.number)), description: Text(verbatim: detail)) {
-        StatusMark(status: .done)
+    if let blockId = mock.blockId {
+      Button {
+        router.open(.mock(blockId: blockId))
+      } label: {
+        row.disclosureChevron()
       }
-      .disclosureChevron()
+    } else {
+      row
     }
   }
 
-  private var detail: String {
-    let day = PlanDate.moment(mock.finishedAt)
+  private var row: some View {
     let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
-    let dateAndSubject = [day, subject].compactMap { $0 }.joinedFacts()
-    return mock.total > 0 ? "\(dateAndSubject)\n\(score)" : dateAndSubject
+    let result = mock.total > 0 && mock.shape?.kind != .written ? score : nil
+    let detail = [result, subject].compactMap { $0 }.joinedFacts()
+
+    return ListRow(
+      Text(MockLabels.title(number: mock.number)),
+      description: detail.isEmpty ? nil : Text(verbatim: detail).monospacedDigit()
+    ) {
+      StatusMark(status: .done)
+    } trailing: {
+      Text(verbatim: PlanDate.moment(mock.finishedAt))
+    }
   }
 
   private var score: String {

@@ -60,7 +60,7 @@
         }
       }
     },
-    "%@'s Energy" : {
+    "%@’s Energy" : {
       "comment" : "The buddy's Energy; the argument is its name",
       "localizations" : {
         "de" : {
@@ -242,7 +242,7 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld wygrane w wyzwaniach"
+                  "value" : "%lld wygrane w wyzwaniach"
                 }
               },
               "many" : {
@@ -254,7 +254,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld wygrana w wyzwaniu"
+                  "value" : "%lld wygrana w wyzwaniu"
                 }
               },
               "other" : {
@@ -352,7 +352,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -832,7 +832,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o cokolwiek"
+            "value" : "Zapytaj o cokolwiek"
           }
         },
         "pt" : {
@@ -1599,7 +1599,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostajesz je razem z kumplem"
+            "value" : "Dostajesz je razem z kumplem"
           }
         },
         "pt" : {
@@ -1734,7 +1734,65 @@
         }
       }
     },
-    "Couldn't load more conversations. Try again." : {
+    "Couldn’t delete the conversation. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Chat konnte nicht gelöscht werden. Versuch es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el chat. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer la discussion. Réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile eliminare la chat. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットを削除できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채팅을 삭제하지 못했어요. 다시 시도해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć czatu. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível excluir o chat. Tente de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazışma silinemedi. Tekrar dene."
+          }
+        }
+      }
+    },
+    "Couldn’t load more conversations. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1792,7 +1850,7 @@
         }
       }
     },
-    "Couldn't load more wins. Try again." : {
+    "Couldn’t load more wins. Try again." : {
       "comment" : "Earlier challenge wins didn't load",
       "localizations" : {
         "de" : {
@@ -1893,7 +1951,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciekawa świata istota z kosmosu"
+            "value" : "Ciekawa świata istota z kosmosu"
           }
         },
         "pt" : {
@@ -1906,6 +1964,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meraklı uzaylı"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
+          }
+        }
+      }
+    },
+    "Delete conversation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la discussion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채팅 삭제"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń czat"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir chat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazışmayı sil"
+          }
+        }
+      }
+    },
+    "Delete this conversation?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Chat löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este chat?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette discussion ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare questa chat?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このチャットを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 채팅을 삭제할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć ten czat?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir este chat?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yazışma silinsin mi?"
           }
         }
       }
@@ -1969,7 +2201,7 @@
         }
       }
     },
-    "Do today's missions" : {
+    "Do today’s missions" : {
       "comment" : "Opens Today, with its missions",
       "localizations" : {
         "de" : {
@@ -2778,7 +3010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z twoich ostatnich odpowiedzi"
+            "value" : "Z twoich ostatnich odpowiedzi"
           }
         },
         "pt" : {
@@ -2896,7 +3128,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
+            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
           }
         },
         "pt" : {
@@ -3014,7 +3246,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
+            "value" : "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
           }
         },
         "pt" : {
@@ -3385,7 +3617,7 @@
         }
       }
     },
-    "Hi! I'm %@, your AI study buddy. Ask me anything, or tell me what to change in your plan." : {
+    "Hi! I’m %@, your AI study buddy. Ask me anything, or tell me what to change in your plan." : {
       "comment" : "The buddy's hello at the top of its conversation; the argument is its name",
       "localizations" : {
         "de" : {
@@ -3427,7 +3659,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
+            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
           }
         },
         "pt" : {
@@ -3444,7 +3676,7 @@
         }
       }
     },
-    "Hi! I'm %@, your AI study buddy. Tell me what you want to learn, and I'll build your plan." : {
+    "Hi! I’m %@, your AI study buddy. Tell me what you want to learn, and I’ll build your plan." : {
       "comment" : "The buddy's hello before the learner has a goal; the argument is its name",
       "localizations" : {
         "de" : {
@@ -3486,7 +3718,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
+            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
           }
         },
         "pt" : {
@@ -3853,6 +4085,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not aldık."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
           }
         }
       }
@@ -5138,7 +5428,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mówić na rozmowie o pracę w języku: %@"
+            "value" : "Mówić na rozmowie o pracę w języku: %@"
           }
         },
         "pt" : {
@@ -5627,6 +5917,64 @@
         }
       }
     },
+    "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dabei werden die Nachrichten dauerhaft gelöscht, aber dein Fortschritt, dein Plan und das Gedächtnis deines Buddys bleiben erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto elimina los mensajes de forma permanente, pero conserva tu progreso, tu plan y lo que recuerda tu compa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action supprime définitivement les messages, mais conserve ta progression, ton plan et ce dont ton binôme se souvient."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina definitivamente i messaggi, ma conserva i tuoi progressi, il piano e ciò che il tuo socio ricorda."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージは完全に削除されますが、学習の進捗や学習計画、相棒のメモリは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지는 영구 삭제되지만 진도와 계획, 짝꿍의 메모리는 그대로 유지돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso apaga permanentemente as mensagens, mas mantém seu progresso, seu plano e o que seu colega lembra."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlem mesajları kalıcı olarak siler; ilerlemen, planın ve ders arkadaşının belleği korunur."
+          }
+        }
+      }
+    },
     "Tidy robot" : {
       "comment" : "What the Beep buddy is",
       "localizations" : {
@@ -5804,7 +6152,7 @@
         }
       }
     },
-    "We couldn't save your answer. Try again." : {
+    "We couldn’t save your answer. Try again." : {
       "comment" : "Answering an insight failed",
       "localizations" : {
         "de" : {
@@ -5863,7 +6211,7 @@
         }
       }
     },
-    "We couldn't save your buddy. Try again." : {
+    "We couldn’t save your buddy. Try again." : {
       "comment" : "Saving the buddy failed",
       "localizations" : {
         "de" : {
@@ -6335,7 +6683,7 @@
         }
       }
     },
-    "Win your plan's last challenge" : {
+    "Win your plan’s last challenge" : {
       "comment" : "How the monocle is earned",
       "localizations" : {
         "de" : {
@@ -6377,7 +6725,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wygraj ostatnie wyzwanie w swoim planie"
+            "value" : "Wygraj ostatnie wyzwanie w swoim planie"
           }
         },
         "pt" : {

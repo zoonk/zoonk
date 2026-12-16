@@ -22,13 +22,31 @@ export function WritingConflictDialog({ draft }: { draft: WritingDraftState }) {
 
   return (
     <AlertDialog open={Boolean(draft.conflict)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="max-h-[95dvh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>{t("This answer changed on another device")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t("Keep the version you're writing here, or switch to the other one.")}
+            {t("The version you choose will replace the other one.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {draft.conflict && (
+          <dl className="grid min-w-0 gap-4 text-sm">
+            {[
+              { label: t("This device"), text: draft.text },
+              { label: t("Other device"), text: draft.conflict.text },
+            ].map(({ label, text }) => (
+              <div className="grid min-w-0 gap-1" key={label}>
+                <dt className="font-medium">{label}</dt>
+                <dd
+                  className="text-muted-foreground max-h-[18dvh] overflow-y-auto wrap-anywhere whitespace-pre-wrap"
+                  dir="auto"
+                >
+                  {text.trim() ? text : t("Empty answer")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <AlertDialogFooter>
           <Button onClick={draft.takeOther} size="lg" variant="outline">
             {t({

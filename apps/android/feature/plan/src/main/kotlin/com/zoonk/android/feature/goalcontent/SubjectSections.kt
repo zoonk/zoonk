@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
@@ -75,6 +77,12 @@ import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
+/**
+ * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is
+ * tested), what it rests on at the end ("11 of 15 right"), and the bar under both. An exam subject out of the plan
+ * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SubjectReadouts(
     subject: PathSyllabusSubject,
@@ -88,25 +96,30 @@ internal fun SubjectReadouts(
     val mastery = subject.mastery?.takeIf { it.answered > 0 }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Readout(
-            stringResource(
-                if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
-                formatProgressShare(bar.studied, locale),
-            ),
-            style = MaterialTheme.typography.displaySmall,
-        )
-        CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
-        mastery?.let {
-            Text(
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.Bottom,
+        ) {
+            Readout(
                 stringResource(
-                    R.string.goalcontent_right_of_answered,
-                    formatNumber(it.correct.toDouble(), locale),
-                    formatNumber(it.answered.toDouble(), locale),
+                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
+                    formatProgressShare(bar.studied, locale),
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
             )
+            mastery?.let {
+                Readout(
+                    stringResource(
+                        R.string.goalcontent_right_of_answered,
+                        formatNumber(it.correct.toDouble(), locale),
+                        formatNumber(it.answered.toDouble(), locale),
+                    ),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
         }
+        CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
     }
 }
 
@@ -167,7 +180,7 @@ internal fun NotPlannedNotice(
         }
 
     OutlinedCard(Modifier.fillMaxWidth().padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
                 painter = painterResource(R.drawable.ic_do_not_disturb_on),
                 contentDescription = null,
@@ -236,7 +249,7 @@ private fun SubjectDetails(
 
     Column {
         if (questions != null) {
-            PropertyRow(stringResource(R.string.goalcontent_questions), listOfNotNull(number(questions), edition).factsLine())
+            PropertyRow(listOfNotNull(stringResource(R.string.goalcontent_questions), edition).factsLine(), number(questions))
         }
         if (subject.lessonsKnown > 0) {
             val known = subject.lessonsKnown.toInt()

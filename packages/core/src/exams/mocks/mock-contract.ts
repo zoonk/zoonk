@@ -42,7 +42,7 @@ export const MOCK_SCORINGS = ["irt", "net", "raw"] as const;
 
 export type MockScoring = (typeof MOCK_SCORINGS)[number];
 
-export const MOCK_PURPOSES = ["planned", "practice", "placement"] as const;
+export const MOCK_PURPOSES = ["planned", "practice"] as const;
 
 export type MockPurpose = (typeof MOCK_PURPOSES)[number];
 
@@ -100,6 +100,7 @@ export const mockConditionsSchema = z.object({
   shape: mockShapeSchema.nullable(),
   /** Unset on mocks started before each mock showed options in its own order: their saved answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
+  sortsOptions: z.literal(true).optional(),
   startTime: z.string().nullable(),
   timeZone: z.string().nullable(),
   timedOutSections: z.array(z.int()),
@@ -266,12 +267,15 @@ export type MockView = {
   scoringNote: string | null;
   sections: MockSectionView[];
   sessionId: string | null;
+  /** The paper is scored and what it earned is still being recorded; `reached`, the plan's offer and the mistakes come once it's false. */
+  settling: boolean;
   shape: MockShape | null;
   scoreNotes: MockScoreNotes;
   speaking: SpeakingSectionView | null;
   sizeSource: MockSizeSource;
   startTime: string | null;
-  status: "expired" | "finished" | "ready" | "running";
+  /** `handedIn` is a closed paper still waiting for a typed answer's verdict before its score. */
+  status: "expired" | "finished" | "handedIn" | "ready" | "running";
   timeZone: string | null;
   trueFalseLabels: TrueFalseLabels;
   verdict: MockVerdict | null;

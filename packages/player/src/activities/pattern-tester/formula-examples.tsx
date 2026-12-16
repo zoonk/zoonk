@@ -38,7 +38,7 @@ function FormulaExampleRow({
             <Check aria-label={t("matches")} className="text-success-text size-4" />
           )}
           {result?.passes === false && (
-            <X aria-label={t("doesn't match")} className="text-destructive-text size-4" />
+            <X aria-label={t("doesn’t match")} className="text-destructive-text size-4" />
           )}
         </span>
       </td>

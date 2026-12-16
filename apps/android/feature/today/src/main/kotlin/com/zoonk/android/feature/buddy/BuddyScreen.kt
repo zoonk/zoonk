@@ -15,6 +15,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,17 +70,21 @@ import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.rememberBuddyActorState
+import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.DestructiveButton
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearnerSummary
@@ -186,12 +191,47 @@ fun BuddyPage(
         )
     val tutor = conversationId?.let { rememberTutor(TutorScope.Plan(goalId, it), app) }
     val threadRead = tutor?.thread?.collectShown()?.value
-    val sending =
-        tutor
-            ?.state
-            ?.collectAsStateWithLifecycle()
-            ?.value
-            ?.asking == true
+    val state = tutor?.state?.collectAsStateWithLifecycle()?.value
+    val sending = state?.asking == true
+    val turns = threadRead?.value?.turns.orEmpty()
+    val answering = sending || state?.answeringId != null || turns.any { it.isInProgress }
+    val confirmation = vm.confirmation.value
+    val deleting = confirmation == BuddyViewModel.Deletion.Saving
+    if (confirmation != null && conversationId != null && turns.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { if (!deleting) vm.confirmation.clear() },
+            title = { Text(stringResource(R.string.buddy_delete_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.buddy_delete_message), style = LocalTextStyle.current.balanced())
+                    TextButton(onClick = {
+                        vm.confirmation.clear()
+                        navigator.open(AppRoute.Memory)
+                    }, enabled = !deleting) { Text(stringResource(R.string.buddy_page_remembers, name)) }
+                    if (confirmation == BuddyViewModel.Deletion.Failed) {
+                        Text(
+                            stringResource(R.string.buddy_delete_failed),
+                            Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { vm.confirmation.clear() },
+                    enabled = !deleting,
+                ) { Text(stringResource(R.string.buddy_delete_cancel)) }
+            },
+            confirmButton = {
+                DestructiveButton(onClick = { vm.deleteConversation(goalId, conversationId) }, enabled = !answering, busy = deleting) {
+                    Text(stringResource(R.string.buddy_delete_confirm))
+                }
+            },
+        )
+    }
     val rows =
         list?.let {
             val unsent = threadRead?.value?.turns.isNullOrEmpty() && !sending && it.conversations.none { row -> row.id == conversationId }
@@ -244,6 +284,13 @@ fun BuddyPage(
                                 status,
                                 name,
                                 onEdit = { editing = true },
+                                onDelete =
+                                    if (asks && conversationId != null && turns.isNotEmpty()) {
+                                        { vm.confirmDeletion(goalId, conversationId) }
+                                    } else {
+                                        null
+                                    },
+                                deleteEnabled = !answering && !deleting,
                                 onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
                                 navigator,
                             )
@@ -345,6 +392,8 @@ private fun BuddyNameMenu(
     status: BuddyStatus,
     name: String,
     onEdit: () -> Unit,
+    onDelete: (() -> Unit)?,
+    deleteEnabled: Boolean,
     onConversations: (() -> Unit)?,
     navigator: AppNavigator,
 ) {
@@ -407,6 +456,24 @@ private fun BuddyNameMenu(
                 },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_event_note), contentDescription = null) },
             )
+            if (onDelete != null) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.buddy_delete), color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_delete),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    enabled = deleteEnabled,
+                    onClick = {
+                        open = false
+                        onDelete()
+                    },
+                )
+            }
         }
     }
 }

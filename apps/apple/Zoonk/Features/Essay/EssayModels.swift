@@ -1,5 +1,14 @@
 import Foundation
 
+struct WrittenTaskFact: Hashable, Decodable, Sendable {
+  var count: Int
+  var description: String
+
+  var label: String {
+    count > 1 ? "\(count.formatted(.number.locale(.appLanguage))) × \(description)" : description
+  }
+}
+
 struct WritingRange: Hashable, Decodable, Sendable {
   var high: Double
   var low: Double
@@ -51,7 +60,14 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
   var maxCharactersPerLine: Int
   var minimumWords: Int
   /// Nil on prompts written before it was recorded.
+  struct Place: Hashable, Decodable, Sendable {
+    var number: Int
+    var total: Int
+  }
+
+  var part: String?
   var partMinimum: PartMinimum?
+  var place: Place?
   var points: Double?
   var taskKey: String
   var title: String

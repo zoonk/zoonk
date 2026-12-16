@@ -17,13 +17,14 @@ import {
   retryAnswers,
   saveAnswer,
 } from "./_utils/answered-step";
+import { followUpDraft } from "./_utils/follow-up-draft";
 import {
   type OnboardingActions,
   type OnboardingAnswer,
   type OnboardingNavigation,
 } from "./onboarding-actions";
 
-type LeaveControl = "close" | "menu";
+type LeaveControl = "card" | "close" | "menu";
 
 /**
  * The steps' state with their answers on their way: an answer shows the next screen at once and goes
@@ -33,10 +34,12 @@ export function useAnswerQueue({
   actions,
   navigation,
   onboarding,
+  onBackToCard,
 }: {
-  actions: Pick<OnboardingActions, "answer">;
+  actions: Pick<OnboardingActions, "answer" | "startOver">;
   navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
   onboarding: PathOnboardingView;
+  onBackToCard?: () => void;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
     current: onboarding.steps[0] ?? "plan",
@@ -78,6 +81,10 @@ export function useAnswerQueue({
       }
 
       if (outcome?.status === "saved") {
+        if (answer.input.question === "followUps" && answer.input.answers.length > 1) {
+          followUpDraft(goalId).saved(answer.input.answers[0] ?? "");
+        }
+
         // "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal's page.
         if (outcome.onboarding.goal.id !== goalId && !leaveRequested.current) {
           navigation.replaceSteps(outcome.onboarding.goal.id);
@@ -115,6 +122,11 @@ export function useAnswerQueue({
   }, [state.queue, state.view.goal.id]);
 
   const leave = useEffectEvent(() => {
+    if (leaving === "card" && onBackToCard) {
+      onBackToCard();
+      return;
+    }
+
     if (!goBackToApp()) {
       navigation.toToday();
     }
@@ -179,6 +191,13 @@ export function useAnswerQueue({
     leaving: leaving !== null,
     retry: () => setState(retryAnswers),
     setState,
+    startOver: async (goalIds: string[]) => {
+      await actions.startOver(goalIds);
+
+      for (const goalId of goalIds) {
+        followUpDraft(goalId).clear();
+      }
+    },
     state,
   };
 }

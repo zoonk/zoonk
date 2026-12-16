@@ -10,6 +10,7 @@ import { lockUsageForViewer } from "./usage-lock";
 
 /** Retries of a used target are free; claims acquire the learner's lock before the usage lock. */
 export async function claimUsageForViewer({
+  tutorRevision,
   generated,
   preparing = false,
   kind,
@@ -18,6 +19,7 @@ export async function claimUsageForViewer({
   targetId,
   viewer,
 }: {
+  tutorRevision?: number;
   generated: boolean;
   preparing?: boolean;
   kind: UsageKind;
@@ -37,6 +39,7 @@ export async function claimUsageForViewer({
       seconds,
       targetId,
       transaction,
+      tutorRevision,
       viewer,
     });
 

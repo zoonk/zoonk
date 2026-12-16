@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -22,7 +23,7 @@ private val EXPLAINING_KINDS = setOf(StepKind.Explanation, StepKind.WorkedExampl
 
 private val QUESTION_KINDS = setOf(StepKind.Activity, StepKind.Check, StepKind.TypedAnswer)
 
-private val SELF_CORRECT_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading)
+private val WORD_BANK_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading)
 
 /**
  * Core's rule: these screens are read, never answered, so finishing doesn't wait for them. A screen the app can't show is passed
@@ -62,22 +63,22 @@ fun LessonPlayerState.spokenMode(
 ): SpokenMode? {
     val content = step.content as? StepContent.SpokenAnswer ?: return null
     val answer = answers[step.id]
-    val canListen = content.listening != null
 
     return when {
         results[step.id]?.heard != null -> SpokenMode.Speak
         answer is LessonAnswer.Spoken && answer.text.isNotEmpty() -> SpokenMode.Typed
-        answer is LessonAnswer.Listening && canListen -> SpokenMode.Listen
+        answer is LessonAnswer.Listening && content.listening != null -> SpokenMode.Listen
         !cantTalk -> SpokenMode.Speak
-        canListen && !cantListen -> SpokenMode.Listen
+        !step.isUnspeakable(cantListen) -> SpokenMode.Listen
         else -> null
     }
 }
 
-/** A spoken screen the learner can't say today and can't hear instead: it has no listening, or they can't listen either. */
+/** A translation can still be read with listening off, but reading a dictation would give away its answer. */
 fun LessonStep.isUnspeakable(cantListen: Boolean): Boolean {
     val content = content as? StepContent.SpokenAnswer ?: return false
-    return content.listening == null || cantListen
+    val sentence = content.listening?.toExercise()?.sentence ?: return true
+    return sentence.readsItself && (cantListen || sentence.audioUrl == null)
 }
 
 /** The screen as it shows: a spoken screen heard instead is its listening exercise, as main's `ListeningInstead`. */
@@ -91,7 +92,10 @@ fun LessonPlayerState.shownStep(
     return step.copy(content = StepContent.Language(StepKind.Listening, listening, wordHints = null))
 }
 
-val LessonStep.canSelfCorrect: Boolean get() = isLanguageStep && kind in SELF_CORRECT_KINDS
+val LessonStep.hasWordBank: Boolean get() = isLanguageStep && kind in WORD_BANK_KINDS
+
+fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
+    hasWordBank || (answer is LessonAnswer.Listening && (content as? StepContent.SpokenAnswer)?.listening != null)
 
 val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS
 

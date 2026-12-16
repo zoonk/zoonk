@@ -74,10 +74,7 @@ extension ShownVerdict {
     if case .language(let exercise, _) = step.content, exercise.kind == .fillBlank,
       case .fillBlank(let answers) = answer
     {
-      let segments = (exercise.content.template ?? "").components(separatedBy: "[BLANK]")
-      return segments.enumerated().map { index, segment in
-        segment + (answers.indices.contains(index) ? answers[index] : "")
-      }.joined()
+      return LessonGrading.fillBlankSentence(exercise.content.template ?? "", answers: answers)
     }
 
     return result?.answerText
@@ -112,30 +109,63 @@ extension ShownVerdict {
     return result.keyPoints?.first { !$0.met }.map { .missing($0.text) }
   }
 
+  var firstTry: LocalizedStringResource? {
+    let label = LocalizedStringResource(
+      "First try", table: "Player",
+      comment: "Label beside the fraction of pairs or steps correct before any corrections.")
+    if case .matchColumns = answer { return label }
+    guard case .activity(let content) = step.content else { return nil }
+    return [ActivityRenderer.matchPairs.template, ActivityRenderer.stepSolver.template]
+      .contains(content.template) ? label : nil
+  }
+
   var count: VerdictCount? {
     guard !fixing, let result, result.checked else { return nil }
     if result.isCorrect, case .matchColumns(let pairs, 1) = answer {
       return (pairs.count - 1, pairs.count)
     }
-    if case .activity(let content) = step.content,
-      content.template == ActivityRenderer.matchPairs.template,
-      case .activity(let answer) = answer
+    if case .activity(let content) = step.content, case .activity(let answer) = answer {
+      if content.template == ActivityRenderer.matchPairs.template {
+        return MatchPairs.firstTryCount(content, answer: answer)
+      }
+      if content.template == ActivityRenderer.stepSolver.template,
+        let fields = try? content.fields(as: StepSolverFields.self),
+        let picks = answer.pairs, fields.steps.allSatisfy({ picks[$0.id] != nil })
+      {
+        let right = fields.steps.count { picks[$0.id] == $0.correct?.id }
+        let total = fields.steps.count
+        return total > 1 && right < total ? (right, total) : nil
+      }
+    }
+    if !result.isCorrect, case .activity(let content) = step.content,
+      content.template == ActivityRenderer.timeline.template,
+      case .activity(let answer) = answer, answer.kind == "timeline" || answer.kind == "order",
+      let fields = try? content.fields(as: TimelineFields.self)
     {
-      return MatchPairs.firstTryCount(content, answer: answer)
+      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
+      return (events.filter { $0.isRight == true }.count, events.count)
     }
     guard !result.isCorrect, let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
     return points.count > 1 && right < points.count ? (right, points.count) : nil
   }
 
+  var pickedText: String? {
+    if let text = result?.answerText { return text }
+    guard case .activity(let content) = step.content, case .activity(let answer) = answer,
+      case .choice(_, let options, _, _) = content.check
+    else { return nil }
+    return options.first { $0.id == answer.optionId }?.text
+  }
+
   var rightReason: String? {
-    guard let result, !result.isCorrect, case .activity(let content) = step.content,
+    guard let result, result.checked, !result.isCorrect, case .activity(let content) = step.content,
       case .choice(_, let options, _, _) = content.check,
-      let reason = options.first(where: \.isCorrect)?.reason, !reason.isEmpty,
-      reason != result.feedback
+      let right = options.first(where: \.isCorrect), right.text == result.correctAnswer,
+      !right.reason.isEmpty, right.reason != result.feedback
     else { return nil }
 
-    return reason
+    return right.reason
   }
 
   var keyPoints: [LessonStepResult.KeyPoint]? {
@@ -172,7 +202,7 @@ extension ShownVerdict {
 
     if result.correctAnswer == nil {
       return LocalizedStringResource(
-        "This question was updated after you started, so this answer doesn't count.",
+        "This question was updated after you started, so this answer doesn’t count.",
         table: "Player",
         comment:
           "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way."
@@ -180,15 +210,34 @@ extension ShownVerdict {
     }
 
     return LocalizedStringResource(
-      "This question was already checked a few times today, so this answer doesn't count.",
+      "This question was already checked a few times today, so this answer doesn’t count.",
       table: "Player",
       comment:
         "Under “Not checked this time”, over a sample answer the learner can compare theirs with.")
   }
 
   func reason(language: String?) -> (reason: String?, more: Bool) {
-    guard let result, !fixing, result.checked else { return (nil, false) }
-    return VerdictReason.of(result.feedback, language: language)
+    guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
+    if result.checked, !result.isCorrect, case .activity(let content) = step.content,
+      content.template == ActivityRenderer.categorize.template,
+      let fields = try? content.fields(as: CategorizeFields.self),
+      case .assignment(let expected) = fields.expected, case .activity(let answer) = answer,
+      let pairs = answer.pairs,
+      let missed = fields.items.first(where: { pairs[$0.id] != expected[$0.id] })
+    {
+      return VerdictReason.of(missed.why, language: language)
+    }
+    return VerdictReason.of(rightReason ?? result.feedback, language: language)
+  }
+
+  func reveals(_ answer: BarAnswer, language: String?) -> Bool {
+    guard case .hook = step.content, case .text(let text) = answer,
+      let reason = reason(language: language).reason, reason.hasPrefix(text)
+    else { return false }
+    let rest = reason.dropFirst(text.count)
+    guard let first = rest.first else { return true }
+    return ".!?。！？".contains(first)
+      && (rest.count == 1 || rest.dropFirst().first?.isWhitespace == true)
   }
 }
 
@@ -197,7 +246,9 @@ struct LessonBarVerdict: View {
 
   let shown: ShownVerdict
   let language: String?
+  var visibleAnswer: String?
   var save: VerdictSave?
+  var listenAgain = false
   var streak: Int?
   /// A wrong spoken take "I said it right" can take back.
   var dispute: SpokenTakeDispute?
@@ -214,11 +265,13 @@ struct LessonBarVerdict: View {
   private var verdictBar: some View {
     let verdict = shown.verdict
     let count = shown.count
+    let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
+    let revealed = answer.map { shown.reveals($0, language: language) } ?? false
 
     return VerdictBar(tone: verdict.tone) {
       VerdictBarHeader(Text(verdict.title)) {
         if let count {
-          VerdictBarCount(right: count.right, total: count.total)
+          VerdictBarCount(right: count.right, total: count.total, prefix: shown.firstTry)
         }
 
         if let save {
@@ -232,15 +285,19 @@ struct LessonBarVerdict: View {
         }
       }
 
-      if let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas) {
+      if let answer, !revealed,
+        shown.result?.checked != true || answer != visibleAnswer.map(BarAnswer.text)
+      {
         let line = answer.line
         VerdictBarAnswer(text: line.text, spoken: line.spoken, missing: answer.isMissing)
       }
 
-      if let unchecked = shown.uncheckedReason {
+      if listenAgain {
+        VerdictBarReason { Text(Self.listenAgainTitle) }
+      } else if let unchecked = shown.uncheckedReason {
         VerdictBarReason { Text(unchecked) }
       } else if let reason = shown.reason(language: language).reason {
-        VerdictBarReason { LessonRichText(reason) }
+        VerdictBarReason(keepsAnswer: revealed) { LessonRichText(reason) }
       }
 
       if let explain {
@@ -253,9 +310,16 @@ struct LessonBarVerdict: View {
     shown.answersOnCanvas(activityRenderers)
   }
 
+  private static var listenAgainTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Listen again", table: "Player",
+      comment: "Hint on the first miss while arranging words by ear")
+  }
+
   @MainActor
   static func announcement(
-    _ shown: ShownVerdict, language: String?, answersOnCanvas: Bool, comesBack: Bool
+    _ shown: ShownVerdict, language: String?, listenAgain: Bool = false, answersOnCanvas: Bool,
+    comesBack: Bool
   ) -> String {
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map {
       VerdictBarAnswer.spoken($0.line.spoken, missing: $0.isMissing)
@@ -268,9 +332,15 @@ struct LessonBarVerdict: View {
       ? String(
         localized: "This question comes back at the end of the lesson", table: "Player") : nil
 
-    let count = shown.count.map { String(localized: VerdictBarCount.label($0)) }
-    return [String(localized: shown.verdict.title), count, answer, reason, back].compactMap { $0 }
-      .joinedSentences()
+    let count = shown.count.map {
+      [shown.firstTry, VerdictBarCount.label($0)].compactMap { $0.map { String(localized: $0) } }
+        .joined(separator: " ")
+    }
+    let hint = listenAgain ? String(localized: listenAgainTitle) : nil
+    return [String(localized: shown.verdict.title), count, hint, answer, reason, back].compactMap {
+      $0
+    }
+    .joinedSentences()
   }
 }
 
@@ -296,8 +366,9 @@ extension ShownVerdict {
     guard let result, !fixing else { return false }
 
     let answer = barAnswer(answersOnCanvas: answersOnCanvas)
+    let inlineSample = step.kind == .typedAnswer && result.isSampleAnswer
     let isLong =
-      result.correctAnswer != nil && !result.isCorrect
+      result.correctAnswer != nil && !result.isCorrect && !inlineSample
       && (answer == nil || answer?.isMissing == true)
 
     return [
@@ -352,10 +423,11 @@ struct LessonExplainView: View {
       head
 
       if let spelling = shown.result?.spelling {
-        LabeledText(
-          label: Text(
-            "Spelled:", tableName: "Player"),
-          text: spelling)
+        FeedbackLine(
+          message: LocalizedStringResource("Spelled: \(placeholder: .object)", table: "Player"),
+          value: LessonRichText.typeset(spelling)
+        )
+        .typeStyle(.reading)
       }
 
       if let corrections = shown.result?.corrections, !corrections.isEmpty {
@@ -373,15 +445,19 @@ struct LessonExplainView: View {
         LessonKeyPointsView(keyPoints: keyPoints)
       }
 
-      if let result = shown.result, result.checked, let feedback = result.feedback,
+      if let rightReason = shown.rightReason {
+        LessonTextBlocks(rightReason)
+          .typeStyle(.reading)
+        if let picked = shown.pickedText {
+          LabeledText(label: Text("Your answer", tableName: "Player"), text: picked)
+        }
+      }
+
+      if let result = shown.result, result.checked || result.isSampleAnswer,
+        let feedback = result.feedback,
         !feedback.isEmpty
       {
         LessonTextBlocks(feedback)
-          .typeStyle(.reading)
-      }
-
-      if let rightReason = shown.rightReason {
-        LessonTextBlocks(rightReason)
           .typeStyle(.reading)
       }
 
@@ -436,13 +512,13 @@ struct LessonExplainView: View {
     }
 
     if let alsoCorrect = shown.alsoCorrect {
-      LabeledText(
-        label: Text(
-          "Also correct:", tableName: "Player",
-          comment:
-            "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too."
-        ),
-        text: alsoCorrect)
+      FeedbackLine(
+        message: LocalizedStringResource(
+          "Also correct: \(placeholder: .object)", table: "Player",
+          comment: "The lesson's version of a sentence the learner got right in another order."),
+        value: LessonRichText.typeset(alsoCorrect)
+      )
+      .typeStyle(.reading)
     }
 
     if let correct = shown.explainSampleAnswer {
@@ -550,11 +626,10 @@ private struct LessonKeyPointsView: View {
   }
 
   private static func spoken(_ point: LessonStepResult.KeyPoint) -> String {
-    let label =
-      point.met
-      ? String(localized: "Stated:", table: "Player")
-      : String(localized: "Missing:", table: "Player")
-    return "\(label) \(LessonRichText.spoken(point.text))"
+    let text = LessonRichText.spoken(point.text)
+    return point.met
+      ? String(localized: "Stated: \(text)", table: "Player")
+      : VerdictBarAnswer.spoken(text, missing: true)
   }
 }
 
@@ -614,7 +689,7 @@ private struct LessonExplainAnswerView: View {
 
   private static var failedLine: String {
     String(
-      localized: "We couldn't explain it right now. Try again in a moment.", table: "Player")
+      localized: "We couldn’t explain it right now. Try again in a moment.", table: "Player")
   }
 }
 
@@ -642,7 +717,7 @@ extension LessonVerdict {
         tone: .right, name: "guessRight")
       : LessonVerdict(
         title: LocalizedStringResource(
-          "Here's the answer", table: "Player"),
+          "Here’s the answer", table: "Player"),
         tone: .neutral, name: "guess")
   }
 
@@ -650,7 +725,7 @@ extension LessonVerdict {
     if result.isSampleAnswer {
       return LessonVerdict(
         title: LocalizedStringResource(
-          "Here's a good answer", table: "Player"),
+          "Here’s a good answer", table: "Player"),
         tone: .neutral, name: "sampleAnswer")
     }
 

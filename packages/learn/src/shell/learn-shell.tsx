@@ -33,7 +33,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
         "flex min-w-0 flex-1 flex-col [--page-bottom:--spacing(12)] lg:[--page-bottom:--spacing(16)]",
         FRAME_GUTTER_CLASS,
         "has-data-task-layer:contents has-data-task-layer:[&>:not([data-slot=learn-shell-main])]:hidden",
-        "max-lg:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
+        "max-lg:not-has-data-onboarding-bar:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:not-has-data-onboarding-bar:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
         className,
       )}
       data-slot="learn-shell-content"
@@ -54,8 +54,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
  *   and this one opens in the aside.
  * - `computer`: from `lg`, where the sidebar holds the goal and every page it lists.
  * - `learner`, `visitor`: from `lg`, a page the sidebar lists in that state.
- * - `tabs`: a page whose way back is Today, the Plan or the buddy, for a learner, who reaches them by
- *   the tab bar under `lg` and the sidebar from it. A visitor has neither and keeps the link.
+ * - `tabs`: a tab root with its own selected tab on phones. A visitor keeps the link.
  * - `sectionTabs`: from `md`, where a section's own tabs lead to its first page.
  */
 export const NO_WAY_BACK = {
@@ -165,7 +164,7 @@ export function PageWithAside({
 }) {
   return (
     <div
-      className="group/page-aside flex w-full flex-1 flex-col gap-7 min-[72rem]:-mx-(--page-gutter) min-[72rem]:-mb-16 min-[72rem]:grid min-[72rem]:w-auto min-[72rem]:grid-cols-[minmax(0,1fr)_auto] min-[72rem]:gap-0"
+      className="flex w-full flex-1 flex-col gap-7 min-[72rem]:-mx-(--page-gutter) min-[72rem]:-mb-16 min-[72rem]:grid min-[72rem]:w-auto min-[72rem]:grid-cols-[minmax(0,1fr)_auto] min-[72rem]:gap-0"
       data-slot="page-with-aside"
     >
       <div
@@ -185,6 +184,7 @@ export function PageWithAside({
           className={cn(
             "flex min-w-0 flex-col gap-7 outline-none min-[72rem]:gap-9",
             "min-[72rem]:border-border min-[72rem]:bg-background min-[72rem]:px-frame min-[72rem]:sticky min-[72rem]:top-0 min-[72rem]:z-30 min-[72rem]:-mt-(--frame-bar) min-[72rem]:flex min-[72rem]:h-dvh min-[72rem]:overflow-y-auto min-[72rem]:border-l min-[72rem]:pt-3 min-[72rem]:pb-8",
+            "min-[72rem]:aside-heading",
             ASIDE_WIDTH_CLASS,
             asideClassName,
           )}

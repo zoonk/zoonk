@@ -103,7 +103,7 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
           what={tools["study-plan"].line}
         >
           <Plate
-            alt={t("Today's lessons in a plan made from a biology chapter.")}
+            alt={t("Today’s lessons in a plan made from a biology chapter.")}
             name="mapsAlsoPlan"
           />
         </Cell>
@@ -135,7 +135,7 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
       {
         headline: t("Start from your own notes."),
         lead: t(
-          "Attach class notes or a photo of the board, and we draw a map that's yours alone.",
+          "Attach class notes or a photo of the board, and we draw a map that’s yours alone.",
         ),
         link: { name: names["your-own-material"].name, slug: "your-own-material" },
         scene: (
@@ -150,7 +150,7 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
             />
             <Stem center />
             <MapPicture
-              alt={t("A mind map of percent change, drawn from a learner's math notes.")}
+              alt={t("A mind map of percent change, drawn from a learner’s math notes.")}
               id="percent"
             />
           </Scene>

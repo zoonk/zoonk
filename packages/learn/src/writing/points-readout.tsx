@@ -9,11 +9,7 @@ import { useFormatPointsRange } from "./writing-labels";
 type Range = { high: number; low: number };
 
 function renderScore(chunks: ReactNode) {
-  return (
-    <span className="text-readout text-foreground text-[2.5rem] leading-none tabular-nums">
-      {chunks}
-    </span>
-  );
+  return <span className="text-readout text-foreground">{chunks}</span>;
 }
 
 /**
@@ -39,7 +35,7 @@ export function PointsReadout({
   }
 
   return (
-    <span className="text-muted-foreground flex items-baseline gap-2 text-sm font-normal">
+    <span className="text-muted-foreground flex items-baseline gap-2 text-sm font-normal tracking-normal">
       {t.rich({
         description:
           "A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.",

@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -44,6 +43,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.textIconSize
 import java.util.UUID
 
 /** What a screen's listen buttons read and do; the clip is asked for only in [speak], from a tap. */
@@ -85,7 +85,7 @@ fun rememberSpokenAudio(
 
 /**
  * Plays [segments] on tap and stops them on the next one. A screen that shows [SpeechFailedNote]
- * passes `audio.state.withoutFailure()` as [state], so the note's Try again is the only retry.
+ * passes `audio.state.withoutFailure()` as [state], so the note offers the retry.
  * Two buttons with their own [SpokenAudio] (normal and slow) stop each other, since one sound
  * plays at a time.
  */
@@ -122,7 +122,7 @@ fun SpeechState.withoutFailure(): SpeechState = if (this is SpeechState.Failed) 
 
 /** A button icon that grows with the font, since it's what tells the states apart. */
 @Composable
-fun buttonIconSize(): Dp = ButtonDefaults.IconSize * LocalDensity.current.fontScale
+fun buttonIconSize(): Dp = textIconSize(ButtonDefaults.IconSize)
 
 /** Sized for a button; [idle] should be too, with [buttonIconSize]. */
 @Composable
@@ -172,13 +172,14 @@ fun SpeechFailedNote(
     navigator: AppNavigator?,
     modifier: Modifier = Modifier,
     text: String? = null,
+    retryLabel: String = stringResource(R.string.audio_try_again),
 ) {
     Column(
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Once the day a cap gave comes, the note is the plain failure with its Try again.
+        // Once the day a cap gave comes, the note offers the retry.
         val refusal = limit?.takeUnless { limitLifted(it) }
         val words = refusal?.let { limitWords(it, LimitSubject.Help) }
         val reason = words?.run { title ?: line } ?: stringResource(R.string.audio_did_not_play)
@@ -199,7 +200,7 @@ fun SpeechFailedNote(
         // Beside the note's words, small, as the limit's Subscribe it takes the place of.
         if (onRetry != null && canRetrySpeech(limit)) {
             OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
-                Text(stringResource(R.string.audio_try_again))
+                Text(retryLabel)
             }
         }
         if (refusal != null && navigator != null) {

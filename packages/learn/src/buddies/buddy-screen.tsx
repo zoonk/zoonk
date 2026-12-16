@@ -18,6 +18,7 @@ import {
   useTransition,
 } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { type AppearanceBuddy, BuddyEditor } from "../appearance/buddy-settings";
 import {
   type TutorConversationContent,
@@ -36,6 +37,7 @@ import {
 import { BUDDY_COLUMN_CLASS, BuddyHeader } from "./buddy-header";
 import { type BuddyHrefs, BuddyNameMenu } from "./buddy-menu";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
+import { type ConversationDeletion, DeleteConversation } from "./delete-conversation";
 import { type LearnBuddy } from "./use-buddy-name";
 
 export { type BuddyConversation, type BuddyConversationList } from "./buddy-conversations";
@@ -62,6 +64,7 @@ export function useBuddyTutor(): TutorConversationContent {
 
 type BuddyScreenActions = {
   decidePlanChange: DecideTutorPlanChange;
+  deletion?: ConversationDeletion;
   saveBuddy: (buddy: AppearanceBuddy) => Promise<boolean>;
   tools: TutorToolActions;
 };
@@ -108,7 +111,14 @@ function useFocusComposerOnPointer() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    focusComposerOnPointer(ref.current);
+    const active = document.activeElement;
+
+    if (
+      !ref.current?.contains(active) &&
+      !active?.closest('[role="menu"], [role="alertdialog"], [role="dialog"]')
+    ) {
+      focusComposerOnPointer(ref.current);
+    }
   }, []);
 
   return ref;
@@ -164,6 +174,14 @@ export function BuddyScreen({
   status: BuddyStatusView;
 }) {
   const t = useExtracted();
+  const { visit } = usePageVisit();
+  const [deleting, setDeleting] = useState<{ id: string; visit: number } | null>(null);
+  const { deletion } = actions;
+
+  if (deleting && (deleting.id !== deletion?.id || deleting.visit !== visit)) {
+    setDeleting(null);
+  }
+
   const [editing, setEditing] = useState(false);
   const [browsing, setBrowsing] = useState(false);
   const columnRef = useFocusComposerOnPointer();
@@ -222,6 +240,12 @@ export function BuddyScreen({
           nameMenu={
             <BuddyNameMenu
               buddy={current}
+              deletion={
+                deletion && {
+                  disabled: deletion.disabled,
+                  open: () => setDeleting({ id: deletion.id, visit }),
+                }
+              }
               hrefs={hrefs}
               name={name}
               onConversations={
@@ -241,6 +265,15 @@ export function BuddyScreen({
         <BuddyConversationsDrawer list={conversations} onOpenChange={setBrowsing} open={browsing} />
       )}
 
+      {deletion && deleting?.id === deletion.id && deleting.visit === visit && (
+        <DeleteConversation
+          conversation={deletion}
+          key={deletion.id}
+          memory={hrefs.memory}
+          name={name}
+          onClose={() => setDeleting((shown) => (shown === deleting ? null : shown))}
+        />
+      )}
       {editing && (
         <BuddyEditor
           initial={{ glasses: current.glasses, kind: current.kind, name: current.name ?? "" }}

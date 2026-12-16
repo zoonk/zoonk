@@ -15,6 +15,7 @@ import {
 import { useFormatShare } from "../_utils/percent";
 import { useExamScreen } from "./exam-context";
 import { TargetCutoffRow } from "./target-cutoff";
+import { useWrongAnswerCost } from "./use-wrong-answer-cost";
 
 function Calibration() {
   const format = useFormatter();
@@ -41,12 +42,12 @@ function Calibration() {
       </ListRowDescription>
       {calibration.advice === "blankUnsure" && (
         <ListRowDescription>
-          {t("When you're not sure, leave it blank: those answers cost more than they earn.")}
+          {t("When you’re not sure, leave it blank: those answers cost more than they earn.")}
         </ListRowDescription>
       )}
       {calibration.advice === "keepAnswering" && (
         <ListRowDescription>
-          {t("When you're not sure, still answer: those answers earn points.")}
+          {t("When you’re not sure, still answer: those answers earn points.")}
         </ListRowDescription>
       )}
     </>
@@ -57,6 +58,7 @@ function useScoringRule(): { rule: string; title: string } | null {
   const t = useExtracted();
   const formatShare = useFormatShare();
   const { exam } = useExamScreen();
+  const cost = useWrongAnswerCost();
   const { rule, wrongPenalty } = exam.scoring;
 
   if (!rule) {
@@ -68,24 +70,21 @@ function useScoringRule(): { rule: string; title: string } | null {
       return {
         rule: t({
           description: '{share} is a percentage, like "25%".',
-          message: "Answer only when you're more than {share} sure.",
+          message: "Answer only when you’re more than {share} sure.",
           values: { share: formatShare(getBreakEven(wrongPenalty)) },
         }),
-        title:
-          wrongPenalty === 1
-            ? t("A wrong answer cancels a right one")
-            : t({
-                description: '{share} is a percentage, like "25%".',
-                message: "A wrong answer costs {share} of a right one",
-                values: { share: formatShare(wrongPenalty) },
-              }),
+        title: cost(wrongPenalty),
       };
     case "irt":
       return {
         rule: t(
           "Missing an easy question costs more than missing a hard one, so solve the easy ones first.",
         ),
-        title: t("Easy questions count more"),
+        title: t({
+          description: "The exam scoring rule for easy exam questions.",
+          id: "RrMj75",
+          message: "Easy questions count more",
+        }),
       };
     case "raw":
       return { rule: t("Answer every question."), title: t("Each right answer counts one point") };
@@ -187,7 +186,7 @@ export function useExamScoringRow(): { title: string } | null {
     return null;
   }
 
-  return { title: rule?.title ?? t("How the score works") };
+  return { title: t("How the score works") };
 }
 
 export function ExamScoringList() {

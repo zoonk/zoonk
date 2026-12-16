@@ -8,8 +8,7 @@ import {
   getGoalPreparationAccessFor,
 } from "@zoonk/core/lookahead/session-preparation";
 import { requestSetQuestionsFor } from "@zoonk/core/sets/set-questions";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
+import { settleEach } from "../../_shared/workflow-report";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 import { ensureGoalExamWordsStep } from "../../research/steps/exam-words-steps";
@@ -41,39 +40,21 @@ export type PreparationDecision =
     };
 
 async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions | null> {
+  "use step";
   const { goalId, userId } = access;
-  const { data, error } = await safeAsync(() => requestClaimQuestionsFor({ goalId, userId }));
-
-  if (error) {
-    logWarning(
-      `Could not decide the claim questions of goal ${goalId}; the next session decides.`,
-      error,
-    );
-
-    return null;
-  }
-
+  const data = await requestClaimQuestionsFor({ goalId, userId });
   return data.status === "start" ? { skillIds: data.skillIds } : null;
 }
 
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
+  "use step";
   const { goalId, userId } = access;
-
-  const { data, error } = await safeAsync(() => requestSetQuestionsFor({ goalId, userId }));
-
-  if (error) {
-    logWarning(
-      `Could not decide the challenge questions of goal ${goalId}; the next session decides.`,
-      error,
-    );
-
-    return null;
-  }
-
+  const data = await requestSetQuestionsFor({ goalId, userId });
   return data.status === "start" ? data : null;
 }
 
 async function hasListeningToPrepare({ goalId, userId }: ReadyAccess): Promise<boolean> {
+  "use step";
   const toPrepare = await listListeningPartsToPrepare({ goalId, userId });
   return Boolean(toPrepare && toPrepare.parts.length > 0);
 }
@@ -128,17 +109,20 @@ export async function decidePreparationStep(
   }
 
   await ensureGoalExamWordsStep(access.goalId, access.userId);
-  return decideReadyStep(access);
-}
 
-async function decideReadyStep(access: ReadyAccess): Promise<PreparationDecision> {
-  "use step";
-
-  const [claimQuestions, challengeQuestions, listening] = await Promise.all([
-    readClaimQuestions(access),
-    readChallengeQuestions(access),
+  const [{ claimQuestions, challengeQuestions }, listening] = await Promise.all([
+    settleEach({
+      challengeQuestions: readChallengeQuestions(access),
+      claimQuestions: readClaimQuestions(access),
+    }),
     hasListeningToPrepare(access),
   ]);
 
-  return { challengeQuestions, claimQuestions, goalId: access.goalId, listening, status: "ready" };
+  return {
+    challengeQuestions: challengeQuestions ?? null,
+    claimQuestions: claimQuestions ?? null,
+    goalId: access.goalId,
+    listening,
+    status: "ready",
+  };
 }

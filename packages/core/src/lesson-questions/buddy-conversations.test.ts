@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
+import { deleteBuddyConversation } from "./delete-buddy-conversation";
 import { getBuddyConversationGoalId } from "./get-buddy-conversation-goal";
 import { listBuddyConversations } from "./list-buddy-conversations";
 
@@ -115,8 +116,10 @@ describe("Buddy conversations", () => {
         ...turn,
         contextKind: "plan",
         contextSnapshot: {},
+        goalId: turn.threadId === otherGoalId ? otherGoal.id : goal.id,
         requestFingerprint: "fixture",
         requestId: randomUUID(),
+        status: "completed",
       })),
     });
 
@@ -167,9 +170,11 @@ describe("Buddy conversations", () => {
             contextKind: "plan",
             contextSnapshot: {},
             createdAt: movedAt,
+            goalId: goal.id,
             question: "Can you give another example?",
             requestFingerprint: "fixture",
             requestId: randomUUID(),
+            status: "completed",
           },
         },
         updatedAt: movedAt,
@@ -180,6 +185,19 @@ describe("Buddy conversations", () => {
     await expect(
       listBuddyConversations({ cursor: firstPage.nextCursor, goalId: goal.id }),
     ).resolves.toMatchObject({ conversations: [{ id: earlierIds[29] }], nextCursor: null });
+
+    await expect(
+      deleteBuddyConversation({ conversationId: boundary.id, goalId: goal.id }),
+    ).resolves.toStrictEqual({ status: "deleted" });
+
+    await expect(
+      listBuddyConversations({ cursor: firstPage.nextCursor, goalId: goal.id }),
+    ).resolves.toMatchObject({
+      conversations: [{ id: earlierIds[29] }],
+      currentId: latestId,
+      nextCursor: null,
+      status: "ready",
+    });
 
     await expect(
       listBuddyConversations({ cursor: firstPage.nextCursor, goalId: otherGoal.id }),

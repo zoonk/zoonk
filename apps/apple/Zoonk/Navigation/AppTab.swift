@@ -116,7 +116,7 @@ enum AppTab: Hashable {
     case .certificates: "rosette"
     case .exam: "graduationcap"
     case .speaking: "mic"
-    case .mindMaps: "point.3.connected.trianglepath.dotted"
+    case .mindMaps: ActionIcon.mindMap.rawValue
     case .mockExam: "timer"
     case .statistics: "chart.bar"
     case .stats(.level): "brain"

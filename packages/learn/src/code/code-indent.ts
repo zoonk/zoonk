@@ -34,10 +34,8 @@ export function indentWidth(indent: number): string {
  * `indent` steps in (`indentStep`), its extra rows `hang` more columns in. Its spaces stay in the text,
  * as a field needs them, pulled back by their own width.
  */
-export function wrapIndent(indent: number, hang = 0): React.CSSProperties | undefined {
-  if (indent + hang === 0) {
-    return undefined;
-  }
+export function wrapIndent(indent: number): React.CSSProperties {
+  const hang = 2;
 
   return {
     paddingInlineStart: `calc(${indentWidth(indent)} + ${hang}ch)`,

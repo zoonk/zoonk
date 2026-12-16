@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
+import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import {
   NO_SPEECH_CHECK_MODEL,
@@ -14,6 +15,7 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,6 +34,10 @@ import { appliedFixFixture } from "../../staff/content-fixes/_test-utils/applied
 import { toJson } from "../../staff/content-fixes/_utils/resolved-change";
 import { gradeSpokenAnswer } from "./grade-spoken-answer";
 import { matchSpokenAnswer } from "./spoken-answer-match";
+
+vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript", () => ({
+  transcribeWithAzureSpeech: vi.fn(async () => null),
+}));
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u;
 
@@ -555,18 +561,72 @@ describe(gradeSpokenAnswer, () => {
     );
   });
 
-  it("fails instead of grading when neither check can hear the answer", async () => {
+  it("admits a failed recording again only when the learner still has help left", async () => {
     const [step, user] = await Promise.all([createSpokenStep(), userFixture()]);
-    mockSession(user.id);
-
+    mockGuestSession(user.id);
+    const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
+    const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(new Error("OpenAI is down"));
     vi.mocked(assessPronunciation).mockRejectedValue(new Error("Gemini is down"));
 
-    await expect(
-      gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id }),
-    ).rejects.toThrow("Gemini is down");
-
+    await expect(send()).rejects.toThrow("Gemini is down");
     await expect(prisma.attempt.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+    const usage = await prisma.usageRecord.findFirstOrThrow({
+      where: { kind: "assist", userId: user.id },
+    });
+
+    expect(usage.releasedAt).not.toBeNull();
+    expect(usage.costMicros).toBeGreaterThan(0);
+    expect(usage.guestSpendMicros).toBe(usage.costMicros);
+
+    await usageRecordsFixture({
+      count: GUEST_OUT_OF_HELP.limit.limit,
+      createdAt: new Date(),
+      kind: "assist",
+      userId: user.id,
+    });
+
+    await expect(send()).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+    expect(gradingTranscriptions()).toHaveLength(1);
+    await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("returns the slip only for the graded take, never the saved verdict on a retry", async () => {
+    const [step, learner] = await Promise.all([createSpokenStep(), userFixture()]);
+    mockSession(learner.id);
+    const text = "How much is the tent?";
+    mockTranscript(text);
+    mockExplanation("Try rent.");
+
+    vi.mocked(transcribeWithAzureSpeech).mockResolvedValueOnce({
+      data: {
+        text,
+        words: text
+          .split(" ")
+          .map((word, index) => ({ endMs: (index + 1) * 200, startMs: index * 200, text: word })),
+      },
+    } as Awaited<ReturnType<typeof transcribeWithAzureSpeech>>);
+
+    const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
+    const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
+    const first = await send();
+
+    expect(first).toMatchObject({
+      grade: {
+        wordsToPractice: [
+          { heard: "tent", takeClip: { endMs: 1000, startMs: 800 }, text: "rent?" },
+        ],
+      },
+    });
+
+    const replay = await send();
+
+    expect(replay).toMatchObject({ grade: { wordsToPractice: [{ heard: "tent" }] } });
+
+    expect(replay.status === "graded" && replay.grade.wordsToPractice[0]).not.toHaveProperty(
+      "takeClip",
+    );
   });
 
   it("gives each word to practice its native audio, respelling and tip", async () => {
@@ -640,12 +700,84 @@ describe(gradeSpokenAnswer, () => {
     });
   });
 
+  it("shares tips only across matching verdicts, keeping each recording's own evidence on retry", async () => {
+    const step = await createSpokenStep();
+    const transcript = "How much is a Hent?";
+
+    const words = matchSpokenAnswer({
+      expected: TARGET_TEXT,
+      heard: transcript,
+      language: "en",
+    }).words;
+
+    const agreed = words.map((word) => ({ ...word, issue: null }));
+    const correct = { heard: null, issue: null, status: "correct" as const, text: "the" };
+    const rentOnly = agreed.with(3, correct);
+    const rent = { issue: null, status: "different" as const, text: "rent?" };
+
+    async function take(verdict: typeof agreed, explanation?: string) {
+      const user = await userFixture();
+      mockSession(user.id);
+      mockTranscript(transcript);
+      judgeHears({ transcript, words: verdict });
+
+      if (explanation) {
+        mockExplanation(explanation);
+      }
+
+      const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
+      const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
+      const result = await send();
+
+      await expect(send()).resolves.toStrictEqual(result);
+
+      return result;
+    }
+
+    const both = await take(agreed, "Treine the e rent.");
+    const one = await take(rentOnly, "Treine rent.");
+    const other = await take(rentOnly.with(4, { ...rent, heard: "Hand" }), "Ouvimos Hand.");
+    const same = await take(rentOnly.with(4, { ...rent, heard: "HENT" }));
+
+    const missed = await take(
+      rentOnly.with(4, { ...rent, heard: null, status: "missed" }),
+      "Faltou rent.",
+    );
+
+    expect(both).toMatchObject({ grade: { explanation: "Treine the e rent." } });
+    expect(one).toMatchObject({ grade: { explanation: "Treine rent." } });
+    expect(other).toMatchObject({ grade: { explanation: "Ouvimos Hand." } });
+
+    expect(same).toMatchObject({
+      grade: { explanation: "Treine rent.", wordsToPractice: [{ heard: "HENT" }] },
+    });
+
+    expect(missed).toMatchObject({
+      grade: { explanation: "Faltou rent.", wordsToPractice: [{ heard: null }] },
+    });
+
+    expect(explainSpokenAnswer).toHaveBeenCalledTimes(4);
+    await expect(prisma.answerExplanation.count({ where: { stepId: step.id } })).resolves.toBe(4);
+  });
+
   it("explains a mistake once and reuses it for the next learner who says the same thing", async () => {
     const [step, learner, nextLearner] = await Promise.all([
       createSpokenStep(),
       userFixture(),
       userFixture(),
     ]);
+
+    await prisma.answerExplanation.create({
+      data: {
+        explanation: "An older tip with no word verdict.",
+        language: "pt",
+        model: "test",
+        normalizedAnswer: "how much is the hent",
+        promptVersion: "test",
+        runId: crypto.randomUUID(),
+        stepId: step.id,
+      },
+    });
 
     mockSession(learner.id);
     mockTranscript("How much is the hent?");

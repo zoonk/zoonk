@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "f1543bda3e88876261fdd08aac0d07c3f48e8ff182d59e2daa5712c7e42c941c",
   "activities_guess_in_unit": "8e4fd02cdf89a5cf07450fe8a86d26c1f086224a072e63eda9b457c1870dee24",
   "answer_tag_correct": "c4b8771f2eded757d91eba533e1728625df8f0bd327cff542d6c34580c234e9e",
   "answer_tag_your_answer": "e2d74eae4f97ba4b7993ca040e596eac6fb95875cd4ffb5b18a42ec1064fe8ac",
@@ -10,7 +11,6 @@
   "belt_brown": "99c9ae410511a723b7d995f2877b0f36989c7e07ccc5861d8c3f4df27611380b",
   "belt_gray": "f6f257bde536fa8fa5d27ab0492fcddf89b7b29aed2649da62a761bedfccac53",
   "belt_green": "cc3a28fb4beb4cce6ff2a3420251fc19492b009c15ac98a881741e24fefc1992",
-  "belt_level_description": "615cc13b0a383b0a4a2b4dcaa1c0efcab160027c0257a5bcc5d440ccf869d018",
   "belt_level_words": "4d6697af1f98fd988d33946dbc6da6e391375b2f658d26ab02f43f105fcfdf2e",
   "belt_orange": "d6a7ba96fd26ba82f065cd3215da6778eeb866fbeef0dce2151aea6d355bbf33",
   "belt_purple": "319893cbdf2763b5d49e94ec09792531a6c904dad573300f743e1bf0879b26a0",
@@ -29,29 +29,29 @@
   "disclosure_expanded": "4513287709d2e39883fd436e4692d660daad062bc4acb01924839b34432d4c89",
   "exam_choice_counts_as_all": "97bb55fb3309cff3285c659865be65fce93e972358a72be6751b48727097acf9",
   "exam_choice_counts_as_both": "3276d89b7f72eaae8faaa55ae00cabec5f2d2c98a9276572799b634ac6aa3f30",
-  "exam_choice_left_out": "dd5c96a292dd846bf61c069abb1a922d7bad7a9e34af42ac5c114ebbba740441",
-  "exam_choice_left_out_several": "90d08f491f4e0cb9bf978faef311ecb067555d82b7dc4877c91b66d3f0e7d830",
+  "exam_choice_left_out": "ae5643d926f755217301fdb2ee846eb5ae2730a97782b104f96e70c5d91958c7",
+  "exam_choice_left_out_several": "5a07f08dd8ee0c45f10f40d6c23d11a40bc8aabf24acda30cbd17f357bbcd5f3",
   "exam_choice_pick_up_to": "d3968e178d549411ff8a536ae05f4976439c63cab2ba8c5c0c89c287f3fe7547",
   "field_characters_left": "7f5b99ae073d80df8aa4411f1cd9085fbf1a7f04483f4ec7e89badd267551985",
   "field_no_characters_left": "c603ac979410b905483439b614acfd695da0c2c40ceb0ce7ba54af422277df43",
   "gate_build_plan": "cb1a9fa56f656073d7dd4b8b4bbb0e506a4670843143bbd22f0763c1a249ca9f",
   "gate_log_in": "8da7ec76ed6463a841dfd016b5f9ab1915734d6b05d2278ff11cdf4e9b917e96",
   "gate_session_ended_description": "bac6db46879f921badef91fed73f4464b22025e98ab5878ada185b39a3ab91bf",
-  "gate_session_ended_title": "3ccb7a74af9a6d338dbc40d2c4db16a46949ff2b36e446ebde136734af9aab85",
+  "gate_session_ended_title": "84ad591b1686d0725ba50d0c7c43ccaa234776d44a43a78f1968f373aa9aaf28",
   "gate_sign_in_title": "a6421c2effe0a04fe7862525aca8a515c8889aac439d285f4d196284f9c1d074",
   "gate_start_goal": "8a949cb7ffb3425065fb702912b32263f02b8d3d62a11cabf9dd27db9fef16d0",
-  "gate_start_goal_description": "a13c847d4bf76d120cde7349c4df078701706bcb8c2dd7a91651dec2005b5087",
+  "gate_start_goal_description": "72343d2cf83ee5e35b8d314aebe37b9d0a5082a230f41369bd584f824fddf3fd",
   "gate_start_goal_title": "4002ac385485171eb5179f2389e184bb6aa2c7b6fd057ae4759cd739602eced0",
   "goal_with_variety": "f4f65b9fe207c18c27727bc4e2522753a5873f78e48a31e4f73b79bf4e2f6413",
   "lesson_summaries_title": "8a50eec5e7da82a28df0aca27d5581934afc1ca63c5a4c018e1fe9d46eaee3fd",
   "lessons_coming_up": "14f09091f3794a1e94b987491fae18c7ab62b07223d0235d292f8b72798a9c7b",
   "lessons_done": "d54118fe12fece3f3a2cbfba52b8b271a2619db9a7e8fc26e6595d7a17c8287a",
-  "lessons_in_your_plan": "dd0d3273764d9e27ffc56182184a57394c72d9b27eaf8f8482a761dc6b49e494",
+  "lessons_in_your_plan": "c9cd0b89388835d4c9e1b268f6c19a20072aa1168c4eb52cfeca5bb938b87b10",
   "lessons_position": "62af0460948077d161311e5f6a298ac8da1cdbd91ceb7aaadc6a71c84de5f9a3",
   "lessons_up_next": "f34b4b028add6df236f2fc282f9524ad084eeeed1497feb0acf7b9fcd168aada",
   "list_row_states": "0f759e672564a8c2f920b61d652ed9d0ac462a782cf0755c914f079d8088784c",
-  "load_failed_description": "40d0e376dcffe1ad1ab4c9645afd30ae9885d6f472cb6ba39578048ab4fabc93",
-  "load_failed_title": "e3d37a5701d23b860fe887277996fd5a639c61feb743960f50a383ad6c09c947",
+  "load_failed_description": "f9f66a997446e9154b4512a9691bfc5de6f91793ad2b0ded6432e6db1f6153f5",
+  "load_failed_title": "1c867ed803861be7518784baaee375da01ab65f5df0afa85e38a96c8880262f0",
   "load_failed_try_again": "8d4822a06a9ff6e75b1fb8d07b58721e6ce0c16eec918c53d3d6a493cba7d9aa",
   "navigation_back": "c87f72b19e753321c0ca1680616b845d57290545613d36a68675bb6726a9f585",
   "navigation_buddy": "55786c0dea8e03a472545e3bdbe72bc038e8d3bf8aa3f8b30e981bc0a52b048d",
@@ -68,26 +68,24 @@
   "navigation_user_menu": "4f613d8b08217e2667c9963e425b65d5a39c8108a7e4f9b2e5a8a0c0f51da8c0",
   "not_found_description": "695aed823345e1fad05b8e552ab35ddbf98b4b32c98d5e1a023565fe6aaa0493",
   "not_found_go_home": "b51d96521d940904cd026cebe60b053a0a6168e178267f1fb14d63e15a02f5e9",
-  "not_found_title": "77500c87e0e0c76b96c9a9c7edea8a9abc2a9bdb4458395d878d03cf6d3fb1c5",
+  "not_found_title": "3cdbfe71081c94eb2c8b7741168faece020790d2f313bcee79c9aec91bea47e3",
   "player_not_saved": "dcc80df6f2a5384c98cda80cfc2ab4e33039705f9514cef9749c87720ad56d9a",
-  "player_not_saved_description": "9b15bd53060a61cce195ea628f862ae918b2d967d0662d91c9822a67e9898efd",
+  "player_not_saved_description": "9cd03e4226c8366f3477826cf2a501c36c7b53f666b8678c8dbfc930e7001a1f",
   "suggestion_other_options": "b6b0b751198600382742a58649f052733f3b0241adc5e971227421948657943a",
-  "suggestion_save_failed": "9aca8605c468c764191eff43da8a238ec6c553833627b0753e98434a40e0a885",
+  "suggestion_save_failed": "a9f442a2395a87d9a1218152a1bc86c76c9e3952e7f92f825b7d8a3757bc431b",
   "suggestion_view": "743c145defd15c116fa22c75525a9a91b23f2113af5ef214a895f63ef25cd8a4",
   "task_leave": "950b4cd2095e47652c6ae141ea337527004653f31a3a8df7b95aad92ad56b593",
   "test_out_chapter": "d4e3832f5ccd7ac6af96e97af2c73ff1f98ea43481b153f8e4e06a2e7efa1300",
   "test_out_skip_chapter": "1d1445cd2ea7193f2406d08c06d0b8138864c6b6e061579d2970ce4edbd4fe47",
   "test_out_skip_unit": "81fe162a6814fc9446888890c7c3e7158edd0e854a77635180175816104620c0",
   "test_out_unit": "c0ac2011a9a6d38ebf408b5914c39241d3f64cbafb566b69c7572e42e9fa9b62",
-  "verdict_count_of": "c22f0ad0d658f5a72407a16ed5c870da2b3928b7489e082577d37086a4d754bb",
+  "verdict_count_of": "7337cb069067b38d2dcd1d605ce9db3017ec9c059a3d1a64245fa4faa6c1d588",
   "verdict_explain": "0caf278be13a7ed6b5dd0f0fed0dc33164e94b1712852ee33344cea792826643",
-  "verdict_fixed": "2ffe61a60272b91941364c5cdff795e3951b49c98b823062f1e54cbc8358c512",
-  "verdict_fixed_said": "fb5e948360418da5d0fe9bf78d77da71cf7dd4f1d38f23cc94e64b76086f703b",
-  "verdict_missing": "630f391a7422bd467113c441778b65e0c88f2e1b52c189a883fb775ee67404ed",
-  "verdict_right_answer": "7c5fd705233e0f0ef1b3399aaccb29a0a628c684b5fe74c522e286b1fa2377ea",
+  "verdict_fixed": "f2af0061f775f1ad7643c2df17ae5106a6ae196671819b546ed8bafc6560e065",
+  "verdict_missing": "aa1db6b8f444faf89eaef96dd900df58638cc8c32af696de3910d6ae30a98fb2",
   "verdict_saved": "d1f9230b5d4eb0003b5ca1f4dd98dd4e01b160deca7672525f5e54446911d6e6",
-  "verdict_saved_said": "95edd68c5914ac304bba3797ad35f360d652dcf64362c8c4a031e44fb471bdbf",
-  "verdict_streak": "d9c2dbf54bc4c0206ad620507abb03561378cbd39a45fc390695fe55a35519ba",
+  "verdict_saved_said": "deae27b228cb3e5760e5e1feeb2ec6e67308c53c79d28a8065e8feeebeb5a422",
+  "verdict_streak": "43af75562f155edccfa2c24bf26ae5a4477d1e65f7504e3d373843aae71802b9",
   "web_page_unavailable": "cde65fe8b0f7747667cde1f95931b65871c0808278467bd23d04b57fe233504b"
 }
 -->
@@ -115,7 +113,7 @@
     <string name="gate_log_in">Zaloguj się</string>
     <string name="gate_build_plan">Ułóż mi plan</string>
     <string name="gate_start_goal_title">Zacznij od celu</string>
-    <string name="gate_start_goal_description">Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel.</string>
+    <string name="gate_start_goal_description">Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel.</string>
     <string name="gate_start_goal">Nowy cel</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -129,8 +127,7 @@
     <string name="belt_red">Czerwony pas</string>
     <string name="belt_gray">Szary pas</string>
     <string name="belt_black">Czarny pas</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, poziom %2$s</string>
+    <string name="account_level">Poziom konta %1$s</string>
     <string name="belt_level_words">Poziom %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Poprawna</string>
@@ -138,7 +135,7 @@
     <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Twój strzał</string>
     <string name="load_failed_title">Nie udało się wczytać tej strony</string>
-    <string name="load_failed_description">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="load_failed_description">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="load_failed_try_again">Spróbuj ponownie</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">Zobacz</string>
@@ -147,9 +144,9 @@
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Wybierz maksymalnie %1$d.</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
-    <string name="exam_choice_left_out">Wybierz jedną opcję, by znalazła się w twoim planie.</string>
+    <string name="exam_choice_left_out">Wybierz jedną opcję, by znalazła się w twoim planie.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
-    <string name="exam_choice_left_out_several">Wybierz maksymalnie %1$d, aby uwzględnić je w planie.</string>
+    <string name="exam_choice_left_out_several">Wybierz maksymalnie %1$d, aby uwzględnić je w planie.</string>
     <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
     <string name="exam_choice_counts_as_both">Zajmuje oba miejsca</string>
     <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->
@@ -158,7 +155,7 @@
     <string name="disclosure_collapsed">Zwinięte</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_in_your_plan">W twoim planie</string>
+    <string name="lessons_in_your_plan">W twoim planie</string>
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -170,7 +167,7 @@
     <string name="test_out_unit">Pomiń ten dział, zaliczając test</string>
     <string name="test_out_skip_chapter">Zdaj test, aby pominąć resztę tego rozdziału.</string>
     <string name="test_out_skip_unit">Zdaj test, aby pominąć resztę tego działu.</string>
-    <string name="not_found_title">Nie udało się znaleźć tej strony</string>
+    <string name="not_found_title">Tej strony tu nie ma</string>
     <string name="not_found_description">Link może być nieaktualny lub zawierać literówkę.</string>
     <string name="not_found_go_home">Dziś</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -192,24 +189,22 @@
     <string name="player_not_saved_description">Niektóre odpowiedzi nie są jeszcze zapisane. Będziemy dalej próbować je zapisać, dopóki lekcja jest otwarta.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Jednostka: %1$s</string>
-    <string name="verdict_right_answer">Prawidłowa odpowiedź:</string>
-    <string name="verdict_missing">Brakuje:</string>
+    <string name="verdict_missing">Brakuje: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Zapisano</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
-    <string name="verdict_saved_said">Zapisano w zeszycie błędów</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
-    <string name="verdict_fixed">Poprawione</string>
-    <string name="verdict_fixed_said">Błąd poprawiony. Znika z twojego zeszytu błędów.</string>
+    <string name="verdict_saved_said">Zapisano w zeszycie błędów</string>
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
+    <string name="verdict_fixed">Poprawiony</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Wyjaśnienie</string>
-    <string name="verdict_count_of">%1$s z %2$s</string>
+    <string name="verdict_count_of">%1$s z %2$s</string>
     <plurals name="verdict_streak">
-        <item quantity="one">%d z rzędu bez błędu</item>
-        <item quantity="few">%d z rzędu bez błędu</item>
-        <item quantity="many">%d z rzędu bez błędu</item>
-        <item quantity="other">%d z rzędu bez błędu</item>
+        <item quantity="one">%d z rzędu bez błędu</item>
+        <item quantity="few">%d z rzędu bez błędu</item>
+        <item quantity="many">%d z rzędu bez błędu</item>
+        <item quantity="other">%d z rzędu bez błędu</item>
     </plurals>
     <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
     <plurals name="field_characters_left">

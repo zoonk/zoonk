@@ -11,9 +11,10 @@ export function buildSubjectContextSnapshot({
 }): SubjectScopeContext {
   return {
     chapters: syllabusSubject.chapters.map((chapter) => ({
-      lessonsDone: chapter.lessonsDone,
+      lessonsDone: chapter.lessonsDone - (chapter.lessonsKnown ?? 0),
+      lessonsKnown: chapter.lessonsKnown ?? 0,
       lessonsTotal: chapter.lessonsTotal,
-      state: chapter.state,
+      state: chapter.known ? "testedOut" : chapter.state,
       title: chapter.title,
     })),
     language,

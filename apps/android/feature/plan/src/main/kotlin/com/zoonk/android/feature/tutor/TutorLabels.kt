@@ -1,10 +1,29 @@
 package com.zoonk.android.feature.tutor
 
+import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.limitWords
+import java.util.Locale
+
+val LocalTutorResources = staticCompositionLocalOf<Resources?> { null }
+
+@Composable
+fun lessonTutorResources(language: String): Resources {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration, language) {
+        val localized = Configuration(configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+        context.createConfigurationContext(localized).resources
+    }
+}
 
 @Composable
 internal fun askLabel(

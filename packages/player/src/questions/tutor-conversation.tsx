@@ -17,6 +17,7 @@ import {
   LessonQuestionHostProvider,
   useLessonQuestionController,
 } from "./lesson-question-provider";
+import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 import { ConversationLog, type ConversationLogProps } from "./tutor-conversation-log";
 import { useConversationMissionMoment } from "./tutor-mission-moment";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
@@ -30,6 +31,7 @@ type TutorConversationProps = ConversationLogProps & {
   draft?: string;
   onAnswered?: () => void;
   onAsked?: () => void;
+  onConversationState?: (value: { id: string; busy: boolean; populated: boolean }) => void;
   placeholder: string;
   suggestions: readonly { id: string; label: string }[];
 };
@@ -88,6 +90,7 @@ function ConversationBody({
   missionMoment,
   onAnswered,
   onAsked,
+  onConversationState,
   placeholder,
   renderPlanChange,
   renderToolOffer,
@@ -98,6 +101,18 @@ function ConversationBody({
   const { canAskQuestions, load, state } = controller;
   const ready = state.loadStatus === "ready" && state.error !== "load";
   const empty = ready && state.questions.length === 0;
+
+  const busy =
+    state.creating !== null ||
+    state.activeQuestionId !== null ||
+    state.questions.some(isLessonQuestionAnswerInProgress);
+
+  const populated = ready && !empty;
+
+  useEffect(() => {
+    onConversationState?.({ busy, id: conversationId, populated });
+  }, [busy, conversationId, onConversationState, populated]);
+
   const offersSuggestions = useOffersSuggestions();
   const waiting = canAskQuestions && state.loadStatus === "idle" && state.error !== "load";
 

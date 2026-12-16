@@ -3,6 +3,7 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import {
   type MakeMindMapOutcome,
   makeMindMapAction,
@@ -71,7 +72,7 @@ function stampRefusal(refusal: Refusal): Refusal {
   return { ...refusal, limit: { ...refusal.limit, ...arrived } };
 }
 
-const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
+const LINK_CLASS = "text-foreground font-medium soft-link";
 
 const limitNotice = createOnDemand(() => import("./tool-limit-notice"));
 
@@ -104,7 +105,7 @@ function RefusalLine({ refusal, standalone }: { refusal: Refusal; standalone: bo
 
   return (
     <p className="text-destructive-text text-sm" role="alert">
-      {t("We couldn't start your map. Try again.")}
+      {t("We couldn’t start your map. Try again.")}
     </p>
   );
 }
@@ -157,12 +158,14 @@ export function MapMaker({
       const outcome: MakeMindMapOutcome | typeof LEFT =
         guest?.status === "ready"
           ? await untilNavigation(
-              makeMindMapAction({
-                clientKey: ask.clientKey,
-                language: locale,
-                sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
-                words: words || undefined,
-              }),
+              noteAppWrite(
+                makeMindMapAction({
+                  clientKey: ask.clientKey,
+                  language: locale,
+                  sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
+                  words: words || undefined,
+                }),
+              ),
             ).catch((): MakeMindMapOutcome => ({ status: "failed" }))
           : { status: "failed" };
 
@@ -222,7 +225,7 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
       <>
         <p className="text-muted-foreground" role="alert">
           {tMaker(
-            "The file this map came from isn't in your library anymore. Add it again to make the map.",
+            "The file this map came from isn’t in your library anymore. Add it again to make the map.",
           )}
         </p>
         <MapMaker defaultWords={words} />
@@ -236,9 +239,9 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
       const clientKey = unansweredRef.current ?? crypto.randomUUID();
       unansweredRef.current = clientKey;
 
-      const outcome = await untilNavigation(retryMindMapAction({ clientKey, id: mapId })).catch(
-        (): MakeMindMapOutcome => ({ status: "failed" }),
-      );
+      const outcome = await untilNavigation(
+        noteAppWrite(retryMindMapAction({ clientKey, id: mapId })),
+      ).catch((): MakeMindMapOutcome => ({ status: "failed" }));
 
       answer(outcome, () => setMissing(true));
     });

@@ -21,10 +21,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.PlanEffectDiff
-import com.zoonk.android.feature.plan.planChangeAppliedLine
 import com.zoonk.android.feature.plan.planChangeOfficialDateLine
 import com.zoonk.android.feature.plan.planChangeWords
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
@@ -49,13 +47,17 @@ internal fun TutorPlanChange(
     val replaced = change.status == PlanChange.Status.REPLACED || (waiting && !live)
     val words = planChangeWords(change)
     val deepen = change.deepen
+    val title = deepen?.topic ?: words.title
 
     OutlinedCard(modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    deepen?.topic ?: words.title,
-                    Modifier.semantics { heading() },
+                    title,
+                    Modifier.semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
                     color = if (replaced) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 )
@@ -64,9 +66,9 @@ internal fun TutorPlanChange(
                 }
             }
 
-            if (proposed) {
-                if (deepen == null) {
-                    PlanEffectDiff(change.effect, repriced = repriced)
+            if (proposed || change.status == PlanChange.Status.APPLIED) {
+                if (!proposed || deepen == null) {
+                    PlanEffectDiff(change.effect, repriced = proposed && repriced, title = title)
                 } else {
                     Column {
                         val anchor =
@@ -76,7 +78,7 @@ internal fun TutorPlanChange(
                                 ?.value
                                 ?.anchorLessonId
                         TutorDeepenRows(deepen, sameLesson = anchor != null && anchor.toString().equals(lessonId, ignoreCase = true))
-                        PlanEffectDiff(change.effect, repriced = repriced, summary = false)
+                        PlanEffectDiff(change.effect, repriced = repriced, summary = false, title = title)
                     }
                 }
             }
@@ -118,7 +120,7 @@ private fun statusLine(
         }
 
         PlanChange.Status.APPLIED -> {
-            planChangeAppliedLine(change.effect)
+            if (change.deepen != null) stringResource(R.string.plan_change_changed) else null
         }
 
         PlanChange.Status.DECLINED -> {
@@ -160,15 +162,14 @@ private fun Decisions(
             // "Change my plan" takes the room "Not now" leaves.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (change.canApply) {
-                    Button(
+                    OfferButton(
+                        label = stringResource(if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply),
                         onClick = { onDecide(Decision.APPLIED) },
                         modifier = Modifier.weight(1f),
                         enabled = !deciding,
                         focusableWhenDisabled = true,
-                        size = ButtonSize.Small,
-                    ) {
-                        ButtonLabel(stringResource(if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply))
-                    }
+                        filled = true,
+                    )
                 }
                 OutlinedButton(
                     onClick = { onDecide(Decision.DECLINED) },

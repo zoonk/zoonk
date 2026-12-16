@@ -552,7 +552,7 @@ struct LessonMapEnlarged: View {
         }
       }
       .background(Color.card)
-      .taskTitle(Text(model.map.title), maximumLines: 2)
+      .taskTitle(Text(model.map.title))
       .taskClose {
         Button(role: .close) {
           dismiss()

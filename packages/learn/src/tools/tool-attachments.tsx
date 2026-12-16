@@ -14,7 +14,7 @@ function OverBoundNote({ count }: { count: number }) {
 
   return (
     <p className="text-muted-foreground text-sm" role="status">
-      <a className="text-foreground font-medium underline underline-offset-4" href={signUp}>
+      <a className="text-foreground soft-link font-medium" href={signUp}>
         {t("Create a free account")}
       </a>{" "}
       {t({

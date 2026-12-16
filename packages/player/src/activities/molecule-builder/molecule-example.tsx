@@ -2,6 +2,7 @@
 
 import { type ElementCounts } from "@zoonk/core/library/activities/templates/_utils/chemistry";
 import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { MoleculeCanvas } from "./molecule-canvas";
@@ -20,6 +21,17 @@ function MoleculeStructure({
   const t = useExtracted();
   const nameOf = useAtomName();
   const describe = useBuildDescription();
+  const space = useSentenceSpace();
+
+  const caption = [
+    t({
+      description: "A complete sentence before the explanation of how to count chemical bonds.",
+      message: "{count, plural, one {# bond} other {# bonds}} in all.",
+      values: { count: bondTotal(structure) },
+    }),
+    structure.bonds.some((bond) => bond.order === 2) && t("A double bond counts as two."),
+    structure.bonds.some((bond) => bond.order === 3) && t("A triple bond counts as three."),
+  ];
 
   return (
     <>
@@ -34,11 +46,7 @@ function MoleculeStructure({
         showsBondStatus={showsBondStatus}
       />
 
-      <p className="text-muted-foreground text-sm">
-        {t("{count, plural, one {# bond} other {# bonds}} in all, counting a double bond as two.", {
-          count: bondTotal(structure),
-        })}
-      </p>
+      <p className="text-muted-foreground text-sm">{caption.filter(Boolean).join(space)}</p>
     </>
   );
 }

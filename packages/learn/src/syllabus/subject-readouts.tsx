@@ -18,6 +18,12 @@ function getCoverage(subject: SyllabusSubject): { known: number; studied: number
   return { known, studied };
 }
 
+/**
+ * How far into the subject as the headline ("36% study progress", or "40% done" where nothing is
+ * tested), what it rests on at the bar's end ("11 of 15 right"), and the bar under both. An exam
+ * subject out of the plan keeps its preparation, since the exam still tests it; any other subject
+ * out of it has nothing to show.
+ */
 export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
   const t = useExtracted();
   const formatShare = useFormatProgressShare();
@@ -44,13 +50,10 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
 
   return (
     <div className="flex flex-col gap-3" data-slot="subject-readouts">
-      <span className="text-readout text-4xl leading-none">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <BigQuantity>{headline}</BigQuantity>
-      </span>
-      <CoverageBar className="h-2" known={coverage.known} studied={coverage.studied} />
-      {mastery && mastery.answered > 0 && (
-        <span className="text-muted-foreground text-sm">
-          <BigQuantity>
+        {mastery && mastery.answered > 0 && (
+          <BigQuantity className="text-xl leading-none">
             {t({
               description:
                 'Beside a subject\'s preparation: how many of the questions the learner answered were right, like "11 of 15 right".',
@@ -58,8 +61,9 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
               values: { answered: mastery.answered, correct: mastery.correct },
             })}
           </BigQuantity>
-        </span>
-      )}
+        )}
+      </div>
+      <CoverageBar className="h-2" known={coverage.known} studied={coverage.studied} />
     </div>
   );
 }

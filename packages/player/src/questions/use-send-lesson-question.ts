@@ -14,7 +14,7 @@ import { getLessonQuestionContextInput } from "./lesson-question-request";
 import { getLessonQuestionScope } from "./lesson-question-scope";
 import { type LessonQuestionSessionAction } from "./lesson-question-sessions";
 import { type LessonQuestionState, type OfferedSuggestion } from "./lesson-question-state";
-import { doesLessonQuestionBlockNewQuestion } from "./lesson-question-status";
+import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 import { preloadTutorMarkdown } from "./tutor-markdown-preload";
 
 type PendingQuestionCreateRequest = {
@@ -104,7 +104,7 @@ export function useSendLessonQuestion({
         dispatchToContext({ action, context });
 
       const pendingRequest = pendingRequests.get(scope) ?? null;
-      const blocksNewQuestion = currentState.questions.some(doesLessonQuestionBlockNewQuestion);
+      const blocksNewQuestion = currentState.questions.some(isLessonQuestionAnswerInProgress);
 
       if (
         !canAskQuestions ||

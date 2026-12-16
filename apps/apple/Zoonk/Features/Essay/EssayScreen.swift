@@ -51,9 +51,7 @@ private struct EssayLoader: View {
     Group {
       switch essay.state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .lonePage()
+        PageLoading()
       case .empty, .failed(.notFound):
         // No question admitted yet: a link or a screen opened again shows the task, unasked.
         UnstartedWriting(blockId: blockId) { start in
@@ -63,7 +61,7 @@ private struct EssayLoader: View {
       case .failed:
         PageLoadFailure {
           Label {
-            Text("The question didn't load", tableName: "Essay", comment: "Loading failed")
+            Text("The question didn’t load", tableName: "Essay", comment: "Loading failed")
           } icon: {
             Image(systemName: "wifi.exclamationmark")
           }
@@ -100,9 +98,7 @@ private struct UnstartedWriting: View {
     Group {
       switch today.today.state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .lonePage()
+        PageLoading()
           .toolbar { close }
       case .loaded(.goal):
         if let stop = today.stop(blockID: blockId)?.stop {
@@ -125,6 +121,68 @@ private struct UnstartedWriting: View {
     ToolbarItem(placement: .cancellationAction) {
       Button(role: .close) { dismiss() }
     }
+  }
+}
+
+private struct DraftComparison: View {
+  let writer: EssayWriter
+  let other: String
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        Text("This answer changed on another device", tableName: "Essay")
+          .font(.headline)
+          .accessibilityAddTraits(.isHeader)
+        Text(
+          "The version you choose will replace the other one.", tableName: "Essay",
+          comment: "Choosing either draft replaces the other copy of the answer.")
+      }
+      Section {
+        answer(writer.text)
+      } header: {
+        Text("This device", tableName: "Essay", comment: "The draft being edited here.")
+      }
+      Section {
+        answer(other)
+      } header: {
+        Text("Other device", tableName: "Essay", comment: "The draft saved on another device.")
+      }
+    }
+    .bottomBar {
+      Button {
+        writer.useTheOther()
+      } label: {
+        Text(
+          "Use the other", tableName: "Essay",
+          comment:
+            "A choice between two versions of one written answer: replace what's typed here with the version saved on another device."
+        )
+      }
+      .buttonStyle(.outline)
+      Button {
+        Task { await writer.keepThisOne() }
+      } label: {
+        Text(
+          "Keep this one", tableName: "Essay",
+          comment:
+            "A choice between two versions of one written answer: keep what's typed on this device and save it over the other."
+        )
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
+  }
+
+  private func answer(_ text: String) -> some View {
+    Group {
+      if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        Text("Empty answer", tableName: "Essay", comment: "A draft the learner cleared.")
+      } else {
+        Text(verbatim: text)
+      }
+    }
+    .textSelection(.enabled)
   }
 }
 
@@ -168,7 +226,7 @@ private struct EssayContent: View {
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
-      .navigationTitle(WritingLabels.header(essay.writing.unit))
+      .taskTitle(Text(WritingLabels.header(essay.writing.unit)))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
@@ -198,65 +256,33 @@ private struct EssayContent: View {
         }
       }
       .sheet(item: $sheet) { sheet in
-        NavigationStack {
-          ZoonkList {
-            switch sheet {
-            case .question:
-              WritingQuestionBody(essay: essay)
-              WritingCriteriaList(writing: essay.writing)
-            case .criteria:
-              WritingCriteriaList(writing: essay.writing, detail: true)
-            }
-          }
-          .navigationTitle(
-            sheet == .question
-              ? essay.writing.title
-              : String(localized: "Grading criteria", table: "Essay")
-          )
-          .navigationBarTitleDisplayMode(.inline)
-          .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-              Button(role: .close) { self.sheet = nil }
-            }
+        DetailsSheet(
+          title: sheet == .question
+            ? Text(verbatim: essay.writing.title)
+            : Text("Grading criteria", tableName: "Essay")
+        ) {
+          switch sheet {
+          case .question:
+            WritingQuestionBody(essay: essay)
+            WritingCriteriaList(writing: essay.writing)
+          case .criteria:
+            WritingCriteriaList(writing: essay.writing, detail: true)
           }
         }
-        .presentationDetents(sheet == .question ? [.large] : [.medium, .large])
-        .zoonkSheet()
       }
       .feedbackSheet(
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "essay", reportType: .saveFailure), isReport: true
       )
-      .alert(
-        Text("This answer changed on another device", tableName: "Essay"),
-        isPresented: Binding(get: { writer.conflict != nil }, set: { _ in })
-      ) {
-        Button {
-          Task { await writer.keepThisOne() }
-        } label: {
-          Text(
-            "Keep this one", tableName: "Essay",
-            comment:
-              "A choice between two versions of one written answer: keep what's typed on this device and save it over the other."
-          )
+      .sheet(isPresented: Binding(get: { writer.conflict != nil }, set: { _ in })) {
+        if let other = writer.conflict {
+          DraftComparison(writer: writer, other: other.text)
+            .interactiveDismissDisabled()
+            .zoonkSheet()
         }
-        .keyboardShortcut(.defaultAction)
-        // A destructive role makes SwiftUI add Cancel, which leaves the draft unresolved.
-        Button {
-          writer.useTheOther()
-        } label: {
-          Text(
-            "Use the other", tableName: "Essay",
-            comment:
-              "A choice between two versions of one written answer: replace what's typed here with the version saved on another device."
-          )
-        }
-      } message: {
-        Text(
-          "Keep the version you're writing here, or switch to the other one.", tableName: "Essay")
       }
       .alert(
-        Text("Your answer isn't saved yet", tableName: "Essay"),
+        Text("Your answer isn’t saved yet", tableName: "Essay"),
         isPresented: $asksToLeave
       ) {
         Button(role: .cancel) {
@@ -269,7 +295,7 @@ private struct EssayContent: View {
           Text("Leave", tableName: "Essay")
         }
       } message: {
-        Text("It's kept on this device and saves when you're back online.", tableName: "Essay")
+        Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
       .onDisappear { finishing.leave() }
@@ -321,7 +347,6 @@ private struct EssayContent: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       if essay.isClosed {
         todayButton
@@ -337,6 +362,7 @@ private struct EssayContent: View {
         .keyboardShortcut(.defaultAction)
       }
     }
+    .lonePage()
   }
 
   private func resultPage(_ answer: WritingAnswer) -> some View {
@@ -345,7 +371,6 @@ private struct EssayContent: View {
         grade: answer.grade, prompt: essay.writing, text: answer.text,
         firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil)
     }
-    .lonePage()
     .bottomBar(note: resultNote) {
       if essay.isClosed {
         todayButton
@@ -380,13 +405,14 @@ private struct EssayContent: View {
         .disabled(finishing.isRunning)
       }
     }
+    .lonePage()
   }
 
   private var todayButton: some View {
     Button {
       router.showRoot(of: .today)
     } label: {
-      Text("Today", tableName: "Essay", comment: "Leaves a finished written task for Today")
+      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -404,7 +430,7 @@ private struct EssayContent: View {
 
     return BarNote(
       LocalizedStringResource(
-        "That didn't go through. Try again in a moment.", table: "Essay",
+        "That didn’t go through. Try again in a moment.", table: "Essay",
         comment: "Finishing or rewriting a written task failed"),
       action: .init(
         label: Text("Report", tableName: "Essay", comment: "Reports a save that keeps failing"),
@@ -493,7 +519,7 @@ struct WritingEditorPage: View {
           .accessibilityHidden(true)
       }
     }
-    .scenePadding(.horizontal)
+    .listMarginsPadding()
     .padding(.top, 8)
     .padding(.bottom, 4)
     .readableColumn(640)
@@ -508,6 +534,7 @@ struct WritingEditorPage: View {
       .buttonStyle(.mainAction)
       .disabled(!writer.canSend)
     }
+    .lonePage()
     .onAppear { writer.startTiming() }
     .onDisappear {
       writer.stopTiming()
@@ -539,7 +566,7 @@ struct WritingEditorPage: View {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "That didn't go through. Your text is still here. Try again in a moment.",
+          "That didn’t go through. Your text is still here. Try again in a moment.",
           table: "Essay", comment: "Grading failed"))
     case .grading:
       BarNote(
@@ -553,7 +580,7 @@ struct WritingEditorPage: View {
         tone: .status)
     case .idle where writer.saveFailed:
       BarNote(
-        LocalizedStringResource("Not saved yet. It's kept on this device.", table: "Essay"),
+        LocalizedStringResource("Not saved yet. It’s kept on this device.", table: "Essay"),
         tone: .status)
     case .idle:
       nil

@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +54,7 @@ import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
 import com.zoonk.android.feature.player.language.countWords
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.questions.ItemLine
+import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ListeningPlays
@@ -65,22 +64,20 @@ import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.PickRule
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.TrueFalseQuestion
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.TypedAnswerField
 import com.zoonk.android.feature.questions.isMulti
-import com.zoonk.android.feature.questions.trueFalseLabel
-import com.zoonk.android.ui.components.AnswerOption
-import com.zoonk.android.ui.components.AnswerOptionGroup
+import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.LocalMoreContrast
-import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MockExam
@@ -97,24 +94,33 @@ class MockAudio(
 )
 
 @Composable
-internal fun MockQuestionCard(
-    viewModel: MockRunnerViewModel,
+internal fun MockSupport(
     run: MockRun,
     question: MockQuestion,
 ) {
     val previous = run.questions.getOrNull(run.position - 1)
     val set = question.question.set
 
+    if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
+    if (!question.essay) ItemSupport(question.question)
+}
+
+@Composable
+internal fun MockQuestionCard(
+    viewModel: MockRunnerViewModel,
+    run: MockRun,
+    question: MockQuestion,
+    passageBeside: Boolean,
+) {
     val writing = question.writing.takeIf { question.essay }
     Column(Modifier.focusOnShow(question.itemId), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
+        if (!passageBeside) MockSupport(run, question)
         if (writing != null) {
             // A written test's question reads as a practice question does: its topic, then the support text and what to write.
-            Text(writing.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(writing.title)
             WritingQuestionBody(question.question.context, question.question.question)
         } else {
-            ItemSupport(question.question)
-            QuestionTitle(question.question.question)
+            if (question.question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question.question)
         }
         AnswerInput(viewModel, run, question)
     }
@@ -130,76 +136,48 @@ private fun AnswerInput(
     val locked = run.pending || !run.moves.canChange(run.position)
 
     when {
-        question.essay -> EssayAnswer(viewModel, run, draft, question.writing)
-        question.question.format == QuestionFormat.Numeric -> NumberAnswer(viewModel, question, draft, locked)
-        question.question.format == QuestionFormat.Typed -> WordAnswer(viewModel, draft, locked)
-        question.question.select.isMulti -> Picks(viewModel, question, draft, locked)
-        else -> Options(viewModel, run, question, draft, locked)
-    }
-}
-
-@Composable
-private fun Options(
-    viewModel: MockRunnerViewModel,
-    run: MockRun,
-    question: MockQuestion,
-    draft: MockDraft?,
-    locked: Boolean,
-) {
-    val words = run.view.trueFalseWords
-    val labels = question.question.options.orEmpty()
-
-    AnswerOptionGroup {
-        run.optionAnswers(question).orEmpty().forEachIndexed { index, option ->
-            AnswerOption(
-                marker = index + 1,
-                picked = option != null && draft?.answer == option,
-                result = null,
-                onClick = { viewModel.pickOption(index) },
-                enabled = !locked,
-            ) {
-                when (option) {
-                    is Answer.TrueFalse -> {
-                        ItemLine(trueFalseLabel(option.isTrue, words))
-                    }
-
-                    null -> {
-                        Text(
-                            stringResource(R.string.questions_leave_blank),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    else -> {
-                        ItemLine(labels[index])
-                    }
-                }
-            }
+        question.essay -> {
+            EssayAnswer(viewModel, run, draft, question.writing)
         }
-    }
-}
 
-@Composable
-private fun Picks(
-    viewModel: MockRunnerViewModel,
-    question: MockQuestion,
-    draft: MockDraft?,
-    locked: Boolean,
-) {
-    val picks = (draft?.answer as? Answer.Choices)?.indexes.orEmpty()
+        question.question.format == QuestionFormat.Numeric -> {
+            NumberAnswer(viewModel, question, draft, locked)
+        }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        question.question.select?.let { PickRule(it) }
-        AnswerOptionGroup {
-            question.question.options.orEmpty().forEachIndexed { index, label ->
-                AnswerOption(
-                    marker = index + 1,
-                    picked = index in picks,
-                    result = null,
-                    onClick = { viewModel.pickOption(index) },
-                    enabled = !locked,
-                    role = Role.Checkbox,
-                ) { ItemLine(label) }
+        question.question.format == QuestionFormat.Typed -> {
+            WordAnswer(viewModel, draft, locked)
+        }
+
+        question.question.format == QuestionFormat.TrueFalse -> {
+            TrueFalseQuestion(
+                statement = question.question.question,
+                words = run.view.trueFalseWords,
+                allowBlank = run.view.scoring == MockExam.Scoring.NET && !run.moves.mustAnswer,
+                check = null,
+                picked = if (draft?.blankPicked == true) Answer.DontKnow else draft?.answer,
+                enabled = !locked,
+                onAnswer = { answer ->
+                    if (answer is Answer.TrueFalse || !run.moves.mustAnswer) {
+                        viewModel.answer(answer)
+                    }
+                },
+            )
+        }
+
+        else -> {
+            val labels = question.question.options.orEmpty()
+            val select = question.question.select
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (select != null && select.isMulti) PickRule(select)
+                PickKeyOptions(count = labels.size, enabled = !locked, onPick = viewModel::pickOption) {
+                    ChoiceRows(
+                        options = labels,
+                        picked = draft?.answer.picks,
+                        enabled = !locked,
+                        multi = select.isMulti,
+                        onPick = viewModel::pickOption,
+                    )
+                }
             }
         }
     }
@@ -212,17 +190,6 @@ private fun NumberAnswer(
     draft: MockDraft?,
     locked: Boolean,
 ) {
-    val saved =
-        (draft?.answer as? Answer.Numeric)
-            ?.value
-            ?.let {
-                formatNumber(
-                    it,
-                    currentLocale(),
-                    NUMBER_DIGITS,
-                    grouping = false,
-                )
-            }.orEmpty()
     NumericAnswerField(
         entry = question.question.entry,
         unit = question.question.unit,
@@ -230,7 +197,7 @@ private fun NumberAnswer(
         enabled = !locked,
         onAnswer = viewModel::write,
         onSubmit = viewModel::answer,
-        initialText = saved,
+        initialValue = (draft?.answer as? Answer.Numeric)?.value,
     )
 }
 
@@ -327,10 +294,13 @@ internal fun QuestionCell(
     // A written test's questions are numbered, so two of them don't look the same.
     val writtenNumber = run.sectionPlace(question, index)?.takeIf { question.essay }?.number
     val number =
-        when {
-            writtenNumber != null -> stringResource(R.string.mock_question_number, writtenNumber)
-            question.essay -> stringResource(R.string.mock_written_part)
-            else -> stringResource(R.string.mock_question_number, question.number)
+        if (question.essay) {
+            writtenPlace(
+                question.writing,
+                question.question.area,
+            )
+        } else {
+            stringResource(R.string.mock_question_number, question.number)
         }
     val name = if (unsure) stringResource(R.string.mock_cell_unsure, number) else number
     val states = if (answered) stringResource(R.string.mock_cell_answered) else ""
@@ -449,8 +419,6 @@ internal fun ItemCountdown(
         Text(formatClock(remaining), style = MaterialTheme.typography.labelMedium.withTabularFigures())
     }
 }
-
-private const val NUMBER_DIGITS = 4
 
 /** The API's longest written answer. */
 private const val ESSAY_LINES = 10

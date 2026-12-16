@@ -30,6 +30,6 @@ final class PlanChangeEffectTests: XCTestCase {
 
     XCTAssertEqual(
       PlanChangeEffect.consequence(switched),
-      "Your next lessons will use the field's terms and cases. Finished lessons stay done.")
+      "Your next lessons will use the field’s terms and cases. Finished lessons stay done.")
   }
 }

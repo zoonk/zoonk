@@ -4,11 +4,7 @@ import { toIsoDate } from "../path/plan-date";
 
 function versionResult({ answer: { grade }, numericEligible, prompt }: WrittenSample) {
   if (numericEligible && grade.kind === "points") {
-    return {
-      decimals: getWritingDecimals(grade.max, [prompt.grading]),
-      max: grade.max,
-      range: grade.total,
-    };
+    return { decimals: getWritingDecimals(grade.max, [prompt.grading]), range: grade.total };
   }
 
   if (grade.zeroReason) {

@@ -54,6 +54,15 @@ class BarLinesTest {
     }
 
     @Test
+    fun backReplayAndAskShareALineWhenContinueNeedsTheWidth() {
+        val icon = BarSlot(48, glyph = true)
+        val slots = listOf(icon.copy(start = true), icon, BarSlot(160, main = true), icon.copy(ask = true))
+
+        assertEquals(listOf(listOf(0 to 48, 1 to 48, 3 to 48), listOf(2 to 288)), barLines(slots, 288, 8, false))
+        assertEquals(listOf(listOf(0 to 48, 1 to 48, 2 to 160, 3 to 48)), barLines(slots, 328, 8, false))
+    }
+
+    @Test
     fun aRoomyBarKeepsEachButtonAtItsOwnWidthOnOneLine() {
         val slots = listOf(BarSlot(110), BarSlot(160, main = true, ownLine = true))
 

@@ -1,3 +1,5 @@
+import { ANSWER_LINE } from "@zoonk/learn/_components/answer-tone";
+
 /**
  * What each color means inside an activity, on the web, Apple and Android alike. The rules are in
  * `zoonk-design/references/color.md`; this is their table for a canvas. A canvas takes a color for
@@ -44,7 +46,7 @@ export const ACTIVITY_COLOR = {
   placed: { solid: "bg-foreground text-background" },
   reward: { text: "text-brain-text" },
   right: {
-    box: "border-success ring-success ring-1 ring-inset",
+    box: ANSWER_LINE.right,
     soft: "bg-success/10",
     solid: "bg-success-text text-background",
     text: "text-success-text",

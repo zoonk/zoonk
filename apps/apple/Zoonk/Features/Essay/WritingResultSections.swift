@@ -18,9 +18,6 @@ struct WritingResultSections: View {
       WritingZeroSection(reason: zeroReason, firstDraft: firstDraft)
     }
 
-    if firstDraft != nil, grade.points == nil, grade.zeroReason == nil {
-      SectionTitle(Text("After feedback", tableName: "Essay"))
-    }
     WritingProgressSection(grade: grade)
     WritingNextStepSection(step: WritingNextStep(grade: grade, text: text), lines: prompt.lines)
     WritingCriteriaSection(grade: grade, prompt: prompt)
@@ -44,29 +41,24 @@ private struct WritingScoreHeading: View {
   let firstDraft: WritingResult?
 
   var body: some View {
-    if let firstDraft {
+    if let firstDraft, firstDraft.points != nil || firstDraft.zeroReason != nil {
       FlowLayout(spacing: 32, alignment: .bottom, rowSpacing: 12) {
-        if firstDraft.points != nil || firstDraft.zeroReason != nil {
-          VStack(alignment: .leading, spacing: 12) {
-            Chip(Text("First draft", tableName: "Essay"))
-            PointsReadout(
-              range: firstDraft.points?.total ?? WritingRange(high: 0, low: 0),
-              max: firstDraft.points?.max, decimals: firstDraft.points?.decimals)
-          }
-          .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 12) {
+          Chip(Text("First draft", tableName: "Essay"))
+          PointsReadout(
+            range: firstDraft.points?.total ?? WritingRange(high: 0, low: 0),
+            max: firstDraft.points?.max, decimals: firstDraft.points?.decimals)
         }
+        .accessibilityElement(children: .combine)
         VStack(alignment: .leading, spacing: 12) {
           Chip(Text("After feedback", tableName: "Essay"))
           readout
         }
         .accessibilityElement(children: .combine)
       }
-      Text("Your estimate uses first drafts on new questions, before feedback.", tableName: "Essay")
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
     } else {
       Chip(Text("Your answer", tableName: "Essay", comment: "Over a written answer's score"))
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 2) {
         readout
         Text("Estimated score", tableName: "Essay")
           .typeStyle(.note)
@@ -122,30 +114,13 @@ private struct WritingPointsSection: View {
             minimum: sameScale ? part?.share.map { $0 * points.max } : nil)
 
           if let part {
-            if !sameScale, let minimum = part.points {
-              let minimumLabel = WritingLabels.partPoints(minimum)
-              Group {
-                if let max = part.max {
-                  Text(
-                    "Minimum to pass the written test: \(minimumLabel) of \(WritingLabels.partPoints(max)) points in total",
-                    tableName: "Essay")
-                } else {
-                  Text(
-                    "Minimum to pass the written test: \(minimumLabel) points in total",
-                    tableName: "Essay")
-                }
-              }
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-            } else if let share = part.share {
-              let label = Text(
-                "Minimum to pass the written test: \(WritingLabels.share(share)) of the points",
-                tableName: "Essay")
-              if sameScale {
-                MinimumLegend(label)
-              } else {
-                label.typeStyle(.note).foregroundStyle(.mutedForeground)
-              }
+            let label = Text(
+              verbatim: [prompt.part, minimumText(part.minimum, max: part.max)].compactMap(\.self)
+                .joinedFacts())
+            if sameScale {
+              MinimumLegend(label)
+            } else {
+              label.typeStyle(.note).foregroundStyle(.mutedForeground)
             }
           }
         }
@@ -345,10 +320,10 @@ private struct WritingNextStepSection: View {
   private var limitText: String {
     lines.map {
       String(
-        localized: "Graders stop at line \(String($0)), so the rest isn't read.", table: "Essay")
+        localized: "Graders stop at line \(String($0)), so the rest isn’t read.", table: "Essay")
     }
       ?? String(
-        localized: "Graders stop at the line limit, so the rest isn't read.", table: "Essay")
+        localized: "Graders stop at the line limit, so the rest isn’t read.", table: "Essay")
   }
 
   /// A zeroed answer's step, by the rule it broke: the notice's rule shows above it, so the step is
@@ -527,7 +502,7 @@ private struct WritingCriteriaSection: View {
       }
 
       return String(
-        localized: "Graded by level. A points estimate isn't available for this answer yet.",
+        localized: "Graded by level. A points estimate isn’t available for this answer yet.",
         table: "Essay")
     }
 

@@ -8,8 +8,10 @@ import {
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { matchActivityCredit } from "../library/activities/match-attempts";
+import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { gradeChallengePath } from "../library/challenges/challenge-run";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
+import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
 import { type LessonStepAnswer } from "./contract";
@@ -20,10 +22,12 @@ import {
   type PlayableTeachingStepOf,
 } from "./playable-lesson";
 
+export { getStepSampleAnswer } from "./_utils/step-sample-answer";
+
 export type GradedStepAnswer = {
   score?: number;
   answerText: string | null;
-  /** The lesson's answer on a miss or a correct word-bank answer in another order; null for its own order. */
+  /** The lesson's answer on a miss or another correct word-bank answer; null for its own order. */
   correctAnswer: string | null;
   /** An activity's correct end state, drawn next to the learner's answer; null for other screens. */
   expected: ActivityExpected | null;
@@ -180,7 +184,9 @@ function describeExerciseAnswer({
         ? findOptionText(exercise.content.options, answer.selectedOptionId)
         : null;
     case "fillBlank":
-      return answer.userAnswers.join(", ");
+      return "template" in exercise.content
+        ? fillBlankSentence(exercise.content.template, answer.userAnswers)
+        : null;
     case "matchColumns":
       return answer.userPairs.map((pair) => `${pair.left} → ${pair.right}`).join("; ");
     case "translation":
@@ -249,9 +255,11 @@ export function toListeningStep({
 export function gradeStepAnswer({
   answer,
   language,
+  savedIsCorrect,
   step,
 }: {
   answer: LessonStepAnswer;
+  savedIsCorrect?: boolean;
   /** The lesson's language, which writes a number's unit in the answers' text. */
   language: string;
   step: PlayableLibraryStep;
@@ -261,7 +269,32 @@ export function gradeStepAnswer({
   }
 
   if (step.kind === "activity") {
-    return answer.kind === "activity" ? gradeActivity({ answer, language, step }) : null;
+    if (answer.kind !== "activity") {
+      return null;
+    }
+
+    if (
+      step.content.template === "timeline" &&
+      step.content.check.kind === "interaction" &&
+      answer.answer.kind !== "timeline"
+    ) {
+      // Earlier versions saved only the order. Keep the recorded verdict without inventing guesses.
+      if (answer.answer.kind !== "order" || savedIsCorrect === undefined) {
+        return null;
+      }
+
+      const ids = timelineOrder(step.content.fields.events);
+
+      return {
+        answerText: null,
+        correctAnswer: null,
+        expected: { answer: { ids, kind: "order" }, kind: "interaction" },
+        feedback: step.content.check.explanation,
+        isCorrect: savedIsCorrect,
+      };
+    }
+
+    return gradeActivity({ answer, language, step });
   }
 
   if (step.kind === "challenge") {

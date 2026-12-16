@@ -6,7 +6,8 @@ import { followSourceRedirects } from "./own-sources";
 import { type DocumentImage, hashDocument, isCutText, parseDocument } from "./parse-document";
 import { MAX_VISUAL_PAGES } from "./pdf-image-pages";
 import { NATIVE_FILE_TYPES, OFFICE_TYPES, readPublicFileCopy } from "./public-file-copy";
-import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
+import { SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { readUploadedBlob } from "./upload-blob";
 
 export type SourceDocument = {

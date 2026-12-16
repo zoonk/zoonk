@@ -43,7 +43,6 @@ function SubjectDetails({
                 })
               : questionsLabel
           }
-          mono
         >
           {format.number(subject.questions)}
         </DetailProperty>

@@ -7,8 +7,9 @@ import { EnterButton, EnterLink } from "../_components/enter-button";
 import { LimitMainLink, hasWayOn } from "../_components/help-limit-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { ChangeSaveError } from "../_components/save-error";
-import { isLongStop } from "../_components/stop-copy";
+import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
+import { useStopFocus } from "../_utils/use-stop-focus";
 import { findSetStop } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
@@ -17,8 +18,12 @@ import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 import { TodayExamOver } from "./today-exam-over";
 
-function useStartLabel({ status }: GoalStop): string {
+function useStartLabel({ kind, status }: GoalStop): string {
   const t = useExtracted();
+
+  if (kind === "mock" && status === "todo") {
+    return t("View test");
+  }
 
   return status === "active"
     ? t("Continue")
@@ -52,6 +57,8 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
+  const focus = useStopFocus();
+  const title = useStopTitle();
   const switching = useGoalSwitchPending();
   const open = actions.open({ setId, stop });
 
@@ -66,7 +73,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
     <>
       <OpeningWaitLine wait={wait} />
       {start.failed && (
-        <ChangeSaveError>{t("We couldn't open the next step. Try again.")}</ChangeSaveError>
+        <ChangeSaveError>{t("We couldn’t open the next step. Try again.")}</ChangeSaveError>
       )}
       {skip.failed && <ChangeSaveError />}
     </>
@@ -77,11 +84,23 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
       {stop.canSkip && isLongStop(stop) && <SkipButton disabled={start.isPending} skip={skip} />}
 
       {"href" in open ? (
-        <EnterLink enabled={!switching} href={open.href} lessonWritten={open.lessonWritten}>
+        <EnterLink
+          aria-description={title(stop)}
+          enabled={!switching}
+          href={open.href}
+          lessonWritten={open.lessonWritten}
+          ref={focus}
+        >
           {label}
         </EnterLink>
       ) : (
-        <EnterButton busy={start.isPending} disabled={skip.isPending} onClick={start.run}>
+        <EnterButton
+          aria-description={title(stop)}
+          busy={start.isPending}
+          disabled={skip.isPending}
+          onClick={start.run}
+          ref={focus}
+        >
           {label}
         </EnterButton>
       )}

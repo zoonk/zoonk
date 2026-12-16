@@ -64,7 +64,7 @@ struct TestOutScreen: View {
     case .loading where summary.summary.value != nil && goalId == nil:
       PracticeRedirect { hooks.navigate(.today) }
     case .loading:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .failed(let error):
       PracticeLoadFailureView(error: error) {
         guard let goalId else { return }
@@ -182,13 +182,23 @@ private struct TestOutResultView: View {
 
   private func resultPage(next: (() -> Void)?) -> some View {
     PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(title: title, detail: detail)
-      PracticeResultNumbers(facts: facts)
+      PracticeResultTitle(title: undone ? detail : title, detail: undone ? nil : detail)
+      VStack(alignment: .leading, spacing: 12) {
+        PracticeResultNumbers(
+          correct: stoppedEarly ? nil : result.correct, total: result.total, facts: facts)
+        if result.total > 0 {
+          Meter(
+            value: Double(stoppedEarly ? result.answered : result.correct),
+            total: Double(result.total)
+          )
+          .accessibilityHidden(true)
+        }
+      }
     } response: {
       if undo == .failed {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't put the lessons back. Try again.", table: "Practice",
+            "We couldn’t put the lessons back. Try again.", table: "Practice",
             comment: "Undoing a test-out's skip failed.")
         )
         .typeStyle(.body)
@@ -227,19 +237,13 @@ private struct TestOutResultView: View {
       ? LocalizedStringResource(
         "Your answers are saved", table: "Practice",
         comment: "A test's result after the learner stopped it early.")
-      : LocalizedStringResource("Not yet, and that's fine", table: "Practice")
+      : LocalizedStringResource(
+        "Your next lessons", table: "Practice",
+        comment: "How a test affects the lessons in the learner’s plan.")
   }
 
-  /// A test stopped early counts against all its questions, so a right answer never reads as all.
   private var facts: [String] {
-    guard stoppedEarly else {
-      return [
-        String(
-          localized: "\(result.correct) of \(result.total) right", table: "Practice",
-          locale: .appLanguage, comment: "A test-out's right answers out of its questions.")
-      ]
-    }
-
+    guard stoppedEarly else { return [] }
     return [
       String(
         localized: "\(result.answered) of \(result.total) answered", table: "Practice",

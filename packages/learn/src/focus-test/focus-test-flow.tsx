@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import {
   type OnboardingActions,
@@ -13,6 +14,7 @@ import { PlacementUnavailable } from "../onboarding/steps/placement-screens";
 import { PlacementWaiting, useWaitLeave } from "../onboarding/steps/placement-waiting";
 import { StepLoadFailed, StepLoading } from "../onboarding/steps/step-parts";
 import { useFirstQuestionShown, useTestAnalytics } from "../placement-test/use-test-analytics";
+import { type FocusSubmission, useSubmission } from "./focus-submission";
 import { type FocusTestActions } from "./focus-test-actions";
 import { type QuestionPhase } from "./focus-test-phase";
 import { type FocusTestPlanActions } from "./focus-test-proposal";
@@ -38,20 +40,41 @@ function FocusTestQuestion({
 }) {
   const t = useExtracted();
   const { sitting } = phase;
+  const [submitted, setSubmitted] = useState<FocusSubmission | null>(null);
+  const stored = useSubmission(phase);
+  const sent = submitted ?? stored;
+
+  const retry =
+    sent &&
+    (() => {
+      if ("stop" in sent) {
+        onStop();
+      } else {
+        onAnswer(sent.answer, sent.durationMs);
+      }
+    });
 
   return (
     <PlacementQuestionScreen
       answered={sitting.answered}
-      failures={phase.failures}
-      onAnswer={onAnswer}
+      failures={sent ? Math.max(1, phase.failures) : phase.failures}
+      submission={sent}
+      onRetry={retry ?? undefined}
+      onAnswer={(answer, durationMs) => {
+        setSubmitted({ answer, durationMs });
+        onAnswer(answer, durationMs);
+      }}
       onClose={onClose}
-      onStop={onStop}
+      onStop={() => {
+        setSubmitted({ stop: sitting.answered });
+        onStop();
+      }}
       pending={pending}
       question={phase.question}
       stopHint={
         sitting.hint === "manyUnknown"
           ? t(
-              "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
+              "Haven’t studied most of this yet? That’s fine. You can stop here and start learning.",
             )
           : undefined
       }
@@ -148,7 +171,7 @@ export function FocusTestFlow({
       case "question":
         return (
           <FocusTestQuestion
-            key={shown.question.itemId}
+            key={`${shown.sitting.id}:${shown.question.itemId}`}
             onAnswer={test.answer(shown)}
             onClose={() =>
               analytics.left({

@@ -240,13 +240,7 @@ export async function loadLessonCandidates(
   }));
 }
 
-type LessonIdentitySubjectInput = Omit<LessonIdentityRequest, "kind" | "ownerId" | "skills"> & {
-  skills: readonly { name: string }[];
-};
-
-export function toLessonIdentitySubject(
-  request: LessonIdentitySubjectInput,
-): LibraryIdentitySubject {
+function toLessonIdentitySubject(request: LessonIdentityRequest): LibraryIdentitySubject {
   return {
     goal: request.goal,
     item: {

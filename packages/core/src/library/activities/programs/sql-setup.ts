@@ -1,4 +1,5 @@
 import { type ActivityCell } from "../activity-expected-answer";
+import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "../answer-limits";
 import { MAX_QUERY_ROWS, capProgramText } from "./program-limits";
 
 type ColumnType = "integer" | "real" | "text";
@@ -8,6 +9,12 @@ export type SqlTable = {
   name: string;
   rows: readonly (readonly ActivityCell[])[];
 };
+
+export function queryColumnsFit(columns: readonly string[]): boolean {
+  return (
+    columns.length <= MAX_ANSWER_ITEMS && columns.every((name) => name.length <= MAX_ANSWER_TEXT)
+  );
+}
 
 export type SqlStatement = { params: ActivityCell[]; sql: string };
 

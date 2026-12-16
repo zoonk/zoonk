@@ -10,6 +10,7 @@ import {
   ListRowDescription,
   ListRowLink,
   ListRowTitle,
+  ListRowTrailing,
 } from "../_components/list-group";
 import {
   PageSection,
@@ -20,7 +21,6 @@ import {
 import { StepRow, StepRows } from "../_components/step-card";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate } from "../_utils/iso-date";
-import { useFormatScore } from "../essay/essay-labels";
 import { useWritingTaskTitle } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStanding } from "./subject-written-standing";
@@ -37,7 +37,7 @@ export function findWrittenSubject({
   subject,
 }: {
   practice: WrittenPractice | null;
-  subject: SyllabusSubject;
+  subject: Pick<SyllabusSubject, "writtenPart">;
 }): WrittenSubject | null {
   return practice?.subjects?.find(({ points }) => subject.writtenPart === points.name) ?? null;
 }
@@ -107,11 +107,7 @@ function WrittenTrend({ written }: { written: WrittenSubject }) {
     <PageSection>
       <PageSectionHeader>
         <PageSectionTitle>{t("Your progress")}</PageSectionTitle>
-        <PageSectionDetail className="font-mono">
-          {t("{count, plural, one {last answer} other {last # answers}}", {
-            count: samples.length,
-          })}
-        </PageSectionDetail>
+        <PageSectionDetail className="font-mono">{t("Latest answer")}</PageSectionDetail>
       </PageSectionHeader>
       <StepRows>
         <TrendRow
@@ -153,36 +149,56 @@ function useLineFact() {
   };
 }
 
-/** A levels answer's result: how many criteria are complete. A points answer shows its range instead. */
-function useVersionResult() {
+type Versions = { after: string | null; first: string };
+
+/** An answer's result, and its latest rewrite's when both were graded the same way. */
+function useAnswerVersions() {
+  const formatRange = useFormatPointsRange();
+
+  return function answerVersions({ criteria, decimals, latestRewrite, range }: WrittenAnswer): {
+    criteria: Versions | null;
+    points: Versions | null;
+  } {
+    const rewrite = latestRewrite ?? null;
+
+    return {
+      criteria:
+        criteria && !range
+          ? {
+              after: rewrite?.criteria ? String(rewrite.criteria.complete) : null,
+              first: String(criteria.complete),
+            }
+          : null,
+      points: range && {
+        after: rewrite?.range ? formatRange(rewrite.range, { decimals: rewrite.decimals }) : null,
+        first: formatRange(range, { decimals }),
+      },
+    };
+  };
+}
+
+/** "2 → 21": the first draft, then its latest rewrite. Screen readers hear which is which. */
+function VersionScores({
+  format,
+  versions: { after, first },
+}: {
+  format: (score: string) => string;
+  versions: Versions;
+}) {
   const t = useExtracted();
 
-  const formatRange = useFormatPointsRange();
-  const formatScore = useFormatScore();
+  if (after === null) {
+    return format(first);
+  }
 
-  return function versionResult({
-    criteria,
-    decimals,
-    max,
-    range,
-  }: Pick<WrittenAnswer, "criteria" | "decimals" | "max" | "range">): string | null {
-    if (range) {
-      const score = formatRange(range, { decimals, kind: "estimate" });
-
-      return max === undefined
-        ? t("{points} points", { points: score })
-        : t("{range} of {max}", { max: formatScore(max), range: score });
-    }
-
-    return criteria
-      ? t({
-          description:
-            "A past written answer graded by level: how many of its criteria were fully met, out of all of them.",
-          message: "{complete} of {total} criteria complete",
-          values: { complete: String(criteria.complete), total: String(criteria.total) },
-        })
-      : null;
-  };
+  return (
+    <>
+      <span aria-hidden="true">{format(`${first} → ${after}`)}</span>
+      <span className="sr-only">
+        {`${t("First draft")}: ${format(first)}. ${t("After feedback")}: ${format(after)}`}
+      </span>
+    </>
+  );
 }
 
 function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
@@ -190,23 +206,28 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
   const formatDate = useFormatIsoDate();
   const lineFact = useLineFact();
   const writingTitle = useWritingTaskTitle();
-  const versionResult = useVersionResult();
-  const first = versionResult(answer);
-  const rewrite = answer.latestRewrite && versionResult(answer.latestRewrite);
+  const versions = useAnswerVersions()(answer);
 
   return (
     <ListRowLink href={href}>
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{answer.title}</ListRowTitle>
-          {first && (
-            <ListRowDescription className="tabular-nums">
-              <FactSegments facts={[rewrite && t("First draft"), first]} />
-            </ListRowDescription>
-          )}
-          {rewrite && (
-            <ListRowDescription className="tabular-nums">
-              <FactSegments facts={[t("After feedback"), rewrite]} />
+          {/* Its own line: as a trailing value it would squeeze the title on a phone. */}
+          {versions.criteria && (
+            <ListRowDescription>
+              <VersionScores
+                format={(complete) =>
+                  t({
+                    description:
+                      "A past written answer graded by level: how many of its criteria were fully met, out of all of them.",
+                    message:
+                      "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}",
+                    values: { complete, total: answer.criteria?.total ?? 0 },
+                  })
+                }
+                versions={versions.criteria}
+              />
             </ListRowDescription>
           )}
           <ListRowDescription>
@@ -223,6 +244,11 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
             />
           </ListRowDescription>
         </ListRowContent>
+        {versions.points && (
+          <ListRowTrailing className="font-mono text-xs">
+            <VersionScores format={String} versions={versions.points} />
+          </ListRowTrailing>
+        )}
       </ListRowBody>
     </ListRowLink>
   );

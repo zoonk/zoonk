@@ -1,5 +1,5 @@
 import { sql } from "@zoonk/db";
-import { PDF_CONTENT_TYPE } from "../source-contract";
+import { PDF_CONTENT_TYPE } from "../source-limits";
 
 const MIN_READABLE_TEXT_LENGTH = 200;
 
