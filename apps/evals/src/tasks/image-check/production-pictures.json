@@ -1,0 +1,609 @@
+[
+  {
+    "alt": "A street grid where Pickup sits 2 blocks east and 5 blocks north of Start, with guide lines marking each distance.",
+    "id": "grid-miscounted-blocks",
+    "imageFile": "production-grid-miscounted-blocks.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "Start", "target": "next to the start dot" },
+        { "text": "Pickup", "target": "next to the pickup dot" },
+        { "text": "2 blocks east", "target": "below the horizontal measuring line" },
+        { "text": "5 blocks north", "target": "beside the vertical measuring line" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Pickup is two blocks east and five blocks north of Start",
+      "focalObject": "a simple top-down street grid with north up and east to the right, a Start dot near the lower left, and a Pickup dot two blocks east and five blocks north of the Start dot, with no diagonal arrow and no route marked on the streets",
+      "supportingObjects": [
+        "a horizontal measuring line with short end ticks below the grid, spanning from the Start dot's north-south street to the Pickup dot's north-south street",
+        "a vertical measuring line with short end ticks to the right of the grid, spanning from the Start dot's east-west street to the Pickup dot's east-west street"
+      ]
+    }
+  },
+  {
+    "alt": "A fingertip presses the thickest string right beside the first metal strip, on the side toward the tuning pegs.",
+    "id": "arrows-point-away",
+    "imageFile": "production-arrows-point-away.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "first fret", "target": "on the first thin fret strip nearest the tuning pegs" },
+        {
+          "text": "toward tuning pegs",
+          "target": "next to the arrow pointing toward the tuning pegs"
+        },
+        {
+          "text": "toward guitar body",
+          "target": "next to the arrow pointing toward the guitar body"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "A fingertip presses the thickest string just on the tuning-peg side of the first fret, close to the fret strip and not on top of it",
+      "focalObject": "a close-up of a guitar neck with tuning pegs visible at one end and all six strings visible, the thickest string highlighted in an accent color, a fingertip pressing that thickest string just beside the first thin fret strip nearest the tuning pegs, on the tuning-peg side of the strip",
+      "supportingObjects": [
+        "two arrows along the neck, one pointing toward the tuning pegs and one pointing toward the guitar body"
+      ]
+    }
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right.",
+    "id": "guitar-five-strings-for-six",
+    "imageFile": "production-guitar-five-strings-for-six.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "1", "target": "pointing at the string 1, the thickest string on the left" },
+        { "text": "2", "target": "pointing at the string 2, second from the thickest side" },
+        { "text": "3", "target": "pointing at the string 3, third from the thickest side" },
+        { "text": "4", "target": "pointing at the string 4, fourth from the thickest side" },
+        { "text": "5", "target": "pointing at the string 5, second-thinnest string" },
+        { "text": "6", "target": "pointing at the string 6, the thinnest string on the right" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings are spaced across the neck and decrease in thickness from left to right",
+      "focalObject": "a front-facing guitar neck shown upright with six clearly separated vertical strings getting visibly thinner from left to right, the thickest string on the left and the thinnest string on the right",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A street grid where Pickup sits on the same street, 3 blocks north of Start, with a note saying 0 blocks east.",
+    "id": "empty-note-card",
+    "imageFile": "production-empty-note-card.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "Start", "target": "next to the lower dot on the vertical street" },
+        { "text": "Pickup", "target": "next to the upper dot on the same vertical street" },
+        { "text": "3 blocks north", "target": "next to the vertical measuring line" },
+        { "text": "0 blocks east", "target": "in a small note near the bottom of the grid" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Pickup sits on the same street, 3 blocks north of Start, with 0 blocks east between them",
+      "focalObject": "a street grid with a vertical street, a Start pin at the bottom of the street and a Pickup pin directly above it on the same street, three blocks apart",
+      "supportingObjects": ["a small blank note card beside the Pickup pin"]
+    }
+  },
+  {
+    "alt": "Grid with P at (1,1), Q at (2,4), R at (5,3); one arrow goes from P to Q, and a second goes from Q to R.",
+    "id": "grid-points-off-coordinates",
+    "imageFile": "production-grid-points-off-coordinates.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "P=(1,1)", "target": "next to point P" },
+        { "text": "Q=(2,4)", "target": "next to point Q" },
+        { "text": "R=(5,3)", "target": "next to point R" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The tip of the first arrow meets the tail of the second arrow at point Q",
+      "focalObject": "a coordinate grid of equal squares with a point P, a point Q and a point R, an arrow from P to Q and an arrow from Q to R joined tip to tail",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Odcinek od punktu (−2, 1) do (4, 3) z pełnymi kropkami na końcach i przerywanymi liniami do osi x przy −2 i 4.",
+    "id": "segment-ends-off-ticks",
+    "imageFile": "production-segment-ends-off-ticks.webp",
+    "language": "pl",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "x", "target": "at the right end of the horizontal axis" },
+        { "text": "y", "target": "at the top end of the vertical axis" },
+        {
+          "text": "-2",
+          "target": "under the foot of the left dashed vertical line on the horizontal axis"
+        },
+        {
+          "text": "4",
+          "target": "under the foot of the right dashed vertical line on the horizontal axis"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "focalObject": "a coordinate plane with a horizontal x-axis and a vertical y-axis crossing at the origin, with small tick marks at every unit along both axes, a straight segment sloping upward to the right with a solid dot at each end, the left end two units to the left of the origin and one unit above the x-axis and the right end four units to the right of the origin and three units above the x-axis, and a dashed vertical line dropping from each end of the segment down to the x-axis",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Separated upper and lower tooth rows, with a prepared lower back tooth marked and the upper row labeled as the opposing arch.",
+    "id": "prepared-tooth-wrong-pointer",
+    "imageFile": "production-prepared-tooth-wrong-pointer.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "Upper arch", "target": "next to the upper row of teeth" },
+        { "text": "Lower arch", "target": "next to the lower row of teeth" },
+        { "text": "Prepared tooth", "target": "next to the shorter ground-down lower back tooth" },
+        { "text": "Opposing arch", "target": "next to the upper row of teeth on the other side" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The upper arch is positioned above the lower arch with a clear vertical gap between them",
+      "focalObject": "two separated gray dental scan models of teeth, an upper curved row of teeth above a lower curved row of teeth, seen from the front at a three-quarter angle, with one lower back tooth ground down shorter than the others",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Em cima, S liga a A e A a T; embaixo, S liga a B, B a C e C a T; à direita, X ligado a Y, separado do resto.",
+    "id": "graph-both-nodes-x-and-y",
+    "imageFile": "production-graph-both-nodes-x-and-y.webp",
+    "language": "pt",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "S", "target": "on the leftmost vertex of the main cluster" },
+        { "text": "A", "target": "on the upper-middle vertex of the main cluster" },
+        { "text": "B", "target": "on the lower-left vertex of the main cluster" },
+        { "text": "C", "target": "on the lower-right vertex of the main cluster" },
+        { "text": "T", "target": "on the rightmost vertex of the main cluster" },
+        {
+          "text": "X e Y",
+          "target": "on the left and right vertices of the separate pair on the far right, in that order"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The main cluster on the left and the separate pair on the right have no line between them",
+      "focalObject": "a service network graph on a plain light background with seven round vertices joined by plain straight lines with no arrows, all lines drawn the same with none highlighted: a leftmost vertex joined to an upper-middle vertex and to a lower-left vertex, the upper-middle vertex joined to the rightmost vertex of the main cluster, the lower-left vertex joined to a lower-right vertex and the lower-right vertex joined to the rightmost vertex of the main cluster, and a separate pair of vertices far to the right joined only to each other, the left vertex of the pair on the left and the right vertex of the pair on the right",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A park from above with two side-by-side 40-foot arrows between gate and fountain, one pointing east and one pointing west.",
+    "id": "one-way-arrows-two-heads",
+    "imageFile": "production-one-way-arrows-two-heads.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "40 feet", "target": "next to the right-pointing arrow" },
+        { "text": "40 feet", "target": "next to the left-pointing arrow" },
+        { "text": "E", "target": "on the small compass" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The right-pointing arrow runs from the gate on the left to the fountain on the right, and the left-pointing arrow runs back from the fountain to the gate",
+      "focalObject": "an overhead plan of a small park with a gate on the left and a fountain on the right, with two straight arrows between them slightly offset from each other, one pointing right and one pointing left",
+      "supportingObjects": ["a small compass with E pointing right"]
+    }
+  },
+  {
+    "alt": "Pagina con un rettangolo largo 40 mm e alto 20 mm vicino al bordo sinistro e una linea tratteggiata «Centro della pagina».",
+    "id": "rectangle-40-by-20-drawn-tall",
+    "imageFile": "production-rectangle-40-by-20-drawn-tall.webp",
+    "language": "it",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "40 mm", "target": "on the horizontal dimension arrow below the blue rectangle" },
+        { "text": "20 mm", "target": "on the vertical dimension arrow beside the blue rectangle" },
+        { "text": "Centro della pagina", "target": "next to the vertical dashed guide line" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The blue rectangle is near the left edge of the white page while the dashed guide line runs down the page's center",
+      "focalObject": "a white vertical page with a blue rectangle near its left edge, a horizontal dimension arrow below the rectangle and a vertical dimension arrow beside the rectangle",
+      "supportingObjects": ["a vertical dashed guide line in the center of the page"]
+    }
+  },
+  {
+    "alt": "Vetor com 18, 42, 67 e 91 nas posições 0 a 3, cada valor com seta para a posição seguinte, e o 9 entrando na posição 0.",
+    "id": "array-missing-last-shift",
+    "imageFile": "production-array-missing-last-shift.webp",
+    "language": "pt",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "18", "target": "on the first box from the left" },
+        { "text": "42", "target": "on the second box from the left" },
+        { "text": "67", "target": "on the third box from the left" },
+        { "text": "91", "target": "on the fourth box from the left" },
+        { "text": "9", "target": "next to the entry arrow above the first box" },
+        { "text": "0 1 2 3 4 5", "target": "under the six boxes from left to right" }
+      ],
+      "layout": "single",
+      "motion": "thin curved dashed arrows above the first four boxes pointing right to the next box, and a thin curved dashed arrow from above pointing down into the first box",
+      "relation": "The entering value comes from above into the first box while each stored value shifts one box to the right",
+      "focalObject": "six adjacent rectangular boxes in a horizontal row on a white background, the first four boxes containing values and the last two boxes empty",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "An airplane banked right; Lift points up-right, its dashed upward part matches a downward Weight arrow, and its dashed sideways part points right.",
+    "id": "plane-banks-other-way",
+    "imageFile": "production-plane-banks-other-way.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        { "text": "Steady altitude", "target": "beside the level horizon" },
+        { "text": "Steady speed", "target": "beside the airplane" },
+        { "text": "Lift", "target": "next to the solid diagonal arrow" },
+        { "text": "Vertical component", "target": "next to the dashed vertical arrow" },
+        { "text": "Weight", "target": "next to the downward arrow" },
+        { "text": "Horizontal component", "target": "next to the dashed horizontal arrow" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The up-pointing dashed arrow and the down-pointing arrow are the same length and opposite directions, and the solid diagonal arrow lies between the up and right dashed arrows",
+      "focalObject": "a rear view of an airplane banked to the right above a straight level horizon, with one solid diagonal arrow pointing up and to the right, one dashed arrow pointing straight up, one dashed arrow pointing straight right, and one solid arrow pointing straight down, all starting at the airplane's center",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Shoppers reach for goods on shelves while a delivery truck brings supplies and a factory's costs rise.",
+    "id": "supply-arrows-reversed",
+    "imageFile": "production-supply-arrows-reversed.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [],
+      "layout": "single",
+      "motion": "one thin dashed arrow rising steeply up above the factory",
+      "relation": "The truck sits between the store shelves and the factory, linking the factory to the shoppers reaching in the store",
+      "focalObject": "a wide small scene with adult shoppers reaching for packaged goods on tall store shelves on the left, a delivery truck loaded with boxes in the middle bringing supplies toward the store, and a factory building with a chimney on the right",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A cloudy bottom band, a thin line above it and a clear band on top, with a temperature line that cools, then holds steady, then warms going up.",
+    "id": "temperature-line-warms-early",
+    "imageFile": "production-temperature-line-warms-early.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [
+        {
+          "text": "1",
+          "target": "pointing at the the lowest band, full of clouds, starting at the ground"
+        },
+        {
+          "text": "2",
+          "target": "pointing at the the thin horizontal line at the top of the cloudy band"
+        },
+        { "text": "3", "target": "pointing at the the tall clear band above the thin line" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "a red graph line runs vertically across the scene, slanting leftward through the cloudy layer, extending straight upward across the dividing line into the lower clear band, and slanting rightward in the upper clear band",
+      "focalObject": "a vertical cross-section of the atmosphere above a flat strip of green ground, divided into a lower sky band filled with white clouds and an upper tall sky band of clear blue air by a thin horizontal line",
+      "supportingObjects": [
+        "a continuous red profile line showing temperature changes from the ground to the top of the atmospheric column"
+      ]
+    }
+  },
+  {
+    "alt": "Una fascia arancione copre un cerchio blu, che copre una stella nera. Di ogni forma si vede una parte.",
+    "id": "named-colors-changed",
+    "imageFile": "production-named-colors-changed.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "labels": [],
+      "layout": "single",
+      "motion": null,
+      "relation": "The orange band overlaps the blue circle, which overlaps the black star, all in the same area",
+      "focalObject": "three solid opaque overlapping shapes on a white background: a horizontal orange rectangular band in front, a blue circle in the middle behind the band, and a black five-pointed star behind the circle, each shape partially visible",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Tabela com posições de 0 a 9; só a posição 4 aponta para a lista 14 → 34 → 64 → fim.",
+    "id": "array-with-slot-numbers",
+    "imageFile": "production-array-with-slot-numbers.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "4", "target": "on the fifth slot of the vertical array" },
+        { "text": "14", "target": "inside the first node of the linked list" },
+        { "text": "34", "target": "inside the second node of the linked list" },
+        { "text": "64", "target": "inside the third node of the linked list" },
+        { "text": "fim", "target": "at the tip of the arrow extending from the third node" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "a pointer arrow extends from the fifth slot of the vertical column to the first node of the horizontal linked list",
+      "focalObject": "a vertical column divided into ten stacked rectangular slots, with the fifth slot colored differently from the other empty slots",
+      "supportingObjects": [
+        "a horizontal chain of three rectangular linked-list nodes connected by rightward arrows, ending at a terminal box"
+      ]
+    }
+  },
+  {
+    "alt": "Duas caixas separadas, Pedidos e Cobrança, com uma seta de Pedidos para Cobrança marcada chamada ao fechar a compra.",
+    "id": "price-sign-on-bill",
+    "imageFile": "production-price-sign-on-bill.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "Pedidos", "target": "on the left box" },
+        { "text": "Cobrança", "target": "on the right box" },
+        { "text": "chamada ao fechar compra", "target": "next to the arrow between the boxes" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The arrow goes from the left box to the right box across the gap between them",
+      "focalObject": "two separate rectangular boxes side by side with a clear space between them and a straight arrow pointing from the left box to the right box across that space",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "An aircraft marked Planned cruise: 32,000 ft sits below a dashed line marked Tropopause: 34,000 ft, while a storm top marked 38,000 ft rises above the line.",
+    "id": "storm-altitude-labels",
+    "imageFile": "production-storm-altitude-labels.webp",
+    "language": "en",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "Planned cruise: 32,000 ft", "target": "next to the airplane icon" },
+        { "text": "Tropopause: 34,000 ft", "target": "along the horizontal dashed line" },
+        { "text": "38,000 ft", "target": "at the bulging top of the thunderstorm cloud" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "the airplane icon is situated below the dashed tropopause line, while the tall thunderstorm cloud beside it rises from the ground past the dashed line",
+      "focalObject": "a vertical atmospheric cross-section above ground level with a vertical altitude axis on the left, an airplane icon at mid-height, and a horizontal dashed line across the section above the airplane",
+      "supportingObjects": [
+        "a tall thunderstorm cloud rising from the ground, with its bulging top extending above the dashed line"
+      ]
+    }
+  },
+  {
+    "alt": "Seis posições lado a lado, índices 0 a 5, com 18, 42, 67 e 91 e duas livres; uma seta aponta direto para o índice 2.",
+    "id": "array-third-slot-arrow",
+    "imageFile": "production-array-third-slot-arrow.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "labels": [
+        {
+          "text": "0 1 2 3 4 5",
+          "target": "below the six boxes, the numerals in order from left to right, each numeral directly under its own box"
+        },
+        { "text": "18", "target": "inside the first box" },
+        { "text": "42", "target": "inside the second box" },
+        { "text": "67", "target": "inside the third box, pointed to by the arrow" },
+        { "text": "91", "target": "inside the fourth box" },
+        {
+          "text": "livre",
+          "target": "inside each of the two empty boxes at the right, repeated in each box"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The thick arrow points down from above to the third box in the row",
+      "focalObject": "six adjacent rectangular boxes in a horizontal row, the first four filled and the last two empty, with a thick downward arrow from above pointing to the third box",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A spacecraft in empty space shoots gas out of one outlet, down and to the left, along an arrow labeled Gas pushed out.",
+    "id": "spacecraft-light-background",
+    "imageFile": "production-spacecraft-light-background.webp",
+    "language": "en",
+    "passed": true,
+    "scene": {
+      "labels": [{ "text": "Gas pushed out", "target": "next to the arrow along the gas plume" }],
+      "layout": "single",
+      "motion": "gas shooting diagonally down and to the left with one arrow along the gas",
+      "relation": "Gas shoots from the outlet on the lower left side of the spacecraft diagonally down and to the left",
+      "focalObject": "a small spacecraft floating in dark empty space with one outlet on its lower left side",
+      "supportingObjects": [
+        "a plume of gas shooting diagonally down and to the left from the outlet"
+      ]
+    }
+  },
+  {
+    "alt": "Gray scan of a lower back tooth labeled Preparation, a full tooth behind it, an empty gap labeled Missing tooth in front, and a full tooth past the gap.",
+    "id": "gray-scan-in-color",
+    "imageFile": "production-gray-scan-in-color.webp",
+    "language": "en",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "Preparation", "target": "next to the cut-down tooth" },
+        { "text": "Missing tooth", "target": "next to the empty gap in the gum" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The empty gap sits directly in front of the cut-down tooth, with a full tooth behind it and another full tooth past the gap",
+      "focalObject": "an angled gray scan of lower back teeth and gum with a cut-down tooth, a full tooth behind it, an empty gap in the gum in front of the cut-down tooth, and another full tooth past the gap",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Un cerchio arancione piccolo e uno tre volte più grande, entrambi con il bordo liscio.",
+    "id": "circle-about-three-times-wider",
+    "imageFile": "production-circle-about-three-times-wider.webp",
+    "language": "it",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "piccolo", "target": "next to the small circle" },
+        { "text": "grande", "target": "next to the large circle" }
+      ],
+      "layout": "comparison",
+      "motion": null,
+      "relation": "Side by side on a white background, the large circle is three times as wide as the small circle",
+      "focalObject": "a small orange circle with a smooth clean edge",
+      "supportingObjects": ["a large orange circle with a smooth clean edge"]
+    }
+  },
+  {
+    "alt": "Rede: em cima, A–B, B–C, C–D e D–T, cada ligação com 1 ms; embaixo, A–E e E–T, cada ligação com 10 ms.",
+    "id": "network-letters-from-scene",
+    "imageFile": "production-network-letters-from-scene.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "1 ms", "target": "next to the upper link A-B" },
+        { "text": "1 ms", "target": "next to the upper link B-C" },
+        { "text": "1 ms", "target": "next to the upper link C-D" },
+        { "text": "1 ms", "target": "next to the upper link D-T" },
+        { "text": "10 ms", "target": "next to the lower link A-E" },
+        { "text": "10 ms", "target": "next to the lower link E-T" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The upper chain and the lower chain both connect A on the left to T on the right",
+      "focalObject": "a network diagram on a light background with circles labeled A, B, C, D, E and T, connected by plain straight lines without arrowheads: A on the left and T on the right, B, C and D in an upper chain between them, and E in a lower chain between them, with no route highlighted",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Árvore do rastro R4: gateway a1, sem pai, origina relatório b2 (pai a1), que origina armazenamento c3 (pai b2).",
+    "id": "trace-tree-nested-labels",
+    "imageFile": "production-trace-tree-nested-labels.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "Rastro R4", "target": "above the top box" },
+        { "text": "gateway – a1 – sem pai", "target": "on the top box" },
+        { "text": "relatório – b2 – pai a1", "target": "on the middle box" },
+        { "text": "armazenamento – c3 – pai b2", "target": "on the bottom box" },
+        { "text": "origina", "target": "next to the upper arrow" },
+        { "text": "origina", "target": "next to the lower arrow" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The middle box is below the top box and the bottom box is below the middle box, linked by downward arrows",
+      "focalObject": "a vertical tree diagram of three rectangular boxes stacked top to bottom, connected by two downward arrows",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "An energy gap marked Energy needed between Starting state and Higher state. Beside it, Photon energy bars: A is shorter than the gap, B equals it, C is longer.",
+    "id": "photon-bars-against-gap",
+    "imageFile": "production-photon-bars-against-gap.webp",
+    "language": "en",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "Starting state", "target": "next to the lower horizontal line" },
+        { "text": "Higher state", "target": "next to the upper horizontal line" },
+        { "text": "Energy needed", "target": "beside the vertical bracket between the lines" },
+        { "text": "A", "target": "below the leftmost vertical bar" },
+        { "text": "B", "target": "below the middle vertical bar" },
+        { "text": "C", "target": "below the rightmost vertical bar" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The middle photon-energy bar is exactly as tall as the bracket between the horizontal lines",
+      "focalObject": "an energy diagram on a white background with two horizontal lines, one above the other, a vertical bracket spanning the distance between them, and three vertical photon-energy bars on a shared baseline beside the lines, the leftmost bar shorter than the bracket, the middle bar exactly as tall as the bracket, and the rightmost bar taller than the bracket",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A DNA piece with upper bases A T G G C, each joined to the base below it: T A C C G.",
+    "id": "dna-bases-on-blocks",
+    "imageFile": "production-dna-bases-on-blocks.webp",
+    "language": "en",
+    "passed": true,
+    "scene": {
+      "labels": [
+        {
+          "text": "A-T",
+          "target": "next to the vertical connector joining the first pair from the left"
+        },
+        {
+          "text": "T-A",
+          "target": "next to the vertical connector joining the second pair from the left"
+        },
+        {
+          "text": "G-C",
+          "target": "next to the vertical connector joining the third pair from the left"
+        },
+        {
+          "text": "G-C",
+          "target": "next to the vertical connector joining the fourth pair from the left"
+        },
+        {
+          "text": "C-G",
+          "target": "next to the vertical connector joining the fifth pair from the left"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Each upper block is joined by a short vertical line to the lower block directly below it, forming five vertical pairs",
+      "focalObject": "a horizontal DNA segment made of two rows of five plain rectangular blocks, with a short vertical joining line between each upper block and the lower block directly below it",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Corte de frente de um útero em forma de pera, com parede grossa de músculo em volta de um espaço estreito no meio.",
+    "id": "uterus-labeled-layers",
+    "imageFile": "production-uterus-labeled-layers.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "útero", "target": "next to the whole uterus" },
+        { "text": "parede muscular", "target": "on the thick muscular wall" },
+        { "text": "espaço interno", "target": "next to the narrow cavity in the center" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "the thick muscular wall surrounds the narrow internal space in the center",
+      "focalObject": "a frontal cross-section of a non-pregnant uterus in inverted pear shape, with a thick dark pink muscular wall around a narrow central cavity and a lower part narrowing downward",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Two strips: Hydrogen shows four colored lines; Helium shows eight colored lines in different places, including a bright yellow one.",
+    "id": "hydrogen-helium-lines",
+    "imageFile": "production-hydrogen-helium-lines.webp",
+    "language": "en",
+    "passed": true,
+    "scene": {
+      "labels": [
+        { "text": "Hydrogen", "target": "next to the top black strip" },
+        { "text": "Helium", "target": "next to the bottom black strip" },
+        { "text": "Selected visible lines", "target": "below the bottom rainbow color scale" }
+      ],
+      "layout": "comparison",
+      "motion": null,
+      "relation": "The Hydrogen strip is on top and the Helium strip is directly below it, stacked vertically with their left and right ends aligned",
+      "focalObject": "a wide horizontal black strip with exactly four thin vertical colored lines widely spaced across it, from left to right: violet, violet-blue, blue-green, and red",
+      "supportingObjects": [
+        "a wide horizontal black strip of the same width as the Hydrogen strip, directly below it, with exactly eight thin vertical colored lines at different horizontal positions from the Hydrogen lines, from left to right: violet, violet-blue, blue, blue-green, green, bright yellow, red, and deep red"
+      ]
+    }
+  }
+]

@@ -61,7 +61,7 @@ export const TASK_WAITS = {
   "grade-essay": "learner",
   "grade-typed-answer": "learner",
   "icon-match": "learner",
-  "image-check": "later",
+  "image-check": "soon",
   "image-input-safety-rewrite": "soon",
   "image-scene": "soon",
   "language-audio": "soon",

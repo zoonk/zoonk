@@ -9,17 +9,20 @@ import systemPrompt from "./image-check.prompt.md";
 import { type ImageScene, describeImageScene } from "./image-scene-schema";
 
 /**
- * Claude Haiku 5.5 matched Luna on the image-check eval at 1.9s p50 against 3.1s (7 Oct 2026);
- * listing problems first, it passed all 15 good images and caught 12 of 13 bad ones (8 Oct 2026).
- * Over 39 cases × 3 runs without reasoning (11 Dec 2026), GPT-6.1 Terra caught all 60 bad runs
- * and passed 51 of 57 good ones in 2.2s p50. Luna rejected correct numbered diagrams for a pointer
- * on a piece of its part (a canal through a region, a tire for its wheel), passing 46 of 57, and
- * neither a reworded rule nor low reasoning fixed it. Gemini passed every good run but let 3 bad
- * ones through in 7.6s, so it stays last.
+ * A check that misses a wrong picture teaches something false, so catching them comes first. Read by
+ * eye, 50 of the 372 pictures in production on 16 Dec 2026 were wrong (a grid labeled "2 blocks"
+ * drawing 3, an arrow pointing away from what it names). Over three runs GPT-6.1 Terra caught 91% of
+ * them and rejected 5% of the good ones, for $2.26/1k at 2.3 s p50. Claude Haiku 5.5 at high
+ * reasoning caught 72% and rejected 2%, for $0.56/1k; without reasoning, as it ran before, it can't
+ * count and caught 18%. Gemini 3.8 Flash caught 62% at 7.6 s, so it stays last.
  */
-const defaultModel = "anthropic/claude-haiku-5.5";
+const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
+
+const fallbackModels = [
+  { model: "anthropic/claude-haiku-5.5", reasoning: "high" },
+  { model: "google/gemini-3.8-flash", reasoning: "low" },
+] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: with thinking off, the model names what fails before it rules on it. */
 const schema = z.object({
@@ -43,7 +46,6 @@ export type ImageCheckParams = ImageCheckInput & {
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
-  /** Haiku answers at the standard tier through the gateway either way. */
   serviceTier?: ServiceTier;
   useFallback?: boolean;
 };
@@ -78,7 +80,13 @@ export async function checkLessonImage({
     `LABELS: ${formatLabels({ language, scene })}`,
   ].join("\n");
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    reasoning,
+    serviceTier,
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

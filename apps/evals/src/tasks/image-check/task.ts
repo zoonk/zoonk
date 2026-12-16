@@ -62,10 +62,10 @@ export const imageCheckTask: Task<ImageCheckCaseInput, ImageCheckVerdict, ImageC
   name: "Image check",
   priorities: {
     distribution: "shared",
-    first: "latency",
+    first: "quality",
     reads: "Code decides whether a picture is usable or redrawn",
-    reason: "Same result as a pricier model, and faster",
-    waits: "Nobody: it checks a stored picture before it's shown",
+    reason: "A wrong picture that passes teaches something false, and a check costs under a cent",
+    waits: "Nobody, but a wrong picture stays on its screen until the check ends",
   },
   score: scoreImageCheck,
   testCases: TEST_CASES,

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { prisma } from "@zoonk/db";
@@ -11,7 +12,6 @@ import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
-import { mockSearchTerms } from "../identity/_test-utils/identity-mocks";
 import { createStepImage } from "./_test-utils/create-step-image";
 import {
   drawBlankImage,
@@ -101,7 +101,7 @@ describe(checkImageAsset, () => {
     expect(readStoredFile).toHaveBeenCalledWith(asset.url);
 
     expect(checkLessonImage).toHaveBeenCalledWith(
-      expect.objectContaining({ alt, serviceTier: "flex" }),
+      expect.objectContaining({ alt, serviceTier: chooseServiceTier({ wait: "soon" }) }),
     );
 
     await expect(owedCheckOf(asset.id)).resolves.toBeNull();
@@ -259,7 +259,6 @@ describe(replaceImageAsset, () => {
     });
 
     mockImageScene(original);
-    mockSearchTerms([]);
 
     await expect(createStepImage({ stepId: step.id })).resolves.toMatchObject({
       status: "generated",

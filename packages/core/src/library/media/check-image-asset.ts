@@ -20,7 +20,8 @@ import { type ImageAnalytics } from "./_utils/draw-library-image";
 import { type ImageAssetFile, uploadImageFile } from "./_utils/save-image-asset";
 import { discardUnshownFile } from "./media-checks";
 
-const CHECK_TIER = chooseServiceTier({ wait: "later" });
+/** A new picture is already on its screen, or held back from it, until its check ends. */
+const CHECK_TIER = chooseServiceTier({ wait: "soon" });
 
 export type PictureRedraw = ImageAssetFile & {
   provenance: LibraryProvenance;
