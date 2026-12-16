@@ -480,11 +480,11 @@ final class OnboardingStore {
     return resource
   }
 
-  func startFromPlanLink(id: String) async throws -> (goalID: String, isNew: Bool) {
+  func startFromPlanLink(id: String, title: String?) async throws -> (goalID: String, isNew: Bool) {
     try await ensureSession()
     return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) {
       [api] identity in
-      try await api.startFromPlanLink(id: id, token: identity.bearerToken)
+      try await api.startFromPlanLink(id: id, title: title, token: identity.bearerToken)
     }
   }
 

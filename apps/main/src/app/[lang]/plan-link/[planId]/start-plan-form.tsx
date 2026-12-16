@@ -14,8 +14,8 @@ import { PlanLinkStartBar } from "./plan-link-start-bar";
 import { type StartPlanState } from "./start-plan-action";
 
 /**
- * `note` says what starting gives. A start that would be refused again (the goal limit, a guest's
- * one goal) leaves the screen to the limit's own words and ways on.
+ * `note` says what starting gives, until a limit's own words take its place. A start that would be
+ * refused again (the goal limit, a guest's one goal) also gives its button to the limit's way on.
  */
 export function StartPlanForm({
   action,
@@ -82,7 +82,9 @@ export function StartPlanForm({
           {t("That didn’t work. Try again in a moment.")}
         </p>
       )}
-      {!blocked && <p className="text-muted-foreground text-compact sm:text-sm">{note}</p>}
+      {failure?.status !== "limitReached" && (
+        <p className="text-muted-foreground text-compact sm:text-sm">{note}</p>
+      )}
     </form>
   );
 }
