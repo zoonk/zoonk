@@ -80,32 +80,65 @@ function pickLessonSlug({ taken, title }: { taken: readonly string[]; title: str
   return pickAvailableSlug({ base: toSlug(title) || "lesson", taken });
 }
 
+function toLessonRow({ input, slug }: { input: CreateLibraryLessonInput; slug: string }) {
+  return {
+    canDo: input.canDo,
+    description: input.description,
+    estimatedMinutes: input.estimatedMinutes,
+    homeChapterId: input.homeChapterId,
+    identityKey: input.identityKey,
+    language: input.language,
+    level: input.level,
+    normalizedTitle: normalizeString(input.title),
+    slug,
+    spec: input.spec,
+    specRunId: input.specRunId,
+    specStatus: input.specStatus,
+    targetLanguage: input.targetLanguage,
+    title: input.title,
+    ...toLibraryVisibility(input.ownerId),
+    ...toProvenanceData(input.provenance),
+  };
+}
+
+function toLessonSkills(skillIds: readonly string[]) {
+  return [...new Set(skillIds)].map((skillId) => ({ skillId }));
+}
+
 async function insertLesson({ input, slug }: { input: CreateLibraryLessonInput; slug: string }) {
   return writePlanInputs(async (tx) => {
     await lockPlanSourceWrite(tx, { skillIds: input.skillIds });
 
     return tx.lesson.create({
-      data: {
-        canDo: input.canDo,
-        description: input.description,
-        estimatedMinutes: input.estimatedMinutes,
-        homeChapterId: input.homeChapterId,
-        identityKey: input.identityKey,
-        language: input.language,
-        level: input.level,
-        normalizedTitle: normalizeString(input.title),
-        skills: { create: [...new Set(input.skillIds)].map((skillId) => ({ skillId })) },
-        slug,
-        spec: input.spec,
-        specRunId: input.specRunId,
-        specStatus: input.specStatus,
-        targetLanguage: input.targetLanguage,
-        title: input.title,
-        ...toLibraryVisibility(input.ownerId),
-        ...toProvenanceData(input.provenance),
-      },
+      data: { ...toLessonRow({ input, slug }), skills: { create: toLessonSkills(input.skillIds) } },
       omit: lessonOmit,
     });
+  });
+}
+
+async function insertHomeLessons(
+  assigned: readonly { lesson: CreateLibraryLessonInput; slug: string }[],
+) {
+  return writePlanInputs(async (tx) => {
+    await lockPlanSourceWrite(tx, { skillIds: assigned.flatMap(({ lesson }) => lesson.skillIds) });
+
+    const rows = await tx.lesson.createManyAndReturn({
+      data: assigned.map(({ lesson, slug }) => toLessonRow({ input: lesson, slug })),
+      omit: lessonOmit,
+    });
+
+    const skillIdsBySlug = new Map(assigned.map(({ lesson, slug }) => [slug, lesson.skillIds]));
+
+    await tx.lessonSkill.createMany({
+      data: rows.flatMap((row) =>
+        toLessonSkills(skillIdsBySlug.get(row.slug) ?? []).map((tag) => ({
+          ...tag,
+          lessonId: row.id,
+        })),
+      ),
+    });
+
+    return rows;
   });
 }
 
@@ -143,7 +176,18 @@ function assignSlugs<T extends { title: string }>({
   }, []);
 }
 
-/** Internal workflow bridge with the same trust requirements as `createLibraryLesson`; results preserve input order. */
+function findLesson<Row extends Pick<Lesson, "identityKey" | "language">>(
+  rows: readonly Row[],
+  { identityKey, language }: CreateLibraryLessonInput,
+): Row | undefined {
+  return rows.find((row) => row.identityKey === identityKey && row.language === language);
+}
+
+/**
+ * Internal workflow bridge with the same trust requirements as `createLibraryLesson`; results
+ * preserve input order. A lesson or slug another writer took first rolls the batch back with its
+ * plan marks, and each missing lesson is then created on its own.
+ */
 export async function createHomeChapterLessons({
   homeChapterId,
   lessons,
@@ -161,28 +205,38 @@ export async function createHomeChapterLessons({
 
   inputs.forEach((input) => assertIdentityKeyScope({ key: input.identityKey, ownerId }));
 
-  const [, taken] = await Promise.all([
+  const [, taken, saved] = await Promise.all([
     assertLessonHome({ homeChapterId, ownerId }),
     listHomeSlugs(homeChapterId),
+    prisma.lesson.findMany({
+      omit: lessonOmit,
+      where: { OR: inputs.map(({ identityKey, language }) => ({ identityKey, language })) },
+    }),
   ]);
 
-  const created: CreatedLesson[] = [];
+  const missing = inputs.filter((input) => !findLesson(saved, input));
 
-  for (const { lesson, slug } of assignSlugs({ lessons: inputs, taken })) {
-    // oxlint-disable-next-line no-await-in-loop -- Sibling lessons lock the same dependent plans' rows, so parallel transactions would wait on each other.
-    const inserted = await safeAsync(() => insertLesson({ input: lesson, slug }));
+  const batch =
+    missing.length > 0
+      ? await safeAsync(() => insertHomeLessons(assignSlugs({ lessons: missing, taken })))
+      : null;
 
-    if (inserted.error) {
-      if (!isPrismaUniqueConstraintError(inserted.error)) {
-        throw inserted.error;
-      }
-
-      // oxlint-disable-next-line no-await-in-loop -- A uniqueness race resolves before starting the next lesson transaction.
-      created.push(await createLibraryLesson(lesson));
-    } else {
-      created.push({ created: true, lesson: inserted.data });
-    }
+  if (batch?.error && !isPrismaUniqueConstraintError(batch.error)) {
+    throw batch.error;
   }
 
-  return created;
+  const inserted = batch?.data ?? [];
+
+  return Promise.all(
+    inputs.map(async (input) => {
+      const found = findLesson(saved, input);
+
+      if (found) {
+        return { created: false, lesson: found };
+      }
+
+      const row = findLesson(inserted, input);
+      return row ? { created: true, lesson: row } : createLibraryLesson(input);
+    }),
+  );
 }
