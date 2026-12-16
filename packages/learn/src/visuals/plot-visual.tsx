@@ -180,7 +180,8 @@ function PlotData({
 
 export function PlotVisualView({ className, visual }: { className?: string; visual: PlotVisual }) {
   const locale = useAppLocale();
-  const { boxWidth, ref, scale: textScale } = useChartSize();
+  const size = useChartSize();
+  const { boxWidth, ref, scale: textScale } = size;
   const textWidth = useTextWidth(ref);
   const scale = getPlotTextScale({ boxWidth, locale, textScale, textWidth, visual });
   const width = boxWidth / scale;
@@ -203,7 +204,7 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
           {placeChartUnit({ label: visual.yLabel, unit: visual.yUnit }).label}
         </p>
 
-        <ChartDrawing boxWidth={boxWidth} height={HEIGHT} ref={ref} scale={scale} width={width}>
+        <ChartDrawing {...size} height={HEIGHT} scale={scale} width={width}>
           <ValueGrid
             left={layout.left}
             right={layout.plotRight}

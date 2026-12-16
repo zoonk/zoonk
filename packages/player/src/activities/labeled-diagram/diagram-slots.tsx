@@ -11,7 +11,7 @@ import { type DiagramSlot } from "./labeled-diagram-model";
 import { SpotNumber, type SpotState } from "./spot-number";
 
 const SLOT_CLASS =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-2.5 py-1.5 text-left text-sm wrap-break-word @max-[12rem]:gap-1 @max-[12rem]:px-1";
+  "flex min-h-11 w-full items-center gap-[12px] rounded-xl border px-[10px] py-1.5 text-left text-sm wrap-break-word @max-[12rem]:gap-1 @max-[12rem]:px-1";
 
 function slotState({ isActive, name }: { isActive: boolean; name: string | undefined }): SpotState {
   if (isActive) {
@@ -66,7 +66,7 @@ function SlotButton({
 
       {name ? (
         <>
-          <span className="min-w-0 flex-1 font-medium">{name}</span>
+          <span className="min-w-0 flex-1 font-medium wrap-break-word">{name}</span>
           <X aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         </>
       ) : (

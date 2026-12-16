@@ -1,3 +1,4 @@
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
 import { SURFACE_CLASS } from "../_components/surface";
@@ -43,22 +44,28 @@ export function ChartDrawing({
   boxWidth,
   children,
   height,
+  measured,
   ref,
   scale,
   width,
 }: ChartSize & { children: React.ReactNode; height: number }) {
   return (
     <div className="w-full text-xs" ref={ref}>
-      <svg
-        aria-hidden="true"
-        className="block overflow-visible tabular-nums select-none"
-        fontSize={LABEL_FONT_SIZE}
-        height={height * scale}
-        viewBox={`0 0 ${width} ${height}`}
-        width={boxWidth}
-      >
-        {children}
-      </svg>
+      {measured ? (
+        <svg
+          aria-hidden="true"
+          className="block overflow-visible tracking-normal tabular-nums select-none"
+          fontSize={LABEL_FONT_SIZE}
+          height={height * scale}
+          textRendering="geometricPrecision"
+          viewBox={`0 0 ${width} ${height}`}
+          width={boxWidth}
+        >
+          {children}
+        </svg>
+      ) : (
+        <Skeleton aria-hidden="true" style={{ height: `${height / LABEL_FONT_SIZE}em` }} />
+      )}
     </div>
   );
 }

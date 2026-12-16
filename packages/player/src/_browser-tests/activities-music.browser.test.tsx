@@ -128,6 +128,9 @@ describe("music activities", () => {
       .poll(() => document.querySelectorAll(".abcjs-tab-number").length)
       .toBeGreaterThan(0);
 
+    // This four-bar melody fits on one line at desktop width.
+    expect(document.querySelectorAll(".abcjs-clef")).toHaveLength(1);
+
     await page.getByRole("button", { name: "Play the melody" }).click();
 
     await expect.element(page.getByText(/^Bar \d of 4$/u)).toBeVisible();

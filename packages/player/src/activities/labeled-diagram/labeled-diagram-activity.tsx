@@ -90,7 +90,7 @@ function DiagramBoard({
         }
       }}
     >
-      <ActivityCanvas className="gap-4" labelId={labelId}>
+      <ActivityCanvas className="gap-4 px-[16px]" labelId={labelId}>
         <NameBank
           activeNumber={activeSlot?.number ?? null}
           extraNames={fields.distractors.length}

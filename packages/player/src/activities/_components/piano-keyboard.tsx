@@ -9,8 +9,10 @@ import { NoteMark, type NoteMarkKind } from "./note-mark";
 const OCTAVE = 12;
 const PERCENT = 100;
 const BLACK_KEY_SHARE = 0.62;
-// A key keeps room for its note's mark, which grows with the text size.
-const NARROWEST_WHITE_KEY_REM = 2.25;
+// A white key is one and a half marks wide, so a black key's mark stays readable as the text grows.
+const NARROWEST_WHITE_KEY_REM = 2.625;
+// Seven keys fit the card on a 360 px phone. A black key takes taps this wide too (`before:min-w-[42px]`).
+const TAP_WIDTH = 42;
 // A note's mark, ring included, fits inside its key, and an unmarked key's letter sits where its mark would.
 const MARK_BOX_CLASS = "size-[min(--spacing(7),calc(100cqw-4px))]";
 
@@ -45,7 +47,7 @@ function keyPosition(key: PianoKey, whiteCount: number): React.CSSProperties {
   const whiteWidth = PERCENT / whiteCount;
 
   if (!key.isBlack) {
-    return {};
+    return { width: `${whiteWidth}%` };
   }
 
   const width = whiteWidth * BLACK_KEY_SHARE;
@@ -68,14 +70,15 @@ export function PianoKeyboard({
   const rovingProps = useRovingFocus(keys.length);
   const isInteractive = Boolean(onPress);
 
-  // The octave fits the card on every phone at the usual text size; only larger text makes it scroll, the same in every state, so Check moves no key.
   return (
     <SidewaysScroll className={className} label={label}>
       <div
         aria-hidden={isInteractive ? undefined : true}
         className="relative flex h-36 w-full touch-manipulation select-none"
         data-slot="piano-keyboard"
-        style={{ minWidth: `${whiteCount * NARROWEST_WHITE_KEY_REM}rem` }}
+        style={{
+          minWidth: `max(${whiteCount * TAP_WIDTH}px, ${whiteCount * NARROWEST_WHITE_KEY_REM}rem)`,
+        }}
       >
         {keys.map((key, index) => {
           const mark = marks.get(key.midi);
@@ -98,13 +101,13 @@ export function PianoKeyboard({
                 isInteractive && !disabled && "cursor-pointer",
                 key.isBlack
                   ? "absolute top-0 z-10 h-[60%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600"
-                  : "relative h-full flex-1 rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200",
+                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200",
                 isInteractive &&
                   !key.isBlack &&
                   "active:bg-neutral-100 motion-safe:transition-colors",
                 isInteractive &&
                   key.isBlack &&
-                  "hit-area active:bg-neutral-700 motion-safe:transition-colors",
+                  "hit-area before:min-w-[42px] active:bg-neutral-700 motion-safe:transition-colors",
               )}
               data-slot="piano-key"
               style={keyPosition(key, whiteCount)}

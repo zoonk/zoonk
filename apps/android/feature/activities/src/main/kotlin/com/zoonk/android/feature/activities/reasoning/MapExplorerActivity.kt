@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,7 +41,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -61,7 +59,6 @@ import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.maps.BaseMap
 import com.zoonk.android.feature.maps.BaseMapDrawing
 import com.zoonk.android.feature.maps.BaseMapLegendItem
@@ -154,7 +151,7 @@ private fun MapExplorerActivity(props: ActivityProps) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                pluralStringResource(R.plurals.activities_reasoning_map_explored, places.size, visited.size, places.size),
+                stringResource(R.string.activities_reasoning_map_clues, visited.size, places.size),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
@@ -454,31 +451,14 @@ private fun LegendItem(item: BaseMapLegendItem) {
     }
 }
 
-/** Main's `PlaceDetails`: what the shown place reveals, or how to start. */
+/** Main's `PlaceDetails`: what the shown place reveals. */
 @Composable
 private fun PlaceDetails(
     number: Int,
     place: Place?,
 ) {
     Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        if (place == null) {
-            val style = MaterialTheme.typography.bodyMedium
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LineMarker(style) {
-                    Icon(
-                        painterResource(R.drawable.ic_location_on),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    stringResource(R.string.activities_reasoning_map_hint),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = style,
-                )
-            }
-        } else {
+        if (place != null) {
             Surface(
                 shape = RoundedCornerShape(ZoonkRadius.option),
                 color = MaterialTheme.colorScheme.surface,
@@ -563,7 +543,7 @@ private val PIN_SHADOW = 4.dp
 private val PIN_FACE = 32.dp
 
 @Composable
-internal fun mapPinNumberStyle() =
+private fun mapPinNumberStyle() =
     MaterialTheme.typography.labelLarge
         .withTabularFigures()
         .copy(fontWeight = FontWeight.SemiBold)

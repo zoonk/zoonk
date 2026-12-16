@@ -174,21 +174,23 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
 
   return (
     <TaskHeader data-slot="lesson-player-header">
-      <TaskHeaderBar data-lesson="">
-        <TaskHeaderSide align="start">
-          <LessonClose />
-        </TaskHeaderSide>
+      <div className="scrollbar-gutter-stable overflow-hidden">
+        <TaskHeaderBar data-lesson="">
+          <TaskHeaderSide align="start">
+            <LessonClose />
+          </TaskHeaderSide>
 
-        <TaskHeaderMiddle>
-          <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
-        </TaskHeaderMiddle>
+          <TaskHeaderMiddle>
+            <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
+          </TaskHeaderMiddle>
 
-        <TaskHeaderSide align="end">
-          <LessonHeaderEnd saves={saves} />
-        </TaskHeaderSide>
-      </TaskHeaderBar>
+          <TaskHeaderSide align="end">
+            <LessonHeaderEnd saves={saves} />
+          </TaskHeaderSide>
+        </TaskHeaderBar>
 
-      {state.phase !== "completed" && <LessonProgress />}
+        {state.phase !== "completed" && <LessonProgress />}
+      </div>
     </TaskHeader>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useLayoutEffect, useState } from "react";
 
 export const LABEL_FONT_SIZE = 12;
 
@@ -12,7 +12,7 @@ export const LABEL_FONT_SIZE = 12;
 function useTextScale(ref: RefObject<HTMLElement | null>): number {
   const [scale, setScale] = useState(1);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (ref.current) {
       setScale(Number(getComputedStyle(ref.current).fontSize.replace("px", "")) / LABEL_FONT_SIZE);
     }
@@ -21,11 +21,11 @@ function useTextScale(ref: RefObject<HTMLElement | null>): number {
   return scale;
 }
 
-export function useChartSize(options?: { measureBeforePaint?: boolean }) {
-  const { ref, width: boxWidth } = useMeasuredWidth<HTMLDivElement>(undefined, options);
+export function useChartSize() {
+  const { measured, ref, width: boxWidth } = useMeasuredWidth<HTMLDivElement>();
   const scale = useTextScale(ref);
 
-  return { boxWidth, ref, scale, width: boxWidth / scale };
+  return { boxWidth, measured, ref, scale, width: boxWidth / scale };
 }
 
 export type ChartSize = ReturnType<typeof useChartSize>;

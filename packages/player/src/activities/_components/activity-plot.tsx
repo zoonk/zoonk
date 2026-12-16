@@ -57,7 +57,7 @@ export function ActivityPlot({
   yLabel?: string;
   yDomain: NumericDomain;
 }) {
-  const chart = useChartSize({ measureBeforePaint: true });
+  const chart = useChartSize();
   const width = scaleLabels ? chart.width : chart.boxWidth;
   const inset = { ...DEFAULT_PADDING, ...padding };
   const height = typeof heightProp === "number" ? heightProp : heightProp(width);

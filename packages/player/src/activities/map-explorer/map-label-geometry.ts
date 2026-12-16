@@ -1,4 +1,4 @@
-import { type MapBox, type MapPoint } from "@zoonk/learn/maps/map-viewport";
+import { type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { clamp } from "@zoonk/utils/clamp";
 import { LABEL_CLEARANCE } from "../_utils/drawing-label";
 
@@ -77,10 +77,7 @@ export function besideOwnStreet(
   );
 }
 
-export function streetCandidates(
-  label: MapLabelSpot,
-  inline?: { frame: { width: number; height: number }; boxes: readonly MapBox[] },
-): MapPoint[] {
+export function streetCandidates(label: MapLabelSpot): MapPoint[] {
   const [, normal] = axes(label);
 
   const offset = Math.min(
@@ -106,50 +103,10 @@ export function streetCandidates(
       Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / MAP_STREET_SAMPLE_STEP),
     );
 
-    const rx = labelProjection(label, { x: 1, y: 0 });
-    const ry = labelProjection(label, { x: 0, y: 1 });
-
-    const xs = inline
-      ? [
-          rx,
-          inline.frame.width - rx,
-          ...inline.boxes.flatMap((box) => [
-            box.x - rx - LABEL_CLEARANCE,
-            box.x + box.width + rx + LABEL_CLEARANCE,
-          ]),
-        ]
-      : [];
-
-    const ys = inline
-      ? [
-          ry,
-          inline.frame.height - ry,
-          ...inline.boxes.flatMap((box) => [
-            box.y - ry - LABEL_CLEARANCE,
-            box.y + box.height + ry + LABEL_CLEARANCE,
-          ]),
-        ]
-      : [];
-
-    const fractions = [
-      ...Array.from({ length: steps }, (_, step) => step / steps),
-      ...xs.map((x) => (x - from.x) / (to.x - from.x)),
-      ...ys.map((y) => (y - from.y) / (to.y - from.y)),
-    ].filter((t) => t >= 0 && t <= 1);
-
-    const cuts = fractions.toSorted((a, b) => a - b);
-
-    const candidates = inline
-      ? [
-          ...cuts,
-          ...cuts.slice(1).map((right, cutIndex) => ((cuts[cutIndex] ?? right) + right) / 2),
-        ]
-      : fractions;
-
-    return candidates
+    return Array.from({ length: steps }, (_, step) => step / steps)
       .map((t) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }))
       .flatMap((point) =>
-        (inline ? [0] : offsets).map((across) => ({
+        offsets.map((across) => ({
           x: point.x + normal.x * across,
           y: point.y + normal.y * across,
         })),

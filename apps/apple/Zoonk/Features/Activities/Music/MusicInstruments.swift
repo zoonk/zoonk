@@ -35,10 +35,11 @@ struct MusicSoundButton: View {
 
   var body: some View {
     Button(action: action) {
-      Label {
-        title
-      } icon: {
+      HStack {
         Image(systemName: "speaker.wave.2")
+          .accessibilityHidden(true)
+        title
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .buttonStyle(.outline)
@@ -52,15 +53,19 @@ struct NoteMark: View {
 
   let kind: NoteMarkKind
   let label: String
+  /// A key narrower than the mark shrinks it, as main's does, so it stays inside its key.
+  var maxSize: CGFloat = .infinity
 
   var body: some View {
+    let side = min(size, maxSize)
+
     Text(label)
       .typeStyle(.small.weight(.semibold).monospaced())
       .minimumScaleFactor(0.6)
       .lineLimit(1)
       .foregroundStyle(textColor)
       .padding(2)
-      .frame(width: size, height: size)
+      .frame(width: side, height: side)
       .background(fill, in: .circle)
       .overlay {
         if let border {
@@ -133,9 +138,11 @@ struct PianoKeyboard: View {
   /// Pressing a key toggles it; without it the keyboard only shows notes.
   var onPress: ((Int) -> Void)?
 
-  /// Main's narrowest white key, which keeps room for its note's mark and grows with the text, so
-  /// an octave fits the card on every phone at the usual text size; only larger text scrolls.
-  @ScaledMetric(relativeTo: .caption) private var narrowestWhiteKey = 36.0
+  /// Main's narrowest white key, one and a half marks wide, so a black key's mark stays readable
+  /// as the text grows.
+  @ScaledMetric(relativeTo: .caption2) private var narrowestKey = 42.0
+  /// Main's tap width, so seven keys fit the card on a 360-point phone.
+  private static let minimumTarget = 42.0
   private static let blackKeyShare: CGFloat = 0.62
 
   private var midis: [Int] { Array(from...to) }
@@ -143,27 +150,23 @@ struct PianoKeyboard: View {
 
   var body: some View {
     let keyboardHeight = min(height, 220)
+    let narrowestWhiteKey = max(Self.minimumTarget, narrowestKey)
 
-    Group {
-      if onPress != nil {
-        HorizontalScroll {
-          keys(
-            width: max(width, CGFloat(whiteKeys.count) * narrowestWhiteKey),
-            height: keyboardHeight)
-        }
-        .focusable()
-        .focused($isFocused)
-        .focusEffectDisabled()
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .return, .space]) { press in
-          handleKey(press.key)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
-      } else {
-        keys(width: width, height: keyboardHeight)
-          .accessibilityHidden(true)
-      }
+    // As on main, a checked keyboard keeps its keys' width and scroll, so checking moves no key.
+    HorizontalScroll {
+      keys(
+        width: max(width, CGFloat(whiteKeys.count) * narrowestWhiteKey),
+        height: keyboardHeight)
     }
+    .focusable(onPress != nil)
+    .focused($isFocused)
+    .focusEffectDisabled()
+    .onKeyPress(keys: [.leftArrow, .rightArrow, .return, .space]) { press in
+      onPress == nil ? .ignored : handleKey(press.key)
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(label)
+    .accessibilityHidden(onPress == nil)
     .frame(height: keyboardHeight)
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) {
@@ -179,7 +182,7 @@ struct PianoKeyboard: View {
     return ZStack(alignment: .topLeading) {
       HStack(spacing: 0) {
         ForEach(whiteKeys, id: \.self) { midi in
-          key(midi, isBlack: false)
+          key(midi, isBlack: false, markRoom: whiteWidth)
             .frame(width: whiteWidth)
         }
       }
@@ -188,16 +191,20 @@ struct PianoKeyboard: View {
         let whitesBefore = whiteKeys.filter { $0 < midi }.count
         let blackWidth = whiteWidth * Self.blackKeyShare
 
-        key(midi, isBlack: true)
-          .frame(width: blackWidth, height: height * 0.6)
-          .offset(x: CGFloat(whitesBefore) * whiteWidth - blackWidth / 2)
+        let target = onPress == nil ? blackWidth : max(Self.minimumTarget, blackWidth)
+
+        key(midi, isBlack: true, markRoom: blackWidth, drawnWidth: blackWidth)
+          .frame(width: target, height: height * 0.6)
+          .offset(x: CGFloat(whitesBefore) * whiteWidth - target / 2)
       }
     }
     .frame(width: width, height: height)
   }
 
   @ViewBuilder
-  private func key(_ midi: Int, isBlack: Bool) -> some View {
+  private func key(
+    _ midi: Int, isBlack: Bool, markRoom: CGFloat, drawnWidth: CGFloat? = nil
+  ) -> some View {
     let mark = marks[midi]
     let shape = UnevenRoundedRectangle(
       bottomLeadingRadius: isBlack ? 8 : 12, bottomTrailingRadius: isBlack ? 8 : 12,
@@ -211,7 +218,7 @@ struct PianoKeyboard: View {
         Spacer(minLength: 0)
 
         if let mark {
-          NoteMark(kind: mark, label: nameOf(midi))
+          NoteMark(kind: mark, label: nameOf(midi), maxSize: markRoom - 4)
         } else if midi % MusicNotes.octave == 0 {
           Text(nameOf(midi))
             .typeStyle(.meta.weight(.medium))
@@ -220,9 +227,8 @@ struct PianoKeyboard: View {
       }
       .padding(.bottom, isBlack ? 6 : 8)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .contentShape(shape)
     }
-    .buttonStyle(PianoKeyStyle(isBlack: isBlack, shape: shape))
+    .buttonStyle(PianoKeyStyle(isBlack: isBlack, shape: shape, drawnWidth: drawnWidth))
     .overlay {
       if isFocused, focusedMidi ?? from == midi {
         shape.inset(by: 2).strokeBorder(.tint, lineWidth: 3)
@@ -255,6 +261,7 @@ private struct PianoKeyStyle: ButtonStyle {
 
   let isBlack: Bool
   let shape: UnevenRoundedRectangle
+  let drawnWidth: CGFloat?
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
@@ -269,6 +276,9 @@ private struct PianoKeyStyle: ButtonStyle {
       .overlay {
         shape.strokeBorder(Color.black.opacity(isBlack ? 0 : 0.22), lineWidth: 1)
       }
+      .frame(width: drawnWidth)
+      .frame(maxWidth: .infinity)
+      .contentShape(Rectangle())
   }
 }
 
@@ -431,6 +441,7 @@ struct GuitarFretboard: View {
         NoteMark(kind: .new, label: "").hidden()
       }
     }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(minWidth: 44, maxWidth: .infinity, minHeight: height, maxHeight: .infinity)
     .overlay(alignment: .trailing) {
       Rectangle().fill(.border).frame(width: 2)

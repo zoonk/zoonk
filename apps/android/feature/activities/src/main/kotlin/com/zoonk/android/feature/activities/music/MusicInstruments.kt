@@ -37,7 +37,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedButton
@@ -50,6 +52,8 @@ internal fun NoteMark(
     kind: NoteMarkKind,
     label: String,
     modifier: Modifier = Modifier,
+    // A key narrower than the mark shrinks it, as main's does, so it stays inside its key.
+    maxSize: Dp = Dp.Infinity,
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
@@ -63,7 +67,7 @@ internal fun NoteMark(
             NoteMarkKind.Wrong -> Triple(colors.surface, colors.error, colors.error)
         }
     val isDashed = kind == NoteMarkKind.Missed || kind == NoteMarkKind.Removed
-    val size = with(LocalDensity.current) { NOTE_MARK_SIZE.toDp() }
+    val size = min(with(LocalDensity.current) { NOTE_MARK_SIZE.toDp() }, maxSize)
 
     Box(
         modifier.size(size).drawBehind {

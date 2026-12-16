@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.activities.reasoning
 
-import com.zoonk.android.feature.maps.MapBox
 import com.zoonk.android.feature.maps.MapPoint
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -37,9 +36,9 @@ class MapPinPlacementTest {
         }
     }
 
-    @Test fun narrowFrameKeepsStreetMarginOrInlineLabel() = verifyStreetMargin(192.0, 120.0)
+    @Test fun narrowFrameNeverWritesOnTheRing() = verifyStreetMargin(192.0, 120.0)
 
-    @Test fun widenedFrameKeepsStreetMarginOrInlineLabel() = verifyStreetMargin(320.0, 220.0)
+    @Test fun widenedFrameNeverWritesOnTheRing() = verifyStreetMargin(320.0, 220.0)
 
     private fun verifyStreetMargin(
         width: Double,
@@ -56,24 +55,11 @@ class MapPinPlacementTest {
                     positions = listOf(MapPoint(0.0, y), MapPoint(width, y)),
                 )
             }
-        val spot =
-            placeMapLabels(
-                labels,
-                listOf(center),
-                width,
-                180.0,
-                pinNumbers = listOf(MapBox(center.x - 8, center.y - 10, 16.0, 20.0)),
-            )[0]
-        org.junit.Assert.assertNotNull(spot)
-        spot!!
-        val own = kotlin.math.abs(spot.y - 90)
-        val other = minOf(kotlin.math.abs(spot.y - 25), kotlin.math.abs(spot.y - 105))
-        org.junit.Assert.assertTrue(own < 0.01 || own + 12 * spot.scale <= other)
-        org.junit.Assert.assertTrue(
-            kotlin.math.abs(spot.x - center.x) >= labelWidth * spot.scale / 2 + 8 ||
-                kotlin.math.abs(spot.y - center.y) >= 12 * spot.scale + 10,
-        )
-        org.junit.Assert.assertTrue(spot.scale >= 0.8)
+        org.junit.Assert.assertNull(placeMapLabels(labels, listOf(center), width, 180.0)[0])
+
+        val clear = placeMapLabels(labels, listOf(MapPoint(center.x, 50.0)), width, 180.0)[0]!!
+        org.junit.Assert.assertTrue(clear.y - 50 >= 20 + 3 + 1.5 + 12 * clear.scale)
+        org.junit.Assert.assertTrue(clear.x - labelWidth * clear.scale / 2 >= 4.5)
     }
 
     @Test fun namedLabelBoxesClearEveryPinBox() {
@@ -146,7 +132,7 @@ class MapPinPlacementTest {
                 MapLabelSpot(MapPoint(12.0, 30.0), 20.0, 12.0, 0.0, false, false),
             )
         assertEquals(
-            listOf(null, MapPoint(100.0, 100.0), MapPoint(12.0, 30.0)),
+            listOf(null, MapPoint(100.0, 100.0), null),
             placeMapLabels(labels, emptyList(), 210.0, 200.0).map {
                 it?.center
             },
