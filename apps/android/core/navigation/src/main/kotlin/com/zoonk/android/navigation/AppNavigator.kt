@@ -197,14 +197,16 @@ class AppNavigator(
         isSwitchingTabs = false
     }
 
+    /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at its calls. */
     private fun push(
         stack: NavBackStack<NavKey>,
         route: AppRoute,
     ) {
-        val index = stack.indexOf(route)
+        val index = stack.indexOfFirst { (it as AppRoute).isSamePage(route) }
 
         if (index >= 0) {
             popTo(stack, size = index + 1)
+            if (stack[index] != route) stack[index] = route
         } else {
             stack.add(route)
         }
@@ -283,3 +285,6 @@ private fun rememberStackEntries(
         entryProvider = scopedProvider,
     )
 }
+
+/** Speaking opened at a task or at its calls is still the one Speaking page. */
+private fun AppRoute.isSamePage(other: AppRoute): Boolean = this == other || (this is AppRoute.Speaking && other is AppRoute.Speaking)

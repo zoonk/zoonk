@@ -40,13 +40,7 @@ struct TodayPracticeSection: View {
 
       if places?.speaking == true {
         PageLink(route: .speaking) {
-          ListRow(Text(AppTab.speaking.title)) {
-            RowSymbol(AppTab.speaking.systemImage)
-          } trailing: {
-            if let seconds = places?.callSecondsLeft {
-              callTimeLeft(seconds: seconds)
-            }
-          }
+          SpeakingPracticeRow(seconds: places?.callSecondsLeft)
         }
       }
 
@@ -168,15 +162,15 @@ private struct TodayMockRow: View {
 }
 
 struct SpeakingPracticeRow: View {
+  var seconds: Int?
+
   var body: some View {
-    ListRow(
-      Text(
-        "Exam-style speaking", tableName: "Today",
-        comment: "Opens the exam's speaking tasks")
-    ) {
-      Image(systemName: "mic")
+    ListRow(Text(AppTab.speaking.title)) {
+      RowSymbol(AppTab.speaking.systemImage)
     } trailing: {
-      EmptyView()
+      if let seconds {
+        callTimeLeft(seconds: seconds)
+      }
     }
   }
 }
