@@ -13,17 +13,19 @@ const MAX_MISSING_SHARE = 0.04;
  */
 const MAX_UNKNOWN_WORDS = 2;
 
-/** A number and the letters beside it are two words, so "0.2mm" reads as "0.2 mm". */
-const RUN_PATTERN = /\p{N}+|[\p{L}\p{M}]+(?:'[\p{L}\p{M}]+)*/gu;
+const RUN_PATTERN = /[\p{L}\p{M}\p{N}]+(?:'[\p{L}\p{M}]+)*/gu;
 const DIGITS_PATTERN = /^\p{N}+$/u;
-const KANJI_OR_KANA_PATTERN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]$/u;
+const NUMBER_OR_LETTERS_PATTERN = /\p{N}+|\P{N}+/gu;
+const KANJI_OR_KANA_PATTERN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+type Run = string[];
 
 /**
  * Lowercase words with their accents, so "eletrica" never passes for "elétrica". Capitals fold by
- * the map's language, so a Turkish "BİR" is "bir" and a German "GRÖSSE" is "Größe". Japanese has
- * no spaces, so each of its runs is split into words here: a picture wraps a sentence anywhere.
+ * the map's language, so a Turkish "BİR" is "bir". Japanese has no spaces, so a run of it is split
+ * into words here: a picture wraps a sentence anywhere.
  */
-function createRunReader(language: string): (text: string) => string[][] {
+function createRunReader(language: string): (text: string) => Run[] {
   const locale = getSupportedLocaleFromLanguage(language);
   const segmenter = new Intl.Segmenter(locale, { granularity: "word" });
 
@@ -31,11 +33,12 @@ function createRunReader(language: string): (text: string) => string[][] {
     const normalized = text
       .normalize("NFC")
       .toLocaleLowerCase(locale)
-      .replaceAll("ß", "ss")
       .replaceAll(/[’‘`´]/gu, "'");
 
     return (normalized.match(RUN_PATTERN) ?? []).map((run) =>
-      [...segmenter.segment(run)].filter((part) => part.isWordLike).map((part) => part.segment),
+      KANJI_OR_KANA_PATTERN.test(run)
+        ? [...segmenter.segment(run)].filter((part) => part.isWordLike).map((part) => part.segment)
+        : [run],
     );
   };
 }
@@ -48,63 +51,82 @@ function isMarkLike(word: string): boolean {
   return DIGITS_PATTERN.test(word) || (word.length <= 1 && !KANJI_OR_KANA_PATTERN.test(word));
 }
 
-type ShownWord = { run: number; word: string };
+/**
+ * A shown word in the outline's spelling when only its capitals or spacing differ: German capitals
+ * write "Größe" as "GRÖSSE", and "0.2mm" is "0.2 mm".
+ */
+function createSpeller(expected: ReadonlySet<string>): (word: string) => string[] {
+  const capitals = new Map(
+    [...expected]
+      .filter((word) => word.includes("ß"))
+      .map((word) => [word.replaceAll("ß", "ss"), word]),
+  );
 
-/** A word broken across lines ("eletrici-", "dade") counts as the whole word, in `pieces` by position. */
-function findBrokenWords({
+  return (word) => {
+    const parts = word.match(NUMBER_OR_LETTERS_PATTERN) ?? [];
+
+    if (expected.has(word) || !parts.every((part) => expected.has(part))) {
+      return [capitals.get(word) ?? word];
+    }
+
+    return parts;
+  };
+}
+
+/**
+ * A word broken across lines ("eletrici-", "dade") counts as the whole word: runs side by side
+ * that read as the outline's words once joined are right, whatever each piece looked like alone.
+ */
+function findBrokenRuns({
   expected,
-  shown,
+  longest,
+  read,
+  runs,
 }: {
   expected: ReadonlySet<string>;
-  shown: readonly ShownWord[];
-}): { pieces: Set<number>; words: Set<string> } {
-  const longest = Math.max(0, ...Array.from(expected, (word) => word.length));
-  const pieces = new Set<number>();
-  const words = new Set<string>();
+  /** The outline's longest run, which no broken run outgrows. */
+  longest: number;
+  read: (text: string) => Run[];
+  runs: readonly Run[];
+}): { rejoined: Set<string>; runs: Set<number> } {
+  const rejoined = new Set<string>();
+  const broken = new Set<number>();
 
-  for (const [start, first] of shown.entries()) {
-    let word = first.word;
+  for (const [start, first] of runs.entries()) {
+    let text = first.join("");
 
-    for (let end = start + 1; end < shown.length && word.length < longest; end += 1) {
-      word += shown[end]?.word ?? "";
+    for (let end = start + 1; end < runs.length; end += 1) {
+      text += runs[end]?.join("") ?? "";
 
-      if (expected.has(word)) {
-        words.add(word);
-        shown.slice(start, end + 1).forEach((_, offset) => pieces.add(start + offset));
+      if (text.length > longest) {
+        break;
+      }
+
+      const words = read(text).flat();
+
+      if (words.every((word) => expected.has(word))) {
+        words.forEach((word) => rejoined.add(word));
+        runs.slice(start, end + 1).forEach((_, offset) => broken.add(start + offset));
       }
     }
   }
 
-  return { pieces, words };
+  return { rejoined, runs: broken };
 }
 
 /** One wrong character splits a Japanese word into several, so wrong words side by side in a run are one. */
 function findUnknownWords({
   expected,
-  pieces,
-  shown,
+  run,
 }: {
   expected: ReadonlySet<string>;
-  pieces: ReadonlySet<number>;
-  shown: readonly ShownWord[];
+  run: Run;
 }): string[] {
-  const wrong = shown.map(
-    ({ word }, index) => !expected.has(word) && !pieces.has(index) && !isMarkLike(word),
-  );
-
-  const stretches: string[] = [];
-
-  for (const [index, { run, word }] of shown.entries()) {
-    const continues = wrong[index - 1] && shown[index - 1]?.run === run;
-
-    if (wrong[index] && continues) {
-      stretches[stretches.length - 1] += word;
-    } else if (wrong[index]) {
-      stretches.push(word);
-    }
-  }
-
-  return [...new Set(stretches)];
+  return run
+    .map((word) => (expected.has(word) || isMarkLike(word) ? " " : word))
+    .join("")
+    .split(" ")
+    .filter(Boolean);
 }
 
 export type MindMapTextComparison = { missing: string[]; unknown: string[]; passed: boolean };
@@ -119,20 +141,24 @@ export function compareMindMapText({
   transcript: readonly string[];
 }): MindMapTextComparison {
   const toRuns = createRunReader(language);
-  const expectedWords = new Set(expected.flatMap((text) => toRuns(text).flat()));
+  const expectedRuns = expected.flatMap((text) => toRuns(text));
+  const expectedWords = new Set(expectedRuns.flat());
+  const longest = Math.max(0, ...expectedRuns.map((run) => run.join("").length));
+  const spell = createSpeller(expectedWords);
+  const read = (text: string) => toRuns(text).map((run) => run.flatMap((word) => spell(word)));
+  const runs = transcript.flatMap((text) => read(text));
+  const broken = findBrokenRuns({ expected: expectedWords, longest, read, runs });
+  const shown = new Set([...runs.flat(), ...broken.rejoined]);
 
-  const shown = transcript
-    .flatMap((text) => toRuns(text))
-    .flatMap((words, run) => words.map((word) => ({ run, word })));
+  const unknown = [
+    ...new Set(
+      runs.flatMap((run, index) =>
+        broken.runs.has(index) ? [] : findUnknownWords({ expected: expectedWords, run }),
+      ),
+    ),
+  ];
 
-  const shownSet = new Set(shown.map(({ word }) => word));
-  const broken = findBrokenWords({ expected: expectedWords, shown });
-  const unknown = findUnknownWords({ expected: expectedWords, pieces: broken.pieces, shown });
-
-  const missing = [...expectedWords].filter(
-    (word) => !isMarkLike(word) && !shownSet.has(word) && !broken.words.has(word),
-  );
-
+  const missing = [...expectedWords].filter((word) => !isMarkLike(word) && !shown.has(word));
   const wordCount = [...expectedWords].filter((word) => !isMarkLike(word)).length;
   const missingShare = wordCount === 0 ? 0 : missing.length / wordCount;
 

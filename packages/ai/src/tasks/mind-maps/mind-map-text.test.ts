@@ -128,7 +128,7 @@ describe(compareMindMapText, () => {
     expect(compareMindMapText({ expected, language: "pt", transcript }).passed).toBe(true);
   });
 
-  it("reads a number and its unit as two words, spaced or not", () => {
+  it("reads a number and its unit the same, spaced or not", () => {
     const result = compareMindMapText({
       expected: ["O ponto tem cerca de 0,2 mm de largura."],
       language: "pt",
@@ -136,6 +136,17 @@ describe(compareMindMapText, () => {
     });
 
     expect(result).toStrictEqual({ missing: [], passed: true, unknown: [] });
+  });
+
+  it("catches a wrong number inside a formula", () => {
+    const result = compareMindMapText({
+      expected: ["A planta usa CO2 e libera O2."],
+      language: "pt",
+      transcript: ["A planta usa CO3 e libera O2."],
+    });
+
+    expect(result.unknown).toStrictEqual(["co3"]);
+    expect(result.missing).toStrictEqual(["co2"]);
   });
 
   it("folds capitals the way the map's language does", () => {
@@ -155,15 +166,21 @@ describe(compareMindMapText, () => {
     expect(german).toStrictEqual({ missing: [], passed: true, unknown: [] });
   });
 
-  it("still catches a Turkish word lettered with the wrong i", () => {
-    const result = compareMindMapText({
+  it("still catches a Turkish word lettered with the wrong i and a German one with the wrong s", () => {
+    const turkish = compareMindMapText({
       expected: ["Bir atom ne kadar küçük?"],
       language: "tr",
       transcript: ["BIR ATOM NE KADAR KÜÇÜK?"],
     });
 
-    expect(result.unknown).toStrictEqual(["bır"]);
-    expect(result.missing).toStrictEqual(["bir"]);
+    const german = compareMindMapText({
+      expected: ["Atome passen auf einen Punkt"],
+      language: "de",
+      transcript: ["Atome paßen auf einen Punkt"],
+    });
+
+    expect(turkish.unknown).toStrictEqual(["bır"]);
+    expect(german.unknown).toStrictEqual(["paßen"]);
   });
 
   it("passes a Japanese picture that wraps its sentences, read in any order", () => {
@@ -182,8 +199,9 @@ describe(compareMindMapText, () => {
       "3. 増えたか減ったか",
       "増加はプラス、減少はマイナス。",
       "50から40なら-20%",
-      "まとめ: 変化をもとの値で割って、",
-      "100をかける。",
+      "まとめ: 変化をもと",
+      "の値で割っ",
+      "て、100をかける。",
     ];
 
     expect(compareMindMapText({ expected: japanese, language: "ja", transcript })).toStrictEqual({
