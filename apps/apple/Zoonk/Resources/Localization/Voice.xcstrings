@@ -13721,7 +13721,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przez %@ możesz jeszcze rozmawiać w tym miesiącu"
+            "value" : "Przez %@ możesz jeszcze rozmawiać w tym miesiącu"
           }
         },
         "pt" : {
@@ -14805,7 +14805,7 @@
         }
       }
     },
-    "What you'll practice" : {
+    "What you’ll practice" : {
       "comment" : "Topics for a call",
       "localizations" : {
         "de" : {

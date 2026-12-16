@@ -2577,8 +2577,8 @@ msgstr "아직 인증서가 없어요"
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx
 #: src/language/conversation/call-situation.tsx
-msgctxt "wamcNF"
-msgid "What you'll practice"
+msgctxt "W3_4is"
+msgid "What you’ll practice"
 msgstr "연습할 내용"
 
 #: src/challenge/challenge-call-intro.tsx

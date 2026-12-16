@@ -22,7 +22,7 @@ function CallGoals({ call }: { call: ChallengeCall }) {
     return (
       <TaskAsideContent className="flex w-full flex-col gap-1">
         <PageSectionTitle className="with-aside:sr-only">
-          {t("What you'll practice")}
+          {t("What you’ll practice")}
         </PageSectionTitle>
         <ChecklistRows>
           {call.topics.map((topic) => (

@@ -78,7 +78,7 @@ export function CallTopics({ topics }: { topics: string[] }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <PageSectionTitle>{t("What you'll practice")}</PageSectionTitle>
+      <PageSectionTitle>{t("What you’ll practice")}</PageSectionTitle>
       <ChecklistRows>
         {topics.map((topic) => (
           <ChecklistRow key={topic} done={false}>

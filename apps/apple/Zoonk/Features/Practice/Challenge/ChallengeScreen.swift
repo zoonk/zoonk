@@ -191,7 +191,7 @@ struct ChallengeScreen: View {
         goals: goals.map { (label: $0.label, description: $0.description) },
         language: challenge.call?.targetLanguage)
     } else if let topics = challenge.call?.topics, !topics.isEmpty, !won {
-      SectionTitle(Text("What you'll practice", tableName: "Voice", comment: "Topics for a call"))
+      SectionTitle(Text("What you’ll practice", tableName: "Voice", comment: "Topics for a call"))
       ForEach(topics, id: \.self) { topic in
         Label(topic, systemImage: "circle")
       }

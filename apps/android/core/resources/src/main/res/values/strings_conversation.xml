@@ -262,5 +262,5 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_left">%1$s left</string>
     <string name="conversation_leave">Leave call</string>
     <string name="conversation_cancel">Cancel</string>
-    <string name="conversation_practice_topics">What you\'ll practice</string>
+    <string name="conversation_practice_topics">What you’ll practice</string>
 </resources>

@@ -94,7 +94,7 @@ struct CallPreview: View {
                 }
               } header: {
                 SectionTitle(
-                  Text("What you'll practice", tableName: "Voice", comment: "Topics for a call"))
+                  Text("What you’ll practice", tableName: "Voice", comment: "Topics for a call"))
               }
             }
           }
