@@ -1,7 +1,7 @@
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
-import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
 import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-size";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { encodeCursor } from "@zoonk/utils/offset-cursor";

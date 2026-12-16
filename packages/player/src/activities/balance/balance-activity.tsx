@@ -5,7 +5,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { NotQuiteLead } from "../../components/not-quite-lead";
+import { NotQuite } from "../../components/not-quite";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BalanceControls } from "./balance-controls";
@@ -116,7 +116,7 @@ function BlockBalance({
 
       {tilt !== 0 && hint && (
         <p aria-live="polite" className="text-sm leading-snug">
-          <NotQuiteLead /> {hint}
+          <NotQuite reason={hint} />
         </p>
       )}
 

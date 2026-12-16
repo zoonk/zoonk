@@ -41,7 +41,9 @@ import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.zoonk
 
 /** What a drill asks of the learner, in one line; null when it plays like any question. */
@@ -178,9 +180,9 @@ fun DrillAnswerNotes(
     }
 
     if (trap != null) {
-        val label = stringResource(R.string.questions_drill_trap)
-        RichInlineText(
-            text = "**$label** $trap",
+        FeedbackLine(
+            R.string.questions_drill_trap,
+            richLine(trap),
             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         )
     }

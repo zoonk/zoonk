@@ -27,6 +27,7 @@ import {
 } from "@zoonk/learn/research/upload-request-card";
 import { FileSearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 
 /**
  * The host keeps the learner's answer, so it thanks after `onAnswered` while the upload is read, asks
@@ -48,6 +49,7 @@ export function UploadRequestClient({
   const t = useExtracted();
   const router = useRouter();
   const copy = useRequestCopy(request);
+  const [attempt, setAttempt] = useState(0);
   const { goalId } = request;
 
   useAnsweredUploadRead({
@@ -78,47 +80,52 @@ export function UploadRequestClient({
         )}
       </SuggestionLine>
 
-      <SuggestionContent>
-        {answered ? (
+      {answered ? (
+        <SuggestionContent statement>
           <SuggestionResult>
             {t("Thanks. We’re reading it now, and your plan will update in a few minutes.")}
           </SuggestionResult>
-        ) : (
-          <UploadRequestCard
-            actions={{
-              answer: async (source) => {
-                const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });
+        </SuggestionContent>
+      ) : (
+        <UploadRequestCard
+          key={attempt}
+          onUnreadable={(source) => {
+            onUnreadable(source);
+            setAttempt((current) => current + 1);
+          }}
+          actions={{
+            answer: async (source) => {
+              const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });
 
-                // The API leaves the page alone, so the page reads itself again to keep the ask answered.
-                if (outcome === "answered") {
-                  onAnswered(source);
-                  router.refresh();
-                }
+              // The API leaves the page alone, so the page reads itself again to keep the ask answered.
+              if (outcome === "answered") {
+                onAnswered(source);
+                router.refresh();
+              }
 
-                return outcome;
-              },
-              // Not linked to the goal until it answers the ask: a removed chip leaves nothing.
-              attach: {
-                file: attachGoalFile,
-                link: attachGoalLink,
-                readStatus: readUploadStatus,
-                text: attachGoalText,
-              },
-              dismiss: async () => {
-                const dismissed = await dismissUploadRequestAction(goalId);
+              return outcome;
+            },
+            // Not linked to the goal until it answers the ask: a removed chip leaves nothing.
+            attach: {
+              file: attachGoalFile,
+              link: attachGoalLink,
+              readStatus: readUploadStatus,
+              text: attachGoalText,
+            },
+            dismiss: async () => {
+              const dismissed = await dismissUploadRequestAction(goalId);
 
-                if (dismissed) {
-                  onDismissed();
-                }
+              if (dismissed) {
+                onDismissed();
+              }
 
-                return dismissed;
-              },
-            }}
-            language={request.language}
-            request={request}
-          />
-        )}
-      </SuggestionContent>
+              return dismissed;
+            },
+          }}
+          language={request.language}
+          request={request}
+        />
+      )}
     </Suggestion>
   );
 }

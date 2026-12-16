@@ -15,7 +15,7 @@
   "research_source_action": "5e20b981beb53bbebeed1037836e846a61c25fd97a7fde59585b775533936ca4",
   "research_source_body": "4243d6690c5ef84d7e999435d4470e77ebfff91902bd571c197c14562f783a91",
   "research_source_title": "48be93cb52189a971ef26030dc5eebd03d92f8417af680bb5ae27b6cd8005edf",
-  "research_unverified_title": "1d5a59475aaeb26ebad21b6cbd964acec5de6ac18085c2f32b0be974588590c2",
+  "research_unverified_title": "5f07abbab950c9c2c2f9efe662e2a884eddeaf46bf44d936e45d000e14d7729a",
   "research_upload_label": "b6ca929ec292d5a2f7fc95f15da93cbe0e121d33b8d460f48f03e5eabe94ad33",
   "research_upload_open": "3f8c3b773efe967d87043ab786da22f19542f47d9d7597e723535e9e482f2d2a",
   "research_upload_placeholder": "0f08fed0e36b64bc485c00d98c9d42c0cafab4abff2eaa4124fbf55c9217b347",
@@ -44,7 +44,7 @@
     <string name="research_guide_title">Wir konnten den offiziellen Leitfaden nicht finden</string>
     <string name="research_guide_body">Lad den offiziellen Prüfungsleitfaden hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
     <string name="research_guide_action">Offiziellen Leitfaden hochladen</string>
-    <string name="research_unverified_title">Wir konnten die Angaben zur Prüfung nicht bestätigen</string>
+    <string name="research_unverified_title">Wir konnten die Angaben zu deiner Prüfung nicht bestätigen</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Was sich geändert hat</string>
 </resources>

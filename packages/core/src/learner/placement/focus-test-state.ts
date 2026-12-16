@@ -2,13 +2,15 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { readPlacementAttempt } from "./_utils/placement-attempt-record";
-import { isPlacementSkipped } from "./placement-contract";
+import { isPlacementSkipped, placementFinishSchema } from "./placement-contract";
 
 /** The key of `goal.details` only core writes, where an exam goal's Focus test keeps its state. */
 export const FOCUS_TEST_DETAIL = "focusTest";
 
 const sittingSchema = z.object({
   answered: z.int().min(0),
+  /** No more answers while the plan is being updated. A retry finishes the same sitting. */
+  end: placementFinishSchema.shape.end.optional(),
   id: z.string(),
   kind: z.enum(["continuation", "first"]),
   questions: z.int().min(1),

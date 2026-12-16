@@ -12,7 +12,7 @@
   "player_again": "f1821f3275ead8d68adb6276042cf3066146ab49085906f73a9ba6aa4f930727",
   "player_ai_note": "b859161d1f50948655ca83b09ff31bdede231fffa07693f5f1fef972457ac91a",
   "player_already_knew": "e6161abe14fc361360a12f70fcdccc8c0aaf0126099788ba63ac50a45987bbf9",
-  "player_also_correct_label": "129f5c96c92031240104e2c1f003dfb154d98beffb3ff247c0f6b361ecac453f",
+  "player_also_correct_label": "9ee5ee52283eadba043afd9bfa02b08b5c37ee290d2c7df4e7939f5f9f800f3c",
   "player_answer_options": "c3d28b32a1f4d6447ed10e13d9d4e92d4b0ca0d8cc50bafc6623bb162d0ed0b0",
   "player_back": "4292461ad3103e83e79f61e9972b80dc8dc2d80adc4749cafbd4b961fbf1f6d6",
   "player_back_to_chapter": "50eeacee4b965022fb4402ea788bd942b12bd810a4cbf04ace297b4a519fda93",
@@ -108,9 +108,6 @@
   "player_offer_taking_time": "c79cf84d5b9c1ed4e5233efa56fba77afe9d6ef27b16f8b1a89752555e0e9950",
   "player_open_failed": "b3083f9241fe55554e8ce2b81ce1291314b2dc72e45df407f9fc5eb007825a48",
   "player_opening_lesson": "265ef7984cf2a43a0b6d395df1ae7f9136a8ec9288f1affa0bba0d8a992ef5aa",
-  "player_opening_map_hint": "9f778a0f67db685f74b87bbcf950b6a3e358a8dc446eca4a62bdcc0b278fff8e",
-  "player_opening_map_idea": "5d748526b484f0c99bcb3e068204c5aa87445f60bc411640817aa266d1411980",
-  "player_opening_map_show": "c03b292ab22af65b45a15130b078028240350a08ff8c7d47c03482d778477139",
   "player_opening_map_title": "d78b9cd32d15e7d7469e93f33e67b74d3cceffd309eb2e9ed9d9ce6b1c725ca3",
   "player_part_of": "d527d7c1de8d7df29f9d62efc7f7336685622dc96b90112a2161c53613acd715",
   "player_phase_draw": "d3271e244cac99f8dfe75466a90b2583252025c145dbf4d4ba77a2b2f82825e5",
@@ -122,7 +119,6 @@
   "player_quick_check": "9d52dbcb3e631ce200ff93d6bb1ca5cb6a0202e09e88c9b2ea3e97fa0262938b",
   "player_ready_now": "b35627a116d0f549ffd6727d70e885a0a96e31b28e996a5074c989c5a4a8ecec",
   "player_review_ideas": "4d6e34467f874b6a89182a421f8c9e3817ceb3eb0a6262e29a65b8eccf317bc3",
-  "player_save_failed": "3d36b724e38564278b38760b7f732c774efe071bc11da373ea4d47c825ecddc3",
   "player_saving_progress": "e36ed9346e208e11fda92e0c37eb1c23be3ecf9515cda7725087e96bab029a32",
   "player_screen_options": "4fcf6031169ffbf55736bbf35216eb287734f08c4c0f03c27c4041d7efb16100",
   "player_set_aside_description": "b5d93fb366e8bfddd2721f7468185536162c7cbfeca8246207d5b68d5281f5a3",
@@ -131,14 +127,14 @@
   "player_slow_down_title": "e4062699c9e544c388e39cdf17d5cbf2208fa0d2c35b234782f1faac97318668",
   "player_slowly": "02d881edc6f7731e99086ff7be08b960c5d59a827afb78c2117ce9f0d968ec7d",
   "player_sounds_like": "da36f82949276fbe5b91456d396619667813398cd134cfc91e18a8819a22ee7c",
-  "player_spelled": "ee31b5c48fbe86e7b26e865e84b4a096ca53308720cdb8db72e27b076c178c88",
+  "player_spelled": "2cf46b4f0c9705d9fcb9c4536c9089cce0e17229d00a64518a487cacdd8a2a49",
   "player_start_failed_description": "3e495bcd5469734b0577a153516163b9b14c7f7adea35962c998621c4ccb35e7",
   "player_start_failed_title": "c2aec6d5ee0b024073f85cf99db1357ac059eb4e762ffd9d40a6cee6831b5bc4",
   "player_start_note": "1c46bb614403940224ed00321afe0900572219ac35ce47e411814094d3a3ae8d",
   "player_start_the_lesson": "6cc1004b29871d55697575ec45b0f38604ad9f91bf476616aeb9c40fa9574a83",
   "player_start_this_challenge": "171c243822ee144dae6a1641e04bd95ecb47b29432d59b6820a619e347894476",
   "player_start_this_lesson": "a579ecd3ea47bfd9b16c8454b52388d47160924584a3c06fb1ee5612428e9467",
-  "player_stated": "31d6b27dc972aa7097e524a16df31346ca889be835d57509882d402da90762e1",
+  "player_stated": "048537e002bb34b165f3376a46a6ec9d86442bcf74a2ccd89f744c7a13a00a49",
   "player_summary": "30ece8c4e27236c13c4f329f9361cdf5026fd7952c155e97733b0c31a14a2ce3",
   "player_summary_ideas": "6b47031722400200e9cc510f438be7900f955350bb6880396eaea5425afe4cf6",
   "player_try_again": "1ad066e9ec636b67aeffb646896dd7031680f3fd6705ba30be70c686afc631fb",
@@ -184,14 +180,8 @@
     <string name="player_idea_position">Zagadnienie %1$s z %2$s</string>
     <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">Przykład</string>
-    <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
+    <!-- Heading above the ideas on a lesson's opening screen. -->
     <string name="player_opening_map_title">Czego nauczysz się na tej lekcji</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">Dotknij zagadnienia, by zobaczyć, co obejmuje</string>
-    <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
-    <string name="player_opening_map_idea">Zagadnienie %1$s</string>
-    <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
-    <string name="player_opening_map_show">Zobacz, czego dotyczy</string>
     <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">Nie rozumiem</string>
     <string name="player_progress">Postęp w lekcji</string>
@@ -233,9 +223,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">Tym razem nie sprawdzono</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">To pytanie zmieniło się po rozpoczęciu lekcji, więc ta odpowiedź się nie liczy.</string>
-    <string name="player_spelled">Pisownia:</string>
+    <string name="player_spelled">Pisownia: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">Inna poprawna wersja:</string>
+    <string name="player_also_correct_label">Inna poprawna wersja: %1$s</string>
     <string name="player_explain_answer">Wyjaśnij moją odpowiedź</string>
     <string name="player_explain_answer_failed">Nie udało nam się teraz tego wyjaśnić. Spróbuj ponownie za chwilę.</string>
     <string name="player_explain_answer_title">Dlaczego ta odpowiedź jest nietrafna</string>
@@ -251,7 +241,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s z %2$s kluczowych punktów</item>
         <item quantity="other">%1$s z %2$s kluczowych punktów</item>
     </plurals>
-    <string name="player_stated">Uwzględniono:</string>
+    <string name="player_stated">Uwzględniono: %1$s</string>
     <string name="player_correction_yours">Twoja odpowiedź</string>
     <string name="player_correction_right">Poprawna odpowiedź</string>
     <string name="player_comes_back_at_end">To pytanie wróci na końcu lekcji</string>
@@ -383,7 +373,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Lekcja ukończona</string>
     <string name="player_already_knew">To już znasz</string>
     <string name="player_saving_progress">Zapisujemy twoje postępy…</string>
-    <string name="player_save_failed">Nie udało się przesłać odpowiedzi. Nic nie przepadło.</string>
     <string name="player_lesson_not_saved">Lekcja nie została jeszcze zapisana</string>
     <string name="player_next_lesson">Przejdź do kolejnej lekcji</string>
     <string name="player_back_to_chapter">Wróć do rozdziału</string>

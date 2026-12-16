@@ -66,67 +66,67 @@
         }
       }
     },
-    "%@ depends on your choice of %@" : {
+    "%@ depends on this choice: %@" : {
       "comment" : "Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as \"The 60-line question\"; {groups} names the choices.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ hängt von deiner Wahl bei %2$@ ab"
+            "value" : "Für %1$@ ist diese Auswahl erforderlich: %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ depends on your choice of %2$@"
+            "value" : "%1$@ depends on this choice: %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ depende de la opción que elijas entre %2$@"
+            "value" : "%1$@ depende de esta elección: %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dépend de ton choix parmi %2$@"
+            "value" : "%1$@ dépend de ce choix : %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dipende dalla scelta di %2$@"
+            "value" : "%1$@ dipende da questa scelta: %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@は%2$@の選択によって変わります"
+            "value" : "%1$@はこの選択によって変わります：%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@은(는) 선택한 %2$@에 따라 달라져요"
+            "value" : "이 선택에 따라 %1$@의 내용이 달라져요: %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ zależy od wybranego %2$@"
+            "value" : "%1$@ zależy od tego wyboru: %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ depende da sua escolha de %2$@"
+            "value" : "%1$@ depende desta escolha: %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ arasından yapacağın seçime bağlı"
+            "value" : "%1$@ bu seçime bağlı: %2$@"
           }
         }
       }
@@ -1709,6 +1709,64 @@
         }
       }
     },
+    "Choose %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 선택"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seç"
+          }
+        }
+      }
+    },
     "Comments" : {
       "comment" : "The criteria comments sheet",
       "localizations" : {
@@ -2117,61 +2175,120 @@
         }
       }
     },
-    "Depends on your choice of %@" : {
-      "comment" : "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
+    "Done" : {
+      "comment" : "[button] Leaves a finished written task for Today",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hängt von deiner Wahl bei %@ ab"
+            "value" : "Fertig"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depende de la opción que elijas entre %@"
+            "value" : "Listo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dépend de ton choix parmi %@"
+            "value" : "Terminé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dipende dalla scelta di %@"
+            "value" : "Fine"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の選択によって異なります"
+            "value" : "完了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 %@에 따라 달라져요"
+            "value" : "완료"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zależy od wybranego %@"
+            "value" : "Gotowe"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depende da sua escolha de %@"
+            "value" : "Concluir"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçim yapmana bağlı: %@"
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
+    "Empty answer" : {
+      "comment" : "A draft the learner cleared.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Antwort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta vacía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponse vide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposta vuota"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusta odpowiedź"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta vazia"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş cevap"
           }
         }
       }
@@ -3165,64 +3282,6 @@
         }
       }
     },
-    "Keep the version you’re writing here, or switch to the other one." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Behalte die Version, an der du hier schreibst, oder wechsle zur anderen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conserva la versión que estás escribiendo aquí o cambia a la otra."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Garde la version que tu écris ici ou passe à l’autre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantieni la versione che stai scrivendo qui oppure passa all’altra."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここで書いている内容を残すか、別の端末の内容に切り替えられます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여기서 작성 중인 버전을 유지하거나 다른 버전으로 바꿀 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zachowaj wersję, którą piszesz tutaj, albo przełącz się na tę drugą."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantenha a versão que você está escrevendo aqui ou troque pela outra."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada yazdığın sürümü koru ya da diğerine geç."
-          }
-        }
-      }
-    },
     "Keep this one" : {
       "comment" : "A choice between two versions of one written answer: keep what's typed on this device and save it over the other.",
       "localizations" : {
@@ -3568,186 +3627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yarına kalanlar"
-          }
-        }
-      }
-    },
-    "Minimum to pass the written test: %@ of %@ points in total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Bestehen der schriftlichen Prüfung sind insgesamt mindestens %1$@ von %2$@ Punkten nötig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Minimum to pass the written test: %1$@ of %2$@ points in total"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje mínimo para aprobar la prueba escrita: %1$@ de %2$@ puntos en total"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum pour réussir l’épreuve écrite : %1$@ points sur %2$@ au total"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio minimo totale per superare la prova scritta: %1$@ su %2$@ punti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記試験の合格に必要な最低点：合計%2$@点中%1$@点"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 시험 합격에 필요한 점수: 총 %2$@점 중 %1$@점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum punktów potrzebne do zdania egzaminu pisemnego: łącznie %1$@ z %2$@ pkt"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mínimo para passar na prova discursiva: %1$@ de %2$@ pontos no total"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı sınavı geçmek için toplam %2$@ puan üzerinden en az %1$@ puan alman gerekir"
-          }
-        }
-      }
-    },
-    "Minimum to pass the written test: %@ of the points" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Bestehen der schriftlichen Prüfung brauchst du mindestens %@ der Punkte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje mínimo para aprobar la prueba escrita: %@ de los puntos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum requis pour réussir l’épreuve écrite : %@ des points"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per superare la prova scritta servono almeno %@ dei punti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記試験の合格に必要な点数：全体の%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 시험 합격에 필요한 최소 점수: 총점의 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum do zdania części pisemnej: %@ punktów"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mínimo para passar na prova discursiva: %@ dos pontos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı sınavı geçmek için gereken en düşük puan oranı: %@"
-          }
-        }
-      }
-    },
-    "Minimum to pass the written test: %@ points in total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mindestpunktzahl zum Bestehen der schriftlichen Prüfung: insgesamt %@ Punkte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje mínimo para aprobar la prueba escrita: %@ puntos en total"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum pour réussir l’épreuve écrite : %@ points au total"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimo per superare la prova scritta: %@ punti in totale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記試験に合格するための最低点：合計%@点"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 시험 합격에 필요한 총점: %@점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum do zaliczenia testu pisemnego: %@ pkt łącznie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação mínima para passar na prova discursiva: %@ pontos no total"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı sınavı geçmek için gereken minimum toplam puan: %@ puan"
           }
         }
       }
@@ -4162,7 +4041,7 @@
         }
       }
     },
-    "Partly" : {
+    "Partial" : {
       "comment" : "A criterion of a written answer half met.",
       "localizations" : {
         "de" : {
@@ -4180,7 +4059,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partiellement respecté"
+            "value" : "Partiel"
           }
         },
         "it" : {
@@ -4198,7 +4077,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일부 충족"
+            "value" : "부분 충족"
           }
         },
         "pl" : {
@@ -4217,6 +4096,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kısmen"
+          }
+        }
+      }
+    },
+    "Other device" : {
+      "comment" : "The draft saved on another device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Gerät"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のデバイス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne urządzenie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro aparelho"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer cihaz"
           }
         }
       }
@@ -5627,6 +5565,124 @@
         }
       }
     },
+    "The questions depend on this choice: %@" : {
+      "comment" : "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fragen hängen von dieser Auswahl ab: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las preguntas dependen de esta elección: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les questions dépendent de ce choix : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le domande dipendono da questa scelta: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題はこの選択によって変わります：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제는 이 선택에 따라 달라져요: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania zależą od tego wyboru: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As questões dependem desta escolha: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorular bu seçime bağlı: %@"
+          }
+        }
+      }
+    },
+    "The version you choose will replace the other one." : {
+      "comment" : "Choosing either draft replaces the other copy of the answer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ausgewählte Version ersetzt die andere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión que elijas reemplazará la otra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version que tu choisiras remplacera l’autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versione che scegli sostituirà l’altra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだバージョンで、もう一方が置き換わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 버전이 다른 버전을 대체해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrana wersja zastąpi drugą."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A versão escolhida vai substituir a outra."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiğin sürüm diğerinin yerini alacak."
+          }
+        }
+      }
+    },
     "This answer changed on another device" : {
       "localizations" : {
         "de" : {
@@ -5674,7 +5730,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta resposta mudou em outro dispositivo"
+            "value" : "Esta resposta mudou em outro aparelho"
           }
         },
         "tr" : {
@@ -5739,6 +5795,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu cevap değerlendirilemeyecek kadar kısa. Biraz daha ekleyip tekrar gönder."
+          }
+        }
+      }
+    },
+    "This device" : {
+      "comment" : "The draft being edited here.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este aparelho"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz"
           }
         }
       }
@@ -5855,65 +5970,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu soru artık sınavında yok"
-          }
-        }
-      }
-    },
-    "Today" : {
-      "comment" : "Leaves a finished written task for Today",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dziś"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün"
           }
         }
       }

@@ -3,15 +3,11 @@ import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
-import { readExamPicks } from "../exams/choices/exam-choices";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
-import { readSavedPlan } from "../learner/facts/saved-plan";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { readLearnerExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
-import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { getSession } from "../users/get-session";
-import { getScopeSkillIds } from "./_utils/mistake-scope";
+import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { openPracticeRound, roundSteps } from "./_utils/practice-round";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
@@ -96,29 +92,19 @@ export async function listCurrentUserMistakes(
 
   const goal = owned?.status === "ready" ? owned.goal : null;
 
-  const [skillIds, blueprint, savedPlan] = await Promise.all([
+  await io();
+
+  const [skillIds, structure, readyIds, timeZone] = await Promise.all([
     getScopeSkillIds(input),
-    goal?.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
-    goal?.examBlueprintId ? readSavedPlan(userId, goal.id) : null,
-  ]);
-
-  const scope = { userId, ...(skillIds ? { skillId: { in: skillIds } } : {}) };
-
-  const [counts, structure, readyIds, timeZone] = await Promise.all([
-    countMistakes(scope),
-    goal ? loadExamStructure(goal, { blueprint, picks: readExamPicks(savedPlan?.settings) }) : null,
+    readMistakeStructure(goal),
     loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
-  const unavailable = Math.max(0, counts.open - readyIds.size);
+  const scope = { userId, ...(skillIds ? { skillId: { in: skillIds } } : {}) };
   const filter = filterMistakes(input.status, readyIds);
 
-  await io();
-
-  const [rows, round] = await Promise.all([
+  const [rows, round, counts] = await Promise.all([
     prisma.mistake.findMany({
       include: {
         skill: { select: { id: true, name: true } },
@@ -134,7 +120,10 @@ export async function listCurrentUserMistakes(
       localDate: getDateInTimeZone({ date: new Date(), timeZone }),
       userId,
     }),
+    countMistakes(scope),
   ]);
+
+  const unavailable = Math.max(0, counts.open - readyIds.size);
 
   const resume = Boolean(
     round && (roundSteps(round).length > 0 || round.mistakeIds.some((id) => readyIds.has(id))),

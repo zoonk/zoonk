@@ -3,23 +3,12 @@
 import { TaskLayer } from "@zoonk/ui/components/task-layer";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
-import { TaskHeaderTitle, type TaskSegment } from "../_components/task-header";
+import { TaskHeaderTitle } from "../_components/task-header";
 import { TestWaysOut } from "../_components/test-ways-out";
 import { useTestFacts } from "../placement-test/use-test-facts";
+import { getTestProgress } from "../questions/test-progress";
 import { TaskFrame } from "../shell/task-frame";
-import { type TestQuestionTop, useOnboardingScreen } from "./onboarding-host";
-
-const PERCENT = 100;
-
-function toSegments({ answered, total }: Pick<TestQuestionTop, "answered" | "total">) {
-  return Array.from({ length: Math.max(total, answered + 1) }, (_, index): TaskSegment => {
-    if (index < answered) {
-      return "done";
-    }
-
-    return index === answered ? "current" : "ahead";
-  });
-}
+import { useOnboardingScreen } from "./onboarding-host";
 
 /**
  * `OnboardingColumn` for a test that's open: the lesson player's frame over the page the test
@@ -55,8 +44,10 @@ export function OnboardingTaskScreen({
           test && {
             groups: test.groups,
             label: facts.question({ number: test.answered + 1, total: test.total }),
-            segments: toSegments(test),
-            value: test.total > 0 ? (test.answered / test.total) * PERCENT : 0,
+            ...getTestProgress({
+              answered: test.answered,
+              total: Math.max(test.total, test.answered + 1),
+            }),
           }
         }
       >

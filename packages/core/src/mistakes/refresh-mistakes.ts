@@ -1,7 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Mistake, type StepKind, type TransactionClient } from "@zoonk/db";
-import { z } from "zod";
+import { type Attempt, type Mistake, type StepKind, type TransactionClient } from "@zoonk/db";
 import { type ChoiceItem, gradeChoiceAnswer } from "../learner/_utils/choice-items";
 import { type ChoiceAnswer } from "../learner/contract";
 import { gradeLessonAnswer } from "../lesson-player/_utils/grade-lesson-answer";
@@ -13,10 +12,15 @@ import { getStepQuestion } from "../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../lesson-player/_utils/step-sample-answer";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
-import { readRecordedAnswer, toReplay } from "./_utils/replay-refresh";
+import {
+  type RefreshedMistake,
+  readRecordedAnswer,
+  saveRefreshedMistakes,
+  toReplay,
+} from "./_utils/replay-refresh";
 import { type MistakeReplay, readMistakeReplay } from "./mistake-replay";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
-import { type RecordedMistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
+import { readMistakeSnapshot } from "./mistake-snapshot";
 import { matchesMistakeSource } from "./mistake-source-snapshot";
 
 type ScreenContent = {
@@ -30,8 +34,10 @@ export type FixedScreen = { after: ScreenContent; before: ScreenContent; kind: S
 export type FixedItem = { after: ChoiceItem; before: ChoiceItem };
 
 type LessonReplay = Extract<MistakeReplay, { kind: "lesson" }>;
-type OpenMistake = Pick<Mistake, "attemptId" | "id" | "itemId" | "snapshot" | "stepId" | "userId">;
-type Refreshed = { fixed: boolean; snapshot: RecordedMistakeSnapshot; stepId?: string };
+
+type OpenMistake = Pick<Mistake, "id" | "itemId" | "snapshot" | "stepId" | "userId"> & {
+  attempt: Pick<Attempt, "answer"> | null;
+};
 
 /** Their content is the whole question; other screens draw it from words or sentences. */
 const CONTENT_KINDS = new Set<StepKind>([
@@ -86,17 +92,15 @@ async function refreshLessonMistake({
   mistake,
   saved,
   screen,
-  tx,
 }: {
   mistake: OpenMistake;
   saved: LessonReplay;
   screen: FixedScreen;
-  tx: TransactionClient;
-}): Promise<Refreshed> {
+}): Promise<RefreshedMistake> {
   const snapshot = readMistakeSnapshot(mistake.snapshot);
   const shown = saved.lesson.step;
   const moved = { ...shown, id: screen.after.id };
-  const stepId = screen.after.id;
+  const entry = { id: mistake.id, movedToStepId: screen.after.id };
 
   // The copy holds the picture the learner saw, so a fix that redraws it leaves the whole copy as missed.
   const content =
@@ -107,13 +111,13 @@ async function refreshLessonMistake({
       : null;
 
   if (!content) {
-    return { fixed: false, snapshot: { ...snapshot, replay: toReplay(saved, moved) }, stepId };
+    return { ...entry, fixed: false, snapshot: { ...snapshot, replay: toReplay(saved, moved) } };
   }
 
   const replay = toReplay(saved, correctedStep(moved, content));
   const { step } = replay.lesson;
   const lesson = { ...replay.lesson, id: replay.lesson.lessonId };
-  const answer = await readRecordedAnswer(tx, mistake);
+  const answer = readRecordedAnswer(mistake.attempt);
 
   const grade = (target: typeof step) =>
     answer
@@ -136,17 +140,18 @@ async function refreshLessonMistake({
     });
 
   if (verdict?.isCorrect) {
-    return { fixed: true, snapshot: { ...snapshot, replay }, stepId };
+    return { ...entry, fixed: true, snapshot: { ...snapshot, replay } };
   }
 
   if (regraded) {
-    return { fixed: false, snapshot: { ...snapshot, ...regraded }, stepId };
+    return { ...entry, fixed: false, snapshot: { ...snapshot, ...regraded } };
   }
 
   // A model graded this answer, and its feedback stays; the question and its sample answer move on.
   const oldSample = getStepSampleAnswer(shown, snapshot.format);
 
   return {
+    ...entry,
     fixed: false,
     snapshot: {
       ...snapshot,
@@ -157,7 +162,6 @@ async function refreshLessonMistake({
       question: getStepQuestion(step) ?? snapshot.question,
       replay,
     },
-    stepId,
   };
 }
 
@@ -201,7 +205,7 @@ function refreshItemMistake({
 }: {
   item: FixedItem;
   mistake: OpenMistake;
-}): Refreshed | null {
+}): RefreshedMistake | null {
   const saved = readMistakeReplay(mistake.snapshot);
   const before: MistakeReplay = { item: item.before, kind: "item" };
 
@@ -218,27 +222,27 @@ function refreshItemMistake({
   return answer
     ? {
         fixed: false,
+        id: mistake.id,
+        movedToStepId: null,
         snapshot: { ...snapshot, ...gradeChoiceAnswer({ answer, item: item.after }).snapshot },
       }
     : null;
 }
 
-function refreshMistake({
+async function refreshMistake({
   items,
   mistake,
   screens,
-  tx,
 }: {
   items: readonly FixedItem[];
   mistake: OpenMistake;
   screens: readonly FixedScreen[];
-  tx: TransactionClient;
-}): Promise<Refreshed | null> | Refreshed | null {
+}): Promise<RefreshedMistake | null> {
   const saved = readMistakeReplay(mistake.snapshot);
 
   if (saved?.kind === "lesson") {
     const screen = screens.find(({ before }) => before.id === saved.lesson.step.id);
-    return screen ? refreshLessonMistake({ mistake, saved, screen, tx }) : null;
+    return screen ? refreshLessonMistake({ mistake, saved, screen }) : null;
   }
 
   const itemId = saved?.kind === "item" ? saved.item.id : mistake.itemId;
@@ -266,7 +270,14 @@ export async function refreshFixedMistakes(
 
   // oxlint-disable-next-line zoonk/visible-mistakes -- A content repair updates every saved copy, including one a mock still hides.
   const mistakes = await tx.mistake.findMany({
-    select: { attemptId: true, id: true, itemId: true, snapshot: true, stepId: true, userId: true },
+    select: {
+      attempt: { select: { answer: true } },
+      id: true,
+      itemId: true,
+      snapshot: true,
+      stepId: true,
+      userId: true,
+    },
     where: {
       OR: [
         ...stepIds.map((id) => ({
@@ -279,23 +290,12 @@ export async function refreshFixedMistakes(
     },
   });
 
-  for (const mistake of mistakes) {
-    // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
-    const refreshed = await refreshMistake({ items, mistake, screens, tx });
+  const refreshed = await Promise.all(
+    mistakes.map((mistake) => refreshMistake({ items, mistake, screens })),
+  );
 
-    if (refreshed) {
-      const serialized = JSON.stringify(refreshed.snapshot);
-      const snapshot: unknown = JSON.parse(serialized);
-
-      // oxlint-disable-next-line no-await-in-loop -- writes share one transaction's connection
-      await tx.mistake.update({
-        data: {
-          snapshot: z.record(z.string(), z.json()).parse(snapshot),
-          ...(refreshed.stepId ? { stepId: refreshed.stepId } : {}),
-          ...(refreshed.fixed ? { fixedAt: new Date(), status: "fixed" } : {}),
-        },
-        where: { id: mistake.id },
-      });
-    }
-  }
+  await saveRefreshedMistakes(
+    tx,
+    refreshed.filter((mistake) => mistake !== null),
+  );
 }

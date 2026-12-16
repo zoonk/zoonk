@@ -174,7 +174,7 @@ test.describe("Testing what you know from the plan", () => {
 
     await atQuestion(page, 2);
 
-    await expect(page.getByText("That didn’t go through. Your answers are kept.")).toBeHidden();
+    await expect(page.getByText("Not saved yet")).toBeHidden();
   });
 
   test("reopens a test-out whose last answer was saved before finishing, and its Try again scores it", async ({
@@ -221,14 +221,14 @@ test.describe("Testing what you know from the plan", () => {
     await page.getByRole("radio", { name: /Test out of B2/u }).click();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
-    await expect(page.getByText("That didn’t go through. Your answers are kept.")).toBeVisible();
+    await expect(page.getByText("Not saved yet")).toBeVisible();
 
     const retry = page.getByRole("button", { exact: true, name: "Try again" });
 
     await expectHydrated(retry);
     await retry.click();
 
-    await expect(page.getByRole("heading", { name: "Not yet, and that’s fine" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your next lessons" })).toBeVisible();
 
     const finished = await prisma.testOut.findUniqueOrThrow({ where: { id: attemptId } });
 

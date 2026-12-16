@@ -673,7 +673,7 @@ private struct PlanFinishedSlot: View {
             related
           }
 
-          ButtonRow(wraps: true, fills: true) {
+          ButtonRow(wraps: true) {
             actions(end.value)
           }
           .buttonStyle(.outline)

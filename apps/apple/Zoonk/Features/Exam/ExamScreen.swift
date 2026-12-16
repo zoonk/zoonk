@@ -62,6 +62,8 @@ private struct ExamContent: View {
 
 struct ExamList: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   let exam: ExamView
   let options: MockOptions?
   var opensAtSpeaking = false
@@ -74,6 +76,7 @@ struct ExamList: View {
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
+  @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
 
@@ -93,9 +96,15 @@ struct ExamList: View {
       resultSave.leave()
     }
     .barTitleAfterHero(exam.examName)
-    .reportProblemMenu(
-      FeedbackContext(screen: "exam"),
-      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu"))
+    .pageOptions(
+      inHeader: horizontalSizeClass == .regular && !isStacked,
+      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
+    ) {
+      ReportProblemItem {
+        reporting = FeedbackContext(screen: "exam")
+      }
+    }
+    .reportProblemSheet($reporting)
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -249,6 +258,7 @@ struct ExamList: View {
 }
 
 private struct ExamHero: View {
+  @Environment(\.pageOptions) private var options
   @Environment(PlanStore.self) private var plan
   let exam: ExamView
   let change: VisitRequest<Bool>
@@ -256,7 +266,7 @@ private struct ExamHero: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 24) {
-        PageHeader(exam.examName)
+        PageHeader(exam.examName) { options }
         ExamDays(exam: exam)
       }
       .listRowSeparator(.hidden)
@@ -976,7 +986,7 @@ private struct ExamSpeakingSection: View {
 }
 
 /// Start opens its call; a learner's tap writes it if it isn't written yet.
-private struct SpeakingMockSection: View {
+struct SpeakingMockSection: View {
   let goalId: String
   let mock: ExamView.SpeakingMock
   let paused: Bool
@@ -1076,6 +1086,8 @@ private struct ExamSpeakingMockAction: View {
   @Environment(VoiceServices.self) private var voice
   @Environment(AppRouter.self) private var router
 
+  @Environment(\.planSheetOpen) private var sheetOpen
+
   let goalId: String
   let start: CallStart
   let label: Text
@@ -1086,7 +1098,12 @@ private struct ExamSpeakingMockAction: View {
         .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock)),
         voice: voice
       ) {
-        router.open(.conversation(conversationId: $0))
+        let route = AppRoute.conversation(conversationId: $0)
+        if let sheetOpen {
+          sheetOpen.open(route)
+        } else {
+          router.open(route)
+        }
       }
     } label: {
       label

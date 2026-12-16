@@ -30,8 +30,13 @@ struct LessonRichText: View {
   nonisolated private static func prose(_ text: String, literalNumbers: Bool) -> RichInline {
     LessonMathSegment.split(text).reduce(RichInline(text: AttributedString())) { result, segment in
       switch segment.kind {
-      case .text: result + markdown(segment.text, literalNumbers: literalNumbers)
-      case .math, .displayMath: result + LessonMath.typeset(segment.text)
+      case .text: return result + markdown(segment.text, literalNumbers: literalNumbers)
+      case .math, .displayMath:
+        var math = LessonMath.typeset(segment.text)
+        math.text[FormulaText.self] = FormulaText(
+          spoken: math.said,
+          display: segment.kind == .displayMath || FormulaMark.hasStackedWords(in: math.text))
+        return result + math
       }
     }
   }
@@ -59,6 +64,17 @@ struct LessonSummaryIdeas: View {
 
 enum NumberedRowSize {
   case lesson, row
+}
+
+struct LessonListNumber: View {
+  let number: Int
+  let size: NumberedRowSize
+
+  var body: some View {
+    Text(verbatim: number.formatted() + ".")
+      .typeStyle((size == .row ? TypeStyle.body : .lessonText).weight(.semibold).monospacedDigit())
+      .foregroundStyle(.faint)
+  }
 }
 
 struct NumberedRows<Item, Row: View>: View {
@@ -92,9 +108,7 @@ struct NumberedRows<Item, Row: View>: View {
         if divided, index > 0 { RowDivider() }
         HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
           if numbered {
-            Text(index + 1, format: .number)
-              .typeStyle(size == .row ? .data : .body.monospaced())
-              .foregroundStyle(.mutedForeground)
+            LessonListNumber(number: index + 1, size: size)
               .frame(minWidth: numberWidth, alignment: .leading)
           }
           VStack(alignment: .leading, spacing: 4 + lineGap) {

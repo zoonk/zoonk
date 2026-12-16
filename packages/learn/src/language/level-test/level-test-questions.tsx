@@ -201,6 +201,11 @@ export function LevelTestQuestion({
   const { next } = test;
 
   return isAsked(next) ? (
-    <AskedQuestion key={next.question.id} step={next} test={test} {...props} />
+    <AskedQuestion
+      key={`${test.attemptId}:${next.question.id}`}
+      step={next}
+      test={test}
+      {...props}
+    />
   ) : null;
 }

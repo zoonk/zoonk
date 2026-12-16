@@ -95,9 +95,7 @@
   "onboarding_language_test_play": "7f92e5e588318e4d9b59a35b025937b2dd5cd217b5e053e8adf4df815987d7f0",
   "onboarding_language_test_play_again": "582c7aeab61206f41034c09114a7a45eabbb520ae4c47ae4c75ad1ba49209cbc",
   "onboarding_language_test_reading": "781c74433391cf62b52e71799b280255dd6cb12a448ba8519866d64dcb989377",
-  "onboarding_language_test_speaking": "61c6633d0923a935035efd143eea153b1045bd16cc99259346790145336b6f4a",
   "onboarding_language_test_use_app_in": "e87b45f1e9b0b7b044d9f16095f7cba53c3003bc5b9857108bd0c2688214cddc",
-  "onboarding_language_test_writing": "d16e702b252c9356beb8aeffc6001e65e555877341b14854c2d3a4050c265d47",
   "onboarding_level_advanced": "c17aa698d29cb9a21f6d7c4e7f717942356f0957185b96cca0cff59c1e81e041",
   "onboarding_level_advanced_description": "8fa5b793b382cf5648aa06aedd9db8756da9c5122dc02b499cc26d1c5d85a5da",
   "onboarding_level_basic": "9b7e91af60d051b3e962792fe0d3a8de750dde4c4b4cb6c59b3c5fbce76ff626",
@@ -541,8 +539,6 @@
     <string name="onboarding_language_test_play_again">Reproducir el mensaje de nuevo</string>
     <string name="onboarding_language_test_reading">Lectura</string>
     <string name="onboarding_language_test_listening">Escucha</string>
-    <string name="onboarding_language_test_speaking">Expresión oral</string>
-    <string name="onboarding_language_test_writing">Expresión escrita</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Creando tu plan</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->

@@ -295,7 +295,7 @@ export function JourneyClient({
             const here = currentVisit();
             const chosen = await actions.chooseTools(input);
 
-            if (chosen === true && here()) {
+            if (chosen && "change" in chosen && here()) {
               router.refresh();
             }
 

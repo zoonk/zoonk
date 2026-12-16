@@ -407,6 +407,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
+    if answer == nil {
+      checkFailed = false
+    }
+
     if isSelfCorrecting, answers[stepId] != answer {
       tryAgain()
     }

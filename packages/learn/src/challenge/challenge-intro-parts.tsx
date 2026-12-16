@@ -23,18 +23,6 @@ export function IntroHeading({
   );
 }
 
-export function useQuestionsFact() {
-  const t = useExtracted();
-
-  return (count: number) =>
-    t({
-      description:
-        "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
-      message: "{count, plural, one {# question} other {# questions}}",
-      values: { count },
-    });
-}
-
 /** A second go says so; a first one needs no label over its title. */
 export function useRematchEyebrow(): string | null {
   const t = useExtracted();

@@ -1,6 +1,5 @@
 "use client";
 
-import { getStepSampleAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
@@ -13,13 +12,9 @@ import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
-import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
-import {
-  LessonVerdict,
-  type ShownVerdict,
-  getVerdictTone,
-  useShownVerdict,
-} from "./feedback/lesson-verdict";
+import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
+import { LessonVerdict, type ShownVerdict, getVerdictTone } from "./feedback/lesson-verdict";
+import { usePracticeVerdict } from "./feedback/practice-verdict";
 import { useRunPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
@@ -40,7 +35,8 @@ import { LessonPrompt } from "./lesson-prompt";
 import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
 
-type Props = Parameters<LessonPracticeRenderer>[0] & Pick<LessonPlayerAdapters, "runCode">;
+type Props = Parameters<LessonPracticeRenderer>[0] &
+  Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
 
 function idle() {
   return null;
@@ -143,27 +139,6 @@ function PracticeVerdict({
   );
 }
 
-/** With no answer the notebook can't tell whether this device asked for speech or a translation. */
-function usePracticeVerdict(): ShownVerdict | null {
-  const shown = useShownVerdict();
-
-  if (!shown || shown.answer || shown.result.heard) {
-    return shown;
-  }
-
-  const { result, step } = shown;
-
-  if (step.kind !== "spokenAnswer" && !hasWordBank(step)) {
-    return shown;
-  }
-
-  const correctAnswer = getStepSampleAnswer(step) ?? result.correctAnswer;
-
-  return correctAnswer
-    ? { ...shown, result: { ...result, answerText: null, checked: false, correctAnswer } }
-    : shown;
-}
-
 function PracticeStepScreen({
   disabled,
   graded,
@@ -171,12 +146,14 @@ function PracticeStepScreen({
   onAnswer,
   selected,
   step,
+  sayItAudio,
 }: {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
+  sayItAudio?: Blob;
   step: PlayableLibraryStep;
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
@@ -197,7 +174,12 @@ function PracticeStepScreen({
       </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
-        <LessonSpokenWords heard={graded.heard} language={step.content.language} />
+        <LessonSpokenWords
+          heard={graded.heard}
+          language={step.content.language}
+          key={graded.dispute?.takeId ?? step.id}
+          take={localTake(graded.dispute) ?? sayItAudio}
+        />
       )}
       {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
     </>
@@ -334,6 +316,7 @@ export function LessonPracticeStep(props: Props) {
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={select}
                 selected={selected}
+                sayItAudio={props.sayItAudio}
                 step={step}
               />
             </LessonPrompt>

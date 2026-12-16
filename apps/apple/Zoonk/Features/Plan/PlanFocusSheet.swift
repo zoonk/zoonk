@@ -14,19 +14,8 @@ struct PlanFocusRow: View {
       Button {
         isOpen = true
       } label: {
-        // Names too long to sit beside the title go under it, so the title never squeezes.
-        ViewThatFits(in: .horizontal) {
-          ListRow(title) {
-            RowSymbol("target")
-          } trailing: {
-            Text(verbatim: names)
-          }
-
-          ListRow(title, description: Text(verbatim: names)) {
-            RowSymbol("target")
-          }
-        }
-        .disclosureChevron()
+        SettingRowLabel(title: title, systemImage: "target", value: Text(verbatim: names))
+          .disclosureChevron()
       }
       .sheet(isPresented: $isOpen) {
         PlanFocusSheet(goal: goal, plan: plan, store: store)
@@ -183,7 +172,7 @@ struct PlanFocusSheet: View {
           Text(sentence)
             .typeStyle(.body.weight(.medium))
 
-          PlanEffectDiff(effect: change.effect)
+          PlanEffectDiff(effect: change.effect, title: sentence)
 
           if editor.undoRefused {
             UndoRefusedLine()

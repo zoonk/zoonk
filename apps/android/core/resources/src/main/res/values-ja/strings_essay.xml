@@ -4,12 +4,15 @@
   "essay_about_lines": "0bab9e889a920cb8d659b67919ee38ec2c7a410771c50887331eaf0ac6c5737c",
   "essay_about_time": "361f5935b365e9840c06dfcc9dbca95850987a6783d6b4ac9b8a9c68c56656b4",
   "essay_back_on": "856adbafb8ca883483c76789a3757295e158c6046b87a9585c1e5649883f5689",
-  "essay_back_to_today": "08800daefd37f4afb780f5e35f21fddebb6e1ae719f1b6b6f971f5bd7339ce14",
+  "essay_back_to_today": "f63c5b417f9d0200fb6d3a9bee4eab5864a6b36a55b3ef4cefadc4fc434e5b72",
   "essay_back_tomorrow": "f5ab399b3492262d4a07ae3cc0e90b3d3f956c0fbc0ffbdefbe115c49a4e67e6",
-  "essay_choose_on_today": "73948ee5c244d2fa3e33417ab90cdd12b086ad012f559f20f35c69554413c7bd",
+  "essay_choose_groups": "5e109d29ed9ed827442867c3d3e4965f1697b671efda57aed7c1929358acb5ba",
   "essay_comments": "d3eb1a202931265d7c92b4282f6476b1b0c9353a2e70d161061a57284721ba38",
-  "essay_conflict_body": "e2e5b53024a6f3e546b1a9c7cd0a4782a400af8eebaae39c099b91e0330862f7",
+  "essay_conflict_body": "1ffe9ba8e0078a56565ee1152ca2bcb520291416ce9a0a26c91abe6d82665fc4",
+  "essay_conflict_empty": "e1bc7188e2d4df208567007e5d37157abb1880f8f127f00869d6150642a4566c",
+  "essay_conflict_here": "7197e1e35ebba8b31d00ea491f68ec35400f49830ce817ecf115fb7dd9cd6e37",
   "essay_conflict_keep": "5f050698af6159de7644f3ecc4f396ee1bc875a6de62acd688d0a4c2f4e72cd8",
+  "essay_conflict_other": "ed126b3813c99f2d3c1053c73b526e43a526ccdb934c84cafd1f3e762d0aab78",
   "essay_conflict_title": "476faf8bfead263bc4adc0dd0e839ec876a735fd28eef306492bcb70d4fb485c",
   "essay_conflict_use_other": "fcf8cd481ee05ec85b6dd64af521bc2c84c15597e2fef2fa4e16ba7243b630b5",
   "essay_content": "2c5637c82f95010fadee013e1efe2ae6620ea490ef29300b7feba6a1ce518106",
@@ -19,7 +22,7 @@
   "essay_criteria_from_notice": "83a8b6efe682e87fb3d35d6c38bc434760a72f64e03e3ce32c6761ac4adcf839",
   "essay_criteria_from_notice_practice_key": "03a69a007ee31989d7c23de19f6793ed71ded59b5f89e2e2d405007fad80fa43",
   "essay_criteria_not_counted": "14055eec16251e89601f74729fb9c8cca9de6fe5e80dda8e524cb60455683038",
-  "essay_depends_on_choice": "9d2906fce3b8ca0b8b529fa4d41e3fb86b67d3dabe6c4150b818aa7c58eabfda",
+  "essay_depends_on_choice": "9f6946b9bbd081df0a8c028182160330ff082bb3d3b98004ec5fd20635233cbc",
   "essay_errors": "146cac22d674fdb717dcb6f154660e5f66605129dc9f58c05696c8721feb5557",
   "essay_estimated_score": "1ed0850d416158ef65a9cf0c0181950dafb5ed7fd40131f19c319e2b95fb0107",
   "essay_exercise_failed": "8da1da66ccbd42f2c159c6c3cdccd04430d87ce0499daa07fdf433345845e8bb",
@@ -43,7 +46,7 @@
   "essay_left_for_tomorrow": "454cd2bfb46c9089cda20aa1875ab47f815d406c3f0f29f99c6af12b7c4fbf79",
   "essay_level_complete": "a409357539aa7929b73bd02d48b03aa490f5e198cf823558016e40421410f518",
   "essay_level_missing": "d9083562a03840036052cc39c439d06adf196fe4be0e10f1d3f3d3e20720a622",
-  "essay_level_partial": "8848a6b3e30c9e76224a2decbb10823c38c9c1de924c894181fbd7dedfad879f",
+  "essay_level_partial": "c53886cd5abdafe7488347876ec336b21d5518b044106dab1fa3f2ccef59eff5",
   "essay_level_strong": "4ae0dac8c9b357f8dabfe4c4746905d4cf6b58d527a52d89f4e219a9c9c78e89",
   "essay_limit_text": "514865c8575ef97879fa9970923057d6bd03e7508f2b2f18050155afbfc7c779",
   "essay_limit_text_any": "83b2bc1c697a42fd2e75f23e0c31b5e848f4ba87984e7a4ba03f4e434f268d73",
@@ -63,9 +66,6 @@
   "essay_not_saved": "a458fac88e37b1c86d155f06d9971f6fb7e397aaf84894aa373bf13571179fa7",
   "essay_nothing_left": "a51dbc0d710985d6a2e9cf88c681e179060d843e4a2afebfcb2b0a1102a38ff3",
   "essay_nothing_lost": "9ef20ed93530071dc6e5f480449ec1558c473c3e07025ade473ed16301e43f28",
-  "essay_part_minimum": "c279833844589540a056daf24c00515a0cb482fca20f802b57e2262054f9d87a",
-  "essay_part_minimum_points": "b237cb8012d3c3d1615ecf76bc8d054e3138379a00f9b2d5735683c7bb15f7af",
-  "essay_part_minimum_total": "2738ef03704cdd87c24c6eea373b48aa48524d11a5d513315ab646b07a535022",
   "essay_past_limit": "1bb26200aaeda46329f06f8189f0e295e20399f018335abbd1e70ea8e49accf6",
   "essay_past_line": "0517999fe475de47931f7571e5cada5d091b015d6de2c9b8f7e96181a49fa349",
   "essay_points": "cfd52f8436b365cd72fa2ee86a3d2fabd8057984a383ca1751d708d1a74d1372",
@@ -90,7 +90,7 @@
   "essay_start_about_time": "d27e3975b1a67a316bc87e9ef817703f6da9f7578b2e9eeb7f6282915ba0120d",
   "essay_still_to_work_on": "49073e9cdf61d825223aebed11cd6c5127ae778d925f4abce75b75b4fb6b67ab",
   "essay_support_text": "d53b36d26a136bbbaf70a79b58661a3d95c22978b531b604a91baf53563bd363",
-  "essay_task_depends_on_choice": "6ca8f0cddd322a3f9c39ca8b2fc0ab1f6147307ab6198a0801434997f16b0586",
+  "essay_task_depends_on_choice": "8871a01837efbd2ec3bfae63450552b7b462ba94838ba0f78efd4be4bce9785d",
   "essay_the_question": "7bf2f512d8f2b622a9d12f3df5b7c0cc39c2f80ea112f6450df379f204cceef1",
   "essay_try_again": "715e7d484c1767913d5c1158d7f5543f76a3dbba25a7bec500cc31656463eb01",
   "essay_unsaved_body": "b763f6e9308cd37dd6422e8247db06377f6e9c2903e316101e12c1946828f779",
@@ -141,10 +141,10 @@
     <string name="essay_back_tomorrow">明日また利用できます：今日はこれ以上採点できません</string>
     <string name="essay_back_on">%1$sにまた利用できます：今日はこれ以上採点できません</string>
     <!-- Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices. -->
-    <string name="essay_depends_on_choice">%1$sの選択によって異なります</string>
+    <string name="essay_depends_on_choice">問題はこの選択によって変わります：%1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
-    <string name="essay_task_depends_on_choice">%1$sは%2$sの選択によって変わります</string>
-    <string name="essay_choose_on_today">今日の学習で選ぶ</string>
+    <string name="essay_task_depends_on_choice">%1$sはこの選択によって変わります：%2$s</string>
+    <string name="essay_choose_groups">%1$sを選ぶ</string>
     <string name="essay_graded_by_level">レベルで評価</string>
     <string name="essay_estimated_score">推定スコア</string>
     <string name="essay_written_answer">記述答案</string>
@@ -197,7 +197,10 @@
         <item quantity="other">約%1$d行／%2$d行 · 末尾は読まれません</item>
     </plurals>
     <string name="essay_conflict_title">別の端末で答案が変更されました</string>
-    <string name="essay_conflict_body">ここで書いている内容を残すか、別の端末の内容に切り替えられます。</string>
+    <string name="essay_conflict_body">選んだバージョンで、もう一方が置き換わります。</string>
+    <string name="essay_conflict_here">このデバイス</string>
+    <string name="essay_conflict_other">別のデバイス</string>
+    <string name="essay_conflict_empty">回答なし</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">この内容を残す</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->
@@ -223,9 +226,6 @@
     <string name="essay_no_more_grading">今日はこれ以上採点できません</string>
     <string name="essay_write_tomorrow">明日、答えを書けます。</string>
     <string name="essay_left_for_tomorrow">明日に残したタスク</string>
-    <string name="essay_part_minimum">筆記試験の合格に必要な点数：全体の%1$s</string>
-    <string name="essay_part_minimum_points">筆記試験に合格するための最低点：合計%1$s点</string>
-    <string name="essay_part_minimum_total">筆記試験の合格に必要な最低点：合計%2$s点中%1$s点</string>
     <string name="essay_content">内容</string>
     <string name="essay_language_errors">言語の誤り</string>
     <plurals name="essay_errors">
@@ -292,7 +292,8 @@
     <string name="essay_you_wrote">「%1$s」と書いています（%2$s）</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">このタスクをスキップしました。</string>
-    <string name="essay_back_to_today">今日</string>
+    <!-- [button] Leaves a finished written task for Today. -->
+    <string name="essay_back_to_today">完了</string>
     <string name="essay_skip_rewrite">スキップ</string>
     <string name="essay_rewrite">書き直す</string>
     <string name="essay_finish_failed">うまくいきませんでした。少し待ってからもう一度試してください。</string>

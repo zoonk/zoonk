@@ -65,6 +65,7 @@ export function ExerciseStepView({
   const stepResult: StepResult | undefined = result
     ? {
         answer: selectedAnswer,
+        checked: result.checked,
         result: {
           correctAnswer: result.correctAnswer,
           feedback: result.feedback,

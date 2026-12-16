@@ -10,6 +10,7 @@ import {
   type Recording,
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
+import { Button } from "@zoonk/ui/components/button";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";
@@ -73,6 +74,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     }
   };
 
+  const take = state.failedTake;
   const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
 
   const micLine =
@@ -100,6 +102,11 @@ function RecordAnswer({ stepId }: { stepId: string }) {
       <RecordCue recorder={recorder} />
 
       <div aria-live="polite" className="empty:hidden">
+        {take?.stepId === stepId && (
+          <Button variant="outline" onClick={() => actions.submitSpokenAnswer(take)}>
+            {t("Try sending again")}
+          </Button>
+        )}
         {limit && <LessonHelpLimitNotice limit={limit} />}
       </div>
 

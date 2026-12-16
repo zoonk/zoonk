@@ -14,7 +14,7 @@ import { OrientationStrip } from "./_components/orientation-strip";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
-import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
+import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -26,9 +26,7 @@ import { LessonStepView } from "./steps/lesson-step-view";
 const PICTURES_AHEAD = 2;
 
 function screenLayout(step?: PlayableLibraryStep) {
-  return step && hasWordBank(step)
-    ? FILL_FOR_WORD_BANK_CLASS
-    : "sm:has-data-[slot=opening-map]:flex-1";
+  return step && hasWordBank(step) ? FILL_FOR_WORD_BANK_CLASS : undefined;
 }
 
 export function LessonScreenFrame({
@@ -91,7 +89,8 @@ export function LessonStage({
   const result = state.results[step.id] ?? missedTry ?? undefined;
   const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
-  const checkedBoard = isChecked && !state.reviewing && showsSortedBoard(step);
+  const isFreshCheck = isChecked && !state.reviewing;
+  const checkedBoard = isFreshCheck && showsSortedBoard(step);
 
   const feel = useMemo(
     () => ({
@@ -125,7 +124,12 @@ export function LessonStage({
 
       {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
         <PlayerContentFrame className="pb-6">
-          <LessonSpokenWords heard={result.heard} language={step.content.language} />
+          <LessonSpokenWords
+            heard={result.heard}
+            language={step.content.language}
+            key={result.dispute?.takeId}
+            take={localTake(result.dispute, isFreshCheck)}
+          />
         </PlayerContentFrame>
       )}
 
