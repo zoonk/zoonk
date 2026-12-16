@@ -315,7 +315,7 @@ private struct TutorDayLabel: View {
 
   var body: some View {
     tutorDayLabel(date)
-      .typeStyle(.label)
+      .uppercaseLabel()
       .foregroundStyle(.mutedForeground)
       .frame(maxWidth: .infinity)
       .accessibilityAddTraits(.isHeader)
