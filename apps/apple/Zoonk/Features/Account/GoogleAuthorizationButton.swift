@@ -1,10 +1,8 @@
 import SwiftUI
 import UIKit
 
-private let googleButtonLogoSize: CGFloat = 20
-
 struct GoogleAuthorizationButton: View {
-  @Environment(\.colorScheme) private var colorScheme
+  @ScaledMetric(relativeTo: .body) private var logoSize: CGFloat = 20
   @State private var presentationContext = GoogleAuthenticationPresentationContext()
 
   let isDisabled: Bool
@@ -23,7 +21,7 @@ struct GoogleAuthorizationButton: View {
           .resizable()
           .interpolation(.high)
           .scaledToFit()
-          .frame(width: googleButtonLogoSize, height: googleButtonLogoSize)
+          .frame(width: logoSize, height: logoSize)
           .accessibilityHidden(true)
 
         Text(
@@ -31,53 +29,15 @@ struct GoogleAuthorizationButton: View {
           tableName: "Account",
           comment: "Visible label on the Google sign-in button"
         )
-        .typeStyle(.body.weight(.medium))
-        .fixedSize(horizontal: false, vertical: true)
       }
-      .padding(.horizontal, 16)
-      .wholeButtonLabel()
-      .authenticationButtonFrame()
-      .foregroundStyle(foregroundColor)
-      .background(backgroundColor)
-      .overlay {
-        RoundedRectangle(cornerRadius: authenticationButtonCornerRadius)
-          .strokeBorder(borderColor, lineWidth: 1)
-      }
-      .clipShape(RoundedRectangle(cornerRadius: authenticationButtonCornerRadius))
-      .contentShape(RoundedRectangle(cornerRadius: authenticationButtonCornerRadius))
     }
     .buttonStyle(AuthenticationButtonStyle())
-    .accessibilityLabel(
-      Text(
-        "Continue with Google",
-        tableName: "Account",
-        comment: "Accessibility label for the native Google sign-in button"
-      )
-    )
     .disabled(isDisabled)
     .background {
       GoogleAuthenticationPresentationReader(presentationContext: presentationContext)
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
     }
-  }
-
-  private var backgroundColor: Color {
-    colorScheme == .dark
-      ? Color(red: 19 / 255, green: 19 / 255, blue: 20 / 255)
-      : .white
-  }
-
-  private var borderColor: Color {
-    colorScheme == .dark
-      ? Color(red: 142 / 255, green: 145 / 255, blue: 143 / 255)
-      : Color(red: 116 / 255, green: 119 / 255, blue: 117 / 255)
-  }
-
-  private var foregroundColor: Color {
-    colorScheme == .dark
-      ? Color(red: 227 / 255, green: 227 / 255, blue: 227 / 255)
-      : Color(red: 31 / 255, green: 31 / 255, blue: 31 / 255)
   }
 }
 

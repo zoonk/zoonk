@@ -5,7 +5,9 @@ public enum AccountAPIError: Error, Equatable, Sendable {
   case accountMismatch
   case appleCredentialMismatch
   case disposableEmail
+  case expiredCode
   case invalidCode
+  case lockedCode
   case invalidEmail
   case invalidAppStorePurchase
   case invalidResponse

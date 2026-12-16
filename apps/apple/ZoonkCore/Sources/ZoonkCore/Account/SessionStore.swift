@@ -856,6 +856,10 @@ public final class SessionStore {
       return .signIn
     case .disposableEmail:
       return .disposableEmail
+    case .expiredCode:
+      return .expiredCode
+    case .lockedCode:
+      return .lockedCode
     case .invalidCode:
       return .invalidCode
     case .invalidAppStorePurchase:
@@ -887,6 +891,10 @@ public final class SessionStore {
       return .accountMismatch
     case .accountDisabled, .appleCredentialMismatch, .disposableEmail:
       return .accountDeletion
+    case .expiredCode:
+      return .expiredCode
+    case .lockedCode:
+      return .lockedCode
     case .invalidCode:
       return .invalidCode
     case .invalidAppStorePurchase:
