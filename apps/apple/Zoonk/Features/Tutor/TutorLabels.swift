@@ -25,7 +25,7 @@ extension TutorSuggestion {
       let label =
         switch id {
         case .simpler: String(localized: "Explain it more simply", table: "Tutor")
-        case .deeper: String(localized: "I want to go deeper", table: "Tutor")
+        case .deeper: String(localized: "Explain in more detail", table: "Tutor")
         case .example: String(localized: "Give me another example", table: "Tutor")
         }
 
@@ -35,15 +35,16 @@ extension TutorSuggestion {
 
   /// A lesson a narrow goal needs: sent as the learner's own question, so it's answered for their
   /// goal and never shared.
-  static var whyStudying: TutorSuggestion {
+  static func whyStudying(in bundle: Bundle = .main) -> TutorSuggestion {
     TutorSuggestion(
-      id: "why", label: String(localized: "Why am I studying this?", table: "Tutor"))
+      id: "why", label: String(localized: "Why am I studying this?", table: "Tutor", bundle: bundle)
+    )
   }
 
-  static var walkThroughAnswer: TutorSuggestion {
+  static func walkThroughAnswer(in bundle: Bundle = .main) -> TutorSuggestion {
     TutorSuggestion(
       id: "walk",
-      label: String(localized: "Walk me through this answer", table: "Tutor"))
+      label: String(localized: "Walk me through this answer", table: "Tutor", bundle: bundle))
   }
 
   static var practiceFirst: TutorSuggestion {
@@ -189,8 +190,8 @@ extension TutorScope {
   /// A few questions to start with, never a list.
   var suggestions: [TutorSuggestion] {
     switch self {
-    case .step(_, _, _, _?, let suggestions, _):
-      return [.walkThroughAnswer] + suggestions.filter { $0.lessonSuggestionID == "simpler" }
+    case .step(_, _, _, _?, let suggestions, _) where suggestions.isEmpty:
+      return [.walkThroughAnswer()]
     case .lesson(_, _, let suggestions), .step(_, _, _, _, let suggestions, _),
       .call(_, _, _, let suggestions):
       return suggestions
@@ -211,7 +212,7 @@ extension TutorScope {
       ]
     case .plan:
       return [
-        .whyStudying,
+        .whyStudying(),
         TutorSuggestion(
           id: "next",
           label: String(
@@ -231,7 +232,7 @@ extension TutorScope {
     case .item(_, _, let answered, _):
       return [
         answered
-          ? .walkThroughAnswer
+          ? .walkThroughAnswer()
           : TutorSuggestion(
             id: "asking",
             label: String(

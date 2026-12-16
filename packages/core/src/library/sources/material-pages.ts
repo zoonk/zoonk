@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { PAGE_BREAK, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "./source-contract";
+import { PAGE_BREAK } from "./source-contract";
+import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "./source-limits";
 import { hasWords } from "./source-read-status";
 
 export type MaterialSource = {

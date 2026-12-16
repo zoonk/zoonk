@@ -11,7 +11,8 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
-import { PAGE_BREAK, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../../sources/source-contract";
+import { PAGE_BREAK } from "../../sources/source-contract";
+import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../../sources/source-limits";
 import { loadLessonDocuments } from "./lesson-sources";
 
 const QUERY = "Probationary period of a public servant: how long it lasts and how it is evaluated";

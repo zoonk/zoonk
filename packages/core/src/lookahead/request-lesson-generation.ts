@@ -2,10 +2,22 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
-import { claimUsage, claimUsageFor } from "../entitlements/claim-usage";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag } from "../cache/tags";
+import { claimUsageInTransaction } from "../entitlements/_utils/claim-usage-in-transaction";
+import {
+  getEntitlementViewer,
+  getEntitlementViewerFor,
+} from "../entitlements/_utils/entitlement-viewer";
+import { lockLessonWriters } from "../entitlements/_utils/lesson-writers";
+import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../entitlements/contract";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { isVisibleTo } from "../library/_utils/library-visibility";
-import { getLessonGenerationState } from "../library/generation/lesson-generation-state";
+import {
+  type LessonGenerationState,
+  getLessonGenerationState,
+} from "../library/generation/lesson-generation-state";
 import { isSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { findViewerLesson } from "./_utils/viewer-lesson";
 
@@ -37,23 +49,9 @@ async function getActiveGoal(userId: string) {
   return profile?.activeGoal ?? null;
 }
 
-async function requestFor({
-  allowSecondTake = false,
-  claim,
-  identityKey,
-  lessonId,
-  platform,
-  userId,
-}: {
-  allowSecondTake?: boolean;
-  claim: (input: Parameters<typeof claimUsage>[0]) => Promise<UsageDecision>;
-  identityKey: string;
-  lessonId: string;
-  platform: AnalyticsPlatform | null;
-  userId: string;
-}): Promise<LessonGenerationRequest> {
-  const state = await getLessonGenerationState(lessonId);
+type Stop = Exclude<LessonGenerationRequest, { status: "start" }>;
 
+function existingGeneration(state: LessonGenerationState | null): Stop | null {
   if (!state) {
     return { status: "notFound" };
   }
@@ -71,18 +69,96 @@ async function requestFor({
     return { status: "setAside" };
   }
 
+  return null;
+}
+
+async function admitWriting({
+  lessonId,
+  preparing,
+  userId,
+}: {
+  lessonId: string;
+  preparing: boolean;
+  userId: string;
+}): Promise<Stop | null> {
+  const viewer = await (preparing ? getEntitlementViewerFor(userId) : getEntitlementViewer());
+
+  if (!viewer) {
+    return { status: "unauthorized" };
+  }
+
+  const result = await writeLearnerChange<Stop | null>({ userId }, async (transaction) => {
+    await lockUsageForViewer({ transaction, userId });
+    const joined = await lockLessonWriters(transaction, [lessonId], userId);
+    const state = existingGeneration(await getLessonGenerationState(lessonId, transaction));
+
+    if (state) {
+      return unchanged(state);
+    }
+
+    if (joined.has(lessonId)) {
+      return unchanged(null);
+    }
+
+    const { decision, recorded } = await claimUsageInTransaction({
+      generated: true,
+      kind: "lessonStart",
+      now: new Date(),
+      preparing,
+      targetId: lessonId,
+      transaction,
+      viewer,
+    });
+
+    if (decision.status === "unauthorized") {
+      return unchanged(decision);
+    }
+
+    if (decision.status !== "allowed") {
+      return unchanged({ decision, status: "refused" });
+    }
+
+    return recorded ? null : unchanged(null);
+  });
+
+  if (!result) {
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
+  }
+
+  return result;
+}
+
+async function requestFor({
+  allowSecondTake = false,
+  preparing,
+  identityKey,
+  lessonId,
+  platform,
+  userId,
+}: {
+  allowSecondTake?: boolean;
+  preparing: boolean;
+  identityKey: string;
+  lessonId: string;
+  platform: AnalyticsPlatform | null;
+  userId: string;
+}): Promise<LessonGenerationRequest> {
+  const state = await getLessonGenerationState(lessonId);
+
+  const existing = existingGeneration(state);
+
+  if (existing) {
+    return existing;
+  }
+
   if (!allowSecondTake && isSecondTakeIdentityKey(identityKey)) {
     return { status: "notFound" };
   }
 
-  const decision = await claim({ generated: true, kind: "lessonStart", targetId: lessonId });
+  const stopped = await admitWriting({ lessonId, preparing, userId });
 
-  if (decision.status === "unauthorized") {
-    return decision;
-  }
-
-  if (decision.status !== "allowed") {
-    return { decision, status: "refused" };
+  if (stopped) {
+    return stopped;
   }
 
   const goal = await getActiveGoal(userId);
@@ -108,10 +184,10 @@ export async function requestLessonGeneration({
   }
 
   return requestFor({
-    claim: claimUsage,
     identityKey: viewer.lesson.identityKey,
     lessonId,
     platform: await getRequestPlatform(),
+    preparing: false,
     userId: viewer.userId,
   });
 }
@@ -137,10 +213,10 @@ export async function requestLessonGenerationFor({
 
   return requestFor({
     allowSecondTake,
-    claim: (input) => claimUsageFor({ ...input, userId }),
     identityKey: lesson.identityKey,
     lessonId,
     platform: null,
+    preparing: true,
     userId,
   });
 }

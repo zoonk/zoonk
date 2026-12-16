@@ -6,7 +6,7 @@ import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getExplanation } from "@zoonk/core/view-models/explain/get-explanation";
-import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
+import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -40,7 +40,7 @@ async function ExplainContent({ params }: Props) {
   }
 
   const { lesson } = result.explanation;
-  const tutorSuggestions = lesson ? await wordTutorSuggestions(lesson.language) : [];
+  const tutorWords = lesson ? await wordLessonTutor(lesson.language) : undefined;
 
   return (
     <MainLearnProvider>
@@ -50,7 +50,7 @@ async function ExplainContent({ params }: Props) {
           learnerId={session?.user.id ?? null}
           soundsEnabled={profile?.soundsEnabled ?? true}
           tutor={tutor}
-          tutorSuggestions={tutorSuggestions}
+          tutorWords={tutorWords}
         />
       </StoryHostView>
     </MainLearnProvider>

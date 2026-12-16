@@ -5,6 +5,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { inWaves } from "@zoonk/utils/waves";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
+import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
@@ -133,7 +134,7 @@ export async function holdBackLessonDraft({
         const saved = previous.find((draft) => draft.runId === workflowRunId);
 
         return lesson.setAsideAt && saved
-          ? { planIds: await readHeldPlanIds(tx, holdKey), setAside: true }
+          ? { planIds: await readHeldPlanIds(tx, holdKey), setAside: true, tags: [] }
           : null;
       }
 
@@ -164,7 +165,11 @@ export async function holdBackLessonDraft({
         throw new LessonClaimLostError();
       }
 
-      return { planIds, setAside };
+      return {
+        planIds,
+        setAside,
+        tags: setAside ? await releaseUnplayedLessons(tx, lessonId) : [],
+      };
     }),
   );
 
@@ -184,6 +189,7 @@ export async function holdBackLessonDraft({
 
   revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
+    ...heldBack.tags,
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);
 

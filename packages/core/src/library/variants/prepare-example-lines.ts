@@ -1,6 +1,5 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { claimUsageFor } from "../../entitlements/claim-usage";
 import { readCurrentLessonVersion } from "../lessons/lesson-versions";
 import { type ExampleLineContext, loadExampleLineContext } from "./_utils/example-line-context";
 import {
@@ -12,8 +11,13 @@ import {
   toExampleLineClaimTarget,
   writeLessonLines,
 } from "./_utils/lesson-example-lines";
+import { meterExampleLines } from "./_utils/meter-example-lines";
 
-export type PickedExampleLineFacts = { contextKey: string; facts: ExampleLineFact[] };
+export type PickedExampleLineFacts = {
+  usageId?: string;
+  contextKey: string;
+  facts: ExampleLineFact[];
+};
 
 async function needsLines({
   context,
@@ -93,16 +97,16 @@ export async function pickExampleLineFactsFor({
     version,
   });
 
-  const usage = await claimUsageFor({ kind: "assist", targetId, userId });
+  const picked = await meterExampleLines({
+    picking: true,
+    run: () => pickExampleLineFacts({ context, inStep: true, userId }),
+    targetId,
+    userId,
+  });
 
-  if (usage.status !== "allowed") {
-    return null;
-  }
-
-  return {
-    contextKey: context.key,
-    facts: await pickExampleLineFacts({ context, inStep: true, userId }),
-  };
+  return picked.status === "ready"
+    ? { contextKey: context.key, facts: picked.value, usageId: picked.usageId }
+    : null;
 }
 
 /**
@@ -135,12 +139,12 @@ export async function writeLessonExampleLines({
   }
 
   const result = await writeLessonLines({
-    claim: (targetId) => claimUsageFor({ kind: "assist", targetId, userId }),
     context,
     country: lesson.country,
     facts: picked.facts,
     language: lesson.language,
     lessonId,
+    pickedUsageId: picked.usageId,
     userId,
     version,
     wait: "later",

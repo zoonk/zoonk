@@ -44,7 +44,11 @@ async function claimTutorUsage({
   userId: string;
 }): Promise<UsageDecision> {
   try {
-    return await claimUsage({ kind: "tutorMessage", targetId: question.questionId });
+    return await claimUsage({
+      kind: "tutorMessage",
+      targetId: question.questionId,
+      tutorRevision: question.revision,
+    });
   } catch (error) {
     await markClaimedLessonQuestionAnswerFailed({
       questionId: question.questionId,

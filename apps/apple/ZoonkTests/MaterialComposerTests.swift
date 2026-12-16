@@ -319,44 +319,59 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.spentUploads, 0)
   }
 
-  /// The server counts a link before it reads it and a file once its upload is signed, so an add
-  /// that fails after that still took an upload.
-  func testAFileOrLinkThatFailsAfterItWasCountedStaysCounted() async throws {
-    let failures: [Error] = [
-      OnboardingError.unsupported, OnboardingError.unreadable(title: "notes.pdf"),
-      OnboardingError.failed(.network), OnboardingError.failed(.unavailable),
-    ]
+  func testReadingTheAllowanceKeepsTheOtherUploadUntilItLands() async throws {
+    for first in [0, 1] {
+      let composer = MaterialComposer()
+      let files = [UploadGate(), UploadGate()]
 
-    for error in failures {
-      try await assertSpentUploads(after: error, equal: 1)
+      for (index, file) in files.enumerated() {
+        composer.add(BoxMaterial(kind: .file, value: "\(index).pdf", isAdding: true)) {
+          try await file.wait()
+        }
+      }
+
+      try await waitForTestCondition { files.allSatisfy(\.isWaiting) }
+      for index in [first, 1 - first] {
+        let source = AttachedSource(id: "\(index)", title: "\(index).pdf", readStatus: .readable)
+        files[index].open(.success(source))
+        try await waitForTestCondition { !composer.items[index].isAdding }
+        XCTAssertEqual(composer.spentUploads, index == first ? 2 : 1)
+        composer.allowanceRead()
+        XCTAssertEqual(composer.spentUploads, index == first ? 1 : 0)
+      }
     }
   }
 
-  /// A refusal took no upload, so it's given back.
-  func testARefusedFileOrLinkGivesItsUploadBack() async throws {
-    let refusals: [Error] = [
+  func testOnlyTheFirstCopyOfAnUploadCounts() async throws {
+    let composer = MaterialComposer()
+    let source = AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)
+
+    for kind in [BoxMaterial.Kind.file, .link] {
+      composer.add(BoxMaterial(kind: kind, value: "notes", isAdding: true)) { source }
+      try await waitForTestCondition { !composer.isAdding }
+      XCTAssertEqual(composer.spentUploads, 1)
+    }
+  }
+
+  func testAddingNoMaterialGivesTheUploadBack() async throws {
+    let failures: [Error] = [
+      OnboardingError.unsupported, OnboardingError.unreadable(title: "notes.pdf"),
+      OnboardingError.failed(.network), OnboardingError.failed(.unavailable), CancellationError(),
       OnboardingError.limit(OnboardingLimit(period: "day", resource: "upload", tier: "free")),
       OnboardingError.signUpRequired, OnboardingError.slowDown,
       OnboardingError.failed(.unauthorized),
     ]
 
-    for error in refusals {
-      try await assertSpentUploads(after: error, equal: 0)
-    }
-  }
+    for error in failures {
+      let composer = MaterialComposer()
 
-  private func assertSpentUploads(
-    after error: Error, equal spent: Int, file: StaticString = #filePath, line: UInt = #line
-  ) async throws {
-    let composer = MaterialComposer()
+      for kind in [BoxMaterial.Kind.file, .link] {
+        composer.add(BoxMaterial(kind: kind, value: "notes", isAdding: true)) { throw error }
+        XCTAssertEqual(composer.spentUploads, 1)
 
-    for kind in [BoxMaterial.Kind.file, .link] {
-      composer.allowanceRead()
-      composer.add(BoxMaterial(kind: kind, value: "notes", isAdding: true)) { throw error }
-      XCTAssertEqual(composer.spentUploads, 1, file: file, line: line)
-
-      try await waitForTestCondition { !composer.isAdding }
-      XCTAssertEqual(composer.spentUploads, spent, "\(kind) after \(error)", file: file, line: line)
+        try await waitForTestCondition { !composer.isAdding }
+        XCTAssertEqual(composer.spentUploads, 0, "\(kind) after \(error)")
+      }
     }
   }
 
@@ -381,6 +396,28 @@ final class MaterialComposerTests: XCTestCase {
     try await waitForTestCondition { !composer.isSending }
 
     XCTAssertEqual(sent.ids, [])
+  }
+
+  func testOversizedAndUnsupportedFilesAreRefusedBeforeAskingForAnUpload() async throws {
+    let store = makeStore(UploadServer(status: .forbidden, tier: "free", period: "day"))
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let pdf = directory.appendingPathComponent("notes.pdf")
+    try Data().write(to: pdf)
+    let file = try FileHandle(forWritingTo: pdf)
+    try file.truncate(atOffset: 21 * 1024 * 1024)
+    try file.close()
+
+    for url in [pdf, directory.appendingPathComponent("clip.mp4")] {
+      do {
+        _ = try await store.attachFile(url)
+        XCTFail("Should refuse this file")
+      } catch {
+        XCTAssertEqual(error as? OnboardingError, .unsupported)
+      }
+    }
   }
 
   func testFileSigningShowsTheActualUploadLimitAndCostsNothingWhenRefused() async throws {
