@@ -43,7 +43,7 @@ function SelectRowLabel({
           <ListRowTitle id={labelId}>{label}</ListRowTitle>
           {description && <ListRowDescription id={descriptionId}>{description}</ListRowDescription>}
         </ListRowContent>
-        <ListRowTrailing>
+        <ListRowTrailing className="font-sans">
           <span className="min-w-0">{shown}</span>
         </ListRowTrailing>
       </ListRowBody>
