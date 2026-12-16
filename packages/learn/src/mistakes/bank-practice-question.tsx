@@ -29,33 +29,39 @@ export function BankPracticeQuestion({
 
   return (
     <>
-      {question.set && <ItemSetStimulus askedIn={runId} practice set={question.set} />}
+      {question.set?.listening && <ItemSetStimulus askedIn={runId} practice set={question.set} />}
 
       <section aria-label={spoken.blocks(question.question)} className="flex flex-col gap-4">
         <QuestionLead
+          withTitle={!drawsOwnTitle(question.format)}
           graded={graded !== null}
           question={question}
-          withTitle={!drawsOwnTitle(question.format)}
-        />
-
-        <QuestionInputs
-          order={answer && "order" in answer ? answer.order : undefined}
-          allowBlank={false}
-          disabled={disabled || graded !== null}
-          onChange={run.select}
-          onSubmit={run.check}
-          question={question}
-          result={
-            graded && !("kind" in graded.answer)
-              ? {
-                  answer: graded.answer,
-                  correctAnswer: graded.feedback.correctAnswer,
-                  isCorrect: graded.feedback.isCorrect,
-                }
-              : null
+          media={
+            question.set &&
+            !question.set.listening && (
+              <ItemSetStimulus askedIn={runId} practice set={question.set} />
+            )
           }
-          trueFalseLabels={trueFalseLabels}
-        />
+        >
+          <QuestionInputs
+            order={answer && "order" in answer ? answer.order : undefined}
+            allowBlank={false}
+            disabled={disabled || graded !== null}
+            onChange={run.select}
+            onSubmit={run.check}
+            question={question}
+            result={
+              graded && !("kind" in graded.answer)
+                ? {
+                    answer: graded.answer,
+                    correctAnswer: graded.feedback.correctAnswer,
+                    isCorrect: graded.feedback.isCorrect,
+                  }
+                : null
+            }
+            trueFalseLabels={trueFalseLabels}
+          />
+        </QuestionLead>
       </section>
     </>
   );

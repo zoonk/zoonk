@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.runner
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,7 @@ import com.zoonk.android.feature.mock.mockSubject
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -74,9 +76,12 @@ import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
+import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.passageFitsBeside
+import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockExamCurrent
@@ -175,9 +180,27 @@ private fun MockRunScreen(
         view.breakUntil != null && current == null -> MockBreak(viewModel, run, view.breakUntil!!, leave)
         current != null && run.timeUp -> MockTimeUp(viewModel, run, leave)
         current?.kind == MockExamCurrent.Kind.SPEAKING -> MockSpeaking(viewModel, run, current, navigator, leave)
-        current != null -> MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
+        current != null -> MockQuestionScreen(viewModel, run, current, app, leave)
         view.status == MockExam.Status.HANDED_IN -> MockScorePending(viewModel, run, leave)
         else -> MockHandInAgain(viewModel, run, leave)
+    }
+}
+
+@Composable
+private fun MockQuestionScreen(
+    viewModel: MockRunnerViewModel,
+    run: MockRun,
+    current: MockExamCurrent,
+    app: AppContainer,
+    leave: () -> Unit,
+) {
+    val question = run.question ?: return
+    BoxWithConstraints {
+        val hasPassage = !question.essay && question.question.hasPassage
+        val beside = hasPassage && passageFitsBeside() && !supportingPaneBeside(maxWidth, panesTouch = true)
+        SpreadScreen(spreads = beside, hasPassage = beside) {
+            MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
+        }
     }
 }
 

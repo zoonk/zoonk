@@ -11,7 +11,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../_components/question-actions";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-title";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TestWaysOut } from "../_components/test-ways-out";
@@ -28,7 +28,6 @@ import {
 } from "../session/question-block/question-view";
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { useAnswerSaves } from "./_utils/use-answer-saves";
-import { ItemSupport } from "./item-text";
 import { getTestProgress } from "./test-progress";
 
 type QuestionsHeader = { closeHref: string; screen: string; title: string };
@@ -112,32 +111,31 @@ function QuestionBody({
       {hint && <Eyebrow className="min-w-0">{hint}</Eyebrow>}
 
       <section className="flex flex-col gap-4" key={question.itemId}>
-        {media}
+        <QuestionLead
+          media={media}
+          question={question}
+          withTitle={!drawsOwnTitle(question.format)}
+          tabIndex={-1}
+        >
+          <QuestionInputs
+            key={selected && "dontKnow" in selected ? "skipped" : "answer"}
+            allowBlank={false}
+            disabled={locked}
+            onChange={(value) => onSelect(value && toTestAnswer(value))}
+            onSubmit={(value) => {
+              const sent = toTestAnswer(value);
 
-        <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-
-        {!drawsOwnTitle(question.format) && (
-          <QuestionTitle tabIndex={-1} text={question.question} />
-        )}
-
-        <QuestionInputs
-          key={selected && "dontKnow" in selected ? "skipped" : "answer"}
-          allowBlank={false}
-          disabled={locked}
-          onChange={(value) => onSelect(value && toTestAnswer(value))}
-          onSubmit={(value) => {
-            const sent = toTestAnswer(value);
-
-            if (sent && !locked) {
-              onAnswer(sent);
-            }
-          }}
-          order={selected && "order" in selected ? selected.order : undefined}
-          question={toTestInputs(question)}
-          result={null}
-          title={{ tabIndex: -1 }}
-          trueFalseLabels={trueFalseLabels}
-        />
+              if (sent && !locked) {
+                onAnswer(sent);
+              }
+            }}
+            order={selected && "order" in selected ? selected.order : undefined}
+            question={toTestInputs(question)}
+            result={null}
+            title={{ tabIndex: -1 }}
+            trueFalseLabels={trueFalseLabels}
+          />
+        </QuestionLead>
       </section>
     </div>
   );

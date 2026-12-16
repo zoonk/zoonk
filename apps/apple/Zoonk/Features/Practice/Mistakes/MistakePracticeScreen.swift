@@ -184,6 +184,7 @@ struct MistakePracticeScreen: View {
         } else {
           PracticeTaskLayout(
             isSpread: state.phase != .idea || step.entry.drill.lesson == nil,
+            hasPassage: step.question?.hasPassage == true,
             segments: state.segments, index: state.index, band: band(step)
           ) {
             stepStimulus(step)

@@ -60,6 +60,7 @@ import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
@@ -494,6 +495,8 @@ private fun MultipleChoiceView(
                     ContextText(content.context?.let(::stripWrappingQuotes))
                 }
             }
+        }
+        if (if (passageBeside()) part.showsTurn else part.showsScreen) {
             content.question?.let { QuestionText(stripWrappingQuotes(it)) }
         }
         if (part.showsTurn) {

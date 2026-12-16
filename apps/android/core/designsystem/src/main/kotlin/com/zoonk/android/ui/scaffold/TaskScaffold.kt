@@ -97,7 +97,7 @@ private fun TaskTopBar(
 
     BoxWithConstraints(Modifier.onPageSpan { span = it }) {
         CenteredTopBar(
-            foldStart = screenSplit(maxWidth, span)?.start,
+            foldStart = if (passageBeside()) null else screenSplit(maxWidth, span)?.start,
             reserveActions = reserveActions,
             navigationIcon = {
                 CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = pageMargin() - ICON_BUTTON_BLANK - 5.dp))

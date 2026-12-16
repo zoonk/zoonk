@@ -274,7 +274,7 @@ struct PlacementQuestionScreen<Media: View>: View {
   private var locked: Bool { isSaving || retry != nil }
 
   var body: some View {
-    PracticeTaskLayout {
+    PracticeTaskLayout(hasPassage: question.hasPassage) {
       media()
       asked.stimulus
     } response: {

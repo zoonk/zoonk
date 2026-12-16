@@ -45,6 +45,7 @@ public enum RichTextTypography {
     }
 
     return groupingLongNumbers(text, locale: locale)
+      .replacing(digitGroups) { $0.output.replacing(" ", with: "\u{00A0}") }
       .replacing(numberThenWord) { "\($0.output.1)\u{00A0}" }
       .replacing(currencyThenNumber) { match in
         let sign = String(match.output.1)
@@ -82,6 +83,7 @@ public enum RichTextTypography {
   /// Main's lookbehind before a long number, which Swift Regex lacks.
   nonisolated(unsafe) private static let partOfNumberOrWord = /[0-9.,\p{L}\/-]/
 
+  nonisolated(unsafe) private static let digitGroups = /\b[1-9][0-9]{0,2}(?: [0-9]{3})+\b/
   nonisolated(unsafe) private static let numberThenWord = /([0-9])[ \t]+(?=[\p{L}%°])/
   nonisolated(unsafe) private static let startsWithWord = /^[\p{L}%°]/
 
