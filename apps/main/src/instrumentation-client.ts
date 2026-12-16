@@ -1,4 +1,4 @@
-import { openCardsOnReturn } from "@/app/[lang]/(app)/(onboarding)/start/return-to-cards";
+import { openRenamedEntriesOnReturn } from "@/app/[lang]/(app)/(onboarding)/start/renamed-entries";
 import { noteAppWritesSent } from "@/lib/http/app-write-ledger";
 import { noteRouterTransition } from "@/lib/http/refresh-stale-pages";
 import { noteStudyNavigation, trackUserActivation } from "@/lib/lessons/wait-for-user-activation";
@@ -36,7 +36,7 @@ if (process.env.NEXT_PUBLIC_VERCEL_ENV) {
 /** Before any page's first write. */
 noteAppWritesSent();
 
-openCardsOnReturn();
+openRenamedEntriesOnReturn();
 
 export function onRouterTransitionStart(url: string, navigationType: RouterTransitionType) {
   noteNavigationStart();
