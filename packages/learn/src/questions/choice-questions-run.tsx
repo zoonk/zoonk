@@ -121,6 +121,7 @@ function QuestionBody({
         )}
 
         <QuestionInputs
+          key={selected && "dontKnow" in selected ? "skipped" : "answer"}
           allowBlank={false}
           disabled={locked}
           onChange={(value) => onSelect(value && toTestAnswer(value))}
@@ -209,6 +210,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
       return;
     }
 
+    setSelected(choice);
     setSender(by);
     finish();
   };

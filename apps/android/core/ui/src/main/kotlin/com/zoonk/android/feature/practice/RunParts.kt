@@ -249,13 +249,20 @@ fun SaveErrorText(
     failures: Int,
     onRetry: (() -> Unit)? = null,
     onReport: () -> Unit,
-    firstFailureMessage: String = stringResource(R.string.practice_save_error),
+    firstFailureMessage: String = stringResource(R.string.player_not_saved),
+    onReconnect: (() -> Unit)? = onRetry,
     retryLabel: String = stringResource(R.string.practice_try_again),
     liveRegion: LiveRegionMode = LiveRegionMode.Polite,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
+    val offline = rememberOffline(onReconnect)
     Column {
-        val message = if (failures > 1) stringResource(R.string.practice_save_error_repeat) else firstFailureMessage
+        val message =
+            when {
+                offline -> stringResource(R.string.generation_connection_lost)
+                failures > 1 -> stringResource(R.string.practice_save_error_repeat)
+                else -> firstFailureMessage
+            }
         Text(
             text =
                 buildAnnotatedString {
@@ -271,7 +278,7 @@ fun SaveErrorText(
             color = MaterialTheme.colorScheme.error,
             style = textStyle,
         )
-        if (failures > 1) {
+        if (!offline && failures > 1) {
             TextButton(
                 onClick = onReport,
                 edge = ButtonEdge.Start,

@@ -6,7 +6,7 @@ import {
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type TestPressed } from "../../placement-test/test-offer";
 import { type TestAnalytics } from "../../placement-test/use-test-analytics";
@@ -22,6 +22,7 @@ import {
 import {
   type LevelTestPhase,
   type ReadyLevelTest,
+  sendLevelAnswer,
   toOpenedLevelTestPhase,
 } from "./level-test-phase";
 
@@ -142,7 +143,7 @@ export function useLanguagePlanTest({
       return finish(attemptId);
     }
 
-    setPhase({ attemptId, failures: 0, kind: "test", test: view });
+    startTransition(() => setPhase({ attemptId, failures: 0, kind: "test", test: view }));
     return true;
   };
 
@@ -224,9 +225,11 @@ export function useLanguagePlanTest({
     /** Answers and Stop share one pending save, so the question waits while either saves. */
     onAnswer: (from: TestPhase) => (input: Omit<LevelTestAnswerInput, "attemptId">) =>
       run(async () => {
-        const view = await untilNavigation(
-          actions.answer({ ...input, attemptId: from.attemptId }).catch(() => null),
-        );
+        const view = await sendLevelAnswer({
+          actions,
+          input: { ...input, attemptId: from.attemptId },
+          retry: from.failures > 0,
+        }).catch(() => null);
 
         if (view === LEFT) {
           return;
@@ -234,6 +237,11 @@ export function useLanguagePlanTest({
 
         if (!view) {
           setPhase(countQuestionFailure);
+          return;
+        }
+
+        if (view.attemptId !== from.attemptId || view.result?.attemptId === from.attemptId) {
+          startTransition(() => setPhase(toOpenedLevelTestPhase({ surface, view })));
           return;
         }
 

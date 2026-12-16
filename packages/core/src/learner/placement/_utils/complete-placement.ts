@@ -13,10 +13,10 @@ import { readFocusTestRecord } from "../focus-test-state";
 import { type placementFinishSchema } from "../placement-contract";
 import { type PhaseStart } from "../placement-steps";
 import { applyPlacement } from "./apply-placement";
+import { beginSittingCompletion, closeTestSitting } from "./finish-test-sitting";
 import { type PlacementState } from "./load-placement-state";
 import { type PlacementAttemptView, type PlacementResult } from "./placement-attempt-record";
 import { settleFocusTest } from "./settle-focus-test";
-import { closeTestSitting } from "./test-sitting";
 
 export type PlacementCompletion = {
   areas: PlacementState["areas"];
@@ -36,15 +36,17 @@ export type PlacementCompletion = {
 };
 
 /**
- * Applies every answer so far to where the plan starts. An exam goal's open sitting closes first,
+ * Applies every answer so far to where the plan starts. An exam goal's sitting stops taking answers first,
  * and its test settles on the plan as it stands after the answers were applied.
  */
 export async function completePlacement({
+  answered,
   goal,
   plan,
-  sittingId = readFocusTestRecord(goal)?.sitting?.id ?? null,
+  sittingId,
   timeZone,
 }: {
+  answered?: number;
   goal: Goal;
   plan: GoalPlan;
   sittingId?: string | null;
@@ -54,13 +56,40 @@ export async function completePlacement({
   /** The sitting an exam goal's start would open after this finish. */
   offer: SittingOffer | null;
   state: PlacementState;
-}> {
+} | null> {
   const { id: goalId, userId } = goal;
   const now = new Date();
   const tested = goal.kind === "exam";
 
-  const closed = tested ? await closeTestSitting({ goal, sittingId, timeZone }) : null;
+  const observed = tested ? readFocusTestRecord(goal)?.sitting?.id : undefined;
+
+  if (answered !== undefined && !sittingId && observed) {
+    return null;
+  }
+
+  const target = sittingId ?? observed;
+
+  const pending = target
+    ? await beginSittingCompletion({ answered, goal, sittingId: target })
+    : null;
+
+  if (sittingId && !pending) {
+    return null;
+  }
+
   const applied = await applyPlacement({ goalId, now, plan, timeZone, userId });
+
+  if (!applied.changeId && (!goal.planRevealedAt || tested)) {
+    await unlessPlanConflict(() => replanAfterPlacement({ goalId, now, timeZone }));
+  }
+
+  await owePlanStartLessons({ goalId, userId });
+
+  const closed = pending ? await closeTestSitting({ goal, sittingId: pending, timeZone }) : null;
+
+  if (sittingId && !closed) {
+    return null;
+  }
 
   if (closed) {
     trackTestEvents(goal, [
@@ -83,12 +112,6 @@ export async function completePlacement({
       },
     ]);
   }
-
-  if (!applied.changeId && (!goal.planRevealedAt || tested)) {
-    await unlessPlanConflict(() => replanAfterPlacement({ goalId, now, timeZone }));
-  }
-
-  await owePlanStartLessons({ goalId, userId });
 
   const { offer, state } = tested
     ? await settleFocusTest({

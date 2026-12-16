@@ -140,7 +140,12 @@ internal fun ChoiceQuestionsRun(
                     if (failures > 0 && !pending) SaveErrorText(failures, onRetry, onReport = saveReport::open)
                     TaskActions { width ->
                         NotSureButton(
-                            onClick = { send(AnswerSender.NotSure) { onAnswer(question, Answer.DontKnow) } },
+                            onClick = {
+                                send(AnswerSender.NotSure) {
+                                    saved = Draft(shown, question.itemId, null)
+                                    onAnswer(question, Answer.DontKnow)
+                                }
+                            },
                             modifier = if (replacingAction && sender == AnswerSender.NotSure) Modifier.focusOnShow() else Modifier,
                             enabled = !locked,
                             busy = pending && sender == AnswerSender.NotSure,
