@@ -12,7 +12,7 @@ export const WAITING_START = new Date("2020-09-28T12:00:00Z");
 
 type Skill = Awaited<ReturnType<typeof skillFixture>>;
 
-export async function waitingGoal(skill: Skill) {
+export async function waitingGoal(...skills: Skill[]) {
   const user = await userFixture();
 
   const goal = await goalFixture({
@@ -28,16 +28,14 @@ export async function waitingGoal(skill: Skill) {
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Phase" }],
-      skills: [
-        {
-          area: "Physics",
-          lessons: 2,
-          name: skill.name,
-          phase: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
+      skills: skills.map((skill) => ({
+        area: "Physics",
+        lessons: 2,
+        name: skill.name,
+        phase: 0,
+        skillId: skill.id,
+        weight: null,
+      })),
     },
   });
 

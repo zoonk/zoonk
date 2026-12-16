@@ -4,9 +4,11 @@ import {
   type PublishedAlphabetLesson,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { isJsonObject } from "@zoonk/utils/json";
 import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { discardClipCandidates } from "../../../audio/voice-clip";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
@@ -96,6 +98,26 @@ export async function saveAlphabetVersion(
   });
 
   return version;
+}
+
+/** A lost save result can belong to a committed version, including one already retired. */
+export async function discardUnsavedAlphabetClips({
+  lessonId,
+  urls,
+}: {
+  lessonId: string;
+  urls: readonly string[];
+}): Promise<void> {
+  const cards = await prisma.step.findMany({
+    select: { content: true },
+    where: { kind: "alphabet", lessonId },
+  });
+
+  const saved = new Set(
+    cards.map(({ content }) => (isJsonObject(content) ? content.audioUrl : null)),
+  );
+
+  await discardClipCandidates({ urls: urls.filter((url) => !saved.has(url)) });
 }
 
 class AlphabetClaimLostError extends Error {

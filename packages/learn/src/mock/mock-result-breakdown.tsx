@@ -108,21 +108,23 @@ function AreaFacts({ area, counts }: { area: Area; counts: Counts }) {
   const range = useMockRange();
 
   return (
-    <>
-      <span className="min-w-0 flex-1 font-medium @max-xs:min-w-full">{area.name}</span>
-      {area.score && (
-        <BandScale
-          className="w-20 min-w-0 sm:w-36 @max-xs:flex-1"
-          high={area.score.high}
-          low={area.score.low}
-          max={area.score.scale.max}
-          min={area.score.scale.min}
-        />
-      )}
-      <span className="w-[8ch] shrink-0 text-right font-mono text-xs tabular-nums">
-        {area.score ? range(area.score) : tallyOf(area)}
+    <span className="@container flex min-w-0 flex-1">
+      <span className="flex w-full flex-col gap-1 @xs:flex-row @xs:items-center @xs:gap-3">
+        <span className="min-w-0 flex-1 font-medium wrap-break-word">{area.name}</span>
+        {area.score && (
+          <BandScale
+            className="w-full @xs:w-20 @md:w-36"
+            high={area.score.high}
+            low={area.score.low}
+            max={area.score.scale.max}
+            min={area.score.scale.min}
+          />
+        )}
+        <span className="shrink-0 font-mono text-xs tabular-nums @xs:w-[8ch] @xs:text-right">
+          {area.score ? range(area.score) : tallyOf(area)}
+        </span>
       </span>
-    </>
+    </span>
   );
 }
 
@@ -137,7 +139,7 @@ function AreaRow({
 }) {
   if (topics.length === 0) {
     return (
-      <StepRow className="flex-wrap gap-x-4 gap-y-1">
+      <StepRow className="gap-4">
         <AreaFacts area={area} counts={counts} />
       </StepRow>
     );
@@ -146,7 +148,7 @@ function AreaRow({
   return (
     <li className="border-border border-b last:border-b-0">
       <Collapsible>
-        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
+        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-4 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
           <AreaFacts area={area} counts={counts} />
           <FoldChevron />
         </CollapsibleTrigger>
@@ -184,7 +186,7 @@ export function MockResultBreakdown({ counts, result }: { counts: Counts; result
 
   return (
     <ResultSection rows title={t("By subject")}>
-      <StepRows className="@container">
+      <StepRows>
         {result.areas.toSorted(byWidth).map((area) => (
           <AreaRow
             area={area}

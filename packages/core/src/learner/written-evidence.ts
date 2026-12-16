@@ -4,6 +4,7 @@ import { type z } from "zod";
 import { readEssayContent } from "../exams/essays/_utils/essay-content";
 import { type writtenAnswerSchema } from "../exams/essays/writing-contract";
 import { type ClaimEvent } from "./_utils/skill-claims";
+import { loadSkillSurvivors } from "./_utils/update-learner-skill";
 import { type WrittenSample, loadWrittenSamples } from "./facts/written-samples";
 
 type WrittenAnswer = z.infer<typeof writtenAnswerSchema>;
@@ -81,7 +82,7 @@ export function readWritingEvidence(
   });
 }
 
-export async function loadWritingEvidence({
+async function loadResolvedEvidence({
   examBlueprintId,
   skillIds,
   tx,
@@ -93,7 +94,7 @@ export async function loadWritingEvidence({
   userId: string;
 }) {
   if (skillIds.size === 0) {
-    return [];
+    return null;
   }
 
   const samples = await loadWrittenSamples({
@@ -102,7 +103,35 @@ export async function loadWritingEvidence({
     userId,
   });
 
-  return readWritingEvidence(samples, skillIds);
+  if (samples.length === 0) {
+    return null;
+  }
+
+  const ids = new Set([...skillIds, ...samples.flatMap(({ prompt }) => prompt.assessedSkillIds)]);
+  const survivorOf = await loadSkillSurvivors([...ids], tx);
+
+  const resolved = samples.map(({ prompt, ...sample }) => ({
+    ...sample,
+    prompt: { assessedSkillIds: [...new Set(prompt.assessedSkillIds.map((id) => survivorOf(id)))] },
+  }));
+
+  const requested = Map.groupBy(skillIds, survivorOf);
+  const events = readWritingEvidence(resolved, new Set(requested.keys()));
+  return { events, requested };
+}
+
+export async function loadWritingEvidence(
+  input: Parameters<typeof loadResolvedEvidence>[0],
+): Promise<ClaimEvent[]> {
+  const resolved = await loadResolvedEvidence(input);
+
+  if (!resolved) {
+    return [];
+  }
+
+  return resolved.events.flatMap((event) =>
+    (resolved.requested.get(event.skillId) ?? []).map((skillId) => ({ ...event, skillId })),
+  );
 }
 
 export async function creditWrittenSkills({
@@ -129,15 +158,19 @@ export async function creditWrittenSkills({
     where: { id: attemptId },
   });
 
-  const evidence = await loadWritingEvidence({
+  const evidence = await loadResolvedEvidence({
     examBlueprintId: item.examBlueprintId,
     skillIds: new Set(writing.assessedSkillIds),
     tx,
     userId: attempt.userId,
   });
 
+  if (!evidence) {
+    return;
+  }
+
   await Promise.all(
-    evidence.flatMap((entry) => {
+    evidence.events.flatMap((entry) => {
       if (entry.kind !== "writing" || entry.attemptId !== attemptId) {
         return [];
       }

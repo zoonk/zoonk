@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { getWritingScope } from "../essays/_utils/writing-scope";
 import {
   BIOLOGY,
@@ -79,6 +80,26 @@ describe(listUnchosenSubjects, () => {
         structure: enem,
       }),
     ]).toStrictEqual(["Língua Inglesa"]);
+  });
+
+  it("does not switch languages silently when a new reading leaves one option", () => {
+    const structure = {
+      ...enem,
+      subjects: enem.subjects.filter((item) => item.name !== "Língua Espanhola"),
+    };
+
+    const picks = { examChoices: spanish, examSubjects: [] };
+
+    expect(names(toChosenStructure({ picks, structure }))).not.toContain("Língua Inglesa");
+
+    expect(listExamChoiceViews({ picks, structure })).toMatchObject([
+      {
+        group: FOREIGN,
+        options: [{ name: "Língua Inglesa" }],
+        subjects: [],
+        unavailable: ["Língua Espanhola"],
+      },
+    ]);
   });
 
   it("reads a pick the notice no longer lists as no pick", () => {
@@ -330,9 +351,9 @@ describe("an exam whose general part changes by specialty", () => {
 
     expect(
       listExamChoiceViews({ picks: { ...generalPart, examChoices: [] }, structure: tjpb }).map(
-        (view) => [view.group, view.leftOut.questions],
+        (view) => view.group,
       ),
-    ).toStrictEqual([[SPECIALTY, 10]]);
+    ).toStrictEqual([SPECIALTY]);
   });
 
   it("asks a written task on a specialty's general subject only of that specialty", () => {
@@ -362,7 +383,7 @@ describe("an exam whose general part changes by specialty", () => {
       structure: tjpb,
     });
 
-    expect(view?.leftOut).toMatchObject({ examQuestions: 60, name: SPECIALTY, questions: 50 });
+    expect(view?.leftOut.name).toBe(SPECIALTY);
   });
 });
 
@@ -423,6 +444,52 @@ describe("an exam in phases with a language to pick", () => {
       ],
     });
   }
+
+  it("offers Geografia immediately and names the language paper by its picked subject without changing its task", () => {
+    const spanishName = "Língua Espanhola";
+
+    const structure = examStructureSchema.parse({
+      ...cacd([]),
+      mock: {
+        ...cacd([]).mock,
+        sections: [paper(1, "written", "Geografia"), paper(2, "written", LANGUAGE)],
+      },
+      subjects: [
+        subject("Geografia", null, phases),
+        subject(spanishName, null, {
+          choiceGroup: LANGUAGE,
+          group: "Segunda Fase",
+          topics: ["Tradução"],
+        }),
+        subject("Língua Francesa", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
+      ],
+    });
+
+    const tasks = listWrittenTasks({ structure });
+
+    expect(
+      tasks.map(
+        (task) => getWritingScope({ picks: NO_EXAM_PICKS, structure, task }).missingChoices,
+      ),
+    ).toStrictEqual([[], [LANGUAGE]]);
+
+    expect(listExamChoiceViews({ picks: NO_EXAM_PICKS, structure })).toMatchObject([
+      { group: LANGUAGE, section: "Segunda Fase" },
+    ]);
+
+    const picks = { examChoices: [{ group: LANGUAGE, subjects: [spanishName] }], examSubjects: [] };
+    const chosen = toChosenStructure({ picks, structure });
+    const picked = listWrittenTasks({ structure: chosen });
+
+    expect(picked.map((task) => task.section)).toStrictEqual(["Geografia", spanishName]);
+    expect(picked.map((task) => task.key)).toStrictEqual(tasks.map((task) => task.key));
+
+    expect(
+      picked.map((task) =>
+        getWritingScope({ picks, structure, task }).subjects.map((item) => item.topics),
+      ),
+    ).toStrictEqual([[[]], [["Tradução"]]]);
+  });
 
   const WRITTEN_DAYS = [
     [2, "Prova escrita de Língua Portuguesa", null],

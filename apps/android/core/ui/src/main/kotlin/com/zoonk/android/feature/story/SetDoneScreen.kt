@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.learnKind
@@ -36,9 +34,7 @@ internal fun SetDoneScreen(beat: StoryBeat.SetDone) {
                 stops = beat.stops.map { lineStop(it.kind, it.status) } + listOfNotNull(following),
                 next = NO_STOP,
                 label = setProgressWords(beat.stops.map { it.status }),
-                modifier = if (following != null) Modifier.reachPastEnd(24.dp) else Modifier,
                 large = true,
-                goesOn = following != null,
             )
         }
     }
@@ -60,16 +56,5 @@ internal fun SetDoneScreen(beat: StoryBeat.SetDone) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
     }
 }
-
-/** The path leaves the screen: it runs through the stage's margin at its end. */
-private fun Modifier.reachPastEnd(margin: Dp): Modifier =
-    layout { measurable, constraints ->
-        val extra = margin.roundToPx()
-        val placeable =
-            measurable.measure(
-                constraints.copy(minWidth = constraints.maxWidth + extra, maxWidth = constraints.maxWidth + extra),
-            )
-        layout(placeable.width - extra, placeable.height) { placeable.placeRelative(0, 0) }
-    }
 
 private const val NO_STOP = -1

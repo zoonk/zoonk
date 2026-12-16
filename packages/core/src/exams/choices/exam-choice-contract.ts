@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
 
+/** Only a validated replacement changes the scope. The public choice and history keep their usual shape. */
+export const REPLACES_EXAM_SUBJECT = Symbol("replacesExamSubject");
+
 const MAX_NAME_LENGTH = 300;
 const MAX_PICKED_OPTIONS = 20;
 
@@ -44,7 +47,7 @@ export const examChoiceViewSchema = z
       })
       .meta({
         description:
-          "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say",
+          "Kept for installed clients. Only the name of the test or choice is populated. The counts are always null.",
       }),
     options: z.array(
       z.object({
@@ -65,6 +68,10 @@ export const examChoiceViewSchema = z
         description:
           "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits",
       }),
+    section: z
+      .string()
+      .optional()
+      .meta({ description: "The exam heading shared by all the options, when there is one." }),
     subjects: z
       .array(z.string())
       .meta({
@@ -77,6 +84,13 @@ export const examChoiceViewSchema = z
       .meta({
         description:
           "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`",
+      }),
+    unavailable: z
+      .array(z.string())
+      .optional()
+      .meta({
+        description:
+          "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
       }),
   })
   .meta({ id: "ExamChoice" });

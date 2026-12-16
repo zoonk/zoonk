@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { languageLessonDraft, sameLanguageLessonDraft } from "../_test-utils/language-lesson-draft";
+import { cleanWrittenLanguageLesson } from "../write-language-lesson-content";
 import { cleanLanguageLesson, cleanLanguageTip } from "./clean-language-lesson";
 
 describe(cleanLanguageLesson, () => {
-  it("keeps a clean draft as it is", () => {
+  it("keeps quoted words in a tip without printing the backticks", () => {
     const draft = languageLessonDraft();
 
     expect(
@@ -15,10 +16,36 @@ describe(cleanLanguageLesson, () => {
       }),
     ).toStrictEqual({
       ...draft,
+      tip: {
+        ...draft.tip,
+        steps: draft.tip.steps.map((step) => ({ ...step, text: step.text.replaceAll("`", "") })),
+      },
       words: draft.words.map((word) =>
         word.word === "the rent" ? { ...word, distractors: ["income", "salary"] } : word,
       ),
     });
+  });
+
+  it("repairs a translation before publication and holds back a word with raw HTML", () => {
+    const content = languageLessonDraft();
+    const inputs = { learnerLanguage: "pt", targetLanguage: "en", writerInput: {} };
+    const [first] = content.words;
+
+    if (!first) {
+      throw new Error("Missing word");
+    }
+
+    first.translation = "a cau&ccedil;&atilde;o";
+    first.note = "Use **a** before `caução`.";
+
+    expect(cleanWrittenLanguageLesson({ content, inputs })?.words[0]).toMatchObject({
+      note: first.note,
+      translation: "a caução",
+    });
+
+    first.word = "<b>deposit</b>";
+
+    expect(cleanWrittenLanguageLesson({ content, inputs })).toBeNull();
   });
 
   it("drops wrong options that are right: the word itself, another new word, or a word of the sentence", () => {

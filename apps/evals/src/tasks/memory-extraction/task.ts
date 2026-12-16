@@ -1,5 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
   type MemoryExtractionParams,
   type MemoryExtractionSchema,
@@ -115,15 +116,16 @@ export const memoryExtractionTask: Task<
   MemoryExtractionExpected
 > = {
   description: "Pick out lasting facts about a learner from onboarding answers, a chat or a call",
-  generate: extractMemoryFacts,
+  generate: (input) => extractMemoryFacts({ ...input, wait: TASK_WAITS["memory-extraction"] }),
   id: "memory-extraction",
   name: "Memory extraction",
   priorities: {
     distribution: "private",
     first: "cost",
     reads: "Code: candidate facts go to the gate and the store",
-    reason: "Background and private: the cheapest model that matches",
-    waits: "Nobody: background work",
+    reason: "Prefer the cheapest model that captures the same lasting facts",
+    waits:
+      "Compare at the tutor stream’s standard tier. Onboarding and call follow-ups can wait for flex.",
   },
   score: scoreMemoryExtraction,
   testCases: TEST_CASES,

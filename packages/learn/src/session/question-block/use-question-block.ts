@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useReducer, useRef } from "react";
+import { useEffect, useEffectEvent, useReducer } from "react";
+import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { type AnswerSender, getSentDurationMs } from "../../mistakes/drill/drill-types";
 import {
   type StudyAnswerOutcome,
@@ -44,13 +45,9 @@ export function useQuestionBlock({
     createQuestionBlockState(initial, sayIt),
   );
 
-  const shownAt = useRef(0);
+  const clock = useQuestionClock();
   const question = getQuestionAt({ index: state.index, questions: detail.questions, sayIt });
   const sayingIt = sayIt?.index === state.index && state.phase.kind === "answering";
-
-  useEffect(() => {
-    shownAt.current = performance.now();
-  }, []);
 
   const finish = useEffectEvent(async () => {
     const outcome = await actions.finish().catch(() => FAILED);
@@ -107,14 +104,14 @@ export function useQuestionBlock({
       durationMs: getSentDurationMs({
         answer,
         failed: state.phase.kind === "answerFailed" ? state.phase : null,
-        measuredMs: Math.round(performance.now() - shownAt.current),
+        measuredMs: clock.durationMs(),
       }),
       sender,
     });
 
   return {
     next: () => {
-      shownAt.current = performance.now();
+      clock.restart();
       dispatch({ type: "next" });
     },
     question,
@@ -126,7 +123,7 @@ export function useQuestionBlock({
     },
     retryFinish: () => dispatch({ type: "finish" }),
     saidIt: ({ isCorrect }: { isCorrect: boolean }) => {
-      shownAt.current = performance.now();
+      clock.restart();
       dispatch({ isCorrect, type: "saidIt" });
     },
     sayingIt,

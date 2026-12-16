@@ -31,7 +31,6 @@ export function SessionStory({
   beats,
   buddy,
   exitHref,
-  headerEnd,
   hosted = false,
   lastActions,
   lastSecondAction,
@@ -47,7 +46,6 @@ export function SessionStory({
   beats: readonly StoryBeat[];
   buddy: LearnBuddy | null;
   exitHref: string;
-  headerEnd?: ReactNode;
   hosted?: boolean;
   /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
   lastActions?: ReactNode;
@@ -92,7 +90,6 @@ export function SessionStory({
         rematch,
         testedOut,
       }}
-      headerEnd={headerEnd}
       hosted={hosted}
       lastActions={lastActions}
       lastSecondAction={lastSecondAction}

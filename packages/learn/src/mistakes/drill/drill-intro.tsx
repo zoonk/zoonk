@@ -62,7 +62,14 @@ function LessonLink({
 export function DrillStartButton({ onStart }: { onStart: () => void }) {
   const t = useExtracted();
 
-  return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
+  return (
+    <EnterButton onClick={onStart}>
+      {t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      })}
+    </EnterButton>
+  );
 }
 
 /** In the bar beside `DrillStartButton`: the lesson the idea comes from, kept open beside the practice. */
@@ -162,18 +169,10 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   );
 }
 
-export function DrillNote({
-  answered = false,
-  drill,
-  lessonHref,
-}: {
-  answered?: boolean;
-  drill: Drill;
-  lessonHref: LessonHref | null;
-}) {
+export function DrillNote({ drill, lessonHref }: { drill: Drill; lessonHref: LessonHref | null }) {
   const drillLine = useDrillLine();
   const Icon = DRILL_ICON[drill.kind];
-  const line = answered ? null : drillLine(drill);
+  const line = drillLine(drill);
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (lesson && lessonHref) {

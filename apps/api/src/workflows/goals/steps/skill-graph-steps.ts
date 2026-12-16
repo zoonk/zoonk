@@ -39,7 +39,6 @@ function toFirstSkill(opening: GoalOpeningSkill): GraphCallParams["firstSkill"] 
     course: { key: course.key, title: course.title },
     description: skill.description,
     key: skill.key,
-    level: skill.level,
     name: skill.name,
   };
 }

@@ -1,8 +1,6 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
-import { createItems } from "@zoonk/core/library/items/create-items";
 import { type WritingPick, getExam } from "@zoonk/core/library/items/exam-format-pick";
 import { recordNumericWrite } from "@zoonk/core/library/items/numeric-skills";
 import {
@@ -19,6 +17,7 @@ import { writeItemsWithDrawings } from "../item-drawings";
 import { readItemGuideline } from "../read-item-guideline";
 import { checkMockOverlapStep } from "./check-mock-overlap-step";
 import { checkItemKeysStep } from "./item-keys-step";
+import { loadSkillDataTablesStep, saveItems } from "./store-items";
 
 /** Enough of a skill's questions in one format for a week of practice and a mock. */
 const EXAM_FORMAT_ITEMS_PER_SKILL = 4;
@@ -54,13 +53,11 @@ async function storeExamFormatItemsStep({
   items: KeyCheckedItem[];
   provenance: WrittenItems["provenance"];
 }): Promise<number> {
-  "use step";
-
   const { entry, format, select } = pick.answerFormat;
   const { skill } = pick;
   const context = toContentAnalytics({ analytics, scope: skill, workflowRunId });
 
-  const { created, unchecked } = await createItems({
+  const { count, unchecked } = await saveItems({
     analytics: context,
     entry: entry ?? undefined,
     examBlueprintId: getExam(pick)?.blueprintId ?? null,
@@ -74,18 +71,18 @@ async function storeExamFormatItemsStep({
     select: select ?? undefined,
     skillId: skill.id,
     source: guideline?.source,
-    tables: await loadSkillDataTables([skill.id]),
+    tables: await loadSkillDataTablesStep([skill.id]),
   });
 
   // A skill with nothing to work out gets no numeric questions, so it's recorded and not asked again.
   await Promise.all([
     startPictureChecks({ analytics: context, assetIds: unchecked }),
     format === "numeric"
-      ? recordNumericWrite({ created: created.length, generated, skillId: skill.id })
+      ? recordNumericWriteStep({ created: count, generated, skillId: skill.id })
       : null,
   ]);
 
-  return created.length;
+  return count;
 }
 
 export async function prepareSkillExamFormatItems({
@@ -139,4 +136,9 @@ export async function prepareSkillExamFormatItems({
     provenance: written.provenance,
     workflowRunId,
   });
+}
+
+async function recordNumericWriteStep(input: Parameters<typeof recordNumericWrite>[0]) {
+  "use step";
+  return recordNumericWrite(input);
 }

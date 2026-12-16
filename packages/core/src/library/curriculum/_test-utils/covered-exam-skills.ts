@@ -2,7 +2,8 @@ import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { applyGraphCoverage } from "../add-coverage-skills";
 import { loadExamGraphReconcile, saveReconciledExamGraph } from "../exam-graph-repair";
 import { toGoalPlanGraph } from "../goal-plan-graph";
-import { linkGoalSkillPrerequisites, saveGoalSkills } from "../save-goal-skills";
+import { linkGoalSkillPrerequisites } from "../save-goal-skills";
+import { saveGoalSkills } from "./save-goal-skills";
 
 export async function addCoveredExamSkills({
   examBlueprintId,

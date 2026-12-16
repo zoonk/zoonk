@@ -9,7 +9,7 @@ const mistakeIdSchema = uuidSchema();
 
 export const POST = appPostRoute<{ mistakeId: string }>(
   "mistakePracticeAnswerRoute",
-  async (request, { mistakeId }): Promise<MistakePracticeFeedback> => {
+  async (request, { mistakeId }): Promise<MistakePracticeFeedback | "stale"> => {
     const input = mistakePracticeAnswerInputSchema.safeParse(await readJsonBody(request));
 
     if (!input.success || !mistakeIdSchema.safeParse(mistakeId).success) {
@@ -19,10 +19,10 @@ export const POST = appPostRoute<{ mistakeId: string }>(
 
     const result = await answerMistakePractice({ input: input.data, mistakeId });
 
-    if (result.status !== "ready") {
-      return null;
+    if (result.status === "invalidItem" || result.status === "notFound") {
+      return "stale";
     }
 
-    return result.feedback;
+    return result.status === "ready" ? result.feedback : null;
   },
 );

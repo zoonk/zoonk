@@ -28,8 +28,7 @@ private struct ExamContent: View {
   private var content: some View {
     switch exam.state {
     case .idle, .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
         .barTitleAfterHero(
           String(localized: "Your exam", table: "Exam", comment: "Exam page title"))
     case .empty, .failed(.notFound):
@@ -75,7 +74,6 @@ struct ExamList: View {
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
-  @State private var isReporting = false
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
 
@@ -95,31 +93,9 @@ struct ExamList: View {
       resultSave.leave()
     }
     .barTitleAfterHero(exam.examName)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          Button {
-            isReporting = true
-          } label: {
-            Label {
-              Text(
-                "Report a problem", tableName: "Exam",
-                comment: "Opens the feedback form about the exam page")
-            } icon: {
-              Image(systemName: "flag")
-            }
-          }
-        } label: {
-          Label {
-            Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
-          } icon: {
-            Image(systemName: "ellipsis")
-          }
-        }
-      }
-    }
-    .feedbackSheet(
-      isPresented: $isReporting, context: FeedbackContext(screen: "exam"), isReport: true)
+    .reportProblemMenu(
+      FeedbackContext(screen: "exam"),
+      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu"))
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -173,16 +149,17 @@ struct ExamList: View {
 
   @ViewBuilder
   private func bar(at now: Date) -> some View {
-    if let options, options.offersMock, !exam.isLastDays {
+    let runningId = exam.runningMocks.first?.id ?? options?.running?.id
+    if let options, runningId != nil || options.offersMock, !exam.isLastDays {
       Button {
-        if let running = options.running {
-          router.open(.mock(blockId: running.id))
+        if let runningId {
+          router.open(.mock(blockId: runningId))
         } else {
           router.open(.mockChooser)
         }
       } label: {
-        if options.running != nil {
-          Text("Continue", tableName: "Exam", comment: "A running mock")
+        if runningId != nil {
+          Text("Continue your mock exam", tableName: "Mock", comment: "A running mock")
         } else {
           Text("Take a mock exam", tableName: "Exam")
         }
@@ -213,7 +190,7 @@ struct ExamList: View {
 
   private var pinsSpeakingAction: Bool {
     exam.speakingMock != nil && !exam.speakingMockPaused
-      && (exam.isLastDays || options?.offersMock == false)
+      && (exam.isLastDays || (exam.runningMocks.isEmpty && options?.offersMock == false))
   }
 
   /// The limit a start from the bar ran into.
@@ -287,7 +264,8 @@ private struct ExamHero: View {
     }
 
     let noticeDay = exam.noticeDay.flatMap { day in
-      studyDate(day.date) == nil ? nil : (date: day.date, estimated: day.estimated)
+      studyDate(day.date) == nil
+        ? nil : (date: day.date, dayNumber: day.dayNumber, estimated: day.estimated)
     }
 
     if !exam.isLastDays, noticeDay != nil || exam.noSitting != nil {
@@ -336,8 +314,8 @@ private struct ExamDays: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        countdown
         ExamDateTag(exam: exam)
+        countdown
       }
     } else if exam.stage == .dayBefore || exam.stage == .examDay, !exam.daysEstimated,
       let coming = comingDay(days)
@@ -346,8 +324,8 @@ private struct ExamDays: View {
     } else if !days.isEmpty {
       VStack(alignment: .leading, spacing: 12) {
         leaves(days, size: .row)
-        countdown
         ExamDateTag(exam: exam)
+        countdown
       }
     }
   }
@@ -539,7 +517,7 @@ private struct ExamResultSection: View {
         }
       }
 
-      TextField(text: $form.score, prompt: scoreLabel.fieldPrompt()) {
+      LabeledTextField(text: $form.score, prompt: scoreLabel) {
         scoreLabel
       }
       .keyboardType(.decimalPad)
@@ -559,7 +537,7 @@ private struct ExamResultSection: View {
 
       if scale == "points" {
         let outOf = Text("out of", tableName: "Exam", comment: "The score's maximum")
-        TextField(text: $form.maxScore, prompt: outOf.fieldPrompt()) { outOf }
+        LabeledTextField(text: $form.maxScore, prompt: outOf) { outOf }
           .keyboardType(.decimalPad)
           .focused($focusedField, equals: .maxScore)
       }
@@ -668,12 +646,10 @@ private struct ExamMocksSection: View {
       } header: {
         SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")) {
           if !exam.mocks.isEmpty {
-            if exam.scoring.method == .net {
+            if exam.mocks.allSatisfy({ $0.scoring == .net }) {
               Text("Score", tableName: "Exam", comment: "What a mock's column measures")
             } else {
-              Text(
-                "Right answers", tableName: "Exam",
-                comment: "[accuracy-rate] What a mock's column measures")
+              mockRightAnswers
             }
           }
         }
@@ -701,6 +677,11 @@ private struct ExamSubjectsSection: View {
         }
       } header: {
         SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
+        {
+          if !exam.mocks.isEmpty, exam.mocks.allSatisfy({ $0.scoring == .net }) {
+            mockRightAnswers
+          }
+        }
       }
     }
   }
@@ -1041,6 +1022,8 @@ private struct SpeakingMockSection: View {
         } icon: {
           Image(systemName: "phone.down")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .noticeCard()
       } else if start.isWriting {
         WritingWait(
           title: Text(
@@ -1111,8 +1094,6 @@ private struct ExamSpeakingMockAction: View {
   }
 }
 
-/// Main's scoring row: titled by the rule, else "How the score works"; the rule, the scale and
-/// what it takes to pass open in its sheet.
 private struct ExamScoringRow: View {
   let exam: ExamView
   @State private var isOpen = false
@@ -1124,8 +1105,7 @@ private struct ExamScoringRow: View {
   var body: some View {
     if Self.has(exam) {
       ExamSheetRow(
-        title: scoringRule.map { Text($0.title) }
-          ?? Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
+        title: Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
         systemImage: "scalemass", isOpen: $isOpen
       ) {
         Section {
@@ -1202,13 +1182,7 @@ private struct ExamScoringRow: View {
     case .net:
       let breakEven = penalty / (1 + penalty)
       return (
-        penalty == 1
-          ? String(
-            localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
-          : String(
-            localized:
-              "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...1)).locale(.appLanguage))) of a right one",
-            table: "Exam", comment: "Net scoring with a partial penalty"),
+        wrongAnswerCost(penalty),
         String(
           localized:
             "Answer only when you're more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
@@ -1265,4 +1239,14 @@ private enum ExamPart: Hashable {
     isBeside
       ? [.moment, .mocks, .map, .speaking] : [.moment, .mocks, .map, .speaking, .subjects, .about]
   }
+}
+
+func wrongAnswerCost(_ penalty: Double) -> String {
+  penalty == 1
+    ? String(
+      localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
+    : String(
+      localized:
+        "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))) of a right one",
+      table: "Exam", comment: "Net scoring with a partial penalty")
 }

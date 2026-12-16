@@ -1,11 +1,9 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { API_URL } from "@zoonk/utils/url";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { FOLLOW_UP_SECRET_HEADER } from "../follow-ups/follow-up-contract";
-import { getApiDeploymentHeaders } from "../security/api-deployment";
+import { readRunProgress } from "../follow-ups/read-run-progress";
 
 export const mapRunSchema = z.object({
   id: uuidSchema(),
@@ -27,31 +25,10 @@ export function registerMapRunReader(reader: Reader): void {
 }
 
 async function readFromApi(map: MapRun): Promise<string | null> {
-  const secret = process.env.APP_FOLLOW_UP_SECRET;
-
-  if (!secret) {
-    throw new Error("Missing APP_FOLLOW_UP_SECRET for map progress");
-  }
-
-  const response = await fetch(`${API_URL}/internal/mind-map-run`, {
-    body: JSON.stringify(map),
-    cache: "no-store",
-    headers: {
-      ...(await getApiDeploymentHeaders()),
-      "Content-Type": "application/json",
-      [FOLLOW_UP_SECRET_HEADER]: secret,
-    },
-    method: "POST",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Map progress returned ${response.status}`);
-  }
-
   return z
     .string()
     .nullable()
-    .parse(await response.json());
+    .parse(await readRunProgress("mind-map-run", map));
 }
 
 export function findMapRun(map: MapRun) {

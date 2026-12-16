@@ -5,7 +5,6 @@ import {
   checkOrderCandidates,
   toOrderCandidates,
 } from "@zoonk/core/library/language/sentence-orders";
-import { isSameLanguage } from "@zoonk/utils/languages";
 import { SENTENCE_ORDERS_CRITERIA } from "./criteria";
 import {
   type CheckedSentenceOrders,
@@ -18,13 +17,14 @@ import { type SentenceOrdersExpected, type SentenceOrdersInput, TEST_CASES } fro
 async function generateCheckedOrders(input: Parameters<typeof generateLanguageSentenceOrders>[0]) {
   const generated = await generateLanguageSentenceOrders(input);
 
-  const candidates = toOrderCandidates({
-    generated: generated.data,
-    sameLanguage: isSameLanguage(input),
-    sentences: input.sentences,
-  });
+  const sentences = input.sentences.map((sentence) => ({
+    ...sentence,
+    distractors: [...(sentence.distractors ?? [])],
+    translationDistractors: [...(sentence.translationDistractors ?? [])],
+  }));
 
-  const kept = await checkOrderCandidates({ ...input, candidates });
+  const candidates = toOrderCandidates({ generated: generated.data, languages: input, sentences });
+  const kept = await checkOrderCandidates({ ...input, candidates, sentences });
 
   const data: CheckedSentenceOrders = {
     sentences: kept.map((orders, index) => ({ ...orders, candidates: candidates[index] })),

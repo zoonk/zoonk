@@ -3,7 +3,7 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type ResearchTopic, formatResearchGoal, normalizeResearchPlan } from "./research-plan";
 import promptTemplate from "./source-research-plan.prompt.md";
@@ -61,7 +61,13 @@ export async function generateSourceResearchPlan({
 }: SourceResearchPlanParams) {
   const isProduct = topic === "product";
   const userPrompt = `TOPIC: ${topic}\n${formatResearchGoal({ details, goal })}`;
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("source-research-plan"),
+    useFallback,
+  });
 
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,

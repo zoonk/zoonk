@@ -77,21 +77,24 @@ export async function transcribeWithAzureSpeech({
   form.append("audio", new Blob([new Uint8Array(audio)], { type: mediaType }));
   form.append("definition", JSON.stringify({ locales: [locale], profanityFilterMode: "None" }));
 
-  const response = await fetch(
-    `https://${credentials.region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=${API_VERSION}`,
-    {
-      body: form,
-      headers: { "Ocp-Apim-Subscription-Key": credentials.key },
-      method: "POST",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    },
-  );
+  const result = await run.attempt(async () => {
+    const response = await fetch(
+      `https://${credentials.region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=${API_VERSION}`,
+      {
+        body: form,
+        headers: { "Ocp-Apim-Subscription-Key": credentials.key },
+        method: "POST",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      },
+    );
 
-  if (!response.ok) {
-    throw new Error(`Azure Speech answered ${response.status}: ${await response.text()}`);
-  }
+    if (!response.ok) {
+      throw new Error(`Azure Speech answered ${response.status}: ${await response.text()}`);
+    }
 
-  const result = responseSchema.parse(await response.json());
+    return responseSchema.parse(await response.json());
+  }, AZURE_SPEECH_MODEL);
+
   const usage = { audioSeconds: result.durationMilliseconds / MS_PER_SECOND };
 
   const provenance = await run.finish((details) => ({

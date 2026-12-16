@@ -25,7 +25,7 @@ export const languageLessonFixTask: Task<
     first: "quality",
     reads: "A checker reads the fixed draft, then learners do",
     reason: "The fix replaces a shared lesson",
-    waits: "Same as the language lesson check",
+    waits: "A learner may be waiting for the lesson being corrected",
   },
   score: scoreLanguageLessonFix,
   testCases: TEST_CASES,

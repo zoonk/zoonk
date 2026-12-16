@@ -19,7 +19,7 @@ import { SURFACE_CLASS } from "../_components/surface";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { useAppliedLine, useChangeWords, useOfficialDateLine } from "../plan/use-change-sentence";
 import { TutorDeepenRows } from "./tutor-deepen-rows";
-import { TUTOR_CARD_WIDTH_CLASS } from "./tutor-offer-card";
+import { TUTOR_CARD_WIDTH_CLASS, useTutorActionVariant } from "./tutor-offer-card";
 
 type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "undone">;
 
@@ -117,6 +117,8 @@ function ChangeActions({
 }) {
   const t = useExtracted();
 
+  const variant = useTutorActionVariant("default");
+
   if (status === "proposed") {
     return (
       <div className="flex gap-2">
@@ -126,6 +128,7 @@ function ChangeActions({
             disabled={isPending}
             focusableWhenDisabled
             onClick={() => answer("applied")}
+            variant={variant}
             size="sm"
           >
             <span className="truncate">

@@ -5,13 +5,15 @@ import SwiftUI
 struct BigQuantity: View {
   let text: String
   let style: TypeStyle
+  let color: Color
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
 
-  init(_ text: String, style: TypeStyle = .momentReadout) {
+  init(_ text: String, style: TypeStyle = .momentReadout, color: Color = Color(.foreground)) {
     self.text = text
     self.style = style
+    self.color = color
   }
 
   var body: some View {
@@ -22,7 +24,7 @@ struct BigQuantity: View {
         beside: style)
     )
     .typeStyle(style)
-    .foregroundStyle(Color(.foreground))
+    .foregroundStyle(color)
   }
 
   /// The quantity as one `Text` for a view that sets the readout role and its color itself, such as

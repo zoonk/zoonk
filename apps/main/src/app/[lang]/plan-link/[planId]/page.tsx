@@ -1,5 +1,4 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { HERO_CLASS, HERO_LEAD_CLASS } from "@/components/public/landing-styles";
 import { PublicNotFound } from "@/components/public/public-not-found";
@@ -121,11 +120,7 @@ async function PlanLinkBody({ params }: Props) {
   const heldGoals = await loadHeldGoals(Boolean(session));
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
+    return <PublicNotFound />;
   }
 
   if (result.owner) {

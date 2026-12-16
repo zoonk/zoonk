@@ -1,7 +1,7 @@
 PROJECT := Zoonk.xcodeproj
 APP_SCHEME := Zoonk
 UNIT_TEST_SCHEME := ZoonkUnitTests
-SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests
+SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests
 CONFIGURATION ?= Debug
 XCODEBUILD_ARGUMENTS ?=
 # The WebRTC package is a binary download; with the default Keychain credential lookup, xcodebuild
@@ -15,8 +15,8 @@ XCODEBUILD := ZOONK_API_CLIENT_READY=1 $(if $(CI),,node ../../scripts/dev/queue.
 # fails Android's. The project, ZoonkAPI's and ZoonkCore's manifests read this switch, so other Swift packages,
 # which Xcode builds with their warnings suppressed, keep building; Xcode's own build and
 # `pnpm iphone` leave it a warning. Swift passes -Werror on to the Clang modules a target imports,
-# and the SDK's own StoreKitTest header uses a type StoreKit deprecates, so ZoonkUITests keeps
-# deprecations in imported C and Objective-C headers warnings.
+# and the SDK's own StoreKitTest header uses a type StoreKit deprecates, so ZoonkTests and
+# ZoonkUITests keep deprecations in imported C and Objective-C headers warnings.
 export ZOONK_WARNINGS_AS_ERRORS := YES
 WARNINGS_AS_ERRORS := ZOONK_WARNINGS_AS_ERRORS=YES
 BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS)
