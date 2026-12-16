@@ -443,6 +443,7 @@ struct BarNote: View {
   private let message: AttributedString
   /// A note drawn by its own view, which reads out its own changes.
   private var content: AnyView?
+  private var isFigure = false
   let tone: Tone
   let action: Action?
   /// How a failure note is reported as it shows: nil for a limit or a refusal it explains.
@@ -468,6 +469,12 @@ struct BarNote: View {
     self.init(
       AttributedString(localized: heading), AttributedString(localized: message), tone: .status,
       action: nil, reports: nil)
+  }
+
+  /// A figure about what's picked, such as a mock's size: main's muted mono line, read as a status.
+  init(figure: String) {
+    self.init(nil, AttributedString(figure), tone: .status, action: nil, reports: nil)
+    isFigure = true
   }
 
   /// A note that changes on its own, such as a wait following its run.
@@ -508,6 +515,10 @@ struct BarNote: View {
       switch tone {
       case .failure:
         FailureLine(message: message, reports: reports)
+      case .status where isFigure:
+        Text(message)
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
       case .status:
         Text(message)
           .foregroundStyle(.mutedForeground)
