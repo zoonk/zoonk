@@ -2,10 +2,8 @@
 
 import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BRAND_NAME } from "@zoonk/utils/brand";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
@@ -21,10 +19,7 @@ function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
           <LessonIconImage className="-ms-1 size-9 shrink-0" icon={idea.icon} size={36} />
         )}
         <span className="flex min-w-0 flex-col">
-          <span
-            aria-hidden="true"
-            className="text-foreground font-mono text-sm font-semibold tabular-nums"
-          >
+          <span aria-hidden="true" className="text-faint font-mono text-xs tabular-nums">
             {number}
           </span>
           {idea.label && (
@@ -165,7 +160,7 @@ function NestingNote() {
   const t = useExtracted();
 
   return (
-    <p className="text-muted-foreground me-auto text-start text-sm">
+    <p className="text-muted-foreground mt-4 text-start text-sm">
       {t({
         description:
           "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population.",
@@ -175,27 +170,11 @@ function NestingNote() {
   );
 }
 
-function MapMark() {
-  return (
-    <span
-      aria-hidden="true"
-      className="text-faint flex items-center gap-1 text-xs font-semibold tracking-tight"
-      data-slot="lesson-map-mark"
-    >
-      <ZoonkLogo className="size-3.5" />
-      {BRAND_NAME}
-    </span>
-  );
-}
-
 export function LessonMap({ map, title }: { map: LessonMapData; title: string }) {
   return (
     <div className="w-full" data-shape={map.shape} data-slot="lesson-map">
       <MindMap ideas={map.ideas} title={title} />
-      <div className="mt-4 flex items-end justify-end gap-4">
-        {map.shape === "nested" && <NestingNote />}
-        <MapMark />
-      </div>
+      {map.shape === "nested" && <NestingNote />}
     </div>
   );
 }

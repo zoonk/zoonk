@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,27 +21,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.android.ui.richtext.RichInlineText
-import com.zoonk.android.ui.theme.GeistMono
-import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonMap
@@ -62,48 +52,19 @@ fun LessonMapView(
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         MindMap(content.title, content.map.ideas)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            if (content.map.shape == LessonMap.Shape.NESTED) {
-                Text(
-                    stringResource(R.string.player_lesson_map_nested),
-                    Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            MapMark()
+        if (content.map.shape == LessonMap.Shape.NESTED) {
+            Text(
+                stringResource(R.string.player_lesson_map_nested),
+                Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
 
-@Composable
-private fun MapMark() {
-    val faint = MaterialTheme.zoonk.faint
-    Row(
-        modifier = Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_stat_zoonk),
-            contentDescription = null,
-            modifier = Modifier.size(textIconSize(16.dp)),
-            tint = faint,
-        )
-        Text(
-            stringResource(R.string.app_name),
-            color = faint,
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.025).em),
-        )
-    }
-}
-
 /**
- * The lesson's title in the middle and its ideas in their slots, each joined to the
+ * The lesson's title in the middle and its ideas in reading order, each joined to the
  * title by a branch, where two cards fit side by side at the text's size (main's 22rem); one column
  * under the title where they don't. TalkBack reads the title, then the ideas in order.
  */
@@ -112,7 +73,7 @@ private fun MindMap(
     title: String,
     ideas: List<LessonMapIdeasInner>,
 ) {
-    val line = if (LocalMoreContrast.current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
+    val line = MaterialTheme.colorScheme.outline
     var branches by remember { mutableStateOf(emptyList<Pair<Offset, Offset>>()) }
 
     Layout(
@@ -122,15 +83,14 @@ private fun MindMap(
                 Modifier
                     .semantics { traversalIndex = -1f }
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
-                    .padding(12.dp, 8.dp),
-                style = MaterialTheme.zoonkType.sectionTitle,
+                    .padding(12.dp, 6.dp),
+                style = MaterialTheme.typography.titleSmall,
             )
             ideas.forEachIndexed { index, idea ->
                 MindMapIdea(
                     index,
                     idea,
                     Modifier.semantics {
-                        traversalIndex = index.toFloat()
                         collectionItemInfo = CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
                     },
                 )
@@ -160,7 +120,7 @@ private fun MindMap(
         val cardWidth = if (twoColumns) (width - gap) / 2 else width
         val slots = if (twoColumns) ideaSlots(ideas.size) else List(ideas.size) { IdeaSlot(0, it + 1) }
         val rows = slotRows(slots)
-        val pill = measurables.first().measure(Constraints(maxWidth = minOf(width, 256.dp.roundToPx())))
+        val pill = measurables.first().measure(Constraints(maxWidth = (width * PILL_SHARE).toInt()))
         val cardParts = measurables.drop(1)
         val heights = cardParts.map { it.minIntrinsicHeight(cardWidth) }
         val cards =
@@ -169,10 +129,16 @@ private fun MindMap(
                 item.measure(Constraints.fixed(cardWidth, rowHeight))
             }
         val tops = mutableMapOf<Int, Int>()
-        val rowGap = (if (twoColumns) 28.dp else 20.dp).roundToPx()
         val height =
             rows.fold(0) { top, row ->
-                val spacing = if (row == rows.first) 0 else rowGap
+                val spacing =
+                    if (row == rows.first) {
+                        0
+                    } else if (row == 0 || row == 1) {
+                        PILL_GAP.roundToPx()
+                    } else {
+                        MIND_MAP_ROW_GAP.roundToPx()
+                    }
                 tops[row] = top + spacing
                 top + spacing +
                     if (row == 0) pill.height else cards.filterIndexed { index, _ -> slots[index].row == row }.maxOf { it.height }
@@ -186,7 +152,7 @@ private fun MindMap(
                 val slot = slots[index]
                 val middle = cardX(slot) + card.width / 2f
                 val top = tops.getValue(slot.row)
-                hub to Offset(if (mirror) width - middle else middle, top + card.height / 2f)
+                hub to Offset(if (mirror) width - middle else middle, (if (slot.row < 0) top + card.height else top).toFloat())
             }
 
         layout(width, height) {
@@ -210,19 +176,11 @@ private fun MindMapIdea(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = CARD_ICON),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             idea.icon?.let { LessonIconImage(it, CARD_ICON) }
             Column {
-                Text(
-                    count(index + 1),
-                    Modifier.clearAndSetSemantics {},
-                    style = MaterialTheme.zoonkType.sectionTitle.copy(fontFamily = GeistMono),
-                )
-                idea.label?.let { Text(it, style = MaterialTheme.zoonkType.sectionTitle) }
+                Text(count(index + 1), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
+                idea.label?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
             }
         }
         RichInlineText(
@@ -236,9 +194,16 @@ private fun MindMapIdea(
     }
 }
 
+private const val PILL_SHARE = 0.7f
+
 private val HAIRLINE = 1.dp
 
 private val TWO_COLUMNS = 352.dp
 
 private val MIND_MAP_GAP = 12.dp
-private val CARD_ICON = 36.dp
+
+private val MIND_MAP_ROW_GAP = 12.dp
+
+private val PILL_GAP = 20.dp
+
+private val CARD_ICON = 32.dp

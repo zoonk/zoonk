@@ -45,7 +45,9 @@ public struct LessonTextParts: Equatable {
   }
 }
 
-/// The strip and the full map share each idea's position, clockwise from the trailing corner.
+/// Where a lesson-map idea sits around the map's center, as main's `getIdeaSlots` places it: with
+/// three or more ideas the first two sit above the center, the rest below in pairs, and a last idea
+/// without a pair is centered. The strip's mini map and the end map both follow this order.
 public struct LessonIdeaSlot: Equatable, Sendable {
   /// -1 leading, 0 centered, 1 trailing.
   public let column: Int
@@ -53,20 +55,20 @@ public struct LessonIdeaSlot: Equatable, Sendable {
   public let row: Int
 
   public static func slots(count: Int) -> [LessonIdeaSlot] {
-    guard count > 2 else {
-      switch count {
-      case 1: return [Self(column: 0, row: 1)]
-      case 2: return [Self(column: -1, row: 1), Self(column: 1, row: 1)]
-      default: return []
-      }
-    }
+    let above = count > 2 ? 2 : 0
+    let below = count - above
 
-    let rows = [-1] + (1..<(count / 2))
-    var slots = rows.map { Self(column: 1, row: $0) }
-    if !count.isMultiple(of: 2) {
-      slots.append(Self(column: 0, row: count / 2))
+    return (0..<count).map { index in
+      guard index >= above else {
+        return LessonIdeaSlot(column: index == 0 ? -1 : 1, row: -1)
+      }
+
+      let place = index - above
+      let isLastAlone = place == below - 1 && !below.isMultiple(of: 2)
+
+      return LessonIdeaSlot(
+        column: isLastAlone ? 0 : place.isMultiple(of: 2) ? -1 : 1, row: 1 + place / 2)
     }
-    return slots + rows.reversed().map { Self(column: -1, row: $0) }
   }
 
   /// The rows the slots span, the center's included.
