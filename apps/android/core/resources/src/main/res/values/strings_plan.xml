@@ -366,7 +366,7 @@
     <string name="plan_tool_writing_setup">Adding a setup lesson</string>
     <string name="plan_tool_writing_setup_phase">Writing the setup for your device</string>
     <string name="plan_tool_device">Your device</string>
-    <!-- [setting] The choice that takes practice, the daily review or mock exams out of the plan. One word serves all three settings, so it agrees with none of them. -->
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
     <string name="plan_off">Off</string>
     <!-- [setting] The choice that keeps the daily review in the plan. -->
     <string name="plan_on">On</string>

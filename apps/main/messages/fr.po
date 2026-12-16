@@ -878,7 +878,7 @@ msgstr "Confidentialité"
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 msgctxt "remindersOff"
 msgid "Off"
-msgstr "Désactivés"
+msgstr "Désactivé"
 
 #. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx

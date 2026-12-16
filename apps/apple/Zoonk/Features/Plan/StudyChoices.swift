@@ -13,7 +13,7 @@ enum PracticeAmount: String, CaseIterable, Codable, Sendable {
       String(
         localized: "Off", table: "Plan",
         comment:
-          "[setting] The plan's Practice, Review or Mock exams setting: none comes on its own. One word serves all three settings, so it agrees with none of them."
+          "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams."
       )
     case .less:
       String(
@@ -51,7 +51,7 @@ enum MockCadence: String, CaseIterable, Codable, Sendable {
       String(
         localized: "Off", table: "Plan",
         comment:
-          "[setting] The plan's Practice, Review or Mock exams setting: none comes on its own. One word serves all three settings, so it agrees with none of them."
+          "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams."
       )
     }
   }

@@ -47,6 +47,7 @@
   "plan_ask_prerequisites": "6a4d5105be9372392e3945136f1811f17ccf474f7990ad0df1a9a4fade6ee9ab",
   "plan_ask_remove_extras": "bf55f5df4f43d2b97cc7b2ce85dad347d0e52f6166ebcfed92a996aff7ffa06b",
   "plan_ask_remove_focus": "31b58eed90eb5b96850daaa0fab0f6e62400224fcbe2e9ef3150b79576858a24",
+  "plan_ask_remove_mock_dates": "46bb14d299b0893edeb1578a3cb73949af4f69ed82bab04126199660c1a72e79",
   "plan_ask_restore_activities": "87760ca4c1d77867d3ac6b1c0807b5df3314a6687882021341a501621f641adc",
   "plan_ask_restore_areas": "232ec0a50b27800425710cca6f82e55618cebfe13348db572c7e1f1177219430",
   "plan_ask_review_off": "5907fae1439a22f1d4b728aa8d14a8cdecb39827fb945f9f7ca82b0bbbc07ed6",
@@ -122,6 +123,7 @@
   "plan_change_practice_usual": "d2cfed9261b71fcae41ac5ed5b335ec84c346183b2094e1c54e35dd5988d09bd",
   "plan_change_practice_usual_until": "aa01b12602e5ee1bc06d927d8d85fe33f07a7e1e0a2fe7bc59de4b160322d778",
   "plan_change_relearn_topics": "65df34b200c2318d17913c8731d407fe9d9f6e6d51cde68d728bbad43c456c55",
+  "plan_change_remove_mock_dates": "dfdb3619acdb424e0b45610e42c897071f558cc06c2620fc2d5630b6f17e05e2",
   "plan_change_review_off": "de23b5a38b52075279726b0d6fb1e40cffdf4d7987b28d5afca7ed4abed51164",
   "plan_change_review_off_until": "9549c78348c4ece27e4617e67fd613743a56e39261a38a9a4d8305a9ebaca212",
   "plan_change_review_on": "68c2b464325a9d18b6e02bab53b972a3711d63fa4e0045f49d0961bffe8f3d77",
@@ -238,7 +240,8 @@
   "plan_not_in_your_plan": "d09b8c80e4caee48ec2e1d83f10d4bc507545a995cffb958e865c5cb884657e1",
   "plan_not_now": "a80b32856f7edf2fe869c84912b5eacca63aa03ecbe5e584c210f44212b7cfe3",
   "plan_nothing_planned_until_resume": "2988f75d8e8eb6464e912f0ca9b5835e43be8cbb1e2507d71ff14c3d7acc3079",
-  "plan_off": "4ef7081ec853fb972f9181322126b8641ea1d31e4f1b11ff0f2cfbcd7ef6a6eb",
+  "plan_off": "7f850d1719cdba26879d64c6ce67152683c6a52789e65ddd55018329abfcf249",
+  "plan_on": "e82ccebd19a3b3d868959a668be0dc52adb808b34011c94584eefa23ff08ea9d",
   "plan_options": "3081bf9f165dda733291b7b65b67327040f2170a20e2f7bfa8e9a4e1a89841b1",
   "plan_outside_not_ready": "8d79316f5f3b6aae508577b8fa884c4d208f15d6b000e5b443f80f7b69c87064",
   "plan_outside_past_basics": "689864428b84889bc86fe758189990198b73fb0041e504b0c2873f23bee01c5e",
@@ -607,6 +610,8 @@
     <string name="plan_change_mock_off">Egzaminy próbne nie są już dodawane automatycznie.</string>
     <string name="plan_change_mock_usual">Egzaminy próbne w zwykłym tempie.</string>
     <string name="plan_change_mock_dates">Pełny egzamin próbny: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
+    <string name="plan_change_remove_mock_dates">W dniach %1$s nie ma już w planie pełnego egzaminu próbnego.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Od teraz lekcje są trudniejsze.</string>
     <string name="plan_change_easier">Od teraz łatwiejsze lekcje.</string>
@@ -744,8 +749,10 @@
     <string name="plan_tool_writing_setup">Dodajemy lekcję o konfiguracji</string>
     <string name="plan_tool_writing_setup_phase">Przygotowujemy instrukcję konfiguracji dla twojego urządzenia</string>
     <string name="plan_tool_device">Twoje urządzenie</string>
-    <!-- [setting] The choice that takes practice or mock exams out of the plan. -->
-    <string name="plan_off">Wyłączone</string>
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
+    <string name="plan_off">Wył.</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">Włączone</string>
     <!-- [setting] How much practice the plan has: less than usual. -->
     <string name="plan_less">Mniej</string>
     <!-- [setting] How much practice the plan has: more than usual. -->
@@ -851,6 +858,8 @@
     <string name="plan_ask_mock_off">Bez automatycznie dodawanych egzaminów próbnych?</string>
     <string name="plan_ask_mock_usual">Egzaminy próbne w zwykłym tempie?</string>
     <string name="plan_ask_mock_dates">Pełny egzamin próbny: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
+    <string name="plan_ask_remove_mock_dates">Usunąć pełny egzamin próbny z planu na dni %1$s?</string>
     <string name="plan_ask_harder">Trudniejsze lekcje?</string>
     <string name="plan_ask_easier">Łatwiejsze lekcje?</string>
     <string name="plan_ask_usual_difficulty">Wrócić do zwykłego poziomu trudności?</string>

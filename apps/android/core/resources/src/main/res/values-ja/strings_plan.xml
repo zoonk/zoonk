@@ -47,6 +47,7 @@
   "plan_ask_prerequisites": "3ea9f6511461dfb7509d7fd697816f3e9c89a01a589d709fb66d0d433c76d823",
   "plan_ask_remove_extras": "8340f09bcda226db42fb5ade9faadc951eebd2580f20ddb5e468d818c8627cb6",
   "plan_ask_remove_focus": "9f023c7e5fc9d1053da7e22b6bee13fdd22952c86cea70774890f527a05a8555",
+  "plan_ask_remove_mock_dates": "0318f30ddf35130fc79f8b287a2b4619599d4e35e2bf3148f628f6e1e33c8dc2",
   "plan_ask_restore_activities": "3159c9711fab46c50c6f4e59f426929d0937c55a73708ee44309b47797de4f07",
   "plan_ask_restore_areas": "770f2eabf2ead0bf684a7c88fd82d2404c8a17ec217886d131ddbf46136ffafc",
   "plan_ask_review_off": "908493b22561e4637dc1513c83add65a99e1346d8ab04ebdd0cd63411fe2a23d",
@@ -122,6 +123,7 @@
   "plan_change_practice_usual": "6e771bf6e3c52a26479a633335b7b8145da570cae72785cae31e5972ee47a5b8",
   "plan_change_practice_usual_until": "390867de3e7403147fcfbf9f33d2047ffa5adecc3cae97898daca1232015eae8",
   "plan_change_relearn_topics": "78bd90a4cb85f25f7a5b0f628989125869ea66626e7de8296bcc1c317d073ac9",
+  "plan_change_remove_mock_dates": "97fd98edaa82235f6690bcddd1cc30fd1881d1365274b47f46b0cb5b539bdc08",
   "plan_change_review_off": "594a564f2b03e4481a47aae63bc1e7b6775cf0b585516020e7936cd3c3215f04",
   "plan_change_review_off_until": "3fe6e2bc18f7f299a0f831d3b03a546564944ea784df69045f928f9fd78e6e38",
   "plan_change_review_on": "f911eb7c18e6f99e7264b00a5feb5e66cce748ba3532a537bdb4eb84290e632c",
@@ -239,6 +241,7 @@
   "plan_not_now": "30e0274de07444d80da93f7fff9e3645cc878887e83803903481ac23a5468673",
   "plan_nothing_planned_until_resume": "bacb95752bb9f0edd29215f8c1cca716d72f90ad13601641d4b3128ec8766f1e",
   "plan_off": "55d092bf3741dd01953b480d72ad3f76ee87b1de3b67395214e50a7420337836",
+  "plan_on": "da1d17884f7aea1eb2060bdd64eac508463c420334a2bb93ea82b56544619021",
   "plan_options": "adb6f1c7e8160b647a1c0163c2b3d05224011ee6fbb752eab272eff5ee2c8e36",
   "plan_outside_not_ready": "ce8b8b4c83b2c1f48429ee0887dd893bca32cfd633f07563fb3172522edeaad9",
   "plan_outside_past_basics": "479850f16f5ee50f2b0a87e8ba0e30a023ebcb030f5db397d337962068fd8765",
@@ -559,6 +562,8 @@
     <string name="plan_change_mock_off">模試は自動で追加されません。</string>
     <string name="plan_change_mock_usual">いつものペースで模試を受けます。</string>
     <string name="plan_change_mock_dates">%1$sに本番形式の模試を受けます。</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
+    <string name="plan_change_remove_mock_dates">%1$sのフル模試は学習計画から削除されました。</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">これからは、より難しいレッスンになります。</string>
     <string name="plan_change_easier">これからは、よりやさしいレッスンになります。</string>
@@ -669,8 +674,10 @@
     <string name="plan_tool_writing_setup">セットアップのレッスンを作成しています</string>
     <string name="plan_tool_writing_setup_phase">端末に合った設定手順を作成しています</string>
     <string name="plan_tool_device">使う端末</string>
-    <!-- [setting] The choice that takes practice or mock exams out of the plan. -->
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
     <string name="plan_off">オフ</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">オン</string>
     <!-- [setting] How much practice the plan has: less than usual. -->
     <string name="plan_less">少なめ</string>
     <!-- [setting] How much practice the plan has: more than usual. -->
@@ -767,6 +774,8 @@
     <string name="plan_ask_mock_off">模試を自動で追加しない設定にしますか？</string>
     <string name="plan_ask_mock_usual">いつものペースで模試を受けますか？</string>
     <string name="plan_ask_mock_dates">%1$sに本番形式の模試を受けますか？</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
+    <string name="plan_ask_remove_mock_dates">%1$sのフル模試を学習計画から削除しますか？</string>
     <string name="plan_ask_harder">もっと難しいレッスンにしますか？</string>
     <string name="plan_ask_easier">もっとやさしいレッスンにしますか？</string>
     <string name="plan_ask_usual_difficulty">いつもの難易度に戻しますか？</string>

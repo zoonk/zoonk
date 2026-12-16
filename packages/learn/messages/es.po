@@ -1153,6 +1153,7 @@ msgstr "Práctica"
 
 #. [noun] Title or type label for a review activity.
 #: src/_components/stop-copy.ts
+#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
@@ -10684,11 +10685,11 @@ msgctxt "yz1Dho"
 msgid "Apps and tools"
 msgstr "Aplicaciones y herramientas"
 
-#. [setting] The choice that takes practice or mock exams out of the plan.
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
-msgstr "Desactivados"
+msgstr "Desactivado"
 
 #. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
@@ -10707,6 +10708,12 @@ msgstr "Menos"
 msgctxt "practiceAmountMore"
 msgid "More"
 msgstr "Más"
+
+#. [setting] The choice that keeps the daily review in the plan.
+#: src/plan/study-rows.tsx
+msgctxt "Zh-5A6"
+msgid "On"
+msgstr "Activado"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
@@ -11209,6 +11216,18 @@ msgstr "¿Simulacro de examen completo en {dates}?"
 msgctxt "y60-NK"
 msgid "Full mock exam on {dates}."
 msgstr "Simulacro de examen completo en {dates}."
+
+#. Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days, such as “Friday, December 18”.
+#: src/plan/use-study-words.ts
+msgctxt "9cZfX1"
+msgid "No full mock exam on {dates}?"
+msgstr "¿Quitamos los simulacros completos de {dates}?"
+
+#. The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days, such as “Friday, December 18”.
+#: src/plan/use-study-words.ts
+msgctxt "lWpBgO"
+msgid "No full mock exam on {dates}."
+msgstr "Ya no habrá simulacros completos en {dates}."
 
 #: src/plan/use-system-change-sentence.ts
 msgctxt "qd8BIn"

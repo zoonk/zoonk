@@ -19777,6 +19777,124 @@
         }
       }
     },
+    "No full mock exam on %@?" : {
+      "comment" : "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days like \"Friday, December 18\"",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine vollständigen Probeprüfungen an %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitamos los simulacros completos de %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d’examen blanc complet les %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna simulazione completa nelle date %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のフル模試を学習計画から削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 전체 모의고사를 계획에서 뺄까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć pełny egzamin próbny z planu na dni %@?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover os simulados completos de %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan tam deneme sınavlarını kaldıralım mı?"
+          }
+        }
+      }
+    },
+    "No full mock exam on %@." : {
+      "comment" : "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days like \"Friday, December 18\"",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine vollständigen Probeprüfungen an %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no habrá simulacros completos en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d’examen blanc complet les %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna simulazione completa nelle date %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のフル模試は学習計画から削除されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에는 전체 모의고사가 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W dniach %@ nie ma już w planie pełnego egzaminu próbnego."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não haverá simulado completo em %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan tam deneme sınavları plandan çıkarıldı."
+          }
+        }
+      }
+    },
     "No mock exams on their own?" : {
       "comment" : "Asks to stop mock exams from coming up by themselves between lessons; the learner can still take one",
       "localizations" : {
@@ -20904,7 +21022,7 @@
       }
     },
     "Off" : {
-      "comment" : "[setting] The plan's Practice, Review or Mock exams setting: none comes on its own. One word serves all three settings, so it agrees with none of them.",
+      "comment" : "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20915,19 +21033,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactivados"
+            "value" : "Desactivado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivés"
+            "value" : "Désactivé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disattivati"
+            "value" : "Disattivato"
           }
         },
         "ja" : {
@@ -20945,19 +21063,78 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłączone"
+            "value" : "Wył."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desativados"
+            "value" : "Desativado"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapalı"
+          }
+        }
+      }
+    },
+    "On" : {
+      "comment" : "[setting] The plan's Review setting: the daily review comes",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
           }
         }
       }
@@ -33640,15 +33817,6 @@
           }
         }
       }
-    },
-    "No full mock exam on %@?" : {
-      "comment" : "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days like \"Friday, December 18\""
-    },
-    "No full mock exam on %@." : {
-      "comment" : "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days like \"Friday, December 18\""
-    },
-    "On" : {
-      "comment" : "[setting] The plan's Review setting: the daily review comes"
     }
   },
   "version" : "1.0"

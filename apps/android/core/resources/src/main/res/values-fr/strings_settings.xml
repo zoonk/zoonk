@@ -40,7 +40,7 @@
   "settings_profile": "494268ff72df362db8606f4f816451ce99e024c3af2c8da8340d757a2edc8fec",
   "settings_profile_name_preview": "2285fddf8b23b22b5670e8d0862237719b96435a0fdddedc1f0626ac4e7ba5f6",
   "settings_profile_needs_account": "ab146a696990f0df5a7acc691c32ec6e175a702b65be5b58b83dd5d720b57b5c",
-  "settings_reminders_off": "a60c7b8133f3638f6552f22efad040605b3793dd870c449357b01d3d6df447aa",
+  "settings_reminders_off": "795d16c28388601187ec7465c4f69cf04dc4798be95b5971f87c63a292133ef7",
   "settings_save": "1e793763352b79b2bfb5a7cfef2daacde5659b921895a284af821cab2276e4f6",
   "settings_saved": "b59b8320b27c6ffa8ef695ea393b48509ea59796f30e376716a9404502196e27",
   "settings_your_account": "be55b7268bf6dccb34c64502d5364ce1ffc303e8824aa2ddd851c1522c34de58",
@@ -54,7 +54,7 @@
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Confidentialité</string>
     <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
-    <string name="settings_reminders_off">Désactivés</string>
+    <string name="settings_reminders_off">Désactivé</string>
     <string name="settings_profile">Profil</string>
     <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
     <string name="settings_profile_name_preview">Ton nom</string>

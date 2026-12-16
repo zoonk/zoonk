@@ -20,7 +20,7 @@ function useOffWord() {
 
   return t({
     description:
-      "[setting] The choice that takes practice, the daily review or mock exams out of the plan. One word serves all three settings, so it agrees with none of them.",
+      "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.",
     message: "Off",
   });
 }

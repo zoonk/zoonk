@@ -2377,19 +2377,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactivados"
+            "value" : "Desactivado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivés"
+            "value" : "Désactivé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disattivati"
+            "value" : "Disattivato"
           }
         },
         "ja" : {
@@ -2407,13 +2407,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłączone"
+            "value" : "Wył."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desativados"
+            "value" : "Desativado"
           }
         },
         "tr" : {
