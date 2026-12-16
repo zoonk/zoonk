@@ -14,7 +14,11 @@ import { getLevelTestStart } from "./level-test-start-score";
 
 type PlanningInput = Parameters<typeof getLevelTestFloors>[0];
 
-export type LevelTestPlanning = { planningStart: number | null; scores: LevelTestScores };
+export type LevelTestPlanning = {
+  startingSkill?: "reading" | "listening";
+  planningStart: number | null;
+  scores: LevelTestScores;
+};
 
 export function getLevelTestPlanning({
   input,
@@ -28,7 +32,7 @@ export function getLevelTestPlanning({
   const { firstBand, start } = getLevelTestStart(level);
 
   return {
-    planningStart: getLevelTestPlanningStart({
+    ...getLevelTestPlanningStart({
       input,
       skipped,
       stated: getStartHours(level) === null ? null : (firstBand ?? start),

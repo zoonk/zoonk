@@ -29,13 +29,20 @@ final class CatalogPageShots: XCTestCase {
       ("light", ColorScheme.light, DynamicTypeSize.large),
       ("dark", .dark, .large),
       ("ax3", .light, .accessibility3),
+      ("wide", .light, .large),
     ] {
       try await write(
         CourseView(course: CourseReference(Self.course)), shot: "catalog-course", variant: name,
-        scheme: scheme, size: size, in: folder)
+        scheme: scheme, size: size, in: folder, signedIn: false)
+      try await write(
+        CourseView(course: CourseReference(Self.course)), shot: "catalog-course-started",
+        variant: name, scheme: scheme, size: size, in: folder,
+        api: ShotsCatalog(course: Self.course, started: true))
       try await write(
         ChapterView(chapter: chapter), shot: "catalog-chapter", variant: name, scheme: scheme,
         size: size, in: folder)
+      if name == "wide" { continue }
+
       try await write(
         CatalogLessonView(lesson: lesson), shot: "catalog-lesson", variant: name, scheme: scheme,
         size: size, in: folder)
@@ -76,6 +83,10 @@ final class CatalogPageShots: XCTestCase {
         .dynamicTypeSize(size)
         .preferredColorScheme(scheme))
     window.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+    if variant == "wide" {
+      window.rootViewController?.traitOverrides.horizontalSizeClass = .regular
+      window.frame = CGRect(x: 0, y: 0, width: 1194, height: 834)
+    }
     try await waitForLayout(in: window)
     try await Task.sleep(for: .milliseconds(1200))
 
@@ -142,6 +153,7 @@ final class CatalogPageShots: XCTestCase {
 private struct ShotsCatalog: CourseCatalogAPIClient {
   let course: Course
   var chapters = [Self.chapter]
+  var started = false
 
   func countCourses(language: String) async throws -> CourseCategoryCounts {
     CourseCategoryCounts(counts: [.health: 5, .science: 12, .languages: 8], total: 25)
@@ -153,12 +165,24 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
 
   func getCourse(id: String) async throws -> Course {
     var result = course
+    if chapters.count == 1 { result.tryLesson = try await preview() }
     result.lessonCount = chapters.flatMap(\.lessons).count
     result.estimatedMinutes += (result.lessonCount - course.lessonCount) * 4
     return result
   }
 
-  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { Self.chapter }
+  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter {
+    var chapter = Self.chapter
+    chapter.tryLesson = try await preview()
+    return chapter
+  }
+
+  private func preview() async throws -> CatalogTryLesson? {
+    let lesson = try await getLesson(.init(courseID: course.id, lessonID: Self.questionLessonID))
+    guard case .choice(let screen) = lesson.firstScreen else { return nil }
+    return CatalogTryLesson(
+      chapterTitle: Self.chapter.title, lessonId: lesson.id, number: 2, screen: screen)
+  }
 
   func listCourseChapters(courseID: String) async throws -> [CourseChapter] { chapters }
 
@@ -226,6 +250,8 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     slug: CourseChapter.testFixture.slug, title: CourseChapter.testFixture.title)
 
   static var questionLessonID: String { lessons[1].id }
+
+  func lessonStarted(lessonID: String, token: String) async throws -> Bool { started }
 
   /// The Sun's lesson opens on a text, and the Moon's on a question to guess.
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {

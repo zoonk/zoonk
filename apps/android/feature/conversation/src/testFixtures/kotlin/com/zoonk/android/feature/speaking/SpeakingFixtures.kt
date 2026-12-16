@@ -25,7 +25,7 @@ internal val EXAM_TASK =
     "card":{"instructions":["Lee las propuestas."],"photos":[],"prompts":["¿Cuál prefieres?"],"summary":"Choose one of four proposals.",
      "table":null,"text":{"title":"Propuestas","body":"Una.\n\nDos."}},
     "criteria":[
-      {"display":"band","halfBands":false,"key":"fluency","levelBand":2,"levelMark":2,"maxBand":3,"name":"Fluidez","points":null,"sound":true,"voiceOnly":false},
+      {"display":"band","halfBands":false,"key":"fluency","levelBand":2,"levelMark":2,"maxBand":3,"name":"Fluidez","points":null,"sound":true,"voiceOnly":true},
       {"display":"band","halfBands":false,"key":"range","levelBand":2,"levelMark":2,"maxBand":3,"name":"Alcance","points":null,"sound":false,"voiceOnly":false}
     ],
     "cues":[],"nextTask":"2","number":1,"sectionId":null,

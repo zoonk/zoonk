@@ -1,15 +1,11 @@
 package com.zoonk.android.feature.subscription
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -78,15 +74,13 @@ class WebPlusCancellationTest {
                         deletionPlusNotices(website, provider = null).forEach { Text(it) }
                     } else {
                         val state by website.collectShown()
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            AccountPlans(
-                                subscription,
-                                state,
-                                rememberAppNavigator(),
-                                onRetryWebsite = { scope.launch { website.refresh() } },
-                                offer = { Text("Free offer") },
-                            )
-                        }
+                        AccountPlans(
+                            subscription,
+                            state,
+                            rememberAppNavigator(),
+                            onRetryWebsite = { scope.launch { website.refresh() } },
+                            offer = { Text("Free offer") },
+                        )
                     }
                 }
             }

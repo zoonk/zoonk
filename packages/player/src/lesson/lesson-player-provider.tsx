@@ -1,11 +1,12 @@
 "use client";
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
-import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { showAttemptInView } from "./_utils/lesson-attempts";
@@ -34,6 +35,8 @@ import { useAbandonTracking } from "./use-abandon-tracking";
 import { useExampleLines } from "./use-example-lines";
 import { useFirstSceneClock } from "./use-first-scene-clock";
 import { useLessonPlayerActions } from "./use-lesson-player-actions";
+import { useLessonSounds } from "./use-lesson-sounds";
+import { usePageLifecycle } from "./use-page-lifecycle";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
 import { CANT_WRITE_TODAY, isChosenToday } from "./use-today-choice";
 
@@ -72,10 +75,12 @@ function toFirstAnswer({
 function createStartingState({
   firstAnswer,
   lesson,
+  place,
   resume,
 }: {
   firstAnswer: LessonPlayerAnswer | string | null;
   lesson: PlayableLibraryLesson;
+  place?: LessonPlace;
   resume: LessonRunAnswers;
 }): LessonPlayerState {
   const first = lesson.steps[0];
@@ -83,11 +88,15 @@ function createStartingState({
 
   const initial = { ...lesson, hasMap: lesson.summary !== null };
 
-  if (!first || !answer) {
-    return resumeLesson(createInitialState(initial), resume);
+  if (!first || !answer || place) {
+    return resumeLesson(createInitialState(initial), resume, place);
   }
 
   const state = createInitialState(initial);
+
+  if (resume.some(({ stepId }) => stepId in state.steps)) {
+    return resumeLesson(state, resume);
+  }
 
   const selected = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
 
@@ -114,6 +123,7 @@ export type LessonPlayerProviderProps = {
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
   outline?: boolean;
+  place?: LessonPlace;
   resume?: LessonRunAnswers;
   saved?: boolean;
   routes: LessonPlayerRoutes;
@@ -142,6 +152,7 @@ export function LessonPlayerProvider({
   lesson,
   linkComponent,
   outline = false,
+  place,
   resume = NO_ANSWERS,
   saved = false,
   routes,
@@ -154,7 +165,7 @@ export function LessonPlayerProvider({
 }: LessonPlayerProviderProps) {
   const [state, dispatch] = useReducer(
     lessonPlayerReducer,
-    { firstAnswer, lesson, resume },
+    { firstAnswer, lesson, place, resume },
     createStartingState,
   );
 
@@ -171,9 +182,10 @@ export function LessonPlayerProvider({
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
   useFirstSceneClock({ goalId, lessonId: lesson.id, state, track });
 
-  const { actions, reopen } = useLessonPlayerActions({
+  const { actions, reopen, replayPlaces } = useLessonPlayerActions({
     adapters,
     dispatch,
+    learnerId: viewer.learnerId,
     lesson,
     state,
     track,
@@ -188,6 +200,24 @@ export function LessonPlayerProvider({
   const screen = useMemo(() => getLessonScreen(shown), [shown]);
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 
+  function recoverPlaces(held?: LessonRunAnswers) {
+    const posted = replayPlaces();
+
+    if (!posted || !viewer.learnerId || state.run.status !== "idle") {
+      return;
+    }
+
+    const answers = addHeldAnswers(resume, held ?? reopen(viewer.learnerId));
+
+    void posted.then((recovered) => {
+      if (recovered.length > 0) {
+        dispatch({ answers, recovered, type: "unsentPlaced" });
+      }
+    });
+  }
+
+  usePageLifecycle({ onBack: recoverPlaces });
+
   const onOpen = useEffectEvent(() => {
     if (isChosenToday(CANT_WRITE_TODAY)) {
       dispatch({ opening: true, type: "skipWriting" });
@@ -195,12 +225,14 @@ export function LessonPlayerProvider({
 
     const held = viewer.learnerId && state.run.status === "idle" ? reopen(viewer.learnerId) : [];
 
-    if (held.length > 0 && !(firstAnswer && state.phase === "feedback")) {
+    if (held.length > 0 && !(firstAnswer && !place && state.phase === "feedback")) {
       dispatch({ answers: addHeldAnswers(resume, held), type: "unsentPlaced" });
     }
 
     if (takeNavigationStart?.() && viewer.learnerId) {
       actions.retryStart();
+    } else if (viewer.learnerId && state.run.status === "idle") {
+      recoverPlaces(held);
     }
   });
 
@@ -211,16 +243,11 @@ export function LessonPlayerProvider({
   }, []);
 
   const buddy = tutor?.buddy;
-  const [sounds, setSounds] = useState(soundsEnabled);
-  const { saveSounds } = adapters;
 
-  const setSoundsEnabled = useCallback(
-    (enabled: boolean) => {
-      setSounds(enabled);
-      saveSounds?.(enabled).catch(() => null);
-    },
-    [saveSounds],
-  );
+  const { savingSounds, setSoundsEnabled, sounds } = useLessonSounds({
+    saveSounds: adapters.saveSounds,
+    soundsEnabled,
+  });
 
   const config = useMemo(
     () => ({
@@ -241,6 +268,7 @@ export function LessonPlayerProvider({
       outline,
       routes,
       saved,
+      savingSounds,
       setSoundsEnabled,
       slots,
       soundsEnabled: sounds,
@@ -257,6 +285,7 @@ export function LessonPlayerProvider({
       readingScript,
       saved,
       routes,
+      savingSounds,
       setSoundsEnabled,
       slots,
       sounds,

@@ -68,7 +68,9 @@ class GoalNextTest {
 
     @Test
     fun readsEachNextLevelOffer() {
-        assertEquals("Living on dividends", ((next("finished-level") as GoalNextView.Finished).offer as NextLevel.Level).title)
+        val level = (next("finished-level") as GoalNextView.Finished).offer as NextLevel.Level
+        assertEquals("Living on dividends", level.title)
+        assertEquals("Stock market", level.field?.title)
         assertEquals("B2", ((next("finished-aim") as GoalNextView.Finished).offer as NextLevel.Aim).to)
         assertEquals(2, ((next("finished-related") as GoalNextView.Finished).offer as NextLevel.Related).courses.size)
         assertEquals(null, (next("finished") as GoalNextView.Finished).offer)

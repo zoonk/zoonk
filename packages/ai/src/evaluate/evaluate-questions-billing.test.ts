@@ -44,7 +44,9 @@ function watchLogged() {
   const logged: AiGeneration[] = [];
 
   registerAiGenerationSink("ai-calls", (generation) => {
-    logged.push(generation);
+    if (!generation.pending) {
+      logged.push(generation);
+    }
   });
 
   return logged;

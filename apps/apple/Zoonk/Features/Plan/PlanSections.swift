@@ -70,7 +70,7 @@ struct PlanMoreSection: View {
 
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .mockChooser) {
-            ListRow(Text("Mock exams", tableName: "Plan")) {
+            ListRow(Text(AppTab.mockExam.title)) {
               Image(systemName: AppTab.mockExam.systemImage)
             }
           }
@@ -82,16 +82,18 @@ struct PlanMoreSection: View {
 
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .exam()) {
-            ListRow(Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")) {
+            ListRow(Text(AppTab.exam.title)) {
               RowSymbol(AppTab.exam.systemImage)
             }
           }
         }
       } header: {
-        SectionTitle(
-          Text(
-            "More", tableName: "Plan",
-            comment: "[other-options] Section of other places the Plan leads to"))
+        if listsPlaces {
+          SectionTitle(
+            Text(
+              "More", tableName: "Plan",
+              comment: "[other-options] Section of other places the Plan leads to"))
+        }
       }
     }
   }

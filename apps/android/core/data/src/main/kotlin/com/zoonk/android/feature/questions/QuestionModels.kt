@@ -118,6 +118,7 @@ fun Select.isComplete(picks: List<Int>): Boolean =
 data class NumericEntry(
     val kind: Kind,
     val places: Int? = null,
+    val locale: String? = null,
 ) {
     @Serializable
     enum class Kind {
@@ -272,6 +273,7 @@ data class AnswerFeedback(
     val blank: Boolean = false,
     /** Null in checkpoints until they end. */
     val correctAnswer: Answer? = null,
+    val formattedAnswer: String? = null,
     val explanation: String? = null,
     val workedSteps: List<String> = emptyList(),
     val trap: String? = null,

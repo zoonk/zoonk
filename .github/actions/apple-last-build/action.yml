@@ -13,28 +13,34 @@ inputs:
 outputs:
   packages-key:
     description: The key to save the Swift packages under.
-    value: ${{ steps.packages.outputs.cache-primary-key }}
-  packages-hit:
-    description: "`true` when the packages were restored from that exact key."
-    value: ${{ steps.packages.outputs.cache-hit }}
+    value: ${{ steps.packages.outputs.name }}
+  save-packages:
+    description: Whether to save the Swift packages.
+    value: ${{ steps.packages.outputs.publish }}
   api-client-tool-key:
     description: The key to save the compiled OpenAPI generator binaries under.
-    value: ${{ steps.api-client-tool.outputs.cache-primary-key }}
-  api-client-tool-hit:
-    description: "`true` when the compiled OpenAPI generator binaries were restored."
-    value: ${{ steps.api-client-tool.outputs.cache-hit }}
+    value: ${{ steps.api-client-tool.outputs.name }}
+  save-api-client-tool:
+    description: Whether to save the compiled generator.
+    value: ${{ steps.api-client-tool.outputs.publish }}
   api-client-key:
     description: The key to save the generated ZoonkAPI Swift sources under.
-    value: ${{ steps.api-client.outputs.cache-primary-key }}
-  api-client-hit:
-    description: "`true` when the generated ZoonkAPI Swift sources were restored."
-    value: ${{ steps.api-client.outputs.cache-hit }}
+    value: ${{ steps.api-client.outputs.name }}
+  save-api-client:
+    description: Whether to save the generated Swift sources.
+    value: ${{ steps.api-client.outputs.publish }}
   build-key:
     description: The key to save this commit's build under.
-    value: ${{ steps.build.outputs.cache-primary-key }}
-  build-hit:
-    description: "`true` when this commit's own build was restored."
-    value: ${{ steps.build.outputs.cache-hit }}
+    value: ${{ steps.build.outputs.name }}
+  save-build:
+    description: Whether to publish a new build artifact.
+    value: ${{ steps.build.outputs.publish }}
+  build-fingerprint:
+    description: The tree used for this build.
+    value: ${{ steps.build.outputs.fingerprint }}
+  xcode-version:
+    description: The Xcode toolchain digest.
+    value: ${{ steps.xcode.outputs.version }}
 
 runs:
   using: composite
@@ -44,11 +50,11 @@ runs:
       with:
         node-version-file: package.json
 
-    - name: Identify Xcode toolchain
+    - name: Identify the Xcode toolchain and Apple source tree
       id: xcode
       shell: bash
       run: |
-        set -o pipefail
+        git rev-parse HEAD:apps/apple | awk '{ print "tree=" $1 }' >> "$GITHUB_OUTPUT"
         xcodebuild -version | shasum -a 256 | awk '{ print "version=" $1 }' >> "$GITHUB_OUTPUT"
 
     # github.com sometimes answers a shared macOS runner's anonymous clones with 401, which fails a
@@ -62,41 +68,41 @@ runs:
         umask 077
         printf 'machine github.com login x-access-token password %s\n' "$TOKEN" > "$HOME/.netrc"
 
-    # Only main saves these caches. A pull request's own entries serve only its later runs, and in
-    # the repository's shared cache storage they evict main's, which every pull request restores.
     - name: Restore Swift packages
       id: packages
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: ./.github/actions/last-build
       with:
+        workflow: apple.yml
         path: ${{ runner.temp }}/apple-source-packages
         # Frozen resolution needs a cache containing this lockfile's revisions.
-        key: ${{ runner.os }}-${{ runner.arch }}-apple-swiftpm-v2-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}
-
-    - name: Restore OpenAPI generator binaries
-      id: api-client-tool
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: ~/.cache/zoonk/api-client-tool
-        key: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-tool-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**') }}
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-swiftpm-v2-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}
 
     - name: Restore generated ZoonkAPI sources
       id: api-client
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: ./.github/actions/last-build
       with:
+        workflow: apple.yml
         path: ~/.cache/zoonk/api-client
-        key: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
 
-    # Each commit on main saves its build, and the newest one is restored. A new Xcode, new package
-    # versions or a change to how CI builds start from an empty build instead, which also keeps
-    # leftovers of removed code from piling up.
-    - name: Restore the last build
-      id: build
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+    - name: Restore OpenAPI generator binaries
+      id: api-client-tool
+      if: steps.api-client.outputs.restored != 'true'
+      uses: ./.github/actions/last-build
       with:
+        workflow: apple.yml
+        path: ~/.cache/zoonk/api-client-tool
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-tool-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**') }}
+
+    - name: Restore the last build
+      if: inputs.build != 'simulator'
+      id: build
+      uses: ./.github/actions/last-build
+      with:
+        workflow: apple.yml
         path: apps/apple/DerivedData/Make
-        key: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', '.github/workflows/apple.yml', '.github/actions/apple-last-build/**') }}-${{ github.sha }}
-        restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', '.github/workflows/apple.yml', '.github/actions/apple-last-build/**') }}-
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}
+        fingerprint: ${{ steps.xcode.outputs.tree }}
 
     - name: Make the checkout match the restored build
       shell: bash

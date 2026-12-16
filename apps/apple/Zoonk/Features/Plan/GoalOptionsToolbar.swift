@@ -81,6 +81,8 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
           Image(systemName: "pause")
         }
       }
+    case .paused where changes.resumeFailure == .limitReached:
+      EmptyView()
     case .paused:
       Button {
         resume()
@@ -229,6 +231,7 @@ extension View {
 }
 
 private struct ResumeGoalBar: ViewModifier {
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.resumeGoal) private var resumeGoal
 
   let isShown: Bool
@@ -237,7 +240,10 @@ private struct ResumeGoalBar: ViewModifier {
     content
       .holdsMainActionInBar(isShown)
       .bottomBar(note: isShown ? note : nil) {
-        if isShown {
+        if isShown, resumeGoal.failure == .limitReached, let summary = learner.summary.value {
+          GoalSwitcher(
+            summary: summary, isCompact: false, maxTitleWidth: .infinity, activeOnly: true)
+        } else if isShown {
           BusyButton(isBusy: resumeGoal.isBusy, action: resumeGoal.action) {
             Text("Resume", tableName: "Plan", comment: "Resumes the paused goal")
           }
