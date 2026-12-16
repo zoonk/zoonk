@@ -253,9 +253,13 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
       <CatalogHero
         crumbs={crumbs}
         id="catalog-title"
-        lead={t(
-          "The courses below are examples. Say what you want to learn and we build a plan for it, starting from what you already know.",
-        )}
+        lead={
+          category
+            ? null
+            : t(
+                "The courses below are examples. Say what you want to learn and we build a plan for it, starting from what you already know.",
+              )
+        }
         title={
           category
             ? titles[category]

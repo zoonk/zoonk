@@ -135,15 +135,26 @@ struct CourseOutlineSections: View {
     } else if !chapters.isEmpty {
       let bands = courseLevelBands(chapters)
 
-      ForEach(detail.course.levels, id: \.self) { level in
-        if let band = bands.first(where: { $0.level == level }) {
-          CourseLevelOutline(
-            band: band, course: detail.course, learner: learner,
-            isOpen: learner.opens(level, isFirst: level == bands.first?.level),
-            disclosures: $disclosures)
-        } else {
-          UnwrittenLevel(
-            level: level, audience: detail.course.audience, isHere: learner.isHere(level: level))
+      if detail.course.levels.count == 1, let band = bands.first, bands.count == 1 {
+        Section {
+          if learner.isHere(level: band.level) {
+            YouAreHere()
+          }
+          OutlineChapterRows(
+            chapters: chapters, course: detail.course, learner: learner, disclosures: $disclosures,
+            key: "level:\(band.level)")
+        }
+      } else {
+        ForEach(detail.course.levels, id: \.self) { level in
+          if let band = bands.first(where: { $0.level == level }) {
+            CourseLevelOutline(
+              band: band, course: detail.course, learner: learner,
+              isOpen: learner.opens(level, isFirst: level == bands.first?.level),
+              disclosures: $disclosures)
+          } else {
+            UnwrittenLevel(
+              level: level, audience: detail.course.audience, isHere: learner.isHere(level: level))
+          }
         }
       }
     }
@@ -222,8 +233,9 @@ private struct OutlineZoneLabel<Title: View>: View {
 
         VStack(alignment: .leading, spacing: 4) {
           title
-          count
+          count.layoutPart(.value)
         }
+        .layoutStacks(true)
       }
 
       if !expanded {
@@ -461,11 +473,12 @@ private struct OutlineChapterRow: View {
         .typeStyle(.data)
         .capitalsLevel(.data, with: .body.weight(.semibold))
         .foregroundStyle(.faint)
-        .frame(width: numberWidth, alignment: .leading)
+        .frame(minWidth: numberWidth, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(chapter.title)
           .typeStyle(.body.weight(.semibold))
+          .fixedSize(horizontal: false, vertical: true)
           .layoutPart(.label, text: Text(chapter.title))
 
         if isHere {
