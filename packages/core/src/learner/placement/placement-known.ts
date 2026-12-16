@@ -13,27 +13,23 @@ import {
 } from "./placement-status";
 import { type OwnLevel } from "./placement-steps";
 
-function hasMiss({
-  evidence,
-  skillId,
-}: {
-  evidence: readonly PlacementEvidence[];
-  skillId: string;
-}) {
-  return evidence.some((answer) => answer.skillId === skillId && answer.outcome !== "correct");
+function missedSkills(answers: readonly PlacementEvidence[]): Set<string> {
+  return new Set(
+    answers.filter((answer) => answer.outcome !== "correct").map((answer) => answer.skillId),
+  );
 }
 
-function toOwnAnswer(answer: PlacementEvidence): OwnAnswer {
+export function toOwnAnswer(answer: PlacementEvidence): OwnAnswer {
   return { ...answer, isCorrect: answer.outcome === "correct", itemId: answer.itemId ?? null };
 }
 
-/** Only own answers justify skipping; any miss rules it out even if prerequisite inference is confident. */
+/** Only independent answers on the skill itself can earn a skip, including fresh proof after a miss. */
 export function listKnownSkillIds({
   answers,
   evidence,
   skillIds,
 }: {
-  /** The answers to placement's own questions (see `isPlacementAnswer`). */
+  /** Answers eligible to confirm a skip. */
   answers: readonly PlacementEvidence[];
   evidence: readonly PlacementEvidence[];
   skillIds: readonly string[];
@@ -76,7 +72,7 @@ export function readSkillStatuses({
 }: {
   /** For full-material tests, settle topics only from their own answers. */
   answeredOnly?: boolean;
-  /** The answers to placement's own questions (see `isPlacementAnswer`). */
+  /** Answers eligible to confirm a skip. */
   answers: readonly PlacementEvidence[];
   evidence: readonly PlacementEvidence[];
   knownAreas?: readonly string[];
@@ -88,6 +84,8 @@ export function readSkillStatuses({
   const ownBeliefs = getOwnBeliefs({ evidence, priors });
   const skillIds = skills.map((skill) => skill.id);
   const confirmed = new Set(listKnownSkillIds({ answers, evidence, skillIds }));
+  const missed = missedSkills(answers);
+  const anyMiss = missedSkills(evidence);
   const pointedAt = answeredOnly ? new Set<string>() : listPointedAt({ evidence, skills });
 
   const statusOf = (skillId: string): SkillPlacementStatus => {
@@ -103,13 +101,19 @@ export function readSkillStatuses({
       return decided;
     }
 
-    const open = !confirmed.has(skillId) && !hasMiss({ evidence, skillId });
+    if (missed.has(skillId)) {
+      return "missed";
+    }
 
-    if (open && getSkillPlacementStatus(priors.get(skillId)) === "known") {
+    if (anyMiss.has(skillId)) {
+      return "unsure";
+    }
+
+    if (getSkillPlacementStatus(priors.get(skillId)) === "known") {
       return "claimed";
     }
 
-    return open && pointedAt.has(skillId) ? "inferred" : "unsure";
+    return pointedAt.has(skillId) ? "inferred" : "unsure";
   };
 
   return new Map(skillIds.map((skillId) => [skillId, statusOf(skillId)]));

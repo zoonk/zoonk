@@ -14,7 +14,7 @@ export function QuestionsSourceText({
 
   const link = (chunks: React.ReactNode) => (
     <a
-      className="hover:text-foreground underline underline-offset-2"
+      className="hover:text-foreground soft-link"
       href={source.url}
       rel="noreferrer"
       target="_blank"

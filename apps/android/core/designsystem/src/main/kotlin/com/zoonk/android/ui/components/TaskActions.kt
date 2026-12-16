@@ -19,9 +19,10 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ParentDataModifierNode
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.scaffold.BAR_GAP
@@ -32,12 +33,12 @@ import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 
 /**
  * Main's `TaskActionBar`: as wide as the task's column ([taskColumn]) on a narrow layout, across it on a wide one
- * ([isWideLayout]), its lines at the end. A spread docks it on the page after its split, where it
+ * ([isWideBar]), its lines at the end. A spread docks it on the page after its split, where it
  * leans toward the split as that page's column does, so it stays under what it acts on.
  */
 @Composable
 fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
-    val wide = isWideLayout()
+    val wide = isWideBar()
     Box(Modifier.fillMaxWidth(), contentAlignment = if (spreadShows()) Alignment.TopStart else Alignment.Center) {
         CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large) {
             Column(
@@ -52,12 +53,10 @@ fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
 
 /**
  * Main's `TaskActions` (`BottomBarActions`, `bar-actions`): [back] at the start and the main action after the others, followed
- * only by the buddy's ask. On a phone or a book's page, the main action shares its line with icon buttons. Other labeled
- * buttons fill their own lines above it, in order. Two labeled buttons can share a line while their labels fit.
- * Where the bar has room (a tablet, a tablet's page
- * in a spread, a wide window), each keeps its own width, [back] at the start and the rest at the end, the main action at
- * least [MAIN_ACTION_WIDTH]. The bar's measured width decides, never the window's. The buddy's [ask] is the bar's last item on
- * every bar, at its end, after the main action, and alone it still holds the end, so no screen places it.
+ * only by the buddy's ask. On a phone or a book's page, icons share the main action's line or sit together above it
+ * when they would crowd its label. Other labels take their own lines above. Two labels alone can share a line if they fit.
+ * On a wide bar each keeps its own width, [back] at the start and the rest at the end, the main action at
+ * least [MAIN_ACTION_WIDTH]. The buddy's [ask] holds the end of its line, even alone.
  */
 @Composable
 fun TaskActions(
@@ -73,7 +72,7 @@ fun TaskActions(
                 if (ask != null) Box(Modifier.barItem(BarRole.Ask), propagateMinConstraints = true) { ask() }
             },
             modifier = Modifier.fillMaxWidth(),
-            measurePolicy = BarActionsPolicy,
+            measurePolicy = if (isWideBar()) BarActionsPolicy.Wide else BarActionsPolicy.Compact,
         )
     }
 }
@@ -105,7 +104,11 @@ private class BarItemNode(
     override fun Density.modifyParentData(parentData: Any?): Any = (parentData as? Set<*>).orEmpty() + role
 }
 
-private object BarActionsPolicy : MeasurePolicy {
+private enum class BarActionsPolicy : MeasurePolicy {
+    Compact,
+    Wide,
+    ;
+
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
         constraints: Constraints,
@@ -117,7 +120,7 @@ private object BarActionsPolicy : MeasurePolicy {
             }
         val width = constraints.maxWidth
         val gap = BAR_GAP.roundToPx()
-        val roomy = isRoomyBar(width.toDp())
+        val roomy = this@BarActionsPolicy == Wide
         val mainMin = if (roomy) MAIN_ACTION_WIDTH.roundToPx() else 0
         val slots =
             shown.map { measurable ->
@@ -234,8 +237,11 @@ internal fun barLines(
     val (row, above) = slots.indices.partition { slots[it].glyph || it == main }
     val lines = above.map { listOf(it to width) }
     if (row.isEmpty()) return lines
-    val icons = row.filter { slots[it].glyph }.sumOf { slots[it].oneLine }
-    val free = width - icons - gap * (row.size - 1)
+    val icons = row.filter { slots[it].glyph }.map { it to slots[it].oneLine }
+    val free = width - icons.sumOf { it.second } - gap * (row.size - 1)
+    if (main >= 0 && icons.size > 1 && free + gap >= 0 && free < slots[main].oneLine) {
+        return lines + listOf(icons, listOf(main to width))
+    }
     if (free <= 0) {
         return lines + row.map { index -> listOf(index to if (slots[index].glyph) slots[index].oneLine else width) }
     }
@@ -248,10 +254,7 @@ internal val LocalInTaskActions = compositionLocalOf { false }
 /** An action that takes a full line in [TaskActions] even next to just one other labeled button. */
 fun Modifier.taskOption(): Modifier = barItem(BarRole.OwnLine)
 
-/**
- * Main's `lg` for a task: an expanded window, where its actions line up at its end and what a phone
- * shows a step at a time shows at once, except on a book's page ([isOnBookPage]), which lays out as on a phone.
- */
+/** An expanded window with room to show a task at once, except on a book's page. */
 @Composable
 fun isWideLayout(): Boolean =
     windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) && !isOnBookPage()
@@ -270,7 +273,11 @@ fun Modifier.taskBarColumn(): Modifier = widthIn(max = TASK_COLUMN_WIDTH - pageM
 internal val TASK_COLUMN_WIDTH = 640.dp
 private val MAIN_ACTION_WIDTH = 160.dp
 
-/** Whether a bar [width] wide has room for its main action at its end at its own width: wider than any phone's or book page's bar (about 400dp), narrower than a tablet's page in a spread. */
-fun isRoomyBar(width: Dp): Boolean = width >= ROOMY_BAR_WIDTH
+/** The bar and its note use the same breakpoint as the web frame, before the task column limits their width. */
+@Composable
+fun isWideBar(): Boolean {
+    val width = LocalWindowInfo.current.containerSize.width
+    return !isOnBookPage() && with(LocalDensity.current) { width.toDp() >= WIDE_BAR_WIDTH * fontScale.coerceAtLeast(1f) }
+}
 
-private val ROOMY_BAR_WIDTH = 480.dp
+private val WIDE_BAR_WIDTH = 1024.dp

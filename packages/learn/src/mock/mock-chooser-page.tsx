@@ -60,6 +60,7 @@ function useChooserNote({
   gated,
   goalId,
   preparing,
+  refusal,
   status,
   writing,
 }: ChooserBarProps): ReactNode {
@@ -70,6 +71,14 @@ function useChooserNote({
       <div role="alert">
         <GateWords title={t("Mock exams need a subscription")} />
       </div>
+    );
+  }
+
+  if (refusal) {
+    return (
+      <p className="text-muted-foreground text-sm" role="status">
+        {refusal}
+      </p>
     );
   }
 
@@ -105,6 +114,7 @@ type ChooserBarProps = {
   goalId: string;
   /** The picked option's key while it's being prepared. */
   preparing: string | null;
+  refusal: string | null;
   status: MockChooserStatus;
   writing: MockWritingWait;
 };

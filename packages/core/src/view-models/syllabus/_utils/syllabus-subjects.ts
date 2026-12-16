@@ -1,5 +1,9 @@
 import { toSlug } from "@zoonk/utils/string";
-import { followsNotice, matchNoticeAreas } from "../../../exams/_utils/match-areas";
+import {
+  followsNotice,
+  matchAreasToSubjects,
+  matchNoticeAreas,
+} from "../../../exams/_utils/match-areas";
 import { namesMatch } from "../../../exams/_utils/name-match";
 import { subjectLabels } from "../../../exams/_utils/subject-labels";
 import { orderByQuestions } from "../../../library/exams/subject-questions";
@@ -109,7 +113,7 @@ function foldPartsIntoSubjects(drafts: readonly SubjectDraft[]): SubjectDraft[] 
 
 /** Preserves notice order and appends outside areas; selected options stay within their parent subject. */
 export function draftSubjects({
-  areas,
+  areas: taught,
   notice,
 }: {
   areas: string[];
@@ -117,6 +121,14 @@ export function draftSubjects({
 }): { drafts: SubjectDraft[]; kind: SyllabusView["kind"] } {
   const subjects = notice?.subjects ?? [];
 
+  const excluded = notice?.excluded ?? [];
+
+  const all =
+    excluded.length > 0
+      ? matchAreasToSubjects({ areas: taught, subjects: [...subjects, ...excluded] })
+      : new Map<string, number>();
+
+  const areas = taught.filter((area) => (all.get(area) ?? -1) < subjects.length);
   const { matches, named, parts } = matchNoticeAreas({ areas, subjects });
 
   if (subjects.length === 0 || !followsNotice({ areas, matches })) {

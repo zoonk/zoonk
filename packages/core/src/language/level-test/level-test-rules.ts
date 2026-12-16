@@ -29,9 +29,14 @@ import { LEVEL_TEST_BLOCK_SIZE } from "./level-test-size";
 type TestAnswers = Pick<LevelTestProgress, "firstBand" | "placement" | "result" | "speaking"> & {
   answers: readonly Pick<
     LevelTestProgress["answers"][number],
-    "audioDeferred" | "answerIndex" | "correct" | "id" | "skipped"
+    "audioDeferred" | "answerIndex" | "correct" | "id" | "skipped" | "unavailable"
   >[];
 };
+
+/** The questions the test asked: one skipped because its recording wasn't coming never was. */
+export function countAsked(answers: readonly { unavailable?: boolean }[]): number {
+  return answers.filter((answer) => !answer.unavailable).length;
+}
 
 const QUESTION_SKILLS = ["reading", "listening"] as const;
 
@@ -105,7 +110,7 @@ function analyze({
       .map((question) => [question.id, question]),
   );
 
-  const asked = answers.filter((answer) => questions.has(answer.id));
+  const asked = answers.filter((answer) => questions.has(answer.id) && !answer.unavailable);
 
   const scored = asked.flatMap((answer) => {
     const question = questions.get(answer.id);
@@ -251,7 +256,7 @@ export function getNextLevelTestStep({
     progress.placement ||
     progress.result ||
     progress.answers.some((answer) => answer.audioDeferred) ||
-    progress.answers.length >= LANGUAGE_LEVEL_TEST_OFFER.total
+    countAsked(progress.answers) >= LANGUAGE_LEVEL_TEST_OFFER.total
   ) {
     return { kind: "done" };
   }

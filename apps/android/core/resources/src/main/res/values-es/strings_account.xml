@@ -43,6 +43,8 @@
   "account_sign_in_title": "8b1ee6127f33154224ae757ecf740680ef062580ebc9820f9e9d029198987854",
   "account_sign_out_failed": "da14af54a9fb48965e565a2ada953eb5d082a27b7ce6684dbb49877752235d6f",
   "account_terms": "ab4742f6cd27e0be7210fb74feb3bdddad4401e73bddf18958242e9a227aaad8",
+  "account_unavailable": "b2cf60cb98f03f3e068756385c4c8a4ae278ccb0511188b3c3928419aa551df5",
+  "account_unavailable_description": "53a6f1e4c1b67be7f0b6d5725a91ef5b0844a7f0eeddc7129f6726af2346f5ea",
   "account_username": "d44eb77b7c52a8cb52a7f0345f3f38e4ba9ec6d9dcc80c2aba51e90010c7cca9",
   "account_username_available": "07a542184504047216c861cf36bac708fab42eafc6b2d44a714d716729f12ee1",
   "account_username_checking": "2b01c556ab97b1f76494afeb4c6302fb42df9ef351d007d359ae7a8e9b314670",
@@ -103,6 +105,8 @@
     <string name="account_username_taken">%1$s ya está en uso</string>
     <string name="account_username_rules">De 3 a 30 caracteres. Solo letras a–z, números y guiones bajos.</string>
     <string name="account_save_failed">No pudimos guardar tu perfil. Inténtalo de nuevo.</string>
+    <string name="account_unavailable">Cuenta no disponible</string>
+    <string name="account_unavailable_description">Tu sesión aún está abierta. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="account_menu_settings">Configuración</string>
     <string name="account_menu_subscription">Suscripción</string>
     <string name="account_menu_pricing">Precios</string>

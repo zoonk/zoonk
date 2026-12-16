@@ -8,4 +8,7 @@ import java.util.Locale
 fun unitBeforeNumber(
     unit: String,
     locale: Locale,
-): Boolean = currencyFor(unit)?.let { formatMoney(1.0, it, locale).indexOfFirst(Char::isDigit) > 0 } == true
+): Boolean =
+    currencyFor(unit)?.let { currency ->
+        formatMoney(1.0, currency, locale).takeWhile { !it.isDigit() }.any { it.category != CharCategory.FORMAT && !it.isWhitespace() }
+    } == true

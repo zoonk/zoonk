@@ -32,59 +32,8 @@ import { taskResult } from "../_test-utils/recorded-outputs";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { passedOverTopic } from "./_test-utils/passed-over-topic";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
-
-/** Writes each asked skill's tap questions as steps to put in order, which no guess gets right. */
-function writeTapQuestions() {
-  vi.mocked(generatePlacementItems).mockImplementation(async (params) =>
-    taskResult({
-      skills: params.skills.map((skill) => ({
-        quick: [],
-        requests: [],
-        taps: Array.from({ length: skill.tapCount }, (_, index) => ({
-          difficulty: "medium" as const,
-          format: "order" as const,
-          question: `Ordene a síntese de proteínas. (${index})`,
-          reason: "Cada etapa depende da anterior.",
-          steps: ["Transcrição", "Saída do RNA", "Tradução", "Dobramento"],
-        })),
-      })),
-    }),
-  );
-}
-
-/** A goal whose learner said they know a topic's basics, so its plan passed over it, still to confirm. */
-async function passedOverTopic() {
-  const user = await userFixture();
-
-  const [goal, nucleus] = await Promise.all([
-    goalFixture({ details: { placementDeclined: true }, userId: user.id }),
-    skillFixture({ name: "Identificar as funções do núcleo" }),
-  ]);
-
-  await planFixture({
-    goalId: goal.id,
-    graph: {
-      phases: [{ milestone: null, name: "Fundamentos" }],
-      skills: [
-        {
-          area: "Biologia",
-          lessons: 1,
-          name: nucleus.name,
-          phase: 0,
-          skillId: nucleus.id,
-          weight: null,
-        },
-      ],
-    },
-    inputsKey: "path:claims",
-    settings: { baseChoices: [{ choice: "skip", skillId: nucleus.id }] },
-  });
-
-  writeTapQuestions();
-
-  return { goal, nucleus, user };
-}
 
 async function nurseWithWrittenLessons() {
   const user = await userFixture();

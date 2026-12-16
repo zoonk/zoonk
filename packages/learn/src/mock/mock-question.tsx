@@ -4,14 +4,14 @@ import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { MAX_FRACTION_DIGITS } from "@zoonk/utils/localized-number";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead, QuestionTitle } from "../_components/question-title";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { isMultiPick } from "../questions/pick-rule";
 import { WritingLineCount } from "../writing/writing-editor";
@@ -20,8 +20,6 @@ import { useMockScreen } from "./mock-context";
 import { MockOptions, MockPicks, useLocked } from "./mock-options";
 
 const MAX_TYPED_ANSWER = 500;
-
-const NUMBER_DIGITS = 4;
 
 function MockNumberAnswer({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
@@ -33,7 +31,7 @@ function MockNumberAnswer({ question }: { question: MockQuestion }) {
       entry={question.entry}
       grouping={false}
       locked={locked}
-      maximumFractionDigits={NUMBER_DIGITS}
+      maximumFractionDigits={MAX_FRACTION_DIGITS}
       onChange={(value) => runner.write(value === null ? null : { number: value })}
       onSubmit={(value) => runner.answer({ number: value })}
       result={null}
@@ -179,10 +177,7 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
           />
         </>
       ) : (
-        <>
-          <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-          <QuestionTitle text={question.question} />
-        </>
+        <QuestionLead question={question} />
       )}
 
       <MockAnswerInput question={question} />

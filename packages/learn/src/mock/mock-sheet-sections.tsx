@@ -14,7 +14,6 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { TaskAsideSection } from "../_components/task-layout";
-import { useCountOf } from "../_utils/count-of";
 import { useMockScreen } from "./mock-context";
 import { useMockSectionTitle } from "./mock-labels";
 import { useSectionCounts } from "./mock-section-counts";
@@ -26,7 +25,6 @@ const SECTION_MARK = { current: "next", done: "done", upcoming: "todo" } as cons
 
 function SectionTrailing({ section }: { section: MockSectionView }) {
   const t = useExtracted();
-  const countOf = useCountOf();
   const { runner } = useMockScreen();
   const counts = useSectionCounts();
 
@@ -41,9 +39,12 @@ function SectionTrailing({ section }: { section: MockSectionView }) {
     );
   }
 
-  return section.status === "current" && runner.view.current
-    ? countOf(counts.answered, counts.total)
-    : countOf(0, section.questions + section.essays);
+  const current = section.status === "current" && runner.view.current;
+
+  return t("{answered, number} of {total, number} answered", {
+    answered: current ? counts.answered : 0,
+    total: current ? counts.total : section.questions + section.essays,
+  });
 }
 
 function SectionRow({ section }: { section: MockSectionView }) {

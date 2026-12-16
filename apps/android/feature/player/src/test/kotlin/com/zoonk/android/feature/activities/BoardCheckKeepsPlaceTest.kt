@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.music.DeviceDelayStore
+import com.zoonk.android.feature.activities.sorting.timelineYearFormat
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.ActivityAnswer
@@ -16,6 +17,8 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.components.WrappedLineKey
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.api.ApiJson
 import kotlinx.serialization.json.JsonArray
@@ -41,7 +44,16 @@ private val movesOnPurpose: Map<String, (JsonObject) -> Set<String>> =
         // The steps slide into the right order, in a list that keeps its size.
         "processOrder" to { fields -> texts(fields["steps"], "text") },
         // The events land on their real dates on the line, which keeps its size.
-        "timeline" to { fields -> texts(fields["events"], "label") },
+        "timeline" to { fields ->
+            val format =
+                timelineYearFormat(
+                    (fields.getValue("start") as JsonPrimitive).content.toLong(),
+                    appLocale(),
+                    appString(R.string.activities_sorting_year_bce),
+                    appString(R.string.activities_sorting_year_ce),
+                )
+            texts(fields["events"], "label") + texts(fields["events"], "year").map { format(it.toLong()) }
+        },
     )
 
 /**

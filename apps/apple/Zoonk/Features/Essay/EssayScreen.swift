@@ -51,9 +51,7 @@ private struct EssayLoader: View {
     Group {
       switch essay.state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .lonePage()
+        PageLoading()
       case .empty, .failed(.notFound):
         // No question admitted yet: a link or a screen opened again shows the task, unasked.
         UnstartedWriting(blockId: blockId) { start in
@@ -100,9 +98,7 @@ private struct UnstartedWriting: View {
     Group {
       switch today.today.state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .lonePage()
+        PageLoading()
           .toolbar { close }
       case .loaded(.goal):
         if let stop = today.stop(blockID: blockId)?.stop {
@@ -198,30 +194,19 @@ private struct EssayContent: View {
         }
       }
       .sheet(item: $sheet) { sheet in
-        NavigationStack {
-          ZoonkList {
-            switch sheet {
-            case .question:
-              WritingQuestionBody(essay: essay)
-              WritingCriteriaList(writing: essay.writing)
-            case .criteria:
-              WritingCriteriaList(writing: essay.writing, detail: true)
-            }
-          }
-          .navigationTitle(
-            sheet == .question
-              ? essay.writing.title
-              : String(localized: "Grading criteria", table: "Essay")
-          )
-          .navigationBarTitleDisplayMode(.inline)
-          .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-              Button(role: .close) { self.sheet = nil }
-            }
+        DetailsSheet(
+          title: sheet == .question
+            ? Text(verbatim: essay.writing.title)
+            : Text("Grading criteria", tableName: "Essay")
+        ) {
+          switch sheet {
+          case .question:
+            WritingQuestionBody(essay: essay)
+            WritingCriteriaList(writing: essay.writing)
+          case .criteria:
+            WritingCriteriaList(writing: essay.writing, detail: true)
           }
         }
-        .presentationDetents(sheet == .question ? [.large] : [.medium, .large])
-        .zoonkSheet()
       }
       .feedbackSheet(
         isPresented: $showsSaveReport,
@@ -321,7 +306,6 @@ private struct EssayContent: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       if essay.isClosed {
         todayButton
@@ -337,13 +321,13 @@ private struct EssayContent: View {
         .keyboardShortcut(.defaultAction)
       }
     }
+    .lonePage()
   }
 
   private func resultPage(_ answer: WritingAnswer) -> some View {
     ZoonkList {
       WritingResultSections(grade: answer.grade, prompt: essay.writing, text: answer.text)
     }
-    .lonePage()
     .bottomBar(note: resultNote) {
       if essay.isClosed {
         todayButton
@@ -378,6 +362,7 @@ private struct EssayContent: View {
         .disabled(finishing.isRunning)
       }
     }
+    .lonePage()
   }
 
   private var todayButton: some View {
@@ -491,7 +476,7 @@ struct WritingEditorPage: View {
           .accessibilityHidden(true)
       }
     }
-    .scenePadding(.horizontal)
+    .listMarginsPadding()
     .padding(.top, 8)
     .padding(.bottom, 4)
     .readableColumn(640)
@@ -506,6 +491,7 @@ struct WritingEditorPage: View {
       .buttonStyle(.mainAction)
       .disabled(!writer.canSend)
     }
+    .lonePage()
     .onAppear { writer.startTiming() }
     .onDisappear {
       writer.stopTiming()

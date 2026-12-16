@@ -1,4 +1,4 @@
-import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
+import { accessError, createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import {
   getUnderstandingLocation,
@@ -30,6 +30,10 @@ async function createGoalUnderstanding(request: NextRequest) {
 
   if (result.status === "unauthorized" || isRefusedUsage(result)) {
     return usageDecisionError(result);
+  }
+
+  if (result.status === "conflict") {
+    return errors.conflict("The setup changed");
   }
 
   if (result.status === "materialUnavailable") {

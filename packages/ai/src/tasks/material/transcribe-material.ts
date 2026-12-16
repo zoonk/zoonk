@@ -3,7 +3,7 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { toMaterialTranscript } from "./material-transcript";
 import systemPrompt from "./transcribe-material.prompt.md";
 
@@ -47,7 +47,7 @@ export async function transcribeMaterial({
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: chooseServiceTier({ wait: "learner" }),
+    serviceTier: taskServiceTier("transcribe-material"),
     useFallback,
   });
 

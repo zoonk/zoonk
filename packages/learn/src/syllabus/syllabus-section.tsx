@@ -1,5 +1,6 @@
 "use client";
 
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
@@ -36,15 +37,13 @@ const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_m
 /** One line a subject: its name, then its bar, so the bars sort the subjects by eye. */
 const ROW_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(5rem,40%)] items-center gap-x-3.5 py-2",
-  "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1",
+  "@max-2xs/subjects:grid-cols-[1fr_auto] @max-2xs/subjects:gap-y-1",
   "@lg/subjects:grid-cols-[minmax(0,1fr)_minmax(7rem,14rem)]",
-  QUESTIONS_COLUMNS_CLASS,
 );
 
 const NOTE_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_fit-content(50%)] items-center gap-x-3.5 py-2",
   "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1 @max-2xs/subjects:*:text-start",
-  "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_fit-content(50%)]",
 );
 
 /** A module's bar holds what was studied and what was known; an exam's is one fill, which needs no key. */
@@ -56,12 +55,14 @@ function SubjectRow({
   href,
   isModule,
   sharedExams,
+  showQuestions,
   subject,
   practice,
 }: {
   href: string;
   isModule: boolean;
   sharedExams: SyllabusView["sharedExams"];
+  showQuestions: boolean;
   subject: SyllabusSectionSubject;
   practice: SyllabusView["writtenPractice"];
 }) {
@@ -80,8 +81,13 @@ function SubjectRow({
 
   return (
     <ListRowLink href={href}>
-      <span className={progress.bar ? ROW_GRID_CLASS : NOTE_GRID_CLASS}>
-        <span className="flex min-w-0 flex-col gap-0.5">
+      <span
+        className={cn(
+          progress.bar ? ROW_GRID_CLASS : NOTE_GRID_CLASS,
+          showQuestions && QUESTIONS_COLUMNS_CLASS,
+        )}
+      >
+        <span className="flex min-w-0 flex-col gap-0.5 @max-2xs/subjects:col-span-full">
           <ListRowTitle className={cn("wrap-anywhere", notPlanned && "text-muted-foreground")}>
             {subject.shortName ?? subject.name}
           </ListRowTitle>
@@ -90,12 +96,23 @@ function SubjectRow({
           {alsoIn && <ListRowDescription>{alsoIn}</ListRowDescription>}
         </span>
 
-        <span className="text-muted-foreground hidden text-right font-mono text-xs whitespace-nowrap tabular-nums @2xl/subjects:block">
-          {subject.questions !== null && subject.questions > 0 && questionCount(subject.questions)}
-        </span>
+        {showQuestions && (
+          <span className="text-muted-foreground hidden text-right text-xs tabular-nums @2xl/subjects:block">
+            {subject.questions !== null &&
+              subject.questions > 0 &&
+              questionCount(subject.questions)}
+          </span>
+        )}
 
         {progress.bar ? (
-          <CoverageBar {...progress.bar} />
+          <>
+            <CoverageBar {...progress.bar} />
+            {share !== null && (
+              <ListRowTrailing className="@2xs/subjects:hidden">
+                {formatShare(share)}
+              </ListRowTrailing>
+            )}
+          </>
         ) : (
           <ListRowDescription
             className={cn(
@@ -109,7 +126,9 @@ function SubjectRow({
       </span>
 
       {share !== null && (
-        <ListRowTrailing className="w-10 shrink-0 justify-end">
+        <ListRowTrailing
+          className={cn("w-10 shrink-0 justify-end", progress.bar && "@max-2xs/subjects:hidden")}
+        >
           {formatShare(share)}
         </ListRowTrailing>
       )}
@@ -118,14 +137,23 @@ function SubjectRow({
 }
 
 export function SyllabusSection({
+  choices,
   subjectHref,
   syllabus,
 }: {
+  choices: readonly ExamChoiceView[];
   subjectHref: (key: string) => string;
   syllabus: SyllabusSectionView;
 }) {
   const t = useExtracted();
   const title = useSectionTitle(syllabus);
+
+  const showQuestions =
+    syllabus.subjects.some(({ questions }) => (questions ?? 0) > 0) &&
+    syllabus.subjects.every(
+      ({ questions, writtenPart }) => writtenPart !== undefined || (questions ?? 0) > 0,
+    );
+
   const isModule = namesModules(syllabus.goal.kind);
 
   return (
@@ -142,12 +170,14 @@ export function SyllabusSection({
       <SharedExamsNote sharedExams={syllabus.sharedExams} />
 
       <SubjectGroups
+        choices={choices}
         renderSubject={(subject) => (
           <SubjectRow
             href={subjectHref(subject.key)}
             isModule={isModule}
             practice={syllabus.writtenPractice}
             sharedExams={syllabus.sharedExams}
+            showQuestions={showQuestions}
             subject={subject}
           />
         )}

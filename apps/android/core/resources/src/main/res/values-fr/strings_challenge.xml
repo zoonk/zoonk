@@ -11,8 +11,8 @@
   "challenge_call_passed": "0d5387c84ebc0e3aa2571b3d89d7590ee05f212c0f0abdb65fbb808f182a34fb",
   "challenge_call_result": "8fc5b678d4c5fb0b6f9d0de7587c52433d30ea99aedb60f377ef12c91f4230f4",
   "challenge_call_title": "388b6693887635097ff2620f9fdc372c264eb349fcd29407cad016e118f8d7eb",
-  "challenge_call_to_win": "32b146b6f456c5648b7eaed0f31947f06ac59a751789716e7e44e08f3de28818",
   "challenge_continue": "985e1fea9e8bacefacb4416291980ae13770ca19a2f7c4b9aadae0b3c9a6f4c6",
+  "challenge_goals_to_win": "1dc8486cef330b05c407ae317d716a897487e9a00ed58541e54f142e80a2948b",
   "challenge_mock_gate": "58f42c9dfa6fb8a8111b261790be21497f4839b15e337355b920ee0efb60e25d",
   "challenge_opens_after_lessons": "bbbb16a4deb738d6f0b2cc59680af733f42d3f0234f95d119d1db0b9ee3e7ef7",
   "challenge_prize": "f2310295adcdfc7cfb2ea5daeafa4ce06bdafd877b438b8943b4a970f57c6819",
@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "fc470120af8c6c8ab4b8d881e80641896f499c226394a930f4b1ebfdfd1fbade",
   "challenge_win_line_right": "e097ca9490a4e79ac17ba69277274d43d9929f2b6483b3c28a9d1a0ed78837fe",
   "challenge_writing": "a8c7d5787c299e63979e0880e3070af6afbcf505aaf11d08b6570153c0d9e46d",
-  "challenge_writing_detail": "07dc35952fcb111fa0c410f4c3d6c8d086286a9b07fabbe703050797fc804bb4",
-  "challenge_writing_line": "c0b8a386e48cd6c1a385181b2e0c3069ebee83face31c5ad7941f3ba55f39e54",
   "challenge_writing_questions": "f98ec320a7db703c90fd77db9a6daf024e5f5d6244725441b5b568d62ff66ddb",
   "challenge_writing_title": "8bfdb4c05541b14ec982769a3a1b13204151b54aa7defa923b041be33d529d0e"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">Préparation de ton défi</string>
     <string name="challenge_writing_questions">Préparation des questions sur ce que tu as étudié</string>
-    <string name="challenge_writing_line">Choix des compétences à évaluer…</string>
     <string name="challenge_writing_title">Préparation de ton défi</string>
-    <string name="challenge_writing_detail">Le défi commencera ici dès qu’il sera prêt.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Battre le Farceur</string>
     <string name="challenge_weekly_detail">Des questions sur ce que tu as étudié.</string>
@@ -84,7 +80,11 @@
         <item quantity="other">%d objectifs</item>
     </plurals>
     <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s pour gagner</string>
+    <plurals name="challenge_goals_to_win">
+        <item quantity="one">%d objectif à gagner</item>
+        <item quantity="many">%d objectifs à gagner</item>
+        <item quantity="other">%d objectifs à gagner</item>
+    </plurals>
     <string name="challenge_call_goals_title">Ce que tu dois faire comprendre</string>
     <string name="challenge_call_passed">Défi réussi</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->

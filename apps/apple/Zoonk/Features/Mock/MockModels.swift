@@ -3,12 +3,6 @@ import Foundation
 // Re-read from the generated types (`PracticeJSON.recode`), so the runner can change its drafts and
 // plays as the learner goes.
 
-enum MockPurpose: String, Decodable, Sendable {
-  case planned
-  case practice
-  case placement
-}
-
 struct MockShape: Hashable, Codable, Sendable {
   enum Kind: String, Codable, Sendable {
     case full
@@ -89,11 +83,12 @@ struct MockQuestion: Identifiable, Hashable, Sendable, Decodable {
   var writing: WritingPrompt?
   /// Nil for an essay.
   var practice: PracticeQuestion?
+  var wrongPenalty: Double?
 
   var id: String { itemId }
 
   private enum CodingKeys: String, CodingKey {
-    case area, context, format, itemId, number, question, set, writing
+    case area, context, format, itemId, number, question, set, writing, wrongPenalty
   }
 
   init(from decoder: any Decoder) throws {
@@ -106,6 +101,7 @@ struct MockQuestion: Identifiable, Hashable, Sendable, Decodable {
     question = try container.decode(String.self, forKey: .question)
     set = try container.decodeIfPresent(PracticeItemSet.self, forKey: .set)
     writing = try container.decodeIfPresent(WritingPrompt.self, forKey: .writing)
+    wrongPenalty = try container.decodeIfPresent(Double.self, forKey: .wrongPenalty)
     practice = format == .essay ? nil : try PracticeQuestion(from: decoder)
   }
 }
@@ -368,6 +364,7 @@ struct MockEssay: Hashable, Decodable, Sendable, Identifiable {
 
   var area: String?
   var grade: WritingResult?
+  var grading: Bool?
   var itemId: String
   var question: String
   var status: Status
@@ -399,6 +396,7 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var outcome: Outcome
   var question: String
   var section: Int?
+  var set: PracticeItemSet?
   var total: Int?
   /// The learner marked it "Not sure"; a right answer is reviewed only when marked.
   var unsure: Bool
@@ -566,14 +564,17 @@ struct MockVerdict: Hashable, Decodable, Sendable {
 extension MockView {
   /// The sitting whose open mistakes the result offers to practice; nil once none are left.
   var mistakesToPractice: String? {
-    practiceAvailable && purpose != .placement ? mockId : nil
+    practiceAvailable ? mockId : nil
   }
 }
 
 struct MockView: Hashable, Decodable, Sendable {
+  var examName: String?
   enum Status: String, Decodable, Sendable {
     case ready
     case running
+    /// Closed, with a typed answer still being graded: it has no result yet.
+    case handedIn
     case finished
     case expired
   }
@@ -620,7 +621,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var pacing: Pacing?
   var passMarks: PassMarks?
   var planItemId: String?
-  var purpose: MockPurpose
   var questions: Int
   var reached: DayResult.Reached?
   var result: MockResult?
@@ -629,12 +629,16 @@ struct MockView: Hashable, Decodable, Sendable {
   var scoring: Scoring
   var sections: [MockSection]
   var sessionId: String?
+  /// From the hand-in until what it earned is recorded: the day's moments, the week, the plan's
+  /// question, its mistakes and the result's preparation are empty until then.
+  var settling: Bool
   var shape: MockShape?
   var sizeSource: MockSizeSource
   var speaking: MockSpeaking?
   var status: Status
   var trueFalseLabels: PracticeTrueFalseLabels
   var verdict: MockVerdict?
+  var week: StoryBeat.Week?
 
   enum Pacing: String, Decodable, Sendable {
     case official
@@ -655,8 +659,18 @@ struct MockView: Hashable, Decodable, Sendable {
     sections.last?.status == .current
   }
 
-  var hasPendingEssays: Bool {
-    essays.contains { $0.status == .pending }
+  var gradingEssays: Bool {
+    essays.contains { $0.grading == true }
+  }
+
+  /// Handed in, with its score or what it earned still on the way.
+  var isSettling: Bool {
+    status == .handedIn || settling
+  }
+
+  /// What it earned, one screen each, once it's recorded.
+  var earned: [StoryBeat] {
+    settling ? [] : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)")
   }
 }
 
@@ -707,7 +721,8 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
 
   /// It holds the written test, so the day's grading limits it.
   var hasWrittenTest: Bool {
-    kind == .written || (sections ?? []).contains { $0.kind == .written }
+    kind == .written
+      || (kind == .full && (!written.isEmpty || (sections ?? []).contains { $0.kind == .written }))
   }
 
   /// The exam choices its written test waits for, as the options say.
@@ -723,7 +738,6 @@ struct ExamMockSummary: Hashable, Decodable, Sendable, Identifiable {
   var finishedAt: Date
   var measure: Double
   var number: Int
-  var purpose: MockPurpose
   var scoring: MockView.Scoring
   var shape: MockShape?
   var total: Int
@@ -739,7 +753,6 @@ struct MockOptions: Hashable, Decodable, Sendable {
 
   struct Running: Hashable, Decodable, Sendable {
     var id: String
-    var purpose: MockPurpose
   }
 
   struct Requested: Hashable, Decodable, Sendable {

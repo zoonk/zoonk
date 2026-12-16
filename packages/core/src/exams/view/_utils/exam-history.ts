@@ -6,6 +6,7 @@ import {
   readFinishedMock,
   toMockSummary,
 } from "../../mocks/_utils/finished-mocks";
+import { HANDED_IN } from "../../mocks/_utils/handed-in-mock";
 import { type MockResult } from "../../mocks/mock-contract";
 import { nameMockResult, nameMockShape } from "../../mocks/mock-result-names";
 import { getCalibrationAdvice } from "../../scoring/net-score";
@@ -35,9 +36,9 @@ export async function loadExamHistory({
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             select: FINISHED_MOCK_SELECT,
             take: MOCK_PROGRESS_SIZE,
-            where: { goalId, status: "finished" },
+            where: { goalId, status: HANDED_IN },
           }),
-          transaction.mockExam.count({ where: { goalId, status: "finished" } }),
+          transaction.mockExam.count({ where: { goalId, status: HANDED_IN } }),
           loadExamCalibration({ goalId, transaction }),
         ]),
       { isolationLevel: "RepeatableRead" },

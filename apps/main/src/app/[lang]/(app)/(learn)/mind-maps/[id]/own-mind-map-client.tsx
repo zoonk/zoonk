@@ -22,8 +22,8 @@ function useLinks(): OwnMindMapLinks {
     return {
       list: "/mind-maps",
       publicPage,
-      publicUrl: (slug) => whole(publicPage(slug)),
-      sharedUrl: (code) => whole(getPathname({ href: `/m/${code}`, locale })),
+      publicUrl: (slug) => whole(`/map/${slug}`),
+      sharedUrl: (code) => whole(`/m/${code}`),
       signUp,
       upgrade: "/subscription",
     };

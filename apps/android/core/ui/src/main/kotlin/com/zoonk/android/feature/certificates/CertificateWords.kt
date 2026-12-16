@@ -73,11 +73,11 @@ fun CertificateName.words(): String =
 @ReadOnlyComposable
 fun CertificateName.rowName(): String = if (kind == CertificateKind.Course && courseLevel != null) title.orEmpty() else words()
 
-/** A list row's line: "Beginner · Nov 3, 2026", or the date alone. */
+/** A list row's line: "Beginner · November 3, 2026", or the date alone. */
 @Composable
 @ReadOnlyComposable
 fun CertificateName.rowLine(): String {
-    val date = formatDate(completedOn.toJavaLocalDate(), currentLocale(), DateStyle.Short)
+    val date = formatDate(completedOn.toJavaLocalDate(), currentLocale(), DateStyle.LongYear)
     return courseLevel?.takeIf { kind == CertificateKind.Course }?.let { courseLevelName(it) }?.let { factsLine(it, date) } ?: date
 }
 

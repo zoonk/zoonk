@@ -284,7 +284,7 @@ function findEssayFallback(structure: ExamStructure | null) {
   };
 }
 
-function keepSectionKeys(section: Section): Section {
+export function keepSectionKeys(section: Section): Section {
   if (section.kind !== "written") {
     return section;
   }

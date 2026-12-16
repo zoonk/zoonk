@@ -4,11 +4,7 @@ import { prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { isJsonObject } from "@zoonk/utils/json";
 import { WRITTEN_ESSAY } from "./anytime-mock-exams";
-import {
-  answerMockQuestions,
-  createAnytimeMockLearner,
-  failEssayGrading,
-} from "./anytime-mock-fixtures";
+import { answerMockQuestions, createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { continueToStep } from "./result-steps";
@@ -84,14 +80,30 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect(page.getByText(/^about \d+ of 30 lines$/u)).toBeVisible();
 
-    const resumeGrading = await failEssayGrading(page);
+    await page.getByRole("button", { exact: true, name: "Hand in" }).click();
 
-    await page
-      .getByRole("complementary", { name: "Answer sheet" })
-      .getByRole("button", { name: "Hand in" })
-      .click();
+    // The server accepts the hand-in, but this tab never receives the response.
+    const accepted = Promise.withResolvers<number>();
 
-    await confirmMockHandIn(page);
+    await page.route(page.url(), async (route) => {
+      const request = route.request();
+      const input: unknown = request.method() === "POST" ? request.postDataJSON() : null;
+
+      if (Array.isArray(input) && input[1] === 1) {
+        const response = await route.fetch();
+        accepted.resolve(response.status());
+        await route.abort();
+        return;
+      }
+
+      await route.fallback();
+    });
+
+    await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
+
+    await expect(accepted.promise).resolves.toBe(200);
+
+    await page.reload();
 
     await expect(
       page.getByRole("heading", { level: 1, name: /^Mock exam 1\s*8 of 8$/u }),
@@ -110,10 +122,8 @@ test.describe("Mocks whenever the learner wants", () => {
     await continueToStep(page, "Controle externo");
 
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
-    await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Grade it" })).toBeEnabled();
-
-    await resumeGrading();
+    await expect(page.getByText(/Grading it with the exam's rubric/u)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
 
     const essay = await prisma.item.findFirstOrThrow({
       where: { examBlueprintId: goal.examBlueprintId, format: "essay" },
@@ -176,6 +186,8 @@ test.describe("Mocks whenever the learner wants", () => {
         weekday: 1,
       },
     });
+
+    await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
 
     await prisma.item.delete({ where: { id: essay.id } });
     await page.reload();

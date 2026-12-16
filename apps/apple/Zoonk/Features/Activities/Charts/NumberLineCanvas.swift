@@ -167,6 +167,14 @@ struct NumberLineCanvas: View {
               },
               isEnabled: !isChecked
             )
+            .simultaneousGesture(
+              DragGesture(coordinateSpace: .named(ChartsPlot.space))
+                .onChanged { drag in
+                  guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                  place(proxy.value(atX: drag.location.x - plot.minX))
+                },
+              isEnabled: !isChecked
+            )
             .accessibilityHidden(true)
 
           ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)

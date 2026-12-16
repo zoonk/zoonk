@@ -219,7 +219,7 @@ describe(checkActivityAnswer, () => {
     },
   );
 
-  it("orders timeline events by their dates, not by how they were written", () => {
+  it("checks each guessed year even when the order is right", () => {
     const timeline = content("timeline", {
       anchors: [{ label: "Great Pyramid", year: -2560 }],
       end: 2000,
@@ -230,8 +230,61 @@ describe(checkActivityAnswer, () => {
       start: -3000,
     });
 
-    expect(grade(timeline, { ids: ["cleo", "moon"], kind: "order" })).toBe(true);
-    expect(grade(timeline, { ids: ["moon", "cleo"], kind: "order" })).toBe(false);
+    const placed = (moon: number, cleo: number) =>
+      grade(timeline, {
+        kind: "timeline",
+        placements: [
+          { id: "moon", year: moon },
+          { id: "cleo", year: cleo },
+        ],
+      });
+
+    expect(placed(-2000, -3000)).toBe(false);
+    expect(placed(1969, -51)).toBe(true);
+    expect(placed(2000, -50)).toBe(true);
+    expect(placed(1919, -101)).toBe(true);
+    expect(placed(1918, -51)).toBe(false);
+    expect(placed(2001, -51)).toBe(false);
+    expect(placed(1969, 0)).toBe(false);
+    expect(grade(timeline, { ids: ["cleo", "moon"], kind: "order" })).toBe(false);
+
+    expect(
+      grade(timeline, {
+        kind: "timeline",
+        placements: [
+          { id: "moon", year: 1969 },
+          { id: "moon", year: 1969 },
+        ],
+      }),
+    ).toBe(false);
+  });
+
+  it("keeps close dates distinct across the era and on the right side of an anchor", () => {
+    const timeline = content("timeline", {
+      anchors: [{ label: "Treaty", year: 3 }],
+      end: 2000,
+      events: [
+        { id: "a", label: "First", year: -1 },
+        { id: "b", label: "Second", year: 1 },
+      ],
+      start: -3000,
+    });
+
+    const placed = (a: number, b: number) =>
+      grade(timeline, {
+        kind: "timeline",
+        placements: [
+          { id: "b", year: b },
+          { id: "a", year: a },
+        ],
+      });
+
+    expect(placed(-1, 1)).toBe(true);
+    expect(placed(-1, 2)).toBe(true);
+    expect(placed(-1, 3)).toBe(false);
+    expect(placed(-1, 4)).toBe(false);
+    expect(placed(1, 1)).toBe(false);
+    expect(placed(1, -1)).toBe(false);
   });
 
   it("grades assignments and selections as data", () => {

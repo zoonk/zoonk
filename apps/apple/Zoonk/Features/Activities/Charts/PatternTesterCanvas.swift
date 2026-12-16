@@ -98,6 +98,13 @@ struct PatternTesterCanvas: View {
 
         if !Task.isCancelled {
           regexOutcome = outcome
+          guard !isChecked, context.phase != .explore, !isEmpty else { return }
+          switch outcome {
+          case .tested, .unavailable:
+            context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: pattern)))
+          default:
+            context.setAnswer(nil)
+          }
         }
       }
       .onDisappear {
@@ -111,18 +118,14 @@ struct PatternTesterCanvas: View {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
 
-      // Main names its field only to VoiceOver; a SwiftUI field would show its label as a prompt.
-      TextField(
+      LabeledTextField(
         text: Binding(get: { pattern }, set: change), selection: $selection,
-        prompt: Text(verbatim: formula?.placeholder ?? "").fieldPrompt()
+        prompt: Text(verbatim: formula?.placeholder ?? "")
       ) {
-        EmptyView()
-      }
-      .accessibilityLabel(
         isRegex
           ? Text("Your pattern", tableName: "ActivitiesCharts")
           : Text("Your formula", tableName: "ActivitiesCharts")
-      )
+      }
       .accessibilityHint(textAlternative)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
@@ -622,9 +625,13 @@ struct PatternTesterCanvas: View {
       return
     }
 
-    let trimmed = next.trimmingCharacters(in: ActivityExpression.whitespace)
-    context.setAnswer(
-      trimmed.isEmpty ? nil : try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
+    guard let formula, !isEmpty,
+      PatternFormula.readFormula(next, names: formula.names) == .readable
+    else {
+      context.setAnswer(nil)
+      return
+    }
+    context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
   }
 }
 

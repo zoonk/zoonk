@@ -4,7 +4,7 @@ enum WarmUpStatus {
   failed
 }
 
-/// Shared content written only from normalized goal facts, never learner-authored details.
+/// Only a deck without a private goal can be shared.
 model WarmUp {
   id            String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
   language      String       @db.VarChar(10)
@@ -19,7 +19,10 @@ model WarmUp {
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at")
   goals         Goal[]
+  privateGoalId String?      @map("private_goal_id") @db.Uuid
+  privateGoal   Goal?        @relation("PrivateWarmUps", fields: [privateGoalId], references: [id], onDelete: Cascade)
 
   @@unique([language, identityKey], name: "languageIdentity")
+  @@index([privateGoalId])
   @@map("warm_ups")
 }

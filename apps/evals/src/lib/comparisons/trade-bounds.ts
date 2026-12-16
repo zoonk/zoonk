@@ -204,7 +204,7 @@ export function tradeBounds({
 
   const best = bounds.find((bound) => bound.best > bound.limit);
   const current = bounds.find((bound) => bound.current > bound.limit);
-  const worst = bounds.filter((bound) => bound.worst > bound.limit);
+  const worst = bounds.find((bound) => bound.worst > bound.limit);
 
   const unit = comparison.manifest.runs > 1 ? "runs" : "cases";
 
@@ -212,11 +212,20 @@ export function tradeBounds({
     bound &&
     `In ${bound.language}, the challenger adds ${Number(bound[kind].toFixed(2))} weighted major-affected ${unit} per 100 matched. The trade allows ${bound.limit}.`;
 
+  const quality = (kind: "best" | "current" | "worst", deficit: typeof best) => ({
+    deficit: reason(deficit, kind),
+    improved: bounds.some((bound) => bound[kind] < 0),
+  });
+
+  const relevant = bounds.filter(
+    (bound) => bound.worst > bound.limit || (!worst && bound.best < 0 && bound.worst >= 0),
+  );
+
   return {
-    best: reason(best, "best"),
-    current: reason(current, "current"),
-    decisive: best ? [] : worst.flatMap((bound) => bound.decisive),
-    unchecked: worst.some((bound) => bound.unchecked),
-    worst: reason(worst[0], "worst"),
+    best: quality("best", best),
+    current: quality("current", current),
+    decisive: best ? [] : relevant.flatMap((bound) => bound.decisive),
+    unchecked: relevant.some((bound) => bound.unchecked),
+    worst: quality("worst", worst),
   };
 }
