@@ -87,7 +87,7 @@ describe(changeChapterLessons, () => {
     expect(removed.map((item) => item.lessonId)).toStrictEqual(lessons.map((row) => row.id));
 
     await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { practiceBias: "morePractice" },
+      settings: { practice: { amount: "more" } },
     });
   });
 
