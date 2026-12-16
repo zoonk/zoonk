@@ -43,6 +43,15 @@ Use Android Studio for Compose previews. APKs are under `app/build/`, and each m
 
 The Makefile shortcuts require GNU Make and a POSIX shell. On native Windows, use `.\gradlew.bat` from this directory with the tasks listed in the [Makefile](Makefile), for example `.\gradlew.bat :app:assembleRelease`.
 
+## Emulators and builds
+
+Several agents share one machine (Play Store AVDs use ~4.5 GB host RAM; `Zoonk_ATD_37` uses ~2 GB less). Overloaded emulators get killed by the hang detector.
+
+- Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `pnpm android:phone` and `pnpm android:tablet` build before booting, tune Apple Silicon AVD `config.ini` files to Metal host GPU and `<=2` cores (`ZOONK_EMULATOR_GPU` / `ZOONK_EMULATOR_TUNE_AVDS=0` override), and pass `-- --headless` for `-read-only` agent boots (then attach the device tool to that serial). Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
+- Boot windowed only for TalkBack gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task. If an emulator exits without `~/.cache/zoonk/sweep.log` listing it, run `pnpm dev:queue` before rebooting.
+- `make -C apps/android ui-test` builds APKs first, then runs `:app:connectedDebugAndroidTest` on a disposable `-read-only` headless emulator isolated via `ANDROID_SERIAL` (preferring an installed ATD AVD, or your pre-set `ANDROID_SERIAL`).
+- Run at most 2 emulators while busy (4 while quiet) and at most 2 Gradle builds at once; local builds cap `--max-workers=4` and 2 Robolectric JVMs. Never run `./gradlew --stop`.
+
 ## Local API
 
 `pnpm dev main api` (or `pnpm start main api` for a production build) starts only main, the API and the mailbox, and writes the API URL it serves for this checkout to `local-development.properties` (ignored by Git); the next Debug build calls it. Without that file, Debug builds call `http://localhost:4000` (`pnpm dev:direct main api`). On the emulator, `localhost` names resolve to the Mac at `10.0.2.2` and keep their name, so the local proxy still routes them. Android 17 counts the Mac as the local network, so Debug builds ask for `ACCESS_LOCAL_NETWORK`: `pnpm android:phone` and `pnpm android:tablet` grant it on install; after installing another way, run `adb shell pm grant com.zoonk.debug android.permission.ACCESS_LOCAL_NETWORK`. Release builds call `https://api.zoonk.com`.

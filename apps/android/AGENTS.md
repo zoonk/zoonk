@@ -1,6 +1,6 @@
 # Android app guidance
 
-Android-specific constraints. Setup, the commands, signing a Debug build in, opening a page and localization details are in [setup and commands](setup.md). Read the sections relevant to the task.
+Android-specific constraints. Setup, the commands, signing a Debug build in, opening a page and localization details are in [setup and commands](setup.md). Before booting an emulator or running Gradle, read [what the shared machine takes](setup.md#emulators-and-builds). Read the sections relevant to the task.
 
 ## Scope and architecture
 
@@ -88,12 +88,3 @@ Every read the app shows goes through one pattern in `data/`, so screens are ins
 - Add a test only when it clears [the native bar](../../.agents/skills/zoonk-testing/references/native.md#the-native-bar): JVM tests for the data layer and for races and logic the app owns, Robolectric with Compose UI test v2 (`androidx.compose.ui.test.junit4.v2`) only where the risk needs a running screen (the learner's work surviving recreation or folding), and instrumented tests (`make -C apps/android ui-test`) only for what the JVM can't run (WebView, audio, Credential Manager, Play Integrity, Auth Tab, App Links). Copy, placement and where a tap leads are checked by looking, not by tests. Call `waitForIdle()` before recreating an activity in a test.
 - On a device, regexes run on Android's ICU engine, which rejects some patterns the JVM accepts (such as the `(?U)` flag), so a JVM test doesn't prove a regex works on a device.
 - For UI changes, look at the result: render the affected screens on the JVM on demand ([how](../../.agents/skills/verify/references/android-renders.md)) at compact, medium and expanded sizes, dark, more contrast and 200% font, then check the running app on an emulator. Renders run with `@GraphicsMode(GraphicsMode.Mode.NATIVE)`: Robolectric's legacy mode fakes font metrics, so it can't show how text lays out. A layout change also gets the `Pixel_Fold` AVD in every pose and a render with a published fold ([how](../../.agents/skills/android-material-guidelines/references/design-system.md#testing-on-a-foldable)). Don't commit golden images. Choose `en-XA`/`ar-XB` pseudolocale, TalkBack, keyboard and pointer checks based on what changed.
-
-## Emulators and builds
-
-Several agents share one machine (Play Store AVDs use ~4.5 GB host RAM; `Zoonk_ATD_37` uses ~2 GB less). Overloaded emulators get killed by the hang detector.
-
-- Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `pnpm android:phone` and `pnpm android:tablet` build before booting, tune Apple Silicon AVD `config.ini` files to Metal host GPU and `<=2` cores (`ZOONK_EMULATOR_GPU` / `ZOONK_EMULATOR_TUNE_AVDS=0` override), and pass `-- --headless` for `-read-only` agent boots (then attach the device tool to that serial). Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
-- Boot windowed only for TalkBack gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task. If an emulator exits without `~/.cache/zoonk/sweep.log` listing it, run `pnpm dev:queue` before rebooting.
-- `make -C apps/android ui-test` builds APKs first, then runs `:app:connectedDebugAndroidTest` on a disposable `-read-only` headless emulator isolated via `ANDROID_SERIAL` (preferring an installed ATD AVD, or your pre-set `ANDROID_SERIAL`).
-- Run at most 2 emulators while busy (4 while quiet) and at most 2 Gradle builds at once; local builds cap `--max-workers=4` and 2 Robolectric JVMs. Never run `./gradlew --stop`.
