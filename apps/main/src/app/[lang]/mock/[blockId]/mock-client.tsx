@@ -22,7 +22,14 @@ import {
 } from "./mock-actions";
 import { MockSkeleton } from "./mock-skeleton";
 
-type MockProps = { againHref: string; continueHref: string; mock: MockView; tutor: TutorViewer };
+type MockProps = {
+  againHref: string;
+  /** Where each written answer is listed, by its question. */
+  answersHrefs: Readonly<Record<string, string | null>>;
+  continueHref: string;
+  mock: MockView;
+  tutor: TutorViewer;
+};
 
 /** A handed-in mock, graded or still waiting for a typed answer's grade. */
 function isResult(body: unknown): body is MockView {
@@ -39,7 +46,7 @@ async function readResult(blockId: string): Promise<MockView | null> {
   return isResult(body) ? body : null;
 }
 
-function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
+function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockProps) {
   const { blockId } = mock;
   const { bfcacheId, refresh } = useRouter();
   const target = useMemo(() => ({ blockId, kind: "mock" as const }), [blockId]);
@@ -67,13 +74,14 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
   const hrefs = useMemo(
     () => ({
       again: againHref,
+      answers: (itemId: string) => answersHrefs[itemId] ?? null,
       continue: continueHref,
       exit: "/today",
       mistakes: (mockId: string) =>
         `/mistakes/practice?${new URLSearchParams({ mockId, mockPage: blockId })}`,
       speakingTask: (conversationId: string) => `/conversation/${conversationId}?mock=${blockId}`,
     }),
-    [againHref, blockId, continueHref],
+    [againHref, answersHrefs, blockId, continueHref],
   );
 
   if (waiting) {

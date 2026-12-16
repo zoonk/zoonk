@@ -335,7 +335,7 @@ test.describe("Written answer drafts", () => {
       const heading = page.getByRole("heading", { level: 1 });
 
       await expect(note).toBeVisible();
-      await expect(heading).toHaveAccessibleName("Your answer 30 of 30");
+      await expect(heading).toHaveAccessibleName("Estimated score 30 of 30");
       await expect(heading).toBeFocused();
       await expect(rewrite).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();

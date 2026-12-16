@@ -2,9 +2,11 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
+import { getAnswersHref } from "@/lib/essays/answers-href";
 import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
+import { getWrittenSubjectPages } from "@zoonk/core/view-models/syllabus/get-written-subject-pages";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -97,11 +99,14 @@ async function EssayContent({ params }: Pick<Props, "params">) {
     return <TaskNotFound />;
   }
 
+  const { essay, goalId } = result;
+  const answersHref = getAnswersHref(await getWrittenSubjectPages(goalId), essay.writing);
+
   return (
     <MainLearnProvider>
       <TaskStudyBlockSkip offer={skip}>
-        <DrawnMath content={result.essay}>
-          <EssayClient essay={result.essay} />
+        <DrawnMath content={essay}>
+          <EssayClient answersHref={answersHref} essay={essay} />
         </DrawnMath>
       </TaskStudyBlockSkip>
     </MainLearnProvider>

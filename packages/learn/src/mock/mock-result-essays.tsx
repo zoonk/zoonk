@@ -64,7 +64,7 @@ function UngradedEssayStep({ essay, eyebrow }: { essay: MockEssayView; eyebrow: 
 
 export function useEssayItems(): StepsItem[] {
   const writtenPlace = useWrittenPlace();
-  const { runner } = useMockScreen();
+  const { hrefs, runner } = useMockScreen();
   const { essays } = runner.view;
 
   return essays.flatMap((essay): StepsItem[] => {
@@ -86,10 +86,12 @@ export function useEssayItems(): StepsItem[] {
       {
         content: (
           <WritingResultView
+            answersHref={hrefs.answers?.(essay.itemId)}
             eyebrow={[eyebrow, essay.writing.title].join(" · ")}
             grade={grade}
             note={essay.unsure && <UnsureFact className="text-sm" />}
             prompt={essay.writing}
+            question={essay}
             text={essay.text ?? ""}
           />
         ),

@@ -6,8 +6,9 @@ export type NextStep =
   | { kind: "done" }
   | { kind: "limit" }
   | { kind: "short" }
-  | { kind: "zero"; text: string; zeroKind: ZeroKind }
+  | { example: string | null; kind: "zero"; text: string; zeroKind: ZeroKind }
   | {
+      criterionId: string | null;
       example: string | null;
       kind: "criterion";
       quote: string | null;
@@ -32,6 +33,7 @@ function weakestCriterion(grade: WritingResult): NextStep {
   const criterion = grade.criteria.find(({ level }) => level !== "complete");
 
   return {
+    criterionId: criterion?.id ?? null,
     example: null,
     kind: "criterion",
     quote: null,
@@ -51,7 +53,12 @@ export function getNextStep({ grade, text }: { grade: WritingResult; text: strin
   const kind = step?.kind;
 
   if (kind === "zero" || grade.zeroReason) {
-    return { kind: "zero", text: step?.text ?? "", zeroKind: grade.zeroKind };
+    return {
+      example: step?.example ?? null,
+      kind: "zero",
+      text: step?.text ?? "",
+      zeroKind: grade.zeroKind,
+    };
   }
 
   if (kind === "short" || kind === "limit") {
@@ -69,6 +76,7 @@ export function getNextStep({ grade, text }: { grade: WritingResult; text: strin
   const criterion = grade.criteria.find(({ id }) => id === step.criterionId);
 
   return {
+    criterionId: step.criterionId,
     example: step.example,
     kind: "criterion",
     quote: step.quote && text.includes(step.quote) ? step.quote : null,

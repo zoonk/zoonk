@@ -4,25 +4,25 @@ import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays
 import { useExtracted } from "next-intl";
 import { PageSectionTitle } from "../_components/page";
 import { StepRow, StepRows } from "../_components/step-card";
-import { getNextStep } from "./next-step";
-import { WritingCriteria } from "./writing-criteria";
+import { type NextStep, getNextStep } from "./next-step";
+import { type AnsweredQuestion, WritingClosingRows } from "./writing-closing-rows";
+import { WritingCorrections } from "./writing-corrections";
+import { WritingCriteria, isUmbrellaCriterion } from "./writing-criteria";
 import { NextStepCard, NothingLeftComment } from "./writing-next-step";
 import { PointsHeader, ZeroHeader } from "./writing-points-header";
-import { WritingMarkedText } from "./writing-text";
 import { useZeroStepTitle } from "./writing-zero-step";
 
 function WritingNextStep({
   grade,
   lines,
-  text,
+  step,
 }: {
   grade: WritingResult;
   lines: number | null;
-  text: string;
+  step: NextStep;
 }) {
   const t = useExtracted();
   const zeroTitle = useZeroStepTitle();
-  const step = getNextStep({ grade, text });
   const hasScore = grade.kind === "points" || Boolean(grade.zeroReason);
 
   if (step.kind === "done") {
@@ -65,7 +65,13 @@ function WritingNextStep({
     const title = zeroTitle(step.zeroKind);
 
     return title ? (
-      <NextStepCard hasScore={hasScore} example={null} quote={null} title={title} />
+      <NextStepCard
+        hasScore={hasScore}
+        example={step.example}
+        quote={null}
+        text={step.text}
+        title={title}
+      />
     ) : (
       <NextStepCard
         hasScore={hasScore}
@@ -95,7 +101,7 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
   const fixed = grade.progress?.fixed ?? [];
   const persists = grade.progress?.persists ?? [];
 
-  if (fixed.length === 0 && persists.length === 0) {
+  if ((fixed.length === 0 && persists.length === 0) || isUmbrellaCriterion(grade)) {
     return null;
   }
 
@@ -124,28 +130,36 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
 }
 
 /**
- * A graded written answer: with a scale, the range, its parts and the passage to rewrite; without
- * one, no total, the one change that helps most and a level per criterion. Then the text as sent.
+ * A graded written answer, read top to bottom as a tutor would give it: the score, the one change
+ * that helps most, what each thing the board marks got and why, the language corrections, then the
+ * question and the text, folded.
  */
 export function WritingResultView({
+  answersHref,
   eyebrow,
   firstDraft,
   grade,
   note,
   prompt,
+  question,
   text,
 }: {
+  /** The plan's page of the written test, which lists this answer with the others. */
+  answersHref?: string | null;
   /** Which answer this is, where a result shows several (a written test). */
   eyebrow?: string | null;
   firstDraft?: WritingResult;
   grade: WritingResult;
   note?: React.ReactNode;
   prompt: WritingPrompt;
+  question?: AnsweredQuestion | null;
   text: string;
 }) {
+  const step = getNextStep({ grade, text });
+
   return (
     <div className="flex flex-col gap-10" data-slot="writing-result">
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         {/* A heading, not a chip: one chip sits over a title, and the next step has its own. */}
         {(eyebrow || note) && (
           <div className="flex flex-col gap-1">
@@ -154,17 +168,24 @@ export function WritingResultView({
           </div>
         )}
         {grade.kind === "points" && (
-          <PointsHeader firstDraft={firstDraft} grade={grade} prompt={prompt} text={text} />
+          <PointsHeader firstDraft={firstDraft} grade={grade} prompt={prompt} />
         )}
         {grade.kind === "levels" && grade.zeroReason && (
-          <ZeroHeader firstDraft={firstDraft} reason={grade.zeroReason} />
+          <ZeroHeader firstDraft={firstDraft} quote={grade.zeroQuote} reason={grade.zeroReason} />
         )}
         {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
-        {getNextStep({ grade, text }).kind !== "zero" && <WritingProgress grade={grade} />}
-        <WritingNextStep grade={grade} lines={prompt.lines} text={text} />
+        {step.kind !== "zero" && <WritingProgress grade={grade} />}
+        <WritingNextStep grade={grade} lines={prompt.lines} step={step} />
       </div>
-      <WritingCriteria grade={grade} prompt={prompt} />
-      <WritingMarkedText grade={grade} lines={prompt.lines} text={text} />
+      <WritingCriteria grade={grade} step={step} />
+      <WritingCorrections errors={grade.errors} />
+      <WritingClosingRows
+        answersHref={answersHref}
+        grade={grade}
+        prompt={prompt}
+        question={question}
+        text={text}
+      />
     </div>
   );
 }

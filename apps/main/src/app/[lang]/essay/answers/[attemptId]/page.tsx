@@ -1,13 +1,16 @@
 import { AuthGateScreen } from "@/components/auth-gate";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { getAnswersHref } from "@/lib/essays/answers-href";
 import { getWritingAttempt } from "@zoonk/core/exams/essays/get-writing-attempt";
+import { getWrittenSubjectPages } from "@zoonk/core/view-models/syllabus/get-written-subject-pages";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
-import { WritingAnswerScreen } from "@zoonk/learn/writing/writing-answer";
+import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { AnswerClient } from "./answer-client";
 
 type Props = PageProps<"/[lang]/essay/answers/[attemptId]">;
 
@@ -28,9 +31,14 @@ async function AnswerContent({ params }: Props) {
     return <TaskNotFound />;
   }
 
+  const { attempt, goalId } = result;
+  const answersHref = getAnswersHref(await getWrittenSubjectPages(goalId), attempt.writing);
+
   return (
     <MainLearnProvider>
-      <WritingAnswerScreen answer={result.attempt} exitHref="/plan" />
+      <DrawnMath content={attempt}>
+        <AnswerClient answer={attempt} answersHref={answersHref} />
+      </DrawnMath>
     </MainLearnProvider>
   );
 }

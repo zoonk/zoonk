@@ -3,12 +3,14 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
+import { getAnswersHref } from "@/lib/essays/answers-href";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { getSession } from "@zoonk/core/users/get-session";
+import { getWrittenSubjectPages } from "@zoonk/core/view-models/syllabus/get-written-subject-pages";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -70,12 +72,19 @@ async function MockContent({ params, searchParams }: Props) {
     });
   }
 
+  const writtenPages = mock.essays.length > 0 ? await getWrittenSubjectPages(mock.goalId) : [];
+
+  const answersHrefs = Object.fromEntries(
+    mock.essays.map(({ itemId, writing }) => [itemId, getAnswersHref(writtenPages, writing)]),
+  );
+
   return (
     <MainLearnProvider>
       <DrawnMath content={mock}>
         <StoryHostView>
           <MockClient
             againHref={MOCK_ENTRY_HREFS.choose}
+            answersHrefs={answersHrefs}
             continueHref={sessionReturn.continueHref}
             mock={mock}
             tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}

@@ -2,6 +2,7 @@
 
 import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { AnswersSaveError } from "../_components/save-error";
@@ -12,7 +13,7 @@ import { EssaySkipButton } from "../essay/essay-skip-button";
 import { useFinishTask } from "../essay/use-finish-essay";
 import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../shell/task-frame";
-import { getNextStep } from "./next-step";
+import { type NextStep, getNextStep } from "./next-step";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
 import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
@@ -31,34 +32,91 @@ export type {
 
 type Mode = "question" | "refused" | "result" | "write";
 
+type Hrefs = {
+  /** The plan's page that lists the answer. */
+  answers?: string | null;
+  exit: string;
+};
+
+/**
+ * The way on from a result. A whole answer is an hour's work, so its rewrite waits for another day
+ * (the answer's own page offers it) unless there was too little to grade. Edits the device still
+ * holds keep the bar that brings them back.
+ */
+function ResultActions({
+  finishing,
+  onRewrite,
+  rewriting,
+  step,
+  unit,
+  unsent,
+}: {
+  finishing: ReturnType<typeof useFinishTask>;
+  onRewrite: () => void;
+  rewriting: boolean;
+  step: NextStep["kind"];
+  unit: WritingPrompt["unit"];
+  unsent: boolean;
+}) {
+  const t = useExtracted();
+  const onlyContinues = step === "done" || (unit === "answer" && step !== "short");
+
+  if (!unsent && onlyContinues) {
+    return (
+      <TaskMainButton busy={finishing.pending} onClick={() => void finishing.finish()}>
+        {t("Continue")}
+      </TaskMainButton>
+    );
+  }
+
+  return (
+    <>
+      {unsent ? (
+        <EssaySkipButton finishing={finishing} />
+      ) : (
+        <Button
+          busy={finishing.pending}
+          className="shrink-0"
+          onClick={() => void finishing.finish()}
+          size="xl"
+          variant="outline"
+        >
+          {t("Continue")}
+        </Button>
+      )}
+      <TaskMainButton busy={rewriting} onClick={onRewrite}>
+        {t("Rewrite")}
+      </TaskMainButton>
+    </>
+  );
+}
+
 function ResultScreen({
   closed,
+  essay,
   finish,
   firstDraft,
   graded,
   hrefs,
-  itemId,
   onRewrite,
   rewriting,
   unsent,
-  writing,
 }: {
   closed: boolean;
+  essay: WrittenEssay;
   finish: () => Promise<boolean>;
   firstDraft?: EssayDraft;
   graded: EssayDraft;
-  hrefs: { exit: string };
-  itemId: string;
+  hrefs: Hrefs;
   onRewrite: () => void;
   rewriting: boolean;
   /** Changes made after a send whose answer was lost: the grade is the first text's. */
   unsent: boolean;
-  writing: WritingPrompt;
 }) {
   const t = useExtracted();
+  const { itemId, writing } = essay;
   const finishing = useFinishTask(finish);
   const label = useHeaderLabel(writing);
-  const done = !unsent && getNextStep({ grade: graded.grade, text: graded.text }).kind === "done";
 
   useEffect(() => focusStepTitle(document.body), []);
 
@@ -67,19 +125,17 @@ function ResultScreen({
       exitHref={hrefs.exit}
       footer={
         <TaskActions>
-          {closed && <TaskMainLink href={hrefs.exit}>{t("Done")}</TaskMainLink>}
-          {!closed && done && (
-            <TaskMainButton busy={finishing.pending} onClick={() => void finishing.finish()}>
-              {t("Continue")}
-            </TaskMainButton>
-          )}
-          {!closed && !done && (
-            <>
-              <EssaySkipButton finishing={finishing} />
-              <TaskMainButton busy={rewriting} onClick={onRewrite}>
-                {t("Rewrite")}
-              </TaskMainButton>
-            </>
+          {closed ? (
+            <TaskMainLink href={hrefs.exit}>{t("Done")}</TaskMainLink>
+          ) : (
+            <ResultActions
+              finishing={finishing}
+              onRewrite={onRewrite}
+              rewriting={rewriting}
+              step={getNextStep({ grade: graded.grade, text: graded.text }).kind}
+              unit={writing.unit}
+              unsent={unsent}
+            />
           )}
         </TaskActions>
       }
@@ -101,9 +157,11 @@ function ResultScreen({
       headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
       <WritingResultView
+        answersHref={hrefs.answers}
         firstDraft={firstDraft?.grade}
         grade={graded.grade}
         prompt={writing}
+        question={essay}
         text={graded.text}
       />
     </TaskFrame>
@@ -162,7 +220,7 @@ export function WritingScreen({
 }: {
   actions: WritingActions;
   essay: WrittenEssay;
-  hrefs: { exit: string };
+  hrefs: Hrefs;
 }) {
   const [results, setResults] = useState(essay.drafts);
   const [mode, setMode] = useState<Mode>(() => initialMode(essay, results));
@@ -211,15 +269,14 @@ export function WritingScreen({
       return (
         <ResultScreen
           closed={closed}
+          essay={essay}
           finish={finish}
           firstDraft={results.length > 1 ? results.at(-1) : undefined}
           graded={latest}
           hrefs={hrefs}
-          itemId={essay.itemId}
           onRewrite={() => void rewrite()}
           rewriting={rewriting}
           unsent={unsent}
-          writing={essay.writing}
         />
       );
     }

@@ -64,6 +64,7 @@ describe(getNextStep, () => {
     });
 
     expect(getNextStep({ grade, text: TEXT })).toStrictEqual({
+      example: null,
       kind: "zero",
       text: "",
       zeroKind: "offTopic",
@@ -77,6 +78,7 @@ describe(getNextStep, () => {
     });
 
     expect(getNextStep({ grade, text: TEXT })).toStrictEqual({
+      example: null,
       kind: "zero",
       text: "",
       zeroKind: "identification",
