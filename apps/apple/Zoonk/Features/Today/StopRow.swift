@@ -20,7 +20,8 @@ extension GoalStop {
     return kind.name
   }
 
-  fileprivate var questionCount: String? {
+  /// How many questions it asks: a long task's chip, a Review's line.
+  var questionCount: String? {
     questions.map {
       String(
         localized: "\($0) questions", table: "Session", locale: .appLanguage,
@@ -29,7 +30,7 @@ extension GoalStop {
   }
 
   var tileLine: String? {
-    summary ?? (kind == .mock || kind == .test ? nil : questionCount)
+    kind == .mock || kind == .test ? nil : summary ?? questionCount
   }
 
   fileprivate var facts: [String] {
@@ -37,6 +38,7 @@ extension GoalStop {
 
     return [
       questionCount,
+      summary,
       fullPaper
         ? String(
           localized: "The real paper", table: "Session",

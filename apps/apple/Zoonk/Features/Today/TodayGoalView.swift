@@ -323,7 +323,7 @@ struct TodayGoalView: View {
     guard case .set(let next) = view.next else { return }
 
     // Past the free lessons, the stop's own screen says so, with no request to be refused.
-    if stop.hold != nil {
+    if stop.hold != nil || stop.needsIntro {
       tapTask.outcome = nil
       router.openStudy(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key)))
       return

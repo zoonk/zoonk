@@ -15,6 +15,7 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.isBlankWords
 import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.format.factsLine
 
 val StopKind.learnKind: LearnKind
     get() =
@@ -83,7 +84,10 @@ val StopKind.isLong: Boolean get() = this == StopKind.Mock || this == StopKind.E
 /** A stop's one quiet line: what a lesson teaches, or how many questions the others ask. */
 @Composable
 fun stopLine(stop: SetStop): String? =
-    stop.summary?.takeUnless(::isBlankWords) ?: stop.questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) }
+    listOfNotNull(
+        stop.questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
+        stop.summary?.takeUnless(::isBlankWords),
+    ).factsLine().ifBlank { null }
 
 @Composable
 fun StopMark(stop: SetStop) {

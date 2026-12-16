@@ -224,13 +224,16 @@ function LongStopChips({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
   const questionCount = useQuestionCount();
 
-  if (!stop.questions && !stop.fullPaper) {
-    return null;
-  }
-
   return (
     <span className="flex flex-wrap gap-1.5 ps-7">
       {stop.questions && <span className={CHIP_CLASS}>{questionCount(stop.questions)}</span>}
+      {stop.summary && (
+        <span
+          className={cn(CHIP_CLASS, "h-auto min-h-5.5 max-w-full py-1 leading-snug wrap-anywhere")}
+        >
+          {stop.summary}
+        </span>
+      )}
       {stop.fullPaper && (
         <span className={CHIP_CLASS}>
           {t({
@@ -245,12 +248,13 @@ function LongStopChips({ stop }: { stop: GoalStop }) {
 }
 
 function TileDetail({ stop }: { stop: GoalStop }) {
-  const line = useStopLine()(stop);
+  const stopLine = useStopLine();
 
   if (isLongStop(stop)) {
-    return <LongStopChips stop={stop} />;
+    return stop.questions || stop.summary || stop.fullPaper ? <LongStopChips stop={stop} /> : null;
   }
 
+  const line = stopLine(stop);
   return line && <p className="text-muted-foreground ps-7 text-xs text-pretty">{line}</p>;
 }
 

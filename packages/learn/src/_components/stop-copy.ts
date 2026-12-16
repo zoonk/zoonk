@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 
 type NamedStop = Pick<GoalStop, "kind" | "number" | "title">;
@@ -78,6 +79,10 @@ export function useStopLine() {
   const questionCount = useQuestionCount();
 
   return function stopLine(stop: Pick<GoalStop, "questions" | "summary">): string | null {
-    return stop.summary ?? (stop.questions ? questionCount(stop.questions) : null);
+    return (
+      [stop.questions && questionCount(stop.questions), stop.summary]
+        .filter(Boolean)
+        .join(FACT_SEPARATOR) || null
+    );
   };
 }
