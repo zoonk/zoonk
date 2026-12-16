@@ -31,6 +31,8 @@ type ReopenedRun = Omit<OpenedRun, "isNew"> | { stale: true };
 
 type RunSource = {
   askedRedoBlockId: string | null;
+  /** The goal the learner opened the lesson from, as the client says. */
+  goalId?: string;
   lesson: { homeChapterId: string | null; id: string; planItems: unknown[]; title: string };
   now: Date;
   studySessionId: string | null;
@@ -38,22 +40,34 @@ type RunSource = {
   userId: string;
 };
 
-/** A lesson played in a goal's study session is that goal's study, whichever goal is active. */
-async function findRunGoalId({
+/**
+ * A lesson played in a goal's study session, or opened from a goal, is that goal's study, whichever
+ * goal is active. `chosen` is false for a lesson opened from neither.
+ */
+async function findRunGoal({
+  goalId,
   studySessionId,
   userId,
 }: {
+  goalId?: string;
   studySessionId: string | null;
   userId: string;
-}): Promise<string | null> {
-  const session = studySessionId
-    ? await prisma.studySession.findFirst({
-        select: { goalId: true },
-        where: { id: studySessionId, userId },
-      })
-    : null;
+}): Promise<{ chosen: boolean; goalId: string | null }> {
+  const [session, opened] = await Promise.all([
+    studySessionId
+      ? prisma.studySession.findFirst({
+          select: { goalId: true },
+          where: { id: studySessionId, userId },
+        })
+      : null,
+    goalId ? prisma.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } }) : null,
+  ]);
 
-  return session?.goalId ?? findActiveGoalId(userId);
+  const chosen = session?.goalId ?? opened?.id;
+
+  return chosen
+    ? { chosen: true, goalId: chosen }
+    : { chosen: false, goalId: await findActiveGoalId(userId) };
 }
 
 /**
@@ -116,18 +130,23 @@ export async function reopenRunClock({
 async function openRun({
   askedRedoBlockId,
   claim,
+  goalId: openedFrom,
   lesson,
   now,
   studySessionId,
   timeZone,
   userId,
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
-  const [goalId, existing] = await Promise.all([
-    findRunGoalId({ studySessionId, userId }),
+  const [{ chosen, goalId }, existing] = await Promise.all([
+    findRunGoal({ goalId: openedFrom, studySessionId, userId }),
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 
-  if (existing && (!studySessionId || getRunStudySessionId(existing) === studySessionId)) {
+  const isPlaced = (run: LearningEvent) =>
+    (!chosen || run.goalId === goalId) &&
+    (!studySessionId || getRunStudySessionId(run) === studySessionId);
+
+  if (existing && isPlaced(existing)) {
     const reopened = await reopenRunClock({
       claim,
       lessonId: lesson.id,
@@ -161,7 +180,7 @@ async function openRun({
       userId,
     });
 
-    if (resumable && (!studySessionId || getRunStudySessionId(resumable) === studySessionId)) {
+    if (resumable && isPlaced(resumable)) {
       const clockId = await startLessonClock({ lessonId: lesson.id, run: resumable, tx, userId });
       return { clockId, isNew: false, run: resumable };
     }
@@ -173,7 +192,7 @@ async function openRun({
         data: {
           contentIds: {
             ...(isJsonObject(resumable.contentIds) ? resumable.contentIds : {}),
-            studySessionId,
+            ...(studySessionId && { studySessionId }),
           },
           goalId,
         },

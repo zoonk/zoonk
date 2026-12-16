@@ -200,7 +200,7 @@ export async function completeLibraryLesson({
   ): Promise<LibraryLessonCompletion> => {
     const [settled, planReveal] = await Promise.all([
       withStudyBlock({ completion, progress, run: closedRun, timeZone, userId }),
-      findOwedPlanReveal({ lessonId, userId }),
+      findOwedPlanReveal({ goalId: closedRun.goalId, lessonId, userId }),
     ]);
 
     return inLearnerScript(

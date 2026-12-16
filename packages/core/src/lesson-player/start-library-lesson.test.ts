@@ -84,6 +84,35 @@ describe(startLibraryLesson, () => {
     expect(outcome.status === "started" && outcome.run.startedAt).toBe(run.startedAt.toISOString());
   });
 
+  it("counts a lesson opened from a goal for that goal, not for the active one or a stranger's", async () => {
+    const [{ lesson, user }, stranger] = await Promise.all([setupPlayableLesson(), userFixture()]);
+
+    const [active, waiting, foreign] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: stranger.id }),
+    ]);
+
+    await learningProfileFixture({ activeGoalId: active.id, userId: user.id });
+
+    const startFrom = async (goalId?: string) => {
+      const outcome = await startLibraryLesson({
+        input: { goalId, timeZone: TIME_ZONE },
+        lessonId: lesson.id,
+      });
+
+      const id = outcome.status === "started" ? outcome.run.runId : "";
+      return prisma.learningEvent.findUniqueOrThrow({ where: { id } });
+    };
+
+    const first = await startFrom(foreign.id);
+    const resumed = await startFrom(waiting.id);
+
+    expect(first.goalId).toBe(active.id);
+    expect(resumed).toMatchObject({ goalId: waiting.id, id: first.id });
+    await expect(startFrom()).resolves.toMatchObject({ goalId: waiting.id, id: first.id });
+  });
+
   it("resumes one run across concurrent starts and counts the lesson once", async () => {
     const { lesson, user } = await setupPlayableLesson();
 
@@ -746,10 +775,10 @@ describe(startLibraryLesson, () => {
     });
   });
 
-  it("asks a guest to sign up after their three lessons", async () => {
+  it("asks a guest to sign up after their five lessons", async () => {
     const { lesson, user } = await setupPlayableLesson({ guest: true });
     const goal = await goalFixture({ timezone: "Europe/London", userId: user.id });
-    await usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id });
+    await usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id });
 
     const outcome = await start(lesson.id);
 
@@ -772,7 +801,7 @@ describe(startLibraryLesson, () => {
 
     await Promise.all([
       planItemFixture({ kind: "lesson", lessonId: lesson.id, planId: plan.id }),
-      usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id }),
+      usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id }),
     ]);
 
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "started" });
@@ -793,7 +822,7 @@ describe(startLibraryLesson, () => {
 
     await Promise.all([
       planItemFixture({ kind: "lesson", lessonId: lesson.id, planId: plan.id }),
-      usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id }),
+      usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id }),
     ]);
 
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "limitReached" });

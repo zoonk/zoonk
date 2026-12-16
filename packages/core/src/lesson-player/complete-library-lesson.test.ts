@@ -551,7 +551,16 @@ describe(completeLibraryLesson, () => {
       status: "completed",
     });
 
-    await markPlanRevealed(goal.id);
+    // A newer goal can start with the same lesson, which this run wasn't opened from.
+    await prisma.learningEvent.update({ data: { goalId: goal.id }, where: { id: runId } });
+    const newer = await goalFixture({ openingLessonId: lesson.id, userId: user.id });
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      completion: { planReveal: { goalId: goal.id } },
+      status: "completed",
+    });
+
+    await Promise.all([markPlanRevealed(goal.id), markPlanRevealed(newer.id)]);
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
       completion: { planReveal: null },

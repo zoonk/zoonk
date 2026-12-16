@@ -730,6 +730,63 @@
         }
       }
     },
+    "/sample-lessons": {
+      "get": {
+        "description": "Up to three written lessons to play without a goal: the first lesson of the course most goals of each kind followed lately, in the app language. A kind with none gives its place to another. Playing one is an ordinary lesson start. The same for everyone.",
+        "operationId": "listSampleLessons",
+        "security": [],
+        "summary": "List lessons to try",
+        "tags": [
+          "Courses"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "description": "The app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lessons, a language's first, then an exam's, then a course's",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleLessons"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/catalog/lessons/{lessonId}": {
       "get": {
         "description": "A Library lesson's public page as a published course places it: what it teaches and its first screen, the same for everyone. A first question lists its options without the answer; the lesson's screens load in the player.",
@@ -15486,7 +15543,7 @@
         }
       },
       "post": {
-        "description": "Creates one goal, or several at once (the first is the main goal), each with an empty plan the planner fills. Each goal counts against the learner's plan (free accounts follow up to 3 active goals at once; guests start one); goals the plan allows are created even when a later one isn't, and 429 means none was (403 `SIGN_UP_REQUIRED` for a guest once the day's AI budget all guests share is spent). `pauseGoalId` makes room by pausing one of the learner's active goals in the same write, so a refused start pauses nothing. The first new goal becomes the one the tabs show. Research starts for exam and learn goals. A goal from the learner's onboarding card (`details.onboardingId`) holds its place on that card (its index among the goals sent, or `details.onboardingPlace` for one started later from the card): sending the same card again, after a lost response or from another window, returns the goal already started there with its run, charges nothing and creates nothing, until the learner archives that goal.",
+        "description": "Creates one goal, or several at once (the first is the main goal), each with an empty plan the planner fills. Each goal counts against the learner's plan (free accounts follow up to 3 active goals at once; guests start one); goals the plan allows are created even when a later one isn't, and 429 means none was (403 `SIGN_UP_REQUIRED` for a guest once the day's AI budget all guests share is spent). `pauseGoalId` makes room by pausing one of the learner's active goals in the same write, so a refused start pauses nothing. The first new goal becomes the one the tabs show. Each goal's research and plan start after the response, and `firstLesson` says whether its first lesson can be played meanwhile. A goal from the learner's onboarding card (`details.onboardingId`) holds its place on that card (its index among the goals sent, or `details.onboardingPlace` for one started later from the card): sending the same card again, after a lost response or from another window, returns the goal already started there, charges nothing and creates nothing, until the learner archives that goal.",
         "operationId": "createGoals",
         "security": [
           {
@@ -15512,7 +15569,7 @@
         },
         "responses": {
           "201": {
-            "description": "The goals created, the ones refused and the research started",
+            "description": "The goals created and the ones refused",
             "content": {
               "application/json": {
                 "schema": {
@@ -15968,7 +16025,10 @@
                           "kind"
                         ]
                       },
-                      "description": "What is being written for each new goal: stream GET /generations/{generationId}/events for live progress"
+                      "description": "What is being written for the goal: stream GET /generations/{generationId}/events for live progress"
+                    },
+                    "goal": {
+                      "$ref": "#/components/schemas/PathGoal"
                     },
                     "research": {
                       "type": "array",
@@ -15990,15 +16050,12 @@
                         ]
                       },
                       "description": "Research started for exam and learn goals: poll GET /research/{researchId}"
-                    },
-                    "goal": {
-                      "$ref": "#/components/schemas/PathGoal"
                     }
                   },
                   "required": [
                     "generations",
-                    "research",
-                    "goal"
+                    "goal",
+                    "research"
                   ]
                 }
               }
@@ -16040,7 +16097,10 @@
                           "kind"
                         ]
                       },
-                      "description": "What is being written for each new goal: stream GET /generations/{generationId}/events for live progress"
+                      "description": "What is being written for the goal: stream GET /generations/{generationId}/events for live progress"
+                    },
+                    "goal": {
+                      "$ref": "#/components/schemas/PathGoal"
                     },
                     "research": {
                       "type": "array",
@@ -16062,15 +16122,12 @@
                         ]
                       },
                       "description": "Research started for exam and learn goals: poll GET /research/{researchId}"
-                    },
-                    "goal": {
-                      "$ref": "#/components/schemas/PathGoal"
                     }
                   },
                   "required": [
                     "generations",
-                    "research",
-                    "goal"
+                    "goal",
+                    "research"
                   ]
                 }
               }
@@ -23781,7 +23838,7 @@
     },
     "/goals/{goalId}/onboarding": {
       "get": {
-        "description": "The rest of onboarding for a new goal: only the questions the typed goal didn't answer, one per screen, then the age and buddy when needed, placement and the plan.",
+        "description": "The rest of a new goal's setup: the questions the typed goal didn't answer, one per screen, then the buddy when needed, the level test and the plan. Every question can be skipped, and none holds back the first lesson or the plan. Once the learner starts the goal's first lesson, only the plan is left unless `tailor=true`.",
         "operationId": "getOnboarding",
         "security": [
           {
@@ -23807,6 +23864,19 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "query",
+            "name": "tailor",
+            "schema": {
+              "description": "`true` returns every setup step still ahead, also once the learner started the goal's first lesson. Otherwise `steps` is only the plan from then on",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "`true` returns every setup step still ahead, also once the learner started the goal's first lesson. Otherwise `steps` is only the plan from then on"
           }
         ],
         "responses": {
@@ -23865,7 +23935,7 @@
     },
     "/goals/{goalId}/onboarding/answers": {
       "post": {
-        "description": "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "description": "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
         "operationId": "answerOnboardingQuestion",
         "security": [
           {
@@ -23891,6 +23961,19 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "query",
+            "name": "tailor",
+            "schema": {
+              "description": "`true` returns every setup step still ahead, also once the learner started the goal's first lesson. Otherwise `steps` is only the plan from then on",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "`true` returns every setup step still ahead, also once the learner started the goal's first lesson. Otherwise `steps` is only the plan from then on"
           }
         ],
         "requestBody": {
@@ -27696,6 +27779,12 @@
       "LibraryLessonStartInput": {
         "type": "object",
         "properties": {
+          "goalId": {
+            "description": "The learner's goal this lesson is opened from, such as one whose own first lesson is still being written: its study counts for that goal instead of the active one. Ignored for another learner's goal, and a `studySessionId`'s goal comes first",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "runId": {
             "description": "Refresh this open run, including after a long pause",
             "type": "string",
@@ -32180,6 +32269,98 @@
         "required": [
           "hasMore",
           "nextCursor"
+        ]
+      },
+      "SampleLessons": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleLesson"
+            },
+            "description": "Empty while the language has no written first lesson"
+          }
+        },
+        "required": [
+          "lessons"
+        ]
+      },
+      "SampleLesson": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "languageFlag": {
+                "nullable": true,
+                "description": "A language course's flag, as flag-icons names it (a country's two-letter code, or a region's: `es-ct`, `gb-wls`, `arab`); null for other courses",
+                "type": "string"
+              },
+              "targetLanguage": {
+                "nullable": true,
+                "description": "The language the course teaches; null for other courses",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "languageFlag",
+              "targetLanguage",
+              "title"
+            ],
+            "description": "The course the lesson starts"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "language",
+              "exam",
+              "learn",
+              "__unknown_api_value__"
+            ],
+            "description": "The kind of goal the course was picked for"
+          },
+          "lesson": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "Start it at POST /v1/library/lessons/{lessonId}/starts"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "How long the lesson takes"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "minutes",
+              "title"
+            ]
+          }
+        },
+        "required": [
+          "course",
+          "kind",
+          "lesson"
         ]
       },
       "CatalogLesson": {
@@ -45221,7 +45402,7 @@
           },
           "planReveal": {
             "nullable": true,
-            "description": "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then daily time when it's unanswered, then the reveal. Null otherwise",
+            "description": "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then the reveal. When several goals start with this lesson, it's the goal the run counted for. Null otherwise",
             "type": "object",
             "properties": {
               "goalId": {
@@ -50659,6 +50840,15 @@
       "GoalCreateResponse": {
         "type": "object",
         "properties": {
+          "firstLesson": {
+            "nullable": true,
+            "description": "The main goal's first lesson as just saved on it: `ready` when the Library had it written. Null when it still has to be picked, which the goal's run does",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingFirstLesson"
+              }
+            ]
+          },
           "generations": {
             "type": "array",
             "items": {
@@ -50688,7 +50878,7 @@
                 "kind"
               ]
             },
-            "description": "What is being written for each new goal: stream GET /generations/{generationId}/events for live progress"
+            "description": "The run writing each `explain` goal's explanation: stream GET /generations/{generationId}/events for live progress. A goal with a plan isn't here: its run starts after this response, and `generationId` at GET /goals/{goalId}/onboarding names it once it has"
           },
           "goals": {
             "type": "array",
@@ -50729,34 +50919,51 @@
               ]
             },
             "description": "Goals the learner's plan didn't allow; the others were created"
-          },
-          "research": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "goalId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "researchId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "goalId",
-                "researchId"
-              ]
-            },
-            "description": "Research started for exam and learn goals: poll GET /research/{researchId}"
           }
         },
         "required": [
+          "firstLesson",
           "generations",
           "goals",
-          "refused",
-          "research"
+          "refused"
+        ]
+      },
+      "OnboardingFirstLesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Open it at GET /v1/library/lessons/{lessonId}"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How long the lesson takes"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "ready",
+              "stopped",
+              "writing",
+              "__unknown_api_value__"
+            ],
+            "description": "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "minutes",
+          "status",
+          "title"
         ]
       },
       "AllowanceLimit": {
@@ -60238,6 +60445,74 @@
             "type": "boolean",
             "description": "Material sent with the words is gone: an id no longer names one of the learner's uploads. `sources` leaves it out, and the goal is read and created without it"
           },
+          "opening": {
+            "nullable": true,
+            "description": "The goal's first lesson when it's already written, read with this response. `POST /goals` finds it again and saves it on the goal, so it can differ from this one or be gone (`openingLessonId` in its response). Null when the lesson has to be written, for an exam, for the learner's own material, for a card with several goals and once `goalId` is set",
+            "type": "object",
+            "properties": {
+              "lessonId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "GET /v1/library/lessons/{lessonId}"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "How long the lesson takes"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lessonId",
+              "minutes",
+              "title"
+            ]
+          },
+          "preparationMinutes": {
+            "nullable": true,
+            "description": "About how many minutes the goal's first lesson takes to be ready after the goal is created when none is written yet, from the measured median for its kind. Null for a card with several goals and once `goalId` is set",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "tailor": {
+            "nullable": true,
+            "description": "The goal's whole setup (`GET /goals/{goalId}/onboarding?tailor=true`), measured when `opening` is set; null otherwise",
+            "type": "object",
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "About how long the questions and the test take together"
+              },
+              "questions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Setup questions this goal has for this learner"
+              },
+              "testMinutes": {
+                "nullable": true,
+                "description": "The level test's share of `minutes`; null when none is offered",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "minutes",
+              "questions",
+              "testMinutes"
+            ]
+          },
           "prompt": {
             "type": "string",
             "description": "What the learner typed"
@@ -60279,6 +60554,9 @@
           "id",
           "materialIntent",
           "materialMissing",
+          "opening",
+          "preparationMinutes",
+          "tailor",
           "prompt",
           "sources",
           "status",
@@ -60922,34 +61200,11 @@
           },
           "firstLesson": {
             "nullable": true,
-            "description": "A learn goal's first lesson, picked and written while the plan is still being built, so the learner can start it before the plan is ready. The goal's run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Null until it's picked, and for goals whose first lesson comes from the plan",
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "Open it at GET /v1/library/lessons/{lessonId}"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "done",
-                  "ready",
-                  "stopped",
-                  "writing",
-                  "__unknown_api_value__"
-                ],
-                "description": "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
-              },
-              "title": {
-                "type": "string"
+            "description": "The first lesson of a learn, exam or language goal, which its plan starts with. It's picked when the goal is created if the Library has it written, else by the goal's run, so the learner can start it before the plan is shown. The run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Once the learner starts it, no later plan replaces it. Null until it's picked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingFirstLesson"
               }
-            },
-            "required": [
-              "id",
-              "status",
-              "title"
             ]
           },
           "followUps": {
@@ -61127,7 +61382,7 @@
             "items": {
               "$ref": "#/components/schemas/PathOnboardingStep"
             },
-            "description": "The screens still ahead, in order, always ending with the plan. `dateProblem` says why `targetDate` is back after an answer"
+            "description": "The screens still ahead, in order, always ending with the plan. Only the plan once the learner started `firstLesson`, unless `tailor=true` asked for every one. `dateProblem` says why `targetDate` is back after an answer"
           },
           "warmUp": {
             "nullable": true,

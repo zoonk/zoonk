@@ -64,6 +64,12 @@ export type LessonStepCheckInput = z.infer<typeof lessonStepCheckInputSchema>;
 
 export const libraryLessonStartInputSchema = z
   .object({
+    goalId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "The learner's goal this lesson is opened from, such as one whose own first lesson is still being written: its study counts for that goal instead of the active one. Ignored for another learner's goal, and a `studySessionId`'s goal comes first",
+      }),
     runId: lessonRunIdSchema
       .optional()
       .describe("Refresh this open run, including after a long pause"),
@@ -271,7 +277,7 @@ export const libraryLessonCompletionSchema = z
       .nullable()
       .meta({
         description:
-          "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then daily time when it's unanswered, then the reveal. Null otherwise",
+          "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then the reveal. When several goals start with this lesson, it's the goal the run counted for. Null otherwise",
       }),
     seconds: z.int().min(0),
     story: completionStorySchema.optional(),
