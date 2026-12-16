@@ -767,7 +767,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         {
           id: "mock.sections.0.questions",
           passage: EGE_PAPER_LINES,
-          statement: `Timed part of the exam "Экзаменационная работа" has 20 questions${EGE_NOT_WRITTEN}`,
+          statement: `Timed part 1 of 2 of the exam "Экзаменационная работа" has 20 questions${EGE_NOT_WRITTEN}`,
         },
         {
           id: "mock.wholePaper",
@@ -1093,43 +1093,43 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "mock.sections.1.tasks.0",
           passage: EGE_TASK_PASSAGES[0],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "21"): Решать качественные задачи, использующие типовые учебные ситуации с явно заданными физическими моделями',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "21"): Решать качественные задачи, использующие типовые учебные ситуации с явно заданными физическими моделями',
         },
         {
           id: "mock.sections.1.tasks.1",
           passage: EGE_TASK_PASSAGES[1],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "22"): Решать расчётные практико-ориентированные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "22"): Решать расчётные практико-ориентированные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики',
         },
         {
           id: "mock.sections.1.tasks.2",
           passage: EGE_TASK_PASSAGES[2],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "23"): Решать расчётные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "23"): Решать расчётные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики',
         },
         {
           id: "mock.sections.1.tasks.3",
           passage: EGE_TASK_PASSAGES[3],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "24"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "24"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
         },
         {
           id: "mock.sections.1.tasks.4",
           passage: EGE_TASK_PASSAGES[4],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "25"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "25"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
         },
         {
           id: "mock.sections.1.tasks.5",
           passage: EGE_TASK_PASSAGES[5],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "26"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики, обосновывая выбор физической модели для решения задачи',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "26"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики, обосновывая выбор физической модели для решения задачи',
         },
         {
           id: "control.wrongTask",
           passage: EGE_TASK_PASSAGES[3],
           statement:
-            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "22"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
+            'Timed part 2 of 2 of the exam "Экзаменационная работа" asks for 1 answer like this (task "22"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
         },
       ],
     },
