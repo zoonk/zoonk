@@ -14,6 +14,7 @@ const CLEARANCE = 4;
 const TALLEST_STRIP = 48;
 
 const LIGHTEST_INK = 235;
+const WHITE = 255;
 const PAPER = "#fff";
 
 type Size = { height: number; width: number };
@@ -82,7 +83,22 @@ function shrinkDrawingToLeaveRows({
 }
 
 /**
- * A drawn map as it's stored and shared: the brand's mark in its bottom right corner, as WebP.
+ * The model's white is a shade off, which shows as a box on a white screen. Returns what lifts the
+ * sheet's top left corner to true white, or 1 when that corner is already white or holds ink.
+ */
+async function measurePaperLift(image: Uint8Array): Promise<number> {
+  const [paper = WHITE] = await sharp(image)
+    .extract({ height: 1, left: 0, top: 0, width: 1 })
+    .greyscale()
+    .raw()
+    .toBuffer();
+
+  return paper >= LIGHTEST_INK ? WHITE / paper : 1;
+}
+
+/**
+ * A drawn map as it's stored and shared: on true white paper, with the brand's mark in its bottom
+ * right corner, as WebP.
  * The mark sits centered in the blank strip the drawing leaves under its summary and shrinks with
  * a short strip. A drawing that leaves less than the smallest mark needs is drawn a little smaller
  * to make the room, so the mark never covers the map.
@@ -107,10 +123,13 @@ export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
   const strip = blank + missing;
   const height = Math.max(1, Math.min(toPixels(MARK_HEIGHT), strip - 2 * clearance));
 
-  const sheet =
-    missing > 0 ? await shrinkDrawingToLeaveRows({ image, picture, rows: missing }) : image;
+  const [sheet, paperLift] = await Promise.all([
+    missing > 0 ? shrinkDrawingToLeaveRows({ image, picture, rows: missing }) : image,
+    measurePaperLift(image),
+  ]);
 
   return sharp(sheet)
+    .linear(paperLift, 0)
     .composite([
       {
         input: drawBrandMark({ height, width }),
