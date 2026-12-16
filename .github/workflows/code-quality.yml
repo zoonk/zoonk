@@ -91,7 +91,7 @@ jobs:
 
       # Lint skips the files Next.js generates, where a page's or a route handler's wrong export shows.
       - name: Check the apps' generated route types
-        run: pnpm turbo typecheck --only --filter='./apps/*'
+        run: pnpm turbo typecheck --filter='./apps/*'
 
       - name: Run knip
         run: pnpm knip && pnpm knip --production

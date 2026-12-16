@@ -26,6 +26,11 @@ export function routeTypeInputs(directory: string): string {
 function isCurrent(directory: string, inputs: string): boolean {
   const stamp = join(directory, STAMP);
 
+  // `next dev` leaves route types of its own, which name deleted pages until `next typegen` clears them.
+  if (existsSync(join(directory, ".next/dev/types"))) {
+    return false;
+  }
+
   return (
     existsSync(stamp) &&
     readFileSync(stamp, "utf8") === inputs &&
