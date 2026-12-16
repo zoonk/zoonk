@@ -41,7 +41,7 @@ struct RichInlineText: View {
 
 enum InlineCode {
   /// Main's chip padding: the space kept on each side of a run, which its chip fills.
-  static let padding: CGFloat = 4
+  static let padding: CGFloat = 2
 
   static func isCode(_ intent: InlinePresentationIntent?) -> Bool {
     intent?.contains(.code) == true
@@ -82,6 +82,11 @@ enum InlineCode {
       let isCode = Self.isCode(run.inlinePresentationIntent)
 
       if isCode {
+        if piece.characters.count <= 24 {
+          piece = AttributedString(
+            String(piece.characters).replacingOccurrences(of: " ", with: "\u{00A0}"),
+            attributes: run.attributes)
+        }
         piece.font = font
         piece.foregroundColor = Color(.foreground)
         piece.inlinePresentationIntent = run.inlinePresentationIntent?.subtracting(.code)

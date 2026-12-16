@@ -56,6 +56,7 @@
   "today_title": "d8f7aac5bb2369a2f312cf6fc6cf5520e028200c66c6af1a9de23d173abe6487",
   "today_undo": "63e71378700e3c60337ae425af5bade128e57ea74c1389f0e5c742a634a5335f",
   "today_unfinished_setup": "81ad110ddadd0783ae9be203d48bd23162e2c60703ff9a81198b37e3e2e59628",
+  "today_view_test": "ad76e9657bf054554914dffd58e636fb6545031c4c32c2bb641f9e328bee6044",
   "today_week_day": "07cb4580fddb251554ac06653adad6e06a1338f0b3df4c31280f7266f1639a26",
   "today_week_gain": "e3ab6946e663942bc78f3e4202712aed0ddfa5a1ca9a628c9f3044f4eb55892b",
   "today_week_loss": "336e198be5a659d8563c938fd21c270e4782fba1b7a9c2685c209345cd987bd6",
@@ -171,4 +172,5 @@
         <item quantity="many">%1$d pytań pozostało</item>
         <item quantity="other">%1$d pytania pozostało</item>
     </plurals>
+    <string name="today_view_test">Zobacz test</string>
 </resources>

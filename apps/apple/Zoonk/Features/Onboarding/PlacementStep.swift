@@ -292,7 +292,7 @@ struct PlacementQuestionScreen<Media: View>: View {
         }
       }
     } actions: {
-      let answer = question.answerToSubmit(draft)
+      let answer = draft?.complete
       PracticeActionRow {
         QuestionDontKnowButton(
           title: second?.label ?? Self.dontKnow, steadyAmong: second?.steadyAmong ?? [],
@@ -329,7 +329,7 @@ struct PlacementQuestionScreen<Media: View>: View {
 
   private var top: TestQuestionTop {
     TestQuestionTop(
-      title: subject, answered: number - 1, total: total, groups: groups,
+      title: subject, answered: number - 1, total: max(total, number), groups: groups,
       leaving: context.map { .testLeft($0, questionNumber: number) },
       stop: number > 1
         ? onStop.map { onStop in

@@ -145,6 +145,7 @@ async function loadLongTaskFacts({
 
   return {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
+    deferredAfter: settings.deferredMock?.afterSet,
     essayCadence: (await hasWritingTasks({ client, goal, knownBlueprint }))
       ? settings.writtenCadence
       : null,

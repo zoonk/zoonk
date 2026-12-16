@@ -82,11 +82,13 @@ export function PlanEffectDiff({
   effect,
   repriced = false,
   summary = true,
+  title,
 }: {
   className?: string;
   effect: ChangeEffect | null;
   repriced?: boolean;
   summary?: boolean;
+  title?: string;
 }) {
   const topicNames = useTopicNames();
   const audienceText = useAudienceText();
@@ -97,13 +99,16 @@ export function PlanEffectDiff({
     return null;
   }
 
+  const showLessons = moves && !effect.audience;
+  const names = topicNames(topics);
+
   return (
     <div className={cn("flex flex-col gap-1", className)} data-slot="plan-change-effect">
       {repriced && <RepricedLine changes={effect !== null} />}
       {effect?.audience && <p className="text-sm">{audienceText(effect.audience)}</p>}
-      {moves && !effect.audience && summary && <LessonCounts effect={effect} />}
-      {moves && !effect.audience && topics.length > 0 && (
-        <p className="text-muted-foreground text-compact leading-snug">{topicNames(topics)}</p>
+      {showLessons && summary && <LessonCounts effect={effect} />}
+      {showLessons && names.length > 0 && !title?.includes(names) && (
+        <p className="text-muted-foreground text-compact leading-snug wrap-anywhere">{names}</p>
       )}
     </div>
   );

@@ -2,10 +2,13 @@
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
+import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { useExtracted } from "next-intl";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { LessonSkeleton } from "../_components/lesson-skeleton";
+import { ChangeSaveError } from "../_components/save-error";
 import { Stage, StageObject } from "../_components/stage";
 import { StopsLine } from "../_components/stops-line";
 import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
@@ -22,6 +25,7 @@ import { type StoryEnd } from "./story/story";
 import { StoryFrame } from "./story/story-frame";
 import { useKindName } from "./use-kind-name";
 import { useNextStop } from "./use-next-stop";
+import { useSessionAction } from "./use-session-action";
 
 /** `notStarted`: the learner asked for the lesson and the run they started hasn't taken it yet. */
 export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
@@ -30,6 +34,7 @@ export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
 export type NextStopView = {
   /** More about this kind of stop, behind a row under its line. */
   about?: React.ReactNode;
+  defer?: () => Promise<boolean>;
   id: number | string;
   kind: LearnKind;
   lessonId: string | null;
@@ -104,8 +109,27 @@ function getFollowed({
     : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runEnded };
 }
 
-function openingBody(kind: LearnKind) {
-  if (kind !== "lesson" && kind !== "review" && kind !== "practice") {
+function MoveButton({
+  move,
+  disabled,
+}: {
+  move: ReturnType<typeof useSessionAction>;
+  disabled: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div>
+      <Button variant="outline" disabled={disabled} busy={move.isPending} onClick={move.run}>
+        {t("Move after the next set of lessons")}
+      </Button>
+      {move.failed && <ChangeSaveError />}
+    </div>
+  );
+}
+
+function openingBody(kind: LearnKind, opening: boolean) {
+  if (!opening || (kind !== "lesson" && kind !== "review" && kind !== "practice")) {
     return null;
   }
 
@@ -170,14 +194,17 @@ export function NextStopScreen({
   const arrives = Boolean(story?.arrives);
   const barState = getBarState({ failed, isReady });
 
+  const move = useSessionAction({ action: stop.defer ?? (() => Promise.resolve(false)) });
+
   const starting = useNextStopStart({
     alternative,
     limited: Boolean(limit),
+    moving: move.isPending,
     state: barState,
     stop,
   });
 
-  const opening = starting.busy && isReady && !limit ? openingBody(stop.kind) : null;
+  const opening = openingBody(stop.kind, starting.busy && isReady);
 
   return (
     <WaitScreen deck={shown.deck} goalId={goalId} hold={shown.hold} surface="lessonWait">
@@ -230,6 +257,7 @@ export function NextStopScreen({
                       {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
                     />
                   )}
+                  {stop.defer && <MoveButton move={move} disabled={starting.busy} />}
                 </StopWords>
               )}
             </Stage>

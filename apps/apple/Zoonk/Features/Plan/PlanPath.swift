@@ -547,7 +547,9 @@ struct PlanSyllabusSection: View {
   var body: some View {
     let pending = choices.filter { $0.subjects.isEmpty && $0.section != nil }
     let isExam = goalKind == .exam
-    let showQuestions = syllabus.subjects.allSatisfy { ($0.questions ?? 0) > 0 }
+    let showQuestions =
+      syllabus.subjects.contains { ($0.questions ?? 0) > 0 }
+      && syllabus.subjects.allSatisfy { $0.writtenPart != nil || ($0.questions ?? 0) > 0 }
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)

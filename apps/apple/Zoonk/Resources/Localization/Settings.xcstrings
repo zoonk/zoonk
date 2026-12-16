@@ -2132,60 +2132,60 @@
         }
       }
     },
-    "Memory updated:" : {
+    "Memory updated: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedächtnis aktualisiert:"
+            "value" : "Gedächtnis aktualisiert: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memoria actualizada:"
+            "value" : "Memoria actualizada: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mémoire mise à jour :"
+            "value" : "Mémoire mise à jour : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memoria aggiornata:"
+            "value" : "Memoria aggiornata: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモリを更新しました："
+            "value" : "メモリを更新しました：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모리 업데이트:"
+            "value" : "메모리 업데이트: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizowano pamięć:"
+            "value" : "Zaktualizowano pamięć: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memória atualizada:"
+            "value" : "Memória atualizada: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bellek güncellendi:"
+            "value" : "Bellek güncellendi: %@"
           }
         }
       }

@@ -66,6 +66,7 @@ function SubjectRow({
   const questionCount = useExamQuestionCount();
   const progress = useSubjectProgress({ isModule })(subject);
   const alsoIn = useAlsoIn({ sharedExams, sharedWith: subject.sharedWith });
+
   const notPlanned = subject.notPlannedReason !== null;
   const share = progress.bar ? getSubjectShare(progress.bar) : subject.preparation;
 
@@ -137,9 +138,11 @@ export function SyllabusSection({
   const t = useExtracted();
   const title = useSectionTitle(syllabus);
 
-  const showQuestions = syllabus.subjects.every(
-    (subject) => subject.questions !== null && subject.questions > 0,
-  );
+  const showQuestions =
+    syllabus.subjects.some(({ questions }) => (questions ?? 0) > 0) &&
+    syllabus.subjects.every(
+      ({ questions, writtenPart }) => writtenPart !== undefined || (questions ?? 0) > 0,
+    );
 
   const isModule = namesModules(syllabus.goal.kind);
 

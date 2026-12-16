@@ -12,12 +12,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -37,7 +34,7 @@ import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMathAnswer
-import com.zoonk.android.ui.richtext.RichTextLine
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 
@@ -134,7 +131,16 @@ fun QuestionExplain(
     val right = checked.rightAnswer()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        if (right.listed) ListedAnswer(right.answer, checked.question, checked.words, reading)
+        if (right.listed) {
+            AnswerLine(
+                R.string.questions_right_answer,
+                right.answer,
+                checked.question,
+                checked.words,
+                reading,
+                labelStyle = MaterialTheme.typography.titleSmall.toSpanStyle(),
+            )
+        }
         MatchFirstTries(checked.question, checked.answer)
         checked.feedback.explanation?.let { ItemText(it, style = reading) }
         WorkedSteps(checked.workedSteps)
@@ -175,24 +181,6 @@ fun verdict(
     }
 
 @Composable
-private fun ListedAnswer(
-    answer: Answer?,
-    question: Question,
-    words: TrueFalseWords,
-    style: TextStyle,
-) {
-    val text = answerText(answer, question, words) ?: return
-    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            stringResource(R.string.verdict_right_answer),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        if (answer is Answer.Text) Text(text, style = style) else ItemLine(text, style = style)
-    }
-}
-
-@Composable
 fun ReviewedAnswerPair(
     given: Answer,
     correct: Answer,
@@ -221,21 +209,12 @@ fun AnswerLine(
     words: TrueFalseWords,
     style: TextStyle,
     formattedAnswer: String? = null,
+    labelStyle: SpanStyle = SpanStyle(),
 ) {
     val text = answerText(answer, question, words, formattedAnswer) ?: return
-    val (before, after) = stringResource(label, ANSWER_MARK).split(ANSWER_MARK).let { it.first() to it.getOrElse(1) { "" } }
     val shown = if (answer is Answer.Text) SpokenText(AnnotatedString(text)) else itemLine(text)
-    val muted = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val line =
-        buildAnnotatedString {
-            withStyle(muted) { append(before) }
-            append(shown.text)
-            withStyle(muted) { append(after) }
-        }
-    RichTextLine(SpokenText(line, shown.spoken?.let { before + it + after }), Modifier, style)
+    FeedbackLine(label, shown, label = labelStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant), style = style)
 }
-
-private const val ANSWER_MARK = "\uE000"
 
 /** An answer in words: an option's, steps in their order, pairs, a number with its unit. */
 @Composable

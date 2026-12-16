@@ -60,7 +60,10 @@ fun PlanSyllabusSection(
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
-        val questions = maxWidth >= QUESTIONS_FROM && !stackNote && syllabus.subjects.all { (it.questions ?: 0) > 0 }
+        val questions =
+            maxWidth >= QUESTIONS_FROM && !stackNote &&
+                syllabus.subjects.any { (it.questions ?: 0) > 0 } &&
+                syllabus.subjects.all { it.writtenPart != null || (it.questions ?: 0) > 0 }
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {

@@ -82,8 +82,7 @@
   "verdict_count_of": "7337cb069067b38d2dcd1d605ce9db3017ec9c059a3d1a64245fa4faa6c1d588",
   "verdict_explain": "0caf278be13a7ed6b5dd0f0fed0dc33164e94b1712852ee33344cea792826643",
   "verdict_fixed": "f2af0061f775f1ad7643c2df17ae5106a6ae196671819b546ed8bafc6560e065",
-  "verdict_missing": "630f391a7422bd467113c441778b65e0c88f2e1b52c189a883fb775ee67404ed",
-  "verdict_right_answer": "7c5fd705233e0f0ef1b3399aaccb29a0a628c684b5fe74c522e286b1fa2377ea",
+  "verdict_missing": "aa1db6b8f444faf89eaef96dd900df58638cc8c32af696de3910d6ae30a98fb2",
   "verdict_saved": "d1f9230b5d4eb0003b5ca1f4dd98dd4e01b160deca7672525f5e54446911d6e6",
   "verdict_saved_said": "deae27b228cb3e5760e5e1feeb2ec6e67308c53c79d28a8065e8feeebeb5a422",
   "verdict_streak": "43af75562f155edccfa2c24bf26ae5a4477d1e65f7504e3d373843aae71802b9",
@@ -191,8 +190,7 @@
     <string name="player_not_saved_description">Niektóre odpowiedzi nie są jeszcze zapisane. Będziemy dalej próbować je zapisać, dopóki lekcja jest otwarta.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Jednostka: %1$s</string>
-    <string name="verdict_right_answer">Prawidłowa odpowiedź:</string>
-    <string name="verdict_missing">Brakuje:</string>
+    <string name="verdict_missing">Brakuje: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Zapisano</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

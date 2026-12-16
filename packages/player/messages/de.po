@@ -926,14 +926,6 @@ msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnVa
 msgstr "{title}: {rowLabel} ({rowValues}) an der Seite, {columnLabel} ({columnValues}) oben, jedes Feld zeigt das Produkt."
 
 #: src/activities/combination-grid/grid-board.tsx
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-msgctxt "3nOd8f"
-msgid "Your answer:"
-msgstr "Deine Antwort:"
-
-#: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
 msgstr "Feld {number}, {row} und {column}: leer"
@@ -1008,11 +1000,6 @@ msgstr "Ein Gespräch: {scene}. Wähle die passende Antwort."
 msgctxt "acVN1T"
 msgid "Hear the best reply"
 msgstr "Beste Antwort anhören"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-msgctxt "HArSl0"
-msgid "Best reply:"
-msgstr "Beste Antwort:"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
@@ -1105,11 +1092,6 @@ msgstr "Ein Lösungsweg in {count} Schritten. Ein Schritt ist falsch; wähle ihn
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "Schritt {number} ist falsch."
-
-#: src/activities/find-error/find-error-explain.tsx
-msgctxt "psOwvR"
-msgid "Corrected:"
-msgstr "Korrigiert:"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
@@ -1373,13 +1355,6 @@ msgstr "Stelle {number}:"
 msgctxt "uilHxe"
 msgid "Pick a name"
 msgstr "Bezeichnung auswählen"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-#: src/activities/pattern-table/pattern-row.tsx
-msgctxt "QAJ_Tl"
-msgid "Correct answer:"
-msgstr "Richtige Antwort:"
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "vjLo-k"
@@ -2605,6 +2580,11 @@ msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "Die Abfrage hat zu viele Zeilen zurückgegeben. Fehlt bei einer Tabellenverknüpfung die Bedingung?"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "mKmkGy"
+msgid "Select fewer columns or give them shorter names."
+msgstr "Wähle weniger Spalten aus oder gib ihnen kürzere Namen."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Die Abfrage hat länger als {seconds} Sekunden gedauert und wurde gestoppt."
@@ -2690,11 +2670,6 @@ msgstr "Schritt {current} von {total}."
 msgctxt "LjV93h"
 msgid "Your first pick: <choice></choice>"
 msgstr "Deine erste Auswahl: <choice></choice>"
-
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "5SURVE"
-msgid "Right:"
-msgstr "Richtig:"
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
@@ -2964,12 +2939,6 @@ msgstr "Übersetze"
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Ordne die Paare zu."
-
-#. Starts the explanation of why the learner's answer is wrong.
-#: src/components/not-quite-lead.tsx
-msgctxt "Ilqo6R"
-msgid "Not quite:"
-msgstr "Das stimmt so nicht:"
 
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
@@ -3252,22 +3221,6 @@ msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Wir konnten es gerade nicht erklären. Versuch es gleich noch einmal."
 
 #: src/lesson/feedback/lesson-explain.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "Richtige Antwort:"
-
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "Auch richtig:"
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "Schreibweise:"
-
-#: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
 msgid "Correct answer"
 msgstr "Richtige Antwort"
@@ -3276,16 +3229,6 @@ msgstr "Richtige Antwort"
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
 msgstr "{met} von {total, plural, =0 {# Kernpunkten} one {# Kernpunkt} other {# Kernpunkten}}"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "usytt1"
-msgid "Stated:"
-msgstr "Genannt:"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "Fehlt:"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"

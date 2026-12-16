@@ -88,7 +88,7 @@ const KEEPS_SHAPE = "@lg:whitespace-pre";
 
 /**
  * A numbered line. In a narrow block it wraps, its extra rows marked under its number and starting
- * at the line's own `indent`; in a wide one it keeps its shape. Its `tone` starts after its number.
+ * two columns past the line's `indent`; in a wide one it keeps its shape. Its `tone` starts after its number.
  * `spoken` is what a screen reader says for it (`useSpokenCode`), in place of its code; a line of
  * fields leaves it out and labels its fields.
  */
@@ -96,7 +96,7 @@ export function CodeLine({
   children,
   className,
   field = false,
-  indent = 0,
+  indent,
   number,
   spoken,
   tone = "plain",
@@ -130,7 +130,7 @@ export function CodeLine({
           tone === "error" && "bg-destructive/10",
         )}
       >
-        <div style={wrapIndent(indent)}>{children}</div>
+        <div style={indent === undefined ? undefined : wrapIndent(indent)}>{children}</div>
       </div>
 
       {spoken !== undefined && <span className="sr-only select-none">{spoken}</span>}
@@ -195,7 +195,7 @@ export function CodeFrame({
       <div
         className={cn(
           "grid w-full min-w-full grid-cols-[max-content_minmax(0,1fr)] @lg:w-max",
-          variant === "inset" ? "pr-2 pb-1" : "py-2.5 pr-3",
+          variant === "inset" ? "pr-2 pb-1" : "py-1.5 pr-1.5",
         )}
         data-slot="code-lines"
       >
@@ -259,9 +259,6 @@ export function CodeListing(props: CodeListingProps) {
   );
 }
 
-/** With no line numbers to carry a wrapped line's arrows, its extra rows start this far in. */
-const SNIPPET_HANG = 2;
-
 /**
  * Code inside something the learner presses or reads in one line, such as an answer option: no
  * scroller and no line numbers, each line wrapped with its extra rows indented after an arrow, as a
@@ -299,7 +296,7 @@ export function CodeSnippet({ code, language }: { code: string; language: string
             className="relative block wrap-anywhere whitespace-pre-wrap"
             data-slot="code-snippet-line"
             key={key}
-            style={wrapIndent(indent, SNIPPET_HANG)}
+            style={wrapIndent(indent)}
           >
             <CodeTokens tokens={tokens} />
             <SnippetContinuationMarks indent={indent} />
@@ -315,13 +312,19 @@ export function CodeSnippet({ code, language }: { code: string; language: string
  * a longer one splits where a code line would, its pieces ending flush with the column.
  */
 export function InlineCode({ children }: { children: React.ReactNode }) {
-  return (
+  const chip = (
     <code
-      className="bg-muted text-foreground rounded-sm px-1 py-0.5 font-mono text-[0.85em] leading-tight wrap-break-word"
+      className="bg-muted text-foreground rounded-sm box-decoration-clone px-0.5 py-0.5 font-mono text-[0.85em] leading-tight wrap-anywhere"
       translate="no"
     >
       {typeof children === "string" ? withWordBreakPoints(children) : children}
     </code>
+  );
+
+  return typeof children === "string" && children.length <= 24 && children.includes(" ") ? (
+    <span className="inline-block max-w-full">{chip}</span>
+  ) : (
+    chip
   );
 }
 

@@ -8,7 +8,6 @@ import { CHECKPOINT_QUESTIONS, SHORT_TRICKSTER_QUESTIONS } from "../checkpoints/
 import { requestStopQuestions } from "../checkpoints/stop-questions";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
-import { type MockShape } from "../exams/mocks/mock-contract";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -27,6 +26,7 @@ import {
 import { type StopBlockPlan, planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
 import { getStopOpening } from "./_utils/stop-opening";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
+import { writeMockStop } from "./_utils/write-mock-stop";
 import { changedStop, writeStop } from "./_utils/write-stop";
 import { type StartStopInput, type StartStopResult } from "./stop-action-contract";
 
@@ -96,12 +96,6 @@ async function planTarget({
   }
 
   return review?.status === "todo" ? planReviewBlock({ facts, goal }) : "changed";
-}
-
-function askForMockPaper({ goal, paper }: { goal: Goal; paper: MockShape }): Promise<void> {
-  return writeLearnerChange({ userId: goal.userId }, (tx) =>
-    oweMockPaper({ goal, paper, planned: true, tx }),
-  );
 }
 
 async function passOver({
@@ -186,13 +180,26 @@ async function answerRefusal({
       return refusal;
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, facts, plan, target });
-    case "preparing":
-      await askForMockPaper({ goal, paper: refusal.paper });
+    case "preparing": {
+      const result = await writeMockStop(
+        { facts, goal, input: attempt.input },
+        async (tx, current) => {
+          await oweMockPaper({ goal: current.goal, paper: refusal.paper, planned: true, tx });
+          return { status: "requested" as const };
+        },
+      );
+
+      if (result.status === "stale") {
+        return changedStop(attempt.input);
+      }
+
+      revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
 
       return {
         status: "writingNeeded",
         writing: { goalId: goal.id, kind: "mock", paper: mockPaperKey(refusal.paper) },
       };
+    }
 
     case "blockFinished":
     case "notFound":
@@ -290,7 +297,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
 
     return refusal.status === "ready"
       ? answerChanged({ goal })
-      : answerRefusal({ attempt, facts, plan, refusal, target });
+      : answerRefusal({ attempt: { ...attempt, goal }, facts, plan, refusal, target });
   }
 
   if (error) {
