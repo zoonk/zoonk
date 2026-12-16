@@ -85,7 +85,8 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
                 // Name review render classes *Screenshots or *Shots and run them with -Pzoonk.shots=<folder>.
                 if (shots.isEmpty()) test.exclude("**/*Screenshots.class", "**/*Shots.class")
-                test.systemProperty("zoonk.shots", shots)
+                // Each module draws in a folder of its own: modules run in separate processes, so two using one name would overwrite each other unseen.
+                test.systemProperty("zoonk.shots", if (shots.isEmpty()) "" else shots + path.replace(':', '/'))
                 test.systemProperty("zoonk.drawOnly", drawOnly)
                 // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).
                 test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))

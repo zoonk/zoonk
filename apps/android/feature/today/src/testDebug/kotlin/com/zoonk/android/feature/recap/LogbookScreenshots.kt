@@ -29,7 +29,7 @@ import java.io.File
 
 /**
  * Review screenshots of the weekly summary, `-Pzoonk.shots=<folder>`: the `weekly-recap` fixture, or a real recap
- * saved as `recap.json` (GET /v1/me/weekly-recap) in that folder.
+ * saved as `recap.json` (GET /v1/me/weekly-recap) in this module's folder there.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

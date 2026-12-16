@@ -33,6 +33,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.mock.result.SPEAKING
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -52,8 +53,11 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.ZoneOffset
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.toJavaInstant
 
 /** Review screenshots of the mock runner, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
@@ -69,6 +73,9 @@ class MockRunnerScreenshots {
     val folder = TemporaryFolder()
 
     private val shots = System.getProperty("zoonk.shots").orEmpty()
+
+    private val now = Clock.System.now()
+    private val deadline = "${now + 1.hours}"
 
     @Before
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", shots.isNotEmpty())
@@ -125,7 +132,12 @@ class MockRunnerScreenshots {
     @Test
     @Config(qualifiers = "w360dp-h740dp-night-xxhdpi")
     fun unsureTipForwardOnlyDark() =
-        capture("mock-unsure-tip-forward-only-dark", navigatedMock(FORWARD_ONLY), dark = true, popup = true) {
+        capture(
+            "mock-unsure-tip-forward-only-dark",
+            navigatedMock(FORWARD_ONLY, currentSection(deadline = deadline)),
+            dark = true,
+            popup = true,
+        ) {
             openTip()
         }
 
@@ -155,7 +167,7 @@ class MockRunnerScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun timeUp() = capture("mock-time-up", runningMock(current = currentSection(deadline = "${Clock.System.now() - 1.minutes}")))
+    fun timeUp() = capture("mock-time-up", runningMock(current = currentSection(deadline = "${now - 1.minutes}")))
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -187,6 +199,7 @@ class MockRunnerScreenshots {
             runningMock(
                 current =
                     currentSection(
+                        deadline = deadline,
                         questions =
                             question(
                                 ITEM_ONE,
@@ -339,10 +352,11 @@ class MockRunnerScreenshots {
 
     private fun paced(answered: Int): com.zoonk.api.models.MockExam {
         val items = (0 until 10).map { "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c%02d".format(it) }
-        val pace = """{"essaySeconds":0,"questionSeconds":120,"startedAt":"${Clock.System.now() - 10.minutes}"}"""
+        val pace = """{"essaySeconds":0,"questionSeconds":120,"startedAt":"${now - 10.minutes}"}"""
         return runningMock(
             current =
                 currentSection(
+                    deadline = deadline,
                     questions = items.mapIndexed { index, item -> question(item, index + 1, "What is $index + 1?") }.joinToString(","),
                     drafts =
                         items.take(answered).joinToString(",") {
@@ -357,21 +371,21 @@ class MockRunnerScreenshots {
 
     private fun expiredMock() = runningMock(extra = """"status":"expired"""")
 
-    private fun timedOut() = runningMock(current = currentSection(deadline = "${Clock.System.now() - 1.minutes}"))
+    private fun timedOut() = runningMock(current = currentSection(deadline = "${now - 1.minutes}"))
 
     /** A break after the first section, the last one ahead: no sections aside. */
     private fun onBreakBeforeOneSection() =
         runningMock(
             current = "null",
             extra =
-                """"breakUntil":"${Clock.System.now() + 9.minutes}",
+                """"breakUntil":"${now + 9.minutes}",
                 "sections":[{"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":0,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"current","tools":"Pen and paper"}]""",
         )
 
     /** A speaking section, its second task still to do; with [paper] `null`, before it starts. */
     private fun speakingSection(paper: String = SPEAKING.replaceFirst("\"completed\"}]}", "\"ready\"}]}")) =
         runningMock(
-            current = currentSection(questions = "", kind = "\"speaking\""),
+            current = currentSection(questions = "", deadline = deadline, kind = "\"speaking\""),
             extra =
                 """
                 "speaking":$paper,
@@ -380,13 +394,14 @@ class MockRunnerScreenshots {
                 """.trimIndent(),
         )
 
-    private fun onBreak() = runningMock(current = "null", extra = """"breakUntil":"${Clock.System.now() + 9.minutes}"""")
+    private fun onBreak() = runningMock(current = "null", extra = """"breakUntil":"${now + 9.minutes}"""")
 
     /** The first question answered and the second marked not sure, from the drafts the server kept. */
     private fun answered() =
         runningMock(
             current =
                 currentSection(
+                    deadline = deadline,
                     drafts =
                         """{"answer":{"selectedIndex":0},"durationMs":4000,"flagged":false,"itemId":"$ITEM_ONE"},
                         {"answer":null,"durationMs":2000,"flagged":true,"itemId":"$ITEM_TWO"}""",
@@ -398,6 +413,7 @@ class MockRunnerScreenshots {
         runningMock(
             current =
                 currentSection(
+                    deadline = deadline,
                     drafts =
                         """{"answer":{"selectedIndex":0},"durationMs":4000,"flagged":true,"itemId":"$ITEM_ONE"},
                         {"answer":null,"durationMs":2000,"flagged":true,"itemId":"$ITEM_TWO"}""",
@@ -431,7 +447,10 @@ class MockRunnerScreenshots {
                     }
                 }
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
-                CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                CompositionLocalProvider(
+                    LocalClock provides java.time.Clock.fixed(now.toJavaInstant(), ZoneOffset.UTC),
+                    LocalLayoutDirection provides layoutDirection,
+                ) {
                     Surface { MockScreen(AppRoute.Mock(RUN_BLOCK), app, rememberAppNavigator(), store) }
                 }
             }
