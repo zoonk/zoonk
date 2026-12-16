@@ -78,7 +78,6 @@ struct TestOffer: View {
             TestOfferCardView(card: card, isPicked: false, picks: false)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .rowInsets(.all, 4)
       }

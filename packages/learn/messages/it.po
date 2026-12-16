@@ -5193,6 +5193,8 @@ msgstr "La tua preparazione"
 
 #: src/journey/standing-sheet.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/today/today-screen.tsx
+#: src/today/today-shell.tsx
 msgctxt "dcRwV1"
 msgid "Your progress"
 msgstr "I tuoi progressi"
@@ -12870,12 +12872,6 @@ msgstr "Le tue prossime lezioni"
 msgctxt "xE9m04"
 msgid "Building your {goal} plan"
 msgstr "Stiamo creando il tuo piano per {goal}"
-
-#: src/today/today-screen.tsx
-#: src/today/today-shell.tsx
-msgctxt "32z8oG"
-msgid "Your week"
-msgstr "La tua settimana"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx

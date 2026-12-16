@@ -2,7 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 /** `label` replaces the line's prefix from `labels`; `null` drops it. */
 export type DiffLine = {
-  kind: "added" | "context" | "removed";
+  kind: "added" | "context" | "removed" | "result";
   label?: string | null;
   lang?: string;
   text: React.ReactNode;
@@ -15,12 +15,14 @@ const LINE_CLASS: Readonly<Record<DiffLine["kind"], string>> = {
   added: "bg-success/12 text-success-text",
   context: "text-muted-foreground",
   removed: "bg-destructive/12 text-destructive-text",
+  result: "bg-success/12 text-success-text",
 };
 
 const NEUTRAL_CLASS: Readonly<Record<DiffLine["kind"], string>> = {
   added: "text-foreground",
   context: "text-muted-foreground",
   removed: "text-muted-foreground",
+  result: "text-foreground",
 };
 
 /** Bad news isn't a mistake, so it takes the warning's amber; pink means wrong. */
@@ -41,6 +43,7 @@ const LINE_SIGN: Readonly<Record<DiffLine["kind"], string>> = {
   added: "+ ",
   context: "",
   removed: "− ",
+  result: "✓ ",
 };
 
 export function DiffLines({
@@ -74,7 +77,7 @@ export function DiffLines({
           )}
           <span className="min-w-0">
             {line.kind !== "context" && line.label !== null && (
-              <span className="sr-only">{`${line.label ?? labels[line.kind]}: `}</span>
+              <span className="sr-only">{`${line.label ?? labels[line.kind === "result" ? "added" : line.kind]}: `}</span>
             )}
             <span
               className={cn(

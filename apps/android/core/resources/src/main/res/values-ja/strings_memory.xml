@@ -16,6 +16,7 @@
   "memory_empty": "832a27ab480d416effdaae27c021f4526f5fade45d561252b87b8c133bf33f75",
   "memory_fact_options": "e5bb3c26713e462936e15834e0a30af70a07e90976ee1f2fc4fd9c763df2d0ee",
   "memory_fact_source": "cafdccf2da60313b82efdec8fb2272c05d4d640bf3fe57ea3b858b3977b7568e",
+  "memory_removed": "23e2bd02ecc3b41b3160b0e460d1ed6d2dd9c2fa7dcb50dc5cc630642cc6cb89",
   "memory_save_failed": "5559ecf6ba3ffb331fc7a16e9753087b5922089b178930db5dd1daa852cf158a",
   "memory_source_call": "a0cbecf395171f63656c4f5f5737e7eec8f117afa75b233e759bac17865645ac",
   "memory_source_chat": "0ea68b3e634f578522feef39e7aa457dd5b46a5870c96cb756c72268ebfeaf6e",
@@ -58,6 +59,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">実際の状況に合うように書き直してください。</string>
     <string name="memory_edit_label">Zoonkが覚えていること</string>
+    <string name="memory_removed">メモリから削除しました</string>
     <string name="memory_updated">メモリを更新しました：</string>
     <plurals name="memory_updated_more">
         <item quantity="other">さらに%d件の変更</item>

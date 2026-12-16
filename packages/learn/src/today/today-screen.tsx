@@ -134,7 +134,7 @@ function TodayPage({
       <PageWithAside
         aside={aside}
         asideClassName={TODAY_ASIDE_CLASS}
-        asideLabel={t("Your week")}
+        asideLabel={t("Your progress")}
         asideRef={asideRef}
         bottomBar={action}
       >

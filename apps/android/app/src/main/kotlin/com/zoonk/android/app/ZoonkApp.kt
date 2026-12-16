@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -98,6 +99,7 @@ import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
@@ -120,10 +122,16 @@ import com.zoonk.android.navigation.rememberStoryHost
 import com.zoonk.android.navigation.screen
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.code.LocalCodeLanguages
+import com.zoonk.android.ui.components.Belt
+import com.zoonk.android.ui.components.BeltMark
 import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.LocalNotFoundSearch
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.NotFoundSearch
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
@@ -277,10 +285,20 @@ fun AppShell(
         )
     val navigationSuiteType = navigationSuiteType(windowAdaptiveInfo(), navigator)
 
+    val search = LocalAppSearch.current
+    val buddy = summary?.buddy
+    val notFoundSearch =
+        remember(search, buddy, navigationSuiteType) {
+            search?.let {
+                NotFoundSearch(buddy?.look() ?: BuddyLook(), navigationSuiteType != NavigationSuiteType.None, it::open)
+            }
+        }
+
     CompositionLocalProvider(
         LocalSnackbarHostState provides snackbarHostState,
         LocalSnackbarAnchors provides snackbarAnchors,
         LocalNavigationSuiteType provides navigationSuiteType,
+        LocalNotFoundSearch provides notFoundSearch,
     ) {
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
@@ -583,7 +601,13 @@ private fun DrawerLearnerPlaces(
     StatsPage.entries.drop(1).forEach { page ->
         val isSelected = page.route == navigator.currentRoute
 
-        DrawerItem(stringResource(page.label), { NavigationIcon(page.icon.drawable(isSelected)) }, isSelected, null) {
+        val belt = summary?.level?.takeIf { page == StatsPage.Level }?.let { Belt.fromKey(it.color.value) }
+        DrawerItem(
+            stringResource(page.label),
+            { if (belt != null) BeltMark(belt, Modifier.width(24.dp)) else NavigationIcon(page.icon.drawable(isSelected)) },
+            isSelected,
+            null,
+        ) {
             navigator.open(page.route)
         }
     }

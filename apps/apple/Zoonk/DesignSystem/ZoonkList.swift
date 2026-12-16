@@ -270,8 +270,10 @@ private func pageColumnWidth(_ sizeClass: UserInterfaceSizeClass?, fillsRoom: Bo
 extension View {
   /// The learner's row, as main's `aria-current`: `muted` behind it, 10pt past the column's edges
   /// at every margin, a row a fold indents included.
-  func currentRow(_ isCurrent: Bool = true, keepsSeparators: Bool = false) -> some View {
-    modifier(CurrentRow(isCurrent: isCurrent, keepsSeparators: keepsSeparators))
+  func currentRow(_ isCurrent: Bool = true, keepsSeparators: Bool = false, fill: Color = .muted)
+    -> some View
+  {
+    modifier(CurrentRow(isCurrent: isCurrent, keepsSeparators: keepsSeparators, fill: fill))
   }
 
   /// The learner's pick among a few choices, as main's `ChoiceRows`: the pick's fill where the current
@@ -309,6 +311,7 @@ private struct RowHighlight: View {
 private struct CurrentRow: ViewModifier {
   let isCurrent: Bool
   let keepsSeparators: Bool
+  let fill: Color
 
   @Environment(\.rowIndent) private var rowIndent
   @Environment(\.hidesRowSeparators) private var hidesRowSeparators
@@ -321,7 +324,7 @@ private struct CurrentRow: ViewModifier {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
         if isCurrent {
-          RowHighlight(fill: .muted, leadingIndent: rowIndent)
+          RowHighlight(fill: fill, leadingIndent: rowIndent)
         }
       }
       .modifier(RowSeparators(hidden: hidesCurrentSeparators || hidesRowSeparators ? .all : []))

@@ -547,12 +547,6 @@ struct PlusStatusView: View {
           if let planDate {
             PlanDateReadout(date: planDate)
           }
-
-          if state == .unpaid {
-            Text("Your last renewal payment failed.", tableName: "Subscriptions")
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
         }
         .padding(.vertical, 8)
         .layoutBlock(.readout)
@@ -564,7 +558,7 @@ struct PlusStatusView: View {
         }
 
         if let web {
-          WebsiteRow(web: web)
+          WebsiteRow(web: web, besideStore: !isWebsite)
         }
 
         Button {
@@ -866,13 +860,26 @@ private struct PlanDateReadout: View {
 private struct SourceRow<Trailing: View>: View {
   let title: Text
   let systemImage: String
+  var status: PlanStatus.State?
   @ViewBuilder let trailing: Trailing
 
   var body: some View {
-    ListRow(title, valuePart: .declared) {
+    RowLayout(valuePart: .declared) {
       RowSymbol(systemImage)
-    } trailing: {
+        .foregroundStyle(.mutedForeground)
+    } words: {
+      title
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.foreground))
+        .layoutPart(.label, text: title)
+      if let status {
+        PlanStatus(state: status)
+          .layoutPart(.note)
+      }
+    } value: {
       trailing
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
         .layoutPart(.end, words: false)
     }
   }
@@ -881,6 +888,7 @@ private struct SourceRow<Trailing: View>: View {
 /// Plus bought on the website, which only the website changes.
 private struct WebsiteRow: View {
   let web: WebPlus
+  let besideStore: Bool
 
   var body: some View {
     SourceRow(
@@ -888,7 +896,7 @@ private struct WebsiteRow: View {
         "Through the website", tableName: "Subscriptions",
         comment:
           "On the subscription page, labels Plus bought on the Zoonk website, where it's managed."),
-      systemImage: "creditcard"
+      systemImage: "creditcard", status: besideStore && web.state == .unpaid ? .unpaid : nil
     ) {
       Link(destination: AccountLinks.subscription) {
         if web.state == .unpaid {
@@ -932,7 +940,6 @@ private struct UnpaidPlusView: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
 
       WebPlusSection(web: web, beside: false)

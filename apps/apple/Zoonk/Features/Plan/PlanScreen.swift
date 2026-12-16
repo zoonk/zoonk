@@ -551,7 +551,6 @@ private struct PlanRebuildNotice: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       .noticeCard()
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
   }

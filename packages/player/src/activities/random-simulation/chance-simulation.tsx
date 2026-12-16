@@ -4,7 +4,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { hashSeed } from "@zoonk/utils/seeded-random";
-import { RotateCcw } from "lucide-react";
+import { Play } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import {
@@ -46,6 +46,10 @@ function usePercent() {
     });
 }
 
+function hitShare(hits: boolean[]) {
+  return hits.length === 0 ? 0 : hits.filter(Boolean).length / hits.length;
+}
+
 export function ChanceSimulation({ answer, content, expected, labelId, phase }: ChanceProps) {
   const t = useExtracted();
   const format = useFormatNumber();
@@ -69,7 +73,7 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
 
   const shown = outcomes.slice(0, revealed);
   const hits = shown.map((outcome) => isHit(fields.model, outcome));
-  const share = hits.length === 0 ? 0 : hits.filter(Boolean).length / hits.length;
+  const share = hitShare(hits);
   const isDone = isChecked && shown.length === outcomes.length;
   const exact = computeActivityValue(content);
   const guess = guessValue(content, answer);
@@ -142,12 +146,12 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
           )}
 
           <Button onClick={() => setRunIndex(runIndex + 1)} size="lg" variant="outline">
-            <RotateCcw aria-hidden="true" />
+            <Play aria-hidden="true" />
             {t("Run again")}
           </Button>
         </div>
 
-        {!isChecked && (
+        {!isChecked && !answer && (
           <p className="text-muted-foreground absolute inset-0 flex items-center justify-center text-center text-sm">
             {t("Pick your guess, then check it to run the simulation.")}
           </p>

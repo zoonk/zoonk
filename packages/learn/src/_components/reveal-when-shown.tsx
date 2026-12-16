@@ -90,8 +90,10 @@ async function barRisen() {
  * learner gets.
  */
 export function RevealWhenShown({
+  fromTop = false,
   keepWhole,
 }: {
+  fromTop?: boolean;
   /** For a long board, reveal its end and keep these parts together where they pass the header. */
   keepWhole?: string;
 }) {
@@ -110,7 +112,13 @@ export function RevealWhenShown({
       frame = requestAnimationFrame(async () => {
         await barRisen();
 
-        if (!isGone) {
+        if (isGone) {
+          return;
+        }
+
+        if (fromTop) {
+          scrollerOf(panel).scrollTo({ top: 0 });
+        } else {
           reveal(panel, keepWhole);
         }
       });
@@ -124,7 +132,7 @@ export function RevealWhenShown({
         panel.style.removeProperty("margin-bottom");
       }
     };
-  }, [keepWhole]);
+  }, [fromTop, keepWhole]);
 
   return <span hidden ref={marker} />;
 }

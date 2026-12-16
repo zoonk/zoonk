@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type GoalNextSet, countSetStops, getSetMeterParts } from "../session/set-stops";
 import { DayMeter } from "../today/day-segments";
@@ -24,7 +25,7 @@ export function useSetProgressText() {
 /**
  * The set as a meter with one part per stop: done filled, the next a ring that fills as it's
  * answered, later ones on the track. The day's review has no part, a skipped stop leaves the meter,
- * and a set of one stop (a long task) draws none.
+ * and a single lesson keeps room for the rest of its set.
  */
 export function SetMeter({
   className,
@@ -34,12 +35,11 @@ export function SetMeter({
   next: Pick<GoalNextSet, "nextKey" | "set">;
 }) {
   const progressText = useSetProgressText();
+  const parts = getSetMeterParts(next);
 
-  return (
-    <DayMeter
-      className={className}
-      label={progressText(next.set.stops)}
-      parts={getSetMeterParts(next)}
-    />
-  );
+  if (next.set.title && parts.length < 2) {
+    return <div className={cn("h-1.5", className)} />;
+  }
+
+  return <DayMeter className={className} label={progressText(next.set.stops)} parts={parts} />;
 }

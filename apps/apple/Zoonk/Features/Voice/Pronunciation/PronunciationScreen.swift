@@ -164,7 +164,7 @@ private struct PronunciationRoundView: View {
           PronunciationSentenceView(
             listen: listen, grade: marked(state.grade, dispute: round.dispute),
             canListen: !isTakeOn,
-            cue: canRecord
+            cue: canRecord && !needsAccount(state)
               ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
               : nil
           )
@@ -215,6 +215,11 @@ private struct PronunciationRoundView: View {
   ) -> PronunciationRound.Grade? {
     guard let grade, !grade.isCorrect, dispute?.isDisputed == true else { return grade }
     return nil
+  }
+
+  private func needsAccount(_ state: PronunciationRound.SentenceState) -> Bool {
+    if case .ready(.limit(let limit)) = state { return limit.needsAccount }
+    return false
   }
 
   private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {
@@ -356,6 +361,8 @@ private struct PronunciationRoundView: View {
         .keyboardShortcut(.defaultAction)
         .practiceMainAction()
       }
+    case .ready where needsAccount(state):
+      EmptyView()
     case .ready:
       PracticeActionRow {
         if recorder.microphoneProblem != nil {
@@ -521,6 +528,8 @@ extension PronunciationRound.SentenceState {
 }
 
 private struct PronunciationResultView: View {
+  @AccessibilityFocusState private var isTitleFocused: Bool
+
   let isEmpty: Bool
   let nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
   let result: PronunciationRound.Result?
@@ -574,12 +583,9 @@ private struct PronunciationResultView: View {
 
   @ViewBuilder private var summary: some View {
     Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Practice done", tableName: "Voice")
-          .typeStyle(.section)
-      }
-      .listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
+      PageHeader(LocalizedStringResource("Practice done", table: "Voice"))
+        .accessibilityFocused($isTitleFocused)
+        .onAppear { isTitleFocused = true }
     }
 
     if let result {
@@ -671,7 +677,6 @@ private struct PronunciationEmpty: View {
       }
       .layoutBlock(.heading, text: title)
     }
-    .listRowBackground(Color.clear)
   }
 
   private var nothingScheduled: some View {
@@ -698,6 +703,5 @@ private struct PronunciationEmpty: View {
       }
       .layoutBlock(.heading, text: title)
     }
-    .listRowBackground(Color.clear)
   }
 }

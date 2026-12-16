@@ -181,7 +181,6 @@ private struct FeedbackForm: View {
 
             FeedbackTopics(topic: $store.topic)
           }
-          .listRowBackground(Color.clear)
         }
       } else if !isReport {
         Section {
@@ -190,7 +189,6 @@ private struct FeedbackForm: View {
             tableName: "Feedback"
           )
           .foregroundStyle(.mutedForeground)
-          .listRowBackground(Color.clear)
         }
       }
 

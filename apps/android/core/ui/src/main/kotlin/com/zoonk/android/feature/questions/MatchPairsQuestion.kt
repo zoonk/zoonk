@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
@@ -14,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPickKeys
+import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.revealWhenShown
 
 /**
@@ -60,6 +62,12 @@ fun MatchPairsQuestion(
         )
     val work = board.work
     val ended = check != null || (key != null && board.isComplete)
+
+    val page = LocalRevealPage.current
+    val checkedPairs = key != null && check != null
+    LaunchedEffect(checkedPairs) {
+        if (checkedPairs) page?.scroll?.scrollTo(0)
+    }
 
     fun tap(spot: MatchSpot) {
         val next = board.tap(spot)

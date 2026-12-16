@@ -41,6 +41,35 @@ async function answerRight() {
   await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
+async function reopenSql(query?: string) {
+  const sql = activityStep({ content: activityContentFixtures.sqlPlayground });
+  const lesson = buildLesson([sql, teachingStep("explanation"), teachingStep("check")]);
+
+  const resume = [
+    runAnswer({
+      answer: {
+        answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] },
+        kind: "activity",
+      },
+      stepId: sql.id,
+    }),
+  ];
+
+  const adapters = buildAdapters(lesson, {
+    startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+  });
+
+  renderLessonPlayer({ adapters, lesson, resume });
+
+  await page.getByRole("button", { name: "Previous screen" }).click();
+
+  await expect.element(page.getByText("Your result: 1 row")).toBeVisible();
+
+  expect(adapters.checkStep).not.toHaveBeenCalled();
+
+  return page.getByRole("textbox", { name: "Query" });
+}
+
 describe("coming back to a lesson", () => {
   it("keeps the summary after the last check with the checked answer one screen back", async () => {
     const check = teachingStep("check");
@@ -308,6 +337,20 @@ describe("coming back to a lesson", () => {
 
     await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
     expect(adapters.checkStep).not.toHaveBeenCalled();
+  });
+
+  it("reopens the saved SQL query read-only with the rows it returned", async () => {
+    const query = "SELECT 7 AS answer";
+    const editor = await reopenSql(query);
+
+    await expect.element(editor).toHaveAttribute("readonly");
+    await expect.element(editor).toHaveValue(query);
+  });
+
+  it("shows legacy rows without an empty query editor", async () => {
+    const editor = await reopenSql();
+
+    await expect.element(editor).not.toBeInTheDocument();
   });
 
   it("shows a reopened code runner's right output beside a program that prints it", async () => {

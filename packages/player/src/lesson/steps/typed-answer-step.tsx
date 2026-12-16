@@ -11,7 +11,7 @@ import { LessonQuestion } from "../_components/lesson-step-text";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isNumberAnswer } from "../_utils/number-answer";
 import { ExplainFirstButton } from "../controls/explain-first-button";
-import { ANSWER_LENGTH } from "../feedback/lesson-verdict";
+import { ANSWER_LENGTH } from "../feedback/lesson-correction";
 import { LessonAnswerField } from "./lesson-answer-field";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 

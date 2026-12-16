@@ -83,7 +83,6 @@ struct CompletedLessonsList: View {
           Section {
             CompletedLessonGroupChips(filter: chips, selection: $group)
           }
-          .listRowBackground(Color.clear)
         }
 
         rows(lessons, query: query)
@@ -131,7 +130,6 @@ struct CompletedLessonsList: View {
     default:
       ProgressView()
         .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
     }
   }
 

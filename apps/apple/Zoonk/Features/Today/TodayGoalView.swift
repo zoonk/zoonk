@@ -91,7 +91,7 @@ struct TodayGoalView: View {
     .modifier(LanguageTodayLoading(goal: view.goal))
     .environment(
       \.barHoldsMainAction,
-      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing)
+      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: view.next.isWriting)
     )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
@@ -282,7 +282,6 @@ struct TodayGoalView: View {
             answeredInsight = insight
           }
         }
-        .listRowBackground(Color.clear)
       }
     case .practice:
       TodayLanguagePracticeSection(view: view, language: language)
@@ -432,10 +431,19 @@ struct TodayGoalView: View {
   private func openMission(_ mission: StudyMission) {
     guard let opens = mission.opens else { return }
 
-    if let request = opens.stop {
-      start(request, as: .mission(mission.kind))
-    } else {
+    guard let request = opens.stop else {
       router.open(opens, goalID: view.goal.id)
+      return
+    }
+
+    if case .set(let next) = view.next,
+      let stop = next.stops.first(where: {
+        StopRequest($0, in: next, goalID: view.goal.id) == request
+      })
+    {
+      start(stop, as: .mission(mission.kind))
+    } else {
+      start(request, as: .mission(mission.kind))
     }
   }
 
