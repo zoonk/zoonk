@@ -52,15 +52,24 @@ function toIdentifiers(tasks: MockTask[]): string[] | null {
   return ids.every((id) => id !== undefined) && new Set(ids).size === ids.length ? ids : null;
 }
 
-function toMaxima(grading: MockTask["grading"]): string {
-  return JSON.stringify(
-    (grading?.criteria ?? [])
-      .map((criterion) => criterion.points ?? 0)
-      .toSorted((first, second) => first - second),
-  );
+function toMaxima(grading: MockTask["grading"]): number[] {
+  return (grading?.criteria ?? []).map((criterion) => criterion.points ?? 0);
 }
 
-/** A sheet whose criteria give other maxima is a correction, so only the same scale picks the richer. */
+/** Whether every criterion maximum of `read` has its own match among `stored`'s. */
+function isAmongMaxima({ read, stored }: { read: number[]; stored: number[] }): boolean {
+  const left = [...stored];
+
+  return read.every((points) => {
+    const index = left.indexOf(points);
+    return index !== -1 && left.splice(index, 1).length > 0;
+  });
+}
+
+/**
+ * A sheet whose criteria give other maxima is a correction. One whose maxima are all among the
+ * stored sheet's read the same scale and the check dropped the rest, so the richer of the two stays.
+ */
 function keepStoredGrading({
   read,
   stored,
@@ -72,7 +81,9 @@ function keepStoredGrading({
     return read?.criteria.length ? read : (stored ?? read);
   }
 
-  return toMaxima(read) === toMaxima(stored) ? saysMore({ read, stored }) : read;
+  return isAmongMaxima({ read: toMaxima(read), stored: toMaxima(stored) })
+    ? saysMore({ read, stored })
+    : read;
 }
 
 function keepStoredTask({ read, stored }: { read: MockTask; stored: MockTask }): MockTask {

@@ -209,6 +209,33 @@ describe(keepStoredFacts, () => {
     expect(task?.grading).toStrictEqual(corrected);
   });
 
+  it("keeps every stored criterion when a re-read of the same notice confirmed only some of them", () => {
+    const full = {
+      ...sheet(),
+      criteria: [...sheet().criteria, { ...sheet().criteria[0]!, id: "notation", points: 1 }],
+    };
+
+    const stored = content({
+      conditions: mock([
+        PAPER[0]!,
+        { ...PAPER[1]!, tasks: [writtenTask("21", { grading: full, points: 4 })] },
+      ]),
+    });
+
+    const read = content({
+      conditions: mock([
+        PAPER[0]!,
+        { ...PAPER[1]!, tasks: [writtenTask("21", { grading: sheet(), points: 4 })] },
+      ]),
+    });
+
+    const [task] =
+      keepStoredFacts({ isCited: () => true, read, stored }).structure.mock?.sections[1]?.tasks ??
+      [];
+
+    expect(task?.grading).toStrictEqual(full);
+  });
+
   it("keeps an adaptive exam adaptive when a re-read of the same notice didn't confirm it", () => {
     const stored = content({ conditions: { ...mock(PAPER), adaptive: true } });
     const read = content({ conditions: mock([{ ...PAPER[0]!, minutes: null }, PAPER[1]!]) });
