@@ -1,10 +1,4 @@
-import {
-  captureException,
-  captureMessage,
-  httpIntegration,
-  init,
-  postgresIntegration,
-} from "@sentry/nextjs";
+import { captureException, captureMessage, httpIntegration, init } from "@sentry/nextjs";
 import { registerFailureReporter } from "@zoonk/utils/logger";
 import { getSentryPrivacyOptions, sendFailureReport } from "@zoonk/utils/sentry";
 
@@ -19,27 +13,28 @@ const IGNORED_SPANS = [
   /^resolve segment modules$/u,
   /^hook (?:before|after) /u,
   /^step\.(?:hydrate|dehydrate)$/u,
+  /^prisma:client:(?:compile|operation|serialize)$/u,
   { op: /^cache\.(?:get|put)$/u },
 ];
 
 /**
  * Next's own request span is a trace's root, named by its route: Sentry's incoming request span
- * would sit above it, named only by its method. The `pg` driver times each statement, so Prisma's
- * spans for the same statements would only repeat them. The pool's connect spans, one per
- * statement, are left out too: a wait for a free connection then shows only as a slower span
- * around the statement, or as the error when the wait times out.
+ * would sit above it, named only by its method. Prisma times each statement and its first
+ * connection. The `pg` driver's spans would repeat the statements, and Sentry gets them by
+ * rewriting modules as they load: hooks on every module a fresh server resolves and loads, and a
+ * hash of every file, so that injection stays off.
  */
 export function startSentryServer() {
   init({
     ...getSentryPrivacyOptions(),
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    enableRuntimeChannelInjection: false,
     ignoreSpans: IGNORED_SPANS,
     integrations: (defaults) => [
-      ...defaults.filter(({ name }) => name !== "Prisma"),
+      ...defaults,
       // On Vercel the SDK flushes after every response, so per-request sessions and client reports
       // would each cost a request to Sentry. Errors and sampled traces still go.
       httpIntegration({ disableIncomingRequestSpans: true, sessions: false }),
-      postgresIntegration({ ignoreConnectSpans: true }),
     ],
     sendClientReports: false,
     tracesSampleRate: 0.1,
