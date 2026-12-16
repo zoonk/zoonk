@@ -56,6 +56,21 @@ describe("reading a diff", () => {
   });
 });
 
+describe("words a change puts on a screen", () => {
+  it("asks about them on every platform, and not in tests", () => {
+    assert.deepEqual(
+      names([
+        file("packages/learn/src/shell/level-link.tsx", ['<span>{t("Yellow")}</span>']),
+        file("apps/apple/Zoonk/Navigation/ShellToolbar.swift", ["Text(belt.shortTitle)"]),
+        file("apps/android/core/ui/src/main/kotlin/Belt.kt", ["Text(stringResource(belt.label))"]),
+        file("apps/apple/ZoonkTests/ShellTests.swift", ['Text("Yellow")']),
+        file("apps/android/core/ui/src/test/kotlin/BeltTest.kt", ['Text("Yellow")']),
+      ]),
+      ["Words on a screen 1", "Words on a screen 1", "Words on a screen 1"],
+    );
+  });
+});
+
 describe("files that never belong in a commit", () => {
   it("blocks edits to an external skill unless a skills update rewrites the lock", () => {
     const edit = file(".agents/skills/workflow/SKILL.md", ["- a lesson learned here"]);
