@@ -12,7 +12,6 @@ import { AnswersSaveError } from "../../_components/save-error";
 import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
-import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSupport } from "../../questions/item-text";
 import {
   QuestionInputs,
@@ -122,7 +121,7 @@ export function PlacementQuestionScreen({
   total: number;
   trueFalseLabels?: TrueFalseLabels;
 }) {
-  const [value, setValue] = useState<PlacementAnswer | null>(() => initialOrderAnswer(question));
+  const [value, setValue] = useState<PlacementAnswer | null>(null);
   const clock = useQuestionClock();
   // A saved answer opens the next question as a new screen (keyed by its item), so a send kept
   // here never saved.

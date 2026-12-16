@@ -57,7 +57,6 @@ import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.TrackQuestionTime
-import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.warmup.ReadyHold
 import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.VisitOf
@@ -184,14 +183,7 @@ internal fun ColumnScope.PlacementQuestion(
 ) {
     var draftJson by rememberSaveable { mutableStateOf<String?>(null) }
     val locked = pending || onRetry != null
-    val answer =
-        if (onRetry !=
-            null
-        ) {
-            heldAnswer
-        } else {
-            draftJson?.let { Json.decodeFromString(Answer.serializer(), it) } ?: item.initialAnswer
-        }
+    val answer = if (onRetry != null) heldAnswer else draftJson?.let { Json.decodeFromString(Answer.serializer(), it) }
     val setAnswer = { picked: Answer? -> draftJson = picked?.let { Json.encodeToString(Answer.serializer(), it) } }
     var sender by rememberSaveable { mutableStateOf<PlacementSender?>(null) }
     val clock = remember(item.itemId) { QuestionClock(SystemClock::elapsedRealtime) }

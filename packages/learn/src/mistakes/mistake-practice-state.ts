@@ -5,7 +5,6 @@ import { type FinishMistakePracticeResult } from "@zoonk/core/mistakes/finish-mi
 import { type MistakePracticeResult } from "@zoonk/core/mistakes/get-mistake-practice";
 import { type QuestionAnswer } from "@zoonk/core/sessions/contract";
 import { type TaskSegment } from "../_components/task-header";
-import { initialOrderAnswer } from "../questions/initial-order-answer";
 import { type SpokenDispute, isDisputed, openSpokenDispute } from "../speech/spoken-dispute";
 import { type AnswerSender, isIdeaFirst, isUnchangedAnswer } from "./drill/drill-types";
 
@@ -141,7 +140,7 @@ function getOpeningPhase(step: PracticeStep | null | undefined): PracticePhase {
 
   return step.firstOfEntry && step.entry.ideasFirst && isIdeaFirst(step.entry.drill)
     ? { kind: "idea" }
-    : { kind: "answering", selected: initialOrderAnswer(step.question) };
+    : { kind: "answering", selected: null };
 }
 
 /** An empty run still ends through its finish, so a day's block with nothing left completes. */
@@ -244,13 +243,7 @@ function changeDispute(
 export function practiceReducer(state: PracticeState, action: PracticeAction): PracticeState {
   switch (action.type) {
     case "start":
-      return {
-        ...state,
-        phase: {
-          kind: "answering",
-          selected: initialOrderAnswer(state.steps[state.index]?.question),
-        },
-      };
+      return { ...state, phase: { kind: "answering", selected: null } };
     case "select":
       return state.phase.kind === "answerFailed" &&
         isUnchangedAnswer(action.answer, state.phase.answer)
