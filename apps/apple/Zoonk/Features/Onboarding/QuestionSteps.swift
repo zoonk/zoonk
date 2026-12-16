@@ -357,7 +357,6 @@ struct StepHeader: View {
 
         below
       }
-      .listRowBackground(Color.clear)
     }
     // Main's step reads on from its heading, a row's room below it, not a section's.
     .sectionSpacing(0)
@@ -1185,7 +1184,6 @@ private struct DateQuestion: View {
             DateLeaf(isoDate: day, size: .page, today: PlanDate.today())
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
     } buttons: {

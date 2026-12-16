@@ -34,6 +34,9 @@ private val NUMPAD_PICK_KEYS =
         Key.NumPad0,
     )
 
+/** The digit a learner presses for a zero-based option, or no shortcut past the tenth. */
+fun pickKey(index: Int): Int? = if (index in PICK_KEYS.indices) (index + 1) % PICK_KEYS.size else null
+
 /**
  * Main's `pickKey`: the option a number key picks. 1 to 9 pick the first nine and 0, the key after 9 on the number row,
  * the tenth; null for any other key.

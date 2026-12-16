@@ -2,11 +2,13 @@ package com.zoonk.android.feature.country
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -44,7 +46,7 @@ class CountrySheetTest {
         compose.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalCountryCatalog provides countries.catalog) {
-                    CountrySheet("Country", listOf(CountryChoice("BR", "Brazil")), "en", null, {}, {})
+                    CountrySheet("Country", listOf(CountryChoice("BR", "Brazil")), "en", "BR", {}, {})
                 }
             }
         }
@@ -58,5 +60,10 @@ class CountrySheetTest {
         compose.waitForIdle()
         compose.onNode(hasText("Portugal") and !hasSetTextAction()).assertExists()
         compose.onNodeWithText(appString(R.string.country_load_failed)).assertDoesNotExist()
+
+        compose.onNode(hasSetTextAction()).performTextClearance()
+        compose.onNodeWithText("Brazil").assertIsSelected()
+        compose.onNode(hasSetTextAction()).performTextInput("Bra")
+        compose.onNodeWithText("Brazil").assertIsSelected()
     }
 }

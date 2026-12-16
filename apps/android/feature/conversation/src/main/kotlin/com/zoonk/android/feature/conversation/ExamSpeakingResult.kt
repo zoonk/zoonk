@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.GeistMono
@@ -142,11 +143,7 @@ private fun CriteriaStep(
     val language = conversation.targetLanguage
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(examTaskTitle(task))
-        Text(
-            taskActivity(task.task.activity, task.task.name),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        StepTitle(taskActivity(task.task.activity, task.task.name))
         val estimate = stringResource(if (feedback.brief) R.string.conversation_brief_note else R.string.conversation_estimate)
         val typedNote =
             if (task.criteria.any { it.voiceOnly && it.key == "fluency" }) {
@@ -226,7 +223,7 @@ private fun FocusStep(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(stringResource(R.string.conversation_work_on_first))
-        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        StepTitle(title)
         Text(evidence, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
     CallNote(tip, R.drawable.ic_lightbulb)
@@ -238,7 +235,7 @@ private fun NoGradeStep(
     text: Int? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        StepTitle(stringResource(title))
         text?.let { Note(stringResource(it)) }
     }
 }
@@ -449,11 +446,7 @@ private fun MockCriteriaStep(
 ) {
     val rows = MOCK_CRITERIA[feedback.exam].orEmpty().map { key -> key to feedback.criteria.firstOrNull { it.criterion == key } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            stringResource(R.string.conversation_by_criterion),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        StepTitle(stringResource(R.string.conversation_by_criterion))
         if (typed) Note(stringResource(R.string.conversation_typed_note))
     }
     Column {

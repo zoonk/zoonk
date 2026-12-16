@@ -79,10 +79,8 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -94,11 +92,9 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
@@ -122,7 +118,6 @@ import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
-import kotlin.time.Instant
 
 /**
  * Main's subscription page: a subscriber sees their plan and where to manage it; anyone else sees
@@ -231,12 +226,8 @@ internal fun AccountPlans(
     if (storePlan != null) {
         PageColumn {
             if (alreadyPlus) AlreadyPlusMessage(storePlan.provider)
-            CurrentPlan(storePlan, navigator, plusChange)
+            CurrentPlan(storePlan, navigator, plusChange, website.value)
             when (website) {
-                is LoadState.Loaded -> {
-                    WebPlusPlan(website.value, standalone = false)
-                }
-
                 is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = onRetryWebsite, inBar = false)
                 }
@@ -245,7 +236,7 @@ internal fun AccountPlans(
                     PageLoading(color = MaterialTheme.colorScheme.tertiary)
                 }
 
-                LoadState.Empty -> {}
+                LoadState.Empty, is LoadState.Loaded -> {}
             }
         }
         return
@@ -273,70 +264,57 @@ internal fun AccountPlans(
 }
 
 @Composable
-internal fun WebPlusPlan(
-    subscription: StripeSubscriptionCancellation,
-    standalone: Boolean = true,
-) {
+internal fun WebPlusPlan(subscription: StripeSubscriptionCancellation) {
+    val state = subscription.plusState()
+    PlusCard(state, subscription.planDate())
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        WebsiteRow()
+        if (state != PlusState.Unpaid) {
+            ListDivider()
+            PlusIncludedRow()
+        }
+    }
+}
+
+private fun StripeSubscriptionCancellation.plusState() =
+    when (state) {
+        State.UNPAID -> PlusState.Unpaid
+        State.ENDING -> PlusState.Ending
+        else -> PlusState.Active
+    }
+
+private fun StripeSubscriptionCancellation.planDate() =
+    periodEnd?.takeIf { state != State.UNPAID }?.let {
+        PlanDate(if (state == State.ENDING) PlanDateKind.Ends else PlanDateKind.Renews, it)
+    }
+
+@Composable
+private fun WebsiteRow(besideStore: StripeSubscriptionCancellation? = null) {
     val context = LocalContext.current
-    val language = currentLocale().language
-    val manage = { openWebPage(context, AppLink.webUrl("/subscription", language)) }
-    if (standalone) {
-        val state =
-            when (subscription.state) {
-                State.UNPAID -> PlusState.Unpaid
-                State.ENDING -> PlusState.Ending
-                else -> PlusState.Active
-            }
-        val date =
-            subscription.periodEnd
-                ?.takeIf { state != PlusState.Unpaid }
-                ?.let { PlanDate(if (state == PlusState.Ending) PlanDateKind.Ends else PlanDateKind.Renews, it) }
-        PlusCard(state, date) {
-            if (state == PlusState.Unpaid) {
-                Text(
-                    stringResource(R.string.subscription_renewal_failed),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            ListRow(
-                headline = { Text(stringResource(R.string.subscription_through_website)) },
-                onClick = manage,
-                leading = { MarkIcon(R.drawable.ic_credit_card) },
-                supporting = listRowDescription(stringResource(R.string.subscription_manage_website)),
-                trailing = { MarkIcon(R.drawable.ic_open_in_new, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-            )
-            if (state != PlusState.Unpaid) {
-                ListDivider()
-                PlusIncludedRow()
-            }
-        }
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.subscription_through_website),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.zoonkType.sectionTitle,
-        )
-        val dateLine =
-            if (subscription.state == State.UNPAID) {
-                stringResource(R.string.subscription_renewal_failed)
-            } else {
-                subscription.periodEnd?.let {
-                    stringResource(
-                        if (subscription.state == State.ENDING) R.string.subscription_ends_on else R.string.subscription_renews_on,
-                        planDate(it, currentLocale()),
-                    )
+    val locale = currentLocale()
+    val title = if (besideStore == null) R.string.subscription_manage_website else R.string.subscription_through_website
+    ListRow(
+        headline = { Text(stringResource(title)) },
+        onClick = { openWebPage(context, AppLink.webUrl("/subscription", locale.language)) },
+        leading = { MarkIcon(R.drawable.ic_credit_card) },
+        supporting =
+            besideStore?.let { web ->
+                {
+                    val date = web.planDate()
+                    if (date == null) {
+                        PlanStatus(web.plusState())
+                    } else {
+                        Text(
+                            stringResource(
+                                if (date.kind == PlanDateKind.Ends) R.string.subscription_ends_on else R.string.subscription_renews_on,
+                                formatMomentDay(date.moment, locale, style = DateStyle.Short),
+                            ),
+                        )
+                    }
                 }
-            }
-        dateLine?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
-    }
-    TextButton(onClick = manage, trailingIcon = ForwardIcon, edge = ButtonEdge.Start) {
-        Text(stringResource(R.string.subscription_manage_website))
-    }
+            },
+        trailing = { MarkIcon(R.drawable.ic_open_in_new, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+    )
 }
 
 @Composable
@@ -362,6 +340,7 @@ internal fun CurrentPlan(
     subscription: MeSubscription,
     navigator: AppNavigator,
     plusChange: PlusChangeControl? = null,
+    website: StripeSubscriptionCancellation? = null,
 ) {
     val context = LocalContext.current
     val isEnding = subscription.cancelAt != null || subscription.cancelAtPeriodEnd == true
@@ -397,7 +376,7 @@ internal fun CurrentPlan(
                         ),
                     )
                 },
-                leading = { MarkIcon(R.drawable.ic_credit_card) },
+                leading = { MarkIcon(R.drawable.ic_mobile) },
                 meta =
                     cancel?.let {
                         {
@@ -419,6 +398,10 @@ internal fun CurrentPlan(
                     ) { Text(stringResource(R.string.subscription_write_to_us)) }
                 },
             )
+        }
+        if (website != null) {
+            ListDivider()
+            WebsiteRow(website)
         }
         ListDivider()
         PlusIncludedRow()
@@ -718,8 +701,7 @@ private fun plusPlanRows(
                 }
 
                 else -> {
-                    Note(stringResource(R.string.subscription_unavailable))
-                    LoadFailureRetry(onRetry = onRetryOffers, inBar = false)
+                    Text(stringResource(R.string.subscription_unavailable), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },
@@ -738,6 +720,8 @@ private fun plusPlanRows(
                     }
                 }
                 Note(stringResource(R.string.subscription_cancel_anytime), Modifier.align(Alignment.CenterHorizontally))
+            } else {
+                LoadFailureRetry(onRetry = onRetryOffers, inBar = false)
             }
             PurchaseMessage(purchase)
             if (purchase == PurchaseState.ConfirmFailed) {
@@ -775,9 +759,10 @@ internal fun PlanIncludesRow(content: @Composable () -> Unit) {
 private fun Price(offer: PlusOffer) {
     val locale = currentLocale()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(offer.formattedPrice, style = MaterialTheme.typography.headlineMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(offer.formattedPrice, Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineMedium)
             Text(
+                modifier = Modifier.alignByBaseline(),
                 text =
                     stringResource(
                         if (offer.period ==
@@ -897,12 +882,6 @@ internal fun Note(
 ) {
     Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
-
-/** As main's subscription page writes a period's end: the day with its year ("Dec 1, 2026"). */
-internal fun planDate(
-    instant: Instant,
-    locale: Locale,
-): String = formatMomentDay(instant, locale, style = DateStyle.Short)
 
 internal fun money(
     micros: Long,
