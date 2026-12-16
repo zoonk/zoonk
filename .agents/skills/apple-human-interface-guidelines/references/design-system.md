@@ -65,7 +65,7 @@ App text takes one of main's type roles with `.typeStyle(_:)`: Geist for words a
 | `ListRowDescription`, meta                                             | `.meta` in `.mutedForeground`                                                                         |
 | `ListRowTrailing`: minutes, counts, dates, a facts line                | `.data`                                                                                               |
 | `Eyebrow`, `SuccessEyebrow`                                            | `Chip` (`tone: .success` for something done: progress blue with a check); a page's own title has none |
-| `text-label` (uppercase, inside a panel only)                          | `.label`                                                                                              |
+| `text-label` (uppercase, inside a panel only)                          | `Text.uppercaseLabel()`                                                                               |
 | A chip's words                                                         | `.chip` (`.chip()` sets it)                                                                           |
 | `text-readout` (`BigQuantity`); a compact figure                       | `.momentReadout` (`BigQuantity` sets it); `.readout`                                                  |
 | `VerdictBarHeader`; the word on a checked answer option                | `.verdictWord`; `.tag`                                                                                |

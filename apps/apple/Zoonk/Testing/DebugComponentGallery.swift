@@ -882,7 +882,7 @@
           ForEach(Self.states, id: \.title) { state in
             VStack(alignment: .leading, spacing: 12) {
               Text(verbatim: state.title)
-                .typeStyle(.label)
+                .uppercaseLabel()
                 .foregroundStyle(.mutedForeground)
 
               PronunciationSentenceView(
@@ -899,7 +899,7 @@
 
           VStack(alignment: .leading, spacing: 12) {
             Text(verbatim: "A lesson's words as heard")
-              .typeStyle(.label)
+              .uppercaseLabel()
               .foregroundStyle(.mutedForeground)
 
             LessonSpokenWordsView(heard: Self.heard, language: "it")
