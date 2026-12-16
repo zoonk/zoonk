@@ -13,7 +13,7 @@ const MIN_QUOTED_WORDS = 3;
 const FOOTNOTE_MARK = /(?<=\))\d{1,2}(?=;)/gu;
 
 /** A reading may write the list labels ("I)", "IV)") a PDF's text layer leaves out. */
-const LIST_LABEL = /(?<![\p{L}\p{N}])[ivx]{1,4}\)/giu;
+const LIST_LABEL = /(?<=^|[\s:;.])[ivx]{1,4}\)/giu;
 
 const ELLIPSIS = /…|\.{3}/u;
 
@@ -43,6 +43,52 @@ function hasInOrder({ line, stretches }: { line: string; stretches: string[] }):
     const at = line.indexOf(stretch, from);
     from = at + stretch.length - 1;
     return at !== -1;
+  });
+}
+
+/**
+ * The passage in order around the row, its stretches in the row running over the rule's first word
+ * and its last. Stretches that open the passage before the row, such as its criterion's name, count
+ * only when the row's own first stretch doesn't occur between them and the row, so another task's
+ * heading above it doesn't.
+ */
+function quotesRow({
+  ends,
+  from,
+  line,
+  stretches,
+  to,
+}: {
+  ends: number[];
+  from: number;
+  line: string;
+  stretches: string[];
+  to: number;
+}): boolean {
+  const row = line.slice(from, to);
+
+  return stretches.some((_, split) => {
+    const [before, inRow] = [stretches.slice(0, split), stretches.slice(split)];
+    const [last, first] = [before.at(-1), inRow[0] ?? ""];
+
+    if (
+      !hasInOrder({ line: row, stretches: inRow }) ||
+      !ends.every((position) => coversPosition({ line: row, position, stretches: inRow }))
+    ) {
+      return false;
+    }
+
+    if (!last) {
+      return true;
+    }
+
+    const at = line.lastIndexOf(last, from);
+
+    return (
+      at !== -1 &&
+      hasInOrder({ line: line.slice(0, at + last.length), stretches: before }) &&
+      !line.slice(at + last.length - 1, from).includes(first)
+    );
   });
 }
 
@@ -99,13 +145,9 @@ export function isQuotedInRow({
     for (let at = line.indexOf(rule); at !== -1; at = line.indexOf(rule, at + 1)) {
       const from = Math.max(0, at - ROW_MARGIN);
       const to = at + rule.length + ROW_MARGIN;
-      const row = line.slice(from, to);
       const ends = [at + 1, at + rule.length - 2].map((position) => position - from);
 
-      if (
-        hasInOrder({ line: line.slice(0, to), stretches }) &&
-        ends.every((position) => coversPosition({ line: row, position, stretches }))
-      ) {
+      if (quotesRow({ ends, from, line, stretches, to })) {
         return true;
       }
     }

@@ -21,6 +21,12 @@ const REPEATED_ENDING =
 const LISTED_SOLUTION =
   "Full answer, which includes: the laws it needs are written down; every new symbol is described; the transformations lead to the right number; the right answer is given with its units";
 
+const VOLTAGE_SOLUTION =
+  "Full solution: the answer states every law it uses, works out the voltage across every resistor in the circuit, checks the current through each branch and gives the right answer with its units";
+
+const FORCE_SOLUTION =
+  "Full solution: the answer states every law it uses, draws the force diagram with every force on each body, names the frame of reference and gives the right answer with its units";
+
 const LINES = {
   argument: "Argument (0–4 marks): how well the essay supports its position.",
   argumentDrawn: `${DRAWN_SOLUTION} | 3 |`,
@@ -35,6 +41,9 @@ const LINES = {
   convention: "Quoting the source text without comment earns no credit.",
   criterionTwo: `Criterion 2 | ${DRAWN_SOLUTION}, and every symbol is described | 3 |`,
   criterionTwoListed: `${LISTED_SOLUTION} | 2 |`,
+  heading: "Criterion 3 |",
+  headingForce: `${FORCE_SOLUTION} | 2 |`,
+  headingVoltage: `${VOLTAGE_SOLUTION} | 2 |`,
   language: "Language (0–4 marks): accuracy and range of vocabulary and grammar.",
   rounding: "Marks are rounded down to the nearest half mark.",
   zero: "A blank answer scores 0.",
@@ -303,6 +312,22 @@ describe("citing a written task's scoring sheet", () => {
     expect(said.get("criteria.0.awards.0")).toContain(
       'an answer at the level that begins "Full answer, which includes:" earns 2 points',
     );
+  });
+
+  it("checks a level by its full text when its passage's heading sits above another row that opens the same way", () => {
+    const level = {
+      ...award({
+        passage: "Criterion 3 … Full solution: the answer states every law … with its units 2",
+        points: 2,
+      }),
+      text: VOLTAGE_SOLUTION,
+    };
+
+    const [criterion] = sheet().criteria;
+    assert(criterion);
+    const said = statements(sheet({ criteria: [{ ...criterion, awards: [level] }] }));
+
+    expect(said.get("criteria.0.awards.0")).toContain(`the level "${VOLTAGE_SOLUTION}"`);
   });
 
   it("names a long convention its passage skips part of by its opening words", () => {
