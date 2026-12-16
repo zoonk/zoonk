@@ -17,14 +17,17 @@ private struct ScoreReadout: View {
   let performance: ScorePerformance
 
   var body: some View {
-    StatRow(
-      title: Text(
+    VStack(alignment: .leading, spacing: 4) {
+      BigQuantity(metricPercent(performance.score))
+
+      Text(
         "\(performance.correctAnswers.formatted(.number.locale(.appLanguage))) of \(performance.totalAnswers.formatted(.number.locale(.appLanguage))) right in the last \(90) days",
-        tableName: "Progress"),
-      value: metricPercent(performance.score)
-    ) {
-      RowSymbol("checkmark.circle").foregroundStyle(.success)
+        tableName: "Progress"
+      )
+      .font(.subheadline)
+      .foregroundStyle(.mutedForeground)
     }
+    .accessibilityElement(children: .combine)
   }
 }
 

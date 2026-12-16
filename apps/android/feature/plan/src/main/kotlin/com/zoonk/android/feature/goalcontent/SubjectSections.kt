@@ -99,12 +99,12 @@ internal fun SubjectReadouts(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
             val share = formatProgressShare(bar.studied, locale)
             ShareReadout(
                 share,
                 stringResource(if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study, share),
+                Modifier.alignByBaseline(),
             )
             mastery?.let {
                 Readout(
@@ -113,6 +113,7 @@ internal fun SubjectReadouts(
                         formatNumber(it.correct.toDouble(), locale),
                         formatNumber(it.answered.toDouble(), locale),
                     ),
+                    Modifier.alignByBaseline(),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }

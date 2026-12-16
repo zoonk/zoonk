@@ -137,14 +137,14 @@ private fun StandingReadout(
         when (standing) {
             is Standing.Preparation -> {
                 val share = formatPercent(standing.progress.preparation?.value ?: 0.0, locale)
-                ShareReadout(share, stringResource(R.string.plan_readout_study, share), style)
+                ShareReadout(share, stringResource(R.string.plan_readout_study, share), style = style)
             }
 
             is Standing.Progress -> {
                 val share = if (standing.total > 0) min(1.0, (standing.done + standing.known).toDouble() / standing.total) else 0.0
                 val shown = formatProgressShare(share, locale)
                 val said = listOfNotNull(stringResource(R.string.plan_readout_done, shown), lessonsDone).joinToString()
-                ShareReadout(shown, said, style)
+                ShareReadout(shown, said, style = style)
             }
 
             is Standing.Language -> {

@@ -1,5 +1,4 @@
 import {
-  ListRow,
   ListRowBody,
   ListRowContent,
   ListRowLeading,
@@ -18,14 +17,14 @@ export function StatRow({
   title,
   value,
 }: {
-  href?: string;
+  href: string;
   mark: React.ReactNode;
   title: React.ReactNode;
   /** "–" while there's nothing to show. */
   value: React.ReactNode;
 }) {
-  const content = (
-    <>
+  return (
+    <ListRowLink className="@max-2xs:gap-2" href={href} prefetch>
       <ListRowLeading className="w-6 [&_.lucide]:size-3.5">{mark}</ListRowLeading>
       <ListRowBody>
         <ListRowContent>
@@ -35,14 +34,6 @@ export function StatRow({
           <span className="text-foreground stacked:text-start text-end font-medium">{value}</span>
         </ListRowTrailing>
       </ListRowBody>
-    </>
-  );
-
-  return href ? (
-    <ListRowLink className="@max-2xs:gap-2" href={href} prefetch>
-      {content}
     </ListRowLink>
-  ) : (
-    <ListRow className="@max-2xs:gap-2">{content}</ListRow>
   );
 }

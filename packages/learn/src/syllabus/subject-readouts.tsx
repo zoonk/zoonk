@@ -50,7 +50,7 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
 
   return (
     <div className="flex flex-col gap-3" data-slot="subject-readouts">
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <ShareReadout said={said} share={formatShare(preparation ?? coverage.studied)} />
         {mastery && mastery.answered > 0 && (
           <BigQuantity className="text-xl leading-none">

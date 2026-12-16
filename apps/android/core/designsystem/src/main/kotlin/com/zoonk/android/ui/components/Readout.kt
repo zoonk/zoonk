@@ -42,9 +42,10 @@ fun Readout(
 fun ShareReadout(
     share: String,
     said: String,
+    modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.displayMedium,
 ) {
-    Readout(share, Modifier.clearAndSetSemantics { contentDescription = said }, style)
+    Readout(share, modifier.clearAndSetSemantics { contentDescription = said }, style)
 }
 
 /** A readout whose big part is [strong] where [text] holds it ("2 of 20 left", "more on Dec 31"), the rest its words. */

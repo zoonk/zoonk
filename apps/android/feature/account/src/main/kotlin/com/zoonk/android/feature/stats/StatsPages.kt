@@ -675,7 +675,7 @@ internal fun ScorePage(context: StatsContext) {
                 whole(SCORE_WINDOW_DAYS.toLong(), locale),
             )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Readout(metricPercent(score.score, locale), style = MaterialTheme.typography.headlineLarge)
+            Readout(metricPercent(score.score, locale))
             ReadingText(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         ScoreChart(score)
