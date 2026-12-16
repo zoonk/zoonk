@@ -83,14 +83,15 @@ jobs:
       - name: Check eval language coverage
         run: pnpm --filter evals eval:languages
 
-      - name: Run type check
-        run: pnpm typecheck
-
       - name: Run formatter
         run: pnpm turbo format
 
-      - name: Run linter
+      - name: Run linter and type check
         run: pnpm turbo lint
+
+      # Lint skips the files Next.js generates, where a page's or a route handler's wrong export shows.
+      - name: Check the apps' generated route types
+        run: pnpm turbo typecheck --only --filter='./apps/*'
 
       - name: Run knip
         run: pnpm knip && pnpm knip --production
