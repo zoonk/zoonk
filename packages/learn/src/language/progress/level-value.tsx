@@ -27,7 +27,7 @@ export function LevelValue({ progress: { level, target } }: { progress: Language
           </span>
         )}
         {target && (
-          <span className="text-muted-foreground text-base whitespace-nowrap">
+          <span className="text-muted-foreground text-base tracking-normal whitespace-nowrap">
             {" → "}
             {target.label}
           </span>
