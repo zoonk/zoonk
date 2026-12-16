@@ -195,7 +195,9 @@ struct PlanLinkScreen: View {
           CreateAccountButton()
         } else {
           BusyButton(isBusy: isStarting, action: { start(outline) }) {
-            startTitle
+            Text(
+              "Start my own plan", tableName: "PlanLink",
+              comment: "Starts the learner's own plan from a shared one")
           }
           .buttonStyle(.mainAction)
           .keyboardShortcut(.defaultAction)
@@ -230,12 +232,6 @@ struct PlanLinkScreen: View {
     }
   }
 
-  private var startTitle: Text {
-    Text(
-      "Start my own plan", tableName: "PlanLink",
-      comment: "Starts the learner's own plan from a shared one")
-  }
-
   /// A plan on a private course has no name to start from, so the learner names their goal.
   private func start(_ outline: Components.Schemas.PlanLink.OutlinePayload) {
     guard outline.subject == nil else {
@@ -244,8 +240,8 @@ struct PlanLinkScreen: View {
     }
 
     naming = TextEditing(
-      title: startTitle,
-      label: Text("Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name"),
+      title: Text("What’s your goal?", tableName: "Onboarding"),
+      label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
       limit: goalNameLimit, value: ""
     ) { name in
       start(title: name)
