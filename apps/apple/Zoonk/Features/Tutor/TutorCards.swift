@@ -34,14 +34,17 @@ struct TutorPlanChangeCard: View {
     // Accepted, and still proposed: its numbers moved, so it asks again with today's.
     let repriced = accepted && change.status == .proposed
 
+    let title = facts?.deepen?.topic ?? words.title
     GroupBox {
       VStack(alignment: .leading, spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(facts?.deepen?.topic ?? words.title)
+          Text(title)
             .foregroundStyle(
               change.status == .replaced ? Color.mutedForeground : Color(.foreground)
             )
             .typeStyle(.body.weight(.semibold))
+            .accessibilityValue(Text(statusLine ?? ""))
+            .accessibilityFocused($isResultFocused)
 
           if facts?.deepen == nil, let why = words.why {
             Text(why)
@@ -59,27 +62,30 @@ struct TutorPlanChangeCard: View {
                 == .orderedSame)
           }
 
-          PlanEffectDiff(effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil)
+          PlanEffectDiff(
+            effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil, title: title)
 
           if let date = facts?.officialDate?.date {
             let target = facts?.operations.last { $0.kind == "setTargetDate" }?.targetDate
             let day = PlanDate.format(date, .sentence, today: PlanDate.today())
             Group {
               if let target, target > date {
-                Text("That's after the official exam date, \(day).", tableName: "Tutor")
+                Text("That’s after the official exam date, \(day).", tableName: "Tutor")
               } else {
                 Text("The official exam date is \(day).", tableName: "Tutor")
               }
             }
             .typeStyle(.note.weight(.medium))
           }
+        } else if change.status == .applied {
+          PlanEffectDiff(effect: facts?.effect, title: title)
         }
 
         if let status = statusLine {
           Text(status)
+            .accessibilityHidden(true)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
-            .accessibilityFocused($isResultFocused)
         }
 
         actions(overridesNotice: facts?.officialDate != nil)
@@ -87,7 +93,7 @@ struct TutorPlanChangeCard: View {
         if failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Tutor")
+              "That didn’t save. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }
@@ -147,7 +153,9 @@ struct TutorPlanChangeCard: View {
     switch change.status {
     case .unrecognized: nil
     case .applied:
-      PlanChangeWords.appliedLine()
+      change.deepen == nil
+        ? nil
+        : String(localized: "Your plan changed.", table: "Plan", comment: "A plan change, applied")
     case .declined:
       String(
         localized: "Your plan stays as it was.", table: "Tutor")
@@ -236,7 +244,7 @@ struct TutorMissionMoment: View {
     let done = moment.missions.filter { $0.status == .done }.count
 
     return String(
-      localized: "Today's missions: \(done) of \(moment.missions.count)", table: "Tutor",
+      localized: "Today’s missions: \(done) of \(moment.missions.count)", table: "Tutor",
       locale: .appLanguage, comment: "The day's missions done, after asking the buddy")
   }
 }

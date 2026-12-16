@@ -389,7 +389,7 @@ describe("language level test", () => {
     }
   });
 
-  it("saves one of two submissions of the same question that raced, and refuses the other", async () => {
+  it("returns the next question for both racing submissions and a lost reply", async () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
@@ -415,7 +415,12 @@ describe("language level test", () => {
 
     const results = await both;
 
-    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["invalid", "ready"]);
+    for (const result of [...results, await answer()]) {
+      expect(result).toMatchObject({
+        status: "ready",
+        test: { answered: 1, next: { question: { id: "reading-B1-0" } } },
+      });
+    }
   });
 
   it("counts the time the test took as study time, once", async () => {

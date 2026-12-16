@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -159,8 +160,14 @@ class DraftStoreTest {
         runTest {
             val drafts = drafts()
             val sessions = sessions(drafts).apply { restore() }
+            val answers = ListSerializer(EssayDraft.serializer())
+            val lesson = "player.unsent.lesson"
+            sessions.signIn { "token-a" }
+            drafts.open(sessions.current!!, lesson, answers).save(listOf(EssayDraft("account miss")))
+            sessions.signOut()
             sessions.signIn(asGuest = true) { "guest" }
             val guest = sessions.current!!
+            drafts.open(guest, lesson, answers).save(listOf(EssayDraft("guest retry")))
             drafts.open(guest, "focus:1", EssayDraft.serializer()).save(EssayDraft("saved"))
             drafts.open(guest, "essay:1", EssayDraft.serializer()).saveDebounced(EssayDraft("pending"))
             advanceTimeBy(100)
@@ -169,6 +176,14 @@ class DraftStoreTest {
             advanceUntilIdle()
 
             assertNull(entries(GUEST))
+            assertEquals(
+                listOf(EssayDraft("account miss")),
+                drafts.open(sessions.current!!, lesson, answers).value.first(),
+            )
+            assertEquals(
+                listOf(EssayDraft("guest retry")),
+                drafts.open(sessions.current!!, "guest.$GUEST.$lesson", answers).value.first(),
+            )
             val moved = drafts.open(sessions.current!!, "essay:1", EssayDraft.serializer())
             assertEquals(EssayDraft("pending"), moved.value.first())
             assertEquals(EssayDraft("saved"), drafts.open(sessions.current!!, "focus:1", EssayDraft.serializer()).value.first())

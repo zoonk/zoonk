@@ -318,13 +318,13 @@ enum UnderstoodRows {
     if followed.isEmpty {
       return attached > 1
         ? String(
-          localized: "We couldn't read these files, so your plan won't follow them.",
+          localized: "We couldn’t read these files, so your plan won’t follow them.",
           table: "Onboarding",
           comment:
             "Under the learner's files on the goal card, when none of them could be read: nothing on them could be read, or they're gone."
         )
         : String(
-          localized: "We couldn't read it, so your plan won't follow it.",
+          localized: "We couldn’t read it, so your plan won’t follow it.",
           table: "Onboarding",
           comment:
             "Under the learner's material on the goal card, when none of it could be read: nothing on it could be read, or it's gone. \"It\" is that material."
@@ -334,7 +334,7 @@ enum UnderstoodRows {
     if let only = unread.first, unread.count == 1, !missing {
       return String(
         localized: LocalizedStringResource(
-          "Your plan and lessons follow only this material. We couldn't read “\(title(of: only))”.",
+          "Your plan and lessons follow only this material. We couldn’t read “\(title(of: only))”.",
           table: "Onboarding",
           comment:
             "Under the learner's material on the goal card, when nothing could be read on one of their files. \"This material\" is what the row lists; {title} is the file it couldn't read, like \"Notes.jpg\"."
@@ -344,14 +344,14 @@ enum UnderstoodRows {
     // Past the one-file note, a file it couldn't read means two or more weren't read.
     return unread.isEmpty
       ? String(
-        localized: "Your plan and lessons follow only this material. We couldn't read the rest.",
+        localized: "Your plan and lessons follow only this material. We couldn’t read the rest.",
         table: "Onboarding",
         comment:
           "Under the learner's material on the goal card, when some of it is gone. \"This material\" is what the row lists."
       )
       : String(
         localized:
-          "Your plan and lessons follow only this material. We couldn't read the other files.",
+          "Your plan and lessons follow only this material. We couldn’t read the other files.",
         table: "Onboarding",
         comment:
           "Under the learner's material on the goal card, when nothing could be read on several of their files. \"This material\" is what the row lists."
@@ -610,7 +610,7 @@ enum UnderstoodRows {
       note: estimated
         ? String(
           localized: LocalizedStringResource(
-            "From its usual dates. We'll tell you when the official ones are out.",
+            "From its usual dates. We’ll tell you when the official ones are out.",
             table: "Onboarding", comment: "Under exam dates estimated from past years"))
         : daysLeft(until: shown.date, today: from),
       source: estimated ? nil : shown.source.flatMap(source),
@@ -688,11 +688,11 @@ enum UnderstoodRows {
     return isGuide
       ? String(
         localized: LocalizedStringResource(
-          "The official date comes out on the exam's official calendar. Know it already? Set it here.",
+          "The official date comes out on the exam’s official calendar. Know it already? Set it here.",
           table: "Onboarding", comment: "Under an exam date that isn't out yet"))
       : String(
         localized: LocalizedStringResource(
-          "The official date comes out in the exam's notice. Know it already? Set it here.",
+          "The official date comes out in the exam’s notice. Know it already? Set it here.",
           table: "Onboarding", comment: "Under an exam date that isn't out yet, from its notice"))
   }
 

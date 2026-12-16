@@ -147,6 +147,7 @@ type LessonPlayerClientProps = {
   >;
   firstAnswer: string | null;
   goalId?: string | null;
+  guestRuns?: LessonPlayerProviderProps["viewer"]["guestRuns"];
   learnerId: string | null;
   lesson: LessonPlayerLessonInput;
   outline?: boolean;
@@ -168,6 +169,7 @@ function LessonPlayerVisit({
   goalId: lessonGoalId = null,
   challengeTeam = null,
   endingSlots,
+  guestRuns,
   firstAnswer,
   learnerId,
   lesson,
@@ -270,7 +272,7 @@ function LessonPlayerVisit({
       takeNavigationStart={opening ? takeStudyNavigation : undefined}
       track={trackEvent}
       tutor={tutor}
-      viewer={{ learnerId }}
+      viewer={{ guestRuns, learnerId }}
     >
       <LessonPlayerShell />
     </LessonPlayerProvider>

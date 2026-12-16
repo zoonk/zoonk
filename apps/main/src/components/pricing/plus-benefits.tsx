@@ -19,7 +19,7 @@ export async function getPlusBenefits() {
     buddy: t({
       description:
         "A benefit of Plus. {feature} is the name of the AI tutor feature, such as “Personal tutor”.",
-      message: "{feature} whenever you're stuck",
+      message: "{feature} whenever you’re stuck",
       values: { feature: features["personal-tutor"].name },
     }),
     calls: t({

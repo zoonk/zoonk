@@ -1,5 +1,4 @@
 import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-data-table";
-import { canLookUpDataTable } from "@zoonk/core/library/data-tables/data-table-request";
 import { type DataTableResearch } from "@zoonk/core/library/data-tables/research-data-table";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
@@ -47,10 +46,6 @@ async function confirmFirstCandidate(input: DataTableResearch) {
 
 export async function dataTableWorkflow(input: DataTableRequestInput): Promise<void> {
   "use workflow";
-
-  if (!canLookUpDataTable(input.request)) {
-    return;
-  }
 
   const cached = await readDataTableLookupStep(input.request);
 

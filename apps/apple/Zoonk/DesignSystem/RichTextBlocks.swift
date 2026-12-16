@@ -10,7 +10,10 @@ extension RichInline {
 
 extension RichInline {
   /// Localizing the values themselves would parse their Markdown again, even a learner's literal answer.
-  init(localized resource: LocalizedStringResource, inserting values: [RichInline]) {
+  init(
+    localized resource: LocalizedStringResource, inserting values: [RichInline],
+    styleLabel: ((inout AttributedString) -> Void)? = nil
+  ) {
     var options = AttributedString.LocalizationOptions()
     options.applyReplacementIndexAttribute = true
     options.replacements = values.map { _ in "…" }
@@ -21,7 +24,9 @@ extension RichInline {
       if let index {
         self += values[index - 1]
       } else {
-        self += RichInline(text: AttributedString(line[range]))
+        var label = AttributedString(line[range])
+        styleLabel?(&label)
+        self += RichInline(text: label)
       }
     }
   }

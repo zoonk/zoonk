@@ -3,7 +3,7 @@ import { type PathItem } from "../../plans/path/path-items";
 import { type WrittenCadence } from "../../plans/path/plan-state";
 import { getClosingStop } from "./closing-stop";
 import { cutSet, isLearnItem } from "./cut-set";
-import { type LongTask, getDueLongTask } from "./due-long-task";
+import { type LongTask, NO_MOCK_DAYS, getDueLongTask } from "./due-long-task";
 
 export type PlannedStop = {
   /** The path item's key for a lesson or a phase's challenge; its kind for any other stop. */
@@ -69,6 +69,7 @@ export type LongTaskFacts = {
   daysToExam: number | null;
   /** Null for a goal that practises no written answer. */
   essayCadence: WrittenCadence | null;
+  deferredAfter?: number;
   mocksAllowed: boolean;
   /** The instant the learner's current calendar week began, Monday first. */
   weekStart: Date;
@@ -104,7 +105,19 @@ function getLongTask({
 }): LongTask | null {
   const last = sets.toSorted((a, b) => a.openedAt.getTime() - b.openedAt.getTime()).at(-1);
 
-  if (!facts || last?.kind !== "lessons" || !last.studied) {
+  if (!facts || last?.kind !== "lessons") {
+    return null;
+  }
+
+  if (
+    facts.deferredAfter === last.number &&
+    facts.mocksAllowed &&
+    (facts.daysToExam === null || facts.daysToExam > NO_MOCK_DAYS)
+  ) {
+    return "mock";
+  }
+
+  if (!last.studied) {
     return null;
   }
 

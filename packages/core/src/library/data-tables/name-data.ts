@@ -7,6 +7,7 @@ import {
   hasPrivateSkills,
   toContentAnalytics,
 } from "../generation/content-analytics";
+import { listDataTableLookups } from "./data-table-request";
 import { loadLessonDataInput } from "./lesson-data-input";
 
 async function nameData({
@@ -28,7 +29,7 @@ async function nameData({
     wait,
   });
 
-  return { privateInput: prompt.isPrivate, requests: data.data };
+  return { lookups: listDataTableLookups(data.data), privateInput: prompt.isPrivate };
 }
 
 export type LessonDataRequest = {

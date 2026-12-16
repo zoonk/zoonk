@@ -39,7 +39,7 @@ function HookGuess({
           {t({
             description:
               "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
-            message: "Just a guess, it doesn't count",
+            message: "Just a guess, it doesn’t count",
           })}
         </Eyebrow>
         <ScreenSupport>
@@ -51,7 +51,7 @@ function HookGuess({
       </PlayerChoiceScenePrompt>
 
       <LessonChoiceOptions
-        isChecked={Boolean(result)}
+        result={result}
         isGuess
         isLocked={isLocked || isRequiredPictureDrawing}
         onSelect={(optionId) => onAnswer(optionId ? { kind: "hook", optionId } : null)}
@@ -70,7 +70,7 @@ function HookScene({ step }: LessonStepViewProps<StepOf<"hook">>) {
   }
 
   return (
-    <PlayerReadScene className="gap-5 sm:flex-1 sm:gap-6">
+    <PlayerReadScene className="gap-5 sm:gap-6">
       <LessonBody>{step.content.text}</LessonBody>
       <LessonStepPicture className="order-first" hero priority step={step} />
       <LessonVisual visual={step.content.visual} />

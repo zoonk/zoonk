@@ -30,6 +30,7 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
+import com.zoonk.android.feature.writing.minimumLine
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.feature.writing.readableMinimum
@@ -71,13 +72,7 @@ internal fun LazyListScope.subjectWritten(
         sectionTitle(
             key = "written-trend-title",
             title = { stringResource(R.string.goalcontent_written_progress) },
-            detail = {
-                if (trend.size == 1) {
-                    stringResource(R.string.goalcontent_written_last_answer)
-                } else {
-                    pluralStringResource(R.plurals.goalcontent_written_last_answers, trend.size, trend.size)
-                }
-            },
+            detail = { stringResource(R.string.goalcontent_written_last_answer) },
         )
         item(key = "written-trend", contentType = "written-trend") { WrittenTrend(written) }
     }

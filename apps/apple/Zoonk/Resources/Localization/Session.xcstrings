@@ -2151,7 +2151,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] How many questions a mock exam, a test or a review asks\n[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
+      "comment" : "[practice-count] The number of practice or challenge questions outside an exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -2270,6 +2270,12 @@
         "pl" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie"
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2282,16 +2288,10 @@
                   "value" : "%lld pytań"
                 }
               },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pytanie"
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pytania"
+                  "value" : "%lld pytań łącznie"
                 }
               }
             }
@@ -2303,13 +2303,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questão"
+                  "value" : "%lld pergunta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questões"
+                  "value" : "%lld perguntas"
                 }
               }
             }
@@ -3573,7 +3573,7 @@
         }
       }
     },
-    "Each idea you study comes back right before you'd start to forget it." : {
+    "Each idea you study comes back right before you’d start to forget it." : {
       "comment" : "How reviews work: when an idea comes back",
       "localizations" : {
         "de" : {
@@ -4457,7 +4457,7 @@
         }
       }
     },
-    "For winning your plan's last challenge." : {
+    "For winning your plan’s last challenge." : {
       "comment" : "What earned the glasses",
       "localizations" : {
         "de" : {
@@ -4516,7 +4516,7 @@
         }
       }
     },
-    "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner." : {
+    "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner." : {
       "comment" : "How reviews work: how answers move an idea's next review",
       "localizations" : {
         "de" : {
@@ -4988,7 +4988,7 @@
         }
       }
     },
-    "It starts here when it's ready." : {
+    "It starts here when it’s ready." : {
       "comment" : "A challenge whose questions are being made",
       "localizations" : {
         "de" : {
@@ -5751,6 +5751,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En çok ilerlediğin konu"
+          }
+        }
+      }
+    },
+    "Move after the next set of lessons" : {
+      "comment" : "Moves this mock exam so the learner can do the next lessons first.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach den nächsten Lektionen verschieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover después del siguiente bloque de lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer après la prochaine série de leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta dopo il prossimo gruppo di lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のレッスンの後に移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨 묶음 뒤로 옮기기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś za kolejny zestaw lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para depois do próximo bloco de aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki derslerden sonraya taşı"
           }
         }
       }
@@ -7413,7 +7472,7 @@
         }
       }
     },
-    "The summary didn't load" : {
+    "The summary didn’t load" : {
       "comment" : "Load failed",
       "localizations" : {
         "de" : {
@@ -7590,7 +7649,7 @@
         }
       }
     },
-    "This lesson isn't available" : {
+    "This lesson isn’t available" : {
       "comment" : "A lesson its quality checks set aside",
       "localizations" : {
         "de" : {
@@ -7649,7 +7708,7 @@
         }
       }
     },
-    "This page didn't load" : {
+    "This page didn’t load" : {
       "comment" : "Load failed",
       "localizations" : {
         "de" : {
@@ -7826,7 +7885,7 @@
         }
       }
     },
-    "We couldn't get this lesson ready" : {
+    "We couldn’t get this lesson ready" : {
       "comment" : "A lesson whose writing failed, offered again with Try again",
       "localizations" : {
         "de" : {
@@ -7885,7 +7944,7 @@
         }
       }
     },
-    "We couldn't open the next step. Try again." : {
+    "We couldn’t open the next step. Try again." : {
       "comment" : "Opening the next step failed",
       "localizations" : {
         "de" : {

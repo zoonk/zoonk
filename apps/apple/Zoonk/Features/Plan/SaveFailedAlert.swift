@@ -6,7 +6,7 @@ extension View {
   func saveFailedAlert(isPresented: Binding<Bool>, reports: Bool = true) -> some View {
     alert(
       Text(
-        "Couldn't save", tableName: "Plan",
+        "Couldn’t save", tableName: "Plan",
         comment: "Title of an error saving the goal or the plan"),
       isPresented: isPresented
     ) {

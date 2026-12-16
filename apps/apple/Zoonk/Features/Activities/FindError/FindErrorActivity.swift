@@ -66,7 +66,7 @@ private struct FindErrorCanvas: View {
       if isAIAnswer {
         Label {
           Text(
-            "The AI's answer. One step is wrong: spot the AI's mistake.", tableName: "Activities")
+            "The AI’s answer. One step is wrong: spot the AI’s mistake.", tableName: "Activities")
         } icon: {
           Image(systemName: "sparkles")
         }

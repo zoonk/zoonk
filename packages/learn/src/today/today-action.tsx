@@ -18,8 +18,12 @@ import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 import { TodayExamOver } from "./today-exam-over";
 
-function useStartLabel({ status }: GoalStop): string {
+function useStartLabel({ kind, status }: GoalStop): string {
   const t = useExtracted();
+
+  if (kind === "mock" && status === "todo") {
+    return t("View test");
+  }
 
   return status === "active"
     ? t("Continue")
@@ -69,7 +73,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
     <>
       <OpeningWaitLine wait={wait} />
       {start.failed && (
-        <ChangeSaveError>{t("We couldn't open the next step. Try again.")}</ChangeSaveError>
+        <ChangeSaveError>{t("We couldn’t open the next step. Try again.")}</ChangeSaveError>
       )}
       {skip.failed && <ChangeSaveError />}
     </>

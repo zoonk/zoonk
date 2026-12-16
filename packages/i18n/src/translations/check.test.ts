@@ -52,10 +52,37 @@ function summary(catalogs: Catalog[]) {
 }
 
 describe(checkCatalogs, () => {
+  it("flags English prose in a single catalog while preserving code, names and ICU quotes", () => {
+    const catalogs = [
+      catalog("learn", [
+        { english: "{n, plural, one {You've got one} other {You've got #}}" },
+        { english: "Use `don't` and <code>it's</code> with O'Neill and '{name}'." },
+        { english: "You’ve got it.", translations: { pt: "d'água" } },
+        { english: "DON'T GIVE UP" },
+        { english: "The 1990's" },
+        { english: "Use '{'items'}' as the label" },
+      ]),
+      catalog("apple", [{ english: "{arg1}'s Energy" }]),
+      catalog("android", [
+        { english: "The learners' plans" },
+        { english: "{p, plural, one {{arg1} learner’s} other {{arg1} learners''}}" },
+      ]),
+    ];
+
+    expect(summary(catalogs)).toStrictEqual([
+      { address: "learn/learn-0", kind: "apostrophe" },
+      { address: "learn/learn-3", kind: "apostrophe" },
+      { address: "learn/learn-4", kind: "apostrophe" },
+      { address: "apple/apple/apple-0", kind: "apostrophe" },
+      { address: "android/android/android-0", kind: "apostrophe" },
+      { address: "android/android/android-1", kind: "apostrophe" },
+    ]);
+  });
+
   it("flags gendered invitations even when copies agree, without flagging a ready object", () => {
     const messages = [
       {
-        english: "Try another one when you're ready.",
+        english: "Try another one when you’re ready.",
         translations: {
           it: "Riprova quando sei pronta.",
           pl: "Spróbuj, kiedy będziesz gotowy.",
@@ -75,7 +102,7 @@ describe(checkCatalogs, () => {
       },
       { english: "Ready to continue", translations: { pt: "Tudo pronto para continuar" } },
       { english: "Are you ready?", translations: { pt: "Você está pronta?" } },
-      { english: "See if you're ready.", translations: { it: "Scopri se sei preparato." } },
+      { english: "See if you’re ready.", translations: { it: "Scopri se sei preparato." } },
       { english: "When you’re ready", translations: { pt: "Quando quiser" } },
       { english: "Study to be ready.", translations: { pt: "Estude para você ficar preparade." } },
       {
@@ -83,7 +110,7 @@ describe(checkCatalogs, () => {
         translations: { pt: "Quando quiser, seu plano está pronto também." },
       },
       {
-        english: "Your mock opens when it's ready.",
+        english: "Your mock opens when it’s ready.",
         translations: { pt: "Seu simulado abre quando estiver pronto." },
       },
     ];

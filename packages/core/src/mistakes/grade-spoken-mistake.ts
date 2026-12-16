@@ -13,6 +13,7 @@ import {
   type SpokenAudio,
   isValidSpokenAudio,
 } from "../library/language/_utils/hear-spoken-sentence";
+import { TakeClips } from "../library/language/_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -124,9 +125,12 @@ export async function gradeSpokenMistake({
     return { status: "notFound" };
   }
 
+  const clips = new TakeClips();
+
   const result = await gradeOpenRecording({
     attemptId,
     audio,
+    clips,
     fields,
     input,
     lesson: replay.lesson,
@@ -135,7 +139,7 @@ export async function gradeSpokenMistake({
     userId,
   });
 
-  return readSpokenGrade(result, { language: replay.lesson.targetLanguage, userId });
+  return readSpokenGrade(result, { clips, language: replay.lesson.targetLanguage, userId });
 }
 
 type SpokenPractice = {
@@ -151,13 +155,14 @@ type SpokenPractice = {
 async function gradeOpenRecording({
   attemptId,
   audio,
+  clips,
   fields,
   input,
   lesson,
   mistake,
   step,
   userId,
-}: SpokenPractice & { audio: SpokenAudio }): Promise<GradeSpokenAnswerResult> {
+}: SpokenPractice & { audio: SpokenAudio; clips: TakeClips }): Promise<GradeSpokenAnswerResult> {
   const usage = await claimUsage({ kind: "assist", targetId: attemptId });
 
   if (usage.status !== "allowed") {
@@ -176,6 +181,7 @@ async function gradeOpenRecording({
       const result = await gradeSpokenRecording({
         audio,
         cacheExplanation: false,
+        clips,
         micStartupMs: fields.micStartupMs,
         step: {
           id: step.id,
@@ -212,12 +218,10 @@ async function gradeOpenRecording({
     return { status: "noSpeech" };
   }
 
-  const grade = recordingGradeSchema.parse(graded.result.grade);
-
   return recordSpokenPractice({
     attemptId,
     fields,
-    grade,
+    grade: recordingGradeSchema.parse(graded.result.grade),
     input,
     lesson,
     mistake,
@@ -241,10 +245,8 @@ async function recordSpokenPractice({
   grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
   recording: GradedRecording;
 }): Promise<GradeSpokenAnswerResult> {
-  const kind = getDrillKind(mistake.cause);
-
   const drilled = applyDrillRules({
-    drill: { kind },
+    drill: { kind: getDrillKind(mistake.cause) },
     isCorrect: grade.isCorrect,
     misconception: null,
   });

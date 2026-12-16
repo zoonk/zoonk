@@ -45,12 +45,14 @@ function useStartLabel({ failed, started }: { failed: boolean; started: boolean 
 
 function StartButton({
   busy,
+  disabled,
   failed,
   focus,
   onStart,
   started,
 }: {
   busy: boolean;
+  disabled: boolean;
   failed: boolean;
   focus: boolean;
   onStart: () => void;
@@ -60,7 +62,14 @@ function StartButton({
   const ref = useFocusWhenWritten(focus);
 
   return (
-    <QuestionMainAction action="start" busy={busy} enter="host" onPress={onStart} ref={ref}>
+    <QuestionMainAction
+      action="start"
+      busy={busy}
+      disabled={disabled}
+      enter="host"
+      onPress={onStart}
+      ref={ref}
+    >
       {label}
     </QuestionMainAction>
   );
@@ -69,23 +78,25 @@ function StartButton({
 export function useNextStopStart({
   alternative,
   limited,
+  moving,
   state,
   stop,
 }: {
   alternative: NextStopAlternative | null;
   limited: boolean;
+  moving: boolean;
   state: "failed" | "ready" | "waiting";
   stop: NextStopView;
 }) {
   const shown = state === "waiting" ? (alternative ?? stop) : stop;
 
   const start = useSessionAction({
-    action: () => shown.start(),
-    enterKey: !limited && (state !== "waiting" || alternative !== null),
+    action: async () => moving || shown.start(),
+    enterKey: !moving && !limited && (state !== "waiting" || alternative !== null),
   });
 
   const wait = useSlowWait(start.isPending);
-  return { busy: start.isPending, failed: start.failed, run: start.run, wait };
+  return { busy: start.isPending, failed: start.failed, moving, run: start.run, wait };
 }
 
 function BarNote({
@@ -100,7 +111,7 @@ function BarNote({
   return (
     <>
       {startFailed && (
-        <ChangeSaveError>{t("We couldn't open this step. Try again.")}</ChangeSaveError>
+        <ChangeSaveError>{t("We couldn’t open this step. Try again.")}</ChangeSaveError>
       )}
       <OpeningWaitLine wait={wait} />
     </>
@@ -133,6 +144,7 @@ function MainPlace({
     return (
       <StartButton
         busy={start.busy}
+        disabled={start.moving}
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
@@ -142,7 +154,7 @@ function MainPlace({
   }
 
   return alternative ? (
-    <EnterButton busy={start.busy} enter="host" onClick={start.run}>
+    <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
       {alternative.action}
     </EnterButton>
   ) : (

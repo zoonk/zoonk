@@ -18,7 +18,7 @@ export type QuestionPhase = {
 export type FocusTestPhase =
   | QuestionPhase
   /** `ended`: the open sitting asks nothing more and isn't closed yet. */
-  | { kind: "ended" }
+  | { kind: "ended"; sitting: FocusTestSitting }
   | { kind: "loadFailed" }
   | { kind: "loading" }
   | { kind: "unavailable" }
@@ -26,7 +26,12 @@ export type FocusTestPhase =
    * `answered`: the learner has test answers, so leaving the wait uses them.
    * `startFailed`: the questions came but the test couldn't start, so the wait offers "Try again".
    */
-  | (PlacementQuestionWait & { answered: boolean; buildFailed?: boolean; startFailed?: true })
+  | (PlacementQuestionWait & {
+      answered: boolean;
+      sitting?: FocusTestSitting;
+      buildFailed?: boolean;
+      startFailed?: true;
+    })
   | { focusTest: FocusTestView; kind: "invitation"; next: FocusTestOffer }
   | { focusTest: FocusTestView; kind: "checkpoint" };
 
@@ -61,12 +66,17 @@ export function toFocusTestPhase({
   }
 
   if (outcome.status !== "ready") {
-    const focusTest = outcome.status === "notReady" ? outcome.focusTest : null;
-    const resting = opening && focusTest && !focusTest.sitting ? toRestingPhase(focusTest) : null;
+    const { focusTest } = outcome;
+
+    const resting =
+      opening && outcome.status === "notReady" && focusTest && !focusTest.sitting
+        ? toRestingPhase(focusTest)
+        : null;
 
     return (
       resting ?? {
         answered: Boolean(focusTest?.checkpoint),
+        ...(focusTest?.sitting && { sitting: focusTest.sitting }),
         ...(outcome.status === "generationFailed" && { buildFailed: true }),
         kind: "waiting",
       }
@@ -86,7 +96,7 @@ export function toFocusTestPhase({
   }
 
   if (!next) {
-    return { kind: "ended" };
+    return { kind: "ended", sitting };
   }
 
   return {

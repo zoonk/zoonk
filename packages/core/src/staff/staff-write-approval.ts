@@ -1,9 +1,5 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import {
-  createPasskeyApprovalOptions,
-  verifyPasskeyApproval,
-} from "@zoonk/auth/passkeys/passkey-approval";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { storeSingleUseValue, takeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
 import {
@@ -71,6 +67,9 @@ export async function approveStaffWrite({
   }
 
   const identifier = identifierOf({ userId: staff.userId, write });
+
+  const { createPasskeyApprovalOptions, verifyPasskeyApproval } =
+    await import("@zoonk/auth/passkeys/passkey-approval");
 
   if (!approval) {
     const options = await createPasskeyApprovalOptions(staff.userId);

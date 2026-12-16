@@ -3,7 +3,6 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { createChapterChallenge } from "../challenges/chapter-challenge";
 import { attachChapterToCourse } from "../chapters/attach-course-chapter";
 import { parseChapterTools } from "../chapters/chapter-tools";
@@ -22,7 +21,6 @@ import {
   type GoalSkillRef,
 } from "./curriculum-scope";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
-import { tagChapterSkills } from "./teaching-chapters";
 
 export type CourseOutline = Awaited<ReturnType<typeof generateCourseOutline>>["data"];
 export type OutlineChapter = CourseOutline["chapters"][number];
@@ -162,32 +160,23 @@ async function writeChapterLessons({
 
   const placed = [...new Set([...lessonIds, challengeId].filter((id) => id !== null))];
 
-  await placeChapterLessons({ chapterId, lessonIds: placed });
-
-  await writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { chapterIds: [chapterId] });
-
-    await tx.chapter.update({
-      data: { tools: parseChapterTools(chapter.tools) },
-      where: { id: chapterId },
-    });
+  await placeChapterLessons({
+    chapterId,
+    lessonIds: placed,
+    tools: parseChapterTools(chapter.tools),
   });
 }
 
-async function linkChapterGoalSkills({
+function getChapterGoalSkillIds({
   chapter,
-  chapterId,
   goalSkills,
 }: {
   chapter: OutlineChapter;
-  chapterId: string;
   goalSkills: readonly GoalSkillRef[];
-}): Promise<void> {
-  const skillIds = goalSkills
+}): string[] {
+  return goalSkills
     .filter((skill) => chapter.skillKeys.includes(skill.key))
     .map((skill) => skill.id);
-
-  await tagChapterSkills([{ chapterId, skillIds }]);
 }
 
 function getChapterArea({
@@ -225,16 +214,14 @@ export async function attachOutlineChapter({
 }) {
   const chapterId = await resolveChapter({ chapter, context, resolution });
 
-  const [{ kept }] = await Promise.all([
-    attachChapterToCourse({
-      area: getChapterArea({ chapter, goalSkills: context.goalSkills }),
-      chapterId,
-      courseId: context.courseId,
-      level: context.level,
-      position,
-    }),
-    linkChapterGoalSkills({ chapter, chapterId, goalSkills: context.goalSkills }),
-  ]);
+  const { kept } = await attachChapterToCourse({
+    area: getChapterArea({ chapter, goalSkills: context.goalSkills }),
+    chapterId,
+    courseId: context.courseId,
+    level: context.level,
+    position,
+    skillIds: getChapterGoalSkillIds({ chapter, goalSkills: context.goalSkills }),
+  });
 
   const claim = await claimLibraryGeneration({
     id: chapterId,

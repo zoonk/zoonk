@@ -117,7 +117,7 @@ fun focusSittingOf(
     subject: String? = "Administrative law",
     hint: String? = null,
 ) = """
-    {"id":"sitting-1","questions":$questions,"answered":$answered,"minutes":${maxOf(1, questions - answered)},
+    {"id":"0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a77","questions":$questions,"answered":$answered,"minutes":${maxOf(1, questions - answered)},
      "subject":${subject?.let(::subjectRef) ?: "null"},"hint":${hint?.let { "\"$it\"" } ?: "null"}}
     """.trimIndent()
 

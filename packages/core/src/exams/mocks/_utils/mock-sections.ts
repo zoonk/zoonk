@@ -27,11 +27,13 @@ export function numberMockQuestions<Question>(questions: readonly Question[]) {
 }
 
 export function toSectionViews({
+  writtenName,
   colorFor,
   conditions,
   current,
   finished,
 }: {
+  writtenName: (name: string) => string;
   colorFor: ExamAreaColor;
   conditions: MockConditions;
   current: number | null;
@@ -43,7 +45,10 @@ export function toSectionViews({
     essays: section.essays.length,
     index,
     minutes: section.minutes,
-    name: section.name,
+    name:
+      section.name && section.essays.length > 0 && !section.questions
+        ? writtenName(section.name)
+        : section.name,
     navigation: section.navigation ?? null,
     questions: section.questions,
     status: getSectionStatus({ current, finished, index }),

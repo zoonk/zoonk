@@ -102,10 +102,9 @@ describe("GET /v1/essays/attempts/{attemptId}", () => {
       grade: { kind: "levels" },
       submittedAt: answeredAt.toISOString(),
       text,
-      writing: { taskKey: "part-a" },
+      writing: { part: "Written test", taskKey: "part-a" },
     });
 
-    expect(body).not.toHaveProperty("writing.part");
     expect(body).not.toHaveProperty("writing.aspects");
     expect(body).not.toHaveProperty("writing.assessedSkillIds");
     expect(body).not.toHaveProperty("grade.total");

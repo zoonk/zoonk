@@ -5,6 +5,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
+import { FeedbackLine } from "./feedback-line";
 import { findNextBarControl, useFocusOnRemovedControl } from "./suggestion-focus";
 import { VERDICT_END_CLASS } from "./verdict-bar-end";
 
@@ -48,7 +49,7 @@ function useVerdictWord(verdict: Verdict): string {
     }),
     blank: t("Left blank"),
     correct: t("Correct!"),
-    guess: t("Here's the answer"),
+    guess: t("Here’s the answer"),
     guessRight: t("Good guess!"),
     incorrect: t({
       description:
@@ -60,8 +61,8 @@ function useVerdictWord(verdict: Verdict): string {
         "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
       message: "Not counted",
     }),
-    notSure: t("I don't know yet"),
-    sampleAnswer: t("Here's a good answer"),
+    notSure: t("I don’t know yet"),
+    sampleAnswer: t("Here’s a good answer"),
     typo: t("Right, watch the spelling"),
     unchecked: t({
       description: "Verdict when the learner's answer wasn't checked this time.",
@@ -308,8 +309,6 @@ export function VerdictBarAnswer({
   missing = false,
   ...props
 }: React.ComponentProps<"p"> & { missing?: boolean }) {
-  const t = useExtracted();
-
   return (
     <p
       className={cn(
@@ -319,8 +318,7 @@ export function VerdictBarAnswer({
       data-slot="verdict-answer"
       {...props}
     >
-      <span className="sr-only">{missing ? t("Missing:") : t("Right answer:")} </span>
-      {children}
+      <FeedbackLine kind={missing ? "missing" : "rightAnswer"}>{children}</FeedbackLine>
     </p>
   );
 }
