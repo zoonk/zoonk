@@ -44,7 +44,10 @@ private final class WordOutput {
 
   var audio: LessonAudio {
     LessonAudio(
-      play: { _, _, _, _ in XCTFail("No recording supplied") },
+      play: { _, _, _, _ in
+        XCTFail("No recording supplied")
+        return .failed
+      },
       speak: { _, _, _, rate, _ in self.rates.append(rate) },
       playTake: { data, range, _ in
         XCTAssertEqual(range, 300..<700)
