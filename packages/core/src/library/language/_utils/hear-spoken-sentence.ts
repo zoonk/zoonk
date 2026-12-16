@@ -15,6 +15,7 @@ import {
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
+import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import {
   MAX_SPOKEN_ANSWER_DURATION_MS,
@@ -266,7 +267,10 @@ async function assessWordByWord(
   );
 
   return {
-    match: withWords(words, normalizeTypedAnswer(kindest.transcript)),
+    match: withWords(
+      words,
+      normalizeTypedAnswer(kindest.transcript, getBaseLanguage(input.language)),
+    ),
     transcript: kindest.transcript,
   };
 }
