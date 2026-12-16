@@ -50,6 +50,8 @@ export type MindMapCheckParams = {
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
+  /** Words the stored picture carries that the map never asked for, such as its brand mark's. */
+  stamped?: readonly string[];
   useFallback?: boolean;
   /** Whether someone is waiting for the check to see the picture. */
   wait?: Extract<CallWait, "later" | "learner">;
@@ -86,6 +88,7 @@ export async function checkMindMapImage({
   language,
   model = defaultModel,
   reasoning = defaultReasoning,
+  stamped,
   structure,
   useFallback = true,
   wait = "later",
@@ -122,6 +125,7 @@ export async function checkMindMapImage({
 
   const comparison = compareMindMapText({
     expected: listMindMapTexts({ language, structure }),
+    stamped,
     transcript,
   });
 

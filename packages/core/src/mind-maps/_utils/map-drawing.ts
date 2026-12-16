@@ -7,6 +7,7 @@ import { type GenerationStatus } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredFile } from "../../files/read-stored-file";
 import { findMapRun } from "../map-run";
+import { BRAND_MARK_WORDS } from "./brand-mark";
 import { saveMindMapImage } from "./save-mind-map-image";
 
 export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"> & {
@@ -277,6 +278,7 @@ export async function checkMapImage({
     analytics: toDrawingContext({ analytics, libraryOnly: map.libraryOnly }),
     image,
     language: map.language,
+    stamped: BRAND_MARK_WORDS,
     structure: structure.data,
     wait: map.shownAfterCheck ? "learner" : "later",
   });
