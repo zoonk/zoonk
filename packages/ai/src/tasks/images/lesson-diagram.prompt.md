@@ -17,7 +17,7 @@ The canvas is {{WIDTH}} wide and {{HEIGHT}} high, on white; x grows right and y 
 - Elements: `g`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path`, and `clipPath` inside `defs`. Attributes: geometry, `transform`, `fill`, `stroke` and their settings, `opacity`, `clip-path`. Nothing else: no styles, classes, gradients, filters, images or links.
 - Flat, soft and friendly, like an illustration in the same app: filled shapes in the PALETTE colors with rounded corners, and no outline around a filled shape unless its edge is the point. Two to four colors. The accent goes on the one thing the picture is about. A thing (a plane, a guitar, a house) is a simple filled silhouette with the few parts that matter, in their real order and proportions; a finger or a hand is a rounded shape in a skin tone.
 - A color SCENE or ALT names is drawn in that color, whatever the palette.
-- Lines that matter are 7 wide, axes 5, grids and guides 3 in a pale gray or the palest color, with round caps and joins. Dashes (`14 12`) are for movement, guides and hidden edges.
+- Lines that matter are 7 wide, axes 5 and guides 3, with round caps and joins. A grid's lines are 4 wide in #CBD5E1, since the learner counts its squares. Dashes (`14 12`) are for movement, guides and hidden edges.
 - An arrow is a line plus its head, a filled triangle about 30 long drawn as its own `polygon` with its tip exactly where the arrow ends. Only the end it points to has a head, unless SCENE asks for both.
 - Two things SCENE compares stand side by side at the same scale, with room between them.
 
