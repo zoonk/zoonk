@@ -135,7 +135,12 @@ describe(getGoalNext, () => {
       "practice",
     ]);
 
-    expect(first.set.stops.at(-1)).toMatchObject({ key: "practice", minutes: null, questions: 6 });
+    expect(first.set.stops.at(-1)).toMatchObject({
+      key: "practice",
+      minutes: null,
+      questions: null,
+    });
+
     expect(first.following).toStrictEqual({ lessons: 3, title: "Picking dividend payers" });
 
     await prisma.planItem.updateMany({
@@ -431,13 +436,13 @@ describe(getGoalNext, () => {
 
     const boss = short.items.find((item) => item.kind === "boss");
 
-    // The phase ends in this set, so its own challenge closes it: ten questions, shown big.
+    // The phase ends in this set, so its own challenge closes it, shown big. Its questions aren't chosen yet.
     await expect(readNext(short.goal.id)).resolves.toMatchObject({
       set: {
         stops: [
           { kind: "lesson" },
           { kind: "lesson" },
-          { big: true, key: "boss:0", kind: "trickster", planItemId: boss?.id, questions: 10 },
+          { big: true, key: "boss:0", kind: "trickster", planItemId: boss?.id, questions: null },
         ],
       },
     });

@@ -34,6 +34,7 @@ async function startGoalStop(
     case "lessonRefused":
     case "notFound":
     case "plusRequired":
+    case "questionsNeeded":
     case "unauthorized":
       return studySessionError(result);
     default:

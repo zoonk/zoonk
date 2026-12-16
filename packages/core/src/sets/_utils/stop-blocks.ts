@@ -6,6 +6,7 @@ import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
+import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { planEssay } from "./essay-block";
@@ -14,7 +15,12 @@ import { deferredDay, loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
 import { isReturningDue, readReturningKey, toReturningPayload } from "./returning-lesson";
 import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
-import { buildSetPractice, buildTopicTest, loadLessonSkillIds } from "./set-practice";
+import {
+  SET_PRACTICE_QUESTIONS,
+  buildSetPractice,
+  buildTopicTest,
+  loadLessonSkillIds,
+} from "./set-practice";
 
 /** How many sets back the Trickster's short fight reaches: the sets since the last one. */
 const TRICKSTER_SETS = 3;
@@ -33,7 +39,9 @@ export type StopBlockPlan =
     }
   | { input: WritingSupplyInput; status: "essayNotWritten" }
   | { lessonId: string; status: "lessonNotWritten" }
-  /** The stop has nothing to serve, so it's passed over as if skipped. */
+  /** A practice with nothing to ask yet: its stop stays due until its questions are written. */
+  | { questions: number; skillIds: string[]; status: "questionsNotWritten" }
+  /** The stop has nothing to serve and never will, so it's passed over as if skipped. */
   | { status: "nothing" };
 
 /** The set a stop belongs to, opened or not: what its block is built from. */
@@ -118,6 +126,26 @@ function getSetLessonIds(set: StopSet): string[] {
   );
 }
 
+/** What a closing stop asks about: what `lessonIds` taught, or what the set planned when none taught anything. */
+async function loadAskedSkillIds({
+  facts,
+  lessonIds,
+  set,
+}: Pick<StopInput, "facts" | "set"> & { lessonIds: readonly string[] }): Promise<string[]> {
+  const taught = await loadLessonSkillIds(lessonIds);
+
+  const asked =
+    taught.length > 0
+      ? taught
+      : await loadLessonSkillIds(set.stops.flatMap((stop) => stop.lessonId ?? []));
+
+  // A subject removed after its lessons were studied leaves the practice, unless it was all of it.
+  const skipped = getSkippedSkillIds(facts);
+  const kept = asked.filter((skillId) => !skipped.has(skillId));
+
+  return kept.length > 0 ? kept : asked;
+}
+
 async function planPractice({
   facts,
   goal,
@@ -125,13 +153,8 @@ async function planPractice({
   readBlueprint,
   set,
 }: StopInput): Promise<StopBlockPlan> {
-  const practice = await buildSetPractice({
-    facts,
-    goal,
-    now,
-    readBlueprint,
-    skillIds: await loadLessonSkillIds(getSetLessonIds(set)),
-  });
+  const skillIds = await loadAskedSkillIds({ facts, lessonIds: getSetLessonIds(set), set });
+  const practice = await buildSetPractice({ facts, goal, now, readBlueprint, skillIds });
 
   return practice
     ? {
@@ -139,11 +162,11 @@ async function planPractice({
         starts: true,
         status: "ready",
       }
-    : { status: "nothing" };
+    : { questions: SET_PRACTICE_QUESTIONS, skillIds, status: "questionsNotWritten" };
 }
 
 /** The lessons of this set and of the sets before it, back to the last fight. */
-async function loadTricksterSkillIds({ goal, set }: Pick<StopInput, "goal" | "set">) {
+async function loadTricksterSkillIds({ facts, goal, set }: StopInput) {
   const earlier = await prisma.goalSetStop.findMany({
     select: { lessonId: true },
     where: {
@@ -157,18 +180,16 @@ async function loadTricksterSkillIds({ goal, set }: Pick<StopInput, "goal" | "se
     },
   });
 
-  return loadLessonSkillIds([
-    ...earlier.flatMap((stop) => stop.lessonId ?? []),
-    ...getSetLessonIds(set),
-  ]);
+  return loadAskedSkillIds({
+    facts,
+    lessonIds: [...earlier.flatMap((stop) => stop.lessonId ?? []), ...getSetLessonIds(set)],
+    set,
+  });
 }
 
-async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
-  const skillIds = await loadTricksterSkillIds({ goal, set });
-
-  if (skillIds.length === 0) {
-    return { status: "nothing" };
-  }
+async function planTrickster(input: StopInput): Promise<StopBlockPlan> {
+  const { set } = input;
+  const skillIds = await loadTricksterSkillIds(input);
 
   return {
     block: {

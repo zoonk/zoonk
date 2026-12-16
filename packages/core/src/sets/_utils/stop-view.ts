@@ -1,14 +1,10 @@
 import { type GoalKind, type GoalSetStop, type StudySessionBlock } from "@zoonk/db";
-import {
-  CHECKPOINT_QUESTIONS,
-  SHORT_TRICKSTER_QUESTIONS,
-} from "../../checkpoints/checkpoint-rules";
+import { SHORT_TRICKSTER_QUESTIONS } from "../../checkpoints/checkpoint-rules";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../set-contract";
 import { type PlannedStop } from "./planned-set";
-import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
 
 export type StopLesson = { description: string; title: string; writing: boolean };
 
@@ -50,7 +46,8 @@ function getStartedQuestions(block: StopBlock | null): number | null {
   return count > 0 ? count : null;
 }
 
-function sizeQuestions(kind: StopKind, questions: number): StopSize {
+/** Null until its questions are chosen: a practice or a phase's fight can start with fewer than it aims for. */
+function sizeQuestions(kind: StopKind, questions: number | null): StopSize {
   return { ...PLAIN, kind, minutes: null, questions };
 }
 
@@ -84,10 +81,7 @@ function sizePhaseEvent({ block, goalKind }: StopContext): StopSize {
         minutes: block?.estimatedMinutes ?? CHECKPOINT_CALL_BLOCK_MINUTES,
         questions: null,
       }
-    : {
-        ...sizeQuestions("trickster", getStartedQuestions(block) ?? CHECKPOINT_QUESTIONS),
-        big: true,
-      };
+    : { ...sizeQuestions("trickster", getStartedQuestions(block)), big: true };
 }
 
 function getStopSize({ context, stop }: { context: StopContext; stop: StopSource }): StopSize {
@@ -97,7 +91,7 @@ function getStopSize({ context, stop }: { context: StopContext; stop: StopSource
     case "lesson":
       return { ...PLAIN, kind: "lesson", minutes: null, questions: null };
     case "practice":
-      return sizeQuestions("practice", started ?? SET_PRACTICE_QUESTIONS);
+      return sizeQuestions("practice", started);
     case "trickster":
       return sizeQuestions("trickster", started ?? SHORT_TRICKSTER_QUESTIONS);
     case "phaseEvent":

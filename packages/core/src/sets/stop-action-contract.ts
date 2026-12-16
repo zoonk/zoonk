@@ -120,6 +120,8 @@ export type StartStopResult =
   | { refusal: LessonBlockRefusal; status: "lessonRefused" }
   | { status: "goalNotActive" | "notFound" | "plusRequired" | "unauthorized" }
   | { status: "signUpRequired" }
+  /** It has no questions and nothing is writing them. It stays due, so the same start can be sent again. */
+  | { status: "questionsNeeded" }
   | { status: "writingNeeded"; writing: StopWriting };
 
 export type SkipStopInput = z.infer<typeof skipStopBodySchema> & { goalId: string };
