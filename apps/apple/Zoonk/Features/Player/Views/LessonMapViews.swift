@@ -124,18 +124,41 @@ struct LessonMapView: View {
     VStack(spacing: 16) {
       LessonMindMap(title: title, ideas: summary.ideas)
 
-      if summary.shape == .nested {
-        Text(
-          "Each level sits inside the next one.", tableName: "Player",
-          comment:
-            "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population."
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      HStack(alignment: .bottom, spacing: 16) {
+        if summary.shape == .nested {
+          Text(
+            "Each level sits inside the next one.", tableName: "Player",
+            comment:
+              "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population."
+          )
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.leading)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
+        LessonMapMark()
       }
+      .frame(maxWidth: .infinity, alignment: .trailing)
     }
+  }
+}
+
+private struct LessonMapMark: View {
+  @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 14
+
+  var body: some View {
+    HStack(spacing: 4) {
+      Image("Brands/zoonk")
+        .resizable()
+        .frame(width: size, height: size)
+        .scaleEffect(1 / 0.57)
+      Text(verbatim: "Zoonk")
+        .typeStyle(.mapMark)
+    }
+    .fixedSize()
+    .foregroundStyle(.faint)
+    .accessibilityHidden(true)
   }
 }
 
@@ -144,7 +167,7 @@ struct LessonMapView: View {
 private struct LessonMindMap: View {
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.colorSchemeContrast) private var contrast
-  @ScaledMetric(relativeTo: .subheadline) private var minimumIdeaWidth: CGFloat = 150
+  @ScaledMetric(relativeTo: .subheadline) private var minimumIdeaWidth: CGFloat = 170
 
   let title: String
   let ideas: [LessonSummary.Idea]
@@ -158,15 +181,17 @@ private struct LessonMindMap: View {
         .typeStyle(.body.weight(.semibold))
         .multilineTextAlignment(.leading)
         .padding(.vertical, 8)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .background(.muted, in: .rect(cornerRadius: Radius.lg, style: .continuous))
         .anchorPreference(key: LessonMindMapAnchors.self, value: .bounds) {
           LessonMindMapAnchors(center: $0)
         }
-        .accessibilitySortPriority(1)
+        .accessibilitySortPriority(Double(ideas.count + 1))
 
       ForEach(Array(ideas.enumerated()), id: \.offset) { index, idea in
         LessonMindMapIdea(number: index + 1, idea: idea)
+          .accessibilityElement(children: .combine)
+          .accessibilitySortPriority(Double(ideas.count - index))
           .anchorPreference(key: LessonMindMapAnchors.self, value: .bounds) {
             LessonMindMapAnchors(ideas: [index: $0])
           }
@@ -187,12 +212,8 @@ private struct LessonMindMap: View {
     var path = Path()
 
     for idea in ideas {
-      let isAbove = idea.maxY <= center.minY
-      let side: CGFloat =
-        abs(idea.midX - center.midX) < 1 ? 0 : idea.midX < center.midX ? -1 : 1
-      let start = CGPoint(
-        x: center.midX + side * center.width / 4, y: isAbove ? center.minY : center.maxY)
-      let end = CGPoint(x: idea.midX, y: isAbove ? idea.maxY : idea.minY)
+      let start = CGPoint(x: center.midX, y: center.midY)
+      let end = CGPoint(x: idea.midX, y: idea.midY)
       let middle = (start.y + end.y) / 2
 
       path.move(to: start)
@@ -212,8 +233,8 @@ private struct LessonMindMapLayout: Layout {
   let slots: [LessonIdeaSlot]
   let minimumColumnWidth: CGFloat
 
-  private let spacing = CGSize(width: 10, height: 18)
-  private let maximumTitleWidth: CGFloat = 260
+  private let columnGap: CGFloat = 12
+  private let maximumTitleWidth: CGFloat = 256
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? 320
@@ -236,7 +257,7 @@ private struct LessonMindMapLayout: Layout {
       return []
     }
 
-    let column = (width - spacing.width) / 2
+    let column = (width - columnGap) / 2
     let isSplit = column >= minimumColumnWidth
     let titleSize = title.sizeThatFits(
       ProposedViewSize(width: min(width, maximumTitleWidth), height: nil))
@@ -248,7 +269,7 @@ private struct LessonMindMapLayout: Layout {
       switch slot.column {
       case ..<0: return (slot.row, 0, column)
       case 0: return (slot.row, (width - column) / 2, column)
-      default: return (slot.row, column + spacing.width, column)
+      default: return (slot.row, column + columnGap, column)
       }
     }
     var rowHeights = [0: titleSize.height]
@@ -263,7 +284,7 @@ private struct LessonMindMapLayout: Layout {
 
     for row in rowHeights.keys.sorted() {
       tops[row] = top
-      top += rowHeights[row, default: 0] + spacing.height
+      top += rowHeights[row, default: 0] + (isSplit ? 28 : 20)
     }
 
     let titleFrame = CGRect(
@@ -286,7 +307,7 @@ private struct LessonMindMapIdea: View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 8) {
         if let icon = idea.icon {
-          LessonIconImage(icon: icon, size: 32)
+          LessonIconImage(icon: icon, size: 36)
         }
 
         VStack(alignment: .leading, spacing: 0) {
@@ -301,6 +322,7 @@ private struct LessonMindMapIdea: View {
           }
         }
       }
+      .frame(minHeight: 36)
 
       LessonRichText(idea.text)
         .typeStyle(.body)
@@ -310,7 +332,6 @@ private struct LessonMindMapIdea: View {
     .padding(12)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .panel()
-    .accessibilityElement(children: .combine)
   }
 }
 

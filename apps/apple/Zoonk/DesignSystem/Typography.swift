@@ -91,6 +91,8 @@ extension TypeStyle {
     size: 13, relativeTo: .footnote, weight: .medium, lineHeight: 19.0 / 13)
   /// A row's description, in the secondary color.
   static let meta = TypeStyle(size: 12, relativeTo: .caption, weight: .regular)
+  static let mapMark = TypeStyle(
+    size: 12, relativeTo: .caption, weight: .semibold, tracking: -0.025)
   /// Minutes, counts, dates and a row's trailing value.
   static let data = meta.monospaced()
   /// Main's code: a program's lines, read at a table's size on rows a step apart.

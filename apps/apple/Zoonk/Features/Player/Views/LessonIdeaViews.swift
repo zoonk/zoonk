@@ -100,6 +100,7 @@ private struct LessonIdeaMiniMap: View {
       width: gaps.width * 2 + margin * 2,
       height: CGFloat(rows.count - 1) * gaps.height + margin * 2
     )
+    .flipsForRightToLeftLayoutDirection(true)
     .accessibilityHidden(true)
   }
 
