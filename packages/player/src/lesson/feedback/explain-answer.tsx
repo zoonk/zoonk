@@ -56,7 +56,7 @@ export function ExplainAnswer({ answer, stepId }: { answer: string; stepId: stri
 
       {state.status === "failed" && (
         <p className="text-muted-foreground text-sm">
-          {t("We couldn't explain it right now. Try again in a moment.")}
+          {t("We couldn’t explain it right now. Try again in a moment.")}
         </p>
       )}
 

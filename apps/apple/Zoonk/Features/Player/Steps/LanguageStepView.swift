@@ -657,7 +657,7 @@ struct ArrangeWordsView<WayOut: View>: View {
                 ListeningFailedNote(limit: nil)
               } else {
                 let intro = String(
-                  localized: "Here's what it says:", table: "Player",
+                  localized: "Here’s what it says:", table: "Player",
                   comment: "Introduces the sentence when the listening clip fails")
                 VStack(alignment: .leading, spacing: 4) {
                   Text([ListeningFailedNote.audioDidntPlay, intro].joinedSentences())

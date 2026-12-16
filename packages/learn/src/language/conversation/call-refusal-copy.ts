@@ -11,13 +11,13 @@ export function useRefusalCopy() {
       text: t(
         "That call is open in another tab or on another device. Starting this one ends it without feedback.",
       ),
-      title: t("You're in another call"),
+      title: t("You’re in another call"),
     },
     callsPaused: {
       text: t({
         description:
           'Under the title "Calls are paused": the pause applies to every learner, not only this one.',
-        message: "It's the same for everyone right now. Try again later.",
+        message: "It’s the same for everyone right now. Try again later.",
       }),
       title: t("Calls are paused"),
     },

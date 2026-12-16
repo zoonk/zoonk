@@ -17,7 +17,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
   return {
     closing: writing.goal,
     description: t(
-      "Write your exam's essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
+      "Write your exam’s essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
     ),
     example: writing.goal,
     headline: t.rich({
@@ -46,7 +46,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
               />,
               <Plate
                 alt={t(
-                  "One criterion's comment: say where the essay is going, with the learner's sentence and an example.",
+                  "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example.",
                 )}
                 key="structure"
                 name="writingHeroStructure"
@@ -58,7 +58,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
     ),
     ideas: [
       {
-        headline: t("Scored by your exam's own criteria."),
+        headline: t("Scored by your exam’s own criteria."),
         label: t({
           description: "The word beside an idea's number: the exam's criteria for essays.",
           message: "Criteria",
@@ -69,7 +69,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         scene: (
           <IdeaPlate
             alt={t(
-              "The comment on arguments and evidence: back up the answer to the objection, with the learner's sentence.",
+              "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence.",
             )}
             name="writingArguments"
           />
@@ -84,7 +84,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         lead: t("After a few lessons, write one and get your next step."),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in an exam plan, with an essay to write after them.")}
+            alt={t("Today’s lessons in an exam plan, with an essay to write after them.")}
             name="writingPlan"
           />
         ),
@@ -101,14 +101,14 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "No. It's our estimate by the exam's criteria, to show what to work on. It isn't an official score.",
+          "No. It’s our estimate by the exam’s criteria, to show what to work on. It isn’t an official score.",
         ),
         id: "official",
         question: t("Is the score official?"),
       },
       {
         ...freeQuestion,
-        answer: t("You don't need a subscription for feedback on essays in your study plan."),
+        answer: t("You don’t need a subscription for feedback on essays in your study plan."),
       },
     ],
     related: ["mock-exams", "conversation-practice", "personal-tutor"],
@@ -116,9 +116,9 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
       description:
         "The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>A grade doesn't tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>",
+        "<b>A grade doesn’t tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>",
       values: { b },
     }),
-    title: t("Writing feedback by your exam's own criteria | Zoonk"),
+    title: t("Writing feedback by your exam’s own criteria | Zoonk"),
   };
 }

@@ -20,7 +20,7 @@ final class TodayVisitTests: XCTestCase {
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
     try await visit.server.release()
-    let failure = String(localized: "That didn't save. Try again.", table: "Today")
+    let failure = String(localized: "That didn’t save. Try again.", table: "Today")
     try await waitForTestCondition("The lost answer needs a visible retry") {
       spoken(in: visit.window).contains(failure)
     }
@@ -137,7 +137,7 @@ final class TodayVisitTests: XCTestCase {
 
   private static let resume = String(localized: "Resume", table: "Today")
   private static let resumeFailure = String(
-    localized: "Couldn't save. Check your connection and try again.", table: "Today")
+    localized: "Couldn’t save. Check your connection and try again.", table: "Today")
 
   /// Today in a tab tall enough to draw all of it.
   private func todayVisit(_ view: TodayView, goal: LearnerGoal.Kind, holding: String) async throws

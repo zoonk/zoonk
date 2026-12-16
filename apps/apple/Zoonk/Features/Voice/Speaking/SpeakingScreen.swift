@@ -22,7 +22,7 @@ struct SpeakingScreen: View {
         }
       } description: {
         Text(
-          "Calls in the language you're learning, at your level.", tableName: "Voice",
+          "Calls in the language you’re learning, at your level.", tableName: "Voice",
           comment: "What speaking practice is, without a goal")
       }
       .lonePage()
@@ -53,7 +53,7 @@ private struct SpeakingPaperView: View {
     case .failed:
       PageLoadFailure {
         Label {
-          Text("Speaking practice didn't load", tableName: "Voice", comment: "Loading failed")
+          Text("Speaking practice didn’t load", tableName: "Voice", comment: "Loading failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }

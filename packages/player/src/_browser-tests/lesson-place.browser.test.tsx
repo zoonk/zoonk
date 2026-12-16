@@ -153,7 +153,7 @@ describe("remembering a lesson's place", () => {
       lesson,
     });
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
     await next();
     first.unmount();
 

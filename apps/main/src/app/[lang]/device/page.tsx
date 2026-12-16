@@ -110,7 +110,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
           code={userCode}
         />
         <p className="text-muted-foreground flex-1 text-center">
-          {t("Log in with your Zoonk staff account first. You'll come back here to approve it.")}
+          {t("Log in with your Zoonk staff account first. You’ll come back here to approve it.")}
         </p>
         <BottomBar>
           <BottomBarActions>

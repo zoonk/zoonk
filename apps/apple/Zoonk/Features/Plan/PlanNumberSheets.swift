@@ -53,10 +53,10 @@ struct PlanStandingSheet: View {
         calculated(
           preparation.components.mocks.kind == "fullReviews"
             ? Text(
-              "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
+              "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
               tableName: "Plan")
             : Text(
-              "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
+              "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
               tableName: "Plan", comment: "How the exam preparation number is worked out"))
       } else {
         let lessons = context.plan.numbers
@@ -64,7 +64,7 @@ struct PlanStandingSheet: View {
         readout(
           share: lessons.share, text: goalProgressPercent(lessons.share),
           line: Text(
-            "The share of your plan's lessons you've studied or already knew.", tableName: "Plan",
+            "The share of your plan’s lessons you’ve studied or already knew.", tableName: "Plan",
             comment: "What the goal's progress number is made of"))
 
         Section {
@@ -81,7 +81,7 @@ struct PlanStandingSheet: View {
 
         calculated(
           Text(
-            "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
+            "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
             tableName: "Plan", comment: "How the goal's progress number is worked out"))
       }
     }
@@ -160,7 +160,7 @@ struct PlanStandingSheet: View {
           .foregroundStyle(.mutedForeground)
       } label: {
         Text(
-          "How it's calculated", tableName: "Plan",
+          "How it’s calculated", tableName: "Plan",
           comment: "Shows how a plan's number is worked out")
       }
     }

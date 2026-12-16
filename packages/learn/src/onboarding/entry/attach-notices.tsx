@@ -36,21 +36,21 @@ function useAttachError() {
           message: "This text is too long to add. Save it as a file and attach that instead.",
         });
       case "slowDown":
-        return t("You're adding material quickly. Try again in a few minutes.");
+        return t("You’re adding material quickly. Try again in a few minutes.");
       case "unreadableLink":
         return t({
           description:
             "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
-          message: "We couldn't read that page. Try another link or paste its text.",
+          message: "We couldn’t read that page. Try another link or paste its text.",
         });
       case "unsupported":
-        return t("We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.");
+        return t("We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text.");
       case "signInRequired":
         return t("Create an account to add your own material.");
       case "failed":
-        return t("We couldn't add that. Try again in a moment.");
+        return t("We couldn’t add that. Try again in a moment.");
       default:
-        return t("We couldn't add that. Try again in a moment.");
+        return t("We couldn’t add that. Try again in a moment.");
     }
   };
 }

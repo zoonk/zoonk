@@ -119,7 +119,7 @@ struct FarTopicSheet: View {
     switch state {
     case .unreachable:
       Text(
-        "We couldn't reach the server. Check your connection.", tableName: "Plan",
+        "We couldn’t reach the server. Check your connection.", tableName: "Plan",
         comment: "A far topic's lessons couldn't be asked for")
     case .unavailable:
       Text(

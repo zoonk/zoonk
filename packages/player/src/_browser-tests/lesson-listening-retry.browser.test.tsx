@@ -28,7 +28,7 @@ describe("a spoken question answered by listening", () => {
       const lesson = buildLesson([step], { language: "pt", targetLanguage: "en" });
       const adapters = buildAdapters(lesson, { gradeSpokenAnswer: vi.fn() });
       renderLessonPlayer({ adapters, lesson });
-      const talk = page.getByRole("button", { name: "I can't talk now" });
+      const talk = page.getByRole("button", { name: "I can’t talk now" });
 
       await expect.element(talk).toBeVisible();
 
@@ -61,7 +61,7 @@ describe("a spoken question answered by listening", () => {
     const lesson = buildLesson([step], { language: "pt", targetLanguage: "en" });
     const adapters = buildAdapters(lesson, { gradeSpokenAnswer: vi.fn() });
     renderLessonPlayer({ adapters, lesson });
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     for (const name of [/^é$/iu, /^o$/iu, /^aluguel\??$/iu, /^quanto$/iu]) {
       // oxlint-disable-next-line no-await-in-loop -- The learner builds a sentence in this order.

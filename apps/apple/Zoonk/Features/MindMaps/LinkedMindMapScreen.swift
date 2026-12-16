@@ -85,7 +85,7 @@ struct LinkedMindMapScreen: View {
     case .failed(.notFound), .empty:
       StateMessage {
         Label {
-          Text("This map isn't available anymore.", tableName: "MindMaps")
+          Text("This map isn’t available anymore.", tableName: "MindMaps")
         } icon: {
           KindMark(kind: .mindMap)
         }
@@ -314,8 +314,8 @@ private struct PublicMapSaveButton: View {
   private var failure: Text? {
     saving.outcome.map { saved in
       saved
-        ? Text("Couldn't save this map. Try again.", tableName: "MindMaps")
-        : Text("Couldn't remove this map. Try again.", tableName: "MindMaps")
+        ? Text("Couldn’t save this map. Try again.", tableName: "MindMaps")
+        : Text("Couldn’t remove this map. Try again.", tableName: "MindMaps")
     }
   }
 

@@ -45,7 +45,7 @@ function useMemoryItem(preparation: Preparation): StillNeededItem {
     done: fading === 0,
     key: "memory",
     kind: "review",
-    label: t("Review what you're starting to forget"),
+    label: t("Review what you’re starting to forget"),
   };
 }
 
