@@ -11,12 +11,16 @@ import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-re
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
-import { type ReadSetBlueprint, type SetFacts, loadSetFacts } from "./_utils/set-facts";
+import {
+  type ReadSetBlueprint,
+  type SetFacts,
+  loadSetFacts,
+  startBlueprint,
+} from "./_utils/set-facts";
 import {
   type StartedBlock,
   type StopStart,
@@ -257,20 +261,6 @@ async function answerUnready({
   }
 
   return !plan.starts && !facts.subscribed ? { status: "plusRequired" } : null;
-}
-
-/** Only the exam text is shared between planning and the reply. The locked start reads fresh. */
-function startBlueprint({ examBlueprintId, language }: Goal): ReadSetBlueprint {
-  const attempt: { blueprint?: ReturnType<typeof loadLearnerBlueprint> } = {};
-
-  return () => {
-    if (!examBlueprintId) {
-      return Promise.resolve(null);
-    }
-
-    attempt.blueprint ??= loadLearnerBlueprint({ examBlueprintId, language });
-    return attempt.blueprint;
-  };
 }
 
 async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {

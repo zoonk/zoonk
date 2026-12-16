@@ -93,6 +93,20 @@ async function loadPrerequisites({
 
 export type ReadSetBlueprint = () => Promise<LearnerExamBlueprint | null>;
 
+/** Only the exam text is shared between planning and the reply. The locked start reads fresh. */
+export function startBlueprint({ examBlueprintId, language }: Goal): ReadSetBlueprint {
+  const attempt: { blueprint?: ReturnType<typeof loadLearnerBlueprint> } = {};
+
+  return () => {
+    if (!examBlueprintId) {
+      return Promise.resolve(null);
+    }
+
+    attempt.blueprint ??= loadLearnerBlueprint({ examBlueprintId, language });
+    return attempt.blueprint;
+  };
+}
+
 /** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
 async function hasWritingTasks({
   client,
