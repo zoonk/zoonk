@@ -7,7 +7,7 @@ import {
   type CriterionPlace,
   describeConvention,
   describeLevel,
-  isWordForWord,
+  isQuotedInRow,
   nameCriterion,
 } from "./written-claim-names";
 import { writtenGradingSchema } from "./written-grading";
@@ -227,9 +227,9 @@ export function writtenRuleFacts({
 }) {
   const part = `In the written task "${task.officialIdentifier ?? task.description}"`;
 
-  const isQuoted: IsQuoted = ({ document, text }) => {
+  const isQuoted: IsQuoted = ({ document, passage, text }) => {
     const source = documents[document - 1]?.text;
-    return Boolean(source) && isWordForWord({ quote: text, text: source ?? "" });
+    return Boolean(source) && isQuotedInRow({ passage, quote: text, text: source ?? "" });
   };
 
   return task.grading

@@ -6,11 +6,21 @@ import { toWrittenGrading, writtenRuleFacts } from "./blueprint-written-facts";
 type Task = NonNullable<BlueprintExtraction["mock"]>["sections"][number]["tasks"][number];
 type Grading = NonNullable<Task["grading"]>;
 
+const FULL_SOLUTION =
+  "Full solution: the answer states every law it uses (laws and formulas)1; introduces each symbol, draws the forces on the body, carries out every transformation needed and gives the right answer with its units";
+
+const DRAWN_SOLUTION =
+  "Full solution: the answer states every law it uses, draws a diagram of every force and gives the right answer with its units";
+
+const EXPANSION =
+  "Expand (x + y)2 fully, showing each term and the coefficient of every power of x and y";
+
 const LINES = {
   argument: "Argument (0–4 marks): how well the essay supports its position.",
+  argumentDrawn: `${DRAWN_SOLUTION} | 3 |`,
+  argumentExpansion: `${EXPANSION} | 2 |`,
   argumentFour: "4 marks: a clear position supported by two developed reasons.",
-  argumentLong:
-    "Full solution: the answer states every law it uses (laws and formulas)1; introduces each symbol, draws the forces on the body, carries out every transformation needed and gives the right answer with its units",
+  argumentLong: `${FULL_SOLUTION} | 2 |`,
   argumentTwo: "2 marks: a position with one undeveloped reason.",
   argumentZero: "0 marks: no position is taken.",
   average: "The essay mark is the mean of the two criteria, given in half marks.",
@@ -206,13 +216,10 @@ describe("citing a written task's scoring sheet", () => {
         passage: "Full solution: the answer states every law … with its units",
         points: 2,
       }),
-      text: LINES.argumentLong.replace(")1;", ");"),
+      text: FULL_SOLUTION.replace(")1;", ");"),
     };
 
-    const unread = {
-      ...long,
-      text: LINES.argumentLong.replace("states every law", "states no law"),
-    };
+    const unread = { ...long, text: FULL_SOLUTION.replace("states every law", "states no law") };
 
     const [criterion] = sheet().criteria;
     assert(criterion);
@@ -227,19 +234,31 @@ describe("citing a written task's scoring sheet", () => {
     expect(said.get("criteria.0.awards.1")).toContain(`the level "${unread.text}"`);
   });
 
-  it("checks a long rule its passage quotes whole by its full text", () => {
-    const whole = { ...award({ passage: LINES.argumentLong, points: 2 }) };
+  it.each([
+    ["whose passage quotes it whole", LINES.argumentLong, FULL_SOLUTION],
+    [
+      "whose opening and ending another row shares",
+      "Full solution: the answer states every law … with its units 2",
+      DRAWN_SOLUTION,
+    ],
+    [
+      "that changes a number in its row",
+      "Expand (x + y)2 fully, … of x and y 2",
+      EXPANSION.replace(")2", ")3"),
+    ],
+  ])("checks a long level %s by its full text", (_case, passage, text) => {
+    const level = { ...award({ passage, points: 2 }), text };
     const [criterion] = sheet().criteria;
     assert(criterion);
-    const said = statements(sheet({ criteria: [{ ...criterion, awards: [whole] }] }));
+    const said = statements(sheet({ criteria: [{ ...criterion, awards: [level] }] }));
 
-    expect(said.get("criteria.0.awards.0")).toContain(`the level "${LINES.argumentLong}"`);
+    expect(said.get("criteria.0.awards.0")).toContain(`the level "${text}"`);
   });
 
   it("names a long convention its passage skips part of by its opening words", () => {
     const convention = {
       ...rule("Full solution: the answer states every law … with its units"),
-      text: LINES.argumentLong,
+      text: FULL_SOLUTION,
     };
 
     const said = statements(sheet({ conventions: [convention] }));
