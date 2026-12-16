@@ -1,5 +1,6 @@
-import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageScene, imageSceneSchema } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { TEST_CASES as IMAGE_CASES } from "../lesson-image/test-cases";
+import productionPictures from "./production-pictures.json" with { type: "json" };
 
 export type ImageCheckCaseInput = {
   alt?: string;
@@ -270,7 +271,24 @@ const discount = sceneOf("discount-pt");
 const electronCloud = sceneOf("electron-cloud-en");
 const microwave = sceneOf("microwave-en");
 
+/**
+ * Library pictures judged by eye in Dec 2026: wrong drawings an earlier check let through (a count,
+ * a direction, a plotted point), and right ones that checkers tend to reject over a small difference.
+ */
+const PRODUCTION_CASES = productionPictures.map(
+  ({ alt, imageFile, id, language, passed, scene }) => ({
+    ...checkCase({
+      expected: passed,
+      id: `production-${id}`,
+      imageFile,
+      input: { alt, language, scene: imageSceneSchema.parse(scene) },
+    }),
+    origin: "production" as const,
+  }),
+);
+
 export const TEST_CASES = [
+  ...PRODUCTION_CASES,
   checkCase({
     expected: true,
     id: "flare-discount",

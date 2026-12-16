@@ -10,7 +10,6 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
-import { mockSearchTerms } from "../identity/_test-utils/identity-mocks";
 import {
   drawBlankImage,
   drawTestImage,
@@ -142,7 +141,6 @@ describe(createItems, () => {
     const pictured = generatedMultipleChoice({ context: FIGURE_CONTEXT, image: figure });
 
     mockImageScene(testScene({ focalObject: `a plant cell ${randomUUID()}` }));
-    mockSearchTerms([]);
     mockDrawnImages([await drawTestImage(), await drawTestImage()]);
 
     const input = {
@@ -184,7 +182,6 @@ describe(createItems, () => {
     const pictured = generatedMultipleChoice({ context: FIGURE_CONTEXT, image: figure });
 
     mockImageScene(testScene({ focalObject: `a plant cell ${randomUUID()}` }));
-    mockSearchTerms([]);
     mockDrawnImages([await drawTestImage()]);
 
     const input = {
@@ -213,7 +210,6 @@ describe(createItems, () => {
     const pictured = generatedMultipleChoice({ context: FIGURE_CONTEXT, image: figure });
 
     mockImageScene(testScene({ focalObject: `a plant cell ${randomUUID()}` }));
-    mockSearchTerms([]);
     mockDrawnImagesAtOnce([await drawTestImage(), await drawTestImage()]);
 
     const { created, unchecked } = await createItems({
@@ -236,7 +232,6 @@ describe(createItems, () => {
     const pictured = generatedMultipleChoice({ context: FIGURE_CONTEXT, image: figure });
 
     mockImageScene(testScene({ focalObject: `a plant cell ${randomUUID()}` }));
-    mockSearchTerms([]);
     mockDrawnImages([await drawBlankImage(), await drawBlankImage()]);
 
     await expect(

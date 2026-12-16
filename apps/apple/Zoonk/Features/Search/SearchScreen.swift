@@ -16,6 +16,7 @@ struct SearchScreen: View {
   @Environment(TodayStore.self) private var today
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.openURL) private var openURL
+  @ScaledMetric(relativeTo: .body) private var markColumn = MarkColumnMetrics.width
   @State private var query = ""
   @State private var isFeedbackPresented = false
   @State private var goalSwitch = GoalSwitch()
@@ -123,7 +124,9 @@ struct SearchScreen: View {
                 BuddyCharacter(
                   look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
                 )
-                .frame(width: 20, height: 20)
+                // Main's `size-5` face in the rows' `size-4` mark column.
+                .frame(width: markColumn * 1.25, height: markColumn * 1.25)
+                .frame(width: markColumn, height: markColumn)
               } else {
                 RowSymbol(item.systemImage)
               }
@@ -279,14 +282,11 @@ struct SearchScreen: View {
 /// Main's `CommandGroupLabel`: a search group's small uppercase label, quieter than a page's
 /// section titles.
 private struct SearchGroupLabel: View {
-  @Environment(\.legibilityWeight) private var legibility
-
   let title: Text
 
   var body: some View {
     title
-      .font(TypeStyle.label.runFont(legibility: legibility))
-      .typeStyle(.label)
+      .uppercaseLabel()
       .foregroundStyle(.faint)
       .accessibilityAddTraits(.isHeader)
   }

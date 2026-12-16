@@ -181,6 +181,6 @@ struct PreparationLabel: View {
   }
 
   var body: some View {
-    title.typeStyle(.label).foregroundStyle(.faint)
+    title.uppercaseLabel().foregroundStyle(.faint)
   }
 }

@@ -1,4 +1,3 @@
-import { type resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import {
   type LibraryImageRequest,
   type LibraryPicture,
@@ -8,15 +7,7 @@ import {
 
 export async function resolvePicture(
   input: LibraryImageRequest,
-  {
-    prepare,
-    render,
-    resolve,
-  }: {
-    prepare: typeof prepareLibraryImage;
-    render: typeof renderLibraryImage;
-    resolve: typeof resolveLibraryIdentity;
-  },
+  { prepare, render }: { prepare: typeof prepareLibraryImage; render: typeof renderLibraryImage },
 ): Promise<LibraryPicture | null> {
   const plan = await prepare(input);
 
@@ -24,19 +15,14 @@ export async function resolvePicture(
     return null;
   }
 
-  const request = {
-    alt: input.alt,
-    category: input.category,
-    plan,
-    resolution: await resolve(plan.identity),
-  };
+  const request = { alt: input.alt, category: input.category, plan };
 
-  const picture = await render({ ...request, correctBlank: false });
+  const picture = await render({ ...request, corrections: [] });
 
-  if (picture !== "blank") {
+  if (!picture || !("flaw" in picture)) {
     return picture;
   }
 
-  const corrected = await render({ ...request, correctBlank: true });
-  return corrected === "blank" ? null : corrected;
+  const corrected = await render({ ...request, corrections: [picture.flaw] });
+  return corrected && "flaw" in corrected ? null : corrected;
 }

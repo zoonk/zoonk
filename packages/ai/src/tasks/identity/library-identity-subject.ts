@@ -7,7 +7,6 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 export type LibraryIdentityKind =
   | "chapter"
   | "course"
-  | "image"
   | "lesson"
   | "mindMap"
   | "researchSource"

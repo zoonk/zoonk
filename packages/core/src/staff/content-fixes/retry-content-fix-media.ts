@@ -41,7 +41,7 @@ async function retryFailed({
     await tx.contentFix.update({
       data: {
         media: media.map((entry) =>
-          entry.result === "failed" ? { ...entry, result: null } : entry,
+          entry.result === "failed" ? { need: entry.need, result: null } : entry,
         ),
         mediaOwedAt: new Date(),
       },

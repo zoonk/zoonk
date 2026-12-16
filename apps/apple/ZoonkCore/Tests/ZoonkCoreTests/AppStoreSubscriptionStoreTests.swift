@@ -47,6 +47,25 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testSecondTapDuringAPurchaseNeverBuysAgain() async {
+    let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
+    var secondTapBought = false
+
+    _ = await store.purchase(
+      {
+        _ = await store.purchase(
+          {
+            secondTapBought = true
+            return .cancelled
+          }, owner: { signedIn("account-a") }, synchronize: { _, _ in .synchronizedActive })
+        return .cancelled
+      }, owner: { signedIn("account-a") }, synchronize: { _, _ in .synchronizedActive })
+
+    XCTAssertFalse(secondTapBought)
+    XCTAssertFalse(store.isPurchasing)
+  }
+
+  @MainActor
   func testUnverifiedPurchaseIsNeverSynchronized() async {
     let synchronizationSpy = SubscriptionSynchronizationSpy(result: .synchronizedActive)
     let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())

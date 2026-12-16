@@ -1,16 +1,8 @@
 import "server-only";
-import { join } from "node:path";
+import { loadBundledFonts } from "@zoonk/core/images/text-fonts";
 import sharp from "sharp";
 
-const SHAPING_FONTS_DIR = join(process.cwd(), "src/lib/certificates/fonts/shaping");
-
-/*
- * Pango finds fonts only through fontconfig, which reads where they are from the environment the
- * first time text is drawn: Vercel's runtime has no system fonts, and on macOS Pango would use
- * CoreText and the machine's fonts instead.
- */
-process.env.FONTCONFIG_FILE = join(SHAPING_FONTS_DIR, "fonts.conf");
-process.env.PANGOCAIRO_BACKEND = "fc";
+loadBundledFonts();
 
 /*
  * libvips crops text to its ink, so a name without ascenders would come back shorter than one with

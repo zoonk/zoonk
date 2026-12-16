@@ -4,7 +4,6 @@ import {
   CHAPTER_DOCUMENT,
   COURSE_DOCUMENT,
   EXAM_BLUEPRINT_DOCUMENT,
-  IMAGE_SCENE_DOCUMENT,
   LESSON_DOCUMENT,
   MIND_MAP_DOCUMENT,
   SKILL_DOCUMENT,
@@ -41,7 +40,6 @@ describe("search documents", () => {
     { document: LESSON_DOCUMENT, index: "library_lessons_search_idx" },
     { document: COURSE_DOCUMENT, index: "courses_search_idx" },
     { document: SOURCE_DOCUMENT, index: "sources_search_idx" },
-    { document: IMAGE_SCENE_DOCUMENT, index: "media_assets_scene_search_idx" },
     { document: EXAM_BLUEPRINT_DOCUMENT, index: "exam_blueprints_search_idx" },
     { document: MIND_MAP_DOCUMENT, index: "mind_maps_search_idx" },
   ])("searches $index instead of reading every row", async ({ document, index }) => {

@@ -480,14 +480,18 @@ struct SuggestionSheet<Content: View>: View {
     }
     // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
     // plan's suggestion loads, the sheet opens at half the screen.
-    .presentationDetents(size.height.map { [.height($0 - homeIndicator)] } ?? [.medium, .large])
+    .presentationDetents(
+      size.height.map { [.height($0 + size.noteRoom - homeIndicator)] } ?? [.medium, .large]
+    )
     .closesOnNavigation()
   }
 }
 
 /// How tall a suggestion sheet's body is, so the sheet takes that height.
 @Observable final class SuggestionSheetSize {
+  /// Without the bar's note, which comes and goes over a body that keeps its opening insets.
   var height: CGFloat?
+  var noteRoom: CGFloat = 0
 }
 
 /// A suggestion's sheet: its words scroll and its answers are the sheet's bottom bar, stacked on a
@@ -503,6 +507,9 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
   @State private var insets: CGFloat?
 
   var body: some View {
+    let noteRoom = size?.noteRoom ?? 0
+    let isNoteMeasured = (note != nil) == (noteRoom > 0)
+
     ScrollView {
       VStack(alignment: .leading, spacing: 8) {
         content
@@ -514,26 +521,32 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       .listMarginsPadding()
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
-    .onScrollGeometryChange(for: BodyRoom.self) { geometry in
-      BodyRoom(
+    .onScrollGeometryChange(for: BodyRoom?.self) { geometry in
+      if !isNoteMeasured
+        || !tracksInsets
+          && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
+      {
+        return nil
+      }
+      return BodyRoom(
         content: geometry.contentSize.height,
-        insets: geometry.contentInsets.top + geometry.contentInsets.bottom,
-        isDrawn: geometry.containerSize.width > 0 && geometry.contentInsets.bottom > 0)
+        insets: geometry.contentInsets.top + geometry.contentInsets.bottom - noteRoom)
     } action: { _, room in
-      let kept = tracksInsets ? room.insets : insets ?? (room.isDrawn ? room.insets : nil)
+      guard let room else { return }
+      let kept = tracksInsets ? room.insets : insets ?? room.insets
       insets = kept
-      if let kept { size?.height = room.content + kept }
+      size?.height = room.content + kept
     }
     .bottomBar(note: note) {
       actions
     }
+    .onPreferenceChange(BarNoteRoomKey.self) { size?.noteRoom = $0 }
   }
 }
 
 private struct BodyRoom: Equatable {
   let content: CGFloat
   let insets: CGFloat
-  let isDrawn: Bool
 }
 
 extension SuggestionSheetBody where Actions == EmptyView {

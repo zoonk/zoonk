@@ -294,6 +294,7 @@ export async function checkProposedMedia(
               language: lesson.language,
               numberedParts: request.parts ? [...request.parts] : undefined,
               request: request.prompt,
+              withoutText: lesson.targetLanguage === null ? undefined : true,
             },
           });
         } else {

@@ -52,6 +52,12 @@ Run one test or test class by passing an Xcode test identifier:
 make ui-test ONLY_TESTING=ZoonkUITests/ZoonkUITests/<test name>
 ```
 
+## CI build reuse
+
+Main's Apple jobs build on top of the build main saved last (`.github/actions/apple-last-build`), so Xcode compiles only what changed since. Xcode reuses a restored file only when its size and its modification time, to the nanosecond, are the ones it recorded. So the saved archive keeps exact times (`tar --format=pax`), `scripts/reuse-build.mts` gives the checkout's files and folders times derived from their content, and the Makefile builds with Xcode's own toolchain on CI.
+
+Each job's summary says how many files Xcode compiled on top of the restored build. When a small change compiles everything, ask Xcode why before changing anything else: after `defaults write com.apple.dt.XCBuild EnableBuildDebugging -bool YES` (and the same for `org.swift.swift-build`), a build writes `completed-build.trace` under `DerivedData/Make/Build/Intermediates.noindex/XCBuildData/buildDebugging-*`. Its `rule-needs-to-run` lines give each task's reason: `invalid-value` for a file that looks changed, `signature-changed` for a command that changed. For the Swift compiler's own reasons, add `-driver-show-incremental` to the target's `OTHER_SWIFT_FLAGS`.
+
 ## Design tokens
 
 Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `Zoonk/DesignSystem/Radius.swift`. This app's writer is `scripts/generate-palette.mts` (`pnpm --filter apple palette` runs it alone); it shares the parser and color and radius math in [`scripts/theme/`](../../scripts/theme) with Android. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
@@ -84,7 +90,7 @@ The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.stor
 
 Set `APPLE_IAP_ALLOW_XCODE_TRANSACTIONS=true` in `apps/api/.env.local` before testing an end-to-end purchase from Xcode. This opt-in is accepted only outside production, and the Xcode transaction verifier defaults to the Debug bundle identifier `com.zoonk.dev`.
 
-Production product availability, storefront prices, currencies, and localized App Store metadata remain owned by App Store Connect. The app requests the matching product IDs and lets `SubscriptionStoreView` display StoreKit's localized merchandising; never copy prices from the local configuration into SwiftUI.
+Production product availability, storefront prices, currencies, and localized App Store metadata remain owned by App Store Connect. The app loads the matching products (`PlusPlans`), shows StoreKit's localized prices on its own plan rows and buys with SwiftUI's `purchase` action, because StoreKit's `SubscriptionStoreView` takes Subscribe out of the bottom bar at accessibility text sizes; never copy prices from the local configuration into SwiftUI.
 
 The API uses [Apple's official App Store Server library](https://github.com/apple/app-store-server-library-node) to validate signed transactions and notifications. Its committed G2 and G3 root certificates are public trust anchors from [Apple PKI](https://www.apple.com/certificateauthority/), not private credentials.
 

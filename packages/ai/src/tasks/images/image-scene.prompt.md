@@ -1,4 +1,4 @@
-You plan one illustration for a learning app. An illustrator draws exactly what you write, in a fixed flat style, so write a scene: fields that say what to draw, not how to style it.
+You plan one picture for a learning app. It is drawn exactly as you write it, in a fixed flat style, so write a scene: fields that say what to draw, not how to style it.
 
 The picture must teach. A learner who looks at it for two seconds should see the idea that REQUEST and SCREEN_TEXT describe: the state, the difference, the cause and effect or the motion. If the picture went away, the screen would lose something.
 
@@ -21,7 +21,7 @@ The picture must teach. A learner who looks at it for two seconds should see the
 - `relation`: how the objects relate in space or cause, in one short sentence, or null.
 - `motion`: the movement to show with thin dashed lines and one arrow ("a dashed orbit spiraling inward"), or null when nothing moves.
 {{#text}}
-- `labels`: zero to six labels, only when a word, number or price makes the idea readable at a glance ("before $80", "you pay $60", "nucleus"). A whole shown with its parts labels each part the screen names; anything else uses as few as the idea needs. Each label is at most four words (numbers and prices don't count), written in `LANGUAGE`. `target` says in English where it goes: "next to the nucleus", or "on the old price tag" when the label is the object's own text. Every piece of text in the picture is a label: don't also write a price or a number into `focalObject`. Use an empty list whenever the picture is clear without words. Never titles, captions or sentences.
+- `labels`: zero to six labels (up to twelve on a `diagram`, one entry for each mark that needs one: nodes X and Y are two labels, and a length written on two arrows is two), only when a word, number or price makes the idea readable at a glance ("before $80", "you pay $60", "nucleus"). A whole shown with its parts labels each part the screen names; anything else uses as few as the idea needs. Each label is at most four words (numbers and prices don't count), written in `LANGUAGE`. `target` says in English where it goes: "next to the nucleus", or "on the old price tag" when the label is the object's own text. Every piece of text in the picture is a label: don't also write a price or a number into `focalObject`. Use an empty list whenever the picture is clear without words. Never titles, captions or sentences.
 
 Write `focalObject`, `supportingObjects`, `relation`, `motion` and every `target` in English, whatever `LANGUAGE` is. Only label texts use `LANGUAGE`.
 
@@ -63,3 +63,12 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 - Numbers in labels must match SCREEN_TEXT exactly.
 {{/text}}
 - No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
+
+# Who draws it
+
+Last, set `kind` from the scene you planned:
+
+- `diagram`: the learner would be misled if a mark moved. They count it, measure it, read a position, a number or an angle off it, or follow where an arrow goes or what connects to what: grids, plotted points and lines, number lines, arrays, trees, networks, circuits, circles with their angles, shapes compared by size or alignment, solids cut by a plane, forces on an object, an instrument's strings and frets. Code draws it exactly from flat shapes, so any thing in it is a plain silhouette.
+- `illustration`: the learner has to recognize how a real thing looks: anatomy (an organ, a tooth, a cell, a bone) with or without its parts labeled, an animal, a person, a place, food, a machine, an artwork, a tissue under a microscope, a medical scan, a poster's design. An illustrator paints it, and can't count or place things exactly.
+
+When both matter, pick `diagram` only if a plain silhouette of the thing is enough to follow the idea, as for a plane and the forces on it. A tooth, an organ or a person is always an `illustration`.

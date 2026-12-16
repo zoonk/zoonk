@@ -7,8 +7,9 @@ import {
   listLessonOptionPictures,
   planStepImage,
   planStepOptionPicture,
-  showCheckedStepImage,
 } from "@zoonk/core/library/media/lesson-images";
+import { reportFromWorkflow } from "../../_shared/workflow-report";
+import { checkPicture } from "../check-picture";
 import { drawPicture } from "../library-image";
 
 export type ImageAnalytics = Parameters<typeof planStepImage>[0]["analytics"];
@@ -29,23 +30,27 @@ async function finishStepImageStep(input: Parameters<typeof finishStepImage>[0])
   return finishStepImage(input);
 }
 
-export async function createStepImageStep(
+/** A picture whose check can't run isn't shown: the daily sweep checks it again for the lesson's next run. */
+async function drawCheckedPicture(input: Parameters<typeof drawPicture>[0]) {
+  const picture = await drawPicture(input);
+
+  if (picture) {
+    await checkPicture({ analytics: input.analytics, assetId: picture.assetId }).catch(
+      (error: unknown) => reportFromWorkflow("Checking a lesson's picture failed", { error }),
+    );
+  }
+
+  return picture;
+}
+
+export async function createStepImage(
   input: Parameters<typeof planStepImage>[0],
 ): Promise<StepImageOutcome> {
   const plan = await planStepImageStep(input);
 
   return plan
-    ? finishStepImageStep({ picture: await drawPicture(plan.input), plan })
+    ? finishStepImageStep({ picture: await drawCheckedPicture(plan.input), plan })
     : { status: "none" };
-}
-
-export async function showCheckedStepImageStep(input: {
-  mediaAssetId: string;
-  stepId: string;
-}): Promise<void> {
-  "use step";
-
-  return showCheckedStepImage(input);
 }
 
 export async function listLessonOptionPicturesStep(
@@ -66,12 +71,12 @@ async function finishStepOptionPictureStep(input: Parameters<typeof finishStepOp
   return finishStepOptionPicture(input);
 }
 
-export async function createStepOptionPictureStep(
+export async function createStepOptionPicture(
   input: Parameters<typeof planStepOptionPicture>[0],
 ): Promise<StepImageOutcome> {
   const plan = await planStepOptionPictureStep(input);
 
   return plan
-    ? finishStepOptionPictureStep({ picture: await drawPicture(plan.input), plan })
+    ? finishStepOptionPictureStep({ picture: await drawCheckedPicture(plan.input), plan })
     : { status: "none" };
 }

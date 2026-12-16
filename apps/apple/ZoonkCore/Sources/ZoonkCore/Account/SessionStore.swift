@@ -215,6 +215,25 @@ public final class SessionStore {
     _ = await loadLatestCredential()
   }
 
+  /// The account as the server has it now, even while another read of it is on its way, so a
+  /// purchase never starts from an older one. Nil without an answer for the current sign-in.
+  public func refreshAccount() async -> CurrentAccount? {
+    guard let authenticatedSession else { return nil }
+
+    let revision = accountRefreshRevision
+    let validation = await validateStoredCredential(authenticatedSession.bearerToken)
+
+    guard isCurrentAccountSession(authenticatedSession), accountRefreshRevision == revision else {
+      return nil
+    }
+
+    accountRefreshRevision = UUID()
+    applyStoredCredentialValidation(validation, token: authenticatedSession.bearerToken)
+
+    guard case .active(let account) = validation else { return nil }
+    return account
+  }
+
   public func sendEmailCode(email: String) async -> Bool {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()

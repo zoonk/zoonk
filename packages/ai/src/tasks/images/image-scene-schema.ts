@@ -2,11 +2,18 @@ import { z } from "zod";
 
 /**
  * Numbers and prices don't count as words, so "you pay $60" is two. Six labels let a whole show the
- * parts its screen names while every label stays legible.
+ * parts its screen names while an image model still writes each one legibly. Code sets a diagram's
+ * labels, so it carries one for each of its marks.
  */
-const IMAGE_SCENE_LIMITS = { maxLabelWords: 4, maxLabels: 6, maxSupportingObjects: 2 } as const;
+const IMAGE_SCENE_LIMITS = {
+  maxLabelWords: 4,
+  maxLabels: { diagram: 12, illustration: 6 },
+  maxSupportingObjects: 2,
+} as const;
 
 const IMAGE_SCENE_LAYOUTS = ["single", "comparison", "sequence"] as const;
+
+const imageKindSchema = z.enum(["diagram", "illustration"]);
 
 const imageLabelSchema = z.object({
   /** In English; "on the old price tag" for an object's own text. */
@@ -21,6 +28,8 @@ const imageLabelSchema = z.object({
  */
 export const imageSceneSchema = z.object({
   focalObject: z.string(),
+  /** A diagram is calculated and drawn by code, an illustration by an image model, as are scenes without it. */
+  kind: imageKindSchema.optional(),
   labels: z.array(imageLabelSchema),
   layout: z.enum(IMAGE_SCENE_LAYOUTS),
   motion: z.string().nullable(),
@@ -30,9 +39,11 @@ export const imageSceneSchema = z.object({
 
 export type ImageScene = z.infer<typeof imageSceneSchema>;
 
-/** A picture that can't carry text is never asked for labels. */
+/** A picture that can't carry text is never asked for labels, and who draws it is decided last, from the planned scene. */
 export function imageSceneAnswerSchema(textAllowed: boolean) {
-  return imageSceneSchema.omit({ ...(!textAllowed && { labels: true }) });
+  return imageSceneSchema
+    .omit({ kind: true, ...(!textAllowed && { labels: true }) })
+    .extend({ kind: imageKindSchema });
 }
 type ImageLabel = z.infer<typeof imageLabelSchema>;
 
@@ -64,10 +75,11 @@ export function normalizeImageScene(
   const labels = (scene.labels ?? [])
     .map((label) => ({ target: label.target.trim(), text: label.text.trim() }))
     .filter((label) => isShortLabel(label))
-    .slice(0, IMAGE_SCENE_LIMITS.maxLabels);
+    .slice(0, IMAGE_SCENE_LIMITS.maxLabels[scene.kind ?? "illustration"]);
 
   return {
     focalObject: cleanText(scene.focalObject),
+    ...(scene.kind && { kind: scene.kind }),
     labels,
     layout: scene.layout,
     motion: toOptionalText(scene.motion),
@@ -84,6 +96,7 @@ export function describeImageScene(scene: ImageScene): string {
   const labels = scene.labels.map((label) => `"${label.text}" ${label.target}`);
 
   return [
+    scene.kind === "diagram" && "Drawn as an exact diagram.",
     `Layout: ${scene.layout}.`,
     `Focal object: ${scene.focalObject}.`,
     scene.supportingObjects.length > 0 &&

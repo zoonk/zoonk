@@ -1,4 +1,5 @@
 import { type ContentFixMediaNeed } from "@zoonk/core/staff/content-fixes/media-schema";
+import { discardUnshownFileStep } from "../_shared/media-check-steps";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";
 import {
@@ -15,15 +16,30 @@ import {
   saveFixPictureStep,
 } from "./steps/content-fix-media-steps";
 
-async function preparePicture(
-  fixId: string,
-  need: Extract<ContentFixMediaNeed, { kind: "picture" }>,
-) {
-  const scene = await planFixPictureStep(need);
-  const drawn = await drawFixPictureStep({ need, scene });
+type PictureNeed = Extract<ContentFixMediaNeed, { kind: "picture" }>;
 
-  if (!(await checkFixPictureStep({ drawn, need, scene }))) {
-    await failFixMediaStep({ fixId, need });
+async function drawAndCheck({ findings, need }: { findings: string[]; need: PictureNeed }) {
+  const scene = await planFixPictureStep({ findings, need });
+  const drawn = await drawFixPictureStep({ findings, need, scene });
+  const review = await checkFixPictureStep({ drawn, need, scene });
+
+  if (!review.usable) {
+    await discardUnshownFileStep({ url: drawn.file.url });
+  }
+
+  return { drawn, review, scene };
+}
+
+/** Like a lesson's own picture, one its check rejects is drawn once more from what it found. */
+async function preparePicture(fixId: string, need: PictureNeed) {
+  const first = await drawAndCheck({ findings: [], need });
+
+  const { drawn, review, scene } = first.review.usable
+    ? first
+    : await drawAndCheck({ findings: first.review.problems, need });
+
+  if (!review.usable) {
+    await failFixMediaStep({ fixId, need, problems: review.problems });
     return;
   }
 

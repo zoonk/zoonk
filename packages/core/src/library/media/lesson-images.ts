@@ -12,12 +12,7 @@ import {
   getStepImageRequest,
 } from "./_utils/step-image-request";
 
-/** `heldForCheck`: the picture isn't shown yet, since its question is answered from it. */
-type PictureOutcome = {
-  status: "generated" | "reused";
-  mediaAssetId: string;
-  heldForCheck?: boolean;
-};
+type PictureOutcome = { status: "generated" | "reused"; mediaAssetId: string };
 
 export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 
@@ -158,13 +153,33 @@ export async function planStepImage({
       screenText: request.screenText,
       textAllowed: lesson.targetLanguage === null,
     },
-    numbered: Boolean(request.parts),
     step,
   };
 }
 
+type PictureState = "checked" | "removed" | "unchecked";
+
+/** A check ends by clearing what the picture owes; one that rejects it for good deletes it. */
+async function getPictureState(picture: LibraryPicture): Promise<PictureState> {
+  const asset = await prisma.mediaAsset.findUnique({
+    select: { checkOwedAt: true },
+    where: { id: picture.assetId },
+  });
+
+  if (!asset) {
+    return "removed";
+  }
+
+  return asset.checkOwedAt ? "unchecked" : "checked";
+}
+
+/**
+ * Shows a picture only once it passed its check, so no learner sees one it rejects. One taken out
+ * of use leaves the step's screens without a picture; one whose check couldn't end is left for the
+ * lesson's next run.
+ */
 export async function finishStepImage({
-  plan: { step, numbered },
+  plan: { step },
   picture,
 }: {
   plan: NonNullable<Awaited<ReturnType<typeof planStepImage>>>;
@@ -174,43 +189,25 @@ export async function finishStepImage({
     return { status: "failed" };
   }
 
-  if (numbered) {
-    return { ...toOutcome(picture), heldForCheck: true };
-  }
+  const { data: state, error } = await safeAsync(async () => {
+    const found = await getPictureState(picture);
 
-  const { error } = await safeAsync(() => linkStepImage({ mediaAssetId: picture.assetId, step }));
+    if (found === "checked") {
+      await linkStepImage({ mediaAssetId: picture.assetId, step });
+    }
+
+    if (found === "removed") {
+      await updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step });
+    }
+
+    return found;
+  });
 
   if (error) {
     reportFailure("Lesson picture could not be saved", { error, key: "linkStep" });
-    return { status: "failed" };
   }
 
-  return toOutcome(picture);
-}
-
-/**
- * Internal workflow bridge: shows a numbered picture held for its check, which kept it or replaced
- * it with a redraw. One its check took out of use leaves the step's screens without a picture.
- */
-export async function showCheckedStepImage({
-  mediaAssetId,
-  stepId,
-}: {
-  mediaAssetId: string;
-  stepId: string;
-}): Promise<void> {
-  const [step, asset] = await Promise.all([
-    findStepForImage(stepId),
-    prisma.mediaAsset.findUnique({ select: { id: true }, where: { id: mediaAssetId } }),
-  ]);
-
-  if (!step) {
-    return;
-  }
-
-  await (asset
-    ? linkStepImage({ mediaAssetId, step })
-    : updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step }));
+  return error || state === "unchecked" ? { status: "failed" } : toOutcome(picture);
 }
 
 export type OptionPictureTarget = { optionId: string; stepId: string };
@@ -292,15 +289,28 @@ export async function finishStepOptionPicture({
     return { status: "failed" };
   }
 
-  const { error } = await safeAsync(() =>
-    prisma.stepOptionPicture.createMany({
-      data: { mediaAssetId: picture.assetId, optionId, stepId },
-      skipDuplicates: true,
-    }),
-  );
+  const { data: state, error } = await safeAsync(async () => {
+    const found = await getPictureState(picture);
+
+    if (found === "checked") {
+      await prisma.stepOptionPicture.createMany({
+        data: { mediaAssetId: picture.assetId, optionId, stepId },
+        skipDuplicates: true,
+      });
+    }
+
+    if (found === "removed") {
+      await prisma.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
+    }
+
+    return found;
+  });
 
   if (error) {
     reportFailure("Lesson picture could not be saved", { error, key: "linkOption" });
+  }
+
+  if (error || state === "unchecked") {
     return { status: "failed" };
   }
 

@@ -1,6 +1,7 @@
 import { type ImageSceneInput } from "@zoonk/ai/tasks/images/image-scene";
 
 export type ImageSceneExpected = {
+  kind?: "diagram" | "illustration";
   labels: "any" | "none" | "some";
   layout?: "comparison" | "single";
 };
@@ -12,7 +13,84 @@ type ImageSceneCase = {
   userInput: ImageSceneInput;
 };
 
+/**
+ * Who draws each picture: a diagram painted by an image model gets its counts and positions wrong,
+ * and anatomy drawn as plain shapes teaches nothing.
+ */
+const KIND_CASES: ImageSceneCase[] = [
+  {
+    alt: "A street grid where the shop sits 3 blocks east and 4 blocks north of the station.",
+    id: "kind-street-grid-en",
+    kind: "diagram" as const,
+    language: "en",
+    request:
+      "A street grid from above. A dot labeled “Station” and a dot labeled “Shop” three blocks east and four blocks north of it.",
+  },
+  {
+    alt: "Balanza equilibrada con x y tres bolas a un lado y siete bolas al otro.",
+    id: "kind-balance-es",
+    kind: "diagram" as const,
+    language: "es",
+    request:
+      "Una balanza en equilibrio: a la izquierda tres bolas y una caja «x», a la derecha siete bolas.",
+  },
+  {
+    alt: "Pilha de 9 V ligada em série a um interruptor fechado e às lâmpadas L1 e L2.",
+    id: "kind-circuit-pt",
+    kind: "diagram" as const,
+    language: "pt",
+    request:
+      "Circuito em série: uma pilha de 9 V, um interruptor fechado e duas lâmpadas iguais, L1 e L2.",
+  },
+  {
+    alt: "A glider banked left with its lift arrow at right angles to the wings.",
+    id: "kind-forces-en",
+    kind: "diagram" as const,
+    language: "en",
+    request:
+      "A glider seen from behind, banked left, with an arrow labeled “lift” at right angles to its wings and one labeled “weight” straight down.",
+  },
+  {
+    alt: "Um dente com esmalte, dentina e polpa marcados.",
+    id: "kind-tooth-pt",
+    kind: "illustration" as const,
+    language: "pt",
+    request: "Corte de um dente com o esmalte, a dentina e a polpa, cada camada com seu rótulo.",
+  },
+  {
+    alt: "Corte de un ojo con cuatro partes señaladas: córnea, iris, cristalino y retina.",
+    id: "kind-eye-es",
+    kind: "illustration" as const,
+    language: "es",
+    request: "Corte del ojo humano con la córnea, el iris, el cristalino y la retina etiquetados.",
+  },
+  {
+    alt: "A person sits upright at a desk, feet flat, eyes level with the top of the screen.",
+    id: "kind-posture-en",
+    kind: "illustration" as const,
+    language: "en",
+    request:
+      "A person sitting at a desk with a straight back, feet flat on the floor and the screen at eye level.",
+  },
+  {
+    alt: "Plakat wystawy z dużym tytułem na górze i małą datą na dole.",
+    id: "kind-poster-pl",
+    kind: "illustration" as const,
+    language: "pl",
+    request: "Plakat wystawy kwiatów z dużym tytułem „Ogród” na górze i małą datą na dole.",
+  },
+].map(({ alt, id, kind, language, request }) => ({
+  expectations:
+    kind === "diagram"
+      ? "Drawn as a diagram, since the learner counts, measures or follows something in it."
+      : "Drawn as an illustration, since the learner has to recognize how it looks.",
+  expected: { kind, labels: "any" as const },
+  id,
+  userInput: { alt, language, request, screenText: request, textAllowed: true },
+}));
+
 export const TEST_CASES: ImageSceneCase[] = [
+  ...KIND_CASES,
   {
     expectations:
       "A discount as before and after: an old price tag and a new one, maybe a -25% badge. Labels with the prices help here and must be exactly $80 and $60.",

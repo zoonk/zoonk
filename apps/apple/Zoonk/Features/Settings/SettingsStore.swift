@@ -10,6 +10,7 @@ final class SettingsStore {
   let profileQuestions: Resource<ProfileQuestions>
   let allowance: Resource<PlanAllowance>
   let freePlan: Resource<FreePlan>
+  let plusPlans: Resource<PlusPlans>
   /// `.notFound` without Plus bought on the website, and for a guest.
   let webPlus: Resource<WebPlus>
 
@@ -51,6 +52,9 @@ final class SettingsStore {
     preferenceSaves = QueuedSaves(preferences, cache: cache)
     memorySaves = QueuedSaves(memory, cache: cache)
     freePlan = cache.resource(audience: .everyone) { _ in try await api.getFreePlan() }
+    plusPlans = cache.resource(audience: .everyone, isEmpty: \.products.isEmpty) { _ in
+      try await PlusPlans.load()
+    }
     webPlus = signedIn([.userSubscription]) { try await api.getWebPlus(token: $0) }
   }
 

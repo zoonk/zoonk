@@ -9,7 +9,11 @@ XCODEBUILD_ARGUMENTS ?=
 # Builds stay in the checkout, so removing an agent's worktree removes them too. Every checkout on
 # the Mac shares the Swift packages (with-simulator.mts adds them to local test runs); CI caches them
 # inside the build folder.
-XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) -project "$(PROJECT)"
+# Xcode puts the Metal toolchain ahead of its own and mounts it at a path that differs on every CI
+# runner. The path lands in each link command, so a build restored from another runner would link
+# every package again. Nothing here compiles Metal, so CI builds with Xcode's own toolchain alone.
+CI_TOOLCHAIN := $(if $(CI),TOOLCHAINS=com.apple.dt.toolchain.XcodeDefault)
+XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) $(CI_TOOLCHAIN) -project "$(PROJECT)"
 XCODEBUILD := ZOONK_API_CLIENT_READY=1 $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data DerivedData/Make --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
 # A Swift warning in our targets fails these builds, the ones checks and CI run, as a Kotlin warning
 # fails Android's. The project, ZoonkAPI's and ZoonkCore's manifests read this switch, so other Swift packages,

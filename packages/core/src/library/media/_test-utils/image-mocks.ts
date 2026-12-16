@@ -1,6 +1,7 @@
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type LessonDiagram, generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import sharp from "sharp";
 import { vi } from "vitest";
@@ -79,6 +80,31 @@ function drawnImage(image: Buffer): DrawnImageResult {
 export function mockDrawnImages(images: readonly Buffer[]) {
   const mock = vi.mocked(generateLessonImage);
   images.forEach((image) => mock.mockResolvedValueOnce(drawnImage(image)));
+  return mock;
+}
+
+/** A number line with one point, labeled −3. */
+export function testDiagram(overrides?: Partial<LessonDiagram>): LessonDiagram {
+  return {
+    labels: [{ color: "dark", pointTo: null, size: 52, style: "pill", text: "−3", x: 400, y: 640 }],
+    plan: "One unit is 120.",
+    shapes: `<line x1="160" y1="512" x2="1376" y2="512" stroke="#64748b" stroke-width="6"/><circle cx="400" cy="512" r="24" fill="#fbbf24"/>`,
+    ...overrides,
+  };
+}
+
+export function mockDiagrams(diagrams: readonly LessonDiagram[]) {
+  const mock = vi.mocked(generateLessonDiagram);
+
+  diagrams.forEach((data) =>
+    mock.mockResolvedValueOnce(
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the drawing and the provenance.
+      { data, provenance: testImageProvenance } as unknown as Awaited<
+        ReturnType<typeof generateLessonDiagram>
+      >,
+    ),
+  );
+
   return mock;
 }
 

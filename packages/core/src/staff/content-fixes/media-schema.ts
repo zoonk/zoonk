@@ -69,6 +69,8 @@ const needSchema = z.discriminatedUnion("kind", [
     language: z.string(),
     numberedParts: z.array(z.string()).optional(),
     request: z.string(),
+    /** Set only in a language course, whose pictures carry no words. */
+    withoutText: z.literal(true).optional(),
   }),
   z.object({ key, kind: z.literal("ideaIcon"), need: iconNeedSchema }),
   z.object({
@@ -113,7 +115,12 @@ const producedSchema = z.discriminatedUnion("kind", [
 ]);
 
 const contentFixMediaSchema = z.array(
-  z.object({ need: needSchema, result: z.union([producedSchema, z.literal("failed")]).nullable() }),
+  z.object({
+    need: needSchema,
+    /** What the check found wrong with a failed picture, so its request can be reworded. */
+    problems: z.array(z.string()).optional(),
+    result: z.union([producedSchema, z.literal("failed")]).nullable(),
+  }),
 );
 
 export type ContentFixMediaNeed = z.infer<typeof needSchema>;
