@@ -86,6 +86,15 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
+    "staff repair-exam-reading",
+    {
+      arguments: 1,
+      build: ([examBlueprintId], { apply }) =>
+        post("/staff/exam-reading-repair", { apply: apply === true, examBlueprintId }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff repair-language-plan-sizes",
     { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],

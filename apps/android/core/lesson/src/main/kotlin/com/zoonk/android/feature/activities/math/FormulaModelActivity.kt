@@ -1,0 +1,497 @@
+package com.zoonk.android.feature.activities.math
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityPlot
+import com.zoonk.android.feature.activities.ActivityProps
+import com.zoonk.android.feature.activities.ActivityReadout
+import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ActivitySlider
+import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.SnapRange
+import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.plotStart
+import com.zoonk.android.ui.components.niceTicks
+import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.format.joinSentences
+import com.zoonk.android.ui.theme.TOGGLE_SHAPE
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
+import java.util.Locale
+import kotlin.math.abs
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
+import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentFormulaModelValue as FormulaModelContent
+
+val formulaModelRenderer =
+    ActivityRenderer(
+        badge = { null },
+        canvas = { FormulaModelActivity(it) },
+        showsData = { true },
+    )
+
+private class Readout(
+    val output: ModelOutput,
+    val isPrimary: Boolean,
+    val value: String,
+    val note: String?,
+)
+
+@Composable
+private fun FormulaModelActivity(props: ActivityProps) {
+    val content = (props.content as FormulaModelContent).value
+    val asked =
+        when (val check = content.check) {
+            is NumericCheckValue -> check.value.output
+            is ChoiceCheckValue -> check.value.output
+            else -> null
+        }
+    val charted = chartedOutput(content.fields, asked) ?: return
+    val axis = chartAxis(content.fields) ?: return
+    FormulaModelBoard(content, props, axis, charted)
+}
+
+@Composable
+private fun FormulaModelBoard(
+    content: PlayableLibraryStepActivityContentFormulaModel,
+    props: ActivityProps,
+    axis: ModelVariable,
+    charted: ModelOutput,
+) {
+    val fields = content.fields
+    val numeric = (content.check as? NumericCheckValue)?.value
+    val locale = currentLocale()
+    // A checked model with nothing kept starts at the check's inputs, which puts the expected point on the drawn curve
+    // (main's `startingModel`). Before Check it never does: those inputs would read out the expected value.
+    val answered =
+        numeric
+            ?.inputs
+            ?.takeIf { props.isChecked }
+            .orEmpty()
+            .associate { it.name to it.`value` }
+    var sliders by rememberSaveable {
+        mutableStateOf(
+            startingValues(fields.variables).mapValues { (name, start) ->
+                answered[name] ?: start
+            },
+        )
+    }
+    var events by rememberSaveable { mutableStateOf(eventsOff(fields).mapValues { (name, off) -> answered[name] ?: off }) }
+    val view = remember(sliders, events) { modelView(fields, axis, charted, sliders, events) }
+    val askedOutput = numeric?.let { askedOutputId(fields, it.output) }
+    val places = props.roundedAnswer?.places?.toInt()
+    val formatOutput = { output: ModelOutput, value: Double? ->
+        value?.let { formatModelOutput(it, locale, output.unit, places.takeIf { output.id == askedOutput }) }.orEmpty()
+    }
+    val formatX = { value: Double -> formatAmount(value, locale, axis.unit) }
+    val readouts = readouts(charted, view, formatOutput)
+    val update = { nextSliders: ModelValues, nextEvents: ModelValues ->
+        sliders = nextSliders
+        events = nextEvents
+        if (numeric != null) props.onAnswerChange(formulaValue(fields, nextSliders + nextEvents, numeric.output)?.let(::numericAnswer))
+    }
+    val compared = view.compared?.let { (x, y) -> formatX(x) to formatOutput(charted, y) }
+
+    ActivityCanvas(description = description(fields, axis, charted, view, readouts, compared)) {
+        fields.title?.let { ActivityCanvasLabel(it) }
+        if (!fields.events.isNullOrEmpty()) {
+            ModelEvents(fields, events, disabled = props.isLocked) { name ->
+                update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
+            }
+        }
+        OutputReadouts(readouts)
+        // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
+        compared?.let { (x, y) ->
+            Text(
+                stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
+                if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+            )
+        }
+        val ticks = niceTicks(view.yDomain, Y_TICKS)
+        val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
+        val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
+        val left = plotStart(ticks.map(formatY))
+        FormulaChart(
+            ticks = ticks,
+            formatY = formatY,
+            axis = axis,
+            charted = charted,
+            view = view,
+            expected =
+                numeric?.let { check ->
+                    props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
+                        AnswerPoint(
+                            x = answerX(check.inputs, axis),
+                            y = y,
+                            label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
+                        )
+                    }
+                },
+            formatX = formatX,
+        )
+        view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val drives = formatOutput(charted, view.chartedNow)
+            fields.variables.forEach { variable ->
+                val value = sliders[variable.name] ?: variable.initial
+                val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
+                val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
+                val current = formatInput(value)
+                val reading = if (start == current) current else "$start → $current"
+                ActivitySlider(
+                    trackModifier =
+                        if (variable.name == axis.name) {
+                            Modifier.absolutePadding(
+                                left = left - 2.dp,
+                                right = PLOT_RIGHT - 2.dp,
+                            )
+                        } else {
+                            Modifier
+                        },
+                    label = variable.label,
+                    range = SnapRange(variable.min, variable.max, variable.step),
+                    value = value,
+                    valueLabel = reading,
+                    valueText = stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives),
+                    onValueChange = { update(sliders + (variable.name to it), events) },
+                    disabled = props.isLocked,
+                ) {
+                    if (variable.name != axis.name) {
+                        Row(Modifier.fillMaxWidth()) {
+                            SliderEnd(formatInput(variable.min))
+                            Spacer(Modifier.weight(1f))
+                            SliderEnd(formatInput(variable.max))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun readouts(
+    charted: ModelOutput,
+    view: ModelView,
+    formatOutput: (ModelOutput, Double?) -> String,
+): List<Readout> {
+    val locale = currentLocale()
+    return view.readouts.map { (output, value, before, change) ->
+        val note =
+            when {
+                change == null -> {
+                    null
+                }
+
+                view.readoutBaseline?.kind == BaselineKind.WhatIf -> {
+                    stringResource(R.string.activities_math_formula_before, formatOutput(output, before))
+                }
+
+                else -> {
+                    stringResource(
+                        R.string.activities_math_formula_from_start,
+                        formatChange(change, locale, output.unit),
+                    )
+                }
+            }
+        Readout(output, output.id == charted.id, formatOutput(output, value), note)
+    }
+}
+
+private fun formatChange(
+    change: Change,
+    locale: Locale,
+    unit: String?,
+): String = formatAmount(change.amount, locale, unit, maximumFractionDigits = change.digits, signed = true)
+
+@Composable
+private fun description(
+    fields: FormulaFields,
+    axis: ModelVariable,
+    charted: ModelOutput,
+    view: ModelView,
+    readouts: List<Readout>,
+    compared: Pair<String, String>?,
+): String =
+    listOfNotNull(
+        stringResource(R.string.activities_math_formula_description, charted.label, axis.label),
+        when {
+            fields.events.isNullOrEmpty() -> null
+            view.activeLabels.isEmpty() -> stringResource(R.string.activities_math_formula_no_what_ifs)
+            else -> stringResource(R.string.activities_math_formula_what_ifs_on, formatList(view.activeLabels, currentLocale()))
+        },
+        *readouts
+            .map {
+                if (it.note == null) {
+                    stringResource(R.string.activities_math_formula_readout, it.output.label, it.value)
+                } else {
+                    stringResource(R.string.activities_math_formula_readout_note, it.output.label, it.value, it.note)
+                }
+            }.toTypedArray(),
+        compared?.let { (x, y) -> stringResource(R.string.activities_math_formula_comparison, x, y) },
+    ).joinSentences()
+
+@Composable
+private fun ModelEvents(
+    fields: FormulaFields,
+    events: ModelValues,
+    disabled: Boolean,
+    onToggle: (String) -> Unit,
+) {
+    val label = stringResource(R.string.activities_math_formula_what_if_events)
+    val scheme = MaterialTheme.colorScheme
+    val colors =
+        FilterChipDefaults.filterChipColors(
+            containerColor = scheme.surface,
+            labelColor = scheme.onSurface,
+            iconColor = scheme.onSurface,
+            selectedContainerColor = scheme.primary,
+            selectedLabelColor = scheme.onPrimary,
+            selectedLeadingIconColor = scheme.onPrimary,
+        )
+    FlowRow(
+        Modifier.semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        fields.events.orEmpty().forEach { event ->
+            val on = events[event.name] == 1.0
+            FilterChip(
+                shape = TOGGLE_SHAPE,
+                selected = on,
+                onClick = { onToggle(event.name) },
+                label = { Text(event.label) },
+                enabled = !disabled,
+                colors = colors,
+                leadingIcon = {
+                    Icon(
+                        painterResource(if (on) R.drawable.ic_check else R.drawable.ic_add),
+                        contentDescription = null,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OutputReadouts(readouts: List<Readout>) {
+    val columns = if (readouts.size > 1) 2 else 1
+    Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        readouts.chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                row.forEach { readout ->
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (readout.isPrimary && readouts.size > 1) {
+                                val accent = MaterialTheme.zoonk.vizAccent
+                                Canvas(Modifier.size(width = 16.dp, height = 8.dp)) {
+                                    drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
+                                }
+                            }
+                            Text(
+                                readout.output.label,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                        ActivityReadout(
+                            readout.value,
+                            color = if (readout.isPrimary) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.onSurface,
+                        )
+                        // The note's line is there before a slider adds one, so nothing under it moves.
+                        Text(
+                            readout.note ?: "\u00A0",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                        )
+                    }
+                }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+private data class AnswerPoint(
+    val x: Double,
+    val y: Double,
+    val label: String,
+)
+
+/** Main's `ActivityFormulaChart`: the plotted output across the axis slider, with its start or before curve dashed and the change between them. */
+@Composable
+private fun FormulaChart(
+    ticks: List<Double>,
+    formatY: (Double) -> String,
+    axis: ModelVariable,
+    charted: ModelOutput,
+    view: ModelView,
+    expected: AnswerPoint?,
+    formatX: (Double) -> String,
+) {
+    val locale = currentLocale()
+    val accent = MaterialTheme.zoonk.vizAccent
+    val soft = MaterialTheme.zoonk.vizAccentSoft
+    val highlight = MaterialTheme.zoonk.vizHighlight
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val ring = MaterialTheme.colorScheme.surface
+    val right = MaterialTheme.colorScheme.tertiary
+    val delta = view.delta?.let { formatChange(it, locale, charted.unit) }
+    val before = view.chartedBefore
+    val now = view.chartedNow
+    val density = LocalDensity.current
+    val minDelta = with(density) { MIN_DELTA.toPx() }
+
+    ActivityPlot(
+        xDomain = axis.min..axis.max,
+        yDomain = view.yDomain,
+        yTicks = ticks,
+        xTicks = listOf(axis.min, axis.max),
+        formatY = formatY,
+        formatX = formatX,
+        area = CHART_AREA * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
+    ) {
+        // The earlier curve stays in sight over the filled area under the current one.
+        if (view.yDomain.start >= 0) area(view.current, soft)
+        view.baselineCurve?.let { line(it, muted, width = 2.dp, dash = BASELINE_DASH) }
+        line(view.current, accent)
+        if (before != null && now != null && delta != null && abs(at(view.x, before).y - at(view.x, now).y) >= minDelta) {
+            line(listOf(view.x to before, view.x to now), highlight, width = 1.5.dp, dash = 3.dp)
+            // Once checked, the right answer's label takes the change label's place; the readouts still say it.
+            if (expected == null) sideLabel(delta, view.x, (before + now) / 2, highlight)
+        }
+        before?.let { dot(view.x, it, ring, muted, radius = MARK_INNER) }
+        view.compared?.let { (x, y) -> dot(x, y, soft, accent, radius = MARK_INNER) }
+        now?.let {
+            guide(view.x, it, accent.copy(alpha = GUIDE_ALPHA))
+            dot(view.x, it, accent, ring, radius = CURRENT_INNER)
+        }
+        expected?.let { (x, y, label) ->
+            dot(x, y, right, ring, radius = EXPECTED_INNER)
+            label(label, x, y, right, lift = EXPECTED_LIFT, halo = ring)
+        }
+    }
+}
+
+@Composable
+private fun ModelLegend(
+    kind: BaselineKind,
+    activeLabels: List<String>,
+) {
+    val accent = MaterialTheme.zoonk.vizAccent
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    FlowRow(
+        Modifier.clearAndSetSemantics {
+        },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        LegendItem(
+            if (kind ==
+                BaselineKind.WhatIf
+            ) {
+                formatList(activeLabels, currentLocale())
+            } else {
+                stringResource(R.string.activities_math_formula_now)
+            },
+        ) {
+            drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
+        }
+        LegendItem(
+            stringResource(
+                if (kind ==
+                    BaselineKind.WhatIf
+                ) {
+                    R.string.activities_math_formula_before_curve
+                } else {
+                    R.string.activities_math_formula_at_start
+                },
+            ),
+        ) {
+            val dash = 3.dp.toPx()
+            drawLine(
+                muted,
+                Offset(0f, center.y),
+                Offset(size.width, center.y),
+                2.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun LegendItem(
+    text: String,
+    swatch: DrawScope.() -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(width = 16.dp, height = 8.dp), onDraw = swatch)
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+@Composable
+private fun SliderEnd(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall.withTabularFigures())
+}
+
+private const val Y_TICKS = 3
+private const val GUIDE_ALPHA = 0.4f
+private val CHART_AREA = 132.dp
+private const val MAX_CHART_GROWTH = 1.5f
+private val BASELINE_DASH = 5.dp
+private val MIN_DELTA = 12.dp
+private val MARK_INNER = 3.25.dp
+private val EXPECTED_INNER = 5.75.dp
+private val EXPECTED_LIFT = 20.dp
+private val CURRENT_INNER = 4.75.dp
+
+/** A model's output as its readouts write it: the asked output at its answer's rounding [places], every other output as numbers are. */
+internal fun formatModelOutput(
+    value: Double,
+    locale: java.util.Locale,
+    unit: String?,
+    places: Int?,
+): String = formatAmount(value, locale, unit, maximumFractionDigits = places)

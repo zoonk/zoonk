@@ -51,6 +51,7 @@ struct ZoonkApp: App {
         .environment(\.shownFailures, shownFailures)
         .zoonkStyles()
         .followsHardwareKeyboard()
+        .followsKeyboard()
         .environment(\.locale, .appLanguage)
         .measuresWindow()
     }

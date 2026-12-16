@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -233,23 +232,6 @@ private fun QuestionsSourceNote(
     SectionNote(questionsSource(source.edition, source.url), modifier)
 }
 
-/** Main's `QuestionsSourceText`: where an exam's questions per subject were counted, its site a link. */
-@Composable
-fun questionsSource(
-    edition: String?,
-    url: String,
-): AnnotatedString {
-    val publisher = sourceHost(url)
-    val sentence =
-        if (edition != null) {
-            stringResource(R.string.goalcontent_questions_source_edition, edition, publisher)
-        } else {
-            stringResource(R.string.goalcontent_questions_source_latest, publisher)
-        }
-
-    return annotate(sentence, publisher to LinkTarget(url))
-}
-
 /** How the learner's course weighs the exam's parts, which the plan's time follows. */
 @Composable
 private fun CourseWeightsNote(
@@ -278,11 +260,17 @@ private fun CourseWeightsNote(
 
 /** Main's container width for the question count's own column, 42rem. */
 private val QUESTIONS_FROM = 672.dp
+
 private const val BAR_SHARE = 0.3f
+
 private val BAR_MIN = 80.dp
+
 private val BAR_MAX = 224.dp
+
 private val QUESTIONS_WIDTH = 104.dp
+
 private val SHARE_WIDTH = 40.dp
+
 private val COLUMN_GAP = 14.dp
 
 /** Why a row isn't in the plan; one the learner took out names it as its list does, a [module] or a subject. */

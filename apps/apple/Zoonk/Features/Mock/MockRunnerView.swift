@@ -758,7 +758,7 @@ private struct MockAnswerSheet: View {
         }
       }
     }
-    .safeAreaBar(edge: .bottom) {
+    .bottomSafeAreaBar {
       if !isBeside || run.position < run.questions.count - 1 {
         BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
           Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")

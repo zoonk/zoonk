@@ -1040,7 +1040,7 @@
           Text(verbatim: "Black holes bend light around them.")
             .typeStyle(.reading)
         }
-        .safeAreaBar(edge: .bottom) {
+        .bottomSafeAreaBar {
           TutorComposerBar(
             conversation: conversation, buddyName: "Zu",
             scopeHint: conversation.scope.panelDescription,

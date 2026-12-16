@@ -40,7 +40,6 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * The Adjust plan row, as the language's: the content country, the lesson language when core
@@ -167,8 +166,6 @@ internal fun rememberCountryRebuild(
         else -> null
     }
 }
-
-val PLAN_REBUILD_REFRESH = 10.seconds
 
 /** Preparing and failed are cards above the roadmap; ready is one quiet line, as main's. */
 @Composable

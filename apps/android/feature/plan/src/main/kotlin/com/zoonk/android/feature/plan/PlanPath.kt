@@ -3,17 +3,12 @@ package com.zoonk.android.feature.plan
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,7 +45,6 @@ import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.theme.zoonk
@@ -339,36 +333,6 @@ internal fun PhaseChapters(
         phase.checkpoint?.let { CheckpointRow(page, it, links, phaseRail = rail) }
     }
 }
-
-/** Main's `FoldedNames`: names a fold opens to, which open nothing themselves, as one quiet list of bullets hanging off the rows' title edge. */
-@Composable
-internal fun FoldedNames(
-    names: List<String>,
-    indent: Dp,
-    modifier: Modifier = Modifier,
-) {
-    val style = MaterialTheme.typography.bodyMedium
-    Column(
-        modifier.fillMaxWidth().padding(
-            start = indent + listRowWordsStart() - BULLET_WIDTH - BULLET_GAP,
-            end = LIST_ITEM_INSET,
-            bottom = 8.dp,
-        ),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-            names.forEach { name ->
-                Row(horizontalArrangement = Arrangement.spacedBy(BULLET_GAP)) {
-                    Text("•", Modifier.width(BULLET_WIDTH).clearAndSetSemantics {}, style = style)
-                    Text(name, style = style)
-                }
-            }
-        }
-    }
-}
-
-private val BULLET_WIDTH = 8.dp
-private val BULLET_GAP = 6.dp
 
 /**
  * Main's `ChapterRow`: a far topic opens its sheet, a row of topics placement found known folds open on their names,

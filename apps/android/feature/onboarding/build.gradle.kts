@@ -9,14 +9,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":feature:account"))
-    implementation(project(":feature:plan"))
-
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.core)
     implementation(libs.coil.compose)
-
-    testImplementation(testFixtures(project(":feature:plan")))
 }
 
 val goalNextFixtures =

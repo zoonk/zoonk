@@ -90,7 +90,7 @@ private struct TutorConversationView<Header: View>: View {
         let canSend = conversation.canSendDraft
 
         messages
-          .safeAreaBar(edge: .bottom) {
+          .bottomSafeAreaBar {
             if canTalk {
               VStack(spacing: 0) {
                 if let failure = conversation.askFailure, !failure.isLimit {
@@ -120,6 +120,7 @@ private struct TutorConversationView<Header: View>: View {
             conversation.isShortBreakOver ? String(localized: HelpLimit.tryAgainNow) : nil)
       }
     }
+    .ignoresStaleKeyboard()
   }
 
   private var messages: some View {

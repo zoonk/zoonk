@@ -110,17 +110,6 @@ private fun estimatedLevel(level: LanguageSkillLevel): String {
     )
 }
 
-/** "B1" is 2 and "B1+" 2.5, from A1 (0) to C2 (5); null for anything else. */
-fun parseCefrScore(label: String): Double? {
-    val level = label.trim().uppercase()
-    val band = CEFR_LEVELS.indexOf(level.removeSuffix("+"))
-    if (band < 0) return null
-    return minOf(MAX_CEFR_SCORE, band + if (level.endsWith("+")) HALF_STEP else 0.0)
-}
-
-private const val MAX_CEFR_SCORE = 5.0
-private const val HALF_STEP = 0.5
-
 @Composable
 private fun TargetLabel(label: String) {
     val style = MaterialTheme.typography.bodySmall
@@ -285,5 +274,7 @@ private fun TrendArrow(trend: LanguageSkillLevel.Trend) {
 }
 
 private val COLUMN_GAP = 12.dp
+
 private val BAND_ROOM = 8.dp
+
 private val TREND_GAP = 2.dp
