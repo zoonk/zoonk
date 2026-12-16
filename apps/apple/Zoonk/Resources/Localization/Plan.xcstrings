@@ -18243,124 +18243,6 @@
         }
       }
     },
-    "More explanation from now on." : {
-      "comment" : "Says the lessons have more explanation",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab jetzt mehr Erklärungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más explicaciones a partir de ahora."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus d’explications dès maintenant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più spiegazioni d’ora in poi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからは解説が多めになります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제부터 설명을 더 많이 해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od teraz więcej wyjaśnień."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais explicações a partir de agora."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bundan sonra daha fazla açıklama."
-          }
-        }
-      }
-    },
-    "More explanation?" : {
-      "comment" : "Asks for more explanation",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Erklärungen?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Más explicaciones?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus d’explications ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più spiegazioni?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解説を増やしますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설명을 늘릴까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej wyjaśnień?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais explicações?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla açıklama ister misin?"
-          }
-        }
-      }
-    },
     "More lessons" : {
       "comment" : "A chapter whose lessons are still being written",
       "localizations" : {
@@ -18475,124 +18357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Önceki bir konunun devamı"
-          }
-        }
-      }
-    },
-    "More practice from now on." : {
-      "comment" : "Says the lessons have more practice",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab jetzt mehr Übungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más práctica a partir de ahora."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus de pratique dès maintenant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più esercizi d’ora in poi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからは練習が多めになります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제부터 연습을 더 많이 해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od teraz więcej ćwiczeń."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais prática a partir de agora."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bundan sonra daha fazla pratik."
-          }
-        }
-      }
-    },
-    "More practice?" : {
-      "comment" : "Asks for more practice",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Übungen?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Más práctica?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus d’entraînement ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più pratica?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "練習を増やしますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "연습을 늘릴까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej ćwiczeń?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais prática?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla pratik ister misin?"
           }
         }
       }
@@ -31679,6 +31443,135 @@
           }
         }
       }
+    },
+    "A mock exam every week?" : {
+      "comment" : "Asks to take a mock exam once a week"
+    },
+    "A mock exam every week." : {
+      "comment" : "Says a mock exam comes once a week"
+    },
+    "Back to the usual practice until %@?" : {
+      "comment" : "Asks to go back to the usual practice after lessons through a day such as \"December 17\""
+    },
+    "Back to the usual practice?" : {
+      "comment" : "Asks to go back to the usual practice after lessons"
+    },
+    "Bring back your daily review?" : {
+      "comment" : "Asks to have the day's review again"
+    },
+    "Full mock exam on %@?" : {
+      "comment" : "Asks to add a full mock exam on each of these days; the argument lists days like \"December 17\""
+    },
+    "Full mock exam on %@." : {
+      "comment" : "Says a full mock exam comes on each of these days; the argument lists days like \"December 17\""
+    },
+    "Less" : {
+      "comment" : "The plan's Practice setting: less practice after lessons than usual"
+    },
+    "Longer practice after your lessons until %@?" : {
+      "comment" : "Asks for more practice questions after each set of lessons, through a day such as \"December 17\""
+    },
+    "Longer practice after your lessons until %@." : {
+      "comment" : "Says each set of lessons ends with more practice questions through a day such as \"December 17\""
+    },
+    "Longer practice after your lessons?" : {
+      "comment" : "Asks for more practice questions after each set of lessons"
+    },
+    "Longer practice after your lessons." : {
+      "comment" : "Says each set of lessons ends with more practice questions"
+    },
+    "Mock exams" : {
+      "comment" : "The plan's setting for when mock exams come on their own"
+    },
+    "Mock exams at the usual pace?" : {
+      "comment" : "Asks to go back to mock exams coming up as often as usual"
+    },
+    "Mock exams at the usual pace." : {
+      "comment" : "Says mock exams come up as often as usual"
+    },
+    "No mock exams on their own?" : {
+      "comment" : "Asks to stop mock exams from coming up by themselves between lessons; the learner can still take one"
+    },
+    "No mock exams on their own." : {
+      "comment" : "Says mock exams no longer come up by themselves between lessons; the learner can still take one"
+    },
+    "No practice after your lessons until %@." : {
+      "comment" : "Says no practice follows the lessons through a day such as \"December 17\""
+    },
+    "No practice after your lessons." : {
+      "comment" : "Says no practice follows the lessons"
+    },
+    "Off" : {
+      "comment" : "[plan-amount] The plan's Practice or Mock exams setting: none comes on its own"
+    },
+    "Pause your daily review until %@?" : {
+      "comment" : "Asks to leave out the day's review through a day such as \"December 17\""
+    },
+    "Pause your daily review?" : {
+      "comment" : "Asks to leave out the day's review"
+    },
+    "Practice half as often until %@?" : {
+      "comment" : "Asks to practice half as often, after every second set of lessons, through a day such as \"December 17\""
+    },
+    "Practice half as often until %@." : {
+      "comment" : "Says practice follows every second set of lessons through a day such as \"December 17\""
+    },
+    "Practice half as often?" : {
+      "comment" : "Asks to practice half as often: after every second set of lessons"
+    },
+    "Practice half as often." : {
+      "comment" : "Says practice follows every second set of lessons"
+    },
+    "practiceAmountMore" : {
+      "comment" : "The plan's Practice setting: more practice after lessons than usual",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "practiceSetting" : {
+      "comment" : "[noun] The plan's setting for how much practice comes after lessons",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Practice"
+          }
+        }
+      }
+    },
+    "Take practice out of your plan until %@?" : {
+      "comment" : "Asks to leave out the practice after lessons through a day, such as \"December 17\""
+    },
+    "Take practice out of your plan?" : {
+      "comment" : "Asks to leave out the practice after lessons"
+    },
+    "The usual practice after your lessons until %@." : {
+      "comment" : "Says the practice after lessons is the usual one through a day such as \"December 17\""
+    },
+    "The usual practice after your lessons." : {
+      "comment" : "Says the practice after each set of lessons is back to the usual"
+    },
+    "Usual" : {
+      "comment" : "[plan-amount] The plan's Practice or Mock exams setting: as much as usual"
+    },
+    "Weekly" : {
+      "comment" : "The plan's Mock exams setting: one comes every week"
+    },
+    "Your daily review is back." : {
+      "comment" : "Says the day's review comes again"
+    },
+    "Your daily review is paused until %@." : {
+      "comment" : "Says the day's review is left out through a day such as \"December 17\""
+    },
+    "Your daily review is paused." : {
+      "comment" : "Says the day's review is left out"
     }
   },
   "version" : "1.0"

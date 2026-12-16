@@ -46,6 +46,24 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(next.set.stops.count, 4)
   }
 
+  /// Sent with the set's id, its start, skip and "Later" would answer that it's gone.
+  func testADatedMockComesNextUnderItsOwnTurnWithOrWithoutASet() throws {
+    let nexts = try goalNexts()
+
+    for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
+      let next = try XCTUnwrap(nexts[name]?.open, name)
+      let mock = try XCTUnwrap(next.next, name)
+      let turn = try XCTUnwrap(nexts[name]?.datedMock?.turnId, name)
+
+      XCTAssertEqual(mock.kind, .mock, name)
+      XCTAssertEqual(StopRequest(mock, in: next, goalID: "goal").setID, turn, name)
+    }
+
+    let next = try set("dated-mock")
+    let lesson = try XCTUnwrap(next.set.stops.first(where: \.canStart))
+    XCTAssertEqual(StopRequest(lesson, in: next, goalID: "goal").setID, next.set.id)
+  }
+
   func testEveryTodayFixtureReadsWithWhatComesNext() throws {
     let views = try JSONDecoder().decode(
       [String: TodayView].self, from: SetFixtures.data("today"))
@@ -84,9 +102,9 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(nexts["finished"], .finished(nil))
     XCTAssertEqual(nexts["preparing-writing"], .preparing(writing: true))
 
-    guard case .finished(.level(let level)?, _) = nexts["finished-level"],
-      case .finished(.aim(let aim)?, _) = nexts["finished-aim"],
-      case .finished(.related(let related)?, _) = nexts["finished-related"]
+    guard case .finished(.level(let level)?, _, _) = nexts["finished-level"],
+      case .finished(.aim(let aim)?, _, _) = nexts["finished-aim"],
+      case .finished(.related(let related)?, _, _) = nexts["finished-related"]
     else { return XCTFail("An offer was lost") }
 
     XCTAssertEqual(level.title, "Living on dividends")

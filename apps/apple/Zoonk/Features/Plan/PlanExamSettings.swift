@@ -29,6 +29,12 @@ struct PlanExamSettings: View {
         }
       }
 
+      PlanPracticeRow(editor: editor, plan: plan)
+
+      if let mocks = plan.steering.mocks {
+        PlanMocksRow(editor: editor, cadence: mocks.cadence)
+      }
+
       SettingToggle(
         isOn: Binding(
           get: { plan.keepsStudying },

@@ -13,8 +13,9 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   case difficultyBias(String)
   /// Keep studying the plan after the exam.
   case fullCourse(Bool)
-  /// `moreExplanation`, `balanced` or `morePractice`.
-  case practiceBias(String)
+  case mockCadence(MockCadence)
+  /// The practice after the learner's sets, kept until they change it.
+  case practice(PracticeAmount)
   case restoreActivities([String])
   /// Brings subjects the learner took out back into the plan.
   case restoreAreas([String])
@@ -34,6 +35,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   private enum CodingKeys: String, CodingKey {
     case activities
     case aim
+    case amount
     case areas
     case bias
     case cadence
@@ -42,6 +44,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case fullCourse
     case kind
     case targetDate
+    case until
   }
 
   private struct BaseChoiceInput: Encodable {
@@ -77,9 +80,13 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case .fullCourse(let fullCourse):
       try container.encode("setFullCourse", forKey: .kind)
       try container.encode(fullCourse, forKey: .fullCourse)
-    case .practiceBias(let bias):
-      try container.encode("setPracticeBias", forKey: .kind)
-      try container.encode(bias, forKey: .bias)
+    case .mockCadence(let cadence):
+      try container.encode("setMockCadence", forKey: .kind)
+      try container.encode(cadence, forKey: .cadence)
+    case .practice(let amount):
+      try container.encode("setPractice", forKey: .kind)
+      try container.encode(amount, forKey: .amount)
+      try container.encodeNil(forKey: .until)
     case .restoreActivities(let activities):
       try container.encode("restoreActivities", forKey: .kind)
       try container.encode(activities, forKey: .activities)

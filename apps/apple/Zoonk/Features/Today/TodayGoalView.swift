@@ -97,7 +97,7 @@ struct TodayGoalView: View {
     .modifier(LanguageTodayLoading(goal: view.goal))
     .environment(
       \.barHoldsMainAction,
-      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: view.next.isWriting)
+      asksAfterExam || TodayActions.hasMainAction(next: view.next)
     )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
@@ -159,17 +159,16 @@ struct TodayGoalView: View {
 
   @ViewBuilder
   private var next: some View {
-    switch view.next {
-    case .set(let next):
+    if let next = view.next.shown {
       TodaySetSection(
         next: next, goalID: view.goal.id, missions: view.missions, busy: busy, failed: failed
       ) { stop in
         start(stop, as: .stop(stop.key))
       }
-    case .preparing:
-      TodayNextWait(isWriting: view.next.isWriting)
-    case .finished(let offer, _):
+    } else if case .finished(let offer, _, _) = view.next {
       TodayFinished(offer: offer)
+    } else {
+      TodayNextWait(isWriting: view.next.isWriting)
     }
   }
 
@@ -191,7 +190,7 @@ struct TodayGoalView: View {
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
     } else {
-      TodayActions(next: view.next, isWriting: view.next.isWriting, busy: busy, tap: act)
+      TodayActions(next: view.next, busy: busy, tap: act)
     }
   }
 
@@ -235,7 +234,7 @@ struct TodayGoalView: View {
 
   /// A mock as the next stop is the tile above, so "Take a mock exam" doesn't say it twice.
   private var mockIsNext: Bool {
-    if case .set(let next) = view.next { next.next?.kind == .mock } else { false }
+    view.next.open?.next?.kind == .mock
   }
 
   private var isFinished: Bool {
@@ -328,10 +327,10 @@ struct TodayGoalView: View {
   private func act(_ tap: Tap) {
     switch tap {
     case .keepGoing:
-      guard case .finished(let offer?, _) = view.next else { return }
+      guard case .finished(let offer?, _, _) = view.next else { return }
       save(tap) { await offer.accept(plans: plans, learner: learner) }
     case .main:
-      if case .set(let next) = view.next, let stop = next.next { start(stop, as: tap) }
+      if let stop = view.next.open?.next { start(stop, as: tap) }
     case .prepare:
       save(tap) {
         if case .failed = await store.prepareNext(goalID: view.goal.id) { false } else { true }
@@ -344,7 +343,7 @@ struct TodayGoalView: View {
   }
 
   private func start(_ stop: GoalStop, as tap: Tap) {
-    guard case .set(let next) = view.next else { return }
+    guard let next = view.next.shown else { return }
 
     // Past the free lessons, the stop's own screen says so, with no request to be refused.
     if stop.hold != nil || stop.needsIntro {
@@ -392,7 +391,7 @@ struct TodayGoalView: View {
   }
 
   private func skip() {
-    guard busy == nil, case .set(let next) = view.next, let stop = next.next else { return }
+    guard busy == nil, let next = view.next.open, let stop = next.next else { return }
 
     let request = StopRequest(stop, in: next, goalID: view.goal.id)
     busy = .skip
@@ -441,7 +440,7 @@ struct TodayGoalView: View {
       return
     }
 
-    if case .set(let next) = view.next,
+    if let next = view.next.shown,
       let stop = next.stops.first(where: {
         StopRequest($0, in: next, goalID: view.goal.id) == request
       })
