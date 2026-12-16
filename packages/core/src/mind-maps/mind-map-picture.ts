@@ -15,6 +15,9 @@ const TALLEST_STRIP = 48;
 
 const LIGHTEST_INK = 235;
 const WHITE = 255;
+
+/** Added when a shade is scaled, so 254.99 lands on 255 instead of being cut to 254. */
+const ROUNDING = 0.5;
 const PAPER = "#fff";
 
 type Size = { height: number; width: number };
@@ -82,18 +85,43 @@ function shrinkDrawingToLeaveRows({
     .toBuffer();
 }
 
+/** A corner of the sheet, read to find its paper's shade. */
+const PAPER_SAMPLE = 16;
+
+function findMostCommon(levels: Uint8Array): number {
+  const counts = new Map<number, number>();
+
+  for (const level of levels) {
+    counts.set(level, (counts.get(level) ?? 0) + 1);
+  }
+
+  return [...counts.entries()].toSorted(([, first], [, second]) => second - first)[0]?.[0] ?? WHITE;
+}
+
 /**
  * The model's white is a shade off, which shows as a box on a white screen. Returns what lifts the
- * sheet's top left corner to true white, or 1 when that corner is already white or holds ink.
+ * sheet's paper to true white, or null when it's already white or its corner holds ink.
  */
-async function measurePaperLift(image: Uint8Array): Promise<number> {
-  const [paper = WHITE] = await sharp(image)
-    .extract({ height: 1, left: 0, top: 0, width: 1 })
+async function measurePaperLift({
+  image,
+  picture,
+}: {
+  image: Uint8Array;
+  picture: Size;
+}): Promise<number | null> {
+  const sample = await sharp(image)
+    .extract({
+      height: Math.min(PAPER_SAMPLE, picture.height),
+      left: 0,
+      top: 0,
+      width: Math.min(PAPER_SAMPLE, picture.width),
+    })
     .greyscale()
     .raw()
     .toBuffer();
 
-  return paper >= LIGHTEST_INK ? WHITE / paper : 1;
+  const paper = findMostCommon(sample);
+  return paper >= LIGHTEST_INK && paper < WHITE ? WHITE / paper : null;
 }
 
 /**
@@ -125,11 +153,12 @@ export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
 
   const [sheet, paperLift] = await Promise.all([
     missing > 0 ? shrinkDrawingToLeaveRows({ image, picture, rows: missing }) : image,
-    measurePaperLift(image),
+    measurePaperLift({ image, picture }),
   ]);
 
-  return sharp(sheet)
-    .linear(paperLift, 0)
+  const paper = paperLift ? sharp(sheet).linear(paperLift, ROUNDING) : sharp(sheet);
+
+  return paper
     .composite([
       {
         input: drawBrandMark({ height, width }),
