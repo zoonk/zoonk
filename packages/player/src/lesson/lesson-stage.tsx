@@ -81,7 +81,8 @@ export function LessonStage({
   const result = state.results[step.id] ?? missedTry ?? undefined;
   const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
-  const checkedBoard = isChecked && !state.reviewing && showsSortedBoard(step);
+  const isFreshCheck = isChecked && !state.reviewing;
+  const checkedBoard = isFreshCheck && showsSortedBoard(step);
 
   const feel = useMemo(
     () => ({
@@ -119,17 +120,18 @@ export function LessonStage({
             heard={result.heard}
             language={step.content.language}
             key={result.dispute?.takeId}
-            take={localTake(result.dispute, isChecked && !state.reviewing)}
+            take={localTake(result.dispute, isFreshCheck)}
           />
         </PlayerContentFrame>
       )}
 
-      {isShown && !isChecked && !isLanguageStep(step) && (
-        <LessonCitation citation={step.citation} />
+      {isShown && (
+        <>
+          {!isChecked && !isLanguageStep(step) && <LessonCitation citation={step.citation} />}
+          <LessonRecapRow />
+          <UpcomingPictures steps={getUpcomingSteps(state)} />
+        </>
       )}
-
-      {isShown && <LessonRecapRow />}
-      {isShown && <UpcomingPictures steps={getUpcomingSteps(state)} />}
     </div>
   );
 }
