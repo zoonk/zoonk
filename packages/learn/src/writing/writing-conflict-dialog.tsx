@@ -26,7 +26,7 @@ export function WritingConflictDialog({ draft }: { draft: WritingDraftState }) {
         <AlertDialogHeader>
           <AlertDialogTitle>{t("This answer changed on another device")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t("Keep the version you're writing here, or switch to the other one.")}
+            {t("Keep the version you’re writing here, or switch to the other one.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

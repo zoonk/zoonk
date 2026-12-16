@@ -153,7 +153,7 @@ private struct ChapterLandingList: View {
       } header: {
         SectionTitle(
           Text(
-            "What you'll learn", tableName: "Courses", comment: "Header of what a chapter teaches"),
+            "What you’ll learn", tableName: "Courses", comment: "Header of what a chapter teaches"),
           role: .section)
       }
     }
@@ -197,7 +197,7 @@ private struct ChapterStart: View {
       note: hasLesson
         ? nil
         : Text(
-          "This chapter's lessons are prepared when you start.", tableName: "Courses",
+          "This chapter’s lessons are prepared when you start.", tableName: "Courses",
           comment: "Under a chapter's start when its lessons aren't written yet"))
   }
 }

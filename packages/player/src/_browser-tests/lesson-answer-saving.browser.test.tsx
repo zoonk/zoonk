@@ -312,10 +312,10 @@ describe("saving answers", () => {
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.timeoutMs.typed + 1000);
 
     await expect
-      .element(page.getByText("We couldn't check your answer this time. Try again."))
+      .element(page.getByText("We couldn’t check your answer this time. Try again."))
       .toBeVisible();
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
@@ -362,7 +362,7 @@ describe("saving answers", () => {
     await expect
       .element(
         page.getByText(
-          "Some answers aren't saved yet. We'll keep trying while this lesson is open.",
+          "Some answers aren’t saved yet. We’ll keep trying while this lesson is open.",
         ),
       )
       .toBeVisible();
@@ -608,14 +608,14 @@ describe("saving answers", () => {
 
     await expect
       .element(
-        page.getByText("An answer wasn't saved. This question comes back at the end of the lesson"),
+        page.getByText("An answer wasn’t saved. This question comes back at the end of the lesson"),
       )
       .toBeVisible();
 
     globalThis.dispatchEvent(new Event("online"));
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByText(/An answer wasn't saved/u)).not.toBeInTheDocument();
+    await expect.element(page.getByText(/An answer wasn’t saved/u)).not.toBeInTheDocument();
     expect(checkStep).toHaveBeenCalledOnce();
     expect(unsentKeys()).toStrictEqual([]);
   });
@@ -655,7 +655,7 @@ describe("saving answers", () => {
 
     await expect
       .element(
-        page.getByText("Your answer here didn't save. Answer it again to finish the lesson."),
+        page.getByText("Your answer here didn’t save. Answer it again to finish the lesson."),
       )
       .toBeVisible();
 

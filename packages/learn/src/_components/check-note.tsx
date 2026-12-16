@@ -27,7 +27,7 @@ export function useCheckNote({
       <p className="text-destructive-text">
         {canResend
           ? t("Not checked this time")
-          : t("We couldn't check your answer this time. Try again.")}
+          : t("We couldn’t check your answer this time. Try again.")}
       </p>
     );
   }

@@ -283,7 +283,7 @@ test.describe("A chapter's test", () => {
     await retry.click();
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Not yet, and that's fine" }),
+      page.getByRole("heading", { level: 1, name: "Not yet, and that’s fine" }),
     ).toBeVisible();
   });
 
@@ -315,7 +315,7 @@ test.describe("A chapter's test", () => {
     expect(starts).toHaveLength(0);
 
     await dialog.getByRole("button", { name: "Start the test" }).click();
-    await expectHydrated(page.getByRole("button", { exact: true, name: "I don't know yet" }));
+    await expectHydrated(page.getByRole("button", { exact: true, name: "I don’t know yet" }));
 
     expect(starts).toEqual([{ chapterId }]);
 

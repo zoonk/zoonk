@@ -146,7 +146,7 @@ struct PatternTesterCanvas: View {
   private var textAlternative: Text {
     guard let formula else {
       return Text(
-        "A text box for a regular expression, tested live against examples that should and shouldn't match.",
+        "A text box for a regular expression, tested live against examples that should and shouldn’t match.",
         tableName: "ActivitiesCharts")
     }
 
@@ -305,7 +305,7 @@ struct PatternTesterCanvas: View {
     var message: String {
       switch self {
       case .unfinished: String(localized: "Finish the pattern", table: "ActivitiesCharts")
-      case .unsafe: String(localized: "Don't repeat a repeating group", table: "ActivitiesCharts")
+      case .unsafe: String(localized: "Don’t repeat a repeating group", table: "ActivitiesCharts")
       }
     }
   }
@@ -416,7 +416,7 @@ struct PatternTesterCanvas: View {
         ? Text(
           "matches", tableName: "ActivitiesCharts")
         : Text(
-          "doesn't match", tableName: "ActivitiesCharts"))
+          "doesn’t match", tableName: "ActivitiesCharts"))
       : (shouldMatch
         ? Text(
           "no match", tableName: "ActivitiesCharts")
@@ -469,7 +469,7 @@ struct PatternTesterCanvas: View {
                     ? Text(
                       "matches", tableName: "ActivitiesCharts")
                     : Text(
-                      "doesn't match", tableName: "ActivitiesCharts"))
+                      "doesn’t match", tableName: "ActivitiesCharts"))
             }
           }
           .padding(.horizontal, 12)
@@ -595,7 +595,7 @@ struct PatternTesterCanvas: View {
       let names = (formula?.names ?? []).formatted(.list(type: .and).locale(.appLanguage))
       return Feedback(
         line: String(
-          localized: "There's no \(name) in this task. Use \(names).", table: "ActivitiesCharts",
+          localized: "There’s no \(name) in this task. Use \(names).", table: "ActivitiesCharts",
           comment:
             "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1."
         ),
@@ -605,9 +605,9 @@ struct PatternTesterCanvas: View {
       let start = readUpTo.utf16.count > Self.shownStart ? "…\(suffix)" : readUpTo
       let line =
         start.isEmpty
-        ? String(localized: "Can't read this formula.", table: "ActivitiesCharts")
+        ? String(localized: "Can’t read this formula.", table: "ActivitiesCharts")
         : String(
-          localized: "Can't read what comes after “\(start)”.", table: "ActivitiesCharts",
+          localized: "Can’t read what comes after “\(start)”.", table: "ActivitiesCharts",
           comment:
             "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read."
         )

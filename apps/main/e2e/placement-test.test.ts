@@ -145,13 +145,13 @@ test.describe("Testing what you know from the plan", () => {
         // this visit has read where the test is.
         await atQuestion(page, 1);
 
-        await expect(page.getByRole("button", { name: "I don't know yet" })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "I don’t know yet" })).toBeDisabled();
       },
     });
 
     await atQuestion(page, 2);
 
-    await expect(page.getByRole("button", { name: "I don't know yet" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "I don’t know yet" })).toBeEnabled();
   });
 
   test("an answer to a question another device moved past opens where the test is now", async ({
@@ -170,7 +170,7 @@ test.describe("Testing what you know from the plan", () => {
     await answerRight(other);
     await atQuestion(other, 2);
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
     await atQuestion(page, 2);
 
@@ -228,7 +228,7 @@ test.describe("Testing what you know from the plan", () => {
     await expectHydrated(retry);
     await retry.click();
 
-    await expect(page.getByRole("heading", { name: "Not yet, and that's fine" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Not yet, and that’s fine" })).toBeVisible();
 
     const finished = await prisma.testOut.findUniqueOrThrow({ where: { id: attemptId } });
 
@@ -287,7 +287,7 @@ test("Leave opens Today while an onboarding answer is still on its way", async (
   await expectHydrated(start);
   await start.click();
   await atQuestion(page, 1);
-  const skip = page.getByRole("button", { name: "I don't know yet" });
+  const skip = page.getByRole("button", { name: "I don’t know yet" });
   const leave = testLeave(page);
   await expectHydrated(skip);
   await expectHydrated(leave);

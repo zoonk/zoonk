@@ -266,7 +266,7 @@ test("a school exam goes on without a date from I don't know yet, and isn't aske
   const goal = await openExamDateQuestion(page, noProgressUser.id);
   const nextQuestion = page.getByRole("heading", { name: "What do you do now?" });
 
-  await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+  await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
   await expect(nextQuestion).toBeVisible();
 

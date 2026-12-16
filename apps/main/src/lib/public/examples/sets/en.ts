@@ -1,4 +1,4 @@
-import { type ExampleSet } from "../example-set";
+import { type ExampleSet } from "../example-set.ts";
 
 const WRITING_GOAL = "practice argument essays for AP English Language";
 
@@ -62,7 +62,7 @@ export const en: ExampleSet = {
   move: "mexico-city",
   topic: {
     chapters: [
-      "Why classical physics wasn't enough",
+      "Why classical physics wasn’t enough",
       "Is light a wave or a particle?",
       "The Bohr model of the atom",
       "The uncertainty principle",

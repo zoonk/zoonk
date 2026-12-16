@@ -540,7 +540,7 @@ describe("coming back to a lesson", () => {
     firstSave.reject(new TypeError("Failed to fetch"));
 
     await expect
-      .element(page.getByRole("heading", { name: "Your lesson isn't saved yet" }))
+      .element(page.getByRole("heading", { name: "Your lesson isn’t saved yet" }))
       .toBeVisible();
 
     await expect

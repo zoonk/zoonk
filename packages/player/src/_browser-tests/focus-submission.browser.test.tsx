@@ -124,7 +124,7 @@ describe("Focus submissions", () => {
 
       get.mockImplementationOnce(() => request.promise);
       const first = open();
-      await page.getByRole("button", { name: "I don't know yet" }).click();
+      await page.getByRole("button", { name: "I don’t know yet" }).click();
 
       await expect.poll(() => (during === "answer" ? answer : get).mock.calls.length).toBe(1);
 

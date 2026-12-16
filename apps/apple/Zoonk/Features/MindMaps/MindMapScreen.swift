@@ -57,7 +57,7 @@ struct MindMapScreen: View {
           StateMessage {
             Label {
               Text(
-                "The mind map couldn't be made this time.", tableName: "MindMaps",
+                "The mind map couldn’t be made this time.", tableName: "MindMaps",
                 comment: "Shown when a chapter has no map to show")
             } icon: {
               Image(systemName: LearnKind.mindMap.systemImage)
@@ -109,7 +109,7 @@ struct MindMapUnreachable: View {
     PageLoadFailure(inBar: false) {
       Label {
         Text(
-          "We couldn't reach the server.", tableName: "MindMaps",
+          "We couldn’t reach the server.", tableName: "MindMaps",
           comment: "A map that failed to load")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
@@ -279,7 +279,7 @@ struct ZoomableRemoteImage: View {
         StateMessage {
           Label {
             Text(
-              "We couldn't reach the server.", tableName: "MindMaps",
+              "We couldn’t reach the server.", tableName: "MindMaps",
               comment: "A map that failed to load")
           } icon: {
             Image(systemName: "wifi.exclamationmark")

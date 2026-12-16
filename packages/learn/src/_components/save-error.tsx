@@ -111,7 +111,7 @@ export function AnswersSaveError({
 
 export function useChangeSaveErrorMessage(): string {
   const t = useExtracted();
-  return t("That didn't save. Try again.");
+  return t("That didn’t save. Try again.");
 }
 
 /** A change that didn't save says so in the shared toast, so nothing under its control moves. */

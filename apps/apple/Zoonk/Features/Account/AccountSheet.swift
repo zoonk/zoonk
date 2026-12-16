@@ -366,7 +366,7 @@ struct AccountUnavailable: View {
       symbol: "wifi.exclamationmark"
     ) {
       Text(
-        "You're still logged in. Check your connection and try again.",
+        "You’re still logged in. Check your connection and try again.",
         tableName: "Account",
         comment: "Explains that a temporary account load failure did not remove the session")
     }

@@ -505,10 +505,10 @@ struct PracticeNotSureButton: View {
 
   private var title: LocalizedStringResource {
     if drill?.kind == .noGuessing {
-      return LocalizedStringResource("I'm not sure", table: "Practice")
+      return LocalizedStringResource("I’m not sure", table: "Practice")
     }
     if netScored { return LocalizedStringResource("Leave blank", table: "Practice") }
-    return LocalizedStringResource("I don't know yet", table: "Practice")
+    return LocalizedStringResource("I don’t know yet", table: "Practice")
   }
 
   var body: some View {
@@ -743,11 +743,11 @@ struct PracticeLoadFailureView: View {
         Label {
           if error == .network {
             Text(
-              "You're offline", tableName: "Practice",
+              "You’re offline", tableName: "Practice",
               comment: "Title when a practice screen can't load offline.")
           } else {
             Text(
-              "This didn't load", tableName: "Practice",
+              "This didn’t load", tableName: "Practice",
               comment: "Title when a practice screen can't load.")
           }
         } icon: {

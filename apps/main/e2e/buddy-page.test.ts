@@ -8,7 +8,7 @@ import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 import { proposeMorePractice, stubBuddy, toProposal } from "./tutor-answer";
 
-const REPRICED = "Your plan changed since you saw this. Here's what it does now.";
+const REPRICED = "Your plan changed since you saw this. Here’s what it does now.";
 
 function readChangeStatus(changeId: string) {
   return prisma.planChange
@@ -248,7 +248,7 @@ test.describe("Buddy tab", () => {
       const release = await holdScripts(page);
       await page.goto(`/buddy/${theirs.id}`, { waitUntil: "domcontentloaded" });
 
-      await expect(page.getByText("This page isn't here")).toBeVisible();
+      await expect(page.getByText("This page isn’t here")).toBeVisible();
       await expect(page.getByText("A stranger's own question")).toHaveCount(0);
 
       await page.getByRole("button", { name: "Search for buddy" }).click();

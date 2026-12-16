@@ -67,7 +67,7 @@ export function FeedbackTopics({
       <legend className="sr-only">
         {t({
           description: "Names the Question, Problem and Idea choices on the Help page.",
-          message: "What's your message about?",
+          message: "What’s your message about?",
         })}
       </legend>
 

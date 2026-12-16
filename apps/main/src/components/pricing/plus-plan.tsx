@@ -181,7 +181,7 @@ async function PlusPrices({
           per={t("per year")}
         />
         <p className="text-muted-foreground text-compact">
-          {t("That's {amount} a month.", {
+          {t("That’s {amount} a month.", {
             amount: formatPrice(monthlyEquivalent.amount, monthlyEquivalent.currency, locale),
           })}
         </p>

@@ -77,7 +77,7 @@ export function LessonNotice() {
     return (
       <NoticeLine icon={<CloudOffIcon aria-hidden="true" className="size-4" />}>
         <span>
-          {t("An answer wasn't saved.")}
+          {t("An answer wasn’t saved.")}
           {space}
           {t("This question comes back at the end of the lesson")}
         </span>
@@ -121,7 +121,7 @@ export function LessonNotice() {
           icon={<CloudOffIcon aria-hidden="true" className="size-4" />}
           isAnswered={isAnswered}
         >
-          {t("Your answer here didn't save. Answer it again to finish the lesson.")}
+          {t("Your answer here didn’t save. Answer it again to finish the lesson.")}
         </NoticeLine>
       );
     case "pictureReady":
