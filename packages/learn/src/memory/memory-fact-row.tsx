@@ -116,7 +116,7 @@ export function MemoryFactRow({
         <EditTextDialog
           description={t({
             description: '"It" is the note Zoonk keeps about the learner, edited in this dialog.',
-            message: "Say it the way it's true for you.",
+            message: "Say it the way it’s true for you.",
           })}
           label={t("What Zoonk remembers")}
           maxLength={MAX_MEMORY_STATEMENT_LENGTH}

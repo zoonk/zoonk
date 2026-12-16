@@ -63,9 +63,9 @@ extension View {
     saveVisit(of: SaveTarget.self) { failure in
       failure.saved
         ? Text(
-          "Couldn't save this map. Try again.", tableName: "MindMaps")
+          "Couldn’t save this map. Try again.", tableName: "MindMaps")
         : Text(
-          "Couldn't remove this map. Try again.", tableName: "MindMaps")
+          "Couldn’t remove this map. Try again.", tableName: "MindMaps")
     }
   }
 }

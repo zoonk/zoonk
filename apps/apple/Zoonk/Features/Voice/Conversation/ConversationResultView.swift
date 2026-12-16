@@ -179,7 +179,7 @@ struct ConversationResultView: View {
   private var writingAgain: LocalizedStringResource {
     conversation.kind == .speakingMock
       ? LocalizedStringResource(
-        "Your mock opens as soon as it's ready.", table: "Voice")
+        "Your mock opens as soon as it’s ready.", table: "Voice")
       : LocalizedStringResource(
         "Your task opens as soon as its card is ready.", table: "Voice")
   }
@@ -237,9 +237,9 @@ struct ConversationResultView: View {
     case .failed:
       return isMock
         ? String(
-          localized: "The mock didn't start. Try again in a moment.", table: "Voice")
+          localized: "The mock didn’t start. Try again in a moment.", table: "Voice")
         : String(
-          localized: "The task didn't start. Try again in a moment.", table: "Voice")
+          localized: "The task didn’t start. Try again in a moment.", table: "Voice")
     }
   }
 

@@ -186,7 +186,7 @@ struct FocusTestCheckpoint: View {
       Section {
         Text(verbatim: names.formatted(.list(type: .and)))
       } header: {
-        Text("Your plan's focus", tableName: "FocusTest")
+        Text("Your plan’s focus", tableName: "FocusTest")
       }
     }
 
@@ -297,7 +297,7 @@ struct FocusTestCheckpoint: View {
               "Change focus", tableName: "FocusTest",
               comment: "Opens the choice of the subjects the plan gives more time")
             : Text(
-              "Your plan's focus", tableName: "FocusTest",
+              "Your plan’s focus", tableName: "FocusTest",
               comment: "A row on the Focus test's result: the subjects the plan gives more time"),
           systemImage: "target",
           tag: planFocusMark,

@@ -29,7 +29,7 @@ import {
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { useAnswerSaves } from "./_utils/use-answer-saves";
 import { ItemSupport } from "./item-text";
-import { useTestProgress } from "./use-test-progress";
+import { getTestProgress } from "./test-progress";
 
 type QuestionsHeader = { closeHref: string; screen: string; title: string };
 
@@ -219,7 +219,6 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const held = ended || failed;
   const pending = finishing || (held && saves.saving);
   const locked = pending || held;
-  const progress = useTestProgress();
 
   return (
     <TaskFrame
@@ -251,7 +250,10 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
         )
       }
       headerTitle={<TaskHeaderTitle title={header.title} />}
-      progress={progress({ answered: ended ? total : index, total })}
+      progress={{
+        label: t("Question {current, number} of {total, number}", { current: index + 1, total }),
+        ...getTestProgress({ answered: ended ? total : index, total }),
+      }}
     >
       {question && (
         <QuestionBody

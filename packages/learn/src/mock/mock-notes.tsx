@@ -32,23 +32,23 @@ function useLeftOutLine() {
         return t({
           description:
             "{name} is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet.",
-          message: "{name} isn't in your mock exams until you pick which one you take.",
+          message: "{name} isn’t in your mock exams until you pick which one you take.",
           values: { name: name ?? "" },
         });
       case "listening":
         return name
-          ? t("{name} isn't in mock exams yet.", { name })
-          : t("Listening isn't in mock exams yet.");
+          ? t("{name} isn’t in mock exams yet.", { name })
+          : t("Listening isn’t in mock exams yet.");
       case "speaking":
         return name
-          ? t("{name} isn't in mock exams yet.", { name })
-          : t("The speaking part isn't in mock exams yet.");
+          ? t("{name} isn’t in mock exams yet.", { name })
+          : t("The speaking part isn’t in mock exams yet.");
       case "practical":
         return name
-          ? t("{name} can't be part of a mock exam.", { name })
-          : t("The practical test can't be part of a mock exam.");
+          ? t("{name} can’t be part of a mock exam.", { name })
+          : t("The practical test can’t be part of a mock exam.");
       case "written":
-        return t("{name} isn't in mock exams yet.", { name: name ?? "" });
+        return t("{name} isn’t in mock exams yet.", { name: name ?? "" });
       case "writtenInFull":
         return t({
           description: "A written part only full mock exams ask",
@@ -91,7 +91,7 @@ function useScaleLine() {
           name: scale.name,
           score,
         })
-      : t("About {score} on the exam's scale, from {min} to {max}.", { ...range, score });
+      : t("About {score} on the exam’s scale, from {min} to {max}.", { ...range, score });
   };
 }
 
@@ -141,7 +141,7 @@ function useSizeLine(view: AboutView): string | null {
 
   if (source.material) {
     return t(
-      "Your material doesn't say the test's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.",
+      "Your material doesn’t say the test’s size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.",
       size,
     );
   }
@@ -150,7 +150,7 @@ function useSizeLine(view: AboutView): string | null {
     description:
       "The notice branch is for an exam whose official document is a public notice (Portuguese: edital).",
     message:
-      "{document, select, notice {The official guide doesn't say the exam's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.} other {The official guide doesn't say the exam's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.}}",
+      "{document, select, notice {The official guide doesn’t say the exam’s size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.} other {The official guide doesn’t say the exam’s size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.}}",
     values: { ...size, document: view.examDocument },
   });
 }
@@ -175,7 +175,7 @@ function useAboutLines(view: AboutView): string[] {
     examQuestions !== null &&
       examQuestions > questions &&
       t(
-        "This mock exam had {count, plural, one {# of the exam's {total, number} questions} other {# of the exam's {total, number} questions}}.",
+        "This mock exam had {count, plural, one {# of the exam’s {total, number} questions} other {# of the exam’s {total, number} questions}}.",
         { count: questions, total: examQuestions },
       ),
     sizeLine,

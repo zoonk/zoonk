@@ -198,7 +198,7 @@ private struct TestOutResultView: View {
       if undo == .failed {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't put the lessons back. Try again.", table: "Practice",
+            "We couldn’t put the lessons back. Try again.", table: "Practice",
             comment: "Undoing a test-out's skip failed.")
         )
         .typeStyle(.body)

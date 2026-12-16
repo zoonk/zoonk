@@ -5,7 +5,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TestWaysOut } from "../_components/test-ways-out";
-import { useTestProgress } from "../questions/use-test-progress";
+import { useTestFacts } from "../placement-test/use-test-facts";
+import { getTestProgress } from "../questions/test-progress";
 import { TaskFrame } from "../shell/task-frame";
 import { useOnboardingScreen } from "./onboarding-host";
 
@@ -21,7 +22,7 @@ export function OnboardingTaskScreen({
   className,
   ...props
 }: React.ComponentProps<"section"> & { backHref: string; bar?: ReactNode }) {
-  const progress = useTestProgress();
+  const facts = useTestFacts();
   const { bar: top, notice } = useOnboardingScreen();
   const { test } = top;
   const stop = test?.onStop;
@@ -42,7 +43,8 @@ export function OnboardingTaskScreen({
         progress={
           test && {
             groups: test.groups,
-            ...progress({
+            label: facts.question({ number: test.answered + 1, total: test.total }),
+            ...getTestProgress({
               answered: test.answered,
               total: Math.max(test.total, test.answered + 1),
             }),

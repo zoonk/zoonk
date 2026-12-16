@@ -41,7 +41,7 @@ function useStatusText(names: readonly string[]) {
         return t({
           description:
             "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.",
-          message: "There's no {name} in this task. Use {names}.",
+          message: "There’s no {name} in this task. Use {names}.",
           values: { name: state.name, names: listed },
         });
       case "unreadable":
@@ -49,10 +49,10 @@ function useStatusText(names: readonly string[]) {
           ? t({
               description:
                 "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.",
-              message: "Can't read what comes after “{start}”.",
+              message: "Can’t read what comes after “{start}”.",
               values: { start: tail(state.readUpTo) },
             })
-          : t("Can't read this formula.");
+          : t("Can’t read this formula.");
       default:
         return null;
     }

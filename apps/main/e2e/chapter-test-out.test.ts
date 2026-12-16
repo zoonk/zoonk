@@ -272,7 +272,7 @@ test.describe("A chapter's test", () => {
       page.getByRole("progressbar", { name: `Question ${QUESTIONS} of ${QUESTIONS}` }),
     ).toHaveAttribute("aria-valuenow", "100");
 
-    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
+    await expect(page.getByText("That didn’t go through. Your answers are kept.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Finish" })).toBeDisabled();
 
     await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({
@@ -315,7 +315,7 @@ test.describe("A chapter's test", () => {
     expect(starts).toHaveLength(0);
 
     await dialog.getByRole("button", { name: "Start the test" }).click();
-    await expectHydrated(page.getByRole("button", { exact: true, name: "I don't know yet" }));
+    await expectHydrated(page.getByRole("button", { exact: true, name: "I don’t know yet" }));
 
     expect(starts).toEqual([{ chapterId }]);
 

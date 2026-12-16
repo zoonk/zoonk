@@ -215,7 +215,7 @@ function Unavailable({
         actions={<EnterButton onClick={actions.retryStart}>{t("Try again")}</EnterButton>}
         description={t("Nothing was lost. Try again in a moment.")}
         icon={<CircleAlertIcon aria-hidden="true" />}
-        title={t("We couldn't open this lesson")}
+        title={t("We couldn’t open this lesson")}
       />
     );
   }
@@ -231,7 +231,7 @@ function Unavailable({
         description={t("The link may be old or mistyped.")}
         heading="h1"
         icon={<CircleAlertIcon aria-hidden="true" />}
-        title={t("This lesson isn't available")}
+        title={t("This lesson isn’t available")}
       />
     );
   }
@@ -244,7 +244,7 @@ function Unavailable({
         </EnterLink>
       }
       icon={<CircleAlertIcon aria-hidden="true" />}
-      title={t("You've been logged out")}
+      title={t("You’ve been logged out")}
     />
   );
 }

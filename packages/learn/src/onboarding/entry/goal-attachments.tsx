@@ -272,7 +272,7 @@ function AttachableGoalEntry({
     >
       {saveFailed && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("We couldn't save your material.")}
+          {t("We couldn’t save your material.")}
         </p>
       )}
       {material.asksAccount && (
