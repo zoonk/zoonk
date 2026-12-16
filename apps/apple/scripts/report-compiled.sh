@@ -17,7 +17,7 @@ compiled() {
 
 by_package=$(compiled | cut -d/ -f2 | sed 's/\.build$//' | sort | uniq -c | sort -rn |
   awk '{ printf "%s%s %s", separator, $2, $1; separator = ", " }')
-line="Xcode compiled $(compiled | wc -l | tr -d ' ') files on top of the restored build${by_package:+ ($by_package)}."
+line="Files Xcode compiled on top of the restored build: $(compiled | wc -l | tr -d ' ')${by_package:+ ($by_package)}."
 
 echo "$line"
 echo "$line" >>"$GITHUB_STEP_SUMMARY"
