@@ -3,7 +3,6 @@ import XCTest
 
 @testable import Zoonk
 
-/// The top bar's goal menu, whose answer can come once the learner is somewhere else.
 @MainActor
 final class GoalMenuVisitTests: XCTestCase {
   func testALessonOpenedWhileAGoalSwitchesStaysOpen() async throws {
@@ -50,7 +49,6 @@ private struct GoalMenu {
   }
 }
 
-/// Two goals, whose switch waits for `answerSwitch`.
 private actor TwoGoals: LearnerSummaryAPIClient {
   static let biology = PageServer.goalID
   static let spanish = "00000000-0000-4000-8000-000000000002"

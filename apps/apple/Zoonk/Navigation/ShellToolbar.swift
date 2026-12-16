@@ -231,7 +231,6 @@ struct GoalSwitcher: View {
   @Environment(\.colorScheme) private var colorScheme
   @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
   @Environment(\.tabBarPlacement) private var tabBarPlacement
-  /// The goal picked while its switch saves.
   @State private var pendingGoalId: String?
   /// Switching to a goal or starting one, held by the screen above the bar's items, which a resize
   /// draws again.

@@ -194,7 +194,6 @@ private struct EssayContent: View {
   @Environment(\.dismiss) private var dismiss
   @State private var writer: EssayWriter
   @State private var finishing = VisitRequest<Finish>()
-  /// The learner's close, which saves what they wrote first.
   @State private var closing = VisitRequest<Bool>()
   @State private var finishFailures = 0
   @State private var sheet: Sheet?

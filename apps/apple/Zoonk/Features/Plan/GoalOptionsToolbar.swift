@@ -134,7 +134,6 @@ final class GoalChanges {
   var failure: GoalStatusOutcome?
   /// Said over the paused page's bar, where its Resume is.
   private(set) var resumeFailure: GoalStatusOutcome?
-  /// Another goal picked where the plan's cap refused to resume this one.
   let goalSwitch = VisitRequest<GoalSwitcher.Outcome>()
   @ObservationIgnored private let tasks = ScreenTasks()
 

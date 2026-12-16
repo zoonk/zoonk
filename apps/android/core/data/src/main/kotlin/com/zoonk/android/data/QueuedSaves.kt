@@ -22,7 +22,6 @@ internal class QueuedSaves<T : Any>(
     ) {
         val writes = Mutex()
 
-        /** In the order made, which the fair [writes] sends them in. */
         val pending = ArrayDeque<(T) -> T>()
 
         fun shown(): T? = saved?.let { pending.fold(it) { value, edit -> edit(value) } }

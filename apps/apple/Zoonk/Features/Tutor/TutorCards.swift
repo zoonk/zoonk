@@ -28,7 +28,6 @@ final class TutorPlanDecisions {
     }
   }
 
-  /// `save` is false when it didn't save.
   func apply(turnID: String, save: @escaping @MainActor () async -> Bool) {
     run(turnID) { await save() ? .applied : .failed }
   }

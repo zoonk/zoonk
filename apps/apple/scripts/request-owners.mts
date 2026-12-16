@@ -1,4 +1,3 @@
-/** A page's end (`onVisitEnd`) or a view's (`onDisappear`). */
 const ENDING = /\.on(?:Disappear|VisitEnd)\b/u;
 
 /** What `ENDING` is given, from the modifier to the bracket that closes it: its closure, or its `perform:` argument. */
