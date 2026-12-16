@@ -44,25 +44,27 @@ function typegen(directory: string): Promise<boolean> {
   });
 }
 
-/** Type-aware lint reads each Next.js app's generated route types, which a new worktree lacks. */
-async function generateRouteTypes(root: string): Promise<string[]> {
-  const apps = readdirSync(join(root, "apps")).filter((app) =>
-    existsSync(join(root, "apps", app, "next.config.ts")),
+/** Lint and the type check read each Next.js app's generated route types, which a new worktree lacks. */
+async function generateRouteTypes(root: string, only: string[]): Promise<string[]> {
+  const apps = readdirSync(join(root, "apps")).filter(
+    (app) =>
+      existsSync(join(root, "apps", app, "next.config.ts")) &&
+      (only.length === 0 || only.includes(app)),
   );
 
   const results = await Promise.all(
     apps.map(async (app) => {
       const directory = join(root, "apps", app);
-      const inputs = routeTypeInputs(directory);
 
-      if (isCurrent(directory, inputs)) {
+      if (isCurrent(directory, routeTypeInputs(directory))) {
         return true;
       }
 
       const generated = await typegen(directory);
 
       if (generated) {
-        writeFileSync(join(directory, STAMP), inputs);
+        // Generating can add routes of its own: the API's workflow endpoints.
+        writeFileSync(join(directory, STAMP), routeTypeInputs(directory));
       }
 
       return generated;
@@ -73,7 +75,10 @@ async function generateRouteTypes(root: string): Promise<string[]> {
 }
 
 if (import.meta.main) {
-  const failed = await generateRouteTypes(join(import.meta.dirname, "../.."));
+  const failed = await generateRouteTypes(
+    join(import.meta.dirname, "../.."),
+    process.argv.slice(2),
+  );
 
   if (failed.length > 0) {
     process.stderr.write(`next typegen failed in ${failed.join(", ")}.\n`);

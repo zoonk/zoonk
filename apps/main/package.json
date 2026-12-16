@@ -20,7 +20,7 @@
     "start:app": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "next typegen && tsrs --noEmit"
+    "typecheck": "node ../../scripts/dev/typegen.mts main && tsrs --noEmit"
   },
   "dependencies": {
     "@sentry/nextjs": "catalog:",
