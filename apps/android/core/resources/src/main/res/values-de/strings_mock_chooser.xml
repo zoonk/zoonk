@@ -6,7 +6,6 @@
   "mock_chooser_both_tests": "92def86ee968aea3aa583c298763fc1b06df402fc3ac49c9bd92be20701b56ff",
   "mock_chooser_day": "f76b625c1790396203e4e7d936438e278fb604b791bf9ce357fbe916cec755ff",
   "mock_chooser_day_without": "deaa1b1264b4cbff5789c9de92dadef40f209a3ef65406bde63edf03661c5d2a",
-  "mock_chooser_exam_tests": "f892518597f18970d1d932b09973f9d76e40d4008d54077a0331a269ec5339b4",
   "mock_chooser_failed": "01eec0e2c8b40598a0eb04ec7098e676ffeca13bc3646201109a99eaefa2cd7a",
   "mock_chooser_full_exam": "66c85a2e43b8d2f7c1f2e122f9ce361645ee875e823524fa374dc2e2a450656b",
   "mock_chooser_full_exam_without": "cd406a1b1c1eb79f00a91541e74e888f4f0c212c4b42b2497068772ac995cdad",
@@ -25,10 +24,6 @@
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">Die Prüfung</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
-    <plurals name="mock_chooser_exam_tests">
-        <item quantity="one">Deine Prüfung umfasst %d Test</item>
-        <item quantity="other">Deine Prüfung umfasst %d Tests</item>
-    </plurals>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Beide Tests</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->

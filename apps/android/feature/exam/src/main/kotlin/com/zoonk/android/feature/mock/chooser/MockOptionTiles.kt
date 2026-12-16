@@ -55,7 +55,7 @@ internal data class MockTile(
     val day: String?,
     val lastPercent: Int?,
     val limit: String?,
-    /** False for a written test, whose grade is no share of right answers. */
+    /** False for a mock of written parts alone, whose grade is no share of right answers. */
     val scored: Boolean,
 )
 

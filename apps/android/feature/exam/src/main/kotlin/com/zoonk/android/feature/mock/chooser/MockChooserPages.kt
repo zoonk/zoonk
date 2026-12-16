@@ -18,7 +18,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +41,7 @@ import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.isMainKey
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
@@ -82,14 +82,7 @@ internal fun PracticeChooser(
     val subjectTiles = mockTiles(options.filterNot(leads), severalDays, 0, refusal = refusal)
     val blocked = option?.hasWrittenTest() == true && refusal is MockStartOutcome.GradesUsed
     val pickedChoice = option?.let { pendingChoice(it, refusal) }
-    val examTitle =
-        if (tests >
-            1
-        ) {
-            pluralStringResource(R.plurals.mock_chooser_exam_tests, tests, tests)
-        } else {
-            stringResource(R.string.mock_chooser_the_exam)
-        }
+    val examTitle = stringResource(R.string.mock_chooser_the_exam)
     val restTitle = stringResource(R.string.mock_chooser_one_subject)
     val signUp = refusal == MockStartOutcome.SignUpRequired
     val preparing =
@@ -186,7 +179,7 @@ internal fun PracticeChooser(
 
                 failed -> ({ StartFailed() })
 
-                option != null -> ({ OptionSize(option) })
+                option != null -> ({ OptionSize(option, severalDays, tests) })
 
                 else -> null
             },
@@ -261,9 +254,13 @@ private fun StartFailed() {
 }
 
 @Composable
-private fun OptionSize(option: MockOption) {
+private fun OptionSize(
+    option: MockOption,
+    severalDays: Boolean,
+    tests: Int,
+) {
     Text(
-        mockOptionSize(option),
+        factsLine(mockOptionName(option, severalDays, tests), mockOptionSize(option)),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.zoonkType.data.withTabularFigures(),
     )
@@ -324,7 +321,7 @@ private fun mockTiles(
             day = mockOptionDay(option, severalDays),
             lastPercent = option.lastPercent?.toInt(),
             limit = tileLimit(option, refusal),
-            scored = option.kind != MockOption.Kind.WRITTEN,
+            scored = option.questions > 0,
         )
     }
 

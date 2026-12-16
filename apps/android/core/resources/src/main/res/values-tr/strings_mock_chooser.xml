@@ -6,7 +6,6 @@
   "mock_chooser_both_tests": "f57edd295919dd5e22e89b2a30ce3306b28d3e140329d7cd77a3434e80317a5e",
   "mock_chooser_day": "362d4b4b34578ac3ecc7d633518be97d873cbb1be4c2961330b566a376e79d35",
   "mock_chooser_day_without": "e966729c55f8dbe03b257ef9a74a413a582fe137219f3acda51e2e5240b662c4",
-  "mock_chooser_exam_tests": "12f91b0accf425e5063dcb806ee5908de0a918d8e8f69902ab9f49b7b2d658c0",
   "mock_chooser_failed": "3457d3ed5f9ab8880993975891bc3bfb9562b82704760513be7ebd047d070e5e",
   "mock_chooser_full_exam": "8acfff91716edbecfcd969c8bca0096e4fb2b9a7fac4d6436afd16164077e616",
   "mock_chooser_full_exam_without": "98e3ca2b1bc92d4d3685841ccfe6fbf8c8519c2cce9ee773a3b8f5155662981b",
@@ -25,10 +24,6 @@
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">Sınav</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
-    <plurals name="mock_chooser_exam_tests">
-        <item quantity="one">Sınavında %d test var</item>
-        <item quantity="other">Sınavında %d test var</item>
-    </plurals>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">İki test de</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
