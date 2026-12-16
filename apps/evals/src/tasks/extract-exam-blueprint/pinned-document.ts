@@ -6,7 +6,7 @@ import { digest } from "@/lib/comparisons/schemas";
 import { writeBytes } from "@/lib/comparisons/storage";
 import { type FetchedDocument, fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
-import { PDF_CONTENT_TYPE } from "@zoonk/core/library/sources/source-contract";
+import { PDF_CONTENT_TYPE } from "@zoonk/core/library/sources/source-limits";
 import { safeAsync } from "@zoonk/utils/error";
 
 export type DocumentPin = { format: "pdf" | "page"; sha256: string };
