@@ -34,7 +34,6 @@ function countBlankRowsFromBottom({
   return lastInkedRow === undefined ? rows : rows - 1 - lastInkedRow;
 }
 
-/** The rows above the bottom edge the drawing leaves blank where the mark goes. */
 async function measureBlankCorner({
   image,
   left,
@@ -57,8 +56,7 @@ async function measureBlankCorner({
   return countBlankRowsFromBottom({ pixels, rows, width });
 }
 
-/** The whole drawing a little smaller, on the same sheet, with `rows` of paper under it. */
-function makeRoomUnder({
+function shrinkDrawingToLeaveRows({
   image,
   picture,
   rows,
@@ -109,7 +107,8 @@ export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
   const strip = blank + missing;
   const height = Math.max(1, Math.min(toPixels(MARK_HEIGHT), strip - 2 * clearance));
 
-  const sheet = missing > 0 ? await makeRoomUnder({ image, picture, rows: missing }) : image;
+  const sheet =
+    missing > 0 ? await shrinkDrawingToLeaveRows({ image, picture, rows: missing }) : image;
 
   return sharp(sheet)
     .composite([

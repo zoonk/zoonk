@@ -275,10 +275,10 @@ export async function checkMapImage({
   const image = await readStoredFile({ url: map.imageUrl });
 
   const { data } = await checkMindMapImage({
+    allowedWords: BRAND_MARK_WORDS,
     analytics: toDrawingContext({ analytics, libraryOnly: map.libraryOnly }),
     image,
     language: map.language,
-    stamped: BRAND_MARK_WORDS,
     structure: structure.data,
     wait: map.shownAfterCheck ? "learner" : "later",
   });

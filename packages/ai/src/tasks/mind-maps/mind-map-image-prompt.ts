@@ -17,8 +17,7 @@ function quoteList(points: readonly string[]): string {
   return points.map((point) => `"• ${point}"`).join(" ");
 }
 
-/** Where a side's branches sit, top to bottom, by how many it holds. */
-const SIDE_ROWS: readonly (readonly string[])[] = [
+const ROWS_BY_BRANCHES_ON_A_SIDE: readonly (readonly string[])[] = [
   [],
   ["middle"],
   ["top", "bottom"],
@@ -31,8 +30,8 @@ const SIDE_ROWS: readonly (readonly string[])[] = [
  */
 function listBranchPlaces(count: number): string[] {
   const right = Math.ceil(count / 2);
-  const rightRows = SIDE_ROWS[right] ?? [];
-  const leftRows = SIDE_ROWS[count - right] ?? [];
+  const rightRows = ROWS_BY_BRANCHES_ON_A_SIDE[right] ?? [];
+  const leftRows = ROWS_BY_BRANCHES_ON_A_SIDE[count - right] ?? [];
 
   return [
     ...rightRows.map((row) => `${row} right`),

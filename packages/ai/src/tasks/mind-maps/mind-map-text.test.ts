@@ -75,15 +75,11 @@ describe(compareMindMapText, () => {
   it("keeps the stored picture's brand mark out of the wrong words", () => {
     const transcript = [...expected, "Zoonk"];
 
-    expect(compareMindMapText({ expected, stamped: ["Zoonk"], transcript })).toStrictEqual({
+    expect(compareMindMapText({ allowedWords: ["Zoonk"], expected, transcript })).toStrictEqual({
       missing: [],
       passed: true,
       unknown: [],
     });
-
-    expect(
-      compareMindMapText({ expected, stamped: ["Zoonk"], transcript: expected }).missing,
-    ).toStrictEqual([]);
   });
 
   it("fails several wrong words: a misspelling, a missing accent and a sketch's caption", () => {

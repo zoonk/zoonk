@@ -53,21 +53,20 @@ export type MindMapTextComparison = { missing: string[]; unknown: string[]; pass
 
 export function compareMindMapText({
   expected,
-  stamped = [],
+  allowedWords = [],
   transcript,
 }: {
   expected: readonly string[];
-  /** Words the stored picture carries that the map never asked for, such as its brand mark's. */
-  stamped?: readonly string[];
+  allowedWords?: readonly string[];
   transcript: readonly string[];
 }): MindMapTextComparison {
   const expectedWords = new Set(expected.flatMap((text) => toWords(text)));
-  const stampedWords = new Set(stamped.flatMap((text) => toWords(text)));
+  const allowed = new Set(allowedWords.flatMap((text) => toWords(text)));
   const shown = transcript.flatMap((text) => toWords(text));
   const shownSet = new Set(shown);
 
   const unknown = [...new Set(findUnknownWords({ expected: expectedWords, shown }))].filter(
-    (word) => !stampedWords.has(word),
+    (word) => !allowed.has(word),
   );
 
   const missing = [...expectedWords].filter(

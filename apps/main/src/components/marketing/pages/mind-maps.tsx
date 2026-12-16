@@ -19,7 +19,7 @@ import { MapPicture, Plate, Said, Scene, Stem } from "../site-pieces";
 
 const MAP_UNITS = 1024;
 
-/** The four notes on a map, each joined to its spot from the side the spot is nearer. */
+/** The four notes on a map, each joined to its spot. */
 async function getMapNotes(id: ExampleMindMapId): Promise<MarginNote[]> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const spots = MAP_NOTE_SPOTS[locale][id];

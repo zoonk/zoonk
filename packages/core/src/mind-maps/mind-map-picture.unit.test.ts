@@ -9,8 +9,7 @@ const SMALLEST_STRIP = 22;
 /** Where the mark goes, short of the sides a smaller drawing leaves blank. */
 const CORNER = { left: SIDE - 120, width: 100 };
 
-/** A white sheet whose last drawn thing is a black box, `strip` rows above the bottom edge. */
-async function drawSheet(strip: number): Promise<Buffer> {
+async function drawSheetWithSummary(strip: number): Promise<Buffer> {
   const summary = await sharp({
     create: { background: "#000", channels: 3, height: SUMMARY_HEIGHT, width: SIDE },
   })
@@ -45,7 +44,7 @@ describe(finishMindMapPicture, () => {
   it.each([{ strip: 40 }, { strip: 22 }, { strip: 0 }])(
     "stamps the mark under the drawing, never on it, with a blank strip of $strip rows",
     async ({ strip }) => {
-      const picture = await finishMindMapPicture(await drawSheet(strip));
+      const picture = await finishMindMapPicture(await drawSheetWithSummary(strip));
       const summaryBottom = SIDE - Math.max(strip, SMALLEST_STRIP);
 
       const summary = await readCornerRows({
