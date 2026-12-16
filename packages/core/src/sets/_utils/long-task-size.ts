@@ -94,8 +94,11 @@ export async function loadMockPaper({
   };
 }
 
-/** The exam's paper days in order, `[null]` for a one-day exam. */
+/** The exam's paper days in order, `[null]` for a one-day exam. A notice may list day 2 first. */
 export async function loadPaperDays(goal: Goal): Promise<(number | null)[]> {
   const facts = await loadExamFacts(goal);
-  return getMockDays(facts ? readMockStructure({ ...facts, includePendingWriting: true }) : null);
+
+  return getMockDays(
+    facts ? readMockStructure({ ...facts, includePendingWriting: true }) : null,
+  ).toSorted((a, b) => (a ?? 0) - (b ?? 0));
 }
