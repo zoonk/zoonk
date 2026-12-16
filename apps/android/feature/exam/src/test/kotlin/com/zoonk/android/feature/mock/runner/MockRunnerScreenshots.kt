@@ -74,7 +74,6 @@ class MockRunnerScreenshots {
 
     private val shots = System.getProperty("zoonk.shots").orEmpty()
 
-    /** The moment the pictures are taken: the mock's times count from it, so each clock and the pace mark are exact. */
     private val now = Clock.System.now()
     private val deadline = "${now + 1.hours}"
 
