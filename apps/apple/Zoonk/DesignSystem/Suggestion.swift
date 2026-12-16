@@ -475,7 +475,9 @@ struct SuggestionSheet<Content: View>: View {
     }
     // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
     // plan's suggestion loads, the sheet opens at half the screen.
-    .presentationDetents(size.height.map { [.height($0 - homeIndicator)] } ?? [.medium, .large])
+    .presentationDetents(
+      size.height.map { [.height($0 + size.noteRoom - homeIndicator)] } ?? [.medium, .large]
+    )
     .closesOnNavigation()
   }
 }
@@ -483,6 +485,8 @@ struct SuggestionSheet<Content: View>: View {
 /// How tall a suggestion sheet's body is, so the sheet takes that height.
 @Observable final class SuggestionSheetSize {
   var height: CGFloat?
+  /// What a note adds to a body that keeps its opening height.
+  var noteRoom: CGFloat = 0
 }
 
 /// A suggestion's sheet: its words scroll and its answers are the sheet's bottom bar, stacked on a
@@ -520,6 +524,9 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
     }
     .bottomBar(note: note) {
       actions
+    }
+    .onPreferenceChange(BarNoteRoomKey.self) { room in
+      if !tracksHeight { size?.noteRoom = room }
     }
   }
 }
