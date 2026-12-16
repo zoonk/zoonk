@@ -6,10 +6,7 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { prisma } from "@zoonk/db";
-import { findActiveSubscriptionForUser } from "../../auth/subscription";
-import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
-import { NO_MOCK_DAYS } from "../../sets/_utils/due-long-task";
+import { checkMockTurns } from "../../sets/_utils/dated-mocks";
 import { loadPaperDays } from "../../sets/_utils/long-task-size";
 import { isPathOperation } from "../path/path-operations";
 import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
@@ -55,7 +52,6 @@ type Facts = {
   context: PlanContext;
   /** The exam's paper days in order, read once for the dated mocks. */
   paperDays: () => Promise<(number | null)[]>;
-  subscribed: () => Promise<boolean>;
 };
 
 /** A day that has passed, or one no date can be made of, holds nothing: it's not a later day. */
@@ -128,10 +124,6 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
     return { reason: "notExam" };
   }
 
-  if (!(await facts.subscribed())) {
-    return { reason: "plusRequired" };
-  }
-
   const today = toIsoDate(context.today);
 
   const dates = [
@@ -142,17 +134,14 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
     .filter((date) => date >= today)
     .toSorted();
 
-  const allowed = dates.filter((date) => {
-    const left = getDaysToExam({ targetDate: context.goal.targetDate, today: fromIsoDate(date) });
-    return left === null || left > NO_MOCK_DAYS;
-  });
+  const checks = await Promise.all(
+    dates.map((from) => checkMockTurns({ goal: context.goal, today: context.today, turns: [{ from }] })),
+  );
 
-  if (dates.length === 0) {
-    return { reason: "invalid" };
-  }
+  const allowed = dates.filter((_, index) => checks[index] === null);
 
   if (allowed.length === 0) {
-    return { reason: "tooCloseToExam" };
+    return { reason: checks.includes("plusRequired") ? "plusRequired" : dates.length > 0 ? "tooCloseToExam" : "invalid" };
   }
 
   const paperDays = await facts.paperDays();
@@ -342,15 +331,6 @@ export async function resolvePlanRequests({
   const facts: Facts = {
     context,
     paperDays: once(() => loadPaperDays(context.goal)),
-    subscribed: once(async () =>
-      Boolean(
-        await findActiveSubscriptionForUser({
-          client: prisma,
-          now: new Date(),
-          userId: context.goal.userId,
-        }),
-      ),
-    ),
   };
 
   type Answer = { request: PlanChangeRequest; resolved: Resolved; words?: ResolvedWords };

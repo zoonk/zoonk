@@ -21,6 +21,7 @@ import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
+import { checkMockTurns } from "../../sets/_utils/dated-mocks";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
@@ -50,6 +51,17 @@ async function evaluatePathEdit({
   }
 
   assertPlanTargetDates({ context, operations });
+
+  const turns = operations.flatMap((operation) =>
+    operation.kind === "addMockTurns" ? operation.turns : [],
+  );
+
+  const refused =
+    turns.length > 0 ? await checkMockTurns({ goal: context.goal, today: context.today, turns }) : null;
+
+  if (refused) {
+    return { error: refused, status: "invalid" } as const;
+  }
 
   const applied = await applyChangeOperations({ context, operations });
 

@@ -1,6 +1,9 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
-import { toIsoDate } from "../../plans/path/plan-date";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { findActiveSubscriptionForUser } from "../../auth/subscription";
+import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
+import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { type MockTurn, type PlanSettings } from "../../plans/path/plan-state";
+import { NO_MOCK_DAYS } from "./due-long-task";
 
 /**
  * Where a mock the learner dated stands today: `waiting` before its day, `due` from it, `active`
@@ -107,4 +110,40 @@ export function withTurn({
       ),
     },
   };
+}
+
+/**
+ * Why mocks dated on these days can't go in the plan, whoever sends them: a day that has passed, one
+ * in the exam's last days (a full paper there takes the place of rest), or a learner whose plan has
+ * no mock exams. Null when they can.
+ */
+export async function checkMockTurns({
+  goal,
+  today,
+  turns,
+}: {
+  goal: Pick<Goal, "targetDate" | "userId">;
+  today: Date;
+  turns: readonly { from: string }[];
+}): Promise<"pastDate" | "plusRequired" | "tooCloseToExam" | null> {
+  if (turns.some((turn) => turn.from < toIsoDate(today))) {
+    return "pastDate";
+  }
+
+  const tooClose = turns.some((turn) => {
+    const left = getDaysToExam({ targetDate: goal.targetDate, today: fromIsoDate(turn.from) });
+    return left !== null && left <= NO_MOCK_DAYS;
+  });
+
+  if (tooClose) {
+    return "tooCloseToExam";
+  }
+
+  const subscription = await findActiveSubscriptionForUser({
+    client: prisma,
+    now: new Date(),
+    userId: goal.userId,
+  });
+
+  return subscription ? null : "plusRequired";
 }

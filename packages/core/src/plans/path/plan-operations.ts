@@ -22,6 +22,8 @@ export type PlanOperationError =
   | "notLanguage"
   | "nothingLeft"
   | "pastDate"
+  | "plusRequired"
+  | "tooCloseToExam"
   | "unfundedMove"
   | "unknownArea";
 
