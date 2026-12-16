@@ -5,14 +5,13 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import { BRAND_NAME } from "@zoonk/utils/brand";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
 import { LessonIconImage } from "./lesson-icon";
 
 type MapIdea = LessonMapData["ideas"][number];
-
-const BRAND_NAME = "Zoonk";
 
 function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
   return (
@@ -173,7 +172,6 @@ function NestingNote() {
   );
 }
 
-/** The brand's mark, as a drawn map's picture carries it: small and soft, in the bottom end corner. */
 function MapMark() {
   return (
     <span
