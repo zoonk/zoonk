@@ -118,7 +118,7 @@ type ChooserBarProps = {
   /** The picked option's key while it's being prepared. */
   preparing: string | null;
   refusal: string | null;
-  /** The picked option's questions and time. */
+  /** The picked option's name, questions and time: what Start starts, whatever the list has scrolled to. */
   size: string | null;
   status: MockChooserStatus;
   writing: MockWritingWait;

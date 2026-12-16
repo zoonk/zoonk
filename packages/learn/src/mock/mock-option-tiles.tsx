@@ -16,7 +16,7 @@ export type MockTile = {
   lastPercent?: number;
   /** Why it can't be started now. */
   marks?: React.ReactNode;
-  /** False for a written test, whose grade is no share of right answers. */
+  /** False for a mock of written parts alone, whose grade is no share of right answers. */
   scored: boolean;
   value: string;
 };
@@ -77,6 +77,14 @@ export function MockTiles({
           >
             <RadioGroupItem
               className="absolute inset-0 aspect-auto size-auto opacity-0"
+              onKeyDown={(event) => {
+                // Enter picks the tile in focus before it starts anything: the screen's Enter would start the one picked earlier.
+                if (event.key === "Enter" && tile.value !== value) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onChange(tile.value);
+                }
+              }}
               value={tile.value}
             />
 

@@ -119,7 +119,7 @@ function useMockTiles({
     label: name({ option, severalDays, tests }),
     lastPercent: option.lastPercent,
     marks: tileLimit(option),
-    scored: option.kind !== "written",
+    scored: option.questions > 0,
     value: getMockOptionKey(option),
   }));
 }
@@ -180,10 +180,7 @@ function MockOptionLists({
   const examTiles = useMockTiles({ options: exam, severalDays, tests, tileLimit });
   const restTiles = useMockTiles({ options: rest, severalDays, tileLimit });
 
-  const examTitle =
-    tests > 1
-      ? t("{count, plural, other {Your exam has # tests}}", { count: tests })
-      : t("The exam");
+  const examTitle = t("The exam");
 
   const restTitle = t("One subject");
 
@@ -244,6 +241,8 @@ export function MockChooserScreen({
   const [gated, setGated] = useState(false);
   const tileLimit = useTileLimit(status);
   const size = useMockOptionSize();
+  const name = useMockOptionName();
+  const tests = severalDays ? 0 : getExamTests(options);
   const pickedChoice = option && getPendingChoice(option, status);
 
   const refusal =
@@ -279,7 +278,7 @@ export function MockChooserScreen({
           busy={busy}
           choose={pickedChoice}
           refusal={refusal}
-          size={option && size(option)}
+          size={option && `${name({ option, severalDays, tests })} · ${size(option)}`}
           disabled={!option || blocked}
           gated={gated}
           onStart={start}

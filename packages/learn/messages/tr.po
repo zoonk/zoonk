@@ -8089,11 +8089,6 @@ msgid "Keep studying"
 msgstr "Çalışmaya devam et"
 
 #: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {Sınavında # test var}}"
-
-#: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"
 msgid "The exam"
 msgstr "Sınav"
