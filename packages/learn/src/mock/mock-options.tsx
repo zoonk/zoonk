@@ -1,6 +1,7 @@
 "use client";
 
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
+import { useWrongAnswerCost } from "../exam/use-wrong-answer-cost";
 import { isMultiPick, togglePick } from "../questions/pick-rule";
 import { ChoiceRows } from "../session/question-block/choice-question";
 import { TrueFalseQuestion } from "../session/question-block/true-false-question";
@@ -9,6 +10,8 @@ import { useMockScreen } from "./mock-context";
 export function MockStatement({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const locked = useLocked();
+  const cost = useWrongAnswerCost();
+  const penalty = question.wrongPenalty ?? 0;
   const draft = runner.drafts[question.itemId];
   const current = draft?.answer;
   const blank = draft?.blankPicked ? { dontKnow: true as const } : null;
@@ -16,6 +19,7 @@ export function MockStatement({ question }: { question: MockQuestion }) {
   return (
     <TrueFalseQuestion
       allowBlank={runner.view.scoring === "net" && !runner.moves.mustAnswer}
+      blankDetail={penalty > 0 ? cost(penalty) : undefined}
       disabled={locked}
       onChange={(next) => {
         if (next || !runner.moves.mustAnswer) {

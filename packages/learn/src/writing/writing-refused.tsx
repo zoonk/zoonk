@@ -81,7 +81,7 @@ export function WritingRefused({
         <StepHeader className="gap-3">
           <ClockIcon aria-hidden="true" className="text-muted-foreground size-6" />
           <StepTitle>{t("No more grading today")}</StepTitle>
-          <StepDetail>{t("You'll have more tomorrow.")}</StepDetail>
+          <StepDetail>{t("You can write your answer tomorrow.")}</StepDetail>
         </StepHeader>
 
         {task && <TomorrowTaskList task={task} />}

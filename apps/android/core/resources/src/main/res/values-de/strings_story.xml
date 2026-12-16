@@ -29,7 +29,6 @@
   "story_reminder_title": "85f2b5f734eaa66c73342bfbbac7810fdd93ae90f36060885cb383a9b7c3a968",
   "story_review_complete": "206f3595396df8bde0588929f743a1adc30a0573dd3dbce9f1561a1a7b986e32",
   "story_score": "24fcdc08985f7c00f9a35c58872b71d838f654840f500a24b8aad50a550c4f1c",
-  "story_view": "5eb0ba92d183b8f9a6ea37c8e0bf0888cc235c55533f2ce345e25d747d86bbbb",
   "story_writing_complete": "1f213a6db81f8db57d9218066c72495731878f4b65aa3a5387b37926352ab9a5"
 }
 -->
@@ -59,7 +58,6 @@
         <item quantity="other">%d Missionen abgeschlossen</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
-    <string name="story_view">Ansehen</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">Abschlusszertifikat</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->

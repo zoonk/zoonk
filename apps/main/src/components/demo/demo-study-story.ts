@@ -10,6 +10,8 @@ import { TOWN } from "./demo-exam-lesson";
 
 export type DemoNotebookStory = Extract<CurrentUserMistakes, { status: "ready" }>;
 
+export const DEMO_NOTEBOOK_CLOCK = { now: Date.parse("2026-11-18T18:30:00.000Z"), timeZone: "UTC" };
+
 /** A file someone attaches, and the goal Zoonk read from it with it. */
 export type DemoUnderstoodStory = { file: string; goal: string; understood: UnderstoodGoalView };
 
@@ -123,7 +125,7 @@ export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnders
 export async function getNotebookStory(): Promise<DemoNotebookStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const number = new Intl.NumberFormat(getFormattingLocale(locale));
-  const at = new Date("2026-11-18T18:30:00.000Z");
+  const at = new Date(DEMO_NOTEBOOK_CLOCK.now);
 
   const skill = {
     id: "00000000-0000-4000-8000-0000000002a1",
@@ -147,11 +149,12 @@ export async function getNotebookStory(): Promise<DemoNotebookStory> {
   });
 
   return {
-    availability: { ready: 0 },
+    availability: { ready: 0, resume: false },
     counts: {
       byCause: { gap: 0, guess: 0, misread: 0, time: 0, trap: 0, unsorted: 0 },
       fixed: 3,
       open: 0,
+      unavailable: 0,
     },
     hasMore: false,
     mistakes: [

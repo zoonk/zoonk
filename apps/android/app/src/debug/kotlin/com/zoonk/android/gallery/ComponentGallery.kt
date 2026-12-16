@@ -148,6 +148,7 @@ import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -404,6 +405,7 @@ private fun MaterialComponents() {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
+                shape = MaterialTheme.shapes.chip,
                 selected = true,
                 onClick = {},
                 label = { Text("Mon") },
@@ -415,8 +417,8 @@ private fun MaterialComponents() {
                     )
                 },
             )
-            FilterChip(selected = false, onClick = {}, label = { Text("Tue") })
-            AssistChip(onClick = {}, label = { Text("Explain") })
+            FilterChip(shape = MaterialTheme.shapes.chip, selected = false, onClick = {}, label = { Text("Tue") })
+            AssistChip(shape = MaterialTheme.shapes.chip, onClick = {}, label = { Text("Explain") })
         }
         CircularProgressIndicator(progress = { 0.6f }, color = MaterialTheme.colorScheme.tertiary)
     }

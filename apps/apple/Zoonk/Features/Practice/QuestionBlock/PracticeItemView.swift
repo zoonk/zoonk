@@ -32,6 +32,7 @@ struct PracticeItemView: View {
   let labels: PracticeTrueFalseLabels
   /// Net-scored statements add "Leave blank", since a wrong answer cancels a right one.
   var allowsBlank = false
+  var blankDetail: String?
   var result: PracticeItemResult?
   var isLocked = false
   var showsStatement = true
@@ -51,6 +52,7 @@ struct PracticeItemView: View {
     case .trueFalse:
       TrueFalseItemView(
         statement: question.question, labels: labels, allowsBlank: allowsBlank,
+        blankDetail: blankDetail,
         showsStatement: showsStatement, result: result, isLocked: locked, draft: $draft,
         isReview: isReview)
     case .matchPairs:
@@ -156,6 +158,7 @@ struct TrueFalseItemView: View {
   let statement: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
+  var blankDetail: String?
   var showsStatement = true
   let result: PracticeItemResult?
   let isLocked: Bool
@@ -180,6 +183,8 @@ struct TrueFalseItemView: View {
               marker: isReview ? nil : index + 1,
               isPicked: shownPick == answer, result: mark, isLocked: isLocked,
               text: RichInline(text: AttributedString(localizedLabel(for: answer))),
+              detail: answer == .dontKnow
+                ? blankDetail.map { RichInline(text: AttributedString($0)) } : nil,
               action: isReview ? nil : { draft = draft == answer ? nil : answer }
             )
             .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
@@ -345,12 +350,36 @@ struct MatchPairsItemView: View {
         partner: partner(of: card, pairs: pairs),
         action: isLocked ? nil : { tap(card, pairs: pairs) }
       ) {
-        LessonRichText(text(of: card))
+        if let miss = firstMiss(for: card, pairs: pairs),
+          let said = PracticeAnswerText.misses(
+            for: .matches([], misses: [miss]), question: question)?.said
+        {
+          VStack(alignment: .leading, spacing: 4) {
+            LessonRichText(text(of: card))
+            Text(verbatim: right[miss.right])
+              .strikethrough()
+              .typeStyle(.body)
+              .foregroundStyle(.destructiveText)
+              .accessibilityLabel(Text(verbatim: said))
+          }
+        } else {
+          LessonRichText(text(of: card))
+        }
       }
     }
     .matchBoardFeedback(
       $picking, locked: question.checksEachPair ? pairs.count { $0 != nil } : 0,
       isPlaying: !isLocked)
+  }
+
+  private func firstMiss(for card: MatchCardRef, pairs: [Int?]) -> MatchTry? {
+    guard !question.isBankQuestion, card.side == .right, isSolved(pairs),
+      let key = question.key, case .matches(_, let attempts?) = result?.answer ?? draft
+    else { return nil }
+    return attempts.first {
+      key.indices.contains($0.left) && key[$0.left] == card.index
+        && right.indices.contains($0.right)
+    }
   }
 
   private func text(of card: MatchCardRef) -> String {
@@ -587,8 +616,11 @@ struct NumericItemView: View {
   @State private var isInvalid = false
 
   var body: some View {
+    let locale = entry?.numberLocale ?? .appLanguage
     NumericAnswerBox(
-      text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+      text: Binding(
+        get: { typedText ?? NumericEntryParser.text(for: draft, locale: locale) }, set: type),
+      locale: locale,
       unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
       invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
       isLocked: isLocked,
@@ -633,7 +665,7 @@ struct NumericItemView: View {
   }
 
   private var invalidHint: LocalizedStringResource {
-    let example = 2.5.formatted(.number.locale(.appLanguage))
+    let example = 2.5.formatted(.number.locale(entry?.numberLocale ?? .appLanguage))
 
     switch entry?.kind {
     case .fraction:
@@ -671,7 +703,7 @@ struct TypedItemView: View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
         // As on main, the label is for VoiceOver: the question over the field says what goes in it.
-        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+        LabeledTextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
           Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)
@@ -729,8 +761,9 @@ enum NumericEntryParser {
   }
 
   static func parse(
-    _ text: String, entry: PracticeNumericEntry?, locale: Locale = .appLanguage
+    _ text: String, entry: PracticeNumericEntry?, locale fallback: Locale = .appLanguage
   ) -> Double? {
+    let locale = entry?.numberLocale ?? fallback
     let trimmed = text.trimmingCharacters(in: .whitespaces)
 
     if entry?.kind == .fraction, trimmed.contains("/") {

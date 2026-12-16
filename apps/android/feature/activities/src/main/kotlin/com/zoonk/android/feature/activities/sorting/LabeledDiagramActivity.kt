@@ -269,10 +269,19 @@ private fun NameChip(
     }
 }
 
-/** A name no spot took, once checked: the chip's size, without its handle or border. */
+/** A name no spot took, once checked: the chip's size, without its handle. */
 @Composable
 private fun LeftOverName(name: String) {
-    Box(Modifier.heightIn(min = 48.dp).padding(horizontal = LEFT_OVER_PADDING), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier
+            .heightIn(
+                min = 48.dp,
+            ).background(
+                MaterialTheme.colorScheme.surfaceContainer,
+                RoundedCornerShape(ZoonkRadius.option),
+            ).padding(horizontal = LEFT_OVER_PADDING),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
             name,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

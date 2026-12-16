@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +52,7 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.MAX_WRITING_CHARACTERS
 import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
+import com.zoonk.android.feature.exam.wrongAnswerCost
 import com.zoonk.android.feature.player.language.countWords
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceRows
@@ -73,12 +73,11 @@ import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -109,7 +108,7 @@ internal fun MockQuestionCard(
         if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
         if (writing != null) {
             // A written test's question reads as a practice question does: its topic, then the support text and what to write.
-            Text(writing.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(writing.title)
             WritingQuestionBody(question.question.context, question.question.question)
         } else {
             ItemSupport(question.question)
@@ -146,6 +145,7 @@ private fun AnswerInput(
                 statement = question.question.question,
                 words = run.view.trueFalseWords,
                 allowBlank = run.view.scoring == MockExam.Scoring.NET && !run.moves.mustAnswer,
+                blankDetail = question.wrongPenalty?.takeIf { it > 0 }?.let { wrongAnswerCost(it) },
                 check = null,
                 picked = if (draft?.blankPicked == true) Answer.DontKnow else draft?.answer,
                 enabled = !locked,
@@ -183,17 +183,6 @@ private fun NumberAnswer(
     draft: MockDraft?,
     locked: Boolean,
 ) {
-    val saved =
-        (draft?.answer as? Answer.Numeric)
-            ?.value
-            ?.let {
-                formatNumber(
-                    it,
-                    currentLocale(),
-                    NUMBER_DIGITS,
-                    grouping = false,
-                )
-            }.orEmpty()
     NumericAnswerField(
         entry = question.question.entry,
         unit = question.question.unit,
@@ -201,7 +190,7 @@ private fun NumberAnswer(
         enabled = !locked,
         onAnswer = viewModel::write,
         onSubmit = viewModel::answer,
-        initialText = saved,
+        initialValue = (draft?.answer as? Answer.Numeric)?.value,
     )
 }
 
@@ -420,8 +409,6 @@ internal fun ItemCountdown(
         Text(formatClock(remaining), style = MaterialTheme.typography.labelMedium.withTabularFigures())
     }
 }
-
-private const val NUMBER_DIGITS = 4
 
 /** The API's longest written answer. */
 private const val ESSAY_LINES = 10

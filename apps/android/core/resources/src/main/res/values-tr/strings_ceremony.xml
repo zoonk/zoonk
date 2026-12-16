@@ -3,7 +3,6 @@
 {
   "ceremony_belt": "0a5242c9619474e8081cb7dbc552d494b8c4b39efc6f80f6631a4b34e6709d74",
   "ceremony_belt_detail": "42f380760be92e8789f7b14a68191782397e9cb67c4188d11563e991d7700b5e",
-  "ceremony_belt_reached": "d60bcdf78701a7d5022d922de85f3f7a85c8586ab4ad3d0b5da4282614eb4d4f",
   "ceremony_glasses_aviator": "59f36cca3faa3b1026fdd2c22b161c8edf061f3fbde9a8b43842ac455b0369b5",
   "ceremony_glasses_aviator_detail": "309515288fa23938a0c0504860db58c9c06b134f78a4d216a5682f155a746773",
   "ceremony_glasses_cat_eye": "a57462e9756c979f060089ca317e1409bee3706f963cc9396f946b07a821387d",
@@ -44,7 +43,6 @@
     <string name="ceremony_belt">%1$s!</string>
     <string name="ceremony_new_belt">Yeni bir kuşak!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">Öğrenerek %1$s Beyin Gücüne ulaştın.</string>
     <string name="ceremony_belt_detail">Bunu Beyin Gücünle kazandın.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">%1$s büyüdü!</string>

@@ -54,7 +54,7 @@ export const MIN_PATTERN_ANSWERS = 10;
 const EVEN_SPREAD_POINTS = 5;
 
 export type PatternVerdict<Pattern> =
-  | { best: Pattern; kind: "best" }
+  | { best: Pattern[]; kind: "best" }
   | { kind: "even"; points: number }
   | { kind: "notEnough" };
 
@@ -67,6 +67,10 @@ export function getScoreSpread(rows: readonly ScorePerformance[]): ScoreSpread |
     .map((row) => row.score);
 
   return scores.length < 2 ? null : { high: Math.max(...scores), low: Math.min(...scores) };
+}
+
+export function patternPercent(row: ScorePerformance): number {
+  return row.totalAnswers === 0 ? 0 : Math.round((row.correctAnswers * 100) / row.totalAnswers);
 }
 
 /** A lone group has nothing to be better than, and a lead of a few points is noise, not a pattern. */
@@ -85,9 +89,17 @@ export function getPatternVerdict<Pattern extends ScorePerformance>({
 
   const points = spread.high - spread.low;
 
-  return points < EVEN_SPREAD_POINTS
-    ? { kind: "even", points: Math.ceil(points) }
-    : { best: strongest, kind: "best" };
+  if (points < EVEN_SPREAD_POINTS) {
+    return { kind: "even", points: Math.ceil(points) };
+  }
+
+  const high = patternPercent(strongest);
+
+  const best = patterns.filter(
+    (row) => row.totalAnswers >= MIN_PATTERN_ANSWERS && patternPercent(row) === high,
+  );
+
+  return { best, kind: "best" };
 }
 
 /** Null without enough answers; accuracy ranks first, answer volume breaks ties. */

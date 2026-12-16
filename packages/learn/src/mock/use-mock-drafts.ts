@@ -10,7 +10,7 @@ import {
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockDraft, type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { settleWithin } from "@zoonk/utils/timeout";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type DraftSaveStatus, createDraftSaveQueue } from "./draft-save-queue";
 import { type MockShownQuestion } from "./mock-pace";
 import {
@@ -110,7 +110,7 @@ function useQueueLifecycle({
 
   const stopOnUnmount = useEffectEvent(stopText);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     enterOnMount();
     globalThis.addEventListener("online", queue.retryNow);
 
@@ -185,9 +185,10 @@ export function useMockDrafts({
     const kept = readKept({ blockId, view: next });
     const stored = toDrafts(next);
 
-    setAllDrafts({ ...stored, ...Object.fromEntries(kept.map((draft) => [draft.itemId, draft])) });
+    const unsent = Object.fromEntries(kept.map((draft) => [draft.itemId, draft]));
+    setAllDrafts({ ...stored, ...unsent });
     setSavedDrafts(stored);
-    setFailedDrafts({});
+    setFailedDrafts(unsent);
     kept.forEach((draft) => queue.add(draft));
     onEnter(next, kept);
   }

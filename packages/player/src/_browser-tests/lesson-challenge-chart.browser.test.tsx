@@ -39,7 +39,7 @@ describe("challenge charts", () => {
         const top = topInLog(drawn);
 
         await page.getByRole("radio", { name: "Scan again in finer steps from B to D" }).click();
-        await page.getByRole("button", { name: /^Check/u }).click();
+        await page.getByRole("button", { name: /^Confirm/u }).click();
 
         const next = page.getByRole("figure", { name: "Finer scan, B to D" });
 

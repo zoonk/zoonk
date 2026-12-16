@@ -58,7 +58,7 @@ export function buildResearchSearchTools({
       web_search: zoonkGateway.tools.parallelSearch({
         excerpts: { maxCharsPerResult: MAX_CHARACTERS_PER_RESULT },
         maxResults: MAX_RESULTS,
-        mode: "agentic",
+        mode: "advanced",
       }),
     };
   }

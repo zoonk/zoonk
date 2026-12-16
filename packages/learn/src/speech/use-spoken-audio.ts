@@ -9,7 +9,10 @@ import {
   useSpeechPlayer,
 } from "./speech-player-provider";
 
-export type SpokenText = string | { audioUrl: string | null; personal?: boolean; text: string };
+export type SpokenText =
+  | string
+  | { audioUrl: string; text: null }
+  | { audioUrl: string | null; personal?: boolean; text: string };
 
 export type SpokenAudioState =
   | { status: "idle" | "loading" | "playing" }
@@ -54,6 +57,10 @@ function loadSegment({
     return player.load({ language, text: segment });
   }
 
+  if (segment.text === null) {
+    return Promise.resolve({ status: "ready", url: segment.audioUrl });
+  }
+
   return segment.audioUrl
     ? Promise.resolve({ status: "ready", url: segment.audioUrl })
     : player.load({ language, text: segment.text, ...(segment.personal && { personal: true }) });
@@ -61,7 +68,9 @@ function loadSegment({
 
 function withoutRecording(segments: readonly SpokenText[], index: number): SpokenText[] {
   return segments.map((segment, position) =>
-    position === index && typeof segment !== "string" ? segment.text : segment,
+    position === index && typeof segment !== "string" && segment.text !== null
+      ? segment.text
+      : segment,
   );
 }
 
@@ -117,7 +126,12 @@ async function readFrom(reading: Reading, index: number): Promise<void> {
     return;
   }
 
-  if (end === "failed" && typeof segment !== "string" && segment.audioUrl) {
+  if (
+    end === "failed" &&
+    typeof segment !== "string" &&
+    segment.audioUrl &&
+    segment.text !== null
+  ) {
     await readFrom({ ...reading, segments: withoutRecording(reading.segments, index) }, index);
     return;
   }

@@ -5,16 +5,16 @@
   "exam_add_result": "9fbee87861f99dd43c1128171d4c716927368cbe6157489f8637ee1c4c3a3464",
   "exam_add_result_detail": "7475ecab293fbf9a626a6c25e852f0ccffc64c76a218d5d066d18609d480eae4",
   "exam_by_subject": "a0502053f695ec2dbd597ad2ca72d126e6c9aaa63f87cb2771b2d1cc576084b8",
-  "exam_calibration": "f506791b13936e22b5ae38d87bb5fde7c9ce7e34ad46a5881036d18c1e7f3dea",
+  "exam_calibration": "9d8982563c1f4e9e47e561de653e0fb8eba7ad05e453d8ffa85cd71df46a4451",
   "exam_calibration_blank_unsure": "0dcbff22092edb6cb48b2b616d213d8ee204f4e9b120f65aff9782475ba7dbdf",
-  "exam_calibration_keep_answering": "1b0431c9df6d06b16adb0784dd83e406d325c82bd7c6d93f13680e8d5b4aff7b",
-  "exam_calibration_right": "56b4b0e20b9f50d8f7bcae2d9d5fa0bed846537d624296324485142f811fb07d",
-  "exam_checklist_black_pen": "76bfd0635f5943766f067330b9326758f5daddaf4cf9dfd48f01b92b88d8995b",
-  "exam_checklist_count": "530cd3d7ae39940f38cc01b996f057b7e5a5955ed2f3bd9cc7a907cdf5f2ab41",
-  "exam_checklist_documents": "f73da909a0999c3982a0007061d92c4c3684f0136eeb3a6c60f6ae74f5287776",
-  "exam_checklist_exam_time": "54ee47f1b7a1542ee6518d98d07bf667e2ed730714f174175bdff2c8a82ff6d7",
+  "exam_calibration_keep_answering": "8fe8f13821e64e54f5fe846c9420d2f97ac055b0a3ddf664410e19312e29b373",
+  "exam_calibration_right": "5e1f28d3e5b8223506f13b92bbc80d2eadf5d0cc7bb4df95fb4561e3e040eea9",
+  "exam_checklist_black_pen": "84f1ee195540af135588aa42df2bdeb6b7981173c11bf2c02c5f6f28313e26cd",
+  "exam_checklist_count": "8453d550f94f66439e123a07952e30a090da917bbfa014d0feb6964b1768ee96",
+  "exam_checklist_documents": "2323d75c8ef49b99126ccb278fea7d3e4b2afa7c15c6b51b45962c324b26af7b",
+  "exam_checklist_exam_time": "3d6b9f7010e4598633b4fdf954d21a015abb407e77af66adba9c7bb8d8e0d4ec",
   "exam_checklist_materials": "b048f01c6ecf2d48edb2a5b56f26e3ca27033c949448e944b8c17d6435e1416e",
-  "exam_checklist_route": "f22326f15b6b1448167c52eb14d53be044bfc7a5e1e61d063ed5dbd39623fa62",
+  "exam_checklist_route": "4188d88a41130a6d83f8675ae27a58e310e8eef428a6bd43abd285b8b59cec47",
   "exam_checklist_sleep": "8226d9a83c89299b663bcd363d47c5bee5e049b077703a98c2558c1e67537a4a",
   "exam_checklist_title": "a670db56f9d697528f4e3662a180df63dec374863e0f7ead00d69c8d0562cd4d",
   "exam_coming_today": "d01bf832931edc62decceed89f387d655e51dbce7564b682831c93c6d5008859",
@@ -22,7 +22,7 @@
   "exam_continue": "5accd41e07de3510747e1ccc900a2f5913414b327d3a7d480c3f0818c540d900",
   "exam_current": "1f395028b34838874ea626c8dbcb3e3116b1818c87019ca5eef39768d5280a7a",
   "exam_cutoff_goal": "8d2b14ac7a5052806e2d88389e2d729b5aef6c285711c54acd5d3742b5f6d591",
-  "exam_cutoff_score": "53273a3d6224b571a9dffb4ad9b071df3daa0668d407e748ba1ec9da52c3b55f",
+  "exam_cutoff_score": "433c4f3eef63e52597ece3999849026fda2a226773eef661d1c469343af189d8",
   "exam_cutoff_source": "7d957c5c356427003cbb87ca61a0cd7f6c6e68221ecd547b34e6e2d153cac92c",
   "exam_cutoff_title": "75d9dd0f02ed9ef6a2c6cad390e1c94c58397da7497fec299c4025e9dca8bb56",
   "exam_date_tag_day_not_set": "211865081fc1470416787c23a4b1bf983bbaf9cf6ec15c8810816becc3801f32",
@@ -34,20 +34,20 @@
   "exam_did_you_pass": "8a2013b13213f7e555cfc0579eedf59a814919a3299c1d903669c88c7e3ac9d0",
   "exam_format_day": "daf05f5924a7c2c5a5611a1fbe41db8b6c4fa9c13db2766fb323e6e156c683c4",
   "exam_format_day_length": "88b5766a25a8ec73020bf6d4bda62a1625ee25aba6234eaece4a5521843bedb1",
-  "exam_format_day_time": "c2b9327cd2cb918866d71531d11699c93ed1a84b303f092ea4a622e057738295",
+  "exam_format_day_time": "b130949d9dbb1dca4f6ceed3e3632c15f075afc09a711e7eb75f0f5a95930fb9",
   "exam_format_days": "8fce06795c181b8fc7b13edf89f72462e68863d4798fd89b2c297a195de4faa6",
   "exam_format_one_day": "3ca275975290a2eb6b815b07527c76b0626fab602e102e21b05c394c8e09ad99",
   "exam_format_two_days": "3cc5d4a9474eeea26511162f255de63c69adf78944f3e92e3ce6c963cab1b6df",
   "exam_how_did_it_go": "57c90acd84b0ce91aed9611a1cd54fd3311b2f12e396ffd58633ae9660033471",
-  "exam_map_from_past_exams": "678bdde63d1c5d7c243569ec3a952777610e865ef59dab033435a753abfb5b0b",
+  "exam_map_from_past_exams": "1415c806dbed9b3bb713bd3c010951905146ae0cd9ae651ffacf528bd7d60d6a",
   "exam_map_title": "dcd182bc4331a1b7563e668c70bd93de2c40fbc4af786328c22f1ef0284bce6f",
   "exam_mocks": "00a6ba6ae4016f01272eada573403154f7fe210e0943377518c3d2fdcd592682",
   "exam_mocks_right_answers": "bde7f1300230ce106f7ea696314bb97b4e192f10e8e2cba3decf1d1e02c9ad28",
   "exam_mocks_score": "893a16cb60f81fed0045402e364c2c6ecb7d90ada5f71a01fe6c241b60701ae4",
   "exam_mocks_taken": "66ccd83381bfd0731f3f99edd52e0241a1e538282194109321148ec910a78511",
   "exam_mocks_title": "9c581237456f919c0be643184454962b8bc6107cc04021c19d0cdaf5fa766b2d",
-  "exam_no_sitting_detail_one": "00bd6ed13f104c2e41f91988ba1d715862b7d4caa5167a8607ef2bc81d0dfaec",
-  "exam_no_sitting_detail_several": "95e51d800b83f012dd029cecb470bd5f7b0bc60cc5adfa5e52a8b6a90c9d918e",
+  "exam_no_sitting_detail_one": "302c2248e2e9b2cd8dd3216e23a223f794b3efa97a38c706f6adc69cbfe634d9",
+  "exam_no_sitting_detail_several": "8a339b3a5dea4f6396ea522b312eedf522f3f83d682bce2731a7f8120301fa20",
   "exam_no_sitting_title": "749c14e5bbf1e29e14fd9ef01674a56f763b8777e1d5158ac5ea9d3d947e10fc",
   "exam_out_of": "7397fd171a3e750ce7ea8451f2e20e503c2df5a70fa5c5dd9f1d829b98936b65",
   "exam_passed_no": "ab6c517be1c68dcbd634cd2aaaf4a8d0c2505a86d996cb6e7c9c7f71941d8bdf",
@@ -73,7 +73,7 @@
   "exam_score_ap": "252d5b4bb9ee14858ebabacabfc33a0a2f3681f4a49d701b7696045d1c660de7",
   "exam_score_invalid": "abbe767e08b9f7b1b41aca024b2d6f8681c0777278d524f86dcf9543432bffd8",
   "exam_score_irt": "481d16faaeac97874cba13245321d92cdffd4ef9c963044185726515bb19fe7a",
-  "exam_score_off_scale": "7d9b630ec347bb9cda67a27368c67101ec3b51254dd838bbd1c002b6140781fc",
+  "exam_score_off_scale": "2ef0832a78b256e76892115732292d6598d72d2abbc7ecd22a4a2819fcb83147",
   "exam_score_sat": "fc0a3f849652aa913c8425e5feff964f8eced9701b4ed56d4f380450f0300c94",
   "exam_score_toefl": "bb629e33a58794caf1ac71fa3e86e19ab7cfcb1227ee019ca2816059b22652ec",
   "exam_scoring_title": "7572bbc7b3b740bd78c654c9084b5d17952a168f7e44fdda72802541fb9488a0",
@@ -81,12 +81,12 @@
   "exam_to_pass": "c884af7253c19693ae876907cc68b5805e0f694a086f6b5b504f3825bcfe829b",
   "exam_today": "2f7125c459db11714c963e139bb34134d8ac42761d5fce43d9eafa1475717fed",
   "exam_tomorrow": "1d7ee5053d6d07e407cabdc63c1a1f67ca8af05eac3ab7e37e4bc118cb0ee911",
-  "exam_tools_title": "1b5323b0bac799451550bd41871378b8f1ba25c3124cbacfc4b0c816841cf8aa",
+  "exam_tools_title": "e9f56bd02173ba97d75684d221b8ed6ccbb9840f467736adb1632c6ee3aee496",
   "exam_topic_times": "7c9980df357bc167ae20be070e147f47e74aeaac218dac8fd457d83cf8acb4b2",
   "exam_use_date": "8b2f110262d80eb43c2b68c7385c65a54f5f3acadb21b2e2382eba5337d886bc",
   "exam_use_this_date": "7b8c44d0f8b07586bc13ac6f4f52a081f5f8925160a124301a3b3040115f0929",
   "exam_work_days": "a4de4d4026692cdadc25bed5cea464b4a3cb3982e737dcea77c7380a66ba9122",
-  "exam_work_days_and_mocks": "fc85e422bd9d86e3eca5bd50c0da3923af9ae128518ec166874166a5e13d78c7",
+  "exam_work_days_and_mocks": "6d70bfd685cb553dc9aa8ca7c6eae7ea3c8dc31c3fc724b9872a431d006954b2",
   "exam_work_mocks": "e8ba867b57dedaf80b953d8b44d7c59fb15f0dc76b022bcf7c3e2644ee5c77df"
 }
 -->
@@ -111,7 +111,7 @@
         <item quantity="other">Masz za sobą %d egzaminu próbnego.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
-    <string name="exam_work_days_and_mocks">Za tobą %1$s nauki i %2$s.</string>
+    <string name="exam_work_days_and_mocks">Za tobą %1$s nauki i %2$s.</string>
     <plurals name="exam_days">
         <item quantity="one">%d dzień</item>
         <item quantity="few">%d dni</item>
@@ -128,15 +128,15 @@
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">Na dzień egzaminu</string>
     <!-- How many of the exam day checklist's items the learner ticked: %1$d of %2$d. -->
-    <string name="exam_checklist_count">%1$d z %2$d</string>
-    <string name="exam_checklist_documents">Dokument tożsamości ze zdjęciem i karta rejestracyjna</string>
-    <string name="exam_checklist_black_pen">Długopis z czarnym wkładem i przezroczystą obudową</string>
-    <string name="exam_checklist_route">Plan dojazdu z zapasem czasu</string>
-    <string name="exam_checklist_exam_time">Godziny zamknięcia wejścia i rozpoczęcia egzaminu</string>
+    <string name="exam_checklist_count">%1$d z %2$d</string>
+    <string name="exam_checklist_documents">Dokument tożsamości ze zdjęciem i karta rejestracyjna</string>
+    <string name="exam_checklist_black_pen">Długopis z czarnym wkładem i przezroczystą obudową</string>
+    <string name="exam_checklist_route">Plan dojazdu z zapasem czasu</string>
+    <string name="exam_checklist_exam_time">Godziny zamknięcia wejścia i rozpoczęcia egzaminu</string>
     <!-- An item on the checklist before the exam: sleeping well the night before it. -->
     <string name="exam_checklist_sleep">Dobrze przespana noc</string>
     <string name="exam_checklist_materials">Przybory dozwolone przez nauczyciela, np. długopis lub kalkulator</string>
-    <string name="exam_tools_title">Z czego możesz korzystać</string>
+    <string name="exam_tools_title">Z czego możesz korzystać</string>
     <string name="exam_see_exam">Zobacz swój egzamin</string>
     <string name="exam_add_result">Dodaj swój wynik</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
@@ -148,8 +148,8 @@
     <string name="exam_use_this_date">Wybierz tę datę</string>
     <!-- %1$s is a month and year, such as "November 2027". -->
     <string name="exam_no_sitting_title">Brak terminu egzaminu na %1$s</string>
-    <string name="exam_no_sitting_detail_one">W planie zostaje twoja data, chyba że wybierzesz najbliższy termin.</string>
-    <string name="exam_no_sitting_detail_several">W planie zostaje twoja data, chyba że wybierzesz jeden z najbliższych terminów.</string>
+    <string name="exam_no_sitting_detail_one">W planie zostaje twoja data, chyba że wybierzesz najbliższy termin.</string>
+    <string name="exam_no_sitting_detail_several">W planie zostaje twoja data, chyba że wybierzesz jeden z najbliższych terminów.</string>
     <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">Wybierz %1$s</string>
     <string name="exam_result_detail">Dodaj oficjalny wynik, gdy zostanie ogłoszony. Możesz go później zmienić.</string>
@@ -165,7 +165,7 @@
     <string name="exam_out_of">Maksymalny wynik</string>
     <string name="exam_score_invalid">Wpisz liczbę.</string>
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
-    <string name="exam_score_off_scale">Wyniki wynoszą od %1$s do %2$s, w odstępach co %3$s.</string>
+    <string name="exam_score_off_scale">Wyniki wynoszą od %1$s do %2$s, w odstępach co %3$s.</string>
     <string name="exam_did_you_pass">Udało ci się zdać?</string>
     <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">Tak</string>
@@ -193,7 +193,7 @@
         <item quantity="other">%d razy</item>
     </plurals>
     <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
-    <string name="exam_map_from_past_exams">Z poprzednich egzaminów</string>
+    <string name="exam_map_from_past_exams">Z poprzednich egzaminów</string>
     <string name="exam_format_one_day">Dzień egzaminu</string>
     <string name="exam_format_two_days">Dwa dni</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
@@ -205,7 +205,7 @@
     </plurals>
     <string name="exam_format_day">Dzień %1$d</string>
     <!-- %1$s is an exam day's date, %2$s the time it starts. -->
-    <string name="exam_format_day_time">%1$s o %2$s</string>
+    <string name="exam_format_day_time">%1$s o %2$s</string>
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s łącznie</string>
     <string name="exam_about">Poznaj egzamin</string>
@@ -222,15 +222,15 @@
     <string name="exam_rule_raw_title">Każda poprawna odpowiedź to jeden punkt</string>
     <string name="exam_rule_raw">Odpowiedz na każde pytanie.</string>
     <!-- How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right". -->
-    <string name="exam_calibration">W egzaminach próbnych: %1$s odpowiedzi, co do których masz pewność, %2$s oznaczonych jako „Niepewne”.</string>
+    <string name="exam_calibration">W egzaminach próbnych: %1$s odpowiedzi, co do których masz pewność, %2$s oznaczonych jako „Niepewne”.</string>
     <plurals name="exam_calibration_right">
-        <item quantity="one">%1$d z %2$d poprawnie</item>
-        <item quantity="few">%1$d z %2$d poprawnie</item>
-        <item quantity="many">%1$d z %2$d poprawnie</item>
-        <item quantity="other">%1$d z %2$d poprawnie</item>
+        <item quantity="one">%1$d z %2$d poprawnie</item>
+        <item quantity="few">%1$d z %2$d poprawnie</item>
+        <item quantity="many">%1$d z %2$d poprawnie</item>
+        <item quantity="other">%1$d z %2$d poprawnie</item>
     </plurals>
     <string name="exam_calibration_blank_unsure">Jeśli nie masz pewności, zostaw odpowiedź pustą: takie odpowiedzi kosztują więcej punktów, niż przynoszą.</string>
-    <string name="exam_calibration_keep_answering">Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty.</string>
+    <string name="exam_calibration_keep_answering">Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty.</string>
     <string name="exam_to_pass">Aby zdać</string>
     <!-- %1$s is a language's name, such as Spanish. -->
     <!-- %1$s is the scale's name, such as CEFR. -->
@@ -240,7 +240,7 @@
     <string name="exam_scale_pass">Aby zdać: co najmniej %1$s.</string>
     <!-- %1$s is exam_cutoff_score, such as "712.4 out of 1,000". -->
     <string name="exam_cutoff_title">Ostatni próg punktowy: %1$s</string>
-    <string name="exam_cutoff_score">%1$s z %2$s</string>
+    <string name="exam_cutoff_score">%1$s z %2$s</string>
     <!-- %1$s describes the cut-off (course, place, edition), %2$s is the website it comes from, such as sisu.mec.gov.br. -->
     <string name="exam_cutoff_source">%1$s, według %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->

@@ -85,6 +85,7 @@ fun ChoiceRows(
     guessed: Boolean = false,
     label: String = stringResource(R.string.player_answer_options),
     result: (Int) -> AnswerResult? = { null },
+    optionModifier: (Int) -> Modifier = { Modifier },
     onPick: (Int) -> Unit,
 ) {
     AnswerOptionGroup(Modifier.semantics { contentDescription = label }) {
@@ -93,6 +94,7 @@ fun ChoiceRows(
                 marker = index + 1,
                 picked = index in picked,
                 result = result(index),
+                modifier = optionModifier(index),
                 onClick = { onPick(index) },
                 enabled = enabled,
                 guessed = guessed,

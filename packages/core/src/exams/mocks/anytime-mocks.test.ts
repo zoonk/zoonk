@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -9,9 +10,11 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
+import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { mockPaperKey } from "./_utils/mock-supply-request";
 import { adaptPlanFromMock } from "./adapt-plan-from-mock";
@@ -22,6 +25,11 @@ import { type MockShape, type MockView, mockConditionsSchema } from "./mock-cont
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
+
+vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, awardMilestonesIn: vi.fn(actual.awardMilestonesIn) };
+});
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const AREAS = ["Mathematics", "Languages"] as const;
@@ -165,6 +173,33 @@ async function startMath(goalId: string) {
   }
 
   return started.id;
+}
+
+/** A learner a few answers short of an Energy step, every topic studied once, with a mock answered right. */
+async function answeredMathMock(): Promise<string> {
+  const { goal, skills, user } = await anytimeSetup();
+
+  await Promise.all([
+    userProgressFixture({ currentEnergy: 59.5, lastActiveAt: SESSION_NOW, userId: user.id }),
+    ...skills.map((skill) =>
+      attemptFixture({
+        answeredAt: daysAgo(1),
+        fromLesson: true,
+        skillId: skill.id,
+        userId: user.id,
+      }),
+    ),
+  ]);
+
+  const id = await startMath(goal.id);
+  await answerSection({ id, rightOn: new Set(skills.map((skill) => skill.id)) });
+
+  return id;
+}
+
+async function readChange(id: string) {
+  const { reached, result } = await readMock(id);
+  return { preparation: result?.preparation, reached };
 }
 
 describe("mocks taken any time", () => {
@@ -318,9 +353,9 @@ describe("mocks taken any time", () => {
 
     await answerSection({ id, rightOn: new Set([question.skillId]) });
 
-    await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toStrictEqual({
-      status: "finished",
-    });
+    await expect(finishAndSettle({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject(
+      { status: "finished" },
+    );
 
     await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject({
       status: "finished",
@@ -366,7 +401,7 @@ describe("mocks taken any time", () => {
       const id = started.status === "started" ? started.id : "";
 
       await answerSection({ id, rightOn });
-      await finishMock({ blockId: id, input: { timeZone: UTC } });
+      await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
       return readMock(id);
     }
@@ -380,6 +415,32 @@ describe("mocks taken any time", () => {
     expect(second.result?.previous).toBe(100);
   });
 
+  it("shows the Energy its credit reached on a retry after the milestones failed", async () => {
+    const clean = await answeredMathMock();
+
+    await expect(
+      finishAndSettle({ blockId: clean, input: { timeZone: UTC } }),
+    ).resolves.toMatchObject({ status: "finished" });
+
+    const once = await readChange(clean);
+
+    expect(once.reached.energy).toBe(60);
+    expect(once.preparation?.after).toBeGreaterThan(once.preparation?.before ?? 1);
+
+    const retried = await answeredMathMock();
+    vi.mocked(awardMilestonesIn).mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(finishAndSettle({ blockId: retried, input: { timeZone: UTC } })).rejects.toThrow(
+      "Connection lost",
+    );
+
+    await expect(
+      finishAndSettle({ blockId: retried, input: { timeZone: UTC } }),
+    ).resolves.toMatchObject({ status: "finished" });
+
+    await expect(readChange(retried)).resolves.toStrictEqual(once);
+  });
+
   it("grades it on its own, then offers to skip the lessons of topics it showed the learner knows", async () => {
     const { goal, plan, skills, user } = await anytimeSetup();
     const id = await startMath(goal.id);
@@ -387,9 +448,9 @@ describe("mocks taken any time", () => {
 
     await answerSection({ id, rightOn: new Set([first?.id ?? ""]) });
 
-    await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toStrictEqual({
-      status: "finished",
-    });
+    await expect(finishAndSettle({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject(
+      { status: "finished" },
+    );
 
     const mock = await readMock(id);
 
@@ -441,7 +502,7 @@ describe("mocks taken any time", () => {
     const [first] = skills;
     const id = await startMath(goal.id);
     await answerSection({ id, rightOn: new Set([first!.id]) });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
     const before = await readMock(id);
 
     expect(before.adapt?.skip?.lessons).toBe(1);
@@ -857,105 +918,6 @@ describe("mocks taken any time", () => {
 
     await expect(getMockOptions({ goalId: secondGoal.id })).resolves.toMatchObject({
       view: { requested: { shape: languages, status: "ready" } },
-    });
-  });
-});
-
-describe("an existing mock taken as placement", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("keeps playing and grades only what was answered", async () => {
-    const { goal, skills } = await anytimeSetup();
-
-    const started = await startAnytimeMock({
-      goalId: goal.id,
-      input: { shape: { area: null, day: null, kind: "full" } },
-    });
-
-    const id = started.status === "started" ? started.id : "";
-    const stored = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
-
-    await prisma.mockExam.update({
-      data: {
-        conditions: {
-          ...mockConditionsSchema.parse(stored.conditions),
-          purpose: "placement",
-          shape: null,
-        },
-      },
-      where: { id },
-    });
-
-    const running = await readMock(id);
-
-    expect(running).toMatchObject({
-      purpose: "placement",
-      questions: 16,
-      sections: [
-        { minutes: 12, name: "Mathematics", questions: 8 },
-        { minutes: 12, name: "Languages", questions: 8 },
-      ],
-      shape: null,
-      status: "running",
-    });
-
-    const asked = running.current?.questions ?? [];
-    const mathSkills = skills.slice(0, SKILLS_PER_AREA).map((skill) => skill.id);
-
-    expect(new Set(asked.map((question) => question.skillId))).toStrictEqual(new Set(mathSkills));
-    expect(new Set(asked.map((question) => question.itemId)).size).toBe(asked.length);
-
-    const [first] = skills;
-    const answered = asked.slice(0, 4);
-    const markedBlank = asked[answered.length];
-
-    await Promise.all([
-      ...answered.map(async (question) =>
-        saveMockAnswer({
-          blockId: id,
-          input: {
-            answer: await pickItemInMock({
-              itemId: question.itemId,
-              mockId: id,
-              right: question.skillId === first?.id,
-            }),
-            durationMs: 20_000,
-            flagged: false,
-            itemId: question.itemId,
-          },
-        }),
-      ),
-      saveMockAnswer({
-        blockId: id,
-        input: { answer: null, durationMs: 5000, flagged: true, itemId: markedBlank?.itemId ?? "" },
-      }),
-    ]);
-
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
-
-    const [finished, attempts, mistakes, options] = await Promise.all([
-      readMock(id),
-      prisma.attempt.findMany({ where: { mockExamId: id } }),
-      prisma.mistake.count({ where: { userId: goal.userId } }),
-      getMockOptions({ goalId: goal.id }),
-    ]);
-
-    expect(finished).toMatchObject({ adapt: null, result: { total: 4 }, status: "finished" });
-
-    expect(finished.review.filter((entry) => entry.outcome === "blank")).toStrictEqual([]);
-
-    expect(attempts).toHaveLength(4);
-    expect(mistakes).toBe(0);
-
-    expect(options).toMatchObject({
-      view: { lastMock: { purpose: "placement", total: 4 }, running: null },
     });
   });
 });

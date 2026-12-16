@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
+import { levelTestQuestions, storeLevelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
@@ -28,15 +28,7 @@ async function takeTest(
     options: [...question.options, "e"],
   }));
 
-  await prisma.languageLevelTest.create({
-    data: {
-      ...pair,
-      content: { confirmations, questions },
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-    },
-  });
+  await storeLevelTestBankFixture({ content: { confirmations, questions }, pair });
 
   const started = await startLanguageLevelTest({ goalId });
 

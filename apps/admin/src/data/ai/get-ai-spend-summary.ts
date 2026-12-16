@@ -18,7 +18,19 @@ export const getAiSpendSummary = cacheAdminData(async (days: number) => {
       },
       where: { createdAt: { gte: since } },
     }),
-    prisma.aiCall.count({ where: { costUsd: null, createdAt: { gte: since } } }),
+    prisma.aiCall.count({
+      where: {
+        OR: [
+          { inputTokens: { gt: 0 } },
+          { outputTokens: { gt: 0 } },
+          { audioSeconds: { not: null } },
+          { characters: { not: null } },
+          { images: { not: null } },
+        ],
+        costUsd: null,
+        createdAt: { gte: since },
+      },
+    }),
   ]);
 
   return {

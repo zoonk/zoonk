@@ -90,6 +90,7 @@ function useSwipe({ enabled, onSwipe }: { enabled: boolean; onSwipe: (isTrue: bo
 
 export function TrueFalseQuestion({
   allowBlank,
+  blankDetail,
   disabled,
   onChange,
   result,
@@ -99,6 +100,7 @@ export function TrueFalseQuestion({
   value,
 }: {
   allowBlank: boolean;
+  blankDetail?: string;
   disabled: boolean;
   onChange: (answer: TrueFalseAnswer | null) => void;
   result: TrueFalseResult | null;
@@ -189,6 +191,9 @@ export function TrueFalseQuestion({
             result={getOptionResult({ option, result })}
           >
             {"isTrue" in option.answer ? answerLabel(option.answer.isTrue) : t("Leave blank")}
+            {option.key === "blank" && blankDetail && (
+              <span className="text-muted-foreground block text-sm">{blankDetail}</span>
+            )}
           </AnswerOption>
         ))}
       </AnswerOptionGroup>

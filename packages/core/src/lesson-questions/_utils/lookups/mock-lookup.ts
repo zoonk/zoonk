@@ -2,6 +2,7 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { HANDED_IN } from "../../../exams/mocks/_utils/handed-in-mock";
 import { mockConditionsSchema, readStoredMockResult } from "../../../exams/mocks/mock-contract";
 import { getMockProgress } from "../../../exams/view/_utils/mock-progress";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
@@ -15,7 +16,7 @@ export async function lookUpMocks(goal: Goal): Promise<GoalTutorLookUpResult> {
     // Preserve the mock numbers learners saw on their result screens.
     orderBy: { createdAt: "asc" },
     select: { conditions: true, finishedAt: true, result: true },
-    where: { goalId: goal.id, status: "finished", userId: goal.userId },
+    where: { goalId: goal.id, status: HANDED_IN, userId: goal.userId },
   });
 
   const finished = rows.flatMap((row, index) => {

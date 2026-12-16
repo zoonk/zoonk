@@ -98,6 +98,47 @@ test("a second tap on the button that moved on answers nothing on the next quest
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 });
 
+test("Finish later between follow-ups keeps the first answer without skipping the second", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const questions = ["Which instrument?", "Which music?"] as const;
+
+  const goal = await goalFixture({
+    details: {
+      answered: ["purpose", "level"],
+      followUps: questions.map((question) => ({ answer: null, question })),
+      level: "basic",
+      purpose: "deep",
+    },
+    planRevealedAt: null,
+    title: "School band",
+    userId: noProgressUser.id,
+  });
+
+  await page.goto(`/start/${goal.id}`);
+  await page.getByRole("textbox", { name: questions[0] }).fill("Flute");
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(page.getByRole("textbox", { name: questions[1] })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Finish later" }).click();
+
+  await expect(page).toHaveURL(/\/today$/u);
+
+  const reopened = await page.context().newPage();
+  await reopened.goto(`/start/${goal.id}`);
+
+  await expect(reopened.getByRole("textbox", { name: questions[0] })).toHaveValue("Flute");
+
+  await reopened.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(reopened.getByRole("textbox", { name: questions[1] })).toHaveValue("");
+
+  await reopened.close();
+});
+
 test("Finish later waits for both answers and resumes after them", async ({
   noProgressUser,
   userWithoutProgress: page,
@@ -176,7 +217,7 @@ test("skipping the role opens the next question while the declined answer saves"
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Where are you headed?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
 
   try {
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
@@ -267,7 +308,7 @@ test("a school exam keeps the date picked, and today's counts as none", async ({
 
   const examDay = daysAfterLearnerToday({ days: 30, timeZone: "UTC" }).toISOString().slice(0, 10);
 
-  await page.getByRole("button", { exact: true, name: "Back" }).click();
+  await page.getByRole("button", { name: /^Back\b/u }).click();
   await date.fill(examDay);
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
@@ -426,4 +467,47 @@ test("a guest whose goal is still being set up gets it back from the start page"
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
   await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
   await expect(page.getByText("Create a free account to start another goal")).toBeHidden();
+});
+
+test("Back reopens an answered question with the learner's answer, before and after a reload", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await goalFixture({
+    details: { answered: [] },
+    planRevealedAt: null,
+    prompt: `learn algebra ${randomUUID()}`,
+    title: "Learn algebra",
+    userId: noProgressUser.id,
+  });
+
+  await mapGoalSkills({ goalId: goal.id });
+  await page.goto(`/start/${goal.id}`);
+
+  const back = page.getByRole("button", { name: "Back to What you want from it" });
+  const overview = page.getByRole("radio", { name: "Get an overview" });
+  const level = page.getByRole("heading", { name: "How much do you already know?" });
+
+  await overview.click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(level).toBeVisible();
+
+  await back.click();
+
+  await expect(overview).toBeChecked();
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect
+    .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+    .toMatchObject({ details: { purpose: "overview" } });
+
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(level).toBeVisible();
+
+  await back.click();
+
+  await expect(overview).toBeChecked();
 });
