@@ -17,7 +17,6 @@ import { toIsoDate } from "../plans/path/plan-date";
 import { getSession } from "../users/get-session";
 import { detectLanguageExam } from "./language-exam";
 
-/** Only `moved` starts the exam goal's research and curriculum, so a replay starts nothing twice. */
 export type MoveLanguageGoalResult =
   | { goal: GoalView; status: "alreadyMoved" | "moved" }
   | { status: "noExam" | "notFound" | "unauthorized" };

@@ -190,10 +190,6 @@ test.describe("Current User API", () => {
       ),
     ]);
 
-    // The taken username's refusal sets Better Auth's session cache cookie, which a native client
-    // never sends back (its requests keep no cookies).
-    await apiContext.clearCookies();
-
     await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
       name,
       username,
@@ -230,6 +226,15 @@ test.describe("Current User API", () => {
     expect(getBody.user.name).toBe(nextName);
     expect(getBody.user.username).toBe(nextUsername);
 
+    // Better Auth's answer to the update set session cookies, which the context sends back.
+    const secondUpdate = await apiContext.patch("/v1/me", { data: { name } });
+
+    expect(secondUpdate.status()).toBe(200);
+
+    const signOut = await apiContext.delete("/v1/sessions/current");
+
+    expect(signOut.status()).toBe(204);
+
     await apiContext.dispose();
   });
 
@@ -241,11 +246,19 @@ test.describe("Current User API", () => {
 
     const storageState = await apiContext.storageState();
 
-    const [missingOriginContext, crossOriginContext] = await Promise.all([
+    const [missingOriginContext, crossOriginContext, invalidBearerContext] = await Promise.all([
       request.newContext({ baseURL, storageState }),
       request.newContext({
         baseURL,
         extraHTTPHeaders: { Origin: "https://attacker.example" },
+        storageState,
+      }),
+      request.newContext({
+        baseURL,
+        extraHTTPHeaders: {
+          Authorization: "Bearer invalid.signature",
+          Origin: "https://attacker.example",
+        },
         storageState,
       }),
     ]);
@@ -264,6 +277,18 @@ test.describe("Current User API", () => {
 
     await Promise.all(
       refused.map((response) => expectApiError({ code: "FORBIDDEN", response, status: 403 })),
+    );
+
+    const invalidBearer = await Promise.all([
+      invalidBearerContext.get("/v1/me"),
+      invalidBearerContext.patch("/v1/me", { data: { name: "Invalid Bearer" } }),
+      invalidBearerContext.delete("/v1/me", { data: {} }),
+    ]);
+
+    await Promise.all(
+      invalidBearer.map((response) =>
+        expectApiError({ code: "UNAUTHORIZED", response, status: 401 }),
+      ),
     );
 
     await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toMatchObject({
@@ -287,6 +312,7 @@ test.describe("Current User API", () => {
       apiContext.dispose(),
       missingOriginContext.dispose(),
       crossOriginContext.dispose(),
+      invalidBearerContext.dispose(),
     ]);
   });
 
@@ -315,9 +341,6 @@ test.describe("Current User API", () => {
     const stale = await apiContext.delete("/v1/me", { data: {} });
 
     await expectApiError({ code: "FORBIDDEN", response: stale, status: 403 });
-    // The refusal sets Better Auth's session cache cookie, which a native client never sends back
-    // (its requests keep no cookies).
-    await apiContext.clearCookies();
 
     await expect(prisma.user.findUnique({ where: { id: userId } })).resolves.not.toBeNull();
 

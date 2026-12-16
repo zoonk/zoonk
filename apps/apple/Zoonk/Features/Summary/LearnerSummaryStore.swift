@@ -66,14 +66,14 @@ final class LearnerSummaryStore {
     }
   }
 
-  /// Done once the goal is the one the tabs show, with the summary read again for it. Callers run one
-  /// switch at a time, so an older switch never answers for a newer pick.
+  /// Done once the goal is the one the tabs show, with the summary read again for it. In its turn it
+  /// checks which goal that is, since switching back may have to undo a switch still on its way.
   func switchGoal(to goalID: String) async -> MutationResult<Void> {
-    guard summary.value?.activeGoalID != goalID else {
-      return .done(())
-    }
+    await saves.save { [api, cache] in
+      if case .loaded(let current) = self.summary.freshState, current.activeGoalID == goalID {
+        return .done(())
+      }
 
-    return await saves.save { [api, cache] in
       let result = await cache.mutate(invalidating: [.learningProfile]) { identity in
         try await api.switchGoal(token: identity.bearerToken, goalID: goalID)
       }

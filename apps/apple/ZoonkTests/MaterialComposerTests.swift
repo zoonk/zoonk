@@ -640,7 +640,7 @@ final class MaterialComposerTests: XCTestCase {
     let window = try show(
       TodayUploadRequestSection(
         request: request, answer: nil, composer: composer,
-        dismissal: VisitRequest<Bool>(), onAnswered: { _ in }, onRead: { _ in }
+        dismissal: VisitRequest<Bool>(), open: {}, onAnswered: { _ in }, onRead: { _ in }
       )
       .paneSplit(true)
       .environment(

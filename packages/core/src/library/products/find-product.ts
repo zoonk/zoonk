@@ -7,7 +7,6 @@ import { toRegistrableDomain } from "./registrable-domain";
 const FRESH_RELEASES_DAYS = 7;
 
 export type ProductHints = {
-  brand: string;
   name: string;
   officialDomains: readonly string[];
   release: string | null;
@@ -40,16 +39,13 @@ function isNamedBrand({
   candidate: Candidate;
   hints: ProductHints;
 }): boolean {
-  const { domain, name } = candidate.organization;
-  const brandKey = toNameKey(hints.brand);
+  const { domain } = candidate.organization;
 
   const domains = new Set(
     hints.officialDomains.flatMap((officialDomain) => toRegistrableDomain(officialDomain) ?? []),
   );
 
-  return (
-    (domain !== null && domains.has(domain)) || (brandKey !== "" && toNameKey(name) === brandKey)
-  );
+  return domain !== null && domains.has(domain);
 }
 
 function findNamedRelease({
@@ -86,8 +82,8 @@ function isFreshProduct({ now, product }: { now: Date; product: Candidate }): bo
 
 /**
  * Internal workflow bridge for research, which looks a product up from its plan's hints. A product
- * is found only under the brand the hints name, by domain or by name, and only when exactly one
- * matches, so a namesake under another brand is never linked.
+ * is found only by its brand's domain, since any site can claim a brand's name, and only when exactly
+ * one matches, so a namesake under another brand is never linked.
  */
 export async function findProduct({
   hints,

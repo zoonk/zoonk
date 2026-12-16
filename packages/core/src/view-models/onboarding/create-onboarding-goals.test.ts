@@ -281,42 +281,6 @@ describe(createPathOnboardingGoals, () => {
       ).resolves.toMatchObject({ activeGoalId: studied });
     });
 
-    it("reports the runs each goal saved, each on its own, so only missing work starts", async () => {
-      const user = await userFixture();
-      const card = await onboardingDraftFixture({ userId: user.id });
-      mockSession(user.id);
-
-      const send = () => createPathOnboardingGoals({ goals: [cardGoal(card.id)], timeZone: "UTC" });
-
-      const first = await send();
-      const goalId = first.status === "created" ? (first.goals[0]?.id ?? "") : "";
-      const unstarted = await send();
-
-      await prisma.goal.update({ data: { researchRunId: "wrun_research" }, where: { id: goalId } });
-      const researched = await send();
-
-      await prisma.goal.update({
-        data: { generationRunId: "wrun_curriculum" },
-        where: { id: goalId },
-      });
-
-      const started = await send();
-
-      expect(first).toMatchObject({ saved: [{ generationId: null, goalId, researchId: null }] });
-
-      expect(unstarted).toMatchObject({
-        saved: [{ generationId: null, goalId, researchId: null }],
-      });
-
-      expect(researched).toMatchObject({
-        saved: [{ generationId: null, goalId, researchId: "wrun_research" }],
-      });
-
-      expect(started).toMatchObject({
-        saved: [{ generationId: "wrun_curriculum", goalId, researchId: "wrun_research" }],
-      });
-    });
-
     it("returns the newest of two live goals at one place, after one is restored", async () => {
       const user = await userFixture();
       const card = await onboardingDraftFixture({ userId: user.id });

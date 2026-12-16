@@ -1,7 +1,6 @@
-/**
- * What `onDisappear` is given, from the modifier to the bracket that closes it: its closure, or its
- * `perform:` argument.
- */
+const ENDING = /\.on(?:Disappear|VisitEnd)\b/u;
+
+/** What `ENDING` is given, from the modifier to the bracket that closes it: its closure, or its `perform:` argument. */
 function closureAt(lines: string[], start: number): string {
   let text = "";
   let depth = 0;
@@ -9,7 +8,7 @@ function closureAt(lines: string[], start: number): string {
 
   for (let index = start; index < lines.length; index += 1) {
     const line = lines[index] ?? "";
-    const from = index === start ? line.indexOf(".onDisappear") : 0;
+    const from = index === start ? line.search(ENDING) : 0;
 
     for (const character of line.slice(from)) {
       text += character;
@@ -32,13 +31,13 @@ function closureAt(lines: string[], start: number): string {
   return text;
 }
 
-/** What each `onDisappear` in one file ends: the receivers of its `cancel…()` and `leave(…)` calls. */
+/** What each `onVisitEnd` and `onDisappear` in one file ends: the receivers of its `cancel…()` and `leave(…)` calls. */
 export function sitesIn(source: string, relative: string): string[] {
   const lines = source.split("\n");
 
   return counted(
     lines.flatMap((line, index) => {
-      if (!line.includes(".onDisappear")) {
+      if (!ENDING.test(line)) {
         return [];
       }
 
@@ -85,7 +84,7 @@ function bracesAt(source: string, start: number): string {
   return source.slice(start + 1);
 }
 
-/** The router calls each unkept `Task {}` in one file makes after its first `await`. */
+/** What each unkept `Task {}` in one file opens or closes after its first `await`: its router calls and `dismiss()`. */
 export function looseRoutesIn(source: string, relative: string): string[] {
   return counted(
     [...source.matchAll(/^(?<before>[^\n]*?)\bTask\s*\{/gmu)].flatMap((match) => {
@@ -100,9 +99,9 @@ export function looseRoutesIn(source: string, relative: string): string[] {
         return [];
       }
 
-      const routes = [...body.slice(awaited).matchAll(/\brouter\.(?<call>\w+)\(/gu)].map(
-        (route) => `router.${route.groups?.call ?? ""}`,
-      );
+      const routes = [
+        ...body.slice(awaited).matchAll(/(?<route>\brouter\.\w+|(?<![.\w])dismiss)\(/gu),
+      ].map((found) => found.groups?.route ?? "");
 
       return routes.length === 0
         ? []
@@ -128,12 +127,11 @@ function bodies(
   });
 }
 
-function requestWork(source: string, tasks: string[]): string {
+/** What the `Task {}`s in a view run, kept or not, with the functions they call. */
+function requestWork(source: string): string {
   const functions = bodies(source, /\bfunc\s+(?<name>\w+)[^{]*\{/gu);
 
-  const pending = tasks.flatMap((task) =>
-    bodies(source, new RegExp(`\\b${task}\\s*=\\s*Task\\s*\\{`, "gu")),
-  );
+  const pending = bodies(source, /\bTask\s*\{/gu);
 
   const seen = new Set<string>();
 
@@ -197,21 +195,24 @@ export function screenFailuresIn(source: string, relative: string): string[] {
       ),
     ];
 
-    const tasks = state
-      .filter((field) => /:\s*Task\s*</u.test(field.groups?.declaration ?? ""))
-      .map((field) => field.groups?.name ?? "");
-
-    const work = requestWork(own, tasks);
-
+    const work = requestWork(own);
     const failure = failureWork(work);
 
     const failures = state.filter((field) => {
       const name = field.groups?.name ?? "";
       const declaration = field.groups?.declaration ?? "";
 
+      // A read's phase, which its page shows with a retry.
+      if (/:\s*PracticeLoad</u.test(declaration)) {
+        return false;
+      }
+
       return (
         assignedIn(work, name) &&
-        (/:[^=\n]*\b[\w.]*(?:Error|Failure)\??/u.test(declaration) || assignedIn(failure, name))
+        (/:[^=\n]*\b[\w.]*(?:Error|Failure)\??/u.test(declaration) ||
+          assignedIn(failure, name) ||
+          (/failed$/iu.test(name) &&
+            new RegExp(`\\b${name}\\s*=\\s*(?!false\\b)[^\\s=]`, "u").test(work)))
       );
     });
 

@@ -12,6 +12,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(\.topTabsWidth) private var topTabsWidth
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
+  @State private var goalRequest = VisitRequest<GoalSwitcher.Outcome>()
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
   /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
@@ -53,6 +54,7 @@ struct ShellToolbar: ViewModifier {
       .toolbar(removing: learner.summary.value == nil ? nil : .title)
       .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
       .onPreferenceChange(ScreenOptionsKey.self) { hasScreenOptions = $0 }
+      .onVisitEnd { goalRequest.leave() }
   }
 
   /// The name keeps a readable minimum; lower-priority items overflow when they no longer fit.
@@ -125,7 +127,9 @@ struct ShellToolbar: ViewModifier {
   private var goal: some ToolbarContent {
     ToolbarItem(placement: .topBarLeading) {
       if let summary = learner.summary.value {
-        GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
+        GoalSwitcher(
+          request: goalRequest, summary: summary, isCompact: isSwitcherCompact,
+          maxTitleWidth: nameWidth)
       } else if case .failed = learner.summary.state {
         GoalSwitcherRetry(isCompact: isSwitcherCompact)
       }
@@ -237,9 +241,9 @@ struct GoalSwitcher: View {
   @Environment(\.colorScheme) private var colorScheme
   @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
   @State private var pendingGoalId: String?
-  @State private var isStartingWaitingGoal = false
-  @State private var failure = Failure.switchGoal
-  @State private var showsFailure = false
+  /// Switching to a goal or starting one, held by the screen above the bar's items, which a resize
+  /// draws again.
+  let request: VisitRequest<Outcome>
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
@@ -283,10 +287,18 @@ struct GoalSwitcher: View {
     return followed == 0 && explanations > 1 ? .explanations : .startGoal
   }
 
-  /// Said in an alert, since the menu the learner chose from has closed.
-  private enum Failure {
-    case start
-    case switchGoal
+  /// A failure is said in an alert, since the menu the learner chose from has closed.
+  enum Outcome: Equatable {
+    case started(goalId: String)
+    case startFailed
+    case switched
+    case switchFailed
+  }
+
+  private var showsFailure: Binding<Bool> {
+    Binding(
+      get: { request.outcome == .startFailed || request.outcome == .switchFailed },
+      set: { if !$0 { request.outcome = nil } })
   }
 
   var body: some View {
@@ -296,8 +308,8 @@ struct GoalSwitcher: View {
         !isGuest && summary.waitingGoals.contains(where: \.locked) ? [settings.allowance] : [],
         refreshable: false
       )
-      .alert(failureTitle, isPresented: $showsFailure) {}
-      .reportsShownFailure(.change, when: showsFailure)
+      .alert(failureTitle, isPresented: showsFailure) {}
+      .reportsShownFailure(.change, when: showsFailure.wrappedValue)
   }
 
   @ViewBuilder
@@ -381,7 +393,7 @@ struct GoalSwitcher: View {
                       "Under a goal in the goal switcher that the learner typed and can start now")
                 }
               }
-              .disabled(isStartingWaitingGoal)
+              .disabled(request.isRunning)
             }
           } header: {
             Text(
@@ -505,12 +517,11 @@ struct GoalSwitcher: View {
   }
 
   private var failureTitle: Text {
-    switch failure {
-    case .start:
+    if request.outcome == .startFailed {
       Text(
         "We couldn’t start this goal. Try again.", tableName: "Navigation",
         comment: "A goal waiting in the goal switcher didn't start")
-    case .switchGoal:
+    } else {
       Text(
         "We couldn’t switch goals. Try again.", tableName: "Navigation",
         comment: "Switching to another goal in the goal switcher didn't go through")
@@ -523,17 +534,19 @@ struct GoalSwitcher: View {
       return
     }
 
-    isStartingWaitingGoal = true
+    pendingGoalId = nil
 
-    Task {
-      defer { isStartingWaitingGoal = false }
-
+    request.run {
       do {
-        router.open(.goalSetup(goalId: try await onboarding.startWaitingGoal(goal)))
+        return .started(goalId: try await onboarding.startWaitingGoal(goal))
       } catch is CancellationError {
+        return nil
       } catch {
-        failure = .start
-        showsFailure = true
+        return .startFailed
+      }
+    } then: { outcome in
+      if case .started(let goalId) = outcome {
+        router.open(.goalSetup(goalId: goalId))
       }
     }
   }
@@ -543,31 +556,30 @@ struct GoalSwitcher: View {
   }
 
   private var shownGoal: LearnerGoal? {
-    summary.followedGoals.first { $0.id == pendingGoalId } ?? summary.shownGoal
+    summary.followedGoals.first { request.isRunning && $0.id == pendingGoalId }
+      ?? summary.shownGoal
   }
 
   private func isShown(_ goal: LearnerGoal) -> Binding<Bool> {
     Binding(
       get: { shownGoal?.id == goal.id },
       set: { isOn in
-        guard isOn, pendingGoalId == nil, shownGoal?.id != goal.id else {
+        guard isOn, !request.isRunning, shownGoal?.id != goal.id else {
           return
         }
 
         pendingGoalId = goal.id
 
-        Task {
+        request.run {
           switch await learner.switchGoal(to: goal.id) {
-          case .done:
-            router.popToRoots()
-          case .failed:
-            failure = .switchGoal
-            showsFailure = true
-          case .obsolete:
-            break
+          case .done: .switched
+          case .failed: .switchFailed
+          case .obsolete: nil
           }
-
-          pendingGoalId = nil
+        } then: { outcome in
+          if outcome == .switched {
+            router.popToRoots()
+          }
         }
       })
   }

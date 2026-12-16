@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalWork } from "@/lib/goal-content";
+import { prepareGoals } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { profileQuestionError } from "@/lib/profile-question-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -41,11 +41,10 @@ async function createOnboardingAnswer(
     return profileQuestionError(result.status);
   }
 
-  if (result.movedTo?.created) {
-    await startGoalWork([result.movedTo.goal]);
-  }
+  const goalId = result.movedTo?.id ?? path.goalId;
 
-  const goalId = result.movedTo?.goal.id ?? path.goalId;
+  // Starts an exam goal this answer made, and a goal whose own request ended before its run did.
+  await prepareGoals([{ id: goalId }]);
 
   const read = {
     goalId,

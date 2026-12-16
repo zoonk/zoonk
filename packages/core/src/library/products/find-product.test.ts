@@ -31,22 +31,20 @@ async function storedProduct({ aliases = [], name }: { aliases?: string[]; name:
 }
 
 function hints(attrs: Partial<ProductHints> & Pick<ProductHints, "name">): ProductHints {
-  return { brand: "", officialDomains: [], release: null, ...attrs };
+  return { officialDomains: [], release: null, ...attrs };
 }
 
 describe(findProduct, () => {
-  it("finds a product under the brand the hints name by domain or by name, however the name is written", async () => {
+  it("finds a product on its brand's domain, however the name is written", async () => {
     const name = uniqueName("Widget.js");
     const { brand, product } = await storedProduct({ name });
     const spaced = name.replace(".", " ");
 
-    const [byDomain, byBrandName] = await Promise.all([
-      findProduct({ hints: hints({ name: spaced, officialDomains: [`docs.${brand.domain}`] }) }),
-      findProduct({ hints: hints({ brand: brand.name.toUpperCase(), name: spaced }) }),
-    ]);
+    const found = await findProduct({
+      hints: hints({ name: spaced, officialDomains: [`docs.${brand.domain}`] }),
+    });
 
-    expect(byDomain?.product.id).toBe(product.id);
-    expect(byBrandName?.product.id).toBe(product.id);
+    expect(found?.product.id).toBe(product.id);
   });
 
   it("finds a product by an alias learners use", async () => {
@@ -57,17 +55,19 @@ describe(findProduct, () => {
       name: uniqueName("Widget"),
     });
 
-    const found = await findProduct({ hints: hints({ brand: brand.name, name: alias }) });
+    const found = await findProduct({
+      hints: hints({ name: alias, officialDomains: [brand.domain ?? ""] }),
+    });
 
     expect(found?.product.id).toBe(product.id);
   });
 
-  it("never links a namesake under a brand the hints don't name", async () => {
+  it("never links a namesake whose brand's domain the hints don't name", async () => {
     const name = uniqueName("Connect");
     await storedProduct({ name });
 
     const found = await findProduct({
-      hints: hints({ brand: "Another Company", name, officialDomains: ["another-company.test"] }),
+      hints: hints({ name, officialDomains: ["another-company.test"] }),
     });
 
     expect(found).toBeNull();
@@ -79,7 +79,10 @@ describe(findProduct, () => {
     const second = await storedProduct({ name });
 
     const found = await findProduct({
-      hints: hints({ brand: second.brand.name, name, officialDomains: [first.brand.domain ?? ""] }),
+      hints: hints({
+        name,
+        officialDomains: [first.brand.domain ?? "", second.brand.domain ?? ""],
+      }),
     });
 
     expect(found).toBeNull();
@@ -106,7 +109,10 @@ describe(findProduct, () => {
     ]);
 
     const find = (release: string | null) =>
-      findProduct({ hints: hints({ brand: brand.name, name: product.name, release }), now: NOW });
+      findProduct({
+        hints: hints({ name: product.name, officialDomains: [brand.domain ?? ""], release }),
+        now: NOW,
+      });
 
     const [byName, byVersion, byPrefixedVersion, byProductAndVersion, unnamed, unknown] =
       await Promise.all([
@@ -130,7 +136,7 @@ describe(findProduct, () => {
 
   it("counts a product as fresh only while its releases page was fetched this week and its releases were read from it", async () => {
     const { brand, product } = await storedProduct({ name: uniqueName("Widget") });
-    const lookup = { brand: brand.name, name: product.name };
+    const lookup = { name: product.name, officialDomains: [brand.domain ?? ""] };
 
     const withoutPage = await findProduct({ hints: hints(lookup), now: NOW });
 

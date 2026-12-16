@@ -38,16 +38,23 @@ struct TutorToolOfferCard: View {
   @State private var isGated = false
 
   let offer: Components.Schemas.TutorToolOffer
+  let turnID: String
+  let decisions: TutorPlanDecisions
 
   var body: some View {
     if let content = offerContent {
       switch content.apply {
       case .variety(let goalID, let region)?:
-        TutorVarietyApply(heading: content.heading, goalID: goalID, region: region)
+        TutorVarietyApply(
+          heading: content.heading, goalID: goalID, region: region, turnID: turnID,
+          decisions: decisions)
       case .contentCountry(let country, let goalID)?:
-        TutorContentCountryApply(heading: content.heading, goalID: goalID, country: country)
+        TutorContentCountryApply(
+          heading: content.heading, goalID: goalID, country: country, turnID: turnID,
+          decisions: decisions)
       case .homeCountry(let country)?:
-        TutorHomeCountryApply(heading: content.heading, country: country)
+        TutorHomeCountryApply(
+          heading: content.heading, country: country, turnID: turnID, decisions: decisions)
       case nil:
         card(content)
       }
@@ -457,10 +464,12 @@ private struct TutorVarietyApply: View {
   let heading: TutorOfferHeading
   let goalID: String
   let region: String
+  let turnID: String
+  let decisions: TutorPlanDecisions
 
   var body: some View {
     TutorApplyCard(
-      heading: heading,
+      heading: heading, turnID: turnID, decisions: decisions,
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.variety?.region == region,
       label: Text("Apply", tableName: "Tutor"),
       applied: Text("Saved. You can change it in your plan.", tableName: "Tutor")
@@ -478,10 +487,12 @@ private struct TutorContentCountryApply: View {
   let heading: TutorOfferHeading
   let goalID: String
   let country: String
+  let turnID: String
+  let decisions: TutorPlanDecisions
 
   var body: some View {
     TutorApplyCard(
-      heading: heading,
+      heading: heading, turnID: turnID, decisions: decisions,
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.contentCountry?.code
         == country,
       label: Text(
@@ -502,10 +513,12 @@ private struct TutorHomeCountryApply: View {
 
   let heading: TutorOfferHeading
   let country: CountryChoice
+  let turnID: String
+  let decisions: TutorPlanDecisions
 
   var body: some View {
     TutorApplyCard(
-      heading: heading,
+      heading: heading, turnID: turnID, decisions: decisions,
       isApplied: learner.summary.value?.homeCountry == country.code,
       label: Text("Save", tableName: "Tutor"),
       applied: Text("Saved. You can change it in Preferences.", tableName: "Tutor")
@@ -528,15 +541,17 @@ private struct TutorApplyCard: View {
   @Environment(\.tutorPrimaryAction) private var primaryAction
 
   let heading: TutorOfferHeading
+  let turnID: String
+  let decisions: TutorPlanDecisions
   let isApplied: Bool
   let label: Text
   let applied: Text
   /// False when it didn't save.
-  let apply: () async -> Bool
+  let apply: @MainActor () async -> Bool
 
-  @State private var isSaving = false
-  @State private var failed = false
   @AccessibilityFocusState private var isResultFocused: Bool
+
+  private var request: VisitRequest<TutorPlanDecisions.Outcome>? { decisions[turnID] }
 
   var body: some View {
     TutorOfferCardFrame(heading: heading, showsDescription: !isApplied) {
@@ -548,13 +563,15 @@ private struct TutorApplyCard: View {
       }
     } actions: {
       if !isApplied {
-        BusyButton(isBusy: isSaving, action: run) {
+        BusyButton(isBusy: request?.isRunning == true) {
+          decisions.apply(turnID: turnID, save: apply)
+        } label: {
           label
         }
         .buttonStyle(primaryAction?.toolStyle ?? .outline)
       }
 
-      if failed {
+      if request?.outcome == .failed {
         FailureLine(
           message: LocalizedStringResource(
             "That didn’t save. Try again.", table: "Tutor")
@@ -562,16 +579,8 @@ private struct TutorApplyCard: View {
         .typeStyle(.body)
       }
     }
-  }
-
-  private func run() {
-    isSaving = true
-    failed = false
-
-    Task {
-      failed = !(await apply())
-      isSaving = false
-      isResultFocused = !failed
+    .onChange(of: request?.outcome) { _, outcome in
+      isResultFocused = outcome == .applied
     }
   }
 }

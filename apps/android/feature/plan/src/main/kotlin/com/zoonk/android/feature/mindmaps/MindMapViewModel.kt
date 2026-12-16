@@ -52,7 +52,7 @@ class MindMapViewModel(
     val visit = Visit(onEnd = keptSaved::clear)
 
     private val pictures =
-        MapPictureSaves(viewModelScope, visit, store::picture, currentSession, files, io, encode)
+        MapPictureSaves(store.pictureScope, visit, store::picture, currentSession, files, io, encode)
 
     /** Whether a picture was written where the learner chose, which the screen says in the app's snackbars. */
     val pictureSaved get() = pictures.saved

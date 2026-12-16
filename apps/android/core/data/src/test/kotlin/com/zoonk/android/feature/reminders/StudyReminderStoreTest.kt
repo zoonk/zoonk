@@ -143,6 +143,21 @@ class StudyReminderStoreTest {
         }
 
     @Test
+    fun `leaving while this phone registers still turns reminders on`() =
+        runTest {
+            val push = FakePush().apply { registering = CompletableDeferred() }
+            val store = store(push)
+            val enabling = async { store.turnOnPush("20:30") }
+            runCurrent()
+            enabling.cancel()
+            push.registering?.complete(Unit)
+            runCurrent()
+
+            assertEquals("fid-1", push.token)
+            assertEquals(reminder(phone = "fid-1", pushOn = true, time = "20:30"), store.reminder.state.value.value)
+        }
+
+    @Test
     fun `remind me saves nothing when this phone can't get pushes`() =
         runTest {
             val result = store(FakePush(registers = null)).turnOnPush("20:30")

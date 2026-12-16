@@ -136,7 +136,7 @@ private struct ChapterContent: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .onDisappear {
+    .onVisitEnd {
       changingLessons.leave()
       practicing.leave()
     }

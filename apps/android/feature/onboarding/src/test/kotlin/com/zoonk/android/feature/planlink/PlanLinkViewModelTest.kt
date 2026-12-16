@@ -11,6 +11,7 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.course.CourseStartFailure
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PlanLinkStartInput
 import kotlinx.coroutines.CompletableDeferred
@@ -103,6 +104,16 @@ class PlanLinkViewModelTest {
         }
 
     @Test
+    fun pausingAGoalGivesTheStartBackAfterARefusal() =
+        check(fails = true) { vm ->
+            recreateWhileStarting(vm)
+            vm.makeRoom(UUID(0, 1)) { true }
+            runCurrent()
+
+            assertNull(vm.failure)
+        }
+
+    @Test
     fun aPlanStartedAfterTheLinkWasLeftOpensNothingOnReturn() =
         check { vm ->
             leaveWhileStarting(vm)
@@ -138,7 +149,7 @@ class PlanLinkViewModelTest {
         check(fails = true) { vm ->
             recreateWhileStarting(vm)
 
-            assertEquals(StartFailure.Failed, vm.failure)
+            assertEquals(CourseStartFailure.Failed, vm.failure)
         }
 }
 

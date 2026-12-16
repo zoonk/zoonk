@@ -88,7 +88,7 @@ class LiveCodeRuns(
     ): Flow<CodeRunUpdate> =
         channelFlow {
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.Allowance), explained = { it.code == CODE_TOO_LONG }) { session ->
+                cache.request(invalidating = setOf(DataDomain.Allowance), explained = { it.code == CODE_TOO_LONG }) { session ->
                     var finished: ProgramRun? = null
                     admitted(session, requestId, language, code, input).collect { event ->
                         when (event) {

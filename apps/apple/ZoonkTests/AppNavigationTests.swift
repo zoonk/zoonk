@@ -147,6 +147,50 @@ final class AppNavigationTests: XCTestCase {
   }
 
   @MainActor
+  func testOnlySigningInKeepsWhatWasOpenAcrossAccounts() {
+    let changes: [(from: String?, to: String?, isSigningIn: Bool, keepsPlace: Bool)] = [
+      (nil, "account", true, true),
+      ("guest", "account", true, true),
+      ("guest", nil, true, true),
+      ("guest", nil, false, false),
+      ("account", nil, false, false),
+      ("account", "another", true, false),
+    ]
+
+    for change in changes {
+      let router = AppRouter()
+      router.open(.focusTest(goalId: "g1"))
+      router.accountChanged(
+        from: change.from, to: change.to, guestID: "guest", isSigningIn: change.isSigningIn)
+
+      XCTAssertEqual(router.tasks.isEmpty, !change.keepsPlace, "\(change)")
+    }
+  }
+
+  /// A page under a full-screen task never disappears, so what it asked for ends with the visit.
+  @MainActor
+  func testAPagesVisitEndsAsATaskOpensOverIt() async throws {
+    let router = AppRouter()
+    let request = VisitRequest<String>()
+    let held = TestGate()
+    let window = try show(VisitedPage(router: router, request: request))
+    try await waitForLayout(in: window)
+
+    request.run {
+      await held.wait()
+      return "archived"
+    } then: { _ in
+      router.showRoot(of: .today)
+    }
+    router.open(.lesson(lessonId: "l1"))
+    try await waitForTestCondition("The page's request outlived its visit") { !request.isRunning }
+    held.open()
+    await Task.yield()
+
+    XCTAssertEqual(router.tasks, [.lesson(lessonId: "l1")], "Its answer closed the lesson")
+  }
+
+  @MainActor
   func testEachWindowPlaysItsOwnQuestionBlock() {
     let first = AppRouter()
     let second = AppRouter()
@@ -201,5 +245,17 @@ final class AppNavigationTests: XCTestCase {
 
     router.sheet(presentedBy: 2).wrappedValue = nil
     XCTAssertNil(router.sheet)
+  }
+}
+
+private struct VisitedPage: View {
+  let router: AppRouter
+  let request: VisitRequest<String>
+
+  var body: some View {
+    Color.clear
+      .onVisitEnd { request.leave() }
+      .environment(\.isCoveredByTask, !router.tasks.isEmpty)
+      .fullScreenCover(item: router.task(at: 0)) { _ in Color.clear }
   }
 }

@@ -7,6 +7,7 @@ import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_COUNT_CLASS, SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
+import { cn } from "@zoonk/ui/lib/utils";
 import { MessageSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
@@ -71,14 +72,16 @@ type SidebarMenu =
   | "mock"
   | "patterns"
   | "pricing"
-  | "score";
+  | "score"
+  | "speaking";
 
 function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 type SidebarLinkProps = {
-  count?: number;
+  /** A time, such as the call time left, is words, not digits. */
+  count?: number | string;
   icon?: React.ReactNode;
   label: string;
   menu: SidebarMenu;
@@ -93,7 +96,11 @@ function SidebarLinkView({
 }: SidebarLinkProps & { current: boolean }) {
   const { icon: Icon, url: href } = getMenu(menu);
 
-  const countMark = Boolean(count) && <span className={SIDEBAR_COUNT_CLASS}>{count}</span>;
+  const countMark = Boolean(count) && (
+    <span className={cn(SIDEBAR_COUNT_CLASS, typeof count === "string" && "font-sans")}>
+      {count}
+    </span>
+  );
 
   return (
     <SidebarTooltip

@@ -69,6 +69,7 @@ import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.TypedAnswerField
 import com.zoonk.android.feature.questions.isMulti
 import com.zoonk.android.feature.questions.picks
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PickKeyOptions
@@ -83,7 +84,6 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 /** What a mock's listening plays through: the app's one sound and this device's count of plays. */
@@ -395,13 +395,14 @@ internal fun ItemCountdown(
     seconds: Int,
     onTimeUp: () -> Unit,
 ) {
-    val startedAt = rememberSaveable { Clock.System.now().toEpochMilliseconds() }
+    val clock = LocalClock.current
+    val startedAt = rememberSaveable { clock.millis() }
     var remaining by rememberSaveable { mutableStateOf(seconds * MS_PER_SECOND) }
     val label = stringResource(R.string.mock_time_left_question)
 
     LaunchedEffect(startedAt) {
         while (true) {
-            remaining = (startedAt + seconds * MS_PER_SECOND - Clock.System.now().toEpochMilliseconds()).coerceAtLeast(0)
+            remaining = (startedAt + seconds * MS_PER_SECOND - clock.millis()).coerceAtLeast(0)
             if (remaining == 0L) {
                 onTimeUp()
                 return@LaunchedEffect

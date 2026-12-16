@@ -21,11 +21,8 @@ struct AppTabView: View {
           .environment(\.sidebarHasFeedback, tabBarPlacement == .sidebar)
       }
       .onChange(of: session.account?.user.id) { previous, current in
-        // Signing in keeps a visitor's place, and a guest's: their plan and progress move to the
-        // account.
-        if previous != nil, previous != current, previous != guestID {
-          router.popToRoots()
-        }
+        router.accountChanged(
+          from: previous, to: current, guestID: guestID, isSigningIn: session.isWorking)
         learner.rememberBuddyTabName()
       }
       .onChange(of: learner.summary.value, initial: true) { _, summary in
@@ -38,7 +35,7 @@ struct AppTabView: View {
         if !isStudyShown {
           // Let TabView finish writing back Today's old path before moving the place onto it.
           Task { @MainActor in
-            if !isStudyShown, router.selectedTab != .speaking {
+            if !isStudyShown {
               router.leaveStudyTab(keepingPlace: true)
             }
           }
@@ -49,7 +46,7 @@ struct AppTabView: View {
           router.leaveStudyTab(keepingPlace: false)
         }
       }
-      .onChange(of: availablePlaces, initial: true) {
+      .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
   }
@@ -72,14 +69,6 @@ struct AppTabView: View {
         TabLabel(tab: .plan)
       }
 
-      if studyTabs.contains(.speaking), tabBarPlacement != .sidebar {
-        Tab(value: AppTab.speaking) {
-          TabRoot(tab: .speaking, tabBarPlacement: $tabBarPlacement)
-        } label: {
-          TabLabel(tab: .speaking)
-        }
-      }
-
       Tab(value: AppTab.buddy) {
         TabRoot(tab: .buddy, tabBarPlacement: $tabBarPlacement)
       } label: {
@@ -97,8 +86,7 @@ struct AppTabView: View {
 
       if isStudyShown {
         TabSection {
-          ForEach(studyTabs.filter { $0 != .speaking || tabBarPlacement == .sidebar }, id: \.self) {
-            tab in
+          ForEach(studyTabs, id: \.self) { tab in
             Tab(value: tab) {
               TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
             } label: {
@@ -168,10 +156,6 @@ struct AppTabView: View {
     var titles = [AppTab.today, .plan].map { String(localized: $0.title) }
     titles.append(learner.buddyTabName)
 
-    if studyTabs.contains(.speaking) {
-      titles.append(String(localized: AppTab.speaking.title))
-    }
-
     if isStudyShown {
       titles += [studyTitle, AppTab.statistics.title].map { String(localized: $0) }
     }
@@ -180,11 +164,6 @@ struct AppTabView: View {
     return titles.reduce(70 + icons) { width, title in
       width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
     }
-  }
-
-  private var availablePlaces: Set<AppTab> {
-    if isStudyShown { return Set(studyTabs + AppTab.stats) }
-    return studyTabs.contains(.speaking) ? [.speaking] : []
   }
 
   private func badge(for tab: AppTab) -> Text? {

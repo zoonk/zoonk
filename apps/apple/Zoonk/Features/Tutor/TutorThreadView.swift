@@ -105,7 +105,7 @@ private struct TutorConversationView<Header: View>: View {
                   .typeStyle(.note)
                   .frame(maxWidth: .infinity, alignment: .leading)
                   .listRowEdges()
-                  .barNoteOverVerdict()
+                  .barNoteInBar()
                 }
 
                 TutorComposerBar(
@@ -173,10 +173,8 @@ private struct TutorConversationView<Header: View>: View {
         conversation.prepare(draft)
       }
     }
-    .onDisappear {
-      pendingAsk?.cancel()
-      decisions.leave()
-    }
+    .onDisappear { pendingAsk?.cancel() }
+    .onVisitEnd { decisions.leave() }
     .onChange(of: conversation.turns.last?.id) { previous, latest in
       if previous != nil || conversation.turns.count == 1 {
         reveal(latest)
@@ -316,7 +314,7 @@ private struct TutorDayLabel: View {
 
   var body: some View {
     tutorDayLabel(date)
-      .typeStyle(.label)
+      .uppercaseLabel()
       .foregroundStyle(.mutedForeground)
       .frame(maxWidth: .infinity)
       .accessibilityAddTraits(.isHeader)

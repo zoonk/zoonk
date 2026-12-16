@@ -19,7 +19,7 @@ final class OnboardingStore {
   @ObservationIgnored private var onboardings: [String: Resource<GoalOnboarding>] = [:]
   @ObservationIgnored private var planLinks: [String: Resource<Components.Schemas.PlanLink>] = [:]
   @ObservationIgnored private var revealNexts: [String: Resource<GoalNext>] = [:]
-  /// A test's answers, which save even when the learner leaves while one is on its way.
+  /// What the learner answered or finished, which saves even when they leave while it's on its way.
   @ObservationIgnored private let saves: LearnerSaves
 
   init(clients: APIClientFactory, cache: AppCache, session: SessionStore) {
@@ -360,7 +360,8 @@ final class OnboardingStore {
   }
 
   func startOver(goalIDs: [String]) async throws {
-    try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) { [api] identity in
+    try await cache.learnerWrite(through: saves, invalidating: [.goals, .learningProfile]) {
+      [api] identity in
       try await withThrowingTaskGroup { group in
         for goalID in goalIDs {
           group.addTask { try await api.archive(goalID: goalID, token: identity.bearerToken) }
@@ -407,7 +408,7 @@ final class OnboardingStore {
       attemptId: attemptID,
       timeZone: TimeZone.current.identifier)
 
-    return try await cache.learnerAnswer(through: saves, invalidating: [.learnerModel]) {
+    return try await cache.learnerWrite(through: saves, invalidating: [.learnerModel]) {
       [api] identity in
       try await api.answerPlacement(input, goalID: goalID, token: identity.bearerToken)
     }
@@ -418,8 +419,8 @@ final class OnboardingStore {
   func finishPlacement(goalID: String, fromScratch: Bool = false, sitting: FocusTest.Sitting? = nil)
     async throws -> FocusTest?
   {
-    try await cache.onboardingWrite(
-      invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
+    try await cache.learnerWrite(
+      through: saves, invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
     ) {
       [api] identity in
       try await api.completePlacement(
@@ -446,8 +447,8 @@ final class OnboardingStore {
   func finishPlacementTest(goalID: String, attempt: PlacementAttempt, stoppedAt: Int? = nil)
     async throws -> PlacementFinishOutcome
   {
-    try await cache.onboardingWrite(
-      invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
+    try await cache.learnerWrite(
+      through: saves, invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
     ) { [api] identity in
       try await api.finishPlacementTest(
         goalID: goalID, attemptID: attempt.id, stoppedAt: stoppedAt, token: identity.bearerToken)
@@ -480,11 +481,11 @@ final class OnboardingStore {
     return resource
   }
 
-  func startFromPlanLink(id: String) async throws -> (goalID: String, isNew: Bool) {
+  func startFromPlanLink(id: String, title: String?) async throws -> (goalID: String, isNew: Bool) {
     try await ensureSession()
     return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) {
       [api] identity in
-      try await api.startFromPlanLink(id: id, token: identity.bearerToken)
+      try await api.startFromPlanLink(id: id, title: title, token: identity.bearerToken)
     }
   }
 
@@ -581,7 +582,7 @@ final class OnboardingStore {
       skipped: skipped ? true : nil)
 
     // The plan's row says where the open test stands.
-    return try await cache.learnerAnswer(through: saves, invalidating: [.goals]) {
+    return try await cache.learnerWrite(through: saves, invalidating: [.goals]) {
       [api] identity in
       try await api.answerLevelTest(input, goalID: goalID, token: identity.bearerToken)
     }
@@ -603,8 +604,8 @@ final class OnboardingStore {
   }
 
   func finishLanguageTest(goalID: String, attemptID: String?) async throws -> PlacementTestResult? {
-    let result = try await cache.onboardingWrite(
-      invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
+    let result = try await cache.learnerWrite(
+      through: saves, invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
     ) { [api] identity in
       try await api.finishLanguageTest(
         goalID: goalID, attemptID: attemptID, token: identity.bearerToken)
@@ -664,9 +665,10 @@ extension AppCache {
     try Self.onboardingValue(await onboardingMutation(invalidating: domains, write))
   }
 
-  /// A test's answer, which saves even when its screen closes first (`LearnerSaves`), so what it
-  /// changes is read again once the server has it, never by a leave that cut the request short.
-  func learnerAnswer<Value: Sendable>(
+  /// What the learner answered, finished or started over, which saves even when its screen closes
+  /// first (`LearnerSaves`), so what it changes is read again once the server has it, never by a leave
+  /// that cut the request short.
+  func learnerWrite<Value: Sendable>(
     through saves: LearnerSaves, invalidating domains: Set<DataDomain>,
     _ write: @escaping @MainActor (AuthenticatedSession) async throws -> Value
   ) async throws -> Value {

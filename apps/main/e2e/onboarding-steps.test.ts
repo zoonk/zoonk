@@ -186,7 +186,7 @@ test.describe("When a wait can't go on", () => {
     await expect(planReveal(page)).toBeHidden();
   });
 
-  test("a run that never starts is offered again while the learner is still answering", async ({
+  test("a run that never starts is offered again while the learner thinks over a question", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -199,21 +199,17 @@ test.describe("When a wait can't go on", () => {
     await page.clock.install();
     await page.goto(`/start/${goal.id}`);
 
-    await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
+    const question = page.getByRole("heading", { name: "What do you want from it?" });
 
-    // Picking an answer shows the page is interactive, so its wait for the run has begun.
+    await expect(question).toBeVisible();
+
+    // Picking an answer shows the page is interactive, so its wait for the run has begun. It isn't
+    // sent, since saving one starts the missing run.
     const deep = page.getByRole("radio", { name: /Understand it well/u });
     await expectHydrated(deep);
     await deep.click();
 
     await expect(deep).toBeChecked();
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    // The purpose stays until it's saved, since it decides the role question.
-    const nextQuestion = page.getByRole("heading", { name: "How much do you already know?" });
-
-    await expect(nextQuestion).toBeVisible();
 
     // The clock jumps past the limit rather than running through it, which would fire the 2 s ask
     // for the run's id some 20 times at once.
@@ -222,7 +218,7 @@ test.describe("When a wait can't go on", () => {
     const notice = page.getByRole("alert").filter({ hasText: "Your plan didn’t start" });
 
     await expect(notice).toBeVisible();
-    await expect(nextQuestion).toBeVisible();
+    await expect(question).toBeVisible();
 
     await stopRuns({ entityId: goal.id, page });
 
@@ -231,7 +227,7 @@ test.describe("When a wait can't go on", () => {
     const stopped = page.getByRole("alert").filter({ hasText: "Building your plan stopped" });
 
     await expect(stopped).toBeVisible();
-    await expect(nextQuestion).toBeVisible();
+    await expect(question).toBeVisible();
 
     await expect
       .poll(async () => {

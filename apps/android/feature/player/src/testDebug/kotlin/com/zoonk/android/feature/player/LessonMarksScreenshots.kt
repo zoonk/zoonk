@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -279,8 +280,10 @@ class LessonMarksScreenshots {
 
     /** Each icon loads at once as a sticker: a colored shape with a white die-cut border and an ink outline. */
     private fun stickerIcons(): ImageLoader {
-        val loader = ImageLoader.Builder(compose.activity)
-        return loader
+        // Read once, before anything draws: the rule's `activity` runs the main looper, and Coil asks for an icon in the middle of a layout.
+        val activity = compose.activity
+        return ImageLoader
+            .Builder(activity)
             .components {
                 add(
                     object : Interceptor {
@@ -292,7 +295,7 @@ class LessonMarksScreenshots {
                                     .substringBefore('.')
                                     .removeSuffix("-256")
                             return SuccessResult(
-                                sticker(STICKERS[name] ?: Sticker(R.drawable.ic_auto_awesome, 0xFF8E8E93.toInt())).asImage(),
+                                sticker(activity, STICKERS[name] ?: Sticker(R.drawable.ic_auto_awesome, 0xFF8E8E93.toInt())).asImage(),
                                 chain.request,
                                 DataSource.MEMORY,
                             )
@@ -302,7 +305,10 @@ class LessonMarksScreenshots {
             }.build()
     }
 
-    private fun sticker(sticker: Sticker): Bitmap =
+    private fun sticker(
+        context: Context,
+        sticker: Sticker,
+    ): Bitmap =
         Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply {
             val canvas = Canvas(this)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -310,7 +316,7 @@ class LessonMarksScreenshots {
             canvas.drawCircle(128f, 128f, 109f, paint)
             paint.color = sticker.color
             canvas.drawCircle(128f, 128f, 95f, paint)
-            requireNotNull(ContextCompat.getDrawable(compose.activity, sticker.symbol)).apply {
+            requireNotNull(ContextCompat.getDrawable(context, sticker.symbol)).apply {
                 setBounds(65, 65, 191, 191)
                 setTint(0xFF25324F.toInt())
                 draw(canvas)

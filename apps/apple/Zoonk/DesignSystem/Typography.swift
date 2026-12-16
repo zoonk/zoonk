@@ -97,7 +97,7 @@ extension TypeStyle {
   static let code = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .regular, tracking: 0, face: .mono,
     lineHeight: 24.0 / 14)
-  /// Uppercase, inside a panel or over a search group only.
+  /// Uppercase, inside a panel or over a search group only: `Text.uppercaseLabel()` draws it.
   static let label = TypeStyle(
     size: 11.5, relativeTo: .caption2, weight: .medium, tracking: 0.04, isUppercase: true)
   /// The word that names a checked answer's verdict, in its tone's word color.
@@ -261,6 +261,14 @@ extension View {
 }
 
 extension Text {
+  /// Main's `text-label`: uppercase for the eye, as written for VoiceOver. An `accessibilityLabel`
+  /// doesn't hold it: SwiftUI puts that in capitals too, for some texts only once the text size
+  /// changes.
+  @MainActor
+  func uppercaseLabel() -> some View {
+    typeStyle(.label).accessibilityRepresentation { self }
+  }
+
   /// `typeWeight(_:)` for a piece of an interpolated `Text`, which can't read Bold Text itself: its
   /// view passes `legibilityWeight`, so the piece stays heavier than the bolder text around it.
   func typeWeight(_ weight: Font.Weight, legibility: LegibilityWeight?) -> Text {

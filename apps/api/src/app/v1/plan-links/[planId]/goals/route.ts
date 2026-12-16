@@ -1,6 +1,6 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalGenerationOrReport } from "@/lib/goal-content";
+import { prepareGoals } from "@/lib/goal-content";
 import { planLinkPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -23,8 +23,11 @@ async function startFromLink(
 
   switch (result.status) {
     case "created":
-      await startGoalGenerationOrReport({ goal: result.goal });
+      await prepareGoals([result.goal]);
       return NextResponse.json(result.goal, { status: CREATED });
+    case "existing":
+      await prepareGoals([result.goal]);
+      return NextResponse.json(result.goal);
     case "owner":
       return NextResponse.json(result.goal);
     case "refused":

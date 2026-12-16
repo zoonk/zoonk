@@ -10,6 +10,10 @@ Robolectric renders real screens on the JVM in seconds. Use it to check every wi
 ./gradlew :feature:today:testDebugUnitTest --tests '*Screenshots*' --rerun -Pzoonk.shots=/path/to/folder
 ```
 
+Each module writes to its own folder inside that one, so this run's pictures are in `/path/to/folder/feature/today`.
+
+To render the whole app, run `./gradlew --continue testDebugUnitTest --tests '*Screenshots*' --tests '*Shots*' -Pzoonk.shots=/path/to/folder` (about nine minutes). It ends with "No tests found for given includes" for each module without renders, such as `:core:data`; any other failure is a broken render.
+
 Use `captureRender()` on one selected Compose root, tagged node, or dialog for JVM captures. When several roots are open, select the intended root explicitly. It settles composition and layout, invalidates the selected Compose view, then lets Compose’s capture idle pass draw before PixelCopy reads the window surface. `captureToImage()` alone can copy an empty first frame on SDK 37 even after `waitForIdle()`; extra waits and repeated captures do not establish that a new frame was drawn.
 
 Use `tapForRender()` from `com.zoonk.android.ui.testing` to open or select something in a `*Screenshots*.kt` file. It invokes the click semantics and avoids capturing a ripple that changes between runs. Keep pointer clicks and touch gestures in behavior tests.
@@ -20,7 +24,7 @@ Run the test task of the module that owns the screen (`:app` for the gallery and
 
 To check a translated screen, add `-Pzoonk.locale=<code>` (`de`, `pt-rBR`): every Robolectric test then runs in that language, except one whose qualifiers name their own locale. Tests find the app's text with `appString(R.string.…)`, `appPlural(R.plurals.…)` and the screen's own formatters with `appLocale()`, never its English, so the whole suite passes in any shipped language; `apps/android/scripts/english-lookups.test.mts` fails on an English lookup. Text a fixture or the test itself hands the screen stays a literal.
 
-Renders draw API fixtures from `:core:data` test fixtures (`fixture("<name>")`). To review a screen with a real response instead, a render may read one saved in the shots folder: the Logbook renders use `recap.json` (`GET /v1/me/weekly-recap`) there in place of the `weekly-recap` fixture.
+Renders draw API fixtures from `:core:data` test fixtures (`fixture("<name>")`). To review a screen with a real response instead, a render may read one saved in its module's shots folder: the Logbook renders use `feature/today/recap.json` (`GET /v1/me/weekly-recap`) there in place of the `weekly-recap` fixture.
 
 CI doesn't run the renders: the build skips `*Screenshots` and `*Shots` classes unless `-Pzoonk.shots` is set. A render that throws fails when you run it, and so does one that draws a load failure (the shared pieces mark it with `LoadFailed`), which a fake answer that no longer decodes draws in place of the screen; a render of a failure on purpose passes `captureRender(showsFailure = true)`.
 

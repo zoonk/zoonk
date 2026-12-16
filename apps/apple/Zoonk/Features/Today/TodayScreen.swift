@@ -10,7 +10,7 @@ struct TodayScreen: View {
   var body: some View {
     content
       .environment(\.revealStart, revealStart)
-      .onDisappear { revealStart.leave() }
+      .onVisitEnd { revealStart.leave() }
       .barTitleAfterHero(String(localized: "Today", table: "Today", comment: "Today tab's title"))
   }
 
@@ -341,6 +341,7 @@ private struct TodayGoalPaused: View {
   @Environment(PlanStore.self) private var plans
   /// Saved: the button stays busy until the day replaces this screen.
   @State private var resuming = VisitRequest<GoalStatusOutcome>()
+  @State private var goalSwitch = VisitRequest<GoalSwitcher.Outcome>()
 
   let goal: LearnerGoal
 
@@ -381,7 +382,9 @@ private struct TodayGoalPaused: View {
     }
     .bottomBar(note: failureNote) {
       if resuming.outcome == .limitReached, let summary = learner.summary.value {
-        GoalSwitcher(summary: summary, isCompact: false, maxTitleWidth: .infinity, activeOnly: true)
+        GoalSwitcher(
+          request: goalSwitch, summary: summary, isCompact: false, maxTitleWidth: .infinity,
+          activeOnly: true)
       } else {
         newGoal(prominent: false)
         BusyButton(isBusy: resuming.isRunning || resuming.outcome == .saved) {
@@ -393,8 +396,9 @@ private struct TodayGoalPaused: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .onDisappear {
+    .onVisitEnd {
       resuming.leave()
+      goalSwitch.leave()
     }
   }
 

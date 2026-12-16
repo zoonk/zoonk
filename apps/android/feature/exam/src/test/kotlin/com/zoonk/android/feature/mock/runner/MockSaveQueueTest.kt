@@ -76,6 +76,38 @@ class MockSaveQueueTest {
         }
 
     @Test
+    fun leavingSendsTheCorrectionStillWaitingBehindASlowAnswer() =
+        runTest {
+            gate = CompletableDeferred()
+            val queue = queue()
+            queue.add(draft("a", 0))
+            runCurrent()
+            queue.add(draft("a", 1))
+            queue.finish()
+            gate!!.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(listOf(draft("a", 0), draft("a", 1)), sent)
+            assertEquals(emptyList<MockDraft>(), kept.last())
+        }
+
+    @Test
+    fun leavingOfflineStopsTryingAndKeepsTheAnswerOnTheDevice() =
+        runTest {
+            results += SendResult.Unreachable
+            gate = CompletableDeferred()
+            val queue = queue()
+            queue.add(draft("a", 0))
+            runCurrent()
+            queue.finish()
+            gate!!.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(1, sent.size)
+            assertEquals(listOf(draft("a", 0)), kept.last())
+        }
+
+    @Test
     fun retryNowSendsAtOnce() =
         runTest {
             results += SendResult.Unreachable

@@ -1,6 +1,7 @@
 import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
+import { toPlanAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
@@ -23,7 +24,6 @@ import { detectResearchTopic } from "./research-topic";
 import { lookUpChoiceOptionsStep } from "./steps/choice-options-step";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
 import { findExamBlueprintStep } from "./steps/find-exam-blueprint-step";
-import { hasPrivateUploadsStep } from "./steps/inspect-uploads-step";
 import {
   linkGoalToBlueprintStep,
   refreshFollowerSummariesStep,
@@ -31,7 +31,11 @@ import {
 } from "./steps/link-goal-step";
 import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { recordNoticeFormatsStep } from "./steps/notice-formats-step";
-import { planExamResearchStep, planSourceResearchStep } from "./steps/plan-research-step";
+import {
+  planExamResearchStep,
+  planSharedExamSearchStep,
+  planSourceResearchStep,
+} from "./steps/plan-research-step";
 import { recordResearchOutcomeStep } from "./steps/record-research-outcome-step";
 import { recordResearchRunStep } from "./steps/record-research-run-step";
 import { lookUpSubjectQuestionsStep } from "./steps/subject-questions-step";
@@ -166,24 +170,31 @@ async function joinRunningResearch({
   });
 }
 
+/** An edition's year and number ("47º Exame", "1º semestre de 2026"), never the words around them. */
+const EDITION_NUMBERS = /\b\d{1,4}(?:[./]\d{1,4})?\b/gu;
+
 async function findExamSources({
-  analytics,
-  goal,
-  plan,
-  uploads,
-}: ResearchContext<ExamResearchPlan>): Promise<{
-  board: string | null;
-  notDownloaded: string[];
-  sourceIds: string[];
-}> {
+  context: { analytics, goal, plan, uploads },
+  identity,
+}: {
+  context: ResearchContext<ExamResearchPlan>;
+  identity: ExamIdentity;
+}): Promise<{ board: string | null; notDownloaded: string[]; sourceIds: string[] }> {
   if (uploads.length > 0) {
     return { board: null, notDownloaded: [], sourceIds: uploads };
   }
 
+  const search = await planSharedExamSearchStep({
+    analytics: toPlanAnalytics({ analytics, personal: goal.planPersonal }),
+    edition: plan.edition?.match(EDITION_NUMBERS)?.join(" ") ?? null,
+    identity,
+    wait: "learner",
+  });
+
   return findAndStoreSources({
     analytics,
     personalPlan: goal.planPersonal,
-    plan,
+    plan: search,
     requireOfficial: true,
     topic: "exam",
   });
@@ -202,7 +213,8 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     return { reason: "classMaterial", status: "needsUpload" };
   }
 
-  const isPrivate = plan.classTest || (await hasPrivateUploadsStep(uploads));
+  // Whatever a learner uploads, even a file published somewhere, describes the exam only to them.
+  const isPrivate = plan.classTest || uploads.length > 0;
 
   const lookup = await findExamBlueprintStep({
     contentCountry: goal.contentCountry,
@@ -231,7 +243,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     return joined;
   }
 
-  const { board, notDownloaded, sourceIds } = await findExamSources(context);
+  const { board, notDownloaded, sourceIds } = await findExamSources({ context, identity });
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
   // reach providers that train on prompts.

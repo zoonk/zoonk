@@ -55,7 +55,7 @@ struct UpNextScreen: View {
     }
     // Its free lessons left say whether the next one is held, as the task before it just changed.
     .loads(today.today, refreshable: false)
-    .onDisappear {
+    .onVisitEnd {
       starting.leave()
       moving.leave()
     }

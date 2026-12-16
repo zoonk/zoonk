@@ -4,12 +4,9 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -22,9 +19,7 @@ import mockwebserver3.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 
 private const val PROFILE =
     """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":null,"homeCountryName":null,"suggested":[],"buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},"shareUsageData":null,"soundsEnabled":true}"""
@@ -37,6 +32,7 @@ private class FakeLearningProfileApi : LearningProfileApi {
     val writes = ArrayDeque<CompletableDeferred<Unit>>()
 
     override suspend fun profile(session: AuthenticatedSession): LearningProfile {
+        failure?.let { throw it }
         val read = current
         reads?.await()
         return read
@@ -55,27 +51,54 @@ private class FakeLearningProfileApi : LearningProfileApi {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LearningProfileStoreTest {
-    @get:Rule
-    val folder = TemporaryFolder()
-
     private val api = FakeLearningProfileApi()
+    private val sessions = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
 
     private suspend fun TestScope.loaded(): LearningProfileStore {
-        val main = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-        val sessions =
-            SessionStore(
-                FakeSessionApi().apply { accounts += "token-a" to ANA },
-                MemoryCredentials(StoredSession(AuthenticatedSession(ANA, "token-a", "local-a"))),
-                DraftStore(folder.root, main, io = StandardTestDispatcher(testScheduler)),
-                onChange = { _, _ -> },
-                clearCredentialState = {},
-            )
-        sessions.restore()
-        val store = LearningProfileStore(api, AppCache(sessions, main))
+        val store = LearningProfileStore(api, AppCache(sessions, this))
         store.profile.load()
-        advanceUntilIdle()
         return store
     }
+
+    @Test
+    fun leavingDuringTwoSavesKeepsTheFirstConfirmationAndRollsBackTheSecondOffline() =
+        runTest {
+            val store = loaded()
+            val sounds = CompletableDeferred<Unit>().also(api.writes::add)
+            val sharing = CompletableDeferred<Unit>().also(api.writes::add)
+            val first = launch { store.setSoundsEnabled(false) }
+            val second = launch { store.setShareUsageData(true) }
+            runCurrent()
+            first.cancel()
+            second.cancel()
+            api.current = api.current.copy(soundsEnabled = false)
+            sounds.complete(Unit)
+            runCurrent()
+            assertEquals(api.current.copy(shareUsageData = true), store.profile.state.value.value)
+
+            api.failure = ApiException(ApiError.Network)
+            sharing.complete(Unit)
+            runCurrent()
+            store.profile.load()
+            assertEquals(api.current, store.profile.state.value.value)
+            assertEquals("""{"soundsEnabled":false}""", api.changes.single().toString())
+        }
+
+    @Test
+    fun aQueuedChangeCannotBeSentAsTheNextLearner() =
+        runTest {
+            val store = loaded()
+            val sounds = CompletableDeferred<Unit>().also(api.writes::add)
+            launch { store.setSoundsEnabled(false) }
+            val sharing = async { store.setShareUsageData(true) }
+            runCurrent()
+            sessions.session = AuthenticatedSession("bia", "token-b", "local-b")
+            store.profile.load()
+            sounds.complete(Unit)
+            assertFalse(sharing.await())
+            assertEquals("""{"soundsEnabled":false}""", api.changes.single().toString())
+            assertEquals(api.current, store.profile.state.value.value)
+        }
 
     @Test
     fun aLaterSavedChangeSurvivesAnEarlierOneFailing() =
@@ -231,6 +254,10 @@ class LearningProfileStoreTest {
                 false,
                 store.profile.state.value.value!!
                     .shareUsageData,
+            )
+            assertTrue(
+                store.profile.state.value.value!!
+                    .soundsEnabled,
             )
             api.failure = null
             api.current = api.current.copy(shareUsageData = false)

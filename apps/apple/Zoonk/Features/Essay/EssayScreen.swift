@@ -194,6 +194,7 @@ private struct EssayContent: View {
   @Environment(\.dismiss) private var dismiss
   @State private var writer: EssayWriter
   @State private var finishing = VisitRequest<Finish>()
+  @State private var closing = VisitRequest<Bool>()
   @State private var finishFailures = 0
   @State private var sheet: Sheet?
   @State private var showsSaveReport = false
@@ -230,11 +231,12 @@ private struct EssayContent: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
-            Task {
-              let saved = await writer.flush()
+            closing.run {
+              await writer.flush()
+            } then: { saved in
               guard writer.conflict == nil else { return }
 
-              if saved || !writer.saveFailed || writer.mode != .write {
+              if saved == true || !writer.saveFailed || writer.mode != .write {
                 dismiss()
               } else {
                 asksToLeave = true
@@ -298,7 +300,10 @@ private struct EssayContent: View {
         Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
-      .onDisappear { finishing.leave() }
+      .onDisappear {
+        finishing.leave()
+        closing.leave()
+      }
   }
 
   @ViewBuilder

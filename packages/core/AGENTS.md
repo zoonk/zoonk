@@ -41,7 +41,7 @@
 ## Learner data
 
 - Progress and stats reads never join content tables. They read learner-owned rows, such as daily totals and activity records, so every number survives content being deleted, merged, or regenerated.
-- Shared content (library lessons, skills, courses, mock questions, pictures) is written from the goal's normalized facts (kind, exam, course, fixed-list choices), never from what the learner typed, their answers, name, memory or uploads; a test feeds a sentinel name that must not reach its prompt. A learner's private course and personal tasks keep full context.
+- Shared content (library lessons, skills, courses, mock questions, pictures) is written from the goal's normalized facts (kind, exam, course, fixed-list choices), never from what the learner typed, their answers, name, memory or uploads; a test feeds a sentinel name that must not reach its prompt. A web search whose result other learners read is planned the same way, from the document's own identity (`planSharedExamSearch`, `planSharedSourceSearch`), never from the plan one learner's goal made, since a learner could name the sites it trusts. A learner's private course and personal tasks keep full context.
 - An activity belongs to the learner-local day it finished on (`getActivityDay`): every "was this day studied" reads that day, never a session's date.
 - A goal's country comes from the learner's words or exam, then their own `homeCountry`, never from time zone, IP, device or app language.
 - Learner rows never cascade from content. Reference content with `onDelete: SetNull`, or keep a plain id with a snapshot of what the learner saw, such as the title.

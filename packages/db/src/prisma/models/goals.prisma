@@ -111,6 +111,8 @@ model Goal {
   timezone                   String?
   examBlueprintId            String?                 @map("exam_blueprint_id") @db.Uuid
   examBlueprint              ExamBlueprint?          @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
+  /// The shared plan this goal copies, kept when its owner deletes it.
+  sourcePlanId               String?                 @map("source_plan_id") @db.Uuid
   sourceCourseId             String?                 @map("source_course_id") @db.Uuid
   sourceCourse               Course?                 @relation("CourseStartSource", fields: [sourceCourseId], references: [id], onDelete: SetNull)
   primaryCourseId            String?                 @map("primary_course_id") @db.Uuid

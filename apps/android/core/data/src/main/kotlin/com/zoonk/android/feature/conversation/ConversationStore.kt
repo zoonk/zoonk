@@ -254,7 +254,7 @@ class ConversationStore(
     suspend fun prepare(input: CallPreparation): CallStart =
         when (
             val response =
-                cache.mutate(
+                cache.request(
                     explained = { it.refusedStart() != null || it.code in CHANGED },
                 ) { session -> api.prepare(session, input) }
         ) {
@@ -277,7 +277,7 @@ class ConversationStore(
     suspend fun start(request: CallRequest): CallStart =
         when (
             val response =
-                cache.mutate(
+                cache.request(
                     explained = { it.refusedStart() != null || it.code in CHANGED || it.error == ApiError.NotFound },
                 ) { session -> api.start(session, request) }
         ) {
