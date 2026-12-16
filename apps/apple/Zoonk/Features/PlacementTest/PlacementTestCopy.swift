@@ -81,6 +81,27 @@ enum PlacementTestCopy {
     }
   }
 
+  static func levelLabel(_ code: String) -> String {
+    let name: String
+    switch code {
+    case "A1": name = String(localized: "Beginner", table: "Onboarding")
+    case "A2": name = String(localized: "Elementary", table: "Onboarding")
+    case "B1": name = String(localized: "Intermediate", table: "Onboarding")
+    case "B2": name = String(localized: "Upper intermediate", table: "Onboarding")
+    case "C1": name = String(localized: "Advanced", table: "Onboarding")
+    case "C2": name = String(localized: "Proficient", table: "Onboarding")
+    default: return code
+    }
+    return "\(code) (\(name))"
+  }
+
+  static func spokenRange(_ range: LevelRange) -> String {
+    range.high == range.low
+      ? levelLabel(range.low)
+      : String(
+        localized: "\(levelLabel(range.low)) to \(levelLabel(range.high))", table: "Onboarding")
+  }
+
   static func testOut(_ level: String) -> String {
     String(
       localized: "Test out of \(level)", table: "Onboarding",

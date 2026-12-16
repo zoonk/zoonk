@@ -7,12 +7,6 @@ struct EnergyStatsView: View {
     StatsContent(state: progress.energy.state, retry: { await progress.energy.refresh() }) {
       energy in
       EnergyToday(currentEnergy: energy.currentEnergy)
-      Text(
-        "Right answers charge your buddy’s battery.",
-        tableName: "Progress", comment: "What the Energy battery on Statistics measures."
-      )
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
       EnergyChart(days: Array(energy.days.suffix(30)))
     }
     .loads(progress.energy)
@@ -67,12 +61,14 @@ private struct EnergyChart: View {
 
         Spacer(minLength: 0)
 
-        HStack(spacing: 6) {
-          EnergyBattery(share: 1).frame(width: 20)
-          Text(fullText)
+        if fullDays > 0 {
+          HStack(spacing: 6) {
+            EnergyBattery(share: 1).frame(width: 20)
+            Text(fullText)
+          }
+          .typeStyle(.meta.monospacedDigit())
+          .foregroundStyle(.mutedForeground)
         }
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(.mutedForeground)
       }
 
       VStack(spacing: 8) {

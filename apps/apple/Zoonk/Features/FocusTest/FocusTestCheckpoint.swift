@@ -62,13 +62,12 @@ struct FocusTestCheckpoint: View {
         title: Text(
           "Give these subjects more time?", tableName: "FocusTest",
           comment: "Title of the focus the Focus test proposes for a plan already there"),
-        description: focus?.suggestionChanged == nil
-          ? Text(
-            "Picked from your answers and how much your exam asks about each.",
-            tableName: "FocusTest",
-            comment:
-              "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
-          ) : nil)
+        description: Text(
+          "Picked from your answers and how much your exam asks about each.",
+          tableName: "FocusTest",
+          comment:
+            "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
+        ))
 
       focusList
 
@@ -169,18 +168,6 @@ struct FocusTestCheckpoint: View {
 
   @ViewBuilder
   private var focusList: some View {
-    if let changed = focus?.suggestionChanged {
-      Group {
-        if changed {
-          Text("Your answers changed the suggested focus.", tableName: "FocusTest")
-        } else {
-          Text("The suggested focus stayed the same.", tableName: "FocusTest")
-        }
-      }
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
-      .listRowBackground(Color.clear)
-    }
     FocusSubjectRows(rows: focusTest.focusRows, subjects: focusTest.subjects)
     if decision != .applied, let names = focus?.currentSubjects, !names.isEmpty {
       Section {

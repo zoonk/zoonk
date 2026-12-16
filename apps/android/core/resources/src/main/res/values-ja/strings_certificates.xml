@@ -74,7 +74,6 @@
   "certificates_see_full": "5db55429211c2b28d6dcf9858bf2c0797180c91b731c680576ca714323bf8668",
   "certificates_share": "e174d22c06fa98deb257b555ec93c8286f261cb3afd9e8047cb33ff08c9e6927",
   "certificates_study": "e9af95b5fcb65e49b88ca2ba95f25ab5768970bcb44fada197e1baf66535c658",
-  "certificates_tested_out": "bc6eb03df3d730613f90be8fc218c8e242593f6384782be55db60e02e3577434",
   "certificates_title": "33912b1ce8262645256d1c08d7ad232613a7098990ce0192789c2deefcc698d9",
   "certificates_topics_covered": "d20d81c6286d247451cc79f6a8ec27169378ec6a5102fa42c7deec58c1ab7fda",
   "certificates_verified": "aeeb04205281e25f8b44ac5d71a78ae25ccaec88346e1961c1b6859571b8898a",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">学習を続ける</string>
     <string name="certificates_finish">レベルまたは学習計画を完了する</string>
     <string name="certificates_study">レッスンの半分以上を学習する</string>
-    <string name="certificates_tested_out">テストでスキップしたレッスンは、学習したレッスンに含まれません。</string>
     <string name="certificates_challenges">必要なチャレンジに勝つ</string>
     <string name="certificates_gate_title">証明書にはサブスクリプションが必要です</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

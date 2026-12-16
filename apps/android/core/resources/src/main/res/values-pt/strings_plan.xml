@@ -251,7 +251,6 @@
   "plan_share": "309d9fd74bdae664f9584ed086455a1c0ce894920187d2666bf8150e42bac5a4",
   "plan_sheet_done": "cacaf87c5d2fae39ea777101efd9476dc4ca9d109a8e05836568c2b323619bef",
   "plan_short_mocks": "80d54a7be937999fc4c365927334bd08135da5ee8130199f86b06729cbfc3466",
-  "plan_short_mocks_combined": "c5dd8975f49060538d5a17ed5b6915b5d3e24aa01ec93d4ed2aeb20f20e2d1d1",
   "plan_short_mocks_count": "91b682207f48a611c25aa2343e94b329f406a96010f450be3455ebb175a6292e",
   "plan_show_fewer_chapters": "3b4d1e015ff17b5686bef2825286cb720084b1845df66640415d62b9c5d836d2",
   "plan_show_fewer_units": "37e76dd231f7bd9ee90dfb2fb2be92e90cdad8b510e073197d06df203f34638a",
@@ -378,7 +377,6 @@
         <item quantity="many">De %d dos seus últimos simulados mais curtos</item>
         <item quantity="other">De %d dos seus últimos simulados mais curtos</item>
     </plurals>
-    <string name="plan_short_mocks_combined">É preciso fazer um simulado completo para obter uma pontuação combinada</string>
     <string name="plan_full_mocks">Com base em simulados completos</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s concluído</string>

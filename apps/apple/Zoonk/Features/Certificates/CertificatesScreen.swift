@@ -108,10 +108,7 @@ private struct EmptyCertificates: View {
         ListRow(
           Text(
             "Study at least half the lessons", tableName: "Certificates",
-            comment: "The minimum share actually studied to earn a certificate"),
-          description: Text(
-            "Lessons you test out of don’t count as studied.", tableName: "Certificates",
-            comment: "Note under the minimum study requirement")
+            comment: "The minimum share actually studied to earn a certificate")
         ) {
           RowSymbol("circle.lefthalf.filled")
         }

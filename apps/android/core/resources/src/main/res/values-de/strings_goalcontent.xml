@@ -51,6 +51,7 @@
   "goalcontent_save_failed": "004e2018a5fde007a96cca9ba298910c4a27c7eff9b5e616ddd5ccd42880fdec",
   "goalcontent_score_share": "492d71d1af1ace672fee0549a99927deb76287b5bdde4b9de00fed690be3e1e0",
   "goalcontent_see_all": "a6d0ff5be922d08f6b4bb803821e9866386a7b0cbf30606461ccedc87972f983",
+  "goalcontent_share_of_exam": "ea3db7fd65a51b92b410f077a168bc177d7beeb0d78c1edb145dbcd4e3c868df",
   "goalcontent_shared_exams_counted": "8557f4ac88750952096b58af00b4a5d906e9fa93ee96ca0d3e931f2c260585e1",
   "goalcontent_shared_exams_named": "0c99d72035546ddb6669347ab73df248df1913a9899a503b37e8a3ba9153efd4",
   "goalcontent_shared_exams_practice": "72d8e5a49bf7a9dfb8e1af3debf71e84d7f2f69620ca94c2cd8e7f9c756161aa",
@@ -150,6 +151,8 @@
         <item quantity="other">Auch in %d Prüfungen</item>
     </plurals>
     <string name="goalcontent_from_material">Aus deinem Material</string>
+    <!-- How much of the exam a subject is: "20% of the exam". -->
+    <string name="goalcontent_share_of_exam">%1$s der Prüfung</string>
     <string name="goalcontent_score_share">%1$s deines Gesamtscores</string>
     <string name="goalcontent_pass_required">Bestehen erforderlich</string>
     <plurals name="goalcontent_topics_known_skipped">

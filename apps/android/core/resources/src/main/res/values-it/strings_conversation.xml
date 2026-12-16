@@ -40,7 +40,7 @@
   "conversation_below_level": "93b93397ac4cda627d13e76ef31e61ee9ddae83a45009a8af83332cfaa909ed3",
   "conversation_better": "e417cecafd042f240b342c113eb700ff27504a047e41566add32fbe523b171c5",
   "conversation_brain_power": "dbf6d84aec3f468aa711125b18a7cb0f8b997b2994745d05467f3623223dc604",
-  "conversation_brief_note": "930d6a81c38e1feb0dded7f1a5e58e74824c63a6f89d7a0262e49f805fbfe6e6",
+  "conversation_brief_note": "8eaac7dee1c579d6876ce7f3170e6e815058587f3d8826bb95ee4aedfe756763",
   "conversation_by_criterion": "f7a579387a1be96387366733f144d8d066ffaacebc57dd546591c9ca8e86b7ca",
   "conversation_call": "af58a3af72a7d57babd3657df3dd8ecefb0b004afc2909d465c1c7917c77ba4e",
   "conversation_call_again": "37a2216072b97882fbb143bbe64123b8daf17e490f5e9782f1047ea799eb1f41",
@@ -371,7 +371,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_level_line">In queste scale, %1$s corrisponde al livello %2$s.</string>
     <string name="conversation_typed_fluency">Hai scritto tutte le risposte, quindi non abbiamo valutato la fluidità.</string>
     <string name="conversation_typed_note">Hai dato tutte le risposte per iscritto, quindi non abbiamo valutato la pronuncia.</string>
-    <string name="conversation_brief_note">Le tue risposte erano brevi, quindi questa è una stima approssimativa, non un punteggio ufficiale.</string>
+    <string name="conversation_brief_note">Hai parlato poco, quindi questa stima è approssimativa.</string>
     <string name="conversation_not_rated">Non valutato</string>
     <string name="conversation_estimate">Una stima, non un punteggio ufficiale.</string>
     <string name="conversation_work_on_first">Inizia da qui</string>

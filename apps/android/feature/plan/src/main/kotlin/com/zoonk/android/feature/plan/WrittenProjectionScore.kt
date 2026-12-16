@@ -25,7 +25,6 @@ import com.zoonk.android.feature.writing.readableMinimum
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WrittenPartPoints
@@ -87,18 +86,7 @@ internal fun WrittenProjectionScore(
                                 } else {
                                     pluralStringResource(R.plurals.plan_short_mocks_count, mocks, mocks)
                                 }
-                            MetaLine(
-                                listOfNotNull(
-                                    evidence,
-                                    if (max !=
-                                        null
-                                    ) {
-                                        stringResource(R.string.plan_short_mocks_combined)
-                                    } else {
-                                        null
-                                    },
-                                ).factsLine(),
-                            )
+                            MetaLine(evidence)
                         }
 
                         WrittenProjection.ObjectiveSource.FULL -> {

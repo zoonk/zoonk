@@ -1,7 +1,7 @@
 import { Belt } from "@zoonk/ui/components/belt";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BELT_COLORS_ORDER, type BeltColor } from "@zoonk/utils/belt-level";
+import { type BeltColor, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
 import { useExtracted } from "next-intl";
 import { type ComponentType, type ReactNode } from "react";
 
@@ -19,22 +19,21 @@ export function BeltLevel({ color, level }: { color: BeltColor; level: string })
 
 const LEVEL_BOX_CLASS = "text-compact -ms-2 h-9 shrink-0 items-center px-2 whitespace-nowrap";
 
-type BeltNames = { colorName: (color: BeltColor) => string };
-
-/** Keep the goal in place while the belt loads, even in languages with longer color names. */
-function LevelRoom({ children, colorName }: BeltNames & { children: ReactNode }) {
+/**
+ * The level's room: as wide as the highest level, so the bar's end sits in one place for every
+ * level and while the learner loads. The bar shows only under `lg`, where there's no room for the
+ * word "Level"; its spoken name says it. The mark and its number (`children`) end where the room
+ * does.
+ */
+function LevelRoom({ children }: { children?: ReactNode }) {
   return (
     <span className="grid tabular-nums *:col-start-1 *:row-start-1 *:flex *:items-center *:gap-1.5">
       <span aria-hidden="true" className="invisible">
         <span className={cn(BELT_MARK_CLASS, "shrink-0")} />
-        <span className="grid text-xs *:col-start-1 *:row-start-1">
-          {BELT_COLORS_ORDER.map((color) => (
-            <span key={color}>{colorName(color)}</span>
-          ))}
-        </span>
+        {LEVELS_PER_COLOR}
       </span>
 
-      <span className="justify-self-end">{children}</span>
+      {children && <span className="justify-self-end">{children}</span>}
     </span>
   );
 }
@@ -42,11 +41,10 @@ function LevelRoom({ children, colorName }: BeltNames & { children: ReactNode })
 /** Opens Statistics, whose first row is Level: under `lg` it's the stats' one door always in view. */
 export function LearnLevelLink({
   belt,
-  colorName,
   href,
   level,
   link: Link,
-}: BeltNames & {
+}: {
   belt: string;
   href: "/stats";
   level: { color: BeltColor; level: number };
@@ -71,25 +69,27 @@ export function LearnLevelLink({
       prefetch
       title={t("Statistics")}
     >
-      <LevelRoom colorName={colorName}>
-        <Belt className={BELT_MARK_CLASS} color={level.color} />
-        <span aria-hidden="true" className="flex flex-col items-start text-xs leading-tight">
-          <span>{colorName(level.color)}</span>
-          <span className="text-foreground font-medium">{levelNumber}</span>
-        </span>
+      <LevelRoom>
+        <BeltLevel color={level.color} level={levelNumber} />
       </LevelRoom>
       <span className="sr-only">
-        {[belt, t("Account level {level}", { level: levelNumber }), t("Statistics")].join(", ")}
+        {t({
+          description:
+            "Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.",
+          message: "{belt}, Level {level}",
+          values: { belt, level: levelNumber },
+        })}
+        {`, ${t("Statistics")}`}
       </span>
     </Link>
   );
 }
 
 /** The level's room, kept while the learner loads so the bar's end doesn't move when it arrives. */
-export function PendingLevel({ colorName }: BeltNames) {
+export function PendingLevel() {
   return (
     <span aria-hidden="true" className={cn(LEVEL_BOX_CLASS, "signed-in:flex hidden")}>
-      <LevelRoom colorName={colorName}>
+      <LevelRoom>
         <Skeleton as="span" className="h-3 w-10 rounded-sm" />
       </LevelRoom>
     </span>

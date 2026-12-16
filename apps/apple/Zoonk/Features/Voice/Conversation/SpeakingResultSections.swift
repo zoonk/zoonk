@@ -156,9 +156,7 @@ private struct ExamCriteriaStep: View {
   private var note: String {
     let estimate =
       feedback.brief
-      ? String(
-        localized: "Your answers were short, so this is a rough estimate, not an official score.",
-        table: "Voice")
+      ? String(localized: "You didn’t say much, so this estimate is rough.", table: "Voice")
       : String(localized: "An estimate, not an official score.", table: "Voice")
     if feedback.heard { return estimate }
     let typedNote =

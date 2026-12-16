@@ -340,8 +340,8 @@ final class ActivityRenderersTests: XCTestCase {
       for saved in [answer, old] {
         let shown = ShownVerdict(
           step: step, answer: .activity(saved), result: LessonStepResult(grade))
-        XCTAssertEqual(shown.count?.right, 4)
-        XCTAssertEqual(shown.count?.total, 5)
+        XCTAssertEqual(shown.count?.right, grade.isCorrect ? nil : 4)
+        XCTAssertEqual(shown.count?.total, grade.isCorrect ? nil : 5)
       }
     }
 

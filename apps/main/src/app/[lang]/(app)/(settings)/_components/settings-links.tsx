@@ -14,7 +14,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { useFormatTimeOfDay } from "@zoonk/learn/_utils/time-format";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
@@ -163,23 +162,16 @@ function RemindersValue({ reminders }: { reminders: HubReminders }) {
       });
 }
 
-/** How many of the About you questions have an answer, as a ring and "4 of 10". */
+/** How many of the About you questions have an answer, such as "4 of 10". */
 function AboutYouValue({ answered, total }: { answered: number; total: number }) {
   const t = useExtracted();
 
-  return (
-    <>
-      <ProgressRing className="text-success size-4" share={answered / total} />
-      <span>
-        {t({
-          description:
-            "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.",
-          message: "{answered} of {total}",
-          values: { answered: String(answered), total: String(total) },
-        })}
-      </span>
-    </>
-  );
+  return t({
+    description:
+      "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.",
+    message: "{answered} of {total}",
+    values: { answered: String(answered), total: String(total) },
+  });
 }
 
 export type SettingsHubValues = {
@@ -200,9 +192,14 @@ function useHubTrails({
   return {
     [getMenu("aboutYou").url]: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
     [getMenu("appearance").url]: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
-    [getMenu("memory").url]: memory
-      ? t("{count, plural, one {# saved} other {# saved}}", { count: memory })
-      : null,
+    [getMenu("memory").url]: memory ? (
+      <>
+        <span aria-hidden="true">{memory}</span>
+        <span className="sr-only">
+          {t("{count, plural, one {# saved} other {# saved}}", { count: memory })}
+        </span>
+      </>
+    ) : null,
     [getMenu("reminders").url]: reminders && <RemindersValue reminders={reminders} />,
   };
 }

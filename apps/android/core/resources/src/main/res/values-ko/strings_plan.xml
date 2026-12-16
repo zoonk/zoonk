@@ -251,7 +251,6 @@
   "plan_share": "6958a00eb6e10b9f94613ed1447c37c2dff962220916bb64047c65b1fdc185f7",
   "plan_sheet_done": "6490221ea6ad0fffe1a07b0369cfbfb113037fcac4189252d9a8b42c9449138f",
   "plan_short_mocks": "f3405158d333b521a2f5aeaf603143f672fef5beef4f1b17a0bdf56ed658e284",
-  "plan_short_mocks_combined": "9d63c4ebf7be112e66d7b95f469223119376af9e744a6aa49e951b4d400a6bbf",
   "plan_short_mocks_count": "d561b019ebeb1ba70d2a8091611fc256c356d92b9f2b176d1f62b7f44e309bdc",
   "plan_show_fewer_chapters": "4f504d1bb98609708c58dbe292d0587951fa36e7792fc28b3cd5d2f606ccfe0b",
   "plan_show_fewer_units": "9645b15eabf2164111069432c14229b5206976fb64739936a6afec2528a92a85",
@@ -370,7 +369,6 @@
     <plurals name="plan_short_mocks_count">
         <item quantity="other">최근 짧은 모의고사 %d회에서</item>
     </plurals>
-    <string name="plan_short_mocks_combined">종합 점수를 확인하려면 전체 모의고사가 필요해요</string>
     <string name="plan_full_mocks">전체 모의고사 기준</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">완료 %1$s</string>

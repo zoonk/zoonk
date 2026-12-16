@@ -69,6 +69,7 @@ function SpeakingTaskRow({
         </span>
       ) : (
         <LearnLink
+          aria-label={t("Start task {number, number}", { number })}
           className={cn(
             buttonVariants({ size: "sm", variant: next ? "default" : "outline" }),
             "shrink-0",
@@ -91,13 +92,11 @@ function SpeakingPaper({ paper }: { paper: SpeakingSectionView }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground text-sm">
-        {next
-          ? t(
-              "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
-            )
-          : t("Every task is done. Hand in this section to go on.")}
-      </p>
+      {!next && (
+        <p className="text-muted-foreground text-sm">
+          {t("Every task is done. Hand in this section to go on.")}
+        </p>
+      )}
 
       <ListGroup as="ol">
         {paper.tasks.map((task, index) => (

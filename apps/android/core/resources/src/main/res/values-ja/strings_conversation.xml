@@ -40,7 +40,7 @@
   "conversation_below_level": "8e50533bb3c71a54b4fd33ca91905b88f2d2b9085dae8455251815a5c2252dc5",
   "conversation_better": "8bba05c96d43bf0d433e3a61cd11e59960178cfc2541b2bb5798899e9a6649bd",
   "conversation_brain_power": "6dbd5e8cfb2c7761208a890ee7a4531069bb6b468c62968e14c32d4d5976e47c",
-  "conversation_brief_note": "748b5c42e2656e3348d26827bfabd16ea2576710718d323868f24c4956d2cbe7",
+  "conversation_brief_note": "45352ffc01ea9ef88e228f61eb40473251f26bcbeef2b9affc93795543836e2d",
   "conversation_by_criterion": "328b92b3be1c8a9e3f398b2b7352f839e5dc961677cd255ad09ab9e7b6be52fa",
   "conversation_call": "ec395301a49f800108b388dc033df0c1ff47f15d12a2bb71483a7e10432d758f",
   "conversation_call_again": "99bf9ede86fc31e4b591a80228065a0f1b36d6cd0152c5e29e8bc656c62296e7",
@@ -367,7 +367,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_level_line">この評価基準では、%1$sは%2$sレベルに相当します。</string>
     <string name="conversation_typed_fluency">すべての回答を文字で入力したため、流暢さは採点しませんでした。</string>
     <string name="conversation_typed_note">すべての回答を文字で入力したため、発音は採点していません。</string>
-    <string name="conversation_brief_note">回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。</string>
+    <string name="conversation_brief_note">話した内容が少ないため、スコアは大まかな推定です。</string>
     <string name="conversation_not_rated">評価なし</string>
     <string name="conversation_estimate">推定スコアです。公式のスコアではありません。</string>
     <string name="conversation_work_on_first">まず取り組むこと</string>

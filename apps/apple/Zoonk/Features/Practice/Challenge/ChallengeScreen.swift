@@ -464,7 +464,7 @@ struct ChallengeScreen: View {
     if let passMark {
       facts.append(
         String(
-          localized: "\(passMark) goals to win", table: "Practice", locale: .appLanguage))
+          localized: "\(passMark) to win", table: "Practice", locale: .appLanguage))
     }
 
     return facts

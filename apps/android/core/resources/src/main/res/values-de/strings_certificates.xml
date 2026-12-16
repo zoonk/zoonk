@@ -74,7 +74,6 @@
   "certificates_see_full": "78ef34e2184b972e4e113f34323ddbdc59e5f84ce416281576208c06f4d01b15",
   "certificates_share": "4c3a5da69a15aaf1ca2099a659e636500ed56799c4af708be59233eb2418327f",
   "certificates_study": "fe88007f0fe0d1728b947f4d14c524587f5b6372c3e5f6a3cadebb94a5146575",
-  "certificates_tested_out": "6ddf70c3c1ab6df834003873fddf170272bb2c648cf265758c7e0b59edc98705",
   "certificates_title": "daeb36638a0014e4fb3b3219c01a37492ae9fc77f6fc2c2e8ed91dd23a4b49ef",
   "certificates_topics_covered": "57df60e51bafc8b4c56ff00aae720a6b9756a16fcadbe9c0f020ec1a51872ce8",
   "certificates_verified": "22e280d682c6319936f91cd5279884e2b3f93e92e7d031a1532c566db21b00da",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">Weiterlernen</string>
     <string name="certificates_finish">Ein Level oder einen Plan abschließen</string>
     <string name="certificates_study">Mindestens die Hälfte der Lektionen lernen</string>
-    <string name="certificates_tested_out">Lektionen, die du im Test überspringst, zählen nicht als gelernt.</string>
     <string name="certificates_challenges">Die erforderlichen Herausforderungen gewinnen</string>
     <string name="certificates_gate_title">Für Zertifikate brauchst du ein Abo</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

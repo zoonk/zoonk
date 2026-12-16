@@ -72,18 +72,6 @@ describe(toFocus, () => {
     expect(focus?.currentSubjects).toStrictEqual(["Ética"]);
   });
 
-  it("compares the new suggestion to the previous round independently of the chosen focus", () => {
-    const plan = { ...SHORT, previousSuggestion: ["Português", "Direito"] };
-
-    expect(toFocus({ colorFor, plan, rows: ROWS, subjects: SUBJECTS })?.suggestionChanged).toBe(
-      false,
-    );
-
-    expect(
-      toFocus({ colorFor, plan, rows: ROWS.slice(1), subjects: SUBJECTS })?.suggestionChanged,
-    ).toBe(true);
-  });
-
   it("shows no focus without rows", () => {
     expect(toFocus({ colorFor, plan: SHORT, rows: [], subjects: SUBJECTS })).toBeNull();
   });

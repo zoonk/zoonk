@@ -99,13 +99,13 @@ test.describe("Mistakes notebook", () => {
 
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
 
-    await expect(page.getByText("1 of 2 right", { exact: true })).toBeVisible();
+    await expect(page.getByText("1 mistake fixed", { exact: true })).toBeVisible();
 
     const done = page.getByRole("link", { name: "Done" });
     await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), done);
     await done.click();
 
-    await expect(tally(page, "1 mistake fixed")).toBeVisible();
+    await expect(tally(page, "1 fixed")).toBeVisible();
     await expect(tally(page, "1 to fix")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Practice \d+ mistakes?/u })).toBeVisible();
 

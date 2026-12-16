@@ -109,7 +109,7 @@ function CriteriaStep({
     : t("You typed all your answers, so we didn’t score pronunciation.");
 
   const note = feedback.brief
-    ? t("Your answers were short, so this is a rough estimate, not an official score.")
+    ? t("You didn’t say much, so this estimate is rough.")
     : t("An estimate, not an official score.");
 
   return (

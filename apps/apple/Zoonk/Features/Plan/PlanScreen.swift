@@ -153,9 +153,7 @@ private struct PlanSetupLeft: View {
         Image(systemName: "list.bullet.clipboard")
       }
     } description: {
-      if let test {
-        if !test.resultReady { Text(TestCopy.savedNote) }
-      } else {
+      if test == nil {
         Text(
           "Answer them and we’ll plan your lessons until you reach your goal.", tableName: "Plan",
           comment: "Why the Plan waits for the goal's setup questions")

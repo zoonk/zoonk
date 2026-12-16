@@ -192,15 +192,21 @@ export function useLevelLabel() {
   return (level: keyof typeof names) => `${level} (${names[level]})`;
 }
 
-export function LevelRanges({
-  ranges,
-  startLevel,
-  startingSkill,
-}: {
+type LevelRangesProps = {
   ranges: LevelTestRanges;
   startLevel?: string;
   startingSkill?: "reading" | "listening";
-}) {
+};
+
+export function LevelRanges(props: LevelRangesProps) {
+  return (
+    <div className="grid grid-cols-[auto_1fr_auto] gap-x-4">
+      <SavedLevelRanges {...props} />
+    </div>
+  );
+}
+
+export function SavedLevelRanges({ ranges, startLevel, startingSkill }: LevelRangesProps) {
   const t = useExtracted();
   const skillName = useSkillName();
   const label = useLevelLabel();
@@ -212,43 +218,10 @@ export function LevelRanges({
   }
 
   return (
-    <dl>
-      {RANGE_SKILLS.map((skill) => {
-        const range = ranges[skill];
-
-        const description =
-          range &&
-          (range.low === range.high
-            ? label(range.low)
-            : t("{low} to {high}", { high: label(range.high), low: label(range.low) }));
-
-        return (
-          <div className="flex flex-col gap-1 py-3" key={skill}>
-            <dt className="text-muted-foreground text-sm">{skillName(skill)}</dt>
-            <dd className="flex flex-col gap-2 font-medium text-pretty">
-              {description ?? t("Not tested yet")}
-              {range && (
-                <LevelBar range={range} start={skill === startingSkill ? startLevel : undefined} />
-              )}
-              {range && skill === startingSkill && (
-                <span className="sr-only">{startDescription(skill)}</span>
-              )}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
-}
-
-export function SavedLevelRanges({ ranges }: { ranges: LevelTestRanges }) {
-  const t = useExtracted();
-  const skillName = useSkillName();
-
-  return (
     <ul className="border-border col-span-full grid grid-cols-subgrid items-center not-last:border-b">
       {RANGE_SKILLS.map((skill) => {
         const range = ranges[skill];
+        const starts = range && skill === startingSkill;
 
         return (
           <li
@@ -258,15 +231,27 @@ export function SavedLevelRanges({ ranges }: { ranges: LevelTestRanges }) {
             <span className="text-sm font-medium @max-[21rem]/levels:col-span-full">
               {skillName(skill)}
             </span>
-            <LevelBar range={range} />
+            <LevelBar range={range} start={starts ? startLevel : undefined} />
             <span
               className={cn(
                 "text-end text-xs whitespace-nowrap tabular-nums",
                 range ? "font-mono font-medium" : "text-muted-foreground",
               )}
             >
-              {range ? formatLevelRange(range) : t("Not tested yet")}
+              {range ? (
+                <>
+                  <span aria-hidden="true">{formatLevelRange(range)}</span>
+                  <span className="sr-only">
+                    {range.low === range.high
+                      ? label(range.low)
+                      : t("{low} to {high}", { high: label(range.high), low: label(range.low) })}
+                  </span>
+                </>
+              ) : (
+                t("Not tested yet")
+              )}
             </span>
+            {starts && <span className="sr-only">{startDescription(skill)}</span>}
           </li>
         );
       })}

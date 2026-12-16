@@ -51,6 +51,7 @@
   "goalcontent_save_failed": "6701bac80e29a0c5bddc801c46100fa0b8b8831d7e004b02ac46adaa35dc1b24",
   "goalcontent_score_share": "28399ce4601af390098ba5dbe510026e6225b733f68a98c28ec7340f3b92abdc",
   "goalcontent_see_all": "f82fb34c5e09975b70ebe76b83d1e75b21ce710f27929123abc688a5967ecfab",
+  "goalcontent_share_of_exam": "0c7fb6c1b0f5b2f2fbed2eea0b92ba6d4f7ac37d6b7a7423ecf673cc45bd5deb",
   "goalcontent_shared_exams_counted": "5acfdd534cddc6b2e7c4708ae1c86478815c149bdc71bb4ce900208b974f8c05",
   "goalcontent_shared_exams_named": "aeab981258d0d3c831816b19c85590a131c7199d119862cf520c1b8f80586015",
   "goalcontent_shared_exams_practice": "7ea482aba17ea90fbe0d4cacf8a02982c36fab06893c6f0eed77ae734fa9bf78",
@@ -142,6 +143,8 @@
         <item quantity="other">다른 시험 %d개에도 포함</item>
     </plurals>
     <string name="goalcontent_from_material">내 자료에서 가져옴</string>
+    <!-- How much of the exam a subject is: "20% of the exam". -->
+    <string name="goalcontent_share_of_exam">시험 비중 %1$s</string>
     <string name="goalcontent_score_share">최종 점수의 %1$s</string>
     <string name="goalcontent_pass_required">합격 필수</string>
     <plurals name="goalcontent_topics_known_skipped">

@@ -77,7 +77,7 @@ function TestedOutChangeCard({
                   icon={<Undo2Icon aria-hidden="true" />}
                   variant="outline"
                 >
-                  {t("Restore lessons")}
+                  {t("Undo")}
                 </SuggestionAction>
               </SuggestionActions>
             )}

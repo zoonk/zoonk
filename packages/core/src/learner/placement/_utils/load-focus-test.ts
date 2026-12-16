@@ -90,7 +90,6 @@ async function loadTurnFocusTest({
 
   const focusPlan = {
     ...facts,
-    previousSuggestion: record?.previousSuggestion,
     proposal: facts.waitingId ? await loadPlanChangeView(facts.waitingId, tx) : null,
   };
 

@@ -13,7 +13,6 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowTitle,
@@ -100,17 +99,13 @@ export function CertificateRequirements() {
 
   const requirements = [
     { icon: <FlagIcon />, title: t("Finish a level or plan") },
-    {
-      detail: t("Lessons you test out of don’t count as studied."),
-      icon: <ContrastIcon />,
-      title: t("Study at least half the lessons"),
-    },
+    { icon: <ContrastIcon />, title: t("Study at least half the lessons") },
     { icon: <TrophyIcon />, title: t("Win the required challenges") },
   ];
 
   return (
     <ListGroup as="ul">
-      {requirements.map(({ icon, title, detail }) => (
+      {requirements.map(({ icon, title }) => (
         <li key={title}>
           <ListRow>
             <ListRowLeading>
@@ -118,7 +113,6 @@ export function CertificateRequirements() {
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{title}</ListRowTitle>
-              {detail && <ListRowDescription>{detail}</ListRowDescription>}
             </ListRowContent>
           </ListRow>
         </li>

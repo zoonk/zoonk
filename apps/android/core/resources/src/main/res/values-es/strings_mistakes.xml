@@ -10,6 +10,7 @@
   "mistakes_empty_fixed": "bdf1fef53e4b56cab8b17e74be47000dc347af6021430c675146d9583edbb0ea",
   "mistakes_empty_open": "39e39c00d22778bb6100e700c3d3899c104919dcf60ec940df7a6e13d0351257",
   "mistakes_empty_unavailable": "d00b8bb28de7656195468ad243f2afd4d7d355ce6c31a79c903d4d08b907e2d3",
+  "mistakes_fixed_count": "feba2cafe0cb3adcaac6cbfff1cd413d1326f4bc3a5688a042171e2c61e9feb1",
   "mistakes_more_failed": "3d5fad6d0c29968b07d426c7aaf7add7de75bc95047fb98f6fbcf712cb84991c",
   "mistakes_notebook_title": "fa16b30c899b9d8f4851c469e13896feb34dfee57ee3409940748d9cc85e271f",
   "mistakes_nothing_title": "254d19d77b8f2c6a67bafc045668e8fc41eb2aab72392e1deb35da6cbe255887",
@@ -52,6 +53,12 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s por corregir</string>
+    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
+    <plurals name="mistakes_fixed_count">
+        <item quantity="one">%1$s error corregido</item>
+        <item quantity="many">%1$s errores corregidos</item>
+        <item quantity="other">%1$s errores corregidos</item>
+    </plurals>
     <string name="mistakes_tab_open">Por corregir</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corregidos</string>

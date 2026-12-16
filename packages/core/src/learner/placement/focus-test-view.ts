@@ -131,7 +131,6 @@ export type FocusPlan = {
   declined: boolean;
   focusAreas: readonly string[];
   handPicked: boolean;
-  previousSuggestion?: readonly string[];
   /** The test's waiting proposal on this plan. */
   proposal: PlanChangeView | null;
 };
@@ -189,12 +188,6 @@ export function toFocus({
 
   return {
     ...(state !== "current" && currentSubjects.length > 0 && { currentSubjects }),
-    ...(plan.previousSuggestion && {
-      suggestionChanged: !isSameFocus(
-        plan.previousSuggestion,
-        shown.flatMap((row) => row.areas),
-      ),
-    }),
     proposal,
     rows: shown,
     state,

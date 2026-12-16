@@ -74,7 +74,6 @@
   "certificates_see_full": "bfe0c9342c2532f760f743a90743e68750018ef117fe00506d706ccea596039b",
   "certificates_share": "8d03eed67fdfd4efea6aca1007b7db4c13621f640b397192a7917f82e1c0e3a9",
   "certificates_study": "b30995a043c1293610c371e8249fa8ad5cc44e8db6d9f46a704f2c3563bdc6f6",
-  "certificates_tested_out": "e1263002e22fcf64a9990f0ec85e32dbc04211961b91fba8dfb091b54917893f",
   "certificates_title": "6c935afdf420ecbd03812af2d8a3a543d7b8b817771ad62566f5134f9682fb82",
   "certificates_topics_covered": "784637aff5a3ff40b366e8c5b1747245c30815dc22f0d26dade7d6f0e3447eff",
   "certificates_verified": "6865a8918b13334d0ae05317b3c2f38cbccb6ecaa67208bd2fbc9393a8498084",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">Continua a imparare</string>
     <string name="certificates_finish">Completa un livello o un piano</string>
     <string name="certificates_study">Studia almeno metà delle lezioni</string>
-    <string name="certificates_tested_out">Le lezioni saltate con un test non contano come studiate.</string>
     <string name="certificates_challenges">Vinci le sfide richieste</string>
     <string name="certificates_gate_title">Per i certificati serve un abbonamento</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

@@ -133,8 +133,15 @@ export function BeatBar({
             {secondAction}
 
             {beat.kind === "certificate" && host && (
-              <Link className={SECOND_LINK_CLASS} href={host.certificatePath(beat.code)}>
-                {t("View certificate")}
+              <Link
+                aria-label={t("View certificate")}
+                className={SECOND_LINK_CLASS}
+                href={host.certificatePath(beat.code)}
+              >
+                {t({
+                  description: "Opens the certificate the learner just earned.",
+                  message: "View",
+                })}
               </Link>
             )}
 
