@@ -10,7 +10,7 @@ const LINES = {
   argument: "Argument (0–4 marks): how well the essay supports its position.",
   argumentFour: "4 marks: a clear position supported by two developed reasons.",
   argumentLong:
-    "Full solution: the answer states every law it uses, introduces each symbol, draws the forces on the body, carries out every transformation needed and gives the right answer with its units",
+    "Full solution: the answer states every law it uses (laws and formulas)1; introduces each symbol, draws the forces on the body, carries out every transformation needed and gives the right answer with its units",
   argumentTwo: "2 marks: a position with one undeveloped reason.",
   argumentZero: "0 marks: no position is taken.",
   average: "The essay mark is the mean of the two criteria, given in half marks.",
@@ -200,13 +200,13 @@ describe("citing a written task's scoring sheet", () => {
     expect(keep({ grading })?.totalSuppressed).toBeUndefined();
   });
 
-  it("checks a sole criterion's points and a long level by its opening words", () => {
+  it("checks a sole criterion's points and a long level by the opening words its passage quotes", () => {
     const long = {
       ...award({
         passage: "Full solution: the answer states every law … with its units",
         points: 2,
       }),
-      text: LINES.argumentLong,
+      text: LINES.argumentLong.replace(")1;", ");"),
     };
 
     const unread = {
@@ -221,10 +221,32 @@ describe("citing a written task's scoring sheet", () => {
     expect(said.get("criteria.0")).toContain("the answer is assessed, worth at most 4 points");
 
     expect(said.get("criteria.0.awards.0")).toContain(
-      'an answer at the level that begins "Full solution: the answer states every law it uses, introduces each symbol," earns 2 points',
+      'an answer at the level that begins "Full solution: the answer states every law" earns 2 points',
     );
 
     expect(said.get("criteria.0.awards.1")).toContain(`the level "${unread.text}"`);
+  });
+
+  it("checks a long rule its passage quotes whole by its full text", () => {
+    const whole = { ...award({ passage: LINES.argumentLong, points: 2 }) };
+    const [criterion] = sheet().criteria;
+    assert(criterion);
+    const said = statements(sheet({ criteria: [{ ...criterion, awards: [whole] }] }));
+
+    expect(said.get("criteria.0.awards.0")).toContain(`the level "${LINES.argumentLong}"`);
+  });
+
+  it("names a long convention its passage skips part of by its opening words", () => {
+    const convention = {
+      ...rule("Full solution: the answer states every law … with its units"),
+      text: LINES.argumentLong,
+    };
+
+    const said = statements(sheet({ conventions: [convention] }));
+
+    expect(said.get("conventions.0")).toContain(
+      'the grading rule that begins "Full solution: the answer states every law" applies',
+    );
   });
 
   it("names a criterion its passage only numbers by its place", () => {

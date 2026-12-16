@@ -9,10 +9,16 @@ export type CriterionPlace = { count: number; criterion: Criterion; index: numbe
 const LEVEL_LABEL_WORDS = 12;
 const MIN_QUOTED_WORDS = 3;
 
+/** A PDF's text layer prints a footnote mark as a plain number after its bracket ("формулы)1;"). */
+const FOOTNOTE_MARK = /(?<=\))\d{1,2}(?=[\s.,;:]|$)/gu;
+
+const ELLIPSIS = /…|\.{3}/u;
+
 let lastWords: { line: string; text: string } | null = null;
 
 function toWordLine(text: string): string {
-  return ` ${normalizeText(text).match(WORD_PATTERN)?.join(" ") ?? ""} `;
+  const words = normalizeText(text).replaceAll(FOOTNOTE_MARK, "").match(WORD_PATTERN);
+  return ` ${words?.join(" ") ?? ""} `;
 }
 
 /** Every word of `quote` in order with nothing between them: only punctuation and spacing differ. */
@@ -25,17 +31,45 @@ export function isWordForWord({ quote, text }: { quote: string; text: string }):
   return words.split(" ").length - 2 >= MIN_QUOTED_WORDS && lastWords.line.includes(words);
 }
 
+type QuotedRule = { passage: string; quoted: boolean; text: string };
+
 /**
- * A long descriptor's passage skips part of it with "…", and a checker rejects the words it skipped.
- * When code finds the descriptor word for word in the document, the checker only places the level and
- * its points, so its opening words name it.
+ * A long rule's passage can skip part of it with "…", and a checker rejects the words it skipped.
+ * When code finds the rule word for word in the document, the checker only places it, so the claim
+ * names it by its opening words, as many as one stretch of the passage quotes.
  */
-export function describeLevel({ quoted, text }: { quoted: boolean; text: string }): string {
+function quotedOpening({ passage, quoted, text }: QuotedRule): string | null {
   const words = text.split(/\s+/u);
 
-  return quoted && words.length > LEVEL_LABEL_WORDS
-    ? `the level that begins "${words.slice(0, LEVEL_LABEL_WORDS).join(" ")}"`
-    : `the level "${text}"`;
+  if (
+    !quoted ||
+    words.length <= LEVEL_LABEL_WORDS ||
+    toWordLine(passage).includes(toWordLine(text))
+  ) {
+    return null;
+  }
+
+  const stretches = passage.split(ELLIPSIS).map((stretch) => toWordLine(stretch));
+
+  for (let count = LEVEL_LABEL_WORDS; count >= MIN_QUOTED_WORDS; count -= 1) {
+    const opening = words.slice(0, count).join(" ");
+
+    if (stretches.some((stretch) => stretch.includes(toWordLine(opening)))) {
+      return opening;
+    }
+  }
+
+  return null;
+}
+
+export function describeLevel(rule: QuotedRule): string {
+  const opening = quotedOpening(rule);
+  return opening ? `the level that begins "${opening}"` : `the level "${rule.text}"`;
+}
+
+export function describeConvention(rule: QuotedRule): string {
+  const opening = quotedOpening(rule);
+  return opening ? `the grading rule that begins "${opening}" applies` : rule.text;
 }
 
 /**
