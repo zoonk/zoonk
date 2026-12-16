@@ -17,9 +17,6 @@ struct PhasesMeter: View {
 /// plan's meter. Each readout opens what it sums up.
 struct PlanSummary: View {
   @Environment(PlanStore.self) private var store
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   let context: PlanContext
 
   var body: some View {
@@ -52,19 +49,21 @@ struct PlanSummary: View {
       Button {
         context.show(.standing)
       } label: {
-        standing
-          .multilineTextAlignment(.leading)
-          .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 8) {
+          standing
+          lessonsDone?.font(.subheadline).foregroundStyle(.mutedForeground)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.plain)
-      .accessibilityValue(lessonsDone ?? Text(verbatim: ""))
+      .accessibilityElement(children: .combine)
     }
   }
 
-  /// What VoiceOver hears with a learning goal's share done: its lessons done of the plan's.
   private var lessonsDone: Text? {
     let numbers = context.plan.numbers
-    guard context.goal.kind == .learn, numbers.done > 0 else { return nil }
+    guard context.goal.kind == .learn, numbers.total > 0 else { return nil }
 
     return Text(
       "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
@@ -95,21 +94,7 @@ struct PlanSummary: View {
         return nil
       }
 
-      if let assessment = context.plan.placementTest?.languageResult {
-        let ranges = PlacementTestCopy.rangeFacts(assessment.skillRanges)
-
-        if !ranges.isEmpty {
-          return AnyView(
-            Text(verbatim: ranges.joined(separator: " · "))
-              .typeStyle(.readout)
-              .foregroundStyle(Color(.foreground)))
-        }
-      }
-
-      return AnyView(
-        language.levelValue(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
-          .typeStyle(.momentReadout)
-          .foregroundStyle(Color(.foreground)))
+      return AnyView(LessonLevelValue(standing: language))
     case .learn:
       return AnyView(
         FigureLine(

@@ -5,7 +5,7 @@ import { BusyContent, Button, buttonVariants } from "@zoonk/ui/components/button
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   BookOpenIcon,
-  CircleDashedIcon,
+  CheckIcon,
   EyeIcon,
   HandIcon,
   LightbulbIcon,
@@ -15,8 +15,11 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { AnswerPair } from "../_components/answer-pair";
+import { Eyebrow } from "../_components/eyebrow";
 import { QuestionTitle } from "../_components/question-title";
 import { StepOpenFailed } from "../_components/step-open-failed";
+import { TITLE_ROW_CLASS } from "../_components/title-row";
+import { useFormatMomentDate } from "../_utils/iso-date";
 import { LearnLink } from "../learn-link";
 import { ItemLine, ItemText } from "../questions/item-text";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
@@ -25,41 +28,27 @@ import { MistakeStimulus } from "./mistake-stimulus";
 import { type MistakeEntry } from "./mistakes-notebook";
 import { useCauseLabel } from "./use-cause-label";
 
-const CAUSE_ICON: Readonly<Record<NonNullable<MistakeEntry["cause"]> | "unsorted", LucideIcon>> = {
+const CAUSE_ICON: Readonly<Record<NonNullable<MistakeEntry["cause"]>, LucideIcon>> = {
   gap: LightbulbIcon,
   guess: HandIcon,
   misread: EyeIcon,
   time: TimerIcon,
   trap: TriangleAlertIcon,
-  unsorted: CircleDashedIcon,
-};
-
-/** A gap is something still to learn, so it gets the attention color; the others stay quiet. */
-const CAUSE_TONE: Readonly<Record<NonNullable<MistakeEntry["cause"]>, string>> = {
-  gap: "text-energy",
-  guess: "text-muted-foreground",
-  misread: "text-muted-foreground",
-  time: "text-muted-foreground",
-  trap: "text-muted-foreground",
 };
 
 function MistakeCauseLabel({ cause }: { cause: MistakeEntry["cause"] }) {
   const causeLabel = useCauseLabel();
-  const CauseIcon = CAUSE_ICON[cause ?? "unsorted"];
 
-  // A mistake nobody sorted yet has no tag: "not sorted" is the sorter's state, not the learner's.
   if (!cause) {
     return null;
   }
 
+  const CauseIcon = CAUSE_ICON[cause];
+
   return (
-    <span
-      className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium"
-      data-slot="mistake-cause"
-    >
-      <CauseIcon aria-hidden="true" className={cn("size-4", CAUSE_TONE[cause])} />
+    <Eyebrow className="bg-muted ring-0" icon={<CauseIcon aria-hidden="true" />}>
       {causeLabel(cause)}
-    </span>
+    </Eyebrow>
   );
 }
 
@@ -86,19 +75,13 @@ export function getMistakeEntryLinks({
   };
 }
 
-function OpenMistakeLessonButton({
-  action,
-  edge,
-}: {
-  action: () => Promise<boolean>;
-  edge?: "start";
-}) {
+function OpenMistakeLessonButton({ action }: { action: () => Promise<boolean> }) {
   const t = useExtracted();
   const { failed, isPending, run } = useSessionAction({ action });
 
   return (
     <form action={run} className="contents">
-      <Button busy={isPending} edge={edge} size="sm" type="submit" variant="ghost">
+      <Button busy={isPending} icon={<BookOpenIcon />} size="sm" type="submit" variant="outline">
         {t("Open the lesson")}
       </Button>
       {failed && <StepOpenFailed className="w-full" />}
@@ -115,9 +98,6 @@ function MistakeEntryActions({
 }) {
   const t = useExtracted();
 
-  // Alone on its line, its words start on the column's edge like the text above.
-  const edge = links.practiceSkill ? undefined : "start";
-
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1" data-slot="mistake-entry-actions">
       {links.practiceSkill && (
@@ -133,18 +113,15 @@ function MistakeEntryActions({
 
       {links.lesson ? (
         <LearnLink
-          className={buttonVariants({ edge, size: "sm", variant: "ghost" })}
+          className={buttonVariants({ size: "sm", variant: "outline" })}
           href={links.lesson}
           // The lesson may still be unwritten (it writes itself once opened), as in lesson lists.
           prefetch="auto"
         >
-          <BusyContent>
-            <BookOpenIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Open the lesson")}
-          </BusyContent>
+          <BusyContent icon={<BookOpenIcon />}>{t("Open the lesson")}</BusyContent>
         </LearnLink>
       ) : (
-        <OpenMistakeLessonButton action={openLesson} edge={edge} />
+        <OpenMistakeLessonButton action={openLesson} />
       )}
     </div>
   );
@@ -164,8 +141,12 @@ export function MistakeEntryCard({
   trueFalseLabels: TrueFalseLabels;
 }) {
   const { answerText } = useTrueFalseLabels(trueFalseLabels);
+  const t = useExtracted();
+  const formatDate = useFormatMomentDate();
   const { snapshot } = mistake;
-  const answer = answerText({ answer: snapshot.answer, format: snapshot.format });
+  const fixed = mistake.status === "fixed";
+  const date = fixed && mistake.fixedAt ? mistake.fixedAt : mistake.createdAt;
+  const answer = fixed ? null : answerText({ answer: snapshot.answer, format: snapshot.format });
   const correct = answerText({ answer: snapshot.correctAnswer, format: snapshot.format });
 
   return (
@@ -174,11 +155,27 @@ export function MistakeEntryCard({
       data-slot="mistake-entry"
       data-status={mistake.status}
     >
-      <MistakeCauseLabel cause={mistake.cause} />
+      <div className={cn(TITLE_ROW_CLASS, "text-muted-foreground text-xs")}>
+        <div>
+          <MistakeCauseLabel cause={mistake.cause} />
+        </div>
+        <time className="font-mono tabular-nums" dateTime={date.toISOString()}>
+          {formatDate(date)}
+        </time>
+      </div>
 
       <MistakeStimulus continued={continued} snapshot={snapshot} />
 
       <QuestionTitle heading={false} text={snapshot.question} />
+
+      {fixed && !correct && (
+        <Eyebrow icon={<CheckIcon aria-hidden="true" />} tone="success">
+          {t({
+            description: "[mistake-status] A mistake the learner fixed in practice.",
+            message: "Fixed",
+          })}
+        </Eyebrow>
+      )}
 
       {(answer || correct) && (
         <AnswerPair

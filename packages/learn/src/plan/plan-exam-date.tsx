@@ -101,7 +101,12 @@ function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () =
         {noticeDay && (
           <div className="flex flex-col items-start gap-2 text-sm">
             <p className="text-muted-foreground">{noticeDayText(noticeDay)}</p>
-            <UseDateButton disabled={isPending} onUse={() => save(noticeDay.date)} size="lg" />
+            <UseDateButton
+              date={noticeDay.dayNumber ? noticeDay.date : undefined}
+              disabled={isPending}
+              onUse={() => save(noticeDay.date)}
+              size="lg"
+            />
           </div>
         )}
       </DrawerContent>
@@ -175,7 +180,7 @@ export function ExamDateRow() {
           <ListRowContent>
             <ListRowTitle>{t("Exam date")}</ListRowTitle>
           </ListRowContent>
-          <ListRowTrailing>
+          <ListRowTrailing className="font-sans">
             <ExamDateValue examDate={plan.examDate} />
           </ListRowTrailing>
         </ListRowBody>

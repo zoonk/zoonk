@@ -56,7 +56,7 @@ export async function loadReminderWords(locale: string) {
       bodies: [
         (goal: string) => t("It picks up where you left off in your {goal} plan.", { goal }),
         (goal: string) =>
-          t("You've started it. Your {goal} plan is right where you left it.", { goal }),
+          t("You’ve started it. Your {goal} plan is right where you left it.", { goal }),
         (goal: string) => t("Carry on in your {goal} plan whenever you like.", { goal }),
       ],
       titles: [

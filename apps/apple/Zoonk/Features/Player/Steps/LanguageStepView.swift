@@ -379,7 +379,8 @@ private struct MultipleChoiceView: View {
       selectedId: context.answer.flatMap {
         if case .multipleChoice(let id) = $0 { id } else { nil }
       },
-      isChecked: context.result != nil,
+      isChecked: context.result?.checked == true,
+      pickedCorrect: context.result?.isCorrect,
       isLocked: context.isLocked
     ) { context.select(.multipleChoice(selectedOptionId: $0)) }
   }
@@ -417,7 +418,8 @@ private struct TranslationView: View {
       selectedId: context.answer.flatMap {
         if case .translation(let id) = $0 { id } else { nil }
       },
-      isChecked: context.result != nil,
+      isChecked: context.result?.checked == true,
+      pickedCorrect: context.result?.isCorrect,
       isLocked: context.isLocked
     ) { id in
       context.select(.translation(selectedOptionId: id))
@@ -921,7 +923,12 @@ private struct MatchColumnsView: View {
   private var rightItems: [String] { exercise.matchColumnsRightItems }
   private var mistakes: Int { min(50, misses.count) }
 
+  private var solution: [LessonAnswer.Pair] {
+    pairs.map { LessonAnswer.Pair(left: $0.left, right: $0.right) }
+  }
+
   private var matched: [LessonAnswer.Pair] {
+    if context.result?.isSampleAnswer == true { return solution }
     if case .matchColumns(let pairs, _) = context.answer {
       return pairs
     }
@@ -931,7 +938,7 @@ private struct MatchColumnsView: View {
 
   private var board: MatchColumnsBoard {
     MatchColumnsBoard(
-      pairs: pairs.map { LessonAnswer.Pair(left: $0.left, right: $0.right) },
+      pairs: solution,
       rightItems: rightItems, matched: matched)
   }
 
@@ -968,6 +975,7 @@ private struct MatchColumnsView: View {
   }
 
   private func state(of ref: MatchCardRef, places: [Int?]) -> MatchEntryState {
+    if context.result?.isSampleAnswer == true { return .idle }
     if let owner = owner(of: ref, places: places) {
       return isSolved
         ? .solved(missed: misses.contains { $0.left == owner })

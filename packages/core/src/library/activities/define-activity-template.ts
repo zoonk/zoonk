@@ -70,6 +70,7 @@ type ActivityTemplateDefinition<
   /** Without it, the data a template shows can only be an example (`{ isExample: true }`). */
   drawsData?: DataDrawing<z.output<TFields>>;
   fields: TFields;
+  writtenFields?: TFields;
   id: TId;
   minTolerance?: ActivityTolerance;
   needsData: FieldsRule<z.output<TFields>>;
@@ -123,6 +124,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     needsData,
     value,
     verify,
+    writtenFields = fields,
     ...meta
   } = definition;
 
@@ -181,7 +183,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !verify ? [] : verify(parsed);
     },
-    writtenContent: buildContentSchema(definition.id, fields).extend({
+    writtenContent: buildContentSchema(definition.id, writtenFields).extend({
       data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
     }),
   };

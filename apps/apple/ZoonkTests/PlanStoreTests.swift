@@ -67,9 +67,9 @@ final class PlanStoreTests: XCTestCase {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
 
-    let applied = await editor.change([.difficultyBias("easier")], sentence: "Daily time changed.")
+    let applied = await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
     XCTAssertTrue(applied)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
+    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Lessons made easier."))
 
     await editor.undo()
     XCTAssertEqual(editor.latest, .undone)
@@ -98,13 +98,13 @@ final class PlanStoreTests: XCTestCase {
   func testFailedChangeKeepsTheLatestAndFlagsIt() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.difficultyBias("easier")], sentence: "Daily time changed.")
+    await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
 
     await api.setChangeError(APIError.network)
     await editor.change([.difficultyBias("harder")], sentence: "Other")
 
     XCTAssertTrue(editor.failed)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
+    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Lessons made easier."))
   }
 
   func testFailedChangeAsksWhetherThePlanChangedAnyway() async {
@@ -212,6 +212,20 @@ final class PlanStoreTests: XCTestCase {
 
     let calls = await api.calls
     XCTAssertEqual(calls.plan, 2)
+  }
+
+  func testAFocusThatCannotMoveLessonsReturnsToTheSavedSelection() async {
+    let api = PlanAPIStub()
+    let store = makeStore(api: api)
+    await store.plan(goalId: "goal").load()
+    await api.setChangeOutcome(.unchanged(.cantMove))
+    let editor = PlanEditor(goalId: "goal", store: store)
+
+    let resetSelection = await editor.focus(on: ["Algebra"])
+
+    XCTAssertTrue(resetSelection)
+    XCTAssertTrue(
+      PlanEditorLatestSection.announcement(of: editor.latest)?.contains("Algebra") == true)
   }
 
   func testARefusedFocusShowsThePlanAsItIsNowAndSaysWhy() async {
@@ -501,7 +515,7 @@ actor PlanAPIStub: PlanAPIClient {
 
   private static let undoneChange = Data(
     #"""
-    {"canApply":false,"canUndo":false,"effect":null,"examDocument":"notice","lessonsKnown":0,"quote":"q1",
+    {"canApply":false,"canUndo":false,"effect":null,"lessonsKnown":0,"quote":null,
     "id":"change-1","kind":"edited","officialDate":null,"operations":[],"reason":null,
     "source":"planEdit","status":"undone"}
     """#.utf8)

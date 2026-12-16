@@ -1,6 +1,15 @@
 import SwiftUI
 
 enum MockLabels {
+  static func writtenPlace(_ prompt: WritingPrompt?, area: String?) -> String {
+    let name = prompt?.part ?? area ?? String(localized: "Written part", table: "Mock")
+    guard let place = prompt?.place, place.total > 1 else { return name }
+    let position = String(
+      localized: "\(String(place.number)) of \(String(place.total))", table: "Mock",
+      comment: "A written test question's place, like '1 of 2'")
+    return [name, position].joinedFacts()
+  }
+
   /// How many of the section's questions are answered, beside the answer sheet's title.
   static func answered(_ count: Int) -> LocalizedStringResource {
     count == 0
@@ -76,10 +85,7 @@ enum MockLabels {
   }
 
   static func size(_ option: MockOption) -> String? {
-    let written = (option.sections ?? []).filter { $0.kind == .written }
-    let counts = written.compactMap(\.questions)
-    let count = option.questions + (counts.count == written.count ? counts.reduce(0, +) : 0)
-    return count > 0 ? questionCount(count) : nil
+    option.questions > 0 ? questionCount(option.questions) : nil
   }
 
   static func optionName(_ option: MockOption, severalDays: Bool, tests: Int = 0) -> String {
@@ -132,21 +138,21 @@ enum MockLabels {
     switch (leftOut.part, leftOut.name) {
     case (.choice, let name):
       String(
-        localized: "\(name ?? "") isn't in your mock exams until you pick which one you take.",
+        localized: "\(name ?? "") isn’t in your mock exams until you pick which one you take.",
         table: "Mock",
         comment:
           "The argument is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet"
       )
     case (.listening, let name?), (.speaking, let name?), (.written, let name?):
-      String(localized: "\(name) isn't in mock exams yet.", table: "Mock")
+      String(localized: "\(name) isn’t in mock exams yet.", table: "Mock")
     case (.practical, let name?):
-      String(localized: "\(name) can't be part of a mock exam.", table: "Mock")
+      String(localized: "\(name) can’t be part of a mock exam.", table: "Mock")
     case (.listening, nil):
-      String(localized: "Listening isn't in mock exams yet.", table: "Mock")
+      String(localized: "Listening isn’t in mock exams yet.", table: "Mock")
     case (.speaking, nil):
-      String(localized: "The speaking part isn't in mock exams yet.", table: "Mock")
+      String(localized: "The speaking part isn’t in mock exams yet.", table: "Mock")
     case (.practical, nil):
-      String(localized: "The practical test can't be part of a mock exam.", table: "Mock")
+      String(localized: "The practical test can’t be part of a mock exam.", table: "Mock")
     case (.written, nil):
       nil
     case (.numeric, _), (.shortAnswer, _):
@@ -236,7 +242,7 @@ struct MockSizeNote: View {
       return [
         String(
           localized:
-            "Your material doesn't say the test's size, so this mock exam used \(questions) questions in \(time).",
+            "Your material doesn’t say the test’s size, so this mock exam used \(questions) questions in \(time).",
           table: "Mock",
           locale: .appLanguage,
           comment:
@@ -247,7 +253,7 @@ struct MockSizeNote: View {
     return [
       String(
         localized:
-          "The official guide doesn't say the exam's size, so this mock exam used \(questions) questions in \(time).",
+          "The official guide doesn’t say the exam’s size, so this mock exam used \(questions) questions in \(time).",
         table: "Mock", locale: .appLanguage,
         comment: "A mock exam's size when the exam's official guide doesn't state it"
       )
@@ -298,7 +304,7 @@ func linkingSource(_ sentence: String, publisher: String, url: URL) -> Attribute
 
   if let range = text.range(of: publisher, options: .backwards) {
     text[range].link = url
-    text[range].underlineStyle = .single
+    text[range].underlineStyle = .softLink
   }
 
   return text

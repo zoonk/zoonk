@@ -11,6 +11,7 @@ import {
 } from "../../language/reading-script/_utils/reader-script";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanPhases } from "../../plans/path/plan-state";
 import { type GoalCountryFields } from "../country-contract";
 import { type GoalView } from "../goal-contract";
@@ -79,11 +80,18 @@ async function loadPlanProgress(
   const planIds = plans.map((plan) => plan.id);
 
   const [lessons, currentPhases] = await Promise.all([
-    prisma.planItem.findMany({ where: { kind: "lesson", planId: { in: planIds } } }),
+    prisma.planItem.findMany({
+      select: { lessons: true, planId: true, status: true },
+      where: {
+        kind: { in: [...LEARN_KINDS] },
+        planId: { in: planIds },
+        status: { not: "skipped" },
+      },
+    }),
     loadCurrentPhases(plans, readSubscription),
   ]);
 
-  return { currentPhases, lessons };
+  return { currentPhases, lessons: Map.groupBy(lessons, (item) => item.planId) };
 }
 
 function toPlanSummary({
@@ -94,12 +102,46 @@ function toPlanSummary({
   progress: Awaited<ReturnType<typeof loadPlanProgress>>;
 }): GoalView["plan"] {
   const phases = parsePlanPhases(plan.phases);
+  const counts = countLessonProgress(progress.lessons.get(plan.id) ?? []);
 
   return {
     currentPhase: progress.currentPhases.get(plan.id) ?? null,
-    ...countLessonProgress(progress.lessons.filter((item) => item.planId === plan.id)),
+    lessonsDone: counts.known + counts.studied,
+    lessonsKnown: counts.known,
+    lessonsTotal: counts.total,
     phaseCount: phases.length,
     ready: phases.length > 0,
+  };
+}
+
+export function toGoalSettings({
+  audience,
+  countries,
+  goal,
+  scripts,
+}: {
+  audience: GoalView["audience"];
+  countries: GoalCountryFields;
+  goal: Goal;
+  scripts: ReadingScripts;
+}) {
+  return {
+    ...countries,
+    ...getReaderScriptView({
+      language: goal.kind === "language" ? goal.targetLanguage : null,
+      scripts,
+      userLanguage: goal.language,
+    }),
+    audience,
+    displayName: goal.displayName,
+    id: goal.id,
+    kind: goal.kind,
+    language: goal.language,
+    regionChoices: getGoalRegionChoices(goal),
+    status: goal.status,
+    targetLanguage: goal.targetLanguage,
+    targetRegion: goal.targetRegion,
+    timezone: goal.timezone,
   };
 }
 
@@ -120,36 +162,24 @@ function toGoalView({
   progress: Awaited<ReturnType<typeof loadPlanProgress>>;
   scripts: ReadingScripts;
 }): GoalView {
-  const language = goal.kind === "language" ? goal.targetLanguage : null;
-
-  const reader = getReaderScriptView({ language, scripts, userLanguage: goal.language });
-
-  const read = (text: string) =>
-    inReadingScript({ language: language ?? "", script: reader.readingScript, text });
+  const settings = toGoalSettings({ audience, countries, goal, scripts });
 
   return {
-    ...reader,
-    ...countries,
-    audience,
+    ...settings,
     createdAt: goal.createdAt.toISOString(),
     details: isJsonObject(goal.details) ? goal.details : {},
-    displayName: goal.displayName,
     examBlueprintId: goal.examBlueprintId,
     examDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
-    id: goal.id,
     isActive: goal.id === activeGoalId,
-    kind: goal.kind,
-    language: goal.language,
     languageFlag: getGoalLanguageFlag(goal),
     plan: plan ? toPlanSummary({ plan, progress }) : null,
     primaryCourseId: goal.primaryCourseId,
     prompt: goal.prompt,
-    regionChoices: getGoalRegionChoices(goal),
-    status: goal.status,
-    targetLanguage: goal.targetLanguage,
-    targetRegion: goal.targetRegion,
-    timezone: goal.timezone,
-    title: read(goal.title),
+    title: inReadingScript({
+      language: goal.kind === "language" ? (goal.targetLanguage ?? "") : "",
+      script: settings.readingScript,
+      text: goal.title,
+    }),
   };
 }
 

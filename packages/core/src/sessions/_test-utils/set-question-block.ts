@@ -42,12 +42,7 @@ export async function setPracticeFixture(goalId: string) {
 export async function dailyReviewFixture(goalId: string) {
   const { facts, goal } = await questionFacts(goalId);
 
-  const review = await buildDailyReview({
-    goal,
-    items: facts.items,
-    timeZone: facts.timeZone,
-    today: facts.today,
-  });
+  const review = await buildDailyReview({ facts, goal });
 
   if (!review) {
     throw new Error("Expected due review questions");

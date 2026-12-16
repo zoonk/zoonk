@@ -4,6 +4,7 @@ struct SQLResult: Codable, Equatable, Sendable {
   var kind = "rows"
   let columns: [String]
   let rows: [[JSONValue]]
+  var query: String?
 }
 
 enum SQLRun: Equatable, Sendable {
@@ -11,6 +12,7 @@ enum SQLRun: Equatable, Sendable {
   case error(String)
   case timeout
   case tooManyRows
+  case tooWide
   case unavailable
 }
 
@@ -25,7 +27,9 @@ final class CodeSQLRunner {
   static let timeLimitSeconds = 3
   /// Core's `MAX_QUERY_ROWS` and `MAX_PROGRAM_OUTPUT_LENGTH`: the most an answer can carry.
   private static let maxRows = 200
-  private static let maxCellLength = 10_000
+  private static let maxColumns = 200
+  private static let maxColumnLength = 2000
+  static let maxCellLength = 10_000
 
   private let page: CodeSandboxPage
 
@@ -97,9 +101,15 @@ final class CodeSQLRunner {
       return .tooManyRows
     }
 
+    let columns = table["columns"] as? [String] ?? []
+    guard columns.count <= maxColumns, columns.allSatisfy({ $0.utf16.count <= maxColumnLength })
+    else {
+      return .tooWide
+    }
+
     return .done(
       SQLResult(
-        columns: table["columns"] as? [String] ?? [],
+        columns: columns,
         rows: rows.map { $0.map(cell) }))
   }
 

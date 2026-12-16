@@ -6,20 +6,24 @@ import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
 import { type SpokenAudio, hearSpokenSentence } from "./hear-spoken-sentence";
 import { loadPracticeWords } from "./practice-words";
 import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
+import { type TakeClips } from "./take-clips";
 
 export async function gradeSpokenRecording({
   audio,
   cacheExplanation = true,
+  clips,
   micStartupMs,
   step,
   userId,
 }: {
   audio: SpokenAudio;
   cacheExplanation?: boolean;
+  clips: TakeClips;
   micStartupMs?: number;
   step: {
     id: string;
     learnerLanguage: string;
+    lessonId?: string;
     romanization?: string | null;
     storedContent: unknown;
     targetLanguage: string;
@@ -36,6 +40,7 @@ export async function gradeSpokenRecording({
 > {
   const { match, transcript } = await hearSpokenSentence({
     audio,
+    clips,
     expected: step.targetText,
     language: step.targetLanguage,
     learnerLanguage: step.learnerLanguage,
@@ -62,6 +67,7 @@ export async function gradeSpokenRecording({
 
   const wordsToPractice = await loadPracticeWords({
     learnerLanguage: step.learnerLanguage,
+    lessonId: step.lessonId,
     targetLanguage: step.targetLanguage,
     words: match.isCorrect ? [] : pickWordsToExplain(match.words),
   });
@@ -93,9 +99,16 @@ export async function gradeSpokenRecording({
 
 export function readSpokenGrade(
   result: GradeSpokenAnswerResult,
-  { language, userId }: { language: string | null; userId: string },
+  { clips, language, userId }: { clips?: TakeClips; language: string | null; userId: string },
 ): Promise<GradeSpokenAnswerResult> {
-  return inLearnerScript(result, {
+  const grade = result.status === "graded" ? result.grade : null;
+
+  const shown =
+    grade?.disputeId && grade.disputeId === grade.attemptId && clips
+      ? { ...result, grade: { ...grade, wordsToPractice: clips.forWords(grade.wordsToPractice) } }
+      : result;
+
+  return inLearnerScript(shown, {
     fresh: true,
     language,
     learnerText: ["heard", "transcript"],

@@ -29,7 +29,7 @@ struct FocusTestScreen: View {
     return NavigationStack {
       Group {
         if goal.kind != .exam {
-          ProgressView()
+          PageLoading()
             .task {
               router.present(.chooseFocus(goalId: goalId))
             }
@@ -77,7 +77,7 @@ struct FocusGoal<Content: View>: View {
       } else if summary.state.hasContent {
         Color.clear.task { dismiss() }
       } else {
-        ProgressView()
+        PageLoading()
       }
     }
     .loads(summary, refreshable: false)

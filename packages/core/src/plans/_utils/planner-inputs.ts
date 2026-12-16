@@ -4,11 +4,13 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
-import { listClaimed } from "../../learner/_utils/skill-claims";
+import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
+import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
-import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { getSkillArea } from "../path/graph-areas";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type MockMiss, type SkillReadiness } from "../path/skill-order";
 import { getLevelFloor } from "./level-bands";
@@ -18,36 +20,55 @@ import { loadGoalPlannerLessons } from "./planner-lessons";
 import { loadStrongAreas } from "./strong-areas";
 import { findWrittenStartLessonId } from "./written-start";
 
-export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> {
-  const survivorOf = await loadSkillSurvivors(graph.skills.map((skill) => skill.skillId));
-  const skills = graph.skills.map((skill) => ({ ...skill, skillId: survivorOf(skill.skillId) }));
+export async function resolveMergedSkills({
+  from = prisma,
+  graph,
+  skippedAreas,
+}: {
+  graph: PlanGraph;
+  from?: LibrarySource;
+  skippedAreas: readonly string[];
+}): Promise<PlanGraph> {
+  const survivorOf = await readSurvivorOf(
+    graph.skills.map((skill) => skill.skillId),
+    from,
+  );
 
-  return {
-    ...graph,
-    skills: skills
-      .filter(
-        (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
-      )
-      .map(({ outlined: _outlined, ...skill }) => ({
+  const groups = Map.groupBy(graph.skills, (skill) => survivorOf(skill.skillId));
+  const skipped = new Set(skippedAreas);
+  const selected = new Map<PlanGraph["skills"][number], PlanGraph["skills"][number]>();
+
+  for (const [skillId, group] of groups) {
+    const active = group.filter((skill) => !skipped.has(getSkillArea({ graph, skill })));
+    const kept = active.length > 0 ? active : group;
+    const chosen = kept.find((skill) => skill.skillId === skillId) ?? kept[0];
+
+    if (chosen) {
+      const { outlined: _outlined, ...skill } = chosen;
+
+      selected.set(chosen, {
         ...skill,
-        ...(skills
-          .filter((other) => other.skillId === skill.skillId)
-          .every((other) => other.outlined === true)
-          ? { outlined: true }
-          : {}),
-      })),
-  };
+        skillId,
+        ...(group.every((entry) => entry.outlined === true) && { outlined: true }),
+      });
+    }
+  }
+
+  const skills = graph.skills.flatMap((skill) => selected.get(skill) ?? []);
+  return { ...graph, skills };
 }
 
 type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };
 
 export function loadPlannerExamFacts({
+  blueprint,
   goal,
   graph,
   picks,
-}: Pick<Parameters<typeof loadExamFacts>[0], "goal" | "graph" | "picks">) {
+}: Pick<Parameters<typeof loadExamFacts>[0], "blueprint" | "goal" | "graph" | "picks">) {
   return Promise.resolve(
     loadExamFacts({
+      blueprint,
       goal,
       graph: { ...graph, skills: graph.skills.filter((skill) => !skill.extra) },
       picks,
@@ -144,7 +165,9 @@ export async function loadPlannerInputs({
   mockReplan: PlanSettings["mockReplan"];
   now: Date;
   sources?: {
+    blueprint: LearnerExamBlueprint | null;
     exam: Awaited<ReturnType<typeof loadPlannerExamFacts>>;
+    readPlanEvents: () => Promise<ClaimEvent[]>;
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
   };
   userId: string;
@@ -167,13 +190,14 @@ export async function loadPlannerInputs({
     currentLanguageLevel,
     mockMisses,
   ] = await Promise.all([
-    loadGoalPlannerLessons({ goal, graph, userId }),
+    loadGoalPlannerLessons({ blueprint: sources?.blueprint, goal, graph, userId }),
     sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
     loadReadiness({ skillIds, targetDate: isExam ? now : null, userId }),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>
       loadSkillEvidence({
         goalId: goal.id,
+        planEvents: sources?.readPlanEvents(),
         skillIds,
         userId,
         writingFact: { examBlueprintId: goal.examBlueprintId, skillIds: new Set(writtenSkillIds) },

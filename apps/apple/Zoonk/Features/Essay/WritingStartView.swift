@@ -75,10 +75,10 @@ struct WritingStartView: View {
               : Text("Writing your question…", tableName: "Essay"),
             supporting: shownUnit == .drill
               ? Text(
-                "A short exercise on what you just learned. It opens here when it's ready.",
+                "A short exercise on what you just learned. It opens here when it’s ready.",
                 tableName: "Essay")
               : Text(
-                "A new question like the ones on your exam. It opens here when it's ready.",
+                "A new question like the ones on your exam. It opens here when it’s ready.",
                 tableName: "Essay")
           ) {
             EmptyView()
@@ -117,7 +117,6 @@ struct WritingStartView: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: asking.isRunning) {
         ask()
@@ -127,6 +126,7 @@ struct WritingStartView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   /// A guest's question needs an account first: signing up is the way on, never a retry.
@@ -136,12 +136,12 @@ struct WritingStartView: View {
         PageHeader(HelpLimit.signUpRequired.sentence())
       }
     }
-    .lonePage()
     .bottomBar {
       LimitWayOn(limit: .signUpRequired)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var unavailable: some View {
@@ -150,14 +150,13 @@ struct WritingStartView: View {
         PageHeader(
           LocalizedStringResource("This question is no longer on your exam", table: "Essay"),
           supporting: Text(
-            "Your exam notice changed, so it's out of your plan. Nothing was graded.",
+            "Your exam notice changed, so it’s out of your plan. Nothing was graded.",
             tableName: "Essay")
         ) {
           EmptyView()
         }
       }
     }
-    .lonePage()
     .bottomBar {
       Button {
         router.showRoot(of: .today)
@@ -167,6 +166,7 @@ struct WritingStartView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var failed: some View {
@@ -174,15 +174,14 @@ struct WritingStartView: View {
       Section {
         PageHeader(
           shownUnit == .drill
-            ? Text("We couldn't write your exercise", tableName: "Essay")
-            : Text("We couldn't write your question", tableName: "Essay"),
+            ? Text("We couldn’t write your exercise", tableName: "Essay")
+            : Text("We couldn’t write your question", tableName: "Essay"),
           supporting: Text("Nothing was lost. Try again in a moment.", tableName: "Essay")
         ) {
           EmptyView()
         }
       }
     }
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: asking.isRunning) {
         ask()
@@ -192,6 +191,7 @@ struct WritingStartView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   /// The run ending asks again: its start then admits the grading.
@@ -252,7 +252,7 @@ struct WritingRefusedView: View {
           PageHeader(
             LocalizedStringResource("No more grading today", table: "Essay"),
             supporting: Text(
-              "You'll have more tomorrow.", tableName: "Essay")
+              "You can write your answer tomorrow.", tableName: "Essay")
           ) {
             EmptyView()
           }
@@ -275,7 +275,6 @@ struct WritingRefusedView: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: isBusy) {
         onContinue()
@@ -285,5 +284,6 @@ struct WritingRefusedView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 }

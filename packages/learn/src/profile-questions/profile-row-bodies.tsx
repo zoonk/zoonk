@@ -36,6 +36,7 @@ function RowsBody(props: BodyProps & { label: string }) {
           picker.toggle(changed);
         }
       }}
+      readOnly={props.readOnly}
       value={draft.picks}
     />
   );
@@ -100,8 +101,8 @@ function SupportNote(props: BodyProps & { from: ProfileQuestionPlace }) {
       />
       <p className="text-muted-foreground text-sm" id={helpId}>
         {props.from === "settings"
-          ? t("We'll remember this. You can delete it anytime.")
-          : t("We'll remember this. You can delete it anytime in Settings.")}
+          ? t("We’ll remember this. You can delete it anytime.")
+          : t("We’ll remember this. You can delete it anytime in Settings.")}
       </p>
     </div>
   );

@@ -29,7 +29,8 @@ struct PracticeQuestionView: View {
 
   init(
     question: PracticeQuestion, translation: String = "", labels: PracticeTrueFalseLabels,
-    allowsBlank: Bool = false, result: PracticeItemResult? = nil, isLocked: Bool = false,
+    allowsBlank: Bool = false, result: PracticeItemResult? = nil,
+    isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
     recordingQuestions: (prompts: [String], current: Int)? = nil,
     transcript: [PracticeTranscriptLine]? = nil, served: ServedPlays? = nil,
@@ -137,7 +138,8 @@ struct PracticeQuestionView: View {
 
   private var responseContent: some View {
     PracticeItemView(
-      question: question, labels: labels, allowsBlank: allowsBlank, result: result,
+      question: question, labels: labels, allowsBlank: allowsBlank,
+      result: result,
       isLocked: isLocked, showsStatement: !statementLeads, draft: $draft, onSubmit: onSubmit
     )
     .id(question.id)
@@ -232,8 +234,7 @@ enum PracticeVerdict: Equatable {
       LocalizedStringResource(
         "Left blank", table: "Practice")
     case .notSure:
-      LocalizedStringResource(
-        "I don't know yet", table: "Practice")
+      LocalizedStringResource("Here’s a good answer", table: "Player")
     }
   }
 
@@ -258,15 +259,13 @@ enum PracticeVerdict: Equatable {
 struct WorkedStepsView: View {
   let steps: [String]
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         let result = index == steps.count - 1
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-          if result { Text(verbatim: "+").accessibilityHidden(true) }
-          Text(LessonRichText.typeset(step), legibility: legibilityWeight)
+          if result { Text(verbatim: "✓").accessibilityHidden(true) }
+          LessonRichText(step)
         }
         .typeStyle(.meta.monospacedDigit())
         .foregroundStyle(result ? Color.successText : .mutedForeground)
@@ -293,17 +292,9 @@ enum PracticeAnswerText {
     joined([LessonRichText.typeset(left), LessonRichText.typeset(right)], separator: " → ")
   }
 
-  static func rightAnswerLine(_ answer: RichInline) -> RichInline {
-    RichInline(
-      text: AttributedString(
-        localized: "Right answer: \(answer.text)", table: "Practice",
-        comment: "The right answer in words, under a wrong answer's verdict."),
-      spoken: answer.spoken.map {
-        String(
-          localized: "Right answer: \($0)", table: "Practice",
-          comment: "The right answer in words, under a wrong answer's verdict.")
-      })
-  }
+  static let rightAnswer = LocalizedStringResource(
+    "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
+    comment: "The right answer in words, under a wrong answer's verdict.")
 
   /// The pairs the learner first mixed up on a match checked pair by pair, so the reason that
   /// follows has something to explain.
@@ -347,10 +338,10 @@ enum PracticeAnswerText {
       }
       return joined(pairs, separator: "; ")
     case .number(let number):
-      let value = number.formatted(.number.locale(.appLanguage))
-      guard let unit = question.unit else { return plain(value) }
       return plain(
-        unit.position == .prefix ? "\(unit.symbol) \(value)" : "\(value) \(unit.symbol)")
+        ActivityNumberFormat.format(
+          number, unit: question.unit?.symbol, digits: 15,
+          locale: question.entry?.numberLocale ?? .appLanguage))
     case .dontKnow, .partial, .pairing, .typing:
       return nil
     }

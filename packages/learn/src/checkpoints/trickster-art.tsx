@@ -17,7 +17,7 @@ const STILL = { lost: "smug", won: "defeated" } as const;
 
 const SIZE_CLASS = {
   inline: "size-28 sm:size-32",
-  stage: "size-56 lg:size-64 [@media(height<36em)]:size-28",
+  stage: "size-[min(80cqw,14rem)] lg:size-64 [@media(height<36em)]:size-28",
 } as const;
 
 /**

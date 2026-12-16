@@ -1,4 +1,5 @@
-import "@repo/apps/main/src/app/globals.css";
+import "@repo/apps/main/src/app/base.css";
+import "@repo/apps/main/src/app/utilities.css";
 import "@repo/packages/player/src/_test-utils/fonts/fonts.css";
 import mainEn from "@repo/apps/main/messages/en.po";
 import mainPt from "@repo/apps/main/messages/pt.po";

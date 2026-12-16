@@ -3,7 +3,6 @@ import SwiftUI
 struct SubjectScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
-  @State private var isReporting = false
 
   let subjectKey: String
 
@@ -18,17 +17,17 @@ struct SubjectScreen: View {
         } else {
           switch syllabus.state {
           case .idle, .loading:
-            ProgressView()
+            PageLoading()
           case .failed(let error) where error != .notFound:
             PageLoadFailure {
               Label {
                 if goal.kind == .exam {
                   Text(
-                    "Couldn't load this subject", tableName: "Plan",
+                    "Couldn’t load this subject", tableName: "Plan",
                     comment: "Title shown when a subject failed to load")
                 } else {
                   Text(
-                    "Couldn't load this module", tableName: "Plan",
+                    "Couldn’t load this module", tableName: "Plan",
                     comment:
                       "Title shown when a module failed to load. A module is a part of a plan that isn't for an exam."
                   )
@@ -44,11 +43,11 @@ struct SubjectScreen: View {
               Label {
                 if goal.kind == .exam {
                   Text(
-                    "This subject isn't in your plan", tableName: "Plan",
+                    "This subject isn’t in your plan", tableName: "Plan",
                     comment: "Shown for a subject the learner's plan doesn't have")
                 } else {
                   Text(
-                    "This module isn't in your plan", tableName: "Plan",
+                    "This module isn’t in your plan", tableName: "Plan",
                     comment:
                       "Shown for a module the learner's plan doesn't have. A module is a part of a plan that isn't for an exam."
                   )
@@ -62,37 +61,12 @@ struct SubjectScreen: View {
         }
       }
       .barTitleAfterHero(subject?.shortName ?? String(localized: AppTab.plan.title))
-      .toolbar {
-        ToolbarItem(placement: .primaryAction) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Plan",
-                  comment: "Opens the feedback form about the subject page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              if goal.kind == .exam {
-                Text(
-                  "Subject options", tableName: "Plan",
-                  comment: "Spoken label of the subject's … menu")
-              } else {
-                Text("Module options", tableName: "Plan")
-              }
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
-        }
-      }
-      .feedbackSheet(
-        isPresented: $isReporting, context: FeedbackContext(screen: "subject"), isReport: true
+      .reportProblemMenu(
+        FeedbackContext(screen: "subject"),
+        label: goal.kind == .exam
+          ? Text(
+            "Subject options", tableName: "Plan", comment: "Spoken label of the subject's … menu")
+          : Text("Module options", tableName: "Plan")
       )
       .loads(syllabus)
     }
@@ -154,11 +128,11 @@ private struct SubjectContent: View {
       // An unfinished task opens where it was left; once the day's grading is used the bar says
       // when it returns instead of offering a tap that would be refused.
       // Every task waiting for an exam choice leaves nothing to write until it's made, on Today.
-      if let written, written.pendingChoice?.all == true {
+      if let choice = written?.pendingChoice, choice.all {
         Button {
           router.showRoot(of: .today)
         } label: {
-          Text("Choose on Today", tableName: "Plan")
+          Text(WritingLabels.choiceAction(choice.groups))
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -207,7 +181,7 @@ private struct SubjectContent: View {
     if writeFailed {
       return BarNote(
         LocalizedStringResource(
-          "That didn't go through. Try again in a moment.", table: "Plan"))
+          "That didn’t go through. Try again in a moment.", table: "Plan"))
     }
 
     guard let choice = written?.pendingChoice else { return nil }
@@ -219,7 +193,7 @@ private struct SubjectContent: View {
     return BarNote(
       WritingLabels.choiceLine(choice.groups, task: choice.task), tone: .status,
       action: .init(
-        label: Text("Choose on Today", tableName: "Plan"),
+        label: Text(WritingLabels.choiceAction(choice.groups)),
         perform: { router.showRoot(of: .today) }))
   }
 
@@ -245,14 +219,8 @@ private struct SubjectContent: View {
   }
 
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
-    [
-      written.questions.map {
-        String(
-          localized: "\($0) questions", table: "Plan",
-          comment: "[assessment-count] A written part's questions")
-      },
-      written.minutes.map { studyDuration(minutes: $0) },
-    ].compactMap(\.self)
+    (written.tasks ?? []).map(\.label)
+      + [written.minutes.map { studyDuration(minutes: $0) }].compactMap(\.self)
   }
 
   private var origin: String? {
@@ -441,7 +409,7 @@ private struct SubjectContent: View {
         if cadenceChange.outcome == false {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Plan",
+              "That didn’t save. Try again.", table: "Plan",
               comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
           )
           .listRowSeparator(.hidden)
@@ -747,7 +715,6 @@ private struct SubjectDetails: View {
       if questions > 0 {
         row(questionsLabel) {
           Text(questions, format: .number)
-            .typeStyle(.data)
         }
       }
 
@@ -784,6 +751,7 @@ private struct SubjectDetails: View {
   private func row(_ label: Text, @ViewBuilder value: () -> some View) -> some View {
     LabeledContent {
       value()
+        .typeStyle(.note.monospacedDigit())
         .foregroundStyle(Color(.foreground))
     } label: {
       label
@@ -1240,20 +1208,20 @@ private struct SubjectNotPlannedNotice: View {
           .controlSize(.small)
         case .missing where module:
           Text(
-            "This module isn't in your plan yet.", tableName: "Plan",
+            "This module isn’t in your plan yet.", tableName: "Plan",
             comment:
               "On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet."
           )
         case .missing:
           Text(
-            "This subject isn't in your plan yet.", tableName: "Plan",
+            "This subject isn’t in your plan yet.", tableName: "Plan",
             comment: "Why a subject isn't in the plan: no lesson teaches it yet")
         }
 
         if restoring.outcome == false {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't work. Try again in a moment.", table: "Plan",
+              "That didn’t work. Try again in a moment.", table: "Plan",
               comment: "Says the subject didn't come back into the plan")
           )
         }
@@ -1262,9 +1230,7 @@ private struct SubjectNotPlannedNotice: View {
     }
     .typeStyle(.note)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .panel()
+    .noticeCard()
   }
 
   private func restore() {

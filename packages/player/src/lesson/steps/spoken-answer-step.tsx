@@ -11,6 +11,7 @@ import {
   type Recording,
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
+import { Button } from "@zoonk/ui/components/button";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";
@@ -76,6 +77,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     }
   };
 
+  const take = state.failedTake;
   const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
 
   const micLine =
@@ -89,7 +91,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
         t({
           description:
             "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.",
-          message: "We can't use your microphone. Check it, then tap Record.",
+          message: "We can’t use your microphone. Check it, then tap Record.",
         });
 
   const note = useRecordNote({
@@ -103,6 +105,11 @@ function RecordAnswer({ stepId }: { stepId: string }) {
       <RecordCue recorder={recorder} />
 
       <div aria-live="polite" className="empty:hidden">
+        {take?.stepId === stepId && (
+          <Button variant="outline" onClick={() => actions.submitSpokenAnswer(take)}>
+            {t("Try sending again")}
+          </Button>
+        )}
         {limit && <LessonHelpLimitNotice limit={limit} />}
       </div>
 
@@ -212,7 +219,7 @@ function ModeSwitch({
   }
 
   if (mode === "speak") {
-    const label = t("I can't talk now");
+    const label = t("I can’t talk now");
 
     return (
       <StepWayOut
@@ -271,7 +278,7 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
 
       {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
       {answerMode.mode === null && !answerMode.canSpeak && (
-        <p className="text-muted-foreground text-sm">{t("This device can't record your voice.")}</p>
+        <p className="text-muted-foreground text-sm">{t("This device can’t record your voice.")}</p>
       )}
 
       {!isLocked && <ModeSwitch answerMode={answerMode} />}

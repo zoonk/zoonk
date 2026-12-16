@@ -3,8 +3,10 @@ import Foundation
 /// Every write here starts only from a tap.
 protocol StudyAPIClient: Sendable {
   func getToday(token: String, timeZone: String) async throws -> TodayContent
+  func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool
   /// `afterWriting` once the run the last start named has ended, so it starts with what there is.
   func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
+  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext
   func skipStop(token: String, request: StopRequest) async throws -> StopSkip
   /// Only on the learner's tap, since it outlines the goal's next lessons with AI.
   func prepareNext(token: String, goalID: String) async throws -> GoalNext
@@ -59,6 +61,10 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
+  func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool {
+    try await clients.planChanged(token: token, goalId: goalID, since: since, watch: .today)
+  }
+
   func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
   {
     try await clients.perform(token: token) { client in
@@ -102,6 +108,24 @@ struct StudyAPI: StudyAPIClient {
         case "LESSON_SET_ASIDE": return .waiting(.setAside)
         default: throw APIError.unavailable
         }
+      case .unauthorized:
+        throw APIError.unauthorized
+      case .notFound:
+        throw APIError.notFound
+      default:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext {
+    try await clients.perform(token: token) { client in
+      switch try await client.deferGoalMock(
+        path: .init(goalId: request.goalID),
+        body: .json(.init(day: day, setId: request.setID, timeZone: TimeZone.current.identifier)))
+      {
+      case .ok(let response):
+        return try GoalNext(try response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
       case .notFound:

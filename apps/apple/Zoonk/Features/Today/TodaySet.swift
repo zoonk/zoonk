@@ -23,7 +23,8 @@ struct TodaySetSection: View {
       if let title = next.set.title {
         VStack(alignment: .leading, spacing: 10) {
           SectionTitle(Text(verbatim: title))
-          SetMeter(next: next)
+          Color.clear.frame(height: 6)
+            .overlay { SetMeter(next: next) }
         }
         .padding(.bottom, 4)
       }
@@ -45,8 +46,6 @@ struct TodaySetSection: View {
       .tint(.primary)
       .disabled(busy != nil && busy != .stop(stop.key))
       .accessibilityBusy(busy == .stop(stop.key))
-      // The tile's own highlight can't reach the list's hairlines from inside the button.
-      .modifier(RowSeparators(hidden: isNext ? .all : []))
     } else if stop.kind == .lesson, stop.status == .done, let lessonID = stop.lessonId {
       Button {
         router.open(.lesson(lessonId: lessonID))
@@ -94,7 +93,6 @@ struct TodayNextWait: View {
       }
       .announcesStatus(String(localized: title))
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
 
@@ -131,7 +129,6 @@ struct TodayFinished: View {
         }
       }
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
 }
@@ -169,10 +166,17 @@ struct TodayActions: View {
         }
 
         button(.main) {
-          stop.status == .active
-            ? Text("Continue", tableName: "Today", comment: "Continues today's session")
-            : Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
+          if stop.needsIntro {
+            Text(
+              "View test", tableName: "Today", comment: "Opens the details before the clock starts."
+            )
+          } else if stop.status == .active {
+            Text("Continue", tableName: "Today", comment: "Continues today's session")
+          } else {
+            Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
+          }
         }
+        .accessibilityValue(Text(verbatim: stop.displayTitle))
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
@@ -208,7 +212,9 @@ struct TodayActions: View {
     }
   }
 
-  private func button(_ action: TodayGoalView.Tap, @ViewBuilder label: () -> Text) -> some View {
+  private func button<Label: View>(_ action: TodayGoalView.Tap, @ViewBuilder label: () -> Label)
+    -> some View
+  {
     BusyButton(isBusy: busy == action) {
       tap(action)
     } label: {

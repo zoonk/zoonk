@@ -5,7 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -39,11 +37,14 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -98,11 +99,9 @@ private fun RunDone(
         columnModifier = Modifier.taskColumn(),
         done = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
+                StepTitle(
                     text = if (saving) stringResource(R.string.player_saving_progress) else title,
-                    modifier = Modifier.semantics { heading() },
                     color = if (saving) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                    style = MaterialTheme.typography.headlineSmall,
                 )
                 detail?.takeUnless { saving }?.let {
                     Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
@@ -169,7 +168,7 @@ fun RunIntro(
     val titleModifier = titleFocus?.let { Modifier.focusRequester(it).focusable() } ?: Modifier
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = title, modifier = titleModifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(text = title, modifier = titleModifier)
             detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
         }
         if (facts.isNotEmpty()) Facts(facts)
@@ -250,22 +249,36 @@ fun SaveErrorText(
     failures: Int,
     onRetry: (() -> Unit)? = null,
     onReport: () -> Unit,
-    firstFailureMessage: String = stringResource(R.string.practice_save_error),
+    firstFailureMessage: String = stringResource(R.string.player_not_saved),
+    onReconnect: (() -> Unit)? = onRetry,
     retryLabel: String = stringResource(R.string.practice_try_again),
     liveRegion: LiveRegionMode = LiveRegionMode.Polite,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
+    val offline = rememberOffline(onReconnect)
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (failures > 1) stringResource(R.string.practice_save_error_repeat) else firstFailureMessage,
-                modifier = Modifier.weight(1f, fill = false).semantics { this.liveRegion = liveRegion },
-                color = MaterialTheme.colorScheme.error,
-                style = textStyle,
-            )
-            onRetry?.let { TextButton(onClick = it, modifier = Modifier.focusOnShow(failures)) { Text(retryLabel) } }
-        }
-        if (failures > 1) {
+        val message =
+            when {
+                offline -> stringResource(R.string.generation_connection_lost)
+                failures > 1 -> stringResource(R.string.practice_save_error_repeat)
+                else -> firstFailureMessage
+            }
+        Text(
+            text =
+                buildAnnotatedString {
+                    append(message)
+                    if (onRetry != null) {
+                        append(spaceAfterSentence(message))
+                        append(statusLink(retryLabel, onRetry))
+                    }
+                },
+            modifier =
+                (if (onRetry != null) Modifier.focusOnShow(failures) else Modifier)
+                    .semantics { this.liveRegion = liveRegion },
+            color = MaterialTheme.colorScheme.error,
+            style = textStyle,
+        )
+        if (!offline && failures > 1) {
             TextButton(
                 onClick = onReport,
                 edge = ButtonEdge.Start,

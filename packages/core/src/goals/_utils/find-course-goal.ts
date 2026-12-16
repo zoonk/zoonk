@@ -1,17 +1,32 @@
 import { type TransactionClient } from "@zoonk/db";
+import { isWiderField } from "../goal-breadth";
 
 const membership = {
-  select: { family: { select: { courses: { select: { id: true } } } }, format: true, id: true },
+  select: {
+    family: { select: { courses: { select: { id: true } } } },
+    format: true,
+    id: true,
+    productId: true,
+    targetLanguage: true,
+    visibility: true,
+  },
 } as const;
 
 /**
  * Each course opens the newest active goal that started from or follows any of its editions. An
- * exam goal opens only from an exam course, never from a subject course the exam reuses.
+ * exam does not follow its subject courses, nor a bounded question its wider public field.
  */
 export async function getCourseGoalIds(db: TransactionClient, userId: string) {
   const goals = await db.goal.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, kind: true, primaryCourse: membership, sourceCourse: membership },
+    select: {
+      details: true,
+      id: true,
+      kind: true,
+      primaryCourse: membership,
+      productId: true,
+      sourceCourse: membership,
+    },
     where: {
       OR: [{ primaryCourseId: { not: null } }, { sourceCourseId: { not: null } }],
       kind: { not: "explain" },
@@ -22,7 +37,7 @@ export async function getCourseGoalIds(db: TransactionClient, userId: string) {
 
   const matches = goals.flatMap((goal) =>
     [goal.primaryCourse, goal.sourceCourse].flatMap((course) =>
-      course && (goal.kind !== "exam" || course.format === "exam")
+      course && (goal.kind !== "exam" || course.format === "exam") && !isWiderField(goal, course)
         ? (course.family?.courses ?? [course]).map(({ id }) => [id, goal.id] as const)
         : [],
     ),

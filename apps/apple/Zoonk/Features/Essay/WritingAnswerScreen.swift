@@ -14,14 +14,13 @@ struct WritingAnswerScreen: View {
       Group {
         switch attempt.state {
         case .idle, .loading:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .empty, .failed(.notFound):
           NotFoundView()
         case .failed:
           PageLoadFailure {
             Label {
-              Text("The answer didn't load", tableName: "Essay", comment: "Loading failed")
+              Text("The answer didn’t load", tableName: "Essay", comment: "Loading failed")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
             }

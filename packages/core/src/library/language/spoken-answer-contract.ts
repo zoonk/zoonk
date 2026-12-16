@@ -78,6 +78,8 @@ export const spokenAnswerFieldsSchema = z
     mistakeId: uuidSchema().optional(),
     mockId: uuidSchema().optional().meta({ description: "The finished mock for mistake practice" }),
     practiceDurationMs: z.coerce.number().int().pipe(answerDurationSchema).optional(),
+    roundId: uuidSchema().optional(),
+    skillId: uuidSchema().optional(),
     studySessionId: uuidSchema().optional().meta({ description: "Today's study session, if any" }),
     timeZone: answerTimeZoneSchema,
   })
@@ -100,6 +102,19 @@ const spokenWordResultSchema = z
   })
   .meta({ id: "SpokenWordResult" });
 
+const takeClipSchema = z
+  .object({
+    endMs: z.int().positive().max(MAX_SPOKEN_ANSWER_DURATION_MS),
+    startMs: z.int().min(0).max(MAX_SPOKEN_ANSWER_DURATION_MS),
+  })
+  .meta({
+    description:
+      "The half-open interval in milliseconds in the audio submitted with this request. Only present for a reliably located substitution on a newly graded take.",
+    id: "SpokenTakeClip",
+  });
+
+export type SpokenTakeClip = z.infer<typeof takeClipSchema>;
+
 const spokenPracticeWordSchema = spokenWordResultSchema
   .extend({
     audioUrl: z
@@ -113,6 +128,7 @@ const spokenPracticeWordSchema = spokenWordResultSchema
       .string()
       .nullable()
       .meta({ description: 'How it sounds, spelled for the learner\'s language ("rént")' }),
+    takeClip: takeClipSchema.optional(),
     tip: z
       .string()
       .nullable()

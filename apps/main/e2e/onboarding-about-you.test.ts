@@ -175,7 +175,7 @@ test("picked conditions are saved with Something else's words, and the next scre
   await page.goto(`/start/${goal.id}`);
 
   await expect(page.getByRole("heading", { name: "Do any of these apply to you?" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "I'd rather not say" })).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: "I’d rather not say" })).toBeHidden();
 
   const adhd = page.getByRole("checkbox", { name: "ADHD" });
   await adhd.click();

@@ -40,13 +40,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalNavigationSuiteType
+import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
@@ -67,6 +70,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
@@ -323,7 +327,7 @@ private fun PlanTitleWithGoalMenu(
     PageTitleRow(stringResource(R.string.plan_title), verticalAlignment = Alignment.CenterVertically) {
         GoalMenu(
             goal = goal,
-            resume = Resume.Plain,
+            resume = if (viewModel.resumeFailure == ResumeFailure.GoalLimit) Resume.Pending else Resume.Plain,
             isSaving = isSaving,
             onSetStatus = viewModel::setStatus,
             rename = GoalRename(renameDialog, viewModel::openRename, viewModel::closeRename, viewModel::rename),
@@ -340,6 +344,9 @@ private fun PlanSetupLeft(
     val viewModel = planViewModel(app, goal.id)
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val paused = goal.status == LearnerSummaryGoal.Status.PAUSED
+    val selectGoal = rememberGoalSelection(app)
+    val setup by app.onboarding.onboardings[goal.id.toString()].collectShown()
+    val left = setup.value?.left().takeUnless { paused }
 
     Text(text = goal.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlanTitleWithGoalMenu(goal, app, navigator)
@@ -349,17 +356,36 @@ private fun PlanSetupLeft(
                 if (paused) {
                     stringResource(R.string.plan_this_goal_paused)
                 } else {
-                    stringResource(R.string.plan_setup_left_title)
+                    stringResource(
+                        when (left) {
+                            OnboardingLeft.Test -> R.string.placementtest_resume
+                            OnboardingLeft.Result -> R.string.placementtest_result_ready
+                            else -> R.string.plan_setup_left_title
+                        },
+                    )
                 },
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
-        Text(
-            text = stringResource(if (paused) R.string.plan_nothing_planned_until_resume else R.string.plan_setup_left_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (paused) {
+        if (left != OnboardingLeft.Result) {
+            Text(
+                text =
+                    stringResource(
+                        when {
+                            paused -> R.string.plan_nothing_planned_until_resume
+                            left == OnboardingLeft.Test -> R.string.onboarding_answers_saved
+                            else -> R.string.plan_setup_left_description
+                        },
+                    ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (paused && viewModel.resumeFailure == ResumeFailure.GoalLimit) {
+            val summary by app.learnerSummary.summary.collectShown()
+            Text(stringResource(R.string.plan_goal_limit_reached))
+            ActiveGoalsMenu(summary.value?.goals.orEmpty(), selectGoal)
+        } else if (paused) {
             Button(
                 onClick = { viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE) },
                 modifier = Modifier.padding(top = 8.dp),
@@ -369,7 +395,7 @@ private fun PlanSetupLeft(
             }
         } else {
             Button(onClick = { navigator.open(AppRoute.GoalSetup(goal.id.toString())) }, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(R.string.plan_continue))
+                Text(stringResource(if (left == OnboardingLeft.Result) R.string.focustest_see_your_result else R.string.plan_continue))
             }
         }
     }
@@ -404,23 +430,19 @@ private fun PlanBuilding(
         }
     }
 
-    GenerationWait(
-        kind = GenerationKind.Curriculum,
-        run = run,
-        onRetry = viewModel.follower::retry,
-    ) {
+    PlanTitleWithGoalMenu(goal, app, navigator)
+    if (run.status != GenerationRun.Status.Failed) {
         Text(
             text = stringResource(R.string.plan_building_eyebrow, goal.displayName),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        PlanTitleWithGoalMenu(goal, app, navigator)
-        Text(
-            text = stringResource(R.string.plan_building_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
+    GenerationWait(
+        kind = GenerationKind.Curriculum,
+        run = run,
+        onRetry = viewModel.follower::retry,
+    )
 }
 
 private val READY_REFRESH = 2.seconds
@@ -475,7 +497,7 @@ private fun PlanNoGoal(
             GoalExamples(
                 examples = rememberGoalExamples(),
                 onPick = send,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
             )
         },
         modifier = Modifier.padding(padding),
@@ -525,7 +547,7 @@ private fun PlanStateColumn(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = pageMargin(), vertical = 8.dp)
                     .widthIn(max = 672.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

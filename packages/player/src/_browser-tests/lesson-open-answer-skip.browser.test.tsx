@@ -102,7 +102,7 @@ describe("open answer skip", () => {
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
 
     await expect
-      .element(page.getByRole("button", { name: "I don't know yet" }))
+      .element(page.getByRole("button", { name: "I don’t know yet" }))
       .not.toBeInTheDocument();
 
     await openScreenOptions();
@@ -119,9 +119,9 @@ describe("open answer skip", () => {
 
     await expect.element(page.getByRole("textbox")).toBeVisible();
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
-    await expect.element(verdict("Here's a good answer")).toBeVisible();
+    await expect.element(verdict("Here’s a good answer")).toBeVisible();
     await expect.element(verdict(SAMPLE_ANSWER)).toBeVisible();
     await expect.element(verdict("Not quite")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
@@ -131,7 +131,7 @@ describe("open answer skip", () => {
     await expect.element(page.getByRole("textbox")).toBeVisible();
 
     await page.getByRole("textbox").fill("An unfinished thought");
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
     await expect.element(verdict(SAMPLE_ANSWER)).toBeVisible();
 
@@ -285,7 +285,7 @@ describe("open answer skip", () => {
     await expect.element(page.getByText("In your own words")).not.toBeInTheDocument();
 
     await expect
-      .element(page.getByRole("button", { name: "I don't know yet" }))
+      .element(page.getByRole("button", { name: "I don’t know yet" }))
       .not.toBeInTheDocument();
 
     await openScreenOptions();

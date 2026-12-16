@@ -73,36 +73,31 @@ export async function loadMeasuredSkills({
     ...graphSections,
   ]);
 
-  const planSkills = plan.skills.filter((node) => !node.removed);
-
-  const planned = new Set(planSkills.map((node) => node.id));
-
-  const leftOut = graphSkills
-    .map((skill) => ({
-      phase: skill.phase,
-      section: getSkillArea({ graph, skill }),
-      skillId: survivorOf(skill.skillId),
-    }))
-    .filter(
-      (skill, index, all) =>
-        !planned.has(skill.skillId) &&
-        all.findIndex((other) => other.skillId === skill.skillId) === index,
-    );
-
-  const skills: MeasuredSkill[] = [
-    ...planSkills.map((node) => ({
+  const skills: MeasuredSkill[] = plan.skills
+    .filter((node) => !node.removed)
+    .map((node) => ({
       areaId: node.areaId,
       memberSkillIds: node.memberSkillIds,
       section: sectionOf.get(node.id) ?? node.sectionTitle,
       skillId: node.id,
-    })),
-    ...leftOut.map((skill) => ({
-      areaId: `phase:${skill.phase}`,
-      memberSkillIds: [skill.skillId],
-      section: skill.section,
-      skillId: skill.skillId,
-    })),
-  ];
+    }));
+
+  const seen = new Set(skills.map((skill) => skill.skillId));
+
+  for (const skill of graphSkills) {
+    const skillId = survivorOf(skill.skillId);
+
+    if (!seen.has(skillId)) {
+      seen.add(skillId);
+
+      skills.push({
+        areaId: `phase:${skill.phase}`,
+        memberSkillIds: [skillId],
+        section: getSkillArea({ graph, skill }),
+        skillId,
+      });
+    }
+  }
 
   return { graph, picks: { examChoices, examSubjects }, plan, skills, survivorOf };
 }

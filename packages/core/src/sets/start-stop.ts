@@ -8,7 +8,6 @@ import { CHECKPOINT_QUESTIONS, SHORT_TRICKSTER_QUESTIONS } from "../checkpoints/
 import { requestStopQuestions } from "../checkpoints/stop-questions";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
-import { type MockShape } from "../exams/mocks/mock-contract";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -16,7 +15,12 @@ import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-tr
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
-import { type SetFacts, loadSetFacts } from "./_utils/set-facts";
+import {
+  type ReadSetBlueprint,
+  type SetFacts,
+  loadSetFacts,
+  startBlueprint,
+} from "./_utils/set-facts";
 import {
   type StartedBlock,
   type StopStart,
@@ -27,6 +31,7 @@ import {
 import { type StopBlockPlan, planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
 import { getStopOpening } from "./_utils/stop-opening";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
+import { writeMockStop } from "./_utils/write-mock-stop";
 import { changedStop, writeStop } from "./_utils/write-stop";
 import { type StartStopInput, type StartStopResult } from "./stop-action-contract";
 
@@ -42,10 +47,14 @@ async function answerChanged({ goal }: Pick<Attempt, "goal">): Promise<StartStop
 async function answerStarted({
   goal,
   input,
+  readBlueprint,
   started,
-}: Pick<Attempt, "goal" | "input"> & { started: StartedBlock }): Promise<StartStopResult> {
+}: Pick<Attempt, "goal" | "input"> & {
+  readBlueprint: ReadSetBlueprint;
+  started: StartedBlock;
+}): Promise<StartStopResult> {
   const [next, block] = await Promise.all([
-    loadGoalNext({ goal, now: new Date(), timeZone: input.timeZone }),
+    loadGoalNext({ goal, now: new Date(), readBlueprint, timeZone: input.timeZone }),
     prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
   ]);
 
@@ -74,34 +83,38 @@ async function planTarget({
   facts,
   goal,
   now,
+  readBlueprint,
   target,
 }: {
   afterWriting: boolean;
   facts: SetFacts;
   goal: Goal;
   now: Date;
+  readBlueprint: ReadSetBlueprint;
   target: Exclude<StopTarget, { kind: "changed" }>;
 }): Promise<StopBlockPlan | "resume" | "changed"> {
   if (target.kind === "stop") {
     return target.stop.saved?.blockId
       ? "resume"
-      : planStopBlock({ afterWriting, facts, goal, now, set: target.set, stop: target.stop });
+      : planStopBlock({
+          afterWriting,
+          facts,
+          goal,
+          now,
+          readBlueprint,
+          set: target.set,
+          stop: target.stop,
+        });
   }
 
-  const next = await buildGoalNext({ client: prisma, facts, goal, now });
+  const next = await buildGoalNext({ client: prisma, facts, goal, now, readBlueprint });
   const review = next.status === "set" ? next.review : null;
 
   if (review?.status === "active") {
     return "resume";
   }
 
-  return review?.status === "todo" ? planReviewBlock({ facts, goal }) : "changed";
-}
-
-function askForMockPaper({ goal, paper }: { goal: Goal; paper: MockShape }): Promise<void> {
-  return writeLearnerChange({ userId: goal.userId }, (tx) =>
-    oweMockPaper({ goal, paper, planned: true, tx }),
-  );
+  return review?.status === "todo" ? planReviewBlock({ facts, goal, readBlueprint }) : "changed";
 }
 
 async function passOver({
@@ -186,13 +199,26 @@ async function answerRefusal({
       return refusal;
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, facts, plan, target });
-    case "preparing":
-      await askForMockPaper({ goal, paper: refusal.paper });
+    case "preparing": {
+      const result = await writeMockStop(
+        { facts, goal, input: attempt.input },
+        async (tx, current) => {
+          await oweMockPaper({ goal: current.goal, paper: refusal.paper, planned: true, tx });
+          return { status: "requested" as const };
+        },
+      );
+
+      if (result.status === "stale") {
+        return changedStop(attempt.input);
+      }
+
+      revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
 
       return {
         status: "writingNeeded",
         writing: { goalId: goal.id, kind: "mock", paper: mockPaperKey(refusal.paper) },
       };
+    }
 
     case "blockFinished":
     case "notFound":
@@ -242,7 +268,8 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   const { setId, stopKey, timeZone } = input;
   const now = new Date();
   const goal = await studyGoalAt({ goal: attempt.goal, now, timeZone });
-  const facts = await loadSetFacts({ goal, now, timeZone });
+  const readBlueprint = startBlueprint(goal);
+  const facts = await loadSetFacts({ currentOnly: true, goal, now, readBlueprint, timeZone });
 
   if (!facts) {
     return { status: "notFound" };
@@ -254,7 +281,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  const plan = await planTarget({ afterWriting, facts, goal, now, target });
+  const plan = await planTarget({ afterWriting, facts, goal, now, readBlueprint, target });
   const unready = await answerUnready({ facts, goal, input, plan, target });
 
   if (unready || plan === "changed") {
@@ -269,7 +296,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   const start: StopStart = {
     afterWriting,
     goal,
-    missions: await loadNewDayMissions({ facts, goal, now }),
+    missions: await loadNewDayMissions({ facts, goal, now, readBlueprint }),
     mockSetup,
     now,
     plan: plan !== "resume" && plan.status === "ready" ? plan : null,
@@ -290,7 +317,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
 
     return refusal.status === "ready"
       ? answerChanged({ goal })
-      : answerRefusal({ attempt, facts, plan, refusal, target });
+      : answerRefusal({ attempt: { ...attempt, goal }, facts, plan, refusal, target });
   }
 
   if (error) {
@@ -311,7 +338,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  return answerStarted({ goal, input, started: outcome });
+  return answerStarted({ goal, input, readBlueprint, started: outcome });
 }
 
 /**

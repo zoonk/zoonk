@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +33,6 @@ import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -54,7 +52,6 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -67,7 +64,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -79,7 +75,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -106,6 +101,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.isReadStep
 import com.zoonk.android.feature.player.engine.lessonMap
@@ -118,7 +114,6 @@ import com.zoonk.android.feature.player.language.PromptAudioBarButton
 import com.zoonk.android.feature.player.language.PromptAudioEffect
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.AskSimpler
@@ -130,6 +125,7 @@ import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenWork
 import com.zoonk.android.feature.player.steps.LocalStepChecked
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
+import com.zoonk.android.feature.player.steps.LocalVisibleAnswer
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
@@ -144,6 +140,8 @@ import com.zoonk.android.feature.player.steps.offersDontKnow
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.player.steps.rememberScreenWork
+import com.zoonk.android.feature.player.steps.standaloneCheck
+import com.zoonk.android.feature.practice.rememberOffline
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -166,7 +164,6 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.RevealPage
-import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
@@ -174,12 +171,12 @@ import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.pickIndex
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.revealPage
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
@@ -196,6 +193,7 @@ import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
 interface LessonPlayerExits {
@@ -281,6 +279,10 @@ fun LessonPlayer(
     val promptStep = shownStep?.takeIf { viewModel.todayChoicesRead }
     language.prompt?.let { PromptAudioEffect(promptStep, state, viewModel.cantTalk, viewModel.cantListen, it) }
     val activity = LocalActivity.current
+    rememberOffline {
+        viewModel.resendUnsaved()
+        viewModel.retryFailedFinish()
+    }
     LifecycleStartEffect(viewModel) {
         viewModel.resume()
         viewModel.resendUnsaved()
@@ -382,6 +384,7 @@ fun LessonPlayer(
                 it.run !is LessonRun.Refused && screen?.primary != null
             }?.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
     val screenKey = screen?.step?.let { "${it.id}:${state?.position}" }
+    val visibleAnswer = remember(screenKey, shown != null) { mutableStateOf<String?>(null) }
     val boardMisses = rememberBoardMisses(screenKey.orEmpty())
     val hasRecap = state != null && remember(state) { state.screenRecap() } != null
     val explains = shown?.explains(lesson.language, boardMisses.value != null, hasRecap) == true
@@ -408,15 +411,13 @@ fun LessonPlayer(
     val told = state?.takeIf { it.phase == LessonPhase.Completed && it.run !is LessonRun.Refused }
     val result = told?.completion?.takeIf { it.status == CompletionStatus.Saved }?.result
     if (told != null && result != null) {
-        val menu: @Composable RowScope.() -> Unit = {
+        val unsaved: @Composable RowScope.() -> Unit = {
             if (viewModel.hasUnsent) UnsavedAnswers()
-            bookmark?.invoke()
-            ScreenMenu(told, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters)
         }
         if (ownEnd ==
             null
         ) {
-            LessonStory(lesson, told, result, ending, viewModel, exits, menu)
+            LessonStory(lesson, told, result, ending, viewModel, exits, unsaved)
         } else {
             OwnEndStory(lesson, told, result, ownEnd, exits)
         }
@@ -424,10 +425,12 @@ fun LessonPlayer(
     }
 
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
+    val standalone = shownStep?.standaloneCheck == true && !hasRecap && !beside
     val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && turnShows,
+        singlePage = standalone,
     ) {
         val docked = beside && spreadShows()
         val help: (@Composable () -> Unit)? =
@@ -532,6 +535,7 @@ fun LessonPlayer(
                     {
                         LessonVerdict(
                             shown = verdict,
+                            visibleAnswer = visibleAnswer.value,
                             next = resultNext(state, verdict.step.id, verdict.result),
                             hyperdriveStreak = screen?.hyperdriveStreak,
                             language = lesson.language,
@@ -558,6 +562,7 @@ fun LessonPlayer(
                         LocalAskSimpler provides
                             simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
                         LocalOptionKeys provides true,
+                        LocalVisibleAnswer provides visibleAnswer,
                     ) {
                         Content(
                             state,
@@ -814,11 +819,17 @@ private fun Content(
                     val turnPageScroll = if (fold == null || reading) scroll else turnScroll
                     // What reveals itself on the turn's page (a card's why) leaves no sliver of the question at its top, as main's.
                     val revealPage = remember(turnPageScroll) { RevealPage(turnPageScroll) }
+                    val checkedBoard =
+                        state.phase == LessonPhase.Feedback &&
+                            (step.isMatchBoard || (step.content as? StepContent.Activity)?.content is CategorizeContent)
+                    LaunchedEffect(checkedBoard) {
+                        if (checkedBoard && !state.reviewing) turnPageScroll.scrollTo(0)
+                    }
                     AnswerAboveBar(
                         turnPageScroll,
                         barHeight,
                         arriving =
-                            !state.reviewing && (state.phase == LessonPhase.Feedback || state.missedTry != null),
+                            !state.reviewing && !checkedBoard && (state.phase == LessonPhase.Feedback || state.missedTry != null),
                     )
 
                     StepColumn(
@@ -848,7 +859,7 @@ private fun Content(
                         ) {
                             work.Page(turn = true) { StepView(step, state, screen, actions, navigator, language, part) }
                         }
-                        HeardWords(state, step)
+                        HeardWords(state, step, viewModel.disputeFor(step.id)?.localTake)
                         if (!reading && offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
                             StrugglePause(step, state.position, touches) { offer() }
                         }
@@ -909,6 +920,16 @@ private fun Notice(
 
     if (!part.showsScreen) return
 
+    if (state.currentStep?.id in viewModel.refusedSteps && state.notice == null) {
+        val message =
+            listOf(
+                stringResource(R.string.mock_answer_not_saved),
+                stringResource(R.string.player_comes_back_at_end),
+            ).joinToString(" ")
+        NoticeLine(R.drawable.ic_cloud_off, message)
+        return
+    }
+
     if (quickCheck != null) {
         Eyebrow(
             text = stringResource(R.string.player_quick_check, count(quickCheck.first + 1), count(quickCheck.second)),
@@ -945,7 +966,7 @@ private fun Notice(
             }
         }
 
-    NoticeLine(icon, text) {
+    NoticeLine(icon, stringResource(text)) {
         if (state.notice == LessonNotice.SkillSkipped && state.phase == LessonPhase.Playing) {
             TextButton(onClick = viewModel::restoreSkill, edge = ButtonEdge.End) { Text(stringResource(R.string.player_turn_back_on)) }
         }
@@ -955,7 +976,7 @@ private fun Notice(
 @Composable
 private fun NoticeLine(
     icon: Int,
-    text: Int,
+    text: String,
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
@@ -970,7 +991,7 @@ private fun NoticeLine(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = stringResource(text),
+            text = text,
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
@@ -1052,13 +1073,13 @@ private fun ActionBar(
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.label.text())) }
+                ) { Text(stringResource(primary.label.actionLabel())) }
             }
         }
     }
 }
 
-private fun PrimaryLabel.text(): Int =
+fun PrimaryLabel.actionLabel(): Int =
     when (this) {
         PrimaryLabel.Check -> R.string.player_action_check
         PrimaryLabel.Confirm -> R.string.player_action_confirm
@@ -1166,13 +1187,14 @@ private fun ScreenMenu(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.settings_preferences_sounds)) },
                     onClick = { viewModel.setSoundsEnabled(!enabled) },
+                    enabled = !viewModel.savingSounds,
                     modifier =
                         Modifier.semantics {
                             role = Role.Switch
                             toggleableState = ToggleableState(enabled)
                         },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
-                    trailingIcon = { Switch(checked = enabled, onCheckedChange = null) },
+                    trailingIcon = { Switch(checked = enabled, onCheckedChange = null, enabled = !viewModel.savingSounds) },
                 )
             }
             scriptSwitch?.let { latin ->

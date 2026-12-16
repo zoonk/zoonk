@@ -3,12 +3,9 @@ import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-chall
 import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
 import { readActiveSubscription } from "../../learner/facts/subscription";
+import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
-import {
-  getPathPhaseStates,
-  isPathLesson,
-  isPathLessonFinished,
-} from "../../plans/path/path-progress";
+import { getPathPhaseStates, isPathLesson } from "../../plans/path/path-progress";
 import { getSession } from "../../users/get-session";
 import { type GoalPathView, type GoalView } from "../goal-contract";
 
@@ -43,8 +40,7 @@ export async function readGoalPathView(projected: GoalView): Promise<GoalPathVie
   const phaseCount = Math.max(projected.plan.phaseCount, ...items.map((item) => item.phase + 1));
   const lessons = items.filter((item) => isPathLesson(item));
 
-  const count = (list: typeof lessons) =>
-    list.reduce((total, item) => total + (item.lessons ?? 1), 0);
+  const counts = countLessonProgress(lessons);
 
   return {
     ...projected,
@@ -55,8 +51,9 @@ export async function readGoalPathView(projected: GoalView): Promise<GoalPathVie
         phaseChallengesRequired: required,
         phases: phaseCount,
       }).current,
-      lessonsDone: count(lessons.filter((item) => isPathLessonFinished(item))),
-      lessonsTotal: count(lessons),
+      lessonsDone: counts.known + counts.studied,
+      lessonsKnown: counts.known,
+      lessonsTotal: counts.total,
       phaseCount,
       ready: projected.plan.ready,
     },

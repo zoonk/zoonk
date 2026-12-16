@@ -85,6 +85,7 @@ export function PlayerChoiceSceneOptions({
   layout = "list",
   onSelect,
   options,
+  pickedCorrect,
   selectedKey,
 }: {
   ariaLabel?: string;
@@ -96,6 +97,7 @@ export function PlayerChoiceSceneOptions({
   layout?: "grid" | "list";
   onSelect: (key: string) => void;
   options: readonly PlayerChoiceSceneOption[];
+  pickedCorrect?: boolean;
   selectedKey: string | null;
 }) {
   const t = useExtracted();
@@ -137,7 +139,9 @@ export function PlayerChoiceSceneOptions({
 
         const result = getOptionResult({
           isChecked,
-          isCorrect: option.isCorrect,
+          isCorrect: isPicked
+            ? (pickedCorrect ?? option.isCorrect)
+            : pickedCorrect !== true && option.isCorrect,
           isGuess,
           isPicked,
         });

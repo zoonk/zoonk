@@ -143,7 +143,7 @@ private fun PatternTableActivity(props: ActivityProps) {
                     fields.choices,
                     label = stringResource(R.string.activities_pattern_endings, activeRow.label),
                     columns = if (fields.choices.size > SHORT_CHOICES) 4 else 3,
-                    modifier = Modifier.alpha(if (props.isChecked) CHECKED_ALPHA else 1f),
+                    modifier = if (props.isChecked) Modifier.alpha(CHECKED_ALPHA).clearAndSetSemantics {} else Modifier,
                 ) { choice ->
                     ActivityTile(
                         picked = !props.isChecked && filled["$active"] == choice,
@@ -445,7 +445,7 @@ private fun CheckedBlank(
 ) {
     val right = chosen != null && chosen == expected
     val colors = MaterialTheme.colorScheme
-    val correction = "${stringResource(R.string.activities_correct_answer)} $stem${expected.orEmpty()}"
+    val correction = stringResource(R.string.activities_correct_answer, stem + expected.orEmpty())
     Text(
         buildAnnotatedString {
             withStyle(

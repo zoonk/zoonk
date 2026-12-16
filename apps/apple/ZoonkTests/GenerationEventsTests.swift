@@ -311,8 +311,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       statuses: ["/v1/generations/run-1": ["running"]])
 
-    try await clients(transport).waitUntilWritten(
-      id: "run-1", token: "t", doneSteps: ["writeWritingPrompt"])
+    try await clients(transport).waitUntilWritten(id: "run-1", token: "t")
 
     let requests = await transport.requests
     XCTAssertEqual(requests, ["/v1/generations/run-1/events?startIndex=0"])

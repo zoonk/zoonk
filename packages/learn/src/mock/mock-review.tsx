@@ -12,7 +12,7 @@ import {
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, CircleDashedIcon, ContrastIcon, XIcon } from "lucide-react";
+import { CheckIcon, CircleIcon, ContrastIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { AnswerPair } from "../_components/answer-pair";
@@ -104,7 +104,7 @@ function useEntryFacts(section: MockSectionView | undefined) {
 }
 
 const OUTCOME_MARKS = {
-  blank: { className: "text-muted-foreground", icon: CircleDashedIcon },
+  blank: { className: "text-muted-foreground", icon: CircleIcon },
   partial: { className: "text-muted-foreground", icon: ContrastIcon },
   right: { className: "text-success-text", icon: CheckIcon },
   wrong: { className: "text-destructive-text", icon: XIcon },
@@ -143,9 +143,12 @@ function ReviewEntryBody({
       <ReviewAnswers entry={entry} labels={labels} />
       {entry.explanation && <ItemText className="text-reading" text={entry.explanation} />}
 
-      <div className="-my-1 flex items-center justify-between gap-3">
+      <div className="-my-1 flex items-center justify-between gap-3 [&>.edge]:me-[max(-16px,calc(-1*var(--edge-pull)))]">
         {entry.citation ? (
-          <ItemCitationNote citation={entry.citation} className="text-muted-foreground flex-1" />
+          <ItemCitationNote
+            citation={entry.citation}
+            className="text-muted-foreground min-w-0 flex-1 wrap-anywhere"
+          />
         ) : (
           <span />
         )}
@@ -179,7 +182,7 @@ function ReviewEntry({
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
           <OutcomeMark outcome={entry.outcome} />
           <ListRowContent>
-            <ListRowTitle className="font-normal">
+            <ListRowTitle className="line-clamp-2 font-normal text-wrap in-aria-expanded:line-clamp-none">
               <ItemLine text={entry.question} />
             </ListRowTitle>
             <span className="sr-only">

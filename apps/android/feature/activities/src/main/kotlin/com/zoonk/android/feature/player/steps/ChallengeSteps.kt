@@ -79,10 +79,13 @@ import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.richtext.rememberMathWords
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepChallengeContent.Variant
@@ -206,7 +209,7 @@ private fun ChallengeIntro(
                         ChallengeAvatar(name, slot)
                         Column {
                             Text(name, style = MaterialTheme.typography.labelLarge)
-                            if (!slot.ai) {
+                            if (!slot.ai && name != slot.role) {
                                 Text(
                                     names.fill(slot.role),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -245,8 +248,14 @@ private fun ChallengeConversation(
     val upcoming = (progress as? ChallengeProgress.Deciding)?.walk?.node
     val upcomingVisual = remember(upcoming?.visual) { upcoming?.visual?.recode<StepVisual, LessonVisual>() }
 
+    val words = rememberMathWords()
+
     fun said(message: ChallengeMessage): String =
-        resources.getString(R.string.player_challenge_said, names.names[message.from] ?: message.from, plainText(names.fill(message.text)))
+        resources.getString(
+            R.string.player_challenge_said,
+            names.names[message.from] ?: message.from,
+            plainText(names.fill(message.text), words),
+        )
 
     // A new decision comes into view with its chart when both fit, and from the chart's top when they don't.
     LaunchedEffect(moves.size) {
@@ -508,7 +517,7 @@ private fun ChallengeMessageView(
 ) {
     val slot = slots.firstOrNull { it.id == message.from }
     val name = names.names[message.from] ?: message.from
-    val role = slot?.takeUnless { it.ai }?.let { names.fill(it.role) }
+    val role = slot?.takeUnless { it.ai || name == it.role }?.let { names.fill(it.role) }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChallengeAvatar(name, slot)
@@ -669,7 +678,7 @@ private fun ChallengeDebriefView(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.bringIntoViewRequester(top), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
+            StepTitle(
                 stringResource(
                     if (content.variant ==
                         Variant.WHAT_IF
@@ -679,8 +688,6 @@ private fun ChallengeDebriefView(
                         R.string.player_challenge_complete
                     },
                 ),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
             )
             outcome?.let {
                 RichText(
@@ -706,7 +713,7 @@ private fun ChallengeDebriefView(
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                             },
-                        shape = MaterialTheme.shapes.small,
+                        shape = MaterialTheme.shapes.chip,
                     ) {
                         Text(
                             names.fill(skill.name),

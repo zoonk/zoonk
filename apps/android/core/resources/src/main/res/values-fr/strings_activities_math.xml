@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "54a483c6906370568ced1370e1466ff3659afcdbe00261be4a7253ae8f5f8c4d",
   "activities_math_balance_level": "b26bfb54460ef0852f5af1e55e65f6dd602f866da417c469a358e6bb545c484d",
   "activities_math_balance_next": "8cd6393f96e5939c164d546619e5accdd7c6232f98dbcdb9d75bb8903e63e41f",
-  "activities_math_balance_not_quite": "a180cb806efd0ec233f2c0a105f6332ff8576030c8fce90bca2924a5d4c8f55b",
   "activities_math_balance_pick_move": "18538c18b58316680da9761a33f9033f7129935cb03bc7777ad7182af495b7ed",
   "activities_math_balance_right_heavier": "a79b86766f759ccc2271962729ad1b1e2f642dc52d3440e07164cf5736b4245b",
   "activities_math_balance_right_side": "1e7bfadc54226330601d74aed042d6aa65ae9cebff233499f87bc533005302a5",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "fd4a2b0e3332a3ff5c53a34266ee481d013b0968355bc655d458cf701a09a201",
   "activities_math_formula_before_curve": "7ac3627b307a865553170d3f6968ae471c5aa3a5d65826cc3867098e2939fb4e",
   "activities_math_formula_compared": "b6ce4f2ac12fc3c58cc287c7408fea25f9809689510b97b7653d82101a21e113",
-  "activities_math_formula_comparison": "4f865a337da22c8693a4359a1a2fe33ddbd233a7459f28f3b015f85ed619d267",
+  "activities_math_formula_comparison": "49ab49b82ec63bf2a9f142ccbfbbb1b62bddc6c70c73f755517c915d13c015f5",
   "activities_math_formula_description": "2f72a5befc7298fd46f28680d7788167592807a8edd4ecf244fffa140c14e45e",
   "activities_math_formula_from_start": "5e1de989d0d0604e10b8b684fa12fc4be9f076b9407c42474bc6b0e63adb24b2",
   "activities_math_formula_no_what_ifs": "3c355f83cd32e8526ad4d912607fdf391fdb358944bd0fc66afc4c53c69a0bea",
@@ -69,8 +68,8 @@
   "activities_math_sampling_running": "30db86bb32b05cfde431a545329364e5b8f6a638f25eb3edccc10a0f1add6a89",
   "activities_math_sampling_shrinks": "5c8b70737a7928beb31bb54fe9350833fa8d725a631c31a3dfaed409cfb6f00c",
   "activities_math_sampling_size": "d19eb9b9e022d94ebce77a04764b45a1b125d9ab84dbac0a07f0fbf63f01bb31",
-  "activities_math_sampling_slider_value": "0f0f1acf7e14641bf1a2f4df24f7f593d94af16c06ec5e780d270b0b1b0a956a",
-  "activities_math_sampling_summary": "f0b5370955c94539dccc5e1dc0e0dcf2ce1f077d55100812c5c5bb925062ea6a",
+  "activities_math_sampling_slider_value": "aca75953e0253174298c07116c5163747d6fd88e2f7e453c9deb4de6aee6513a",
+  "activities_math_sampling_summary": "b7b3525a05ccff8262be8705a53deb10e3f1f2c0aaaa87875b9aab047dcb359c",
   "activities_math_sampling_truth": "4cffdaf4ce6aed92c1c02a27c25ce0612be86b9fc789050ebe889bff7edc4deb",
   "activities_math_sampling_within": "91f66b9a7d4c04adcfb02b3a6d230b8563eab9fc5c2d4ea0d7ecd46a4e43fc85"
 }
@@ -132,8 +131,6 @@
     <string name="activities_math_balance_left_heavier">Le plateau de gauche est plus lourd.</string>
     <string name="activities_math_balance_right_heavier">Le plateau de droite est plus lourd.</string>
     <string name="activities_math_balance_heavier">Plus lourd</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Ce n’est pas ça :</string>
     <string name="activities_math_balance_left_side">Côté gauche</string>
     <string name="activities_math_balance_right_side">Côté droit</string>
     <string name="activities_math_balance_take_left">Retirer du plateau gauche : %1$s</string>
@@ -160,11 +157,11 @@
     <string name="activities_math_sampling_within">%1$s des échantillons se situent dans une marge de</string>
     <string name="activities_math_sampling_size">Taille de l’échantillon</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
-    <string name="activities_math_sampling_summary">%1$s échantillons de %2$s issus de %3$s. La valeur réelle est de %4$s ; 95%% des échantillons ont donné une valeur entre %5$s et %6$s.</string>
+    <string name="activities_math_sampling_summary">%1$s échantillons de %2$s issus de %3$s. La valeur réelle est de %4$s ; 95 %% des échantillons ont donné une valeur entre %5$s et %6$s.</string>
     <string name="activities_math_sampling_range">%1$s à %2$s</string>
     <string name="activities_math_sampling_truth">Valeur réelle : %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
-    <string name="activities_math_sampling_slider_value">%1$s. 95%% des échantillons se situent dans une marge de %2$s.</string>
+    <string name="activities_math_sampling_slider_value">%1$s. 95 %% des échantillons se situent dans une marge de %2$s.</string>
     <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">%1$s échantillons de %2$s</string>
     <string name="activities_math_sampling_running">Tirage de l’échantillon %1$s sur %2$s…</string>

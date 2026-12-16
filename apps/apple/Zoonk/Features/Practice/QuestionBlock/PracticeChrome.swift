@@ -4,6 +4,12 @@ enum PracticeLayout {
   static let readableWidth: CGFloat = 680
 }
 
+func questionProgressLabel(_ current: Int, of total: Int) -> Text {
+  Text(
+    "Question \(current) of \(total)", tableName: "Practice",
+    comment: "VoiceOver label of a run's progress: the question in view and how many there are.")
+}
+
 private enum PracticeTaskKind {
   case spread
   case result
@@ -62,8 +68,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
 
   var body: some View {
     // A top bar around nothing takes the page's free height, so a screen without segments gets none.
-    if let segmentsBar {
-      layout.taskSegmentsBar(segmentsBar)
+    if let segments, !segments.isEmpty {
+      layout.taskProgressBar(segmentsBar(segments))
     } else {
       layout
     }
@@ -106,15 +112,20 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
-  private var segmentsBar: TaskSegments? {
-    guard let segments, !segments.isEmpty else { return nil }
-
-    return TaskSegments(
-      segments: segments,
-      label: Text(
-        "Question \(min(index + 1, segments.count)) of \(segments.count)", tableName: "Practice",
-        comment:
-          "VoiceOver label of a run's progress: the question in view and how many there are."))
+  private func segmentsBar(_ segments: [TaskSegment]) -> some View {
+    let current = min(index + 1, segments.count)
+    let label = questionProgressLabel(current, of: segments.count)
+    return HStack(spacing: 12) {
+      if segments.count > 40 {
+        Meter(value: Double(index), total: Double(segments.count), height: 4)
+      } else {
+        TaskSegments(segments: segments, label: label)
+      }
+      Text(verbatim: "\(current) / \(segments.count)")
+        .typeStyle(.data).monospacedDigit().foregroundStyle(.mutedForeground).fixedSize()
+    }
+    .accessibilityElement()
+    .accessibilityLabel(label)
   }
 
   @ViewBuilder private var actionsBar: some View {
@@ -231,8 +242,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
 }
 
 struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
-  @Environment(\.stacksContent) private var isStacked
-  @Environment(\.windowWidth) private var windowWidth
+  @Environment(\.isWideBar) private var isWide
 
   let readableWidth: CGFloat
   let spacing: CGFloat
@@ -244,8 +254,6 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   @ViewBuilder let header: () -> Header
   @ViewBuilder let content: () -> Content
   @ViewBuilder let actions: () -> Actions
-
-  private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
 
   var body: some View {
     ScrollingPage(
@@ -490,6 +498,38 @@ struct PracticeSecondaryButton: View {
   }
 }
 
+struct PracticeNotSureButton: View {
+  let drill: PracticeDrill?
+  var question: PracticeQuestion?
+  var netScored = false
+  var freeResponse = false
+  let isBusy: Bool
+  let isDisabled: Bool
+  let action: () -> Void
+
+  private var title: LocalizedStringResource {
+    if drill?.kind == .noGuessing {
+      return LocalizedStringResource("I’m not sure", table: "Practice")
+    }
+    if netScored { return LocalizedStringResource("Leave blank", table: "Practice") }
+    return LocalizedStringResource("I don’t know yet", table: "Practice")
+  }
+
+  var body: some View {
+    let noGuessing = drill?.kind == .noGuessing
+    let canLeaveBlank = netScored && question?.format != .trueFalse
+    if noGuessing || canLeaveBlank || question?.format == .typed || question?.checksEachPair == true
+      || freeResponse
+    {
+      QuestionDontKnowButton(
+        title: title,
+        isBusy: isBusy, isDisabled: isDisabled, action: action
+      )
+      .practiceFocus(.notSure)
+    }
+  }
+}
+
 /// Main's `QuestionDontKnow`: the quieter of a question's two answers, its words alone and, on a
 /// phone's bar, with tighter padding, so the main action beside it keeps the larger part of the row.
 struct QuestionDontKnowButton: View {
@@ -535,6 +575,7 @@ struct PracticeSaveError: View {
     }
     .typeStyle(.body)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .onReconnect(retry)
   }
 }
 
@@ -545,16 +586,19 @@ struct SaveFailureNotice<Line: View>: View {
   @ViewBuilder var line: (LocalizedStringResource) -> Line
 
   var body: some View {
-    let isRepeated = failures > 1
+    let online = DeviceConnection.shared.online
+    let isRepeated = online && failures > 1
     VStack(alignment: .leading, spacing: 4) {
       line(
         isRepeated
           ? LocalizedStringResource(
             "Still not going through. You can come back later.", table: "Practice")
-          : firstMessage)
+          : online ? firstMessage : LocalizedStringResource("Connection lost", table: "Onboarding"))
 
       if isRepeated {
-        SaveFailureReportButton(action: onReport)
+        ReportProblemItem(action: onReport)
+          .buttonStyle(.ghost.onEdge(.leading))
+          .controlSize(.small)
       }
     }
     .reportsShownFailure(.answers)
@@ -564,7 +608,7 @@ struct SaveFailureNotice<Line: View>: View {
 extension SaveFailureNotice {
   static var answersKept: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't go through. Your answers are kept.", table: "Practice"
+      "Not saved yet", table: "Player"
     )
   }
 }
@@ -681,8 +725,7 @@ struct PracticeRedirect: View {
   let open: () -> Void
 
   var body: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    PageLoading()
       .onAppear(perform: open)
   }
 }
@@ -704,11 +747,11 @@ struct PracticeLoadFailureView: View {
         Label {
           if error == .network {
             Text(
-              "You're offline", tableName: "Practice",
+              "You’re offline", tableName: "Practice",
               comment: "Title when a practice screen can't load offline.")
           } else {
             Text(
-              "This didn't load", tableName: "Practice",
+              "This didn’t load", tableName: "Practice",
               comment: "Title when a practice screen can't load.")
           }
         } icon: {

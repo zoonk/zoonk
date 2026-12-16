@@ -14,7 +14,7 @@ A test costs CI time, can flake and changes with the code it pins, and once writ
 - **One test for each such break:** list how the change can go wrong this way (a rule's edge that loses or double-counts, such as a tie, a missing value or a second document; a write and whatever reads it back, an export included; the plan or setting it must respect), and make sure one test fails for each. A case that guards a different break is no duplicate, even when it runs the same code.
 - **At the lowest layer that owns the decision:** not again in a wrapper, at each caller, in a flow test of what a unit test already fails for, or in Main, Apple and Android when core or the API decides it. A race or a "once" claim is tested once, at the capability that claims. A seam no lower layer can see, such as a cache the write must refresh, gets its one test where it shows.
 - **Extend before you add:** a row or an assertion in the test that already covers the behavior.
-- **A test that proves a fix,** from a review, an attack or a learner, is committed only when it answers the question above and no test already fails for the bug. Otherwise [`pnpm pr:prove`](../zoonk-commit/references/capture.md#both-sides-from-one-command) runs it uncommitted on both sides as the proof.
+- **A test that proves a fix,** from a review, an attack or a learner, is committed only when it answers the question above and no test already fails for the bug. Otherwise run it once, failing before the fix and passing after, and leave it out of the commit and the PR.
 - **Weigh the whole change:** `pnpm verify:diff` names one whose test lines pass half its source; ask each test the question before you commit.
 
 ## Choose coverage

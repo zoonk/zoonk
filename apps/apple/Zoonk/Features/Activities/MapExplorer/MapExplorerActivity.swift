@@ -40,7 +40,7 @@ private struct MapExplorerDrawing<Content: View>: View {
       content(map, baseMap.places)
     } else {
       Text(
-        "This map can't be shown. Continue to the next screen.", tableName: "Activities"
+        "This map can’t be shown. Continue to the next screen.", tableName: "Activities"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -442,7 +442,7 @@ private enum MapWords {
       Text("Borders are simplified.", tableName: "Activities")
     case "london-1854":
       Text(
-        "Simplified street plan, after John Snow's 1854 map.", tableName: "Activities")
+        "Simplified street plan, after John Snow’s 1854 map.", tableName: "Activities")
     default: nil
     }
   }

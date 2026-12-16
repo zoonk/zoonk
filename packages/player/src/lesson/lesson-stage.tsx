@@ -1,6 +1,8 @@
 "use client";
 
 import { AnswerFeelContext } from "@zoonk/learn/_components/answer-feel";
+import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
+import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
@@ -12,7 +14,7 @@ import { OrientationStrip } from "./_components/orientation-strip";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
-import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
+import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -41,6 +43,12 @@ export function LessonScreenFrame({
     >
       {children}
     </div>
+  );
+}
+
+function showsSortedBoard(step: PlayableLibraryStep) {
+  return (
+    checksEachPair(step) || (step.kind === "activity" && step.content.template === "categorize")
   );
 }
 
@@ -73,6 +81,9 @@ export function LessonStage({
   const result = state.results[step.id] ?? missedTry ?? undefined;
   const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
+  const isFreshCheck = isChecked && !state.reviewing;
+  const checkedBoard = isFreshCheck && showsSortedBoard(step);
+
   const feel = useMemo(
     () => ({
       arrives: isShown && !state.reviewing,
@@ -97,6 +108,7 @@ export function LessonStage({
       {isShown && <LessonNotice />}
 
       <LessonScreenFrame turn={turn}>
+        {checkedBoard && <RevealWhenShown fromTop />}
         <AnswerFeelContext value={feel}>
           <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
         </AnswerFeelContext>
@@ -104,16 +116,22 @@ export function LessonStage({
 
       {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
         <PlayerContentFrame className="pb-6">
-          <LessonSpokenWords heard={result.heard} language={step.content.language} />
+          <LessonSpokenWords
+            heard={result.heard}
+            language={step.content.language}
+            key={result.dispute?.takeId}
+            take={localTake(result.dispute, isFreshCheck)}
+          />
         </PlayerContentFrame>
       )}
 
-      {isShown && !isChecked && !isLanguageStep(step) && (
-        <LessonCitation citation={step.citation} />
+      {isShown && (
+        <>
+          {!isChecked && !isLanguageStep(step) && <LessonCitation citation={step.citation} />}
+          <LessonRecapRow />
+          <UpcomingPictures steps={getUpcomingSteps(state)} />
+        </>
       )}
-
-      {isShown && <LessonRecapRow />}
-      {isShown && <UpcomingPictures steps={getUpcomingSteps(state)} />}
     </div>
   );
 }

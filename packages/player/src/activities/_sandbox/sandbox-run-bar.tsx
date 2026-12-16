@@ -49,7 +49,7 @@ export function useRunProblem({
         tone: "neutral",
       };
     case "unavailable":
-      return { text: t("We couldn't run your code."), tone: "neutral" };
+      return { text: t("We couldn’t run your code."), tone: "neutral" };
     case "tooLong":
       return {
         text: t("This program is too long to run. Shorten it and try again."),
@@ -58,7 +58,7 @@ export function useRunProblem({
     case null:
       return runtimeStatus === "failed"
         ? {
-            text: t("{runtime} didn't load. Check your connection and try again.", {
+            text: t("{runtime} didn’t load. Check your connection and try again.", {
               runtime: runtimeName,
             }),
             tone: "neutral",
@@ -138,7 +138,7 @@ function ResetPlace({
   }
 
   return (
-    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-start">
+    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-stretch [&>div>button]:w-full">
       {onReset && (
         <Button
           aria-hidden={isSwapped || undefined}
@@ -202,7 +202,7 @@ export function SandboxRunBar({
   const t = useExtracted();
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 *:grow">
       {needsRetry({ problem, runtimeStatus }) ? (
         <Button
           disabled={isLocked}

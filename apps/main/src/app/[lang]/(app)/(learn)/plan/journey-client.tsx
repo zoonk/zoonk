@@ -4,13 +4,13 @@ import {
   renameGoalAction,
   setGoalStatusAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
 import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
-import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
@@ -27,7 +27,6 @@ import {
   type JourneyLinks,
   JourneyScreen,
   type JourneyStanding,
-  type PlanActions,
   type PlanEnd,
   type PlanTutor,
 } from "@zoonk/learn/journey/journey-screen";
@@ -35,13 +34,8 @@ import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-a
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
 import { currentVisit } from "@zoonk/utils/page-visit";
-import {
-  changePlanAction,
-  chooseExamOptionAction,
-  choosePlanToolsAction,
-  decidePlanAction,
-  previewPlanChangeAction,
-} from "./journey-actions";
+import { useState } from "react";
+import { usePlanActions } from "./use-plan-actions";
 
 function useGoalStatus({
   goalId,
@@ -51,8 +45,11 @@ function useGoalStatus({
   status: GoalStatusControl["status"];
 }): GoalStatusControl {
   const router = useRouter();
+  const [limited, setLimited] = useState(false);
 
   return {
+    activeGoals: <LearnGoalMenu activeOnly />,
+    limited,
     onRename: (displayName) => renameGoalAction(goalId, displayName),
     onSetStatus: async (next) => {
       const here = next === "archived" ? openingHere() : stayingHere();
@@ -63,6 +60,10 @@ function useGoalStatus({
       }
 
       const outcome = answered.answer;
+
+      if (next === "active") {
+        setLimited(outcome === "limitReached");
+      }
 
       if (outcome === "saved" && next === "archived") {
         router.push("/today");
@@ -78,11 +79,21 @@ function useGoalStatus({
 
 type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
 
-export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
+export function JourneySetupClient({
+  goalId,
+  goalStatus,
+  goalTitle,
+  stage,
+}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
   const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (
-    <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
+    <JourneySetup
+      stage={stage}
+      continueHref={`/start/${goalId}`}
+      goalStatus={status}
+      goalTitle={goalTitle}
+    />
   );
 }
 
@@ -198,28 +209,6 @@ function getCertificatesView(
     href: earned.length > 1 ? "/certificates" : getCertificatePath(first.code),
     locked: earned.some((certificate) => certificate.locked),
     several: earned.length > 1,
-  };
-}
-
-function usePlanActions(goalId: string): PlanActions {
-  const router = useRouter();
-
-  return {
-    adviseOnBases: () => getGoalBasesAdvice(goalId),
-    change: changePlanAction.bind(null, goalId),
-    chooseExamOption: chooseExamOptionAction.bind(null, goalId),
-    chooseTools: async (input) => {
-      const here = currentVisit();
-      const chosen = await choosePlanToolsAction(goalId, input);
-
-      if (chosen === true && here()) {
-        router.refresh();
-      }
-
-      return chosen;
-    },
-    decide: decidePlanAction.bind(null, goalId),
-    preview: previewPlanChangeAction.bind(null, goalId),
   };
 }
 

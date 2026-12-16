@@ -672,7 +672,6 @@ describe("a learn goal's opening", () => {
       course: { key: opening.graph.courses[0]?.key, title: opening.graph.courses[0]?.title },
       description: opening.skill.description,
       key: opening.skill.key,
-      level: opening.skill.level,
       name: opening.skill.name,
     });
 
@@ -898,7 +897,6 @@ describe("a learn goal's opening", () => {
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].firstSkill).toMatchObject({
       course: { title: course.title },
-      level: "overview",
       name: skill.name,
     });
 

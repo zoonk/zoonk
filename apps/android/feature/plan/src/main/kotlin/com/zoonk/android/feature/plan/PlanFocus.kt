@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +46,7 @@ import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAreasInner
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 /** An area the learner can put depth on, with the options the exam counts inside it. */
@@ -106,7 +111,8 @@ internal fun ColumnScope.ChooseFocusBody(
     val unchanged = answer?.status == PathChangeResult.Status.UNCHANGED
     // Main's `onRefused`: the plan changed while the sheet was open, so the picks start again from the plan as it is now.
     val refused = save != null && edits.sheetRefused(save)
-    val chosen = picked?.takeUnless { refused } ?: current
+    val requested = picked.orEmpty()
+    val chosen = picked?.takeUnless { refused || unchanged } ?: current
     val pending = edits.isPending(PlanPart.Focus)
     val focusTest = page.plan.focusTest
     val removes = chosen.isEmpty() && current.isNotEmpty()
@@ -138,13 +144,13 @@ internal fun ColumnScope.ChooseFocusBody(
             }
         },
         actions = {
-            if (unchanged && chosen.isNotEmpty()) FocusNote(stringResource(R.string.plan_focus_already_in, joinList(chosen)))
+            if (unchanged && requested.isNotEmpty()) FocusNote(stringResource(R.string.plan_focus_already_in, joinList(requested)))
             if (refused) FocusNote(stringResource(R.string.plan_focus_refused))
             Button(
                 busy = pending,
                 onClick = { save() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = chosen.toSet() != current.toSet() && !unchanged,
+                enabled = chosen.toSet() != current.toSet(),
             ) { Text(stringResource(if (removes) R.string.plan_remove_focus else R.string.plan_save)) }
             if (save != null && !refused && edits.sheetFailed(PlanPart.Focus, save)) SaveFailedText()
         },
@@ -201,12 +207,17 @@ private fun AreaChoice(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    val row = remember { BringIntoViewRequester() }
     val ink = { color: Color -> if (enabled) color else color.disabledEmphasis() }
 
     Surface(
         checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = Modifier.fillMaxWidth().semantics { role = Role.Checkbox },
+        onCheckedChange = { next ->
+            onCheckedChange(next)
+            scope.launch { row.bringIntoView() }
+        },
+        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(row).semantics { role = Role.Checkbox },
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
         color = if (checked) MaterialTheme.zoonk.selectedTint else Color.Transparent,

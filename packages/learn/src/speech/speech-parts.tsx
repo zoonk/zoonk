@@ -40,7 +40,7 @@ export function withoutFailure(state: SpokenAudioState): SpokenAudioState {
   return state.status === "failed" ? { status: "idle" } : state;
 }
 
-export function canRetrySpeech(limit: HelpLimit | null): boolean {
+function canRetrySpeech(limit: HelpLimit | null): boolean {
   return !limit || limit.status === "slowDown";
 }
 
@@ -87,9 +87,9 @@ export function SpeechFailedNote({
 
       {(text || !limit) && (
         <p className="text-muted-foreground">
-          {!limit && t("The audio didn't play.")}
+          {!limit && t("The audio didn’t play.")}
           {!limit && space}
-          {text && t("Here's what it says:")}
+          {text && t("Here’s what it says:")}
         </p>
       )}
 

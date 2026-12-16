@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "29a3c3f70e1473d406a2db54687177cd202d6b3635f3fe88500ceef8de09a27c",
   "activities_math_balance_level": "41c1a9c655e64d2a76abad26d54728678212ceab553afd2fb24ee46e7e10c9ee",
   "activities_math_balance_next": "f47d3922990c46a9c514dfeb067291723ab32cdff200d853a804367b85c7411a",
-  "activities_math_balance_not_quite": "b093e0fad0fcd0f15e3c2f2936ebc65490097b35bb08bdb025edc9c12956683b",
   "activities_math_balance_pick_move": "c4d64ad3d79ac3edf69407d223f46e61ac71c69add04f6e985bdd69ff705d760",
   "activities_math_balance_right_heavier": "7ff572474b07a9f37f3c4ac08d92dd3f143c52ce2058278ccd6dfda584ac30b5",
   "activities_math_balance_right_side": "2b537cac8f4cf990a71b93e94f3461d33dff1d760b447ebc2988f63d1bf0e4ea",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "510a6fcfec62a9c1f64f8ac07a2f14a4666d74d435b3edeeb2dea4af6fa6ff2d",
   "activities_math_formula_before_curve": "9566386d8548d0fa0ff0eb708cdef97ef128e4f5db3f3d5cd386e564c3d6deb3",
   "activities_math_formula_compared": "3be8c6de644dd787e908779de54076939cd414789d55a0893fd7d6349da82b27",
-  "activities_math_formula_comparison": "377db3a83c907c3e0f15cb0495bbf91ab4f163fc68b11646f2a7e7d476ff209c",
+  "activities_math_formula_comparison": "9618fe88750d38697c8195e82257950ebf605af96af00cfe7af12febcc95ffc2",
   "activities_math_formula_description": "287b94f12606a1c9349da77d512bc23a9550a320db0d42af2a47ed0c5763b986",
   "activities_math_formula_from_start": "21f5cce2c245400c0255d9526d5d58dd6f6f94b3f0a9590e3af92817aa8600ab",
   "activities_math_formula_no_what_ifs": "74aef646f42eaa066a9a107140040fc57240a38f6bbc592214d8b90c32dfabd6",
@@ -130,8 +129,6 @@
     <string name="activities_math_balance_left_heavier">왼쪽 접시가 더 무거워요.</string>
     <string name="activities_math_balance_right_heavier">오른쪽 접시가 더 무거워요.</string>
     <string name="activities_math_balance_heavier">더 무거움</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">맞지 않아요:</string>
     <string name="activities_math_balance_left_side">왼쪽</string>
     <string name="activities_math_balance_right_side">오른쪽</string>
     <string name="activities_math_balance_take_left">왼쪽에서 빼기: %1$s</string>

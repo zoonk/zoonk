@@ -55,3 +55,11 @@ export function getComposerAvailability({
     createNavigationError,
   };
 }
+
+export function showsTutorCards(question: LessonQuestionResource) {
+  return Boolean(question.answer) || question.status !== "running";
+}
+
+export function hasTutorOffer(question: LessonQuestionResource) {
+  return showsTutorCards(question) && (question.toolOffer !== null || question.planChange !== null);
+}

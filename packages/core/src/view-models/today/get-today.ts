@@ -15,7 +15,7 @@ import {
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getNextMidnight } from "../../learner/_utils/local-time";
 import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
-import { readGoalMissions, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
+import { readGoalMissionPicks, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -33,6 +33,7 @@ import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
+import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalNext } from "../../sets/set-contract";
 import { type TodayAdmission, admitToday } from "./_utils/admit-today";
 import { loadOpenExamChoice } from "./_utils/open-exam-choice";
@@ -155,9 +156,9 @@ async function readAdmittedToday({
   const goal = { ...owned.goal, timezone: zone };
   const today = getActivityDay({ finishedAt: now, goal });
 
-  const [next, missions, week, progress, notices, firstSetFinished] = await Promise.all([
+  const [next, picks, week, progress, notices, firstSetFinished] = await Promise.all([
     readGoalNext(userId, id, zone),
-    readGoalMissions(userId, id, zone),
+    readGoalMissionPicks(userId, id, zone),
     readLearnerWeek(userId, toIsoDate(today)),
     loadProgress({ now, owned, timeZone: zone, today }),
     loadNotices({ goal, today }),
@@ -181,7 +182,7 @@ async function readAdmittedToday({
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
       lessonStatus,
-      missions,
+      missions: toGoalMissions({ goalId: id, next, picks }),
       next,
       notice: pickGoalTodayNotice({ ...shown, focusTest, practice }),
       progress,

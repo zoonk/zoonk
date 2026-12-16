@@ -18,12 +18,8 @@ struct SettingPicker<Value: Hashable, Options: View>: View {
       }
       .pickerStyle(.inline)
     } label: {
-      ListRow(title) {
-        Image(systemName: systemImage)
-      } trailing: {
-        shown
-      }
-      .disclosureSelect()
+      SettingRowLabel(title: title, systemImage: systemImage, value: shown)
+        .disclosureSelect()
     }
     .buttonStyle(.plain)
     .accessibilityRepresentation {
@@ -31,6 +27,26 @@ struct SettingPicker<Value: Hashable, Options: View>: View {
         options
       } label: {
         title
+      }
+    }
+  }
+}
+
+struct SettingRowLabel: View {
+  let title: Text
+  let systemImage: String
+  let value: Text
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      ListRow(title) {
+        RowSymbol(systemImage)
+      } trailing: {
+        value.typeStyle(.meta.monospacedDigit())
+      }
+
+      ListRow(title, description: value.monospacedDigit()) {
+        RowSymbol(systemImage)
       }
     }
   }

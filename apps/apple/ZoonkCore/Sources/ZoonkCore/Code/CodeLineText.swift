@@ -7,6 +7,7 @@ import Foundation
 /// level keeps its own depth and a short word never splits. Below that, the indentation still gets
 /// a third of the width.
 public enum CodeIndent {
+  public static let continuation: CGFloat = 2
   public static let codeRoom: CGFloat = 10
 
   public static func step(deepest: Int, column: CGFloat, across width: CGFloat?) -> CGFloat {
@@ -18,8 +19,8 @@ public enum CodeIndent {
     return min(column, room / CGFloat(deepest))
   }
 
-  public static func rows(indent: Int, hang: Int = 0, step: CGFloat, column: CGFloat) -> CGFloat {
-    CGFloat(indent) * step + CGFloat(hang) * column
+  public static func rows(indent: Int, step: CGFloat, column: CGFloat) -> CGFloat {
+    CGFloat(indent) * step + continuation * column
   }
 }
 

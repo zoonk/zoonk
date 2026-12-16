@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { handedInSql } from "../../mocks/_utils/handed-in-mock";
 import { type MockResult } from "../../mocks/mock-contract";
 
 type CalibrationTotals = {
@@ -26,7 +27,7 @@ export async function loadExamCalibration({
       sum((result #>> '{calibration,unsure,answered}')::numeric)::float8 AS "unsureAnswered",
       sum((result #>> '{calibration,unsure,right}')::numeric)::float8 AS "unsureRight"
     FROM mock_exams
-    WHERE goal_id = ${goalId}::uuid AND status = 'finished' AND finished_at IS NOT NULL
+    WHERE goal_id = ${goalId}::uuid AND ${handedInSql} AND finished_at IS NOT NULL
       AND jsonb_typeof(result #> '{calibration,blankingGain}') = 'number'
       AND jsonb_typeof(result #> '{calibration,sure,answered}') = 'number'
       AND jsonb_typeof(result #> '{calibration,sure,right}') = 'number'

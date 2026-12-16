@@ -3,7 +3,6 @@
 {
   "ceremony_belt": "318fd3d2a9fbacd62a1cf8f1cc835f485c58fcf91a6450d630075e056421c6d7",
   "ceremony_belt_detail": "69171dbe24d9e4fd1deab8772d5e0ad59892bf75a1624821b25c4669399421ec",
-  "ceremony_belt_reached": "cde99e88218124cc84c73d70389408dac97ce54aa32fa1b42f41a7a3651a240b",
   "ceremony_glasses_aviator": "23c26cf8aa7ab7ba9e2b0b9730e5bea7708766bfe26ea933663dd8b2c258d7a4",
   "ceremony_glasses_aviator_detail": "a10a09aed49e50ea40c801b0d0a7069105d02d72bcdb2bdf9a3a23e9e80bcafc",
   "ceremony_glasses_cat_eye": "797c891541b105e503946f591cb6c1ac83812611e4dc65ac67908a1b569e3b50",
@@ -21,7 +20,7 @@
   "ceremony_glasses_hexagon": "c7809a45ad559149217b3f7b590ae9e1dda194a3ddb8255352fa3925ce03d93e",
   "ceremony_glasses_hexagon_detail": "4dd2eaaad96492a4ed9db67bf2491d2c56b18c5b30753a4da74c17de58095a10",
   "ceremony_glasses_monocle": "231a085cfa03c17162ca66da4f093848a466b28589afbb364871eb57870b9e4c",
-  "ceremony_glasses_monocle_detail": "42331bbcf185c5a371d8825ced699fc1f8ec8f3a338c284fbfc2b377e11abbfe",
+  "ceremony_glasses_monocle_detail": "84df2c0c6d5fd853142a67cfeeb2692274369e3222e7202811cd4ee5b0dc6310",
   "ceremony_glasses_new": "e4f7e8e4144f645b464f399cebcce3478f5243f70c3ba5f70bd16303a06bfca9",
   "ceremony_glasses_new_detail": "db6ada4eec424a0bb83de57205a6da82311a671c0f89b54cd3ff7f5fbaa5f56d",
   "ceremony_glasses_retro": "8954477724f346219addee6fc08ebb15f9aa8d4eb1ab60832f715d17dac05fa6",
@@ -44,7 +43,6 @@
     <string name="ceremony_belt">¡%1$s!</string>
     <string name="ceremony_new_belt">¡Un nuevo cinturón!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">Alcanzaste %1$s de Poder Mental aprendiendo.</string>
     <string name="ceremony_belt_detail">Lo ganaste con tu Poder Mental.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">¡%1$s creció!</string>
