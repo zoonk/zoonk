@@ -1,6 +1,6 @@
 "use client";
 
-import { type NoGlyph } from "@zoonk/ui/components/enter-button";
+import { type Enter, type NoGlyph } from "@zoonk/ui/components/enter-button";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useRef } from "react";
@@ -201,6 +201,7 @@ export function TaskMainButton({
   children,
   className,
   disabled = false,
+  enter,
   onClick,
 }: NoGlyph & {
   asks?: "microphone";
@@ -208,6 +209,8 @@ export function TaskMainButton({
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  /** `EnterButton`'s `enter`. */
+  enter?: Enter;
   onClick: () => void;
 }) {
   return (
@@ -216,6 +219,7 @@ export function TaskMainButton({
       className={className}
       {...{ [HELD_ASK_ATTRIBUTE]: asks }}
       disabled={disabled}
+      enter={enter}
       onClick={onClick}
     >
       {children}

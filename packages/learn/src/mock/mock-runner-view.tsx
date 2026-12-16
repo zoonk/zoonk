@@ -207,6 +207,8 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
   const isLastQuestion = runner.lastQuestion;
   const isLastSection = runner.view.sections.at(-1)?.status === "current";
   const waiting = !runner.moves.canAdvance;
+  // In a written answer's field Enter is a new line, so it never moves on from one.
+  const written = runner.view.current?.questions[runner.position]?.format === "essay";
 
   function next() {
     if (waiting) {
@@ -247,8 +249,11 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
         ) : (
           <QuestionMainAction
             action="next"
-            aria-keyshortcuts={`${shortcutKeys("main")} ${shortcutKeys("next")}`}
+            aria-keyshortcuts={
+              written ? shortcutKeys("next") : `${shortcutKeys("main")} ${shortcutKeys("next")}`
+            }
             disabled={runner.pending || waiting}
+            enter={written ? "off" : "bound"}
             onPress={next}
           />
         )}

@@ -134,6 +134,7 @@ export function WriteScreen({
             <TaskMainButton
               busy={status === "pending"}
               disabled={!canSend}
+              enter="off"
               onClick={() => void send()}
             >
               {rewrite ? t("Grade rewrite") : t("Grade answer")}
