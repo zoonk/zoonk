@@ -13,10 +13,7 @@ import {
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { releaseWorkClaim } from "../learner/_utils/work-claim";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
-import {
-  type SpokenAudio,
-  isValidSpokenAudio,
-} from "../library/language/_utils/hear-spoken-sentence";
+import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
