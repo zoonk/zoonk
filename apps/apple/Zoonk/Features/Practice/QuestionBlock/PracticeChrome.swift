@@ -271,7 +271,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
     .barNote(note, inBar: usesPracticeBar && band != nil) {
       noteLines($0)
     }
-    .safeAreaBar(edge: .bottom) {
+    .bottomSafeAreaBar {
       if usesPracticeBar {
         VStack(spacing: 0) {
           if band != nil, let note {

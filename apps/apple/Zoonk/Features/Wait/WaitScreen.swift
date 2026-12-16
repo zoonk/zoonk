@@ -437,7 +437,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
       .barNote(note, inBar: band != nil) {
         $0.barNoteLines(isWide: false).listMarginsPadding().pageColumnFrame()
       }
-      .safeAreaBar(edge: .bottom) {
+      .bottomSafeAreaBar {
         if !bar.isEmpty || band != nil {
           VStack(spacing: 16) {
             if let band {
