@@ -533,7 +533,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(
       page
-        .getByRole("definition")
+        .getByRole("listitem")
         .filter({ hasText: "Your reading answers set the starting level." }),
     ).toBeVisible();
 
@@ -543,10 +543,12 @@ test.describe("Language practice in the plan", () => {
 
     await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
-    await expect(page.getByRole("definition").filter({ hasText: /^[ABC][12] \(/u })).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: /^Reading.*[ABC][12]/u }),
+    ).toBeVisible();
 
     await expect(
-      page.getByRole("definition").filter({ hasText: /^Not tested yet$/u }),
+      page.getByRole("listitem").filter({ hasText: /^Listening.*Not tested yet/u }),
     ).toBeVisible();
 
     // This goal's plan has no lesson yet, so the result names none.
