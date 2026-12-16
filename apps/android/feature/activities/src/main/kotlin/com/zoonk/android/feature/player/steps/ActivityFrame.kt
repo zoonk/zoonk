@@ -340,7 +340,7 @@ private fun NumericCheckField(
             initialDigits = check.answerDigits(value, places),
             checkedText =
                 isCorrect?.let { right ->
-                    value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance), grouping = false) }
+                    value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance)) }
                 },
         )
     }

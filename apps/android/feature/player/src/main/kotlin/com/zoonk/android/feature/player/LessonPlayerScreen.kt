@@ -123,7 +123,6 @@ import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenWork
-import com.zoonk.android.feature.player.steps.LocalStepChecked
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.LocalVisibleAnswer
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
@@ -801,7 +800,6 @@ private fun Content(
             val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported
 
             CompositionLocalProvider(
-                LocalStepChecked provides (state.phase == LessonPhase.Feedback),
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
             ) {
