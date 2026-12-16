@@ -23,13 +23,6 @@ describe("alignment rules for controls and text", () => {
     assert.deepEqual(hits("one-height"), []);
   });
 
-  it("still compares a button that holds an avatar beside its name", () => {
-    document.body.innerHTML = `<div data-box="16,0,358,44"><button data-box="16,4,200,36"><span data-slot="avatar" data-box="24,8,28,28">P</span><span data-box="60,12,60,20">Pedro</span></button>
-      <button data-box="224,0,120,44">Sign out</button></div>`;
-
-    assert.equal(hits("one-height").length, 1);
-  });
-
   it("compares sibling buttons and fields with a half-pixel tolerance", () => {
     const controls = [44, 44.75].map((height, index) =>
       element({

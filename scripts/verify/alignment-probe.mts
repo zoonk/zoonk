@@ -1776,7 +1776,6 @@ export function readAlignment({
     const composite = "[data-slot=input-group],[data-slot=command-search-field]";
     const selectors = `button,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea,[role=button],[data-slot=button],${composite}`;
 
-    // An avatar that opens a menu is drawn at an avatar's size and pressed by its 44px hit area.
     const ownSize =
       "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch],:has(> [data-slot=avatar]:only-child)";
 
