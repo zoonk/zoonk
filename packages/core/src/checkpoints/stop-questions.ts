@@ -45,9 +45,9 @@ export async function loadBossSkillIds({
 }
 
 /**
- * The questions a stop's fight still needs written, for a learner's start that found too few.
- * `targetId` names the stop's challenge, so its writing is claimed once. Null when there's nothing
- * to write or the claim is refused: the fight then starts with the questions there are.
+ * The questions a stop's fight or practice still needs written, for a learner's start that found too
+ * few. `targetId` names the stop, so its writing is claimed once. Null when there's nothing to write,
+ * the goal has no writer or the claim is refused: the stop then starts with the questions there are.
  */
 export async function requestStopQuestions({
   goal,

@@ -143,7 +143,7 @@ export const goalNextPaths = {
         "403": guestRefusalResponse,
         "409": {
           ...conflictResponse,
-          description: `${notActive}, a written test needs an exam choice first (\`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`), or the lesson was just withdrawn (${LESSON_PLAYER_ERROR_CODES.lessonSetAside}): what comes next no longer holds it.`,
+          description: `${notActive}, a written test needs an exam choice first (\`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`), the stop has no questions and none could be written (${studySessionErrorCodes.questionsNeeded}), so it stays due, or the lesson was just withdrawn (${LESSON_PLAYER_ERROR_CODES.lessonSetAside}): what comes next no longer holds it.`,
         },
         "429": tooManyRequestsResponse,
       },

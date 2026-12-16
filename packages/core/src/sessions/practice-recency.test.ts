@@ -12,6 +12,7 @@ import {
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
 import { setPracticeFixture } from "./_test-utils/set-question-block";
+import { loadPracticeItems } from "./_utils/load-practice";
 import { readBlockPayload } from "./block-payload";
 
 describe("today's practice", () => {
@@ -24,7 +25,7 @@ describe("today's practice", () => {
     vi.useRealTimers();
   });
 
-  it("never asks again what the learner answered in the last day, such as placement", async () => {
+  it("never asks again what was answered in the last day, unless it closes a set whose other questions leave room", async () => {
     const user = await userFixture();
 
     const { goal, planItems, skills } = await sessionGoalFixture({
@@ -36,8 +37,8 @@ describe("today's practice", () => {
 
     const skillId = skills[0]?.id ?? "";
 
-    const [placedToday, placedLastNight, answeredDaysAgo, fresh] = await Promise.all(
-      Array.from({ length: 4 }, () => itemFixture({ skillId })),
+    const [rightToday, rightLastNight, missedToday, answeredDaysAgo, fresh] = await Promise.all(
+      Array.from({ length: 5 }, () => itemFixture({ skillId })),
     );
 
     await Promise.all([
@@ -48,14 +49,20 @@ describe("today's practice", () => {
       dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
       attemptFixture({
         answeredAt: new Date(SESSION_NOW.getTime() - 2 * MS_PER_HOUR),
-        itemId: placedToday?.id,
+        itemId: rightToday?.id,
         skillId,
         userId: user.id,
       }),
       attemptFixture({
         answeredAt: new Date(SESSION_NOW.getTime() - 20 * MS_PER_HOUR),
+        itemId: rightLastNight?.id,
+        skillId,
+        userId: user.id,
+      }),
+      attemptFixture({
+        answeredAt: new Date(SESSION_NOW.getTime() - MS_PER_HOUR),
         isCorrect: false,
-        itemId: placedLastNight?.id,
+        itemId: missedToday?.id,
         skillId,
         userId: user.id,
       }),
@@ -69,10 +76,31 @@ describe("today's practice", () => {
 
     mockSession(user.id);
 
-    const practice = await setPracticeFixture(goal.id);
+    const practice = await loadPracticeItems({
+      difficultyBias: "standard",
+      examBlueprintId: null,
+      excludeItemIds: new Set(),
+      field: null,
+      maxMinutes: 45,
+      now: SESSION_NOW,
+      picks: [1],
+      skillIds: [skillId],
+      typed: false,
+      userId: user.id,
+    });
 
-    expect(new Set(readBlockPayload(practice).itemIds)).toStrictEqual(
-      new Set([fresh?.id, answeredDaysAgo?.id]),
-    );
+    const rested = [fresh?.id, answeredDaysAgo?.id];
+
+    expect(practice.map((item) => item.itemId)).toStrictEqual(rested);
+
+    // Misses come back first, then what was answered longest ago.
+    const closing = await setPracticeFixture(goal.id);
+
+    expect(readBlockPayload(closing).itemIds).toStrictEqual([
+      ...rested,
+      missedToday?.id,
+      rightLastNight?.id,
+      rightToday?.id,
+    ]);
   });
 });

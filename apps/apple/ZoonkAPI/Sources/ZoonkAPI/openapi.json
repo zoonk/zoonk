@@ -16770,7 +16770,7 @@
             }
           },
           "409": {
-            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE), a written test needs an exam choice first (`EXAM_CHOICE_REQUIRED` with `details.choiceGroups`), or the lesson was just withdrawn (LESSON_SET_ASIDE): what comes next no longer holds it.",
+            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE), a written test needs an exam choice first (`EXAM_CHOICE_REQUIRED` with `details.choiceGroups`), the stop has no questions and none could be written (QUESTIONS_NEEDED), so it stays due, or the lesson was just withdrawn (LESSON_SET_ASIDE): what comes next no longer holds it.",
             "content": {
               "application/json": {
                 "schema": {

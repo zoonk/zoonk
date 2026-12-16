@@ -894,9 +894,9 @@ describe("a language unit's call", () => {
 });
 
 describe("a set the learner skipped whole", () => {
-  it("brings no mock closer and has no practice to ask", async () => {
+  it("brings no mock closer and keeps its practice, which asks about the lessons it planned", async () => {
     setClock();
-    const { goal, lessons } = await examGoalFixture({ plus: true, sets: 4 });
+    const { goal, lessons, skills } = await examGoalFixture({ plus: true, sets: 4 });
     const keys = lessons.slice(0, 3).map((lesson) => `lesson:${lesson.id}`);
 
     for (const stopKey of [...keys, "practice"]) {
@@ -929,10 +929,19 @@ describe("a set the learner skipped whole", () => {
         stopKey: "practice",
         timeZone: SET_ZONE,
       }),
-    ).resolves.toMatchObject({ status: "changed" });
+    ).resolves.toMatchObject({
+      status: "writingNeeded",
+      writing: {
+        kind: "questions",
+        request: {
+          writes: [{ skillIds: expect.arrayContaining(skills.slice(0, 3).map(({ id }) => id)) }],
+        },
+      },
+    });
 
-    await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
-    ).resolves.toBe(0);
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: "practice",
+      set: { id: setId },
+    });
   });
 });

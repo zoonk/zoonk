@@ -1,11 +1,9 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { getRequestPlatform } from "../analytics/request-platform";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { CHECKPOINT_QUESTIONS, SHORT_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
-import { requestStopQuestions } from "../checkpoints/stop-questions";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
@@ -15,6 +13,7 @@ import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-tr
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
+import { requestStopWriting } from "./_utils/request-stop-writing";
 import {
   type ReadSetBlueprint,
   type SetFacts,
@@ -139,8 +138,8 @@ async function passOver({
 
 /**
  * A fight that found too few questions asks for the missing ones once. When there's nothing to
- * write, it starts with the ones there are, and when even those are too few, the set moves on
- * without it.
+ * write, it starts with the ones there are, and when even those are too few, it stays due for
+ * another try: only the learner's own skip passes over it.
  */
 async function answerQuestionsNeeded({
   attempt,
@@ -153,26 +152,22 @@ async function answerQuestionsNeeded({
   plan: StopBlockPlan | "resume";
   target: Exclude<StopTarget, { kind: "changed" }>;
 }): Promise<StartStopResult> {
-  const { afterWriting, goal, input } = attempt;
-
-  if (afterWriting || plan === "resume" || plan.status !== "ready" || target.kind !== "stop") {
-    return passOver({ facts, goal, input });
+  if (attempt.afterWriting || plan === "resume" || plan.status !== "ready") {
+    return { status: "questionsNeeded" };
   }
 
   const { checkpoint, skillIds } = plan.block.payload;
 
-  const request = await requestStopQuestions({
-    goal,
-    platform: await getRequestPlatform(),
-    skillIds,
-    target:
+  const requested = await requestStopWriting({
+    attempt,
+    facts,
+    questions:
       checkpoint?.weeklyActivity === "trickster" ? SHORT_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS,
-    targetId: target.stop.planItemId ?? facts.openSet?.id ?? goal.id,
+    skillIds,
+    target,
   });
 
-  return request
-    ? { status: "writingNeeded", writing: { kind: "questions", request } }
-    : startOwnedStop({ ...attempt, afterWriting: true });
+  return requested ?? startOwnedStop({ ...attempt, afterWriting: true });
 }
 
 async function answerRefusal({
@@ -230,16 +225,18 @@ async function answerRefusal({
 
 /** What a start answers before it writes anything, when the stop can't start as planned; null when it can. */
 async function answerUnready({
+  attempt,
   facts,
-  goal,
-  input,
   plan,
   target,
-}: Pick<Attempt, "goal" | "input"> & {
+}: {
+  attempt: Attempt;
   facts: SetFacts;
   plan: StopBlockPlan | "resume" | "changed";
   target: Exclude<StopTarget, { kind: "changed" }>;
 }): Promise<StartStopResult | null> {
+  const { goal, input } = attempt;
+
   if (plan === "changed") {
     return answerChanged({ goal });
   }
@@ -254,6 +251,13 @@ async function answerUnready({
 
   if (plan.status === "essayNotWritten") {
     return { status: "writingNeeded", writing: { input: plan.input, kind: "essay" } };
+  }
+
+  if (plan.status === "questionsNotWritten") {
+    const { questions, skillIds } = plan;
+
+    const writing = await requestStopWriting({ attempt, facts, questions, skillIds, target });
+    return writing ?? { status: "questionsNeeded" };
   }
 
   if (plan.status === "nothing") {
@@ -282,7 +286,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   }
 
   const plan = await planTarget({ afterWriting, facts, goal, now, readBlueprint, target });
-  const unready = await answerUnready({ facts, goal, input, plan, target });
+  const unready = await answerUnready({ attempt: { ...attempt, goal }, facts, plan, target });
 
   if (unready || plan === "changed") {
     return unready ?? answerChanged({ goal });

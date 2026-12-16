@@ -13,12 +13,14 @@ import { loadExamFacts } from "../../sessions/_utils/exam-structure";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { getPlanTopics, getPracticeLabels } from "../../sessions/_utils/practice-blocks";
-import { getPlanSkillIds, getSkippedSkillIds } from "../../sessions/_utils/review-skills";
+import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
 import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
-import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
+
+/** A set's practice asks about this many questions on what the set taught. */
+export const SET_PRACTICE_QUESTIONS = 6;
 
 /** The all-topic test's length when the goal has fewer topics; with more, it asks one group on each. */
 const TOPIC_TEST_QUESTIONS = 30;
@@ -56,13 +58,19 @@ function toPlanLessons(items: readonly PathItem[]) {
 
 async function loadQuestions({
   everySkill = false,
+  closesSet = false,
   facts,
   goal,
   now,
   readBlueprint,
   questions,
   skillIds,
-}: PracticeInput & { everySkill?: boolean; questions: number; skillIds: readonly string[] }) {
+}: PracticeInput & {
+  closesSet?: boolean;
+  everySkill?: boolean;
+  questions: number;
+  skillIds: readonly string[];
+}) {
   const { listeningSkillIds, picks, structure } = await loadQuestionFacts({
     facts,
     goal,
@@ -70,6 +78,7 @@ async function loadQuestions({
   });
 
   const items = await loadPracticeItems({
+    closesSet,
     difficultyBias: facts.settings.difficultyBias,
     everySkill,
     examBlueprintId: goal.examBlueprintId,
@@ -91,8 +100,9 @@ async function loadQuestions({
 
 /**
  * A set's practice: about six questions on what the set taught, opening with one capsule of a
- * skill due for review when one is due. It holds ten questions at most, every group whole, and is
- * kept as built once its stop starts. Null when the set's lessons have no question to ask.
+ * skill due for review when one is due. Questions not answered in the last day come first, and the
+ * lessons' own, answered minutes ago, fill the room left. It holds ten questions at most, every
+ * group whole, and is kept as built once its stop starts. Null when the skills have no question.
  */
 export async function buildSetPractice({
   facts,
@@ -101,15 +111,14 @@ export async function buildSetPractice({
   readBlueprint,
   skillIds,
 }: PracticeInput & { skillIds: readonly string[] }): Promise<PracticeBlock | null> {
-  const skipped = getSkippedSkillIds(facts);
-
   const { items, listeningSkillIds, picks, structure } = await loadQuestions({
+    closesSet: true,
     facts,
     goal,
     now,
     questions: SET_PRACTICE_QUESTIONS,
     readBlueprint,
-    skillIds: skillIds.filter((id) => !skipped.has(id)),
+    skillIds,
   });
 
   if (items.length === 0) {

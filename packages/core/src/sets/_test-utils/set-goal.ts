@@ -21,7 +21,13 @@ type GoalAttrs = Omit<Parameters<typeof goalFixture>[0], "userId">;
 
 type ChapterSpec = { area?: string; lessons: number; phase?: number; title: string };
 
-async function chapterFixture({ area, lessons, phase = 0, title }: ChapterSpec) {
+async function chapterFixture({
+  area,
+  lessons,
+  ownQuestionsOnly,
+  phase = 0,
+  title,
+}: ChapterSpec & { ownQuestionsOnly: boolean }) {
   const chapter = await libraryChapterFixture({ title });
 
   const rows = await Promise.all(
@@ -42,9 +48,13 @@ async function chapterFixture({ area, lessons, phase = 0, title }: ChapterSpec) 
       await Promise.all([
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
         lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-        ...Array.from({ length: 3 }, () =>
-          itemFixture({ content: choiceItemContent(), skillId: skill.id }),
-        ),
+        ownQuestionsOnly
+          ? askedItemFixture({ skillId: skill.id, steps })
+          : Promise.all(
+              Array.from({ length: 3 }, () =>
+                itemFixture({ content: choiceItemContent(), skillId: skill.id }),
+              ),
+            ),
       ]);
 
       return { lesson, skill, steps };
@@ -52,6 +62,22 @@ async function chapterFixture({ area, lessons, phase = 0, title }: ChapterSpec) 
   );
 
   return { area, chapter, phase, rows };
+}
+
+/** The lesson's check as a bank question, as saving a lesson's content stores it. */
+async function askedItemFixture({
+  skillId,
+  steps,
+}: {
+  skillId: string;
+  steps: readonly { id: string; kind: string }[];
+}) {
+  const item = await itemFixture({ content: choiceItemContent(), skillId });
+
+  await prisma.step.updateMany({
+    data: { itemId: item.id, skillId },
+    where: { id: { in: steps.flatMap((step) => (step.kind === "check" ? [step.id] : [])) } },
+  });
 }
 
 /**
@@ -65,12 +91,15 @@ export async function setGoalFixture({
   ],
   goal: goalAttrs,
   inputsKey = "path:test",
+  ownQuestionsOnly = false,
   signIn = true,
 }: {
   chapters?: ChapterSpec[];
   goal?: GoalAttrs;
   /** Null for a plan the previous release laid out on dates. */
   inputsKey?: string | null;
+  /** The only question on each skill is its lesson's own check, as right after a lesson is written. */
+  ownQuestionsOnly?: boolean;
   signIn?: boolean;
 } = {}) {
   const user = await userFixture();
@@ -83,7 +112,10 @@ export async function setGoalFixture({
     ...goalAttrs,
   });
 
-  const built = await Promise.all(chapters.map((chapter) => chapterFixture(chapter)));
+  const built = await Promise.all(
+    chapters.map((chapter) => chapterFixture({ ...chapter, ownQuestionsOnly })),
+  );
+
   const phases = [...new Set(built.map((chapter) => chapter.phase))].toSorted((a, b) => a - b);
 
   const plan = await planFixture({
