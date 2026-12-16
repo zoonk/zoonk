@@ -1,42 +1,142 @@
 {
   "de": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/de-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/de-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/de-atom.webp",
+      "version": "4470d9ed",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/de-percent.webp",
+      "version": "3a7bec4f",
+      "width": 1024
+    }
   },
   "en": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/en-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/en-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/en-atom.webp",
+      "version": "d30d0ed9",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/en-percent.webp",
+      "version": "4ec0eaf8",
+      "width": 1024
+    }
   },
   "es": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/es-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/es-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/es-atom.webp",
+      "version": "9b94a051",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/es-percent.webp",
+      "version": "685dc4dd",
+      "width": 1024
+    }
   },
   "fr": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/fr-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/fr-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/fr-atom.webp",
+      "version": "c250e30c",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/fr-percent.webp",
+      "version": "21f62c96",
+      "width": 1024
+    }
   },
   "it": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/it-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/it-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/it-atom.webp",
+      "version": "12dd6caa",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/it-percent.webp",
+      "version": "86d22501",
+      "width": 1024
+    }
   },
   "ja": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/ja-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/ja-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/ja-atom.webp",
+      "version": "d27c3d2d",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/ja-percent.webp",
+      "version": "92d63974",
+      "width": 1024
+    }
   },
   "ko": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/ko-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/ko-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/ko-atom.webp",
+      "version": "26349c38",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/ko-percent.webp",
+      "version": "087713ba",
+      "width": 1024
+    }
   },
   "pl": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/pl-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/pl-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/pl-atom.webp",
+      "version": "cea997a1",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/pl-percent.webp",
+      "version": "836c454d",
+      "width": 1024
+    }
   },
   "pt": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/pt-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/pt-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/pt-atom.webp",
+      "version": "312db9a1",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/pt-percent.webp",
+      "version": "ab9ae94b",
+      "width": 1024
+    }
   },
   "tr": {
-    "atom": { "height": 1024, "url": "/marketing/mind-maps/tr-atom.webp", "width": 1024 },
-    "percent": { "height": 1024, "url": "/marketing/mind-maps/tr-percent.webp", "width": 1024 }
+    "atom": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/tr-atom.webp",
+      "version": "b8bcf58d",
+      "width": 1024
+    },
+    "percent": {
+      "height": 1024,
+      "url": "/marketing/mind-maps/tr-percent.webp",
+      "version": "ec1af554",
+      "width": 1024
+    }
   }
 }
