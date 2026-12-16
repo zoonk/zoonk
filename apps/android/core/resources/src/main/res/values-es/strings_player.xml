@@ -12,7 +12,7 @@
   "player_again": "eeb2efab6ae7edd9675d233fd59c508906fa9ae4f2a7d6f0cdf401e13d79c016",
   "player_ai_note": "efcda00e03b6fc0dbca0214704ce6f47c9be2cc11e2fad15d4fe11fcc8e12370",
   "player_already_knew": "f142c6d391c6fc096fa88dafe3ed474c61f832f6ec34623804a3a8023e9ae987",
-  "player_also_correct_label": "fc13078c5e6ead28941343708090f3c6acae65ee473fff66543d13bd13126a2c",
+  "player_also_correct_label": "f30517b1d103c3fbe992f84de1787ed6d16386dd8f1283b4166a3a217219734a",
   "player_answer_options": "850a65a3a2725ba3c9549dba9cb45167b93e3040c7c94aff173dbb838f3599ee",
   "player_back": "e41cf53e62380fc5754ee556a5cc0586d1901e889e3a664685013d6b1b1af0d6",
   "player_back_to_chapter": "ec9f48a5b38c6a34925fe89567ba0721e152eeb13f29433e6a7657d9b4e8873a",
@@ -28,17 +28,20 @@
   "player_challenge_case": "ae831b30bb36f3b565d7ffe79043761c42739631ec07266103c5d1bc9155e0b9",
   "player_challenge_complete": "a17fbc37f28562ae296cbee08b2343521672f866fecce349bbcd7275d7209ad5",
   "player_challenge_good": "6d7fd21bfdcf322de0c6520afdc4a51eaaebe7cf3fc4f643869217871cbbb59a",
+  "player_challenge_higher_is_better": "979eceb5cfb3c43de8e259944ca817fba22af8456b99422bb51f8204648aa803",
   "player_challenge_improve": "1481467cfb582511391a10ba4864fdacf609a06f4d03203e4130d846bc469582",
+  "player_challenge_lower_is_better": "d16781b561f4d818d241470fd420b69bc83df32d066402ed0f4a83abc6673932",
   "player_challenge_meters": "079f562d5d47709b731d47addd7c91341a31cec9974097c1a7e2f466445dee67",
   "player_challenge_mission": "014fe6239579e9a278f5080e35ee5f8dddbace66eade96e54d0da3303262b96b",
   "player_challenge_much_higher": "d3a8d776ed0bccd63467e24f08708fa01bd1007a10da4c7baa99f3e651e31d04",
   "player_challenge_much_lower": "73aa9b223be87d8f23e353d69fb939e6c7251eb3455b56e483d36f1f162cec38",
   "player_challenge_no_change": "2597e30f94ede2337195263aa6c22f7d7b196610954db1a816f68aa63756bd1f",
   "player_challenge_not_written_title": "be676bd897c3bd9ffe1d7cb5270b543195ab44605fcc4a50bcdddce1cf787c17",
+  "player_challenge_out_of_100": "de49c5c06c2341b743bb08718da47aa7c0c7eb5d0452a8fc459359cb1abf52cd",
   "player_challenge_phase_fix": "d38391a8f1b9da11a612a998f51220da1acef62d3574f010190096f2e9f930ca",
   "player_challenge_phase_plan": "f2129db6f4fc2deedf1df48f75fed88654cf817ea49b1c7ddab43ab7a4b2fe19",
   "player_challenge_phase_write": "e31bfdf0e91e935cd8f2761602f5bceda47145cf31d76be9240046df3ee74aaf",
-  "player_challenge_practice": "243a6dc2de585f158e576c9e79121c93024c03ccf00b30861baeba40db3e16d6",
+  "player_challenge_practice": "9637d290400b6d166f5721862653b328e855ef98c0d819e25aa1fa874c9be7a9",
   "player_challenge_ready": "0da3a188379b1a27f8e50d0e930d1b95224081f09f7a900af39aca2ebad71380",
   "player_challenge_said": "82ed9fb840574ab712ec8e456fafa1cc9299ba8ccf735f42533b4d84f81cb47e",
   "player_challenge_scenario_complete": "3f8634981634ae2da18adf059fadab11ee1a03c305bfa0aff386e3a14268ebe9",
@@ -93,6 +96,7 @@
   "player_lesson_of": "11ec22b4b2f97a81333d67a2357f416b7f98020bf3861ef216da20eb084b6794",
   "player_lesson_ready": "bc1f1659f97247fcc3f2eb9fdfcf4bd1b332d76f813992f09415309df5f2488c",
   "player_listen": "344ce00cfaa6d2bfcd3c5585266a33583e4fa5b133f9b7ba8223cdb06e9e0de5",
+  "player_listen_again": "84b5c30c7366b4d51d1b496602bbe4b19023aa6899c249f056365e01a9e8f92b",
   "player_next_lesson": "8e219129fcc6c3abcaf36cc94eab9f574ec949d29ce3912ccd22c1da52b8f07a",
   "player_not_found_description": "f34568552d68bf59dc1a5cc7a82629907bb6a4bf49bbcaf3ad8b47837fe4138f",
   "player_not_found_title": "f7900f3697bc11dba1082fbd8cc61822e2d28df94bc6986a6377bc50337b82fc",
@@ -126,14 +130,14 @@
   "player_slow_down_title": "8e543cff28110f6aa9b2c43c381faf457857ef34a41a949414abec1c0ff35b86",
   "player_slowly": "47b323074e9abee3fe38d9cad0ab57b184a4ed33544c82b3d3d7d05210e30cc1",
   "player_sounds_like": "94dd31b2d8d4ae86894df0acf4b001c3ed16ff9859e3da268894618699d8abae",
-  "player_spelled": "ee61ca7e9096dc8645f01b0523ea25dd08c2e383f18eda7d4c7f718c72f8f3a0",
+  "player_spelled": "4418c23d486263f6c4d88ccb31942b3840f90465820f3fafe63adb907ccdcbca",
   "player_start_failed_description": "2d825214ce41aae70d60a4c5b0bd23c9e629076dbe987a971968b197f6fda03c",
   "player_start_failed_title": "a6b6715982f58b1aaa98f1b313d4e5c776e5ff7884a276b65be368a97b144b21",
   "player_start_note": "558b4caa3454899901db65a5c694cfc4468e60ba95f9377c84e6abb64cc9f0a4",
   "player_start_the_lesson": "ac43c58dfc432d750b8e09d14a13873685d0d14cd3d83d662d8307f196fab6de",
   "player_start_this_challenge": "81f3d9fd669448ff342e3b2af8f08466e28f30fa2347141aed0ae1d8fb0420a8",
   "player_start_this_lesson": "20e72528ba6034d8655a428dd0979edddd08acd1f27f22fcbd5348caca640adc",
-  "player_stated": "8f6eba33cc43302410a89249a4600504607f6038dd7512dc00821653c4d68e2b",
+  "player_stated": "1b2afdd1ab323565dec608189535a44f549d723eec8e6c7bd84d74715c90618d",
   "player_summary": "c19889e42e7b2bb93a74ebd4138a7b21f36e5e7e698bd55beb6a807c2a294c6d",
   "player_summary_ideas": "5c954731b1a7d4d8f964c312e71f99eecb0d20fd636b67ec66c3352500a14d25",
   "player_try_again": "fecaf6b86d0dac15f2c6ea0881dd5ba94753fd631c8242571e1f8beff3d701a7",
@@ -197,6 +201,7 @@
     <string name="player_action_start">Empezar</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Reintentar</string>
+    <string name="player_listen_again">Escucha otra vez</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Otra vez</string>
     <string name="player_previous_screen">Pantalla anterior</string>
@@ -221,9 +226,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">Esta vez no se comprobó</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Esta pregunta se actualizó después de que empezaras, así que esta respuesta no cuenta.</string>
-    <string name="player_spelled">Se escribe:</string>
+    <string name="player_spelled">Se escribe: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">También es correcto:</string>
+    <string name="player_also_correct_label">También es correcto: %1$s</string>
     <string name="player_explain_answer">Explicar mi respuesta</string>
     <string name="player_explain_answer_failed">No pudimos explicarlo ahora. Inténtalo de nuevo en un momento.</string>
     <string name="player_explain_answer_title">Por qué esa respuesta no es correcta</string>
@@ -238,7 +243,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s de %2$s puntos clave</item>
         <item quantity="other">%1$s de %2$s puntos clave</item>
     </plurals>
-    <string name="player_stated">Mencionado:</string>
+    <string name="player_stated">Mencionado: %1$s</string>
     <string name="player_correction_yours">Tu respuesta</string>
     <string name="player_correction_right">Respuesta correcta</string>
     <string name="player_comes_back_at_end">Esta pregunta vuelve al final de la lección</string>
@@ -325,6 +330,9 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Datos iniciales</string>
     <string name="player_challenge_team">Tu equipo</string>
+    <string name="player_challenge_out_of_100">de 100</string>
+    <string name="player_challenge_higher_is_better">cuanto más alto, mejor</string>
+    <string name="player_challenge_lower_is_better">cuanto más bajo, mejor</string>
     <string name="player_challenge_meters">Cómo va el caso</string>
     <string name="player_challenge_no_change">sin cambios</string>
     <string name="player_challenge_much_higher">subió mucho</string>
@@ -343,7 +351,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_good">Bien hecho</string>
     <string name="player_challenge_improve">Por mejorar</string>
     <string name="player_challenge_skills">Lo que practicaste</string>
-    <string name="player_challenge_practice">Pruébalo por tu cuenta</string>
+    <string name="player_challenge_practice">La próxima vez, intenta…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Listo</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

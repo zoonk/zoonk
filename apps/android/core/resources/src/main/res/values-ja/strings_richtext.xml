@@ -8,19 +8,38 @@
   "richtext_code_line_indented": "c25fb8826ce78f5ca12889be8cd73a80f4311a6beff822e8dbfc355ce9558b5a",
   "richtext_code_spaces": "f57862b10867c829f6f11a40454aa56ea4ee3dfc7af0d16c0ff6c170f7a65dde",
   "richtext_code_tabs": "c4e5cbd568cf09af4471cde3e6defce3f9c88c1bf0516d58fd4125c0edbfdfcf",
+  "richtext_math_above": "6ad89fc75584cc67b977866b36a79fe2acac597d621d3e048ea6272efa99b437",
+  "richtext_math_actuarial": "e95672a4ad4640e64ba8d83ff46ef6af0f04a1331bf4cd90de455ec6b475f574",
+  "richtext_math_arrow": "a25bae90bf45ea390d079d3e135b9fd4ca4f5cec6e37394620202a52e63a6ef1",
   "richtext_math_bar": "4538a48dcc63da59741ee931ef4ac7609f8bae7a190a985b0b391ba27fe7ec5e",
+  "richtext_math_because": "da2ee8bbecc03a91cdd03b83f4f8168794448a0c8a66bf7bc5761a0eb8e52426",
+  "richtext_math_below": "d7c287589ec9ae5cd5eb3ac5bdfb104f40d52161696357733161479d51c036c6",
+  "richtext_math_both": "eba5031c3e796efa378221bb8ed1053e4c3671de01ef3f11b80fe36b641dffc6",
+  "richtext_math_boxed": "b118184793c03a30301aa8925722bfceaefe1a040e049311ab0a32240009f915",
+  "richtext_math_cancelled": "a9c96a39a63baa621c09339728e0af67d357013bf6aacd16b6e2354d13970b5f",
+  "richtext_math_ceiling": "56d729874ceed64c89914c04eb575523c7ff652b84137c336587d00ff7ff622a",
+  "richtext_math_choose": "d87204d0cf7fd8b221d2d96c5d6f0e016e0cea4b74ce10658425c9924b656733",
   "richtext_math_cube_root": "dc1f58d9fe9fab42e209436edce5e4b0cc968fe7f92a14e48161bd3548d278a3",
   "richtext_math_cubed": "d8d0019d7c28f4dd6a50e0ec5ada663c129ee920ba735ce9192d7b2abd2fdb7c",
   "richtext_math_dot": "712e603fc272cadc38f7a8994ec65e3b0eb3e384fc33c6163f9339941a8f3d1e",
+  "richtext_math_either": "bfabf9e3b6bc08f3b9d8e92285707d7d7ce4d482e7f5e62f285c272b323b9d68",
+  "richtext_math_floor": "e77f7d4369e98f9e3cf013ba48a7528a89c97f6ff2425bb6d8fd46a37b764e3c",
   "richtext_math_fraction": "3694850e6339b19abd87861d24bf269fe5fb31656795e269f49dd995f1fdf6ac",
   "richtext_math_hat": "bde67e2d78122e30aa51fb3d8e02c35a3858cb1120d6b4289e2635fc84b335ec",
+  "richtext_math_modulo": "ed7b24fc4e3326a89a2a02206fb35d86fd69aa84bb9a7cf14646cedf26460da3",
   "richtext_math_nth_root": "9d0dbcd9bcadc51e02edc4376dbb279b5ab43c38034cd2118fa78cd34f0f32ca",
+  "richtext_math_overbrace": "a21f3763b5b0e21f3e29b7bed2f98db7d0f4d20ef8d2c8f0f1e68a86fc6ae5ad",
   "richtext_math_power": "1ea7c85aa8ae320db3bea2b32b9a2e3f143aa28dbc37ae7ec70859839032fade",
   "richtext_math_root": "f9640faca4bebec75a4b30e7e4995c6254de58760a2a35c339a02ec29adae9e5",
   "richtext_math_squared": "3817917a58968fac2e4bc165e714168c57db98e175d1d50b6e129e74982a967c",
   "richtext_math_subscript": "95fbe9d72baed3a8322654ef9de5db5077a1cfcdc53b345933ccdd014b14e524",
+  "richtext_math_therefore": "3737c9ea321f5294356eb67a91f06e0a7aef3ebd82f62576c2c67c1492fd26d9",
   "richtext_math_tilde": "51403357b90ca6376b4afb9deddc8462840af9e24be0036f73929b0ecbef221a",
-  "richtext_math_vector": "94ea197afeedb95738ffb833f2e013a83a8c29962c2dacbb96edf0b74e8eb1cf"
+  "richtext_math_underbrace": "a8c3de4f0b5a428b6980c44bc4d889992fd00dd0bb58a1a2ffdbc1ff118b33b8",
+  "richtext_math_underlined": "1d12c61f371c1d2b073bd99ac5a672fe88e7d738a54dab2a1079f096d2ccf684",
+  "richtext_math_unknown": "52b8b388820ac44ea02db96b84408f6a3c7cfd9d6e79ffd663af22b38cf1209a",
+  "richtext_math_vector": "94ea197afeedb95738ffb833f2e013a83a8c29962c2dacbb96edf0b74e8eb1cf",
+  "richtext_math_xor": "8f7ce43c111bfd730678c98a696aa97525d26dd1dcb0160e56bf09f5b82a4d96"
 }
 -->
 <resources>
@@ -68,4 +87,42 @@
     <string name="richtext_math_tilde">%1$sチルダ</string>
     <!-- Screen reader words for a letter with an arrow over it, a vector: "vector v". -->
     <string name="richtext_math_vector">ベクトル%1$s</string>
+    <!-- Screen reader words for a boxed result in a formula. -->
+    <string name="richtext_math_boxed">枠で囲まれた%1$s</string>
+    <!-- Screen reader words for a canceled factor or crossed out expression in a formula. -->
+    <string name="richtext_math_cancelled">取り消し線の付いた%1$s</string>
+    <!-- Screen reader words for an underlined digit or expression in a formula. -->
+    <string name="richtext_math_underlined">下線の付いた%1$s</string>
+    <!-- Screen reader words for an actuarial angle in a formula. -->
+    <string name="richtext_math_actuarial">上と右に線のある%1$s</string>
+    <!-- Screen reader words for a binomial coefficient in a formula. -->
+    <string name="richtext_math_choose">%1$sから%2$sを選ぶ</string>
+    <!-- Screen reader words for a label above a symbol in a formula. -->
+    <string name="richtext_math_above">%2$sの上にある%1$s</string>
+    <!-- Screen reader words for a label below a symbol in a formula. -->
+    <string name="richtext_math_below">%2$sの下にある%1$s</string>
+    <!-- Screen reader words for a brace above a group in a formula. -->
+    <string name="richtext_math_overbrace">%1$sの上の波括弧</string>
+    <!-- Screen reader words for a brace below a group in a formula. -->
+    <string name="richtext_math_underbrace">%1$sの下の波括弧</string>
+    <!-- Screen reader words for an unsupported math command in a formula. -->
+    <string name="richtext_math_unknown">不明な記号</string>
+    <!-- Screen reader words for the opening floor bracket, rounding down in a formula. -->
+    <string name="richtext_math_floor">床関数の</string>
+    <!-- Screen reader words for the opening ceiling bracket, rounding up in a formula. -->
+    <string name="richtext_math_ceiling">天井関数の</string>
+    <!-- Screen reader words for logical disjunction in a formula. -->
+    <string name="richtext_math_either">または</string>
+    <!-- Screen reader words for logical conjunction in a formula. -->
+    <string name="richtext_math_both">かつ</string>
+    <!-- Screen reader words for exclusive disjunction in a formula. -->
+    <string name="richtext_math_xor">排他的論理和</string>
+    <!-- Screen reader words for a conclusion in a formula. -->
+    <string name="richtext_math_therefore">したがって</string>
+    <!-- Screen reader words for a reason in a formula. -->
+    <string name="richtext_math_because">なぜなら</string>
+    <!-- Screen reader words for a right-pointing arrow in a formula. -->
+    <string name="richtext_math_arrow">右矢印</string>
+    <!-- Screen reader words for a remainder operation in a formula. -->
+    <string name="richtext_math_modulo">剰余</string>
 </resources>

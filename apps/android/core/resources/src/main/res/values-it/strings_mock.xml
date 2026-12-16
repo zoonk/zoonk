@@ -12,7 +12,7 @@
   "mock_cell_unsure": "c8fe9eb46ad328e78c950bef1ad9e5cff000b05b6bfc956b2c9e3d92dacf053d",
   "mock_checking_answers": "a0617a5a53f33fa8b1a639a1dab70aaee70e7ecd11b7a51667e07b7a6bfddddf",
   "mock_continue_section": "083f7983129b6f1e9a8b4b8ee0dd5f8ece3efbd544a363a83c872a4595f90a6e",
-  "mock_every_answered": "5475446ac8498b987139bf1fcbece7737d00a97d09a26feee8b247458c7ef96c",
+  "mock_every_answered": "4cbf8dc2c3a65ac402ea32da6dbbfbd765ce81914dd19ba9365c9f9a563ac15a",
   "mock_expired_detail": "ef99c592bd54adcac59032a662c88e106cebe17a8cc5f6283d6a833cd73c52d8",
   "mock_expired_title": "ca1831aa279d7008c8a88c4814c738b79ea2294915ecb689670c09102b0f1b1d",
   "mock_hand_in": "6bd471ecb3d67783ee05949464a142699d1dba328c2fb45eccf184eec88dc61d",
@@ -47,7 +47,6 @@
   "mock_pace_on_time": "da1aae3e9e32e457712785ef7562c75ffee8e78244cf61c5c645cf6ac43e5f11",
   "mock_pace_speed_up": "9381a01bf0ba793b23f7937e353160708fb4fa13ebb35569cfa8014bd3cc984a",
   "mock_place": "eea779ba71769b2ef9eac13ca884c66a7f29c6e79e0af1bed5022e7f3abe8eae",
-  "mock_points_of": "f61ab2f0e606d6dcb55a4a4b055c97079707c99daf59a6c257dfd97882897c54",
   "mock_preparing_chooser_title": "d9be5f10e8d557067127066b3a133dddfc9d6605ea10267b6cf6285233b76d63",
   "mock_preparing_keep_studying": "03d39c23125cbe64420d458e4b535047758495f145bd30de28f9775496c482ec",
   "mock_preparing_line": "5d3f1d0450386c9fccdbf61800e28fdb5d43d647f52b466e09d17d39f36a3f62",
@@ -98,9 +97,7 @@
   "mock_writing_texts": "22b2663881d21627477f91c46936a69163de90377dfe896ec032389f3a1ad017",
   "mock_writing_time_left": "2089a40087a06089e3bc5e587d3fcdcf3b4c68022c6d67f7ae4f9298643907fb",
   "mock_written_part": "38d912581656bce5d564d96091edfd85b4d3fedb2e94343bbfc94659ec034ed2",
-  "mock_written_part_area": "721469c5d441abe7b0a7c07990677b60714863180a911f4348e00080a360b18e",
   "mock_written_question_blank": "fde1e73510bb94c417dd371a28ea0741a2ca7a307008fe17e7d65da50867c455",
-  "mock_written_question_place": "d92eec14509e74e6c7e279b41ebcd0fd6ea0ce8549ab1a58079071947aa0c896",
   "mock_written_questions_blank": "de4fd82dc364f7e1265eaaa6f24cb31b0ef7619700ffc864ac4c4a370559bea4"
 }
 -->
@@ -108,19 +105,13 @@
     <string name="mock_title">Simulazione %1$d</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Punteggio netto: %1$s su %2$d</string>
-    <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
+    <!-- %1$s is the number of right answers, including partial credit: "41.5 of 60 right". -->
     <plurals name="mock_right_answers">
         <item quantity="one">%1$s risposta corretta su %2$d</item>
         <item quantity="many">%1$s risposte corrette su %2$d</item>
         <item quantity="other">%1$s risposte corrette su %2$d</item>
     </plurals>
-    <!-- A mock exam's result where some questions gave part of a point: "36.5 of 90 points". -->
-    <plurals name="mock_points_of">
-        <item quantity="one">%1$s su %2$d punto</item>
-        <item quantity="many">%1$s su %2$d punti</item>
-        <item quantity="other">%1$s su %2$d punti</item>
-    </plurals>
-    <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
+    <!-- The score and subject of a mock, such as "30 of 43 right · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nuova simulazione</string>
     <string name="mock_take_exam">Fai una simulazione</string>
@@ -140,11 +131,7 @@
     <!-- Where the learner is among a section's questions: "12 of 45". -->
     <string name="mock_place">%1$d su %2$d</string>
     <string name="mock_written_part">Parte scritta</string>
-    <!-- %1$s is the essay's area, such as Portuguese. -->
-    <string name="mock_written_part_area">Parte scritta · %1$s</string>
     <string name="mock_question_place">Domanda %1$d su %2$d</string>
-    <!-- A question's position among the questions in an exam's written test. -->
-    <string name="mock_written_question_place">Domanda %1$d su %2$d</string>
     <!-- %3$s is the question's area, such as Mathematics. -->
     <string name="mock_question_place_area">Domanda %1$d di %2$d · %3$s</string>
     <!-- A button beside "Next" the learner turns on for a question whose answer they aren't sure of, to check it again before handing in; the result shows how those answers went. -->
@@ -192,7 +179,7 @@
         <item quantity="many">Hai %d risposte in dubbio.</item>
         <item quantity="other">Hai %d risposte in dubbio.</item>
     </plurals>
-    <string name="mock_every_answered">Hai risposto a tutte le domande.</string>
+    <string name="mock_every_answered">Tutte le domande hanno una risposta</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->
     <string name="mock_written_question_blank">La risposta scritta è vuota.</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->

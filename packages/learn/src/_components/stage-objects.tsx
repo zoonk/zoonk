@@ -172,7 +172,7 @@ export function StageGoal({
       className="flex w-full flex-col items-center gap-8 pb-4 [@media(height<36em)]:gap-4 [@media(height<36em)]:pb-0"
       data-slot="stage-goal"
     >
-      <p className="text-readout flex items-start text-[5.5rem] lg:text-[7rem] [@media(height<36em)]:text-[3.5rem]">
+      <p className="text-readout [@media(height<36em)]:text-readout-public flex items-start text-[5.5rem] lg:text-[7rem]">
         {parts.map((part) =>
           part.type === "percentSign" ? (
             <span

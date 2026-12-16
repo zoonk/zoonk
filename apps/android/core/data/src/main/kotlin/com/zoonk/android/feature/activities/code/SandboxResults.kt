@@ -122,6 +122,10 @@ sealed interface QueryRun {
     data object TooManyRows : QueryRun
 
     @Serializable
+    @SerialName("tooWide")
+    data object TooWide : QueryRun
+
+    @Serializable
     @SerialName("unavailable")
     data object Unavailable : QueryRun
 }

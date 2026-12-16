@@ -85,7 +85,7 @@ val StopKind.isLong: Boolean get() = this == StopKind.Mock || this == StopKind.E
 @Composable
 fun stopLine(stop: SetStop): String? =
     listOfNotNull(
-        stop.questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
+        stopQuestionCount(stop),
         stop.summary?.takeUnless(::isBlankWords),
     ).factsLine().ifBlank { null }
 
@@ -111,3 +111,10 @@ val StopKind.skipNoun: SkipNoun
             StopKind.Essay -> SkipNoun.Writing
             StopKind.Review -> SkipNoun.Review
         }
+
+@Composable
+fun stopQuestionCount(stop: SetStop): String? {
+    val count = stop.questions ?: return null
+    val id = if (stop.kind == StopKind.Mock) R.plurals.exam_questions else R.plurals.session_block_questions
+    return pluralStringResource(id, count, count)
+}

@@ -28,7 +28,7 @@ In the [running app](references/running-app.md), do what the change is for. Fini
 
 Fixtures can settle deterministic changes. When success depends on model behavior, including an eval's readers or checkers, run representative cases through the affected path end to end with live models within the task's authorization. Inspect the results, fix failures and rerun. Report actual spend, including experiments and failed attempts, and what remains unverified.
 
-If a cap, a no-spend instruction or required approval blocks that check, ask the designated decision maker to authorize the smallest useful run as soon as you see the gap. Say what offline checks can't prove, what you've spent and what the run would cost. Honor the restriction until explicitly changed. The check stays open until verified.
+If a cap, a no-spend instruction or required approval blocks that check, [ask for the smallest useful run](../../guides/evidence.md#when-the-check-is-blocked), saying what you've spent so far. The check stays open until verified.
 
 ## 4. Measure the pages
 

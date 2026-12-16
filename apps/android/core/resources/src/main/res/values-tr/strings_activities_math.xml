@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "ee13e0b24be23defde6fff63b02df07b9529b0a3e92a5b1c77a46523dcdd8a61",
   "activities_math_balance_level": "93ad0a8c75ac2e95bf0990c84dafcfb9bd8f095c1369ac60c240e44491312d86",
   "activities_math_balance_next": "6792c94ab1e21f2ac284f29e7238b0571915e8c4921417f6202f5103a28232e7",
-  "activities_math_balance_not_quite": "ba03590deb34ccc6ccabc25c7b28f3facc6628a576386dd5ea74e40ad81915de",
   "activities_math_balance_pick_move": "6ec1a0a0d633822c30c360d647da4c2ab7f72bcad38e1d164e8ed6edf3d0fab4",
   "activities_math_balance_right_heavier": "d0cedffabd1ab556489b79ca488e336117f7df91a4ba96e6f5892ae49a2ce553",
   "activities_math_balance_right_side": "7205b3f808b40e2b49609b70dd623e3b9fae8ef9c364624ad567a148345b3b6e",
@@ -53,7 +52,6 @@
   "activities_math_formula_slider_value": "b2acc23fcfb3c2ed61eddea1269ee8a1c7a98b7877f321fab83ce1fa5887d878",
   "activities_math_formula_what_if_events": "788ac447bf3d54d99fc85aac04d21ea0765e83130794734584347c35c9f40776",
   "activities_math_formula_what_ifs_on": "201d57a0f52a80d66fd32e3b33449ec0f319f3b659cc6276c3d8c67fd6aa6ce3",
-  "activities_math_formula_with_what_ifs": "cf4addcc7217df107a6af9185af0a7e748f14961cd0d8f9ebb934e138b1c4f02",
   "activities_math_number_line_answer": "6101c1f3a826bbd0a6fb5b59295a903470abddd997435bd38afc5da5149a3ab3",
   "activities_math_number_line_description": "608f2bbccaaea54d855325acefae20644a4c78391549416e563e8b9e4b73ae07",
   "activities_math_number_line_explore_description": "c2c3ae7e64f8dd9d509915640c2e75688bd12634b4b31acaa73249d68ebdca65",
@@ -103,8 +101,6 @@
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
     <string name="activities_math_formula_comparison">Karşılaştırmak gerekirse, %1$s için sonuç %2$s.</string>
     <string name="activities_math_formula_what_if_events">Varsayımsal olaylar</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">Varsayımsal olaylarla</string>
     <string name="activities_math_formula_now">Şu an</string>
     <string name="activities_math_formula_before_curve">Öncesi</string>
     <string name="activities_math_formula_at_start">Başlangıç</string>
@@ -131,8 +127,6 @@
     <string name="activities_math_balance_left_heavier">Sol kefe daha ağır.</string>
     <string name="activities_math_balance_right_heavier">Sağ kefe daha ağır.</string>
     <string name="activities_math_balance_heavier">Daha ağır</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Pek öyle değil:</string>
     <string name="activities_math_balance_left_side">Sol taraf</string>
     <string name="activities_math_balance_right_side">Sağ taraf</string>
     <string name="activities_math_balance_take_left">Sol kefeden çıkar: %1$s</string>

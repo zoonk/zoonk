@@ -418,6 +418,71 @@ msgctxt "Syoz7v"
 msgid "Exam day: {date}"
 msgstr "시험일: {date}"
 
+#: src/_components/feedback-line.tsx
+msgctxt "wS1KQ6"
+msgid "<label>Right answer:</label> <answer></answer>"
+msgstr "<label>정답:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "a-fwyR"
+msgid "<label>Missing:</label> <answer></answer>"
+msgstr "<label>빠진 내용:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "EjQFRq"
+msgid "<label>Stated:</label> <answer></answer>"
+msgstr "<label>포함한 내용:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "0-P8zh"
+msgid "<label>Your answer:</label> <answer></answer>"
+msgstr "<label>내 답:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "hT_D78"
+msgid "<label>Correct answer:</label> <answer></answer>"
+msgstr "<label>정답:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "evevth"
+msgid "<label>Corrected:</label> <answer></answer>"
+msgstr "<label>수정:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "h1hwP3"
+msgid "<label>Also correct:</label> <answer></answer>"
+msgstr "<label>이 문장도 맞아요:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "x3aKeK"
+msgid "<label>Spelled:</label> <answer></answer>"
+msgstr "<label>철자:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "WbnWFr"
+msgid "<label>Right:</label> <answer></answer>"
+msgstr "<label>정답:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "jr1d5u"
+msgid "<label>Not quite:</label> <answer></answer>"
+msgstr "<label>맞지 않아요:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "NJyk7s"
+msgid "<label>Best reply:</label> <answer></answer>"
+msgstr "<label>가장 적절한 답변:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "Sj5_A7"
+msgid "<label>The trap:</label> <answer></answer>"
+msgstr "<label>함정:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "yRAZRo"
+msgid "<label>Memory updated:</label> <answer></answer>"
+msgstr "<label>메모리 업데이트:</label> <answer></answer>"
+
 #: src/_components/finish-ready.tsx
 msgctxt "MaLZrn"
 msgid "Nothing left to answer"
@@ -903,11 +968,13 @@ msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "아직 모르겠어요"
 
+#. Source for the number of exam questions in each subject on the official exam.
 #: src/_components/questions-source-text.tsx
 msgctxt "WO4U48"
 msgid "Questions per subject in the {edition}, as counted by <link>{publisher}</link>."
 msgstr "{edition}의 과목별 문제 수로, <link>{publisher}</link>에서 집계한 수치예요."
 
+#. Source for the number of exam questions in each subject on the official exam.
 #: src/_components/questions-source-text.tsx
 msgctxt "ZzIKNp"
 msgid "Questions per subject in the latest exam, as counted by <link>{publisher}</link>."
@@ -1128,12 +1195,9 @@ msgctxt "stepKinds.jpMe3K"
 msgid "Test on every topic"
 msgstr "모든 주제 테스트"
 
-#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
+#. [practice-count] The number of practice or challenge questions outside an exam.
 #: src/_components/stop-copy.ts
-#: src/challenge/challenge-intro-parts.tsx
-#: src/mock/mock-option-labels.ts
-#: src/week/logbook-sections.tsx
-msgctxt "UIUcbm"
+msgctxt "practiceQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {문제 #개}}"
 
@@ -1392,17 +1456,6 @@ msgstr "오답 노트에 저장했어요"
 msgctxt "fsB_4p"
 msgid "Saved"
 msgstr "저장됨"
-
-#: src/_components/verdict-bar.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "빠진 내용:"
-
-#: src/_components/verdict-bar.tsx
-#: src/session/question-block/question-feedback.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "정답:"
 
 #. A row under a checked answer that opens the full explanation of that answer.
 #. Title of the panel that explains a checked answer in full.
@@ -2715,7 +2768,6 @@ msgid "About this chapter"
 msgstr "이 챕터에 대해"
 
 #: src/checkpoints/checkpoint-duel-view.tsx
-#: src/mock/mock-hand-in.tsx
 msgctxt "e-k3Hd"
 msgid "Every question is answered."
 msgstr "모든 문제에 답했어요."
@@ -2762,11 +2814,6 @@ msgstr "트릭스터 승리"
 msgctxt "fPy6TJ"
 msgid "Challenge done"
 msgstr "챌린지 완료"
-
-#: src/checkpoints/checkpoint-review.tsx
-msgctxt "wS1KQ6"
-msgid "<label>Right answer:</label> <answer></answer>"
-msgstr "<label>정답:</label> <answer></answer>"
 
 #: src/checkpoints/checkpoint-review.tsx
 #: src/mistakes/mistake-practice-run.tsx
@@ -3642,7 +3689,6 @@ msgstr "내일"
 #: src/today/today-heading.tsx
 #: src/today/today-preparing.tsx
 #: src/today/today-shell.tsx
-#: src/writing/writing-screen.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
@@ -3839,6 +3885,7 @@ msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
 msgstr "쉬운 문제를 틀리는 게 어려운 문제를 틀리는 것보다 점수에 더 불리해요. 쉬운 문제부터 푸세요."
 
+#. The exam scoring rule for easy exam questions.
 #: src/exam/exam-scoring-section.tsx
 msgctxt "RrMj75"
 msgid "Easy questions count more"
@@ -3925,7 +3972,6 @@ msgstr "과목별"
 
 #: src/exam/mock-columns.tsx
 #: src/mock/mock-labels.tsx
-#: src/mock/mock-summary-row.tsx
 msgctxt "y7pLO8"
 msgid "Mock exam {number}"
 msgstr "{number}회 모의고사"
@@ -4019,6 +4065,7 @@ msgid "{share} of your final score"
 msgstr "최종 점수의 {share}"
 
 #: src/exam/use-wrong-answer-cost.ts
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "한 문제 틀리면 정답 한 문제의 점수만큼 깎여요"
@@ -4040,6 +4087,7 @@ msgstr "오답 하나당 정답 점수의 {share}만큼 감점돼요"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
+#: src/writing/writing-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "완료"
@@ -7104,11 +7152,6 @@ msgid "Nothing yet. What you share shows up here as you study and chat."
 msgstr "아직 아무것도 없어요. 공부하고 대화하면서 알려 주신 내용이 여기에 표시돼요."
 
 #: src/memory/memory-updated.tsx
-msgctxt "0U54N2"
-msgid "Memory updated:"
-msgstr "메모리 업데이트:"
-
-#: src/memory/memory-updated.tsx
 msgctxt "4djuRG"
 msgid "{count, plural, one {and # more change} other {and # more changes}}"
 msgstr "{count, plural, other {그리고 변경 사항 #개 더}}"
@@ -7721,11 +7764,6 @@ msgctxt "EAPzKr"
 msgid "Good call. Saying you’re not sure beats a guess."
 msgstr "좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 게 나아요."
 
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "AmTEu0"
-msgid "The trap:"
-msgstr "함정:"
-
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"
 msgid "Go over the lesson"
@@ -8143,6 +8181,12 @@ msgctxt "xsWAZz"
 msgid "{count, plural, one {You’re not sure of # answer.} other {You’re not sure of # answers.}}"
 msgstr "{count, plural, other {‘헷갈려요’로 표시한 답이 #개예요.}}"
 
+#. A mock exam hand-in. Every exam item has an answer.
+#: src/mock/mock-hand-in.tsx
+msgctxt "XyH-ay"
+msgid "All questions answered"
+msgstr "모든 문제에 답했어요"
+
 #. Before handing in a mock exam with objective and written questions: how many written answers are blank.
 #: src/mock/mock-hand-in.tsx
 msgctxt "KIPpp4"
@@ -8191,6 +8235,18 @@ msgstr "문제 {number}/{total} · {area}"
 msgctxt "IbIchk"
 msgid "Question {number} of {total}"
 msgstr "{number}번 문제 (총 {total}문제)"
+
+#: src/mock/mock-labels.tsx
+#: src/mock/mock-option-labels.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "서술형"
+
+#: src/mock/mock-labels.tsx
+#: src/mock/mock-runner-view.tsx
+msgctxt "sK0sq-"
+msgid "{number} of {total}"
+msgstr "{number}/{total}"
 
 #: src/mock/mock-moves.tsx
 msgctxt "ny5qRG"
@@ -8326,14 +8382,6 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, other {이전에 나온 문제가 #개 있었어요.}}"
 
 #: src/mock/mock-option-labels.ts
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "서술형"
-
-#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {두 테스트 모두} other {전체 #개 테스트}}"
@@ -8353,23 +8401,11 @@ msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "{day}일 차"
 
-#: src/mock/mock-options.tsx
-#: src/session/question-block/block-question.tsx
-#: src/session/question-block/true-false-question.tsx
-msgctxt "-IhwDy"
-msgid "Leave blank"
-msgstr "답하지 않기"
-
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx
 msgctxt "UaRfLh"
 msgid "Come back to this page to start it."
 msgstr "이 페이지로 돌아와 시작해 보세요."
-
-#: src/mock/mock-question.tsx
-msgctxt "VqcJmC"
-msgid "Written part · {area}"
-msgstr "서술형 · {area}"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8454,11 +8490,6 @@ msgstr "채점하기"
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "답을 비워 뒀어요."
-
-#: src/mock/mock-result-essays.tsx
-msgctxt "Ba_giP"
-msgid "Written part · {number} of {total}"
-msgstr "서술형 · {number}/{total}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8740,15 +8771,11 @@ msgctxt "mockReviewWrong"
 msgid "Wrong"
 msgstr "오답"
 
+#. Progress through one section of a mock exam. These are exam questions.
 #: src/mock/mock-runner-view.tsx
 msgctxt "rD-WPb"
 msgid "Questions answered in this section"
 msgstr "이 파트에서 푼 문제"
-
-#: src/mock/mock-runner-view.tsx
-msgctxt "sK0sq-"
-msgid "{number} of {total}"
-msgstr "{number}/{total}"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "d9n-z1"
@@ -11661,6 +11688,120 @@ msgctxt "Ib7UhK"
 msgid "We already read this document. Upload a different one."
 msgstr "이 문서는 이미 읽었어요. 다른 문서를 올려 주세요."
 
+#. Screen reader words for a label above a symbol in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "31e6Pu"
+msgid "{value} above {base}"
+msgstr "{base} 위에 {value}"
+
+#. Screen reader words for an actuarial angle in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "gJ2nvh"
+msgid "{value} with a top and right rule"
+msgstr "{value} 위와 오른쪽에 선"
+
+#. Screen reader words for a right-pointing arrow in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "_U9nHj"
+msgid "right arrow"
+msgstr "오른쪽 화살표"
+
+#. Screen reader words for a reason in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "arXcMm"
+msgid "because"
+msgstr "왜냐하면"
+
+#. Screen reader words for a label below a symbol in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "nGYaUP"
+msgid "{value} below {base}"
+msgstr "{base} 아래에 {value}"
+
+#. Screen reader words for logical conjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "3mvL2Q"
+msgid "and"
+msgstr "그리고"
+
+#. Screen reader words for a boxed result in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "rI5f3u"
+msgid "{value} in a box"
+msgstr "상자 안의 {value}"
+
+#. Screen reader words for a canceled factor or crossed out expression in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "i37-Ln"
+msgid "{value} crossed out"
+msgstr "취소선이 그어진 {value}"
+
+#. Screen reader words for the opening ceiling bracket, rounding up in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "QLIK2y"
+msgid "ceiling of"
+msgstr "올림 괄호"
+
+#. Screen reader words for a binomial coefficient in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "lv_2Yj"
+msgid "{value} choose {base}"
+msgstr "{value}개 중에서 {base}개 선택"
+
+#. Screen reader words for logical disjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "Ntjkqd"
+msgid "or"
+msgstr "또는"
+
+#. Screen reader words for the opening floor bracket, rounding down in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "taDaN1"
+msgid "floor of"
+msgstr "내림 괄호"
+
+#. Screen reader words for a remainder operation in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "ePZxNT"
+msgid "modulo"
+msgstr "나머지 연산"
+
+#. Screen reader words for a brace above a group in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "R1Sx67"
+msgid "brace above {value}"
+msgstr "{value} 위의 중괄호"
+
+#. Screen reader words for a conclusion in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "m1b_ba"
+msgid "therefore"
+msgstr "그러므로"
+
+#. Screen reader words for a brace below a group in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "pmkVBz"
+msgid "brace below {value}"
+msgstr "{value} 아래의 중괄호"
+
+#. Screen reader words for an underlined digit or expression in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "7-Thgq"
+msgid "{value} underlined"
+msgstr "밑줄 친 {value}"
+
+#. Screen reader words for an unsupported math command in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "8YYiY6"
+msgid "unknown symbol"
+msgstr "알 수 없는 기호"
+
+#. Screen reader words for exclusive disjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "FV3ZDK"
+msgid "exclusive or"
+msgstr "배타적 논리합"
+
 #. Screen reader words for a letter with a bar over it, such as a mean: "x bar".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "PlBsGt"
@@ -11879,6 +12020,12 @@ msgctxt "5jOH04"
 msgid "What the question is about"
 msgstr "문제 관련 내용"
 
+#: src/session/question-block/block-question.tsx
+#: src/session/question-block/true-false-question.tsx
+msgctxt "-IhwDy"
+msgid "Leave blank"
+msgstr "답하지 않기"
+
 #: src/session/question-block/order-question.tsx
 msgctxt "jI4Ikl"
 msgid "Keep this order"
@@ -11918,11 +12065,6 @@ msgstr "{count, plural, =0 {오답 #개} other {오답 #개}}"
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "순점수 {net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "오답 하나당 정답 하나의 점수가 깎여요. 확신이 없나요? 빈칸으로 남겨 두세요."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"
@@ -12613,16 +12755,10 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, other {학습한 주제는 {done, number}개이고 전체 주제는 #개예요}}"
 
-#. [assessment-count] The number of questions in an exam's written test.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "writtenTestQuestionCount"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, other {문제 #개}}"
-
 #: src/syllabus/subject-written-score.tsx
-msgctxt "Ycseyb"
-msgid "{count, plural, one {last answer} other {last # answers}}"
-msgstr "{count, plural, =1 {마지막 답변} other {마지막 #개 답변}}"
+msgctxt "mRY4x0"
+msgid "Latest answer"
+msgstr "최근 답변"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
@@ -12669,9 +12805,9 @@ msgstr "전체 {lines}줄 중 약 {used}줄"
 
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-msgctxt "SPW5wO"
-msgid "{complete} of {total} criteria complete"
-msgstr "전체 {total}개 기준 중 {complete}개 충족"
+msgctxt "U2EXlG"
+msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
+msgstr "{total, plural, other {#개 기준 중 {complete}개 완료}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13059,20 +13195,21 @@ msgstr "<big>{score}</big>/{max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx
-msgctxt "JsmQZC"
-msgid "Depends on your choice of {groups}"
-msgstr "선택한 {groups}에 따라 달라져요"
+msgctxt "NESD7K"
+msgid "The questions depend on this choice: {groups}"
+msgstr "문제는 이 선택에 따라 달라져요: {groups}"
 
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
-msgctxt "dwIEAG"
-msgid "{task} depends on your choice of {groups}"
-msgstr "{task}은(는) 선택한 {groups}에 따라 달라져요"
+msgctxt "roeX78"
+msgid "{task} depends on this choice: {groups}"
+msgstr "이 선택에 따라 {task}의 내용이 달라져요: {groups}"
 
+#. Button to choose the named exam options before taking the written test. {groups} is a list of notice labels, such as Specialty area.
 #: src/writing/writing-choice.tsx
-msgctxt "C3wT9_"
-msgid "Choose on Today"
-msgstr "오늘에서 선택하기"
+msgctxt "i9q-8z"
+msgid "Choose {groups}"
+msgstr "{groups} 선택"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
@@ -13246,9 +13383,9 @@ msgstr "양호"
 
 #. A criterion of a written answer half met.
 #: src/writing/writing-labels.ts
-msgctxt "B0ZRIZ"
-msgid "Partly"
-msgstr "일부 충족"
+msgctxt "9O-VX8"
+msgid "Partial"
+msgstr "부분 충족"
 
 #. A criterion of a written answer not met.
 #: src/writing/writing-labels.ts
@@ -13275,21 +13412,6 @@ msgstr "더 다듬을 부분이 없어요"
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "모든 기준을 충족했어요."
-
-#: src/writing/writing-points-header.tsx
-msgctxt "0ZJgEc"
-msgid "Minimum to pass the written test: {minimum} points in total"
-msgstr "서술형 시험 합격에 필요한 총점: {minimum}점"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "2Elj6c"
-msgid "Minimum to pass the written test: {minimum} of {max} points in total"
-msgstr "서술형 시험 합격에 필요한 점수: 총 {max}점 중 {minimum}점"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "frKEhM"
-msgid "Minimum to pass the written test: {share} of the points"
-msgstr "서술형 시험 합격에 필요한 최소 점수: 총점의 {share}"
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"

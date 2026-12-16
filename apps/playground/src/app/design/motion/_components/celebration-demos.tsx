@@ -11,13 +11,11 @@ const EARNED = 27;
 const TILE_EARNED = 12;
 const BONUS = 50;
 
-const READOUT_CLASS = "text-readout text-[2.5rem]";
-
 export function CountDemo() {
   return (
     <div className="flex flex-wrap items-end gap-10">
       <p className="flex items-baseline gap-2">
-        <CountUp className={cn(READOUT_CLASS, "text-brain-text")} format={plus} value={EARNED} />
+        <CountUp className="text-readout text-brain-text" format={plus} value={EARNED} />
         <span className="text-muted-foreground text-sm font-medium">Brain Power</span>
       </p>
 
@@ -52,7 +50,7 @@ export function FillDemo() {
 export function BurstDemo() {
   return (
     <span className="relative flex w-fit flex-col items-start gap-1 px-10 py-6">
-      <span className={cn(READOUT_CLASS, "text-brain-text")}>{plus(BONUS)}</span>
+      <span className="text-readout text-brain-text">{plus(BONUS)}</span>
       <span className="text-muted-foreground text-xs">Brain Power</span>
       <Burst className="text-brain top-10 left-16" />
     </span>

@@ -226,7 +226,7 @@ private struct EssayContent: View {
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
-      .navigationTitle(WritingLabels.header(essay.writing.unit))
+      .taskTitle(Text(WritingLabels.header(essay.writing.unit)))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
@@ -410,7 +410,7 @@ private struct EssayContent: View {
     Button {
       router.showRoot(of: .today)
     } label: {
-      Text("Today", tableName: "Essay", comment: "Leaves a finished written task for Today")
+      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

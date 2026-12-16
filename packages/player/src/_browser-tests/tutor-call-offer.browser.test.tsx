@@ -46,7 +46,7 @@ function renderOffer(
     getGoalRegion: () => null,
     getHomeCountry: () => null,
     hrefs: {
-      chooseFocus: "/focus",
+      chooseFocus: () => "/focus",
       chooseMock: "/mock",
       course: () => "/course",
       logbook: "/logbook",

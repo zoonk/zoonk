@@ -1817,7 +1817,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] How many questions a test asks.",
+      "comment" : "[practice-count] The number of practice or challenge questions outside an exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1936,6 +1936,12 @@
         "pl" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie"
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1948,16 +1954,10 @@
                   "value" : "%lld pytań"
                 }
               },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pytanie"
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pytania"
+                  "value" : "%lld pytań łącznie"
                 }
               }
             }
@@ -1969,13 +1969,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questão"
+                  "value" : "%lld pergunta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questões"
+                  "value" : "%lld perguntas"
                 }
               }
             }
@@ -1984,6 +1984,12 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld soru"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -4773,64 +4779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir tam sayı."
-          }
-        }
-      }
-    },
-    "A wrong answer cancels a right one. Not sure? Leave it blank." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine falsche Antwort hebt eine richtige auf. Nicht sicher? Lass die Frage offen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una respuesta incorrecta anula una correcta. ¿Tienes dudas? Déjala en blanco."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une mauvaise réponse annule une bonne réponse. Tu hésites ? Ne réponds pas."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una risposta sbagliata ne annulla una corretta. Hai dubbi? Lascia in bianco."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오답 하나당 정답 하나의 점수가 깎여요. 확신이 없나요? 빈칸으로 남겨 두세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Błędna odpowiedź anuluje poprawną. Masz wątpliwości? Zostaw pytanie bez odpowiedzi."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma resposta errada anula uma certa. Não tem certeza? Deixe em branco."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak."
           }
         }
       }
@@ -8235,6 +8183,65 @@
         }
       }
     },
+    "net %@" : {
+      "comment" : "Right answers minus wrong answers in a net-scored block.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "netto %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neto %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "net : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saldo %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差し引き%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "순점수 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bilans %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saldo %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ net"
+          }
+        }
+      }
+    },
     "Next" : {
       "comment" : "[navigation-action] Moves to a test's next question.",
       "localizations" : {
@@ -10739,64 +10746,6 @@
         }
       }
     },
-    "Right answer:" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richtige Antwort:"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respuesta correcta:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonne réponse :"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Risposta corretta:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正解："
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prawidłowa odpowiedź:"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resposta certa:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğru cevap:"
-          }
-        }
-      }
-    },
     "Right answer: %@" : {
       "comment" : "The right answer in words, under a wrong answer's verdict.",
       "localizations" : {
@@ -11136,64 +11085,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En yakın tam sayıya yuvarla."
-          }
-        }
-      }
-    },
-    "Score after wrong answers cancel right ones" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score nach Punktabzug für falsche Antworten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje tras restar los errores a los aciertos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score après déduction des mauvaises réponses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio dopo aver sottratto le risposte sbagliate da quelle corrette"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "間違えた分を正解の得点から差し引いたスコア"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답 수에서 오답 수를 뺀 점수"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wynik po odjęciu błędnych odpowiedzi od poprawnych"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação após descontar os erros dos acertos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yanlışlar doğruları götürdükten sonra kalan puan"
           }
         }
       }

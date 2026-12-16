@@ -12,7 +12,7 @@
   "player_again": "708f56f3c14994bcbe661832cfa13d2370e71a35323e631745103ee10ed4d502",
   "player_ai_note": "02add5203b9a91dbcdc2f4efe4acf9c2f5664fc369e9f84dddaf368a4b95227b",
   "player_already_knew": "6be34cb2030e9c01a7aaa37eb6f8f3e60c12ea0194476f0f4631e361007c6e50",
-  "player_also_correct_label": "324a336c160c877c6df95944528598464882cce6c8c484dd981541acd4a8c09e",
+  "player_also_correct_label": "e9979762f73ac4298405a3ae8d350f4d0f2aa0e50af830b7237369cf8e51b094",
   "player_answer_options": "9834a4c6d1aaed3611967ceece152a8b1de263c0e6ac4dc4488851146daf0389",
   "player_back": "7157cc67ac44404dfae096579bbf486c31cb4c065e0e3750aefdabe0e159486a",
   "player_back_to_chapter": "6b262dcf3a0d8ac1818bb6fe1c0cf3702faf3ad8fd2906eb1af04c04e6391c79",
@@ -28,17 +28,20 @@
   "player_challenge_case": "9840d630ece8968066b45ef31a2912c31efa980a67912f982e37fddd0758e136",
   "player_challenge_complete": "c1bede4765b500a7d1708c0afbfc6d693b682b34ab281a3f033e30cf908c2353",
   "player_challenge_good": "6cb40b500a6782c9f5fc0d1d5762f96d5ecfb2332b74212c525fb12ca6fde184",
+  "player_challenge_higher_is_better": "8f864968cbc728f0bf31b5b998c11e06f1aeb3bf307e0f09da54f76f0e342af2",
   "player_challenge_improve": "1d6505a4fdd3b013d57becc7bf2364bd1360b2c01e693733a15b186e6cd9552e",
+  "player_challenge_lower_is_better": "ae6fbbc64da0d0cfcde59253f9db0ca2f4292ab30a5ae39c1be3ebaa3ab2994e",
   "player_challenge_meters": "e38c81169ae7f5a3566c6dc9d2c075054f89232e089abb9521cd701519dc3920",
   "player_challenge_mission": "52a4855e2dcfb4092094ee2703d9ecca4c1d8a04c38655a523e4c08e2553af7e",
   "player_challenge_much_higher": "e5ee57fce3dd97f5da7a007496aa35ab3c427004193305f2cea53ccc66de3d5e",
   "player_challenge_much_lower": "f78f8b9d1e81f6a5df1fc121e61080ac744f4eabb3982c1e4e2d8f7d1162d012",
   "player_challenge_no_change": "0bbe753c248c38cfbefe25ad3d4afe15b293a0a01a6a1f5d61ce76872f0b4027",
   "player_challenge_not_written_title": "44d189980b9d8bf632d5e55aa9ff54f4945ac37d4bf178ddeaab08d48ba32d50",
+  "player_challenge_out_of_100": "71652e9972a339b376b78f9e329b82458341f5bb6b0458580f3a4b20e48fa5d2",
   "player_challenge_phase_fix": "75175ab2bea12f4b5ac552154701dd54ba43a13ccb2f67b6c6f9ca95d4ad403b",
   "player_challenge_phase_plan": "cca102731ac022b35ce55f8208c62f82ac12e39502e815083900b68fdf98e56f",
   "player_challenge_phase_write": "72f4a2e0538f7893c7eeb30991b613cfc43c826b0e1c991a8af9e5c5dad10126",
-  "player_challenge_practice": "acfe4327275bdc4f9e135137e333fc457c927424e99733cbccb6fe0ed7ee5d8c",
+  "player_challenge_practice": "9de7278eb62bea4fa280c153b5beb65949507e06cb1351686c988193ed1dd47e",
   "player_challenge_ready": "5956f72222bce7f7405b11dbf55b24c9f98fa3ee3c80d97830592181ea623a1f",
   "player_challenge_said": "09fd64e0495a6d6bb5751680ad41ea73857b7e2a4f25df65a86e3c2687bb043e",
   "player_challenge_scenario_complete": "fcc170e9947c1740296760d8272a0262a7e98210d8c098153fd12a9256438cb3",
@@ -93,6 +96,7 @@
   "player_lesson_of": "f2e3f32fe7f41ea048e072aa5be6c39c5b4c618baa05a8e4b9b95d6999aee175",
   "player_lesson_ready": "15974cea53a7d6aecba26a37f4a8731a472e446b003ba19c9db942edc32d6a13",
   "player_listen": "3840fbf9176a031dc18f83778aef41d73981c0be9f655fa2db608e3950db06c8",
+  "player_listen_again": "6ba9377f76d7f87ecaa3b06f96eb9e93e923b606362ccc3edb578239ed16eb34",
   "player_next_lesson": "b5d9524a893ec8ebab4fc49d1f0bb49ddbd9024df72f534454f7a57f097fb3dc",
   "player_not_found_description": "8fd57e8aac9aedac567f162217a14b94c25363a0295a4fde5a2a3cf73f2bc9a4",
   "player_not_found_title": "9b0250fbdec286a9146898855e8c3a15b82a18503d8d39e5189d5411caf8254c",
@@ -126,14 +130,14 @@
   "player_slow_down_title": "341f7acd510dddf982bc7bc3afb6a159ff0e6f21c9304b2e1dc73b977fcb1948",
   "player_slowly": "635332a1322c363ba2d079805024934fae27ed1a3f668c8b95a8450fcee67c8f",
   "player_sounds_like": "c39cc443fc0d733da60a420b0b2818815da168be26801cd4313fb308e86f56c0",
-  "player_spelled": "bc696ab62574789ab97287c5654832ae704c4ee245c5ed5ecfe45df963e8a210",
+  "player_spelled": "89d0e8d51cbe208536c77b5968f6b1e3205b41896aeee8378984de835564a852",
   "player_start_failed_description": "cababaf28fec77c9ededda5499f8e5fb3e728e4b8c516f9371d8436d7dade0ce",
   "player_start_failed_title": "abb4a4cfef833a7019fbd9c2a54d27fded2af4ed92261439ad5ee01dd40cabac",
   "player_start_note": "00105564d5a0990363d333ba205a92dca04a9197324adec91debf9722b7cc684",
   "player_start_the_lesson": "f226908120ea879d9ff6fca765711742102e4233e83c8bcbdf46d613c263e07d",
   "player_start_this_challenge": "39d8e24dc3d5c439c4becf6395f5a09859fa6e7fabf3438766cfdd76f6705bda",
   "player_start_this_lesson": "ceccbf03c1df126837f0265c55cc6777270387692d26d261339c729bffdeddd8",
-  "player_stated": "634959477b6b9367a99a96294529d6b0bb21004f8e7fb89fedb1a5953bf2b4a9",
+  "player_stated": "80aea624dec3a9b02128e75165021061da25bc3e292d2099b0dc91787678a165",
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
   "player_summary_ideas": "a6dc0d55f20dbdeca0d505f4f16fc49e09285343be58a38d9fd518ae3e9f93ca",
   "player_try_again": "95737d2eb9a6f0f443a636e4cc818c39e187a282219e4a7012c86b1e02f40484",
@@ -197,6 +201,7 @@
     <string name="player_action_start">시작</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">다시 시도</string>
+    <string name="player_listen_again">다시 들어 보세요</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">다시</string>
     <string name="player_previous_screen">이전 화면</string>
@@ -221,9 +226,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">이번에는 답을 확인하지 않았어요</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영되지 않아요.</string>
-    <string name="player_spelled">철자:</string>
+    <string name="player_spelled">철자: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">이 문장도 맞아요:</string>
+    <string name="player_also_correct_label">이 문장도 맞아요: %1$s</string>
     <string name="player_explain_answer">내 답 해설 보기</string>
     <string name="player_explain_answer_failed">지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="player_explain_answer_title">이 답이 맞지 않는 이유</string>
@@ -236,7 +241,7 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">핵심 내용 %1$s/%2$s개</item>
     </plurals>
-    <string name="player_stated">포함한 내용:</string>
+    <string name="player_stated">포함한 내용: %1$s</string>
     <string name="player_correction_yours">내 답</string>
     <string name="player_correction_right">정답</string>
     <string name="player_comes_back_at_end">이 문제는 레슨 마지막에 다시 나와요</string>
@@ -319,6 +324,9 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">시작 수치</string>
     <string name="player_challenge_team">내 팀</string>
+    <string name="player_challenge_out_of_100">최대 100</string>
+    <string name="player_challenge_higher_is_better">높을수록 좋아요</string>
+    <string name="player_challenge_lower_is_better">낮을수록 좋아요</string>
     <string name="player_challenge_meters">현재 상황</string>
     <string name="player_challenge_no_change">변화 없음</string>
     <string name="player_challenge_much_higher">훨씬 높아짐</string>
@@ -337,7 +345,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_good">잘했어요</string>
     <string name="player_challenge_improve">보완할 점</string>
     <string name="player_challenge_skills">연습한 내용</string>
-    <string name="player_challenge_practice">직접 해 보기</string>
+    <string name="player_challenge_practice">다음에는 이렇게 해 보세요…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">완료</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

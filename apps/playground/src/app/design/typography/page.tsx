@@ -50,8 +50,8 @@ export default function TypographyPage() {
         title="Numerals"
       >
         <Specimen className="flex flex-wrap items-baseline gap-x-12 gap-y-6">
-          <BigQuantity className="text-[2.5rem]">43 min left</BigQuantity>
-          <BigQuantity className="text-[3.5rem]">~38 weeks</BigQuantity>
+          <BigQuantity>43 min left</BigQuantity>
+          <BigQuantity className="text-readout-public">~38 weeks</BigQuantity>
           <p className="text-muted-foreground font-mono text-xs tabular-nums">
             MON, OCT 26 · 15 MIN
           </p>

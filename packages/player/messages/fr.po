@@ -926,14 +926,6 @@ msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnVa
 msgstr "{title} : {rowLabel} ({rowValues}) sur le côté, {columnLabel} ({columnValues}) en haut. Chaque case contient leur produit."
 
 #: src/activities/combination-grid/grid-board.tsx
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-msgctxt "3nOd8f"
-msgid "Your answer:"
-msgstr "Ta réponse :"
-
-#: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
 msgstr "Case {number}, {row} et {column} : vide"
@@ -1008,11 +1000,6 @@ msgstr "Une conversation : {scene}. Choisis la réponse qui convient."
 msgctxt "acVN1T"
 msgid "Hear the best reply"
 msgstr "Écouter la meilleure réponse"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-msgctxt "HArSl0"
-msgid "Best reply:"
-msgstr "Meilleure réponse :"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
@@ -1105,11 +1092,6 @@ msgstr "Une réponse détaillée en {count} étapes. Une étape est incorrecte 
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "L’étape incorrecte est l’étape {number}."
-
-#: src/activities/find-error/find-error-explain.tsx
-msgctxt "psOwvR"
-msgid "Corrected:"
-msgstr "Correction :"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
@@ -1373,13 +1355,6 @@ msgstr "Emplacement {number} :"
 msgctxt "uilHxe"
 msgid "Pick a name"
 msgstr "Choisis un nom"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-#: src/activities/pattern-table/pattern-row.tsx
-msgctxt "QAJ_Tl"
-msgid "Correct answer:"
-msgstr "Bonne réponse :"
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "vjLo-k"
@@ -2614,6 +2589,11 @@ msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "La requête a renvoyé trop de lignes. Manque-t-il une condition de jointure ?"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "mKmkGy"
+msgid "Select fewer columns or give them shorter names."
+msgstr "Sélectionne moins de colonnes ou donne-leur des noms plus courts."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "La requête a pris plus de {seconds} secondes et a été arrêtée."
@@ -2699,11 +2679,6 @@ msgstr "Étape {current} sur {total}."
 msgctxt "LjV93h"
 msgid "Your first pick: <choice></choice>"
 msgstr "Ton premier choix : <choice></choice>"
-
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "5SURVE"
-msgid "Right:"
-msgstr "Bonne réponse :"
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
@@ -2955,6 +2930,12 @@ msgid "What do you hear?"
 msgstr "Qu’entends-tu ?"
 
 #: src/components/listening-step.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr "Réécouter"
+
+#: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
 msgctxt "wCy_Tc"
@@ -2965,12 +2946,6 @@ msgstr "Traduis"
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Associe les paires."
-
-#. Starts the explanation of why the learner's answer is wrong.
-#: src/components/not-quite-lead.tsx
-msgctxt "Ilqo6R"
-msgid "Not quite:"
-msgstr "Ce n’est pas ça :"
 
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
@@ -3001,11 +2976,6 @@ msgstr "Écouter"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "Lire au ralenti"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "B4oZhQ"
-msgid "Play again"
-msgstr "Réécouter"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3253,22 +3223,6 @@ msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Nous n’avons pas pu te l’expliquer pour le moment. Réessaie dans un instant."
 
 #: src/lesson/feedback/lesson-explain.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "Bonne réponse :"
-
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "Également correct :"
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "Orthographe :"
-
-#: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
 msgid "Correct answer"
 msgstr "Bonne réponse"
@@ -3277,16 +3231,6 @@ msgstr "Bonne réponse"
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
 msgstr "{met} sur {total, plural, =0 {# points clés} one {# point clé} other {# points clés}}"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "usytt1"
-msgid "Stated:"
-msgstr "Mentionné :"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "Manquant :"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
@@ -3337,6 +3281,11 @@ msgstr "Cette question reviendra à la fin de la leçon"
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "Retour sur ta réponse"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "Écoute à nouveau"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"

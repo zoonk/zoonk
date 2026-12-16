@@ -132,20 +132,31 @@ fun segments(
 data class NetTally(
     val right: Int,
     val wrong: Int,
+    val first: Boolean,
+    val mixed: Boolean,
 )
 
 /** This visit's answers, else an earlier visit's, so a blank still counts as neither after a reload. */
 fun netTally(
     questions: List<Question>,
     run: QuestionRun,
-): NetTally {
+    isNetScored: (Question) -> Boolean,
+): NetTally? {
+    val scored = questions.indices.filter { isNetScored(questions[it]) }
+    if (run.index !in scored) return null
+
     val graded =
-        questions.mapIndexedNotNull { index, question ->
-            run.answers[index] ?: question.answered?.let { Graded(it.isCorrect, it.blank) }
+        scored.mapNotNull { index ->
+            run.answers[index] ?: questions[index].answered?.let { Graded(it.isCorrect, it.blank) }
         }
     val right = graded.count { it.isCorrect }
     val blank = graded.count { !it.isCorrect && it.blank }
-    return NetTally(right, graded.size - right - blank)
+    return NetTally(
+        right = right,
+        wrong = graded.size - right - blank,
+        first = run.index == scored.first(),
+        mixed = scored.size < questions.size,
+    )
 }
 
 enum class NotSure { Drill, DontKnowYet }

@@ -74,10 +74,7 @@ extension ShownVerdict {
     if case .language(let exercise, _) = step.content, exercise.kind == .fillBlank,
       case .fillBlank(let answers) = answer
     {
-      let segments = (exercise.content.template ?? "").components(separatedBy: "[BLANK]")
-      return segments.enumerated().map { index, segment in
-        segment + (answers.indices.contains(index) ? answers[index] : "")
-      }.joined()
+      return LessonGrading.fillBlankSentence(exercise.content.template ?? "", answers: answers)
     }
 
     return result?.answerText
@@ -251,6 +248,7 @@ struct LessonBarVerdict: View {
   let language: String?
   var visibleAnswer: String?
   var save: VerdictSave?
+  var listenAgain = false
   var streak: Int?
   /// A wrong spoken take "I said it right" can take back.
   var dispute: SpokenTakeDispute?
@@ -294,7 +292,9 @@ struct LessonBarVerdict: View {
         VerdictBarAnswer(text: line.text, spoken: line.spoken, missing: answer.isMissing)
       }
 
-      if let unchecked = shown.uncheckedReason {
+      if listenAgain {
+        VerdictBarReason { Text(Self.listenAgainTitle) }
+      } else if let unchecked = shown.uncheckedReason {
         VerdictBarReason { Text(unchecked) }
       } else if let reason = shown.reason(language: language).reason {
         VerdictBarReason(keepsAnswer: revealed) { LessonRichText(reason) }
@@ -310,9 +310,16 @@ struct LessonBarVerdict: View {
     shown.answersOnCanvas(activityRenderers)
   }
 
+  private static var listenAgainTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Listen again", table: "Player",
+      comment: "Hint on the first miss while arranging words by ear")
+  }
+
   @MainActor
   static func announcement(
-    _ shown: ShownVerdict, language: String?, answersOnCanvas: Bool, comesBack: Bool
+    _ shown: ShownVerdict, language: String?, listenAgain: Bool = false, answersOnCanvas: Bool,
+    comesBack: Bool
   ) -> String {
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map {
       VerdictBarAnswer.spoken($0.line.spoken, missing: $0.isMissing)
@@ -329,8 +336,11 @@ struct LessonBarVerdict: View {
       [shown.firstTry, VerdictBarCount.label($0)].compactMap { $0.map { String(localized: $0) } }
         .joined(separator: " ")
     }
-    return [String(localized: shown.verdict.title), count, answer, reason, back].compactMap { $0 }
-      .joinedSentences()
+    let hint = listenAgain ? String(localized: listenAgainTitle) : nil
+    return [String(localized: shown.verdict.title), count, hint, answer, reason, back].compactMap {
+      $0
+    }
+    .joinedSentences()
   }
 }
 
@@ -413,10 +423,11 @@ struct LessonExplainView: View {
       head
 
       if let spelling = shown.result?.spelling {
-        LabeledText(
-          label: Text(
-            "Spelled:", tableName: "Player"),
-          text: spelling)
+        FeedbackLine(
+          message: LocalizedStringResource("Spelled: \(placeholder: .object)", table: "Player"),
+          value: LessonRichText.typeset(spelling)
+        )
+        .typeStyle(.reading)
       }
 
       if let corrections = shown.result?.corrections, !corrections.isEmpty {
@@ -501,13 +512,13 @@ struct LessonExplainView: View {
     }
 
     if let alsoCorrect = shown.alsoCorrect {
-      LabeledText(
-        label: Text(
-          "Also correct:", tableName: "Player",
-          comment:
-            "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too."
-        ),
-        text: alsoCorrect)
+      FeedbackLine(
+        message: LocalizedStringResource(
+          "Also correct: \(placeholder: .object)", table: "Player",
+          comment: "The lesson's version of a sentence the learner got right in another order."),
+        value: LessonRichText.typeset(alsoCorrect)
+      )
+      .typeStyle(.reading)
     }
 
     if let correct = shown.explainSampleAnswer {
@@ -615,11 +626,10 @@ private struct LessonKeyPointsView: View {
   }
 
   private static func spoken(_ point: LessonStepResult.KeyPoint) -> String {
-    let label =
-      point.met
-      ? String(localized: "Stated:", table: "Player")
-      : String(localized: "Missing:", table: "Player")
-    return "\(label) \(LessonRichText.spoken(point.text))"
+    let text = LessonRichText.spoken(point.text)
+    return point.met
+      ? String(localized: "Stated: \(text)", table: "Player")
+      : VerdictBarAnswer.spoken(text, missing: true)
   }
 }
 

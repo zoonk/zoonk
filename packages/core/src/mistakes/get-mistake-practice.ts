@@ -6,12 +6,11 @@ import { inLearnerScript } from "../language/reading-script/_utils/learner-scrip
 import { showStepOptions } from "../lesson-player/_utils/shown-step-options";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { type ItemSetView } from "../library/items/item-set-view";
-import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { type SessionQuestion } from "../sessions/_utils/session-items";
 import { getUnservedMistakeIds, readBlockPayload } from "../sessions/block-payload";
 import { QUESTION_CAP } from "../sessions/question-cap";
 import { getSession } from "../users/get-session";
-import { narrowToSkill } from "./_utils/mistake-scope";
+import { narrowToSkill, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { findPracticeMock } from "./_utils/mock-practice";
 import { findPracticeBlock, loadPendingBlockMistakes } from "./_utils/practice-block";
@@ -69,23 +68,25 @@ export async function getMistakePractice(
     return { status: "notFound" };
   }
 
+  await io();
+
   const timeZone = await getPracticeTimeZone({
     goal: scope.goal,
     timeZone: input.timeZone,
     userId,
   });
 
-  await io();
   const now = new Date();
   const localDate = getDateInTimeZone({ date: now, timeZone });
   let round = await openPracticeRound({ input, localDate, userId });
 
   const options = { input, now, scope, timeZone, userId };
 
-  const [pending, progress, answered] = await Promise.all([
+  const [pending, progress, answered, structure] = await Promise.all([
     loadRunMistakes({ ...options, round }),
     readRoundProgress(round),
     answeredDrills(round),
+    readMistakeStructure(scope.goal),
   ]);
 
   let selected = pending;
@@ -100,10 +101,7 @@ export async function getMistakePractice(
     userId,
   });
 
-  const [drillLessons, structure] = await Promise.all([
-    loadDrillLessons([...lessons.values()]),
-    scope.goal ? loadExamStructure(scope.goal) : null,
-  ]);
+  const drillLessons = await loadDrillLessons([...lessons.values()]);
 
   const entries = selected.map(({ replay, ...mistake }) => {
     const kind = getDrillKind(mistake.cause);
@@ -121,7 +119,14 @@ export async function getMistakePractice(
       }),
       lesson:
         replay.kind === "lesson"
-          ? { ...replay.lesson, step: showStepOptions({ seed: showing, step: replay.lesson.step }) }
+          ? {
+              ...replay.lesson,
+              step: showStepOptions({
+                lesson: replay.lesson,
+                seed: showing,
+                step: replay.lesson.step,
+              }),
+            }
           : null,
       mistakeId: mistake.id,
       questions: replay.kind === "item" ? [toMistakeQuestion({ replay, showing })] : [],

@@ -30,7 +30,6 @@
   "activities_sorting_names_left_over": "4e48ee1dbe48cd6c6e6c5295649ba5eadf7707d531e6d35ab3aa2dda497e5df7",
   "activities_sorting_no_cards": "39648607263e4ece10fab58c725cedeef267b799f7de93d5c95441fb1683e4ce",
   "activities_sorting_not_a_link": "6a553beefd294052d27b6bcafbcb83baa15fa516786a647a704fe7431f29206c",
-  "activities_sorting_not_quite": "88558c30410659317f16cd5856eb9cec65112161c4f61dc8e892f7b5d2552823",
   "activities_sorting_not_straight": "7b471babccaf73cc6433cfff08e0c852b4c87269c904998d5a5f65ba33c4a923",
   "activities_sorting_now_pick": "4d8c32b681703ff483f990cb9eb8090f17506e998860c804f25f069b848b7f33",
   "activities_sorting_pick_a_name": "d38f5da343f8e90407bea93af0e467876de1fda03ceacf387e83e6975e9aca92",
@@ -114,8 +113,6 @@
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Krok %1$d, był na miejscu %2$d:</string>
     <string name="activities_sorting_cards_to_match">Karty do dopasowania</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">Niezupełnie:</string>
     <string name="activities_sorting_pick_cause">Wybierz przyczynę, a potem jej skutek.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">Teraz wybierz skutek. Przyczyna: %1$s.</string>

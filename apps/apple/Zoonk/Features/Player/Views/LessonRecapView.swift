@@ -63,8 +63,6 @@ extension LessonRecap {
 private struct LessonRecapContent: View {
   let recap: LessonRecap
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       content
@@ -95,15 +93,13 @@ private struct LessonRecapContent: View {
 
     ForEach(Array(example.steps.enumerated()), id: \.offset) { index, solved in
       HStack(alignment: .firstTextBaseline, spacing: 10) {
-        Text(index + 1, format: .number)
-          .monospacedDigit()
-          .foregroundStyle(.mutedForeground)
+        LessonListNumber(number: index + 1, size: .row)
 
         VStack(alignment: .leading, spacing: 4) {
           LessonTextBlocks(solved.text, mark: recap.mark)
 
           if let math = solved.math {
-            Text(LessonMath.typeset(math), legibility: legibilityWeight)
+            DisplayFormula(inline: LessonMath.typeset(math))
           }
         }
       }

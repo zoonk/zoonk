@@ -34,8 +34,7 @@ struct WritingAnswerScreen: View {
           .lonePage()
         }
       }
-      .navigationTitle(attempt.value?.writing.title ?? "")
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text(attempt.value?.writing.title ?? ""))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) { dismiss() }

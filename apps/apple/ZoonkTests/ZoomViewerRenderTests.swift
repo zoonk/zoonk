@@ -69,7 +69,7 @@ final class ZoomViewerRenderTests: XCTestCase {
     window.isHidden = true
   }
 
-  func testWritesTwoLineToolbarAtDefaultAndLargeText() async throws {
+  func testWritesLongToolbarTitleAtDefaultAndLargeText() async throws {
     guard let path = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] else {
       throw XCTSkip("Pass TEST_RUNNER_ZOONK_SHOTS=<folder> to write review renders")
     }
@@ -86,7 +86,7 @@ final class ZoomViewerRenderTests: XCTestCase {
               onZoomOut: {}, onFit: {}, onZoomIn: {})
           }
           .taskTitle(
-            Text(verbatim: "Literacy across Brazil's states (ages 15 and older)"), maximumLines: 2
+            Text(verbatim: "Literacy across Brazil's states (ages 15 and older)")
           )
           .taskClose { Button(role: .close, action: {}) }
         }, size: size, to: folder.appending(path: "toolbar-\(size).png"))

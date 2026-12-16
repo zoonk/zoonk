@@ -222,10 +222,12 @@ msgid "Today"
 msgstr "Oggi"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(app)/(learn)/plan/not-found.tsx
 #: src/app/[lang]/(app)/(learn)/plan/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-data.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
 #: src/components/learn/journey-page-bar.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
@@ -618,12 +620,6 @@ msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
 msgstr "Simulazione, con gli stessi tempi dell’esame reale"
 
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "u5_tO9"
-msgid "What you’ll study until your goal, and what it covers."
-msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
-
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
@@ -636,6 +632,12 @@ msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Crea il mio piano"
+
+#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
+msgctxt "u5_tO9"
+msgid "What you’ll study until your goal, and what it covers."
+msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"
@@ -1458,6 +1460,7 @@ msgstr "Nessuna attività di studio"
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
+#: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
 #: src/lib/metadata/course-opengraph-image.tsx

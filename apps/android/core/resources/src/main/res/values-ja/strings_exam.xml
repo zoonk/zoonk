@@ -20,7 +20,6 @@
   "exam_coming_today": "6f9f2b7138e7b4345e161b1a5552b7a79bcaaf988ed0266f35382773c166cb63",
   "exam_coming_tomorrow": "30aa7b000294bdab1d9f0b010c5f9bc84fcf1017d693cc3308fe4cddff2eb7c4",
   "exam_continue": "bacb14ee781384b699b680184bd45464577f2e9083151612cbd039b63ab4b872",
-  "exam_current": "a4c2bab05b11a4295ec1c8ef565472e68ae0c3aac48fbe262114a79dd83797d1",
   "exam_cutoff_goal": "3bd38761971d9db80c901ae9d3798a495571ecb57a98eab3f3b159d0f6c64afd",
   "exam_cutoff_score": "2eafd31f8e76d60d874ec08c55ba37c2f93b253d7668fc4e70f373aa9bf845fd",
   "exam_cutoff_source": "4e0c77e8cbd1b359c0b476a6d1b1845464b6369bd860d7d145e8fcc930297f54",
@@ -31,6 +30,8 @@
   "exam_date_tag_estimated_detail": "0c9be78ee3ff58063366e0764b4afc44726d590f65e5814c6bbda3b20b2c61ac",
   "exam_day_time": "77bbabd8e840288d13e3e1c5a060bb997a5d5975ddf67a5dd67fca43a2ca6caf",
   "exam_days": "c8d186a3f4f5b66304bd919072dc848d5601bd361c05e08e1e4aee450599ae18",
+  "exam_days_until": "d2db813a84bd2fc621f2d4e138618adeb418e9c6d4ec84290210b6833f370995",
+  "exam_days_until_estimate": "97872246105a764f130bb73b15d101f702e6397cbe86f785373780401c4ddf80",
   "exam_did_you_pass": "87f9c7fcc2b418481dd1cd20021637db3bf96f7ddb228554f1cd8e0cad18ac37",
   "exam_format_day": "8327ae9359266af08689ec5f2682c52eade04e7303f12d1d6493c58074a551a7",
   "exam_format_day_length": "31dc874ce5bdf09bf39c5a0ad843c4f0646eb8bdded8977c5ca0c04aae690cf6",
@@ -188,8 +189,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">所要時間は%1$s</string>
     <string name="exam_about">試験について</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">現在</string>
     <string name="exam_scoring_title">スコアの仕組み</string>
     <string name="exam_rule_net_cancels">1問間違えると、正解1問分のスコアが引かれます</string>
     <!-- %1$s is a share, such as 25%. -->
@@ -230,6 +229,12 @@
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="other">%d回受験済み</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="other">%d日後</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="other">約%d日後</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">明日</string>

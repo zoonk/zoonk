@@ -138,6 +138,7 @@ export function startRun(
   }
 
   if (
+    state.missedTry ||
     action.place ||
     state.resumedPlace ||
     !isSameProgress(state.firstVerdicts, getRunVerdicts(answers))

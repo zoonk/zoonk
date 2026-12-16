@@ -20,7 +20,6 @@
   "exam_coming_today": "36518be09fbe08a26a7cf6bfcc2f1297d56bfc527c9ef668213bf12f1ea0dc76",
   "exam_coming_tomorrow": "631a9066ff4f7306266aac3613cb3513ca837ec7576ba1b5d1d2aade4182699f",
   "exam_continue": "18e5857acc517cf94fb9569adac756dba43eb07ea8280883e9ed5909d9272193",
-  "exam_current": "4676df7f170fe6b4a8047dd6c60615b1804fa08f7c644d7f6277ebce90f4d638",
   "exam_cutoff_goal": "633ff31c7f3d94adcf9ded6c13ac471980680d679689a3569d0c9ef9154a865d",
   "exam_cutoff_score": "ccce68e363667d11e6a9b835d77018b154c1aebae04ff83957d478e6a8b382ae",
   "exam_cutoff_source": "83ece6b2986aed1d7b6b65c67c81845b51c4abcd2b25a0686b172edf487090db",
@@ -31,6 +30,8 @@
   "exam_date_tag_estimated_detail": "028c9132d2771bb2651ccf7e8579ae8ab67a68a3b231d43a6cd475a0623425b6",
   "exam_day_time": "5a7635462de98daaac42455dbc33c1a0678b06e83fdfaa239d9718794b631b06",
   "exam_days": "cc7bf0124398d42bd0d76357fcdb24e4ab4d3ae86a40d53956ad506c5911a74f",
+  "exam_days_until": "2293d3ccb9e6109baf7245f96e45d643069098d6c8e1448ce79508df6cbd5ecf",
+  "exam_days_until_estimate": "eea127edff86ee72ba288252b2a99839cee77fd5e4592a452164b721d42b970d",
   "exam_did_you_pass": "591a28f0727d2aa57a034b8823c1ec6ccb818e6710be6a2271ed1ed00fb7865c",
   "exam_format_day": "15c8fda7523f6e35aa36a3f01084f9e5c923a5ce498979105e124d6e1a06687f",
   "exam_format_day_length": "b23d24727d07ad883343610b9cd8beeca0e39c4d8c0f33b7f4e8d7285de4593c",
@@ -202,8 +203,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">Durata: %1$s</string>
     <string name="exam_about">Informazioni sull’esame</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">Attuale</string>
     <string name="exam_scoring_title">Come funziona il punteggio</string>
     <string name="exam_rule_net_cancels">Una risposta sbagliata annulla una risposta giusta</string>
     <!-- %1$s is a share, such as 25%. -->
@@ -248,6 +247,16 @@
         <item quantity="one">%d sostenuta</item>
         <item quantity="many">%d sostenute</item>
         <item quantity="other">%d sostenute</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">Tra %d giorno</item>
+        <item quantity="many">Tra %d giorni</item>
+        <item quantity="other">Tra %d giorni</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">Tra circa %d giorno</item>
+        <item quantity="many">Tra circa %d giorni</item>
+        <item quantity="other">Tra circa %d giorni</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Domani</string>

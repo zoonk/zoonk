@@ -6427,60 +6427,60 @@
         }
       }
     },
-    "Correct answer:" : {
+    "Correct answer: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richtige Antwort:"
+            "value" : "Richtige Antwort: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta correcta:"
+            "value" : "Respuesta correcta: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonne réponse :"
+            "value" : "Bonne réponse : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risposta corretta:"
+            "value" : "Risposta corretta: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解："
+            "value" : "正解：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답:"
+            "value" : "정답: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawna odpowiedź:"
+            "value" : "Poprawna odpowiedź: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resposta correta:"
+            "value" : "Resposta correta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru cevap:"
+            "value" : "Doğru cevap: %@"
           }
         }
       }
@@ -13256,65 +13256,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ için hangi ek kullanılır?"
-          }
-        }
-      }
-    },
-    "With the what-ifs" : {
-      "comment" : "Legend of the solid curve",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit den Was-wäre-wenn-Szenarien"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con los eventos hipotéticos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avec les hypothèses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con gli eventi ipotetici"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "想定を加えた場合"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가정을 적용한 경우"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z uwzględnieniem scenariuszy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com as hipóteses"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varsayımsal olaylarla"
           }
         }
       }

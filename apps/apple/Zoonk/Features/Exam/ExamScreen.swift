@@ -62,6 +62,8 @@ private struct ExamContent: View {
 
 struct ExamList: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   let exam: ExamView
   let options: MockOptions?
   var opensAtSpeaking = false
@@ -74,6 +76,7 @@ struct ExamList: View {
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
+  @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
 
@@ -93,9 +96,15 @@ struct ExamList: View {
       resultSave.leave()
     }
     .barTitleAfterHero(exam.examName)
-    .reportProblemMenu(
-      FeedbackContext(screen: "exam"),
-      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu"))
+    .pageOptions(
+      inHeader: horizontalSizeClass == .regular && !isStacked,
+      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
+    ) {
+      ReportProblemItem {
+        reporting = FeedbackContext(screen: "exam")
+      }
+    }
+    .reportProblemSheet($reporting)
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -249,6 +258,7 @@ struct ExamList: View {
 }
 
 private struct ExamHero: View {
+  @Environment(\.pageOptions) private var options
   @Environment(PlanStore.self) private var plan
   let exam: ExamView
   let change: VisitRequest<Bool>
@@ -256,7 +266,7 @@ private struct ExamHero: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 24) {
-        PageHeader(exam.examName)
+        PageHeader(exam.examName) { options }
         ExamDays(exam: exam)
       }
       .listRowSeparator(.hidden)
@@ -379,7 +389,7 @@ private struct ExamDays: View {
     let facts = [day.startTime.flatMap(examTimeOfDay), dayName(index, count: count)]
       .compactMap(\.self)
 
-    return HStack(spacing: 24) {
+    return FlowLayout(spacing: 24, rowSpacing: 12) {
       DateLeaf(isoDate: day.date, size: .page, soon: true, today: PlanDate.today())
 
       VStack(alignment: .leading, spacing: 8) {

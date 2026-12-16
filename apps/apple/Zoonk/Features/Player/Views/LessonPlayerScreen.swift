@@ -171,7 +171,7 @@ private struct LessonPlayerContent: View {
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
         )
-        .taskTitle(title, isShown: !endShowsTitle && !isInStory)
+        .taskTitle(title, isShown: !endShowsTitle && !isInStory, reservesActions: true)
         .taskClose { closeButton }
         .toolbar {
           if showsUnsavedAnswers {
@@ -405,7 +405,7 @@ private struct LessonPlayerContent: View {
   private func completionChapter(_ completion: LessonPlayerState.Completion) -> Resource<
     GoalChapter
   >? {
-    guard ending == nil, !store.isGuest, store.studySessionId == nil,
+    guard ending == nil, !store.endsAsGuest, store.studySessionId == nil,
       completion.summary?.block == nil, completion.summary?.isFirstCompletion == true,
       let goalID = store.goalID, let chapterID = store.lesson?.chapterID
     else { return nil }

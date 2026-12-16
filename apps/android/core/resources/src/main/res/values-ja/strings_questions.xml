@@ -10,7 +10,7 @@
   "questions_drill_redo": "e77e0353cc36456acf8a1160c9ec4e230c51f98b588a28d2940e0ea2f40ef6ee",
   "questions_drill_spot_the_trap": "b658afa062fa87dd2bfb2087f4de7f871b8c9e506da1715a3fde15374d736a0d",
   "questions_drill_start": "3971d85a8661ee4ec492f37a7a2567aba02998ea0d3815efed1a5a0ce0738e2f",
-  "questions_drill_trap": "163951ea7f6e4c53c4fc5a664bfe57a5a9beddc1087a0bdde7d69891da1f8d3e",
+  "questions_drill_trap": "bffd12d609f7e0270b6361a08e02ba7ac050ac048a30abb262fa92248a7d8d21",
   "questions_entry_decimals": "c9ba713cd77dacf1f881b340df30cf29a2b2d19c872134f858ea7bdc715b6de9",
   "questions_entry_fraction": "be5aeb9f01e9add0839fac5c411bbe1a2b7fa9db3e61b8b9e25feb23f1d4ba41",
   "questions_entry_integer": "5b7c62dd116028e4939a85cf0ae5f5c3040fca4497543ca0dc8769b9b14af760",
@@ -102,7 +102,7 @@ Marks the learner's answer as wrong. -->
     <!-- [start-button] Starts the practice questions. -->
     <string name="questions_drill_start">始める</string>
     <string name="questions_drill_not_sure_praise">いい判断です。予想で答えるより、自信がないと伝えるほうがいいですね。</string>
-    <string name="questions_drill_trap">ひっかけ：</string>
+    <string name="questions_drill_trap">ひっかけ：%1$s</string>
     <string name="questions_drill_not_sure">自信がない</string>
     <string name="questions_drill_open_lesson">レッスンを復習する</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

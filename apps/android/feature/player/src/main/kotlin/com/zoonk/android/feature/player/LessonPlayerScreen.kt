@@ -87,6 +87,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.feedback.FeedbackSheet
@@ -101,6 +102,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.isReadStep
@@ -112,6 +114,7 @@ import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.PromptAudio
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
 import com.zoonk.android.feature.player.language.PromptAudioEffect
+import com.zoonk.android.feature.player.language.promptAudioUrl
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.PlayableLesson
@@ -123,7 +126,6 @@ import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenWork
-import com.zoonk.android.feature.player.steps.LocalStepChecked
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.LocalVisibleAnswer
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
@@ -471,6 +473,7 @@ fun LessonPlayer(
             // A lesson that isn't there has no name or options to show, only the way out; a host's own end
             // heads the screen with the lesson's name itself (main's `completionTitled`).
             title = { if (!missing && ownEnd == null) LessonTitle(lesson.title) },
+            reserveActions = true,
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
                 if (!missing) bookmark?.invoke()
@@ -533,8 +536,13 @@ fun LessonPlayer(
             barBand =
                 shown?.let { verdict ->
                     {
+                        val prompt = language.prompt
+                        val exercise = verdict.step.content as? StepContent.Language
                         LessonVerdict(
                             shown = verdict,
+                            listenAgain =
+                                verdict.fixing && prompt != null && prompt.state !is SpeechState.Failed &&
+                                    exercise != null && promptAudioUrl(exercise, viewModel.cantListen) != null,
                             visibleAnswer = visibleAnswer.value,
                             next = resultNext(state, verdict.step.id, verdict.result),
                             hyperdriveStreak = screen?.hyperdriveStreak,
@@ -801,7 +809,6 @@ private fun Content(
             val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported
 
             CompositionLocalProvider(
-                LocalStepChecked provides (state.phase == LessonPhase.Feedback),
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
             ) {
@@ -829,7 +836,9 @@ private fun Content(
                         turnPageScroll,
                         barHeight,
                         arriving =
-                            !state.reviewing && !checkedBoard && (state.phase == LessonPhase.Feedback || state.missedTry != null),
+                            !state.reviewing && !checkedBoard &&
+                                (state.phase == LessonPhase.Feedback || state.missedTry != null) &&
+                                !state.shownStep(step, actions.cantTalk, actions.cantListen).hasWordBank,
                     )
 
                     StepColumn(

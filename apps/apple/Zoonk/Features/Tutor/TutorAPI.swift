@@ -68,16 +68,9 @@ struct TutorAPI: TutorAPIClient {
       suggestion: suggestion.flatMap(
         Components.Schemas.CreateLessonQuestionRequest.SuggestionPayload.init))
 
-    // `perform` reads anything but a transport error as the API being down, so a refusal leaves it
-    // as a value.
     let created = try await clients.perform(token: token) { client in
-      do {
-        return Result<Components.Schemas.CreatedLessonQuestion, TutorFailure>.success(
-          try await createQuestion(scope, request: request, client: client))
-      } catch let failure as TutorFailure {
-        return .failure(failure)
-      }
-    }.get()
+      try await createQuestion(scope, request: request, client: client)
+    }
 
     return TutorAskedQuestion(
       turn: TutorTurn(created), missionMoment: created.missionMoment?.value1)
@@ -120,7 +113,7 @@ struct TutorAPI: TutorAPIClient {
 
           continuation.finish()
         } catch {
-          continuation.finish(throwing: error is TutorFailure ? error : apiError(from: error))
+          continuation.finish(throwing: requestError(from: error))
         }
       }
 

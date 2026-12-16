@@ -47,9 +47,11 @@ import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.writing.ChooseOnToday
+import com.zoonk.android.feature.writing.choiceAction
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
+import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -314,11 +316,7 @@ private fun SubjectHero(
 @Composable
 private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     val locale = currentLocale()
-    val questions = written.questions?.toInt()
-    return listOfNotNull(
-        questions?.let { pluralStringResource(R.plurals.goalcontent_written_questions, it, it) },
-        written.minutes?.let { formatMinutes(it.toInt(), locale) },
-    )
+    return writtenTaskFacts(written.tasks, locale) + listOfNotNull(written.minutes?.let { formatMinutes(it.toInt(), locale) })
 }
 
 @Composable
@@ -444,7 +442,7 @@ private fun WriteButton(
     }
     val choice = pendingChoice(written)
     if (choice?.all == true) {
-        Button(onClick = openToday, modifier = modifier, size = ButtonSize.Large) { Text(stringResource(R.string.essay_choose_on_today)) }
+        Button(onClick = openToday, modifier = modifier, size = ButtonSize.Large) { Text(choiceAction(choice.groups)) }
         return
     }
     val returns = returnsOn(actions)

@@ -20,7 +20,6 @@
   "exam_coming_today": "ade6365cfe58a0ce2c7f7de4367e37e105b7eebae68a51401a068277d08c27c0",
   "exam_coming_tomorrow": "7dffff978a8fbc6bfd5cff6caa2d29867088b88290a0135e8ab46782b5c98269",
   "exam_continue": "d45d9017f9d96325dcddce518455e995282935f127108725f4c8e793475ac139",
-  "exam_current": "08a96b9deaf6d5694db54727bb765548b952259a89c9c38d6713489ba93f42d4",
   "exam_cutoff_goal": "e74c7edc64e335a2f9a2ffcc8167d85b3c99ad108d19ed9c88fa9e94a4cabfac",
   "exam_cutoff_score": "520616049cc5e187bed87a896ea826a004427e04aad67bd16163f617ee7a442e",
   "exam_cutoff_source": "22eec72cea12b9b74d4d59e55d749363eb8afe4e25ba560f630652411d22d2a1",
@@ -31,6 +30,8 @@
   "exam_date_tag_estimated_detail": "f721d322b429910d67dd24d79914e3c8b12b889eb84f5609ce81aa956f1e0602",
   "exam_day_time": "23a2aeb28391966196e81bbd289b8d8bdd9f42ddb4785fc9e2118242d19f80a7",
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
+  "exam_days_until": "5dd266d3151cc1221dd9c6dc6108f1b4b75ebc0f7c5e88b070c2d7d53714ca9f",
+  "exam_days_until_estimate": "3f6e9d1216f98be1a001626edecdef71ff5dfc2688d2844dc26a5a0804e592f5",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
   "exam_format_day_length": "3d2f9b937a574b813d697692399c95307d78c61d6750d371f2e5e8cff26db51c",
@@ -188,8 +189,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s 소요</string>
     <string name="exam_about">시험 정보</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">현재</string>
     <string name="exam_scoring_title">점수 계산 방식</string>
     <string name="exam_rule_net_cancels">한 문제 틀리면 정답 한 문제의 점수만큼 깎여요</string>
     <!-- %1$s is a share, such as 25%. -->
@@ -230,6 +229,12 @@
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="other">%d회 응시</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="other">%d일 후</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="other">약 %d일 후</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">내일</string>

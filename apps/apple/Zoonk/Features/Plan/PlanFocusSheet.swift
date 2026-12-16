@@ -14,19 +14,8 @@ struct PlanFocusRow: View {
       Button {
         isOpen = true
       } label: {
-        // Names too long to sit beside the title go under it, so the title never squeezes.
-        ViewThatFits(in: .horizontal) {
-          ListRow(title) {
-            RowSymbol("target")
-          } trailing: {
-            Text(verbatim: names)
-          }
-
-          ListRow(title, description: Text(verbatim: names)) {
-            RowSymbol("target")
-          }
-        }
-        .disclosureChevron()
+        SettingRowLabel(title: title, systemImage: "target", value: Text(verbatim: names))
+          .disclosureChevron()
       }
       .sheet(isPresented: $isOpen) {
         PlanFocusSheet(goal: goal, plan: plan, store: store)
@@ -51,6 +40,32 @@ struct PlanFocusRow: View {
   }
 }
 
+struct PlanFocusArrival: View {
+  @Environment(\.dismiss) private var dismiss
+  @Environment(PlanStore.self) private var store
+
+  let goalId: String?
+
+  var body: some View {
+    FocusGoal(goalId: goalId) { goal in
+      let plan = store.plan(goalId: goal.id)
+
+      Group {
+        if let read = plan.value, read.plan.ready {
+          PlanFocusSheet(goal: goal, plan: read.plan, store: store)
+        } else if case .failed(let error) = plan.state {
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await plan.refresh() } }
+        } else if plan.state.hasContent {
+          Color.clear.task { dismiss() }
+        } else {
+          PageLoading()
+        }
+      }
+      .loads(plan, refreshable: false)
+    }
+  }
+}
+
 extension GoalPlan {
   /// The subjects a focus picks from: each kept area that isn't part of another.
   var focusChoices: [Area] {
@@ -63,6 +78,7 @@ extension GoalPlan {
 struct PlanFocusSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
   @State private var editor: PlanEditor
   @State private var picked: Set<String>?
 
@@ -79,6 +95,8 @@ struct PlanFocusSheet: View {
   }
 
   var body: some View {
+    let subtitle =
+      learner.summary.value?.activeGoalID == goal.id ? nil : Text(verbatim: goal.displayName)
     let choices = plan.focusChoices
     let focused = Set(choices.filter(\.focused).map(\.name))
     let selection = picked ?? focused
@@ -102,14 +120,16 @@ struct PlanFocusSheet: View {
                   .id(area.id)
               }
             } header: {
-              Text(
-                "The subjects you pick come first.", tableName: "Plan",
-                comment:
-                  "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
-              )
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .textCase(nil)
+              if subtitle == nil {
+                Text(
+                  "The subjects you pick come first.", tableName: "Plan",
+                  comment:
+                    "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
+                )
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+                .textCase(nil)
+              }
             }
 
             PlanEditorLatestSection(editor: editor)
@@ -126,6 +146,7 @@ struct PlanFocusSheet: View {
       .navigationTitle(
         Text("Where to focus", tableName: "Plan", comment: "Setting: the subjects to focus on")
       )
+      .modifier(PlanSheetSubtitle(text: subtitle))
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .bottomBar {
@@ -280,5 +301,17 @@ extension PlanEditor {
       comment:
         "Above Save in “Where to focus”, after the learner pressed it: their plan changed while the sheet was open (on another device, or its subjects were renamed), so nothing was saved and the list now shows what the plan holds."
     )
+  }
+}
+
+private struct PlanSheetSubtitle: ViewModifier {
+  let text: Text?
+
+  func body(content: Content) -> some View {
+    if let text {
+      content.navigationSubtitle(text)
+    } else {
+      content
+    }
   }
 }

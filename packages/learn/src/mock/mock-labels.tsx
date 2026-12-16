@@ -1,12 +1,11 @@
 "use client";
 
+import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { type MockShape, type MockView } from "@zoonk/core/exams/mocks/mock-contract";
-import {
-  type MockQuestion,
-  type MockSectionView,
-} from "@zoonk/core/exams/mocks/mock-view-contract";
+import { type MockSectionView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BookmarkIcon } from "lucide-react";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { BookmarkIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatNumber } from "../_utils/use-format-number";
 
@@ -72,14 +71,29 @@ export function useMockQuestionLabel() {
   };
 }
 
-export function isNumberedMockQuestion({
-  question,
-  total,
-}: {
-  question: MockQuestion;
-  total: number;
-}): boolean {
-  return question.format !== "essay" || (total > 1 && question.number <= total);
+export function WrittenMark({ place }: { place: WritingPrompt["place"] }) {
+  return (
+    <>
+      <PenLineIcon aria-hidden="true" className="size-4" />
+      {place && place.total > 1 && place.number}
+    </>
+  );
+}
+
+export function useWrittenPlace() {
+  const t = useExtracted();
+
+  return ({ area, writing }: { area: string | null; writing?: WritingPrompt }) => {
+    const name = writing?.part ?? area ?? t("Written part");
+    const place = writing?.place;
+
+    const position =
+      place && place.total > 1
+        ? t("{number} of {total}", { number: String(place.number), total: String(place.total) })
+        : null;
+
+    return { label: [name, position].filter(Boolean).join(FACT_SEPARATOR), name, position };
+  };
 }
 
 /** A one-subject mock exam is told apart by its subject; a full or half one needs no label. */

@@ -9,11 +9,7 @@ import { useFormatPointsRange } from "./writing-labels";
 type Range = { high: number; low: number };
 
 function renderScore(chunks: ReactNode) {
-  return (
-    <span className="text-readout text-foreground text-[2.5rem] leading-none tabular-nums">
-      {chunks}
-    </span>
-  );
+  return <span className="text-readout text-foreground">{chunks}</span>;
 }
 
 /**

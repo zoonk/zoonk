@@ -318,7 +318,10 @@ internal fun PlanPage(
         editorPage,
         edits,
         choosingFocus = choosingFocus,
-        closeFocus = { choosingFocus = false },
+        closeFocus = {
+            choosingFocus = false
+            if (focus == CHOOSE_FOCUS) navigator.open(AppRoute.Plan())
+        },
         onFocusTest = {
             editing = false
             links.focusTest()

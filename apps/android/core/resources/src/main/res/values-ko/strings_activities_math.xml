@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "29a3c3f70e1473d406a2db54687177cd202d6b3635f3fe88500ceef8de09a27c",
   "activities_math_balance_level": "41c1a9c655e64d2a76abad26d54728678212ceab553afd2fb24ee46e7e10c9ee",
   "activities_math_balance_next": "f47d3922990c46a9c514dfeb067291723ab32cdff200d853a804367b85c7411a",
-  "activities_math_balance_not_quite": "b093e0fad0fcd0f15e3c2f2936ebc65490097b35bb08bdb025edc9c12956683b",
   "activities_math_balance_pick_move": "c4d64ad3d79ac3edf69407d223f46e61ac71c69add04f6e985bdd69ff705d760",
   "activities_math_balance_right_heavier": "7ff572474b07a9f37f3c4ac08d92dd3f143c52ce2058278ccd6dfda584ac30b5",
   "activities_math_balance_right_side": "2b537cac8f4cf990a71b93e94f3461d33dff1d760b447ebc2988f63d1bf0e4ea",
@@ -53,7 +52,6 @@
   "activities_math_formula_slider_value": "ef7e67e29750b2096ce4fcff790820cf7ce5273133f8ee31bae45fc30c0209c5",
   "activities_math_formula_what_if_events": "dfd2952c8164602e3c78ca1f787657ced3462aeef4f794552d53758a6a254271",
   "activities_math_formula_what_ifs_on": "a66c9bba3c4105db2736c61c5c1ae8ee4eb86ffed9e7b7054a7ca090fdb4a6a3",
-  "activities_math_formula_with_what_ifs": "e1cd1f6aed2dd051023fdeef5da59a1dd0a148cd39abdf298a2649be74a7a30d",
   "activities_math_number_line_answer": "04264c7459874a2614caf117ce3982779b0f115cf5707349c4d7ab059c4e822c",
   "activities_math_number_line_description": "8df206b72ea82123a4e410899b9c3213a2c23caa214dea22eb87a05fb30a72f9",
   "activities_math_number_line_explore_description": "75b3f68617caa08d1067405dec87a937773e814ed0b6a7a65af24908372087d4",
@@ -103,8 +101,6 @@
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
     <string name="activities_math_formula_comparison">비교해 보면 %1$s일 때는 %2$s(이)가 나와요.</string>
     <string name="activities_math_formula_what_if_events">가상 상황</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">가정을 적용한 경우</string>
     <string name="activities_math_formula_now">현재</string>
     <string name="activities_math_formula_before_curve">변경 전</string>
     <string name="activities_math_formula_at_start">처음 상태</string>
@@ -130,8 +126,6 @@
     <string name="activities_math_balance_left_heavier">왼쪽 접시가 더 무거워요.</string>
     <string name="activities_math_balance_right_heavier">오른쪽 접시가 더 무거워요.</string>
     <string name="activities_math_balance_heavier">더 무거움</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">맞지 않아요:</string>
     <string name="activities_math_balance_left_side">왼쪽</string>
     <string name="activities_math_balance_right_side">오른쪽</string>
     <string name="activities_math_balance_take_left">왼쪽에서 빼기: %1$s</string>

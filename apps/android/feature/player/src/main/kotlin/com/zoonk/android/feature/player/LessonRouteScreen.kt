@@ -393,6 +393,7 @@ internal fun LessonFrame(
         onClose = onClose,
         modifier = modifier,
         title = { title?.let { LessonTitle(it) } },
+        reserveActions = true,
         actions = { TaskBlockMenu(blockSkip) },
         bottomBar = bottomBar,
         lonePage = true,
