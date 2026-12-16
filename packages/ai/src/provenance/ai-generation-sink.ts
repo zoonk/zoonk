@@ -6,6 +6,7 @@ import { type TaskProvenance } from "./task-provenance";
 export type AiGeneration = {
   context?: AiGenerationContext;
   failed?: true;
+  pending?: true;
   provenance: TaskProvenance;
   /** Matches the task's eval id. */
   task: string;
@@ -25,6 +26,15 @@ declare global {
 export function registerAiGenerationSink(name: string, sink: AiGenerationSink): void {
   globalThis.zoonkAiGenerationSinks ??= new Map();
   globalThis.zoonkAiGenerationSinks.set(name, sink);
+}
+
+/** An unanswered call belongs only in the ledger. A cost meter must never bill it. */
+export async function captureUnansweredCall(attempt: AiGeneration): Promise<void> {
+  const log = globalThis.zoonkAiGenerationSinks?.get("ai-calls");
+
+  if (log && !isTestEnvironment()) {
+    await safeAsync(async () => log(attempt));
+  }
 }
 
 /** A sink never fails a generation that already finished, and tests never send anything. */

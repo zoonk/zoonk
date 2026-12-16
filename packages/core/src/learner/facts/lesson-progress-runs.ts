@@ -7,6 +7,7 @@ import {
   loadVisitRuns,
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { readPlaces } from "../../lesson-player/_utils/saved-place";
 import { getRequestInstant } from "./request-instant";
 
 export async function readLastLessonFinish(userId: string, lessonId: string) {
@@ -36,13 +37,14 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  const { guestRuns, since } = await readLessonProgressRuns(userId, lessonId);
+  const { guestRuns, runs } = await readLessonProgressRuns(userId, lessonId);
+  const [first] = runs;
 
-  if (!since) {
-    return { attempts: [], guestRuns, takes: [] };
+  if (!first) {
+    return { attempts: [], guestRuns, places: [], takes: [] };
   }
 
-  const progress = { lessonId, since, userId };
+  const progress = { lessonId, since: first.startedAt, userId };
 
   // A held take can become an attempt between reads. Read takes first and prefer the
   // recorded attempt if both reads found it.
@@ -50,5 +52,10 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   const attempts = await loadProgressAnswers(progress);
   const countedIds = new Set(attempts.map((attempt) => attempt.id));
 
-  return { attempts, guestRuns, takes: takes.filter((take) => !countedIds.has(take.id)) };
+  return {
+    attempts,
+    guestRuns,
+    places: readPlaces(runs),
+    takes: takes.filter((take) => !countedIds.has(take.id)),
+  };
 }

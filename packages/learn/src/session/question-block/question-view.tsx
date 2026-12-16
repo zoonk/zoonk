@@ -8,6 +8,7 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { ChoiceQuestion, type ChoiceResult } from "./choice-question";
+import { isWordBoard } from "./is-word-board";
 import { MatchPairsQuestion } from "./match-pairs-question";
 import { NumericQuestion } from "./numeric-question";
 import { OrderQuestion, type OrderResult } from "./order-question";
@@ -173,7 +174,7 @@ type QuestionInputsQuestion = Pick<
   StudyQuestion,
   "format" | "entry" | "unit" | "options" | "left" | "right" | "question" | "select"
 > &
-  Partial<Pick<StudyQuestion, "key">>;
+  Partial<Pick<StudyQuestion, "key" | "capsuleKey">>;
 
 export function QuestionInputs({
   initial = null,
@@ -241,6 +242,11 @@ export function QuestionInputs({
       <MatchPairsQuestion
         initialMatches={initial && "matches" in initial ? initial.matches : undefined}
         answerKey={question.key}
+        corrections={
+          isWordBoard(question) && result && "misses" in result.answer
+            ? result.answer.misses
+            : undefined
+        }
         disabled={disabled}
         left={question.left ?? []}
         onChange={onChange}

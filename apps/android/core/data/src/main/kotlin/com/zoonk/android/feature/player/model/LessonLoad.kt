@@ -13,6 +13,7 @@ import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ExplanationLesson
 import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonTutorSuggestion
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.PlayableLibraryLessonResponse
@@ -89,6 +90,7 @@ data class PlayableLesson(
      * also offers to say why they're studying it. The lesson's screens never show it.
      */
     val goalConnection: String? = null,
+    val place: LessonPlace? = null,
 )
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
@@ -111,6 +113,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     map = lesson.summary.withIdeas(),
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
+                    place = value.place,
                     saved = value.saved,
                     guestRuns = value.guestRuns.orEmpty().associate { it.runId.toString() to it.guestId.toString() },
                     readingScript = lesson.readingScript,

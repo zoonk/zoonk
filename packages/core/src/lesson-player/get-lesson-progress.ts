@@ -4,6 +4,7 @@ import { readLessonProgressAnswers } from "../learner/facts/lesson-progress-runs
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getSession } from "../users/get-session";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
+import { savedPlace } from "./_utils/saved-place";
 import { type LibraryLessonRun } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 
@@ -13,6 +14,7 @@ export async function getLessonVisit({
   lessonId: string;
 }): Promise<{
   guestRuns?: { guestId: string; runId: string }[];
+  place?: LibraryLessonRun["place"];
   resume: LibraryLessonRun["answers"];
   saved: boolean;
 }> {
@@ -26,7 +28,7 @@ export async function getLessonVisit({
 
   const userId = session.user.id;
 
-  const [{ attempts, guestRuns, takes }, played, saved] = await Promise.all([
+  const [{ attempts, guestRuns, places, takes }, played, saved] = await Promise.all([
     readLessonProgressAnswers(userId, lessonId.toLowerCase()),
     getPlayableLibraryLesson({ lessonId }),
     readSavedLessonIds(userId),
@@ -38,12 +40,13 @@ export async function getLessonVisit({
 
   return {
     ...(lesson && guestRuns.length > 0 && { guestRuns }),
+    ...savedPlace({ places, steps: lesson?.steps ?? [] }),
     resume,
     saved: saved.has(lessonId.toLowerCase()),
   };
 }
 
-/** Whether a lesson's public page offers "Continue the lesson": an unfinished sitting with an answer. */
+/** Whether a lesson's public page offers "Continue the lesson": an unfinished sitting with progress. */
 export async function hasStartedLesson({ lessonId }: { lessonId: string }): Promise<boolean> {
   if (!isUuid(lessonId)) {
     return false;
@@ -55,10 +58,22 @@ export async function hasStartedLesson({ lessonId }: { lessonId: string }): Prom
     return false;
   }
 
-  const { attempts, takes } = await readLessonProgressAnswers(
+  const { attempts, places, takes } = await readLessonProgressAnswers(
     session.user.id,
     lessonId.toLowerCase(),
   );
 
-  return attempts.length + takes.length > 0;
+  if (attempts.length + takes.length > 0) {
+    return true;
+  }
+
+  if (places.length === 0) {
+    return false;
+  }
+
+  const played = await getPlayableLibraryLesson({ lessonId });
+
+  return (
+    played?.status === "ready" && Boolean(savedPlace({ places, steps: played.lesson.steps }).place)
+  );
 }

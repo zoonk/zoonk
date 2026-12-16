@@ -1,4 +1,6 @@
 import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
+import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
@@ -36,7 +38,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LazyGuestLessonPlayer, LazyLessonGuestGate } from "./lazy-lesson-states";
 import { type LessonRouting } from "./lesson-player-client";
@@ -49,8 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
   const lesson = await getLibraryLessonOutline({ lessonId });
 
+  if (!lesson) {
+    return getNotFoundMetadata();
+  }
+
   // The player is the app, not a page to find: the public lesson page is the one search indexes.
-  return { robots: { follow: false, index: false }, title: lesson?.title };
+  return { robots: { follow: false, index: false }, title: lesson.title };
 }
 
 function LessonPlayerSkeleton() {
@@ -184,10 +189,6 @@ function isGuestLesson({
   );
 }
 
-/**
- * A missing task's message is left to the browser here: drawing the task's frame on the server too
- * makes this page's scripts carry the frame's code twice, about 11 KB more on every visit.
- */
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
@@ -229,7 +230,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     goalId,
     fit,
     finishedBlockId,
-    { guestRuns, resume, saved },
+    { guestRuns, place, resume, saved },
     tutor,
     [challengeTeam, tutorSuggestions, waiting, goalConnection],
     routing,
@@ -254,7 +255,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   const played = result?.status === "ready" ? { lesson: result.lesson } : null;
 
   if (!result) {
-    notFound();
+    return <TaskNotFound />;
   }
 
   return (
@@ -267,6 +268,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             fit={fit}
             learnerId={session?.user.id ?? null}
             lesson={result.lesson}
+            place={place}
             resume={resume}
             routing={routing}
             soundsEnabled={soundsEnabled}
@@ -283,6 +285,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             firstAnswer={firstAnswer}
             learnerId={session?.user.id ?? null}
             lesson={played.lesson}
+            place={place}
             resume={resume}
             saved={saved}
             routing={routing}

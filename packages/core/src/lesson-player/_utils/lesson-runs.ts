@@ -178,7 +178,7 @@ export function findResumableRun(
 /** Progress survives a weekend, but a lesson left longer than a week starts over. */
 const PROGRESS_WINDOW_MS = MS_PER_WEEK;
 
-type ProgressRun = Pick<LearningEvent, "contentIds" | "startedAt">;
+type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
 function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
@@ -225,9 +225,10 @@ export async function loadVisitRuns({
 
   const runs = await prisma.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
-    select: { contentIds: true, id: true, startedAt: true },
+    select: { contentIds: true, id: true, place: true, startedAt: true },
     where: {
       ...lessonRunsWhere({ lessonId, userId }),
+      AND: [NOT_A_CAPSULE],
       OR: [{ startedAt: { gte: after } }, { contentIds: { not: AnyNull, path: ["guestId"] } }],
       endedAt: null,
       startedAt: { lte: until },
@@ -239,7 +240,7 @@ export async function loadVisitRuns({
     return guestId ? [{ guestId, runId: id }] : [];
   });
 
-  return { guestRuns, since: runs.find((run) => run.startedAt >= after)?.startedAt };
+  return { guestRuns, runs: runs.filter((run) => run.startedAt >= after) };
 }
 
 /** Oldest first, bounded by until and the last completion, at most one week back. */
@@ -254,9 +255,10 @@ export async function loadProgressRuns({
 
   return client.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
-    select: { contentIds: true, startedAt: true },
+    select: { contentIds: true, id: true, place: true, startedAt: true },
     where: {
       ...lessonRunsWhere({ lessonId, userId }),
+      ...NOT_A_CAPSULE,
       endedAt: null,
       startedAt: { gte: after, lte: until },
     },

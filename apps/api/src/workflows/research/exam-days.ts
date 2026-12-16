@@ -2,6 +2,7 @@ import { type ExamDaysChange } from "@zoonk/core/library/exams/record-exam-days"
 import { proposeNoticeChangeStep } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { forEachNoticeGoal } from "./notice-goals";
+import { publishWithExamWords } from "./publish-exam-words";
 import {
   claimExamDaysLookupStep,
   findExamDaysStep,
@@ -44,7 +45,11 @@ export async function lookUpExamDays({
       )
     : null;
 
-  const change = await recordExamDaysStep({ examBlueprintId, finding, sourceId });
+  const change = await publishWithExamWords(
+    (deferred) => recordExamDaysStep({ deferred, examBlueprintId, finding, sourceId }),
+    analytics,
+    "later",
+  );
 
   if (change) {
     await forEachNoticeGoal({

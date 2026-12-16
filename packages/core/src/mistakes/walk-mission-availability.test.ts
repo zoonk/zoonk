@@ -37,7 +37,7 @@ describe("mistake notebook and practice availability", () => {
 
     expect(result).toMatchObject({
       availability: { ready: 0 },
-      counts: { open: 1 },
+      counts: { open: 0, unavailable: 1 },
       mistakes: [{ practiceAvailable: false }],
     });
 

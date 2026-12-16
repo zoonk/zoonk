@@ -9,6 +9,7 @@ import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
+import { postToApp } from "@/lib/http/post-to-app";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
@@ -28,6 +29,7 @@ import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
+import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -91,7 +93,12 @@ function createAdapters({
   return {
     checkStep: checkLessonStep,
     completeLesson: (input) =>
-      completeLibraryLessonAction({ ...input, lessonId, timeZone: getLocalTimeZone() }),
+      completeLibraryLessonAction({
+        ...input,
+        lessonId,
+        supportsTimelineDates: true,
+        timeZone: getLocalTimeZone(),
+      }),
     explainAnswer: requestAnswerExplanation,
     getExampleLine,
     getLessonPictures: (stepIds) => getLessonPicturesAction(lessonId, stepIds),
@@ -119,6 +126,12 @@ function createAdapters({
         studySessionId: visit.sessionId,
       }),
     updateLessonClock: (input) => sendLessonClock({ input, lessonId }),
+    updateLessonPlace: (body) =>
+      postToApp<LessonPlaceOutcome>({
+        body,
+        keepalive: true,
+        path: `/api/library/lessons/${encodeURIComponent(lessonId)}/place`,
+      }),
   };
 }
 
@@ -138,6 +151,7 @@ type LessonPlayerClientProps = {
   learnerId: string | null;
   lesson: LessonPlayerLessonInput;
   outline?: boolean;
+  place?: LessonPlayerProviderProps["place"];
   resume?: LessonRunAnswers;
   saved?: boolean;
   routing?: LessonRouting;
@@ -160,6 +174,7 @@ function LessonPlayerVisit({
   learnerId,
   lesson,
   outline = false,
+  place,
   resume,
   saved,
   routing = DEFAULT_ROUTING,
@@ -248,6 +263,7 @@ function LessonPlayerVisit({
       lesson={lesson}
       linkComponent={LearningLink}
       outline={outline}
+      place={place}
       resume={resume}
       saved={saved}
       routes={routes}

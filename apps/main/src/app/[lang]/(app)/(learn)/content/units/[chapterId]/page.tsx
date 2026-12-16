@@ -1,5 +1,4 @@
 import { AuthGatePage } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getLanguageUnitView } from "@zoonk/core/view-models/language/get-language-unit-view";
@@ -41,11 +40,7 @@ async function UnitBody({ params }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (

@@ -19,6 +19,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
+import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { typedGrade } from "./_test-utils/typed-grade";
@@ -438,6 +439,9 @@ describe(checkLessonStep, () => {
 
       const missed = { result: { isCorrect: false, savedMistake: true }, status: "checked" };
 
+      const place = lessonPlace(input.stepId);
+      await prisma.learningEvent.update({ data: { place }, where: { id: run.id } });
+
       const first = delivery === "lost reply" ? await check(input) : null;
 
       expect(first?.status ?? null).toBe(delivery === "lost reply" ? "checked" : null);
@@ -455,6 +459,7 @@ describe(checkLessonStep, () => {
 
       await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
         guestRuns: [{ guestId: user.id, runId: run.id }],
+        place,
       });
 
       await expect(Promise.all([check(input), check(input)])).resolves.toMatchObject([
@@ -484,6 +489,8 @@ describe(checkLessonStep, () => {
     const startedAt = new Date(Date.now() - 8 * MS_PER_DAY);
     const run = await lessonRunFixture({ ...source, startedAt });
     const done = await lessonRunFixture({ ...source, endedAt: new Date(), startedAt });
+    const place = lessonPlace(stepOfKind(steps, "check").id);
+    await prisma.learningEvent.update({ data: { place }, where: { id: run.id } });
     await linkGuestAccount({ account, guestUserId: user.id });
     mockSession(account.id);
 
@@ -505,6 +512,7 @@ describe(checkLessonStep, () => {
 
     expect(visit.guestRuns).toStrictEqual([{ guestId: user.id, runId: run.id }]);
     expect(visit.resume).toStrictEqual([]);
+    expect(visit).not.toHaveProperty("place");
   });
 
   it("records an answer sent again with its id once, and gives the same result", async () => {

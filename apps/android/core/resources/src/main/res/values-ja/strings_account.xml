@@ -43,6 +43,8 @@
   "account_sign_in_title": "5d1d3b52e652c56f56f95f4365be42e7586a8e21178b2fbd41b6d02b72f5b657",
   "account_sign_out_failed": "d55d15eb6c7a34cb4f92da609a04ba393ff994f41f2733d66048b718e3c7d282",
   "account_terms": "2d580ce8f3ede796e0c614b1434626c5e0a4a910ef0d78c750a3f5f050822eae",
+  "account_unavailable": "a25e1a106e2b2bc0acc319741fd95a5c855260b53a2fb0c3c3b02cf531d9f295",
+  "account_unavailable_description": "e71ebe1ebd814620e1d13668e0b8dc4a4bb1e03607c1ee94a1be2f32a431c89f",
   "account_username": "22070558607c8162570fe7db60f2fd4fa811cb0378f4d1a5045cbb6548df64d4",
   "account_username_available": "0bfdd26903fef343d48c49b74c088289bd34b4be002838275d854eb4b45b587e",
   "account_username_checking": "df653cce097b9f04307e1302b338d53a63b38e11da88ba4b0f0ad79c5461cfcc",
@@ -103,6 +105,8 @@
     <string name="account_username_taken">%1$sはすでに使われています</string>
     <string name="account_username_rules">3〜30文字。半角の英小文字（a–z）、数字、アンダースコアのみ使えます。</string>
     <string name="account_save_failed">プロフィールを保存できませんでした。もう一度お試しください。</string>
+    <string name="account_unavailable">アカウントを読み込めません</string>
+    <string name="account_unavailable_description">ログインしたままです。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="account_menu_settings">設定</string>
     <string name="account_menu_subscription">サブスクリプション</string>
     <string name="account_menu_pricing">料金</string>

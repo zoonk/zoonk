@@ -96,7 +96,9 @@ struct TestOutRun: View {
         TestQuestionTop(
           title: title, answered: shown, total: total,
           stop: given > 0 && !ended
-            ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil)))
+            ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil))
+    )
+    .trackQuestionTime($shownAt)
   }
 
   private func asked(_ question: PracticeQuestion, isLocked: Bool) -> PracticeQuestionView {
@@ -129,36 +131,35 @@ struct PracticeQuestionsPreparingView: View {
   @AccessibilityFocusState private var focus: Focus?
 
   private enum Focus { case notice, start, title }
+  private var failed: Bool { failure != nil && limit == nil }
 
   var body: some View {
     PracticeTaskLayout {
       VStack(alignment: .leading, spacing: 12) {
-        Text(
-          isWriting
-            ? LocalizedStringResource("Getting your test ready", table: "Practice")
-            : LocalizedStringResource("Already know this?", table: "Practice")
-        )
-        .typeStyle(.section)
-        .accessibilityFocused($focus, equals: .title)
-        if isWriting {
-          ProgressView().padding(.top, 8)
+        if failed {
+          GenerationFailureNotice(failure: .generation, standalone: true, act: nil)
+            .accessibilityFocused($focus, equals: .title)
         } else {
           Text(
-            "Questions on \(topic). Your plan skips what you already know.",
-            tableName: "Practice",
-            comment:
-              "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
+            isWriting
+              ? LocalizedStringResource("Getting your test ready", table: "Practice")
+              : LocalizedStringResource("Already know this?", table: "Practice")
           )
-          .foregroundStyle(.mutedForeground)
-        }
+          .typeStyle(.section)
+          .accessibilityFocused($focus, equals: .title)
+          if isWriting {
+            QuestionWritingMeter(
+              title: Text("Getting your test ready", tableName: "Practice"), seconds: 20)
+          } else {
+            Text(
+              "Questions on \(topic). Your plan skips what you already know.",
+              tableName: "Practice",
+              comment:
+                "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
+            )
+            .foregroundStyle(.mutedForeground)
+          }
 
-        if failure != nil, limit == nil {
-          FailureLine(
-            message: LocalizedStringResource(
-              "We couldn't write your test. Try again.", table: "Practice",
-              comment: "Writing a test's questions failed.")
-          )
-          .typeStyle(.body)
         }
       }
     } actions: {
@@ -173,8 +174,9 @@ struct PracticeQuestionsPreparingView: View {
 
         if !isWriting, limit?.letsTry(at: now) ?? true {
           PracticeMainButton(
-            title: LocalizedStringResource(
-              "Start the test", table: "Practice"),
+            title: failed
+              ? LocalizedStringResource("Try again", table: "Onboarding")
+              : LocalizedStringResource("Start the test", table: "Practice"),
             isBusy: isStarting, action: start
           )
           .accessibilityFocused($focus, equals: .start)

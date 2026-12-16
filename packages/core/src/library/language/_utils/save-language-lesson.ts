@@ -37,6 +37,8 @@ function toLessonWords({ content, lessonId, provenance, wordIds }: SaveLanguageL
             lessonId,
             note: word.note,
             position,
+            pronunciation: word.pronunciation,
+            pronunciationTip: word.tip,
             translation: word.translation,
             wordId,
             ...toProvenanceData(provenance),

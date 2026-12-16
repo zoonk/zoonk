@@ -49,7 +49,7 @@ internal fun LazyListScope.todayNext(
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
             PageStage(Modifier.pageItem()) {
-                NextLevelOffer(offer) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
+                NextLevelOffer(offer, underTitle = true) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
             }
         }
         return
@@ -61,7 +61,7 @@ internal fun LazyListScope.todayNext(
                 item(key = "set", contentType = "set") {
                     Column(Modifier.pageItem().padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SectionHeader(title)
-                        SetMeter(next.set, next.nextKey)
+                        Box(Modifier.heightIn(min = 6.dp)) { SetMeter(next.set, next.nextKey) }
                     }
                 }
             }

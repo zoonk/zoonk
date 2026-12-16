@@ -43,6 +43,7 @@ import com.zoonk.android.ui.characters.TricksterExpression
 import com.zoonk.android.ui.characters.rememberBuddyActorState
 import com.zoonk.android.ui.characters.rememberTricksterActorState
 import com.zoonk.android.ui.components.Belt
+import com.zoonk.android.ui.theme.chip
 import kotlinx.coroutines.launch
 
 @Composable
@@ -133,7 +134,12 @@ internal fun Acts() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BuddyKind.entries.forEach { entry ->
-                FilterChip(selected = kind == entry, onClick = { kind = entry }, label = { Text(entry.name) })
+                FilterChip(
+                    shape = MaterialTheme.shapes.chip,
+                    selected = kind == entry,
+                    onClick = { kind = entry },
+                    label = { Text(entry.name) },
+                )
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -148,11 +154,17 @@ internal fun Acts() {
             )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BuddyAct.entries.forEach { act -> AssistChip(onClick = { scope.launch { buddy.play(act) } }, label = { Text(act.name) }) }
+            BuddyAct.entries.forEach { act ->
+                AssistChip(shape = MaterialTheme.shapes.chip, onClick = { scope.launch { buddy.play(act) } }, label = { Text(act.name) })
+            }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TricksterAct.entries.forEach { act ->
-                AssistChip(onClick = { scope.launch { trickster.play(act) } }, label = { Text(act.name) })
+                AssistChip(
+                    shape = MaterialTheme.shapes.chip,
+                    onClick = { scope.launch { trickster.play(act) } },
+                    label = { Text(act.name) },
+                )
             }
         }
     }

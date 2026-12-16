@@ -22,14 +22,10 @@ let package = Package(
         .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
         .product(name: "HTTPTypes", package: "swift-http-types"),
       ],
-      path: ".",
-      exclude: [
-        "Package.swift",
-        "Generated/.gitkeep",
-        "Sources/ZoonkAPI/openapi.json",
-        "Sources/ZoonkAPI/openapi-generator-config.yaml",
-      ],
-      swiftSettings: warnings
-    )
+      exclude: ["openapi.json", "openapi-generator-config.yaml"],
+      swiftSettings: warnings,
+      plugins: ["GeneratedClient"]
+    ),
+    .plugin(name: "GeneratedClient", capability: .buildTool()),
   ]
 )

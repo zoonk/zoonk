@@ -61,8 +61,8 @@ private fun ExamDays(exam: ExamView) {
                 }
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 if (months.isNotEmpty()) Facts(months)
-                Countdown(exam)
                 ExamDateTag(exam)
+                Countdown(exam)
             }
         }
 

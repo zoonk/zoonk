@@ -254,6 +254,7 @@ export const playableLibraryLessonResponseSchema = z
           "Unfinished sittings of this lesson transferred to the learner at sign-up, with the guest ID that holds their pending answers on this device.",
         ),
       lesson: playableLessonSchema.extend(readerScriptFields),
+      place: libraryLessonRunSchema.shape.place,
       resume: libraryLessonRunSchema.shape.answers
         .optional()
         .describe("Saved answers from unfinished sittings, oldest first."),

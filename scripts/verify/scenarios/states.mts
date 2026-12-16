@@ -120,7 +120,8 @@ export const STATE_SCENARIOS: Scenario[] = [
     anchors: [],
     id: "stats.activity",
     prerequisites: { persona: { name: "maya" } },
-    proof: "Study time",
+    proof: "More",
+    proofWithin: "[data-slot=contribution-calendar-legend]",
     reach: [],
     screen: "/activity",
     sizes: [

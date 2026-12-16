@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
@@ -45,6 +46,7 @@ import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.blockTitle
@@ -121,6 +123,7 @@ internal fun QuestionBlockContent(
 ) {
     val loaded by viewModel.block.collectShown()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    TrackQuestionTime(viewModel.questionClock)
     val close = viewModel::close
 
     BackHandler(onBack = close)
@@ -311,7 +314,7 @@ internal fun Runner(
     RunFrame(
         help = ideasHelp(run, question?.drill, app, navigator),
         title = blockTitle(detail.block),
-        question = question,
+        question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = run.index,
         app = app,
         onClose = onClose,
@@ -370,7 +373,17 @@ private fun BlockActions(
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, ask, openLesson, onReportSaveFailure)
+                AnswerActions(
+                    read.questions,
+                    it,
+                    run,
+                    draft,
+                    viewModel,
+                    ask,
+                    openLesson,
+                    onReportSaveFailure,
+                    netScored = isNetScored(it, read.detail),
+                )
             }
         }
     }

@@ -14,6 +14,7 @@ import { EnterLink } from "../_components/enter-button";
 import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { PageTab, PageTabs, PageTabsGroup } from "../_components/page-tabs";
+import { BookmarkHint } from "../saves/bookmark-hint";
 import { LearnPageBar } from "../shell/learn-bar";
 import { MIND_MAP_TABS, type MindMapTab, buildStudyHref } from "./_utils/mind-map-urls";
 import {
@@ -149,7 +150,10 @@ function SavedTab({ hrefs, library }: TabProps) {
 
   if (rows.length === 0) {
     return (
-      <EmptyTab>{t("Nothing saved yet. Tap the bookmark on a map to keep it here.")}</EmptyTab>
+      <div className="flex flex-col gap-8">
+        <EmptyTab>{t("Tap the bookmark on a map to keep it here.")}</EmptyTab>
+        <BookmarkHint kind="map" />
+      </div>
     );
   }
 
