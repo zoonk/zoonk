@@ -303,10 +303,10 @@ pnpm --filter evals eval:gate-rates --from 2026-11-01
 pnpm --filter evals sample:library --limit 12
 ```
 
-`eval:exam-reading <exam id>` proves a change to how a shared exam's notice is read on that exam before it ships. It takes production's last reading of the notice (from its workflow run, so it also needs `vercel login`) and runs it through this checkout: it builds the fact claims, checks them with the real checker, assembles the blueprint and merges it over the one production stores, as the next re-read would. It prints, for the stored blueprint and each replay, the facts per area, each written task's criteria with point levels, the scale, the marking rows and the reading's problems. The reading, written grading, reading check and domain shares come from production, so a change to their prompts shows only after a real re-read.
+`eval:exam-reading <exam id>` proves a change to how a shared exam's notice is read on that exam before it ships. It takes production's last reading of the notice (from its workflow run, so it also needs `vercel login`) and runs it through this checkout: it builds the fact claims, checks them with the real checker, assembles the blueprint and merges it over the one production stores, as the next re-read would. It prints, for the stored blueprint and each replay, the facts per area, each written task's criteria with point levels, the scale, the marking rows and the reading's problems, or that production would set the reading aside. The reading, written grading, reading check, domain shares and part numbers come from production, so a change to their prompts shows only after a real re-read. A replay whose subjects came out unlike production's has `sharesFromProduction: false`: its shares weren't carried over, so a difference in them is no finding. It replays only a shared exam, and only a reading of the notice production stores.
 
 - `--runs <n>` replays it `n` times, 4 by default, since the checker rejects different correct claims each run. A replay of a long notice costs about $0.50.
-- `--run <wrun id>` replays another reading run than the one that wrote the stored blueprint.
+- `--run <wrun id>` replays another reading run of the stored notice, such as the latest one when it changed nothing.
 - `--out <file>` saves each replay's saved content, to read what changed.
 
 For the side before the change, run the same command in a checkout of `main` (`pnpm pr:prove base` prints a warm one) once the command is there.

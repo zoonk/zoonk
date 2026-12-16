@@ -10,8 +10,8 @@ export type ExamReadingRepair =
 /**
  * A change to how notices are read reaches a stored exam only when its notice is read again, so a
  * release that ships one re-reads the exams it fixes, as Admin's "Read notice again" does. A preview
- * names the exam and starts nothing; applying needs the repair scope. A re-read keeps what the
- * stored reading confirmed and its own reading missed, so one can only add facts.
+ * names the exam and starts nothing; applying needs the repair scope. A re-read of the same notice
+ * keeps the stored mock's, formats', rules' and dates' facts its own reading missed.
  */
 export async function repairExamReading({
   apply,

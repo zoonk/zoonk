@@ -24,7 +24,8 @@ it over the blueprint production stores, as the next "Read notice again" would. 
 its written grading, the reading check and the domain shares come from the production run, so a
 change to them needs a production re-read to show. Prints each replay and the stored blueprint.
 
-  --run <wrun id>   the reading's workflow run; defaults to the run that wrote the stored reading
+  --run <wrun id>   the reading's workflow run; defaults to the last run that changed the stored
+                    reading, and it must have read the notice production stores
   --runs <n>        replays, 4 by default: the checker rejects different claims each run
   --out <file>      also save each replay's saved content as JSON`;
 
@@ -33,13 +34,13 @@ const MAX_RUNS = 10;
 
 type Stored = Pick<
   ExamBlueprint,
-  "board" | "edition" | "name" | "runId" | "structure" | "topicFrequency"
+  "board" | "edition" | "name" | "runId" | "structure" | "topicFrequency" | "visibility"
 >;
 
 type Step = { stepId: string; stepName: string };
 type PrepareInput = Parameters<typeof prepareBlueprintChecks>[0];
 type AssembleInput = Parameters<typeof assembleBlueprint>[0];
-type SaveInput = { board: string | null; notDownloaded: string[] };
+type SaveInput = { reading: BlueprintReading };
 
 function readArguments() {
   const { positionals, values } = parseArgs({
@@ -133,15 +134,39 @@ function readProductionRun(run: string) {
 
   return {
     assembled: { input: assembled.input, output: assembled.output as BlueprintReading },
-    numbered: read<unknown>("readPartNumbersStep").output as BlueprintReading,
     prepare: read<PrepareInput>("prepareBlueprintChecksStep").input,
-    save: read<SaveInput>("saveBlueprintStep").input,
+    saved: read<SaveInput>("saveBlueprintStep").input.reading,
   };
 }
 
 /**
+ * Only a shared exam's reading reaches the checker as shared content, and only one of the notice
+ * production stores says what the next re-read would save, so anything else stops before spending.
+ */
+function requireReplayable({
+  production,
+  stored,
+}: {
+  production: ReturnType<typeof readProductionRun>;
+  stored: Stored;
+}) {
+  if (stored.visibility !== "public" || !production.prepare.shared) {
+    throw new Error("Only a shared exam's reading can be replayed.");
+  }
+
+  const { sourceHash } = production.assembled.output.content.edition;
+
+  if (sourceHash !== readBlueprintContent(stored).edition.sourceHash) {
+    throw new Error(
+      "That run read another version of the notice than production stores. Pass --run <wrun id> of a reading of the stored notice.",
+    );
+  }
+}
+
+/**
  * Domain shares and part numbers are read after assembly from documents only production holds, so
- * a replay whose subjects came out as production's takes production's shares and numbers for them.
+ * a replay whose subjects came out as production's takes production's shares and numbers for them,
+ * as production saved them.
  */
 function withProductionShares({
   content,
@@ -158,7 +183,7 @@ function withProductionShares({
     return { content, shares: false };
   }
 
-  const { subjects } = production.numbered.content.structure;
+  const { subjects } = production.saved.content.structure;
   return { content: { ...content, structure: { ...content.structure, subjects } }, shares: true };
 }
 
@@ -188,7 +213,10 @@ function summarize(content: BlueprintContent) {
       mock: countFacts(content.structure.mock),
       rules: countFacts(content.structure.rules),
       subjects: countFacts(content.structure.subjects),
-      total: countFacts({ edition: content.edition, structure: content.structure }),
+      total: countFacts({
+        edition: { ...content.edition, check: null },
+        structure: content.structure,
+      }),
     },
     marking: (scoring?.marking ?? []).map(({ format, part, points, questions }) => ({
       format,
@@ -233,6 +261,13 @@ async function replay({
     throw new Error("The replayed reading has no notice to assemble.");
   }
 
+  const costUsd = checks.reduce((sum, check) => sum + (check.provenance.costUsd ?? 0), 0);
+
+  // Production sets such a reading aside instead of saving it.
+  if (reading.wholeExamSubjects) {
+    return { costUsd, setAside: reading.wholeExamSubjects } as const;
+  }
+
   const { content, shares } = withProductionShares({ content: reading.content, production });
 
   const checked =
@@ -247,20 +282,15 @@ async function replay({
       : content;
 
   const saved = await previewBlueprintUpdate({
-    input: {
-      board: production.save.board,
-      content: checked,
-      notDownloaded: production.save.notDownloaded,
-    },
+    input: { board: null, content: checked, notDownloaded: [] },
     stored: { board: stored.board, read: readBlueprintContent(stored) },
   });
-
-  const costUsd = checks.reduce((sum, check) => sum + (check.provenance.costUsd ?? 0), 0);
 
   return {
     changed: saved.changes.map(({ field }) => field),
     content: saved.content,
-    costUsd: Number(costUsd.toFixed(4)),
+    costUsd,
+    setAside: null,
     shares,
     summary: summarize(saved.content),
   };
@@ -275,7 +305,7 @@ async function main() {
     "ExamBlueprint",
     examBlueprintId,
     "--fields",
-    "name,board,runId,structure,edition,topicFrequency",
+    "name,board,runId,structure,edition,topicFrequency,visibility",
   ]);
 
   if (!stored) {
@@ -283,18 +313,20 @@ async function main() {
   }
 
   const workflowRun = run ?? findWorkflowRun(stored);
-  console.error(`Reading run ${workflowRun} of ${stored.name}; replaying it ${runs} times.`);
-
   const production = readProductionRun(workflowRun);
+  requireReplayable({ production, stored });
+  console.error(`Reading run ${workflowRun} of ${stored.name}; replaying it ${runs} times.`);
   const replays = [];
 
   for (let index = 0; index < runs; index += 1) {
     // oxlint-disable-next-line no-await-in-loop -- One replay at a time keeps the spend visible and stoppable.
     const result = await replay({ production, stored });
 
-    console.error(
-      `Replay ${index + 1}: $${result.costUsd}, changed ${result.changed.join(", ") || "nothing"}`,
-    );
+    const outcome = result.setAside
+      ? "set aside"
+      : `changed ${result.changed.join(", ") || "nothing"}`;
+
+    console.error(`Replay ${index + 1}: $${result.costUsd.toFixed(4)}, ${outcome}`);
 
     replays.push(result);
   }
@@ -303,7 +335,7 @@ async function main() {
     await writeFile(
       out,
       JSON.stringify(
-        replays.map(({ content }) => content),
+        replays.map((result) => (result.setAside ? null : result.content)),
         null,
         2,
       ),
@@ -314,12 +346,16 @@ async function main() {
     JSON.stringify(
       {
         exam: stored.name,
-        replays: replays.map(({ changed, costUsd, shares, summary }) => ({
-          changed,
-          costUsd,
-          sharesFromProduction: shares,
-          ...summary,
-        })),
+        replays: replays.map((result) =>
+          result.setAside
+            ? { costUsd: result.costUsd, setAside: result.setAside }
+            : {
+                changed: result.changed,
+                costUsd: result.costUsd,
+                sharesFromProduction: result.shares,
+                ...result.summary,
+              },
+        ),
         run: workflowRun,
         stored: summarize(readBlueprintContent(stored)),
       },
