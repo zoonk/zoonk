@@ -59,13 +59,13 @@ export const MAP_NOTE_SPOTS: Record<
   fr: {
     atom: {
       compare: { x: 949, y: 851 },
-      drawing: { x: 148, y: 192 },
+      drawing: { x: 151, y: 192 },
       numbered: { x: 1005, y: 68 },
-      summary: { x: 39, y: 957 },
+      summary: { x: 69, y: 957 },
     },
     percent: {
       compare: { x: 941, y: 823 },
-      drawing: { x: 109, y: 564 },
+      drawing: { x: 279, y: 216 },
       numbered: { x: 1004, y: 89 },
       summary: { x: 32, y: 943 },
     },
@@ -114,16 +114,16 @@ export const MAP_NOTE_SPOTS: Record<
   },
   pl: {
     atom: {
-      compare: { x: 980, y: 822 },
-      drawing: { x: 130, y: 330 },
-      numbered: { x: 992, y: 75 },
-      summary: { x: 30, y: 935 },
+      compare: { x: 914, y: 829 },
+      drawing: { x: 131, y: 318 },
+      numbered: { x: 997, y: 69 },
+      summary: { x: 21, y: 941 },
     },
     percent: {
-      compare: { x: 973, y: 825 },
-      drawing: { x: 151, y: 522 },
-      numbered: { x: 939, y: 107 },
-      summary: { x: 22, y: 941 },
+      compare: { x: 934, y: 814 },
+      drawing: { x: 966, y: 564 },
+      numbered: { x: 962, y: 122 },
+      summary: { x: 24, y: 934 },
     },
   },
   pt: {
@@ -143,7 +143,7 @@ export const MAP_NOTE_SPOTS: Record<
   tr: {
     atom: {
       compare: { x: 927, y: 846 },
-      drawing: { x: 239, y: 540 },
+      drawing: { x: 180, y: 540 },
       numbered: { x: 1001, y: 86 },
       summary: { x: 23, y: 956 },
     },
