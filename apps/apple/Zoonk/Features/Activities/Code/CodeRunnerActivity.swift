@@ -722,7 +722,7 @@ private struct CodeRunnerOutput: View {
 
         // The marked line and its message already say what a compiler error with a line says.
         if !run.errorOutput.isEmpty, run.errorLine == nil {
-          HorizontalScroll {
+          HorizontalScroll(keyboardScroll: true) {
             Text(verbatim: run.errorOutput.trimmingCharacters(in: .newlines))
               .typeStyle(.data)
               .foregroundStyle(.mutedForeground)
