@@ -1036,7 +1036,11 @@ describe("product research", () => {
         language: "en",
         name: "Orbit Notes",
         officialDomains: ["orbit-copies.example"],
-        product: { brand: site.brandName, name: "Orbit Notes", release: null },
+        product: {
+          brand: site.brandName,
+          name: "Orbit Notes",
+          release: "Orbit Notes 9 orbit-copies.example",
+        },
         queries: [],
         searchTerms: [],
       },
@@ -1048,8 +1052,17 @@ describe("product research", () => {
       goal: `Orbit Notes (${site.brandName})`,
     });
 
-    expect(vi.mocked(findProductPages).mock.calls[0]?.[0]).toMatchObject({
+    const [product, release] = vi.mocked(findProductPages).mock.calls;
+
+    expect(product?.[0]).toMatchObject({
+      hints: { release: null },
       officialDomains: [site.product, site.brand],
+    });
+
+    expect(release?.[0]).toMatchObject({
+      hints: { release: "Orbit Notes 9 orbit-copies.example" },
+      knownWebsite: `https://${site.product}/`,
+      officialDomains: [site.brand, site.product],
     });
   });
 

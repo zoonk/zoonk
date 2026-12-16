@@ -171,7 +171,8 @@ async function joinRunningResearch({
   });
 }
 
-const EDITION_YEAR = /\b20\d{2}\b/u;
+/** An edition's year or number ("2026", "2026.1", "47º Exame"), never the words around it. */
+const EDITION_NUMBER = /\b\d{1,4}(?:[./]\d{1,4})?\b/u;
 
 async function findExamSources({
   context: { analytics, goal, plan, uploads },
@@ -186,7 +187,7 @@ async function findExamSources({
 
   const search = await planSharedExamSearchStep({
     analytics: toPlanAnalytics({ analytics, personal: goal.planPersonal }),
-    edition: plan.edition?.match(EDITION_YEAR)?.[0] ?? null,
+    edition: plan.edition?.match(EDITION_NUMBER)?.[0] ?? null,
     identity,
     wait: "learner",
   });

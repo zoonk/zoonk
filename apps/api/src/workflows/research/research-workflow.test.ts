@@ -1884,7 +1884,7 @@ describe(researchWorkflow, () => {
       data: {
         ...plan,
         board: "Instituto Veritas",
-        edition: "2026, veritas.example",
+        edition: "47º Exame, veritas.example",
         officialDomains: ["veritas.example"],
         queries: ["edital TCDF Instituto Veritas"],
         searchTerms: [...plan.searchTerms, "veritas.example"],
@@ -1896,7 +1896,7 @@ describe(researchWorkflow, () => {
     const [, sharedPlan] = vi.mocked(generateExamResearchPlan).mock.calls;
 
     expect(sharedPlan?.[0]).toMatchObject({
-      details: JSON.stringify({ board: null, country: "BR", edition: "2026" }),
+      details: JSON.stringify({ board: null, country: "BR", edition: "47" }),
       goal: `${plan.name}, ${plan.role}`,
     });
 

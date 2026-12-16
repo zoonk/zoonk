@@ -18,6 +18,7 @@ import {
   copyBrandLogoStep,
   copyProductImageStep,
   findCourseProductStep,
+  findProductByIdStep,
   findProductPagesStep,
   findProductStep,
   inspectProductSitesStep,
@@ -107,7 +108,12 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
     topic: "product",
   });
 
-  const pages = await findProductPagesStep({ analytics, hints, officialDomains });
+  // The release is the learner's free text, so it never helps choose the product's official sites.
+  const pages = await findProductPagesStep({
+    analytics,
+    hints: { ...hints, release: null },
+    officialDomains,
+  });
 
   if (!pages.productUrl) {
     return null;
@@ -126,26 +132,24 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
     return null;
   }
 
-  const [brandPage, productPage, docs, releases, release] = await storePages({
+  const [brandPage, productPage, docs, releases] = await storePages({
     language: plan.language,
     sites,
-    urls: [sites.brand.url, sites.product.url, pages.docsUrl, pages.releasesUrl, pages.releaseUrl],
+    urls: [sites.brand.url, sites.product.url, pages.docsUrl, pages.releasesUrl],
   });
 
   if (!brandPage || !productPage) {
     return null;
   }
 
-  const pageIds = [brandPage, productPage, docs, releases, release].flatMap(
-    (page) => page?.sourceId ?? [],
-  );
+  const pageIds = [brandPage, productPage, docs, releases].flatMap((page) => page?.sourceId ?? []);
 
   const reading = await readProductPagesStep({
     analytics,
     brandDomain: sites.brand.domain,
     hints,
     language: plan.language,
-    releasesPageIds: [releases, release].flatMap((page) => page?.sourceId ?? []),
+    releasesPageIds: releases ? [releases.sourceId] : [],
     sourceIds: [...new Set(pageIds)],
   });
 
@@ -184,7 +188,13 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
     productId: saved.link.productId,
   });
 
-  return saved.link;
+  if (!hints.release || reading.learnerRelease) {
+    return saved.link;
+  }
+
+  const known = await findProductByIdStep(saved.link.productId);
+
+  return known ? researchNamedRelease({ known, release: hints.release, research }) : saved.link;
 }
 
 /**

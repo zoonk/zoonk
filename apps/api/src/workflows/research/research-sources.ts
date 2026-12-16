@@ -236,6 +236,10 @@ async function findTopicSources({
     topic,
   });
 
+  if (search.queries.length === 0) {
+    return [];
+  }
+
   const found = await findAndStoreSources({
     analytics,
     personalPlan,
