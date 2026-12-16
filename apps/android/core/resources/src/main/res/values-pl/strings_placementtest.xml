@@ -25,7 +25,6 @@
   "placementtest_range": "bbdfecd5d3085a0b153d0d36ffff5bcb472173dc2b7e8e4c8e73b6349ae339d3",
   "placementtest_reading_range": "132b0e7371c3f918f4d517c14f96052983f899eb1b16d62469f3ba1a51c1c289",
   "placementtest_reading_start": "f4b4d623319cb65eade963c27f8b3ed59f006ef4d32ba9bd05b2bfb5665a0513",
-  "placementtest_restore": "e0087f645fd6963a9bbcb51d3085bf5258d55a2f4bd8ae94ba06627a462d859f",
   "placementtest_result_ready": "30b3811f9d41e451ea1ea7fd20999f5132595ed9c4e483b543ba01431a592f6b",
   "placementtest_resume": "012ebdb179f1567474a9007d5a3c414c39d65e44797fabc89d4df492db76b602",
   "placementtest_retake_tomorrow": "4dbab84de6cbcaef22a50ae7d877de28ccfd1dc0f65b69f3fba482dc1283c2e3",
@@ -112,7 +111,6 @@
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Rozwiąż test ponownie</string>
     <string name="placementtest_skip_level">Zdaj test, aby pominąć poziom %1$s</string>
-    <string name="placementtest_restore">Przywróć lekcje</string>
     <string name="placementtest_result_ready">Wynik testu jest gotowy</string>
     <string name="placementtest_resume">Kontynuuj test</string>
     <string name="placementtest_start_level">Poziom początkowy: %1$s</string>

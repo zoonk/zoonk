@@ -149,8 +149,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
   const template = shown.step.kind === "activity" ? shown.step.content.template : null;
 
-  const firstTry =
-    template === "matchPairs" || template === "stepSolver" || shown.answer?.kind === "matchColumns";
+  const firstTry = template === "matchPairs" || template === "stepSolver";
 
   const count =
     shown.fixing || !shown.result.checked || template === "categorize"
@@ -161,17 +160,17 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
     return (
       <>
         {count && (
-          <VerdictBarCount className="flex flex-wrap items-baseline gap-x-1.5">
+          <VerdictBarCount>
             {firstTry && (
-              <span className="font-sans">
+              <span className="sr-only">
                 {t({
                   description:
                     "Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.",
                   message: "First try",
-                })}
+                })}{" "}
               </span>
             )}
-            <span>{countOf(count.right, count.total)}</span>
+            {countOf(count.right, count.total)}
           </VerdictBarCount>
         )}
         {end ?? (save && <VerdictBarSave save={save} />)}

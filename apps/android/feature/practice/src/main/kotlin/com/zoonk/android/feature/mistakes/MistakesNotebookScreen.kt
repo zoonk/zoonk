@@ -93,7 +93,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.PreviewKind
-import com.zoonk.android.ui.components.SuccessEyebrow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -729,8 +728,6 @@ private fun MistakeEntry(
         val correct = snapshot.correctAnswer?.let { savedAnswerText(it, words, snapshot.format) }
         if (!correct.isNullOrEmpty()) {
             if (snapshot.format == "typed") MistakeAnswer(correct, right = true) else MistakeAnswer(right = true) { ItemLine(correct) }
-        } else if (fixed) {
-            SuccessEyebrow(stringResource(R.string.verdict_fixed))
         }
         snapshot.explanation?.let {
             ItemText(it, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))

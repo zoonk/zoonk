@@ -261,11 +261,12 @@ struct Story: View {
       if case .certificate(let certificate) = beat {
         PracticeSecondaryButton(
           title: LocalizedStringResource(
-            "View certificate", table: "Plan"),
+            "View", table: "Session", comment: "Opens the certificate the learner just earned."),
           icon: nil
         ) {
           certificateShown = CertificateCode(id: certificate.code)
         }
+        .accessibilityLabel(Text("View certificate", tableName: "Plan"))
       }
 
       if let choice {

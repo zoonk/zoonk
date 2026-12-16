@@ -6,7 +6,6 @@
   "stats_answer_count": "a61d5c8dbd2d5c410213e0c33ecb7e6418b3a54cae13ae2fcf5c0d42a3c6bba4",
   "stats_answer_more": "afcdfacd97b39f4da4f5dc656ea12591f771bb7bc8b1630d9f96bf64653288f2",
   "stats_answers_to_count": "811d426ccc4db1741b80d2ef1d2418c85ff4ce12fb9b3f805d9ae98a5a067053",
-  "stats_battery": "98fa37550a10bb57ac2cbefce630eaa53676dc08b032d922c01c7af84f9a8dc3",
   "stats_belt_at": "527aa38f5b504a4fcd567abf6312fff147ca0ac525835d3ef3c7e977e03d9fca",
   "stats_belt_black": "4c59dde7f2b1c9584b34e3fedacbcf47b423a2ce73b9c63c84810c5ea8e2000a",
   "stats_belt_blue": "940db92ba3976240c16e9ed265a6366643238c9278c35827c778b3a351c652e0",
@@ -48,7 +47,6 @@
   "stats_level_readout": "8a9e27798655326b17c96f08327072ba5d62df14d60dd8995a7d555116ee245d",
   "stats_more": "f589b37abbfdc48c0364cb157c295eba8bf88597405f0461262ba15b60b592ad",
   "stats_morning": "80ac19c01a99db65e82cded8094c664e595ed4213c94c2e2239ab66f5d5471c1",
-  "stats_next_level": "c5040d461987f8acf83fc372135a48849a299bc52e1ead48b435ca391c15c3ad",
   "stats_night": "3149ad09bbd0ebf51e2110adb4dbf2bbc44216d333547e28197d18a6d86966c8",
   "stats_no_answers": "7a18a3fa1d2d51b4be46a497701e36de399b260a3ddfc8d7c0454adc3c1f757d",
   "stats_no_energy": "24940d14392a7ee4edd4dadaed432b37186926686bf5de33d088e04fcd5e95b2",
@@ -92,8 +90,6 @@
     <string name="stats_best_day">正答率が最も高い曜日</string>
     <string name="stats_best_days">好成績の日</string>
     <string name="stats_similar">スコアは同程度</string>
-    <string name="stats_battery">正解すると相棒のバッテリーが充電されます。</string>
-    <string name="stats_next_level">次のレベル%1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">日別</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->

@@ -146,13 +146,7 @@ struct WrittenProjectionSections: View {
   private var source: some View {
     switch projection.objectiveSource {
     case "short":
-      let evidence = shorterMocks
-      if projection.max == nil {
-        evidence
-      } else {
-        let condition = Text("Full mock exam needed for a combined score", tableName: "Plan")
-        Text("\(evidence) · \(condition)")
-      }
+      shorterMocks
     case "full":
       Text("From full mock exams", tableName: "Plan")
     case "recent":

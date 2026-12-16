@@ -25,7 +25,6 @@
   "placementtest_range": "323d587b7ead46dd4bb3ee91a56c319462139de9b6fc4270ce9f0fe0faaaa2c8",
   "placementtest_reading_range": "720e57a1e6b0e80b117eeb4c8801ac7c7807f1e1ed6630690b08c5a2e6e36557",
   "placementtest_reading_start": "af639e926892328263528036c301d87ee21c918df21aa020242e2b6023d3a832",
-  "placementtest_restore": "7b78e837d392257e42df115cea8289a86143c023fe67691e1a59a20c3c6861bb",
   "placementtest_result_ready": "32ba42d2e725b7fafb5152edcdfafcd8aaaf934e25476f46d99401afc460a17c",
   "placementtest_resume": "1338e567d9d4ba15a49f7783f44059abdecb5d2a20f4b0fd719bce1c5b26612b",
   "placementtest_retake_tomorrow": "b79e7a9f3dd22ae19f1849323f1f979195cc0f233554b217b36979b791f6241f",
@@ -108,7 +107,6 @@
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Testi yeniden çöz</string>
     <string name="placementtest_skip_level">%1$s seviyesini atlamak için test çöz</string>
-    <string name="placementtest_restore">Dersleri geri yükle</string>
     <string name="placementtest_result_ready">Test sonucun hazır</string>
     <string name="placementtest_resume">Testine devam et</string>
     <string name="placementtest_start_level">%1$s seviyesinden başla</string>

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
-import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -221,22 +221,20 @@ internal fun RemindersValue(
 
 @Composable
 internal fun MemoryValue(count: Int) {
-    Text(pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count), style = MaterialTheme.zoonkType.data)
+    val saved = pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count)
+    Text(formatCount(count), modifier = Modifier.semantics { contentDescription = saved }, style = MaterialTheme.zoonkType.data)
 }
 
-/** Main's `AboutYouValue`: how many About you questions have an answer, as a ring and "4 of 10". */
+/** Main's `AboutYouValue`: how many About you questions have an answer, such as "4 of 10". */
 @Composable
 internal fun AboutYouValue(
     answered: Int,
     total: Int,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GoalRing(answered.toFloat() / total, size = 16.dp)
-        Text(
-            stringResource(R.string.settings_about_you_value, formatCount(answered), formatCount(total)),
-            style = MaterialTheme.zoonkType.data,
-        )
-    }
+    Text(
+        stringResource(R.string.settings_about_you_value, formatCount(answered), formatCount(total)),
+        style = MaterialTheme.zoonkType.data,
+    )
 }
 
 @Composable

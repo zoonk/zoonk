@@ -476,12 +476,6 @@ private struct MockSpeakingView: View {
   let view: MockView
   let current: MockCurrent
 
-  private var speakingIntro: Text {
-    Text(
-      "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
-      tableName: "Mock")
-  }
-
   private var left: Int {
     view.speaking?.tasks.filter { $0.status != .completed }.count ?? 0
   }
@@ -502,20 +496,18 @@ private struct MockSpeakingView: View {
               "Your speaking paper opens as soon as it’s ready.", tableName: "Mock",
               comment: "A mock's speaking part opens by itself once its paper is written"))
         } else {
-          speakingIntro
+          Text(
+            "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
+            tableName: "Mock")
         }
       } header: {
         SectionTitle(Text(view.currentSection?.name ?? view.speaking?.title ?? ""))
       } footer: {
         SectionFooter {
-          if view.speaking != nil {
-            if left > 0 {
-              speakingIntro
-            } else {
-              Text(
-                "Every task is done. Hand in this section to go on.", tableName: "Mock",
-                comment: "Every mock speaking task is done")
-            }
+          if view.speaking != nil, left == 0 {
+            Text(
+              "Every task is done. Hand in this section to go on.", tableName: "Mock",
+              comment: "Every mock speaking task is done")
           }
         }
       }
@@ -604,6 +596,11 @@ private struct MockSpeakingView: View {
         } label: {
           Text("Start", tableName: "Mock", comment: "[start-button] Starts a speaking task's call")
         }
+        .accessibilityLabel(
+          Text(
+            "Start task \(number)", tableName: "Mock",
+            comment: "Spoken name of a speaking task's Start button, such as “Start task 2”")
+        )
         .buttonStyle(
           view.speaking?.tasks.first(where: { $0.status != .completed })?.id == task.id
             ? .mainAction : .outline)

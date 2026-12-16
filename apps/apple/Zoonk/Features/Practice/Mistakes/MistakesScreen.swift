@@ -190,7 +190,11 @@ private struct MistakesTally: View {
   let open: Int
 
   private var fixedCount: String {
-    String(localized: "\(fixed) mistakes fixed", table: "Session")
+    String(
+      localized: "\(fixed) fixed", table: "Practice",
+      comment:
+        "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”."
+    )
   }
 
   var body: some View {
@@ -467,8 +471,6 @@ private struct MistakeEntryView: View {
         snapshot.correctAnswer, format: snapshot.format, labels: labels), !correct.isEmpty
       {
         MistakeAnswerRow(text: correct, isRight: true, isLiteral: snapshot.format == "typed")
-      } else if mistake.status == .fixed {
-        Chip(Text("Fixed", tableName: "DesignSystem"), tone: .success)
       }
 
       if let explanation = snapshot.explanation {

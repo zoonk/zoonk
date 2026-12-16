@@ -13,7 +13,9 @@ final class AccountScreenShots: XCTestCase {
     let folder = try shotsFolder()
     let progress = ShotsProgress()
 
-    for section in [nil, StatsSection.activity, .energy, .level, .patterns] as [StatsSection?] {
+    for section in [nil, StatsSection.activity, .energy, .level, .patterns, .score]
+      as [StatsSection?]
+    {
       let name = section.map { "stats-\($0)" } ?? "stats"
 
       for scheme in [ColorScheme.light, .dark] {

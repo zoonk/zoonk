@@ -3,6 +3,7 @@
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
 import { CoverageBar } from "../_components/coverage-bar";
+import { ShareReadout } from "../_components/share-readout";
 import { useFormatProgressShare } from "../_utils/percent";
 import { type SyllabusSubject } from "./syllabus-types";
 
@@ -19,8 +20,7 @@ function getCoverage(subject: SyllabusSubject): { known: number; studied: number
 }
 
 /**
- * How far into the subject as the headline ("36% study progress", or "40% done" where nothing is
- * tested), what it rests on at the bar's end ("11 of 15 right"), and the bar under both. An exam
+ * How far into the subject as the headline ("36%"), what it rests on at the bar's end ("11 of 15 right"), and the bar under both. An exam
  * subject out of the plan keeps its preparation, since the exam still tests it; any other subject
  * out of it has nothing to show.
  */
@@ -35,7 +35,7 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
 
   const coverage = preparation === null ? getCoverage(subject) : { known: 0, studied: preparation };
 
-  const headline =
+  const said =
     preparation === null
       ? t({
           description: 'How much of the plan is done. {percent} is like "3%".',
@@ -50,8 +50,8 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
 
   return (
     <div className="flex flex-col gap-3" data-slot="subject-readouts">
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <BigQuantity>{headline}</BigQuantity>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <ShareReadout said={said} share={formatShare(preparation ?? coverage.studied)} />
         {mastery && mastery.answered > 0 && (
           <BigQuantity className="text-xl leading-none">
             {t({

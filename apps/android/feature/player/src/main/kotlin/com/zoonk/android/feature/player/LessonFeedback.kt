@@ -231,18 +231,17 @@ private fun countArrangement(
     }
 
 /**
- * Main's `getVerdictCount`: how much of an answer was right on the first try, where it has parts the learner can count (a written answer's
+ * Main's `getVerdictCount`: how much of a missed answer was right, where it has parts the learner can count (a written answer's
  * key points, an arrangement's tiles, pairs or links). Null when it's all or nothing, or when every part was right.
  */
 fun ShownVerdict.verdictCount(): Pair<Int, Int>? {
-    if (fixing || !result.checked || result.disputed || (step.content as? StepContent.Activity)?.content is CategorizeContent) return null
+    if (fixing || !result.checked || result.isCorrect || result.disputed) return null
+    if ((step.content as? StepContent.Activity)?.content is CategorizeContent) return null
     val points = result.keyPoints
     val expected = result.expected.interaction
     val activity = (answer as? LessonAnswer.Activity)?.answer
     val count =
         when {
-            result.isCorrect && answer is LessonAnswer.MatchColumns && answer.mistakes == 1 -> answer.pairs.size - 1 to answer.pairs.size
-            result.isCorrect && expected !is ActivityExpectedAnswer.ActivityExpectedAssignmentValue -> null
             points != null -> points.count(AnswerKeyPoint::met) to points.size
             activity != null && expected != null -> countArrangement(activity, expected)
             else -> null
@@ -381,7 +380,7 @@ fun LessonVerdict(
     val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     val count = shown.verdictCount()
     val activity = (shown.step.content as? StepContent.Activity)?.content
-    val firstTry = activity is MatchPairsContent || activity is StepSolverContent || shown.answer is LessonAnswer.MatchColumns
+    val firstTry = activity is MatchPairsContent || activity is StepSolverContent
     val save = next?.save.takeUnless { shown.fixing }
 
     VerdictBar(shown.tone) {
@@ -395,7 +394,7 @@ fun LessonVerdict(
             when {
                 count != null || save != null -> {
                     count?.let { (right, total) ->
-                        VerdictCount(right, total, label = if (firstTry) stringResource(R.string.player_first_try) else null)
+                        VerdictCount(right, total, spokenPrefix = if (firstTry) stringResource(R.string.player_first_try) else null)
                     }
                     save?.let { VerdictSaveMark(it) }
                 }

@@ -17,16 +17,17 @@ private struct ScoreReadout: View {
   let performance: ScorePerformance
 
   var body: some View {
-    StatRow(
-      title: Text(
+    VStack(alignment: .leading, spacing: 4) {
+      BigQuantity(metricPercent(performance.score))
+
+      Text(
         "\(performance.correctAnswers.formatted(.number.locale(.appLanguage))) of \(performance.totalAnswers.formatted(.number.locale(.appLanguage))) right in the last \(90) days",
-        tableName: "Progress"),
-      value: metricPercent(performance.score)
-    ) {
-      RowSymbol("checkmark.circle").foregroundStyle(.success)
-    } drawing: {
-      StatRowMeter(share: performance.score / 100, color: .success)
+        tableName: "Progress"
+      )
+      .typeStyle(.small)
+      .foregroundStyle(.mutedForeground)
     }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -36,6 +37,7 @@ struct ScoreTrendChart: View {
   @Environment(ChartInspection.self) private var inspection
   @State private var selectedDate: Date?
   @State private var axisWidth = 0.0
+  private static let plotPadding = 16.0
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.legibilityWeight) private var legibility
 
@@ -44,7 +46,8 @@ struct ScoreTrendChart: View {
     let labelWidth =
       points.map { (weekLabel($0.date) as NSString).size(withAttributes: [.font: font]).width }
       .max() ?? 0
-    return scoreAxisLabels(count: points.count, width: axisWidth, labelWidth: labelWidth + 8)
+    return scoreAxisLabels(
+      count: points.count, width: axisWidth - 2 * Self.plotPadding, labelWidth: labelWidth + 8)
   }
 
   private var points: [ScoreWeek] {
@@ -130,7 +133,7 @@ struct ScoreTrendChart: View {
         }
       }
     }
-    .chartXScale(range: .plotDimension(padding: 16))
+    .chartXScale(range: .plotDimension(padding: Self.plotPadding))
     .chartXAxis {
       AxisMarks(preset: .aligned, values: axisLabels.map { points[$0.index].date }) { value in
         // On its point, not after it: the ends start and stop at theirs, so none leaves the plot.

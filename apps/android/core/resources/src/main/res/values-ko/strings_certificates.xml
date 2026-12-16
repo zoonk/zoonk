@@ -74,7 +74,6 @@
   "certificates_see_full": "3bfe5d82e18ce77c8355e97a8a2ebd19c7189197d86ca111db64db61a271df79",
   "certificates_share": "c53231c847ffa607d8ba737bacc96cf9790f2a0813425670739a82188f36c15b",
   "certificates_study": "3ec68b3d5b29aa438473be037ae45c8341f18749b81e6a7592bf7b3fa68f9e08",
-  "certificates_tested_out": "647a9abb5d1297173dbbdb3c647aad72c5f9f3ba9c73ae71a8f46b7ee3b1cf64",
   "certificates_title": "5409f1bac51719b30e4fb2f7aa1f0bc32b9ec54f73f60c43f98e80ed7d82673e",
   "certificates_topics_covered": "0b4accb1eebf55dc3ff30935bb057a535fcc8b50e22d346172a2e3aab55c999f",
   "certificates_verified": "6b2c2671b4baab1b5a9cb13eaf08ef21aac89a6729e5753a9e2d848a09393c10",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">계속 학습하기</string>
     <string name="certificates_finish">레벨 또는 계획 완료</string>
     <string name="certificates_study">레슨의 절반 이상 학습하기</string>
-    <string name="certificates_tested_out">레벨 테스트에서 건너뛴 레슨은 학습한 것으로 인정되지 않아요.</string>
     <string name="certificates_challenges">필수 챌린지에서 이기기</string>
     <string name="certificates_gate_title">인증서를 받으려면 구독이 필요해요</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

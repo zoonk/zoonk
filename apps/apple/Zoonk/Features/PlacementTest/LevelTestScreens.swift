@@ -28,9 +28,13 @@ struct LanguageTestResultView: View {
 
       Section {
         SkippedCaption(lessons: skipped) {
-          VStack(alignment: .leading, spacing: 0) {
-            ForEach(skills, id: \.self) { skill in
-              row(skill)
+          Grid(horizontalSpacing: 16, verticalSpacing: 0) {
+            LanguageLevelRanges(ranges: result?.ranges, start: start).rows
+
+            // The caption under the rows is about every row: right under the last one, it would
+            // read as that row's own line.
+            if skipped > 0 {
+              RowDivider()
             }
           }
         }
@@ -76,62 +80,19 @@ struct LanguageTestResultView: View {
     .environment(\.isSavingAnswer, pressed != nil || undo?.request.isRunning == true).testTop(.open)
   }
 
-  private let skills: [LevelTest.Skill] = [.reading, .listening]
+  private var start: (skill: String, level: String)? {
+    guard undo?.restored == nil, let skill = result?.startingSkill, let level = result?.startLevel
+    else { return nil }
+    return (skill, level)
+  }
 
   private var title: Text {
     if let level = result?.startLevel {
-      return Text("Start at \(label(level))", tableName: "Onboarding")
+      return Text("Start at \(level)", tableName: "Onboarding")
+        .accessibilityLabel(
+          Text("Start at \(PlacementTestCopy.levelLabel(level))", tableName: "Onboarding"))
     }
     return Text(
       "Your \(Locale.current.languageName(targetLanguage)) level", tableName: "Onboarding")
-  }
-
-  private func label(_ code: String) -> String {
-    let name: String
-    switch code {
-    case "A1": name = String(localized: "Beginner", table: "Onboarding")
-    case "A2": name = String(localized: "Elementary", table: "Onboarding")
-    case "B1": name = String(localized: "Intermediate", table: "Onboarding")
-    case "B2": name = String(localized: "Upper intermediate", table: "Onboarding")
-    case "C1": name = String(localized: "Advanced", table: "Onboarding")
-    case "C2": name = String(localized: "Proficient", table: "Onboarding")
-    default: return code
-    }
-    return "\(code) (\(name))"
-  }
-
-  private func row(_ skill: LevelTest.Skill) -> some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(verbatim: languageSkillName(skill.rawValue))
-        .accessibilityLabel(Text(verbatim: heading(skill)))
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-      if let range = result?.ranges?[skill.rawValue] {
-        if range.high == range.low {
-          Text(verbatim: label(range.low))
-        } else {
-          Text("\(label(range.low)) to \(label(range.high))", tableName: "Onboarding")
-        }
-        LanguageLevelBar(
-          value: .range(range),
-          start: undo?.restored == nil && result?.startingSkill == skill.rawValue
-            ? result?.startLevel : nil)
-      } else {
-        Text(TestCopy.notTested).foregroundStyle(.mutedForeground)
-      }
-    }
-    .typeStyle(.body.weight(.medium))
-    .fixedSize(horizontal: false, vertical: true)
-    .padding(.vertical, 12)
-    .accessibilityElement(children: .combine)
-  }
-
-  private func heading(_ skill: LevelTest.Skill) -> String {
-    if undo?.restored == nil, result?.startingSkill == skill.rawValue {
-      return skill == .reading
-        ? String(localized: "Your reading answers set the starting level.", table: "Onboarding")
-        : String(localized: "Your listening answers set the starting level.", table: "Onboarding")
-    }
-    return languageSkillName(skill.rawValue)
   }
 }

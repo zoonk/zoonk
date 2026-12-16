@@ -26,6 +26,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
@@ -468,7 +470,10 @@ private fun BeatBar(
             }
             second?.invoke(beat)
             if (beat is StoryBeat.Certificate) {
-                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.certificates_view)) }
+                val view = stringResource(R.string.certificates_view)
+                OutlinedButton(onClick = { onView(beat.code) }) {
+                    Text(stringResource(R.string.story_view), Modifier.semantics { contentDescription = view })
+                }
             }
             when {
                 open != null -> {

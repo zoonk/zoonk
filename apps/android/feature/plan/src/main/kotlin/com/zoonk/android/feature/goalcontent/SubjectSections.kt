@@ -45,7 +45,6 @@ import com.zoonk.android.feature.plan.ChapterMark
 import com.zoonk.android.feature.plan.MoreChaptersRow
 import com.zoonk.android.feature.plan.WrittenCadenceChoice
 import com.zoonk.android.feature.plan.farTopicLine
-import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -58,6 +57,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.ShareReadout
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.bleed
@@ -74,7 +74,6 @@ import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.PathSyllabusTopic
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
-import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
 /**
@@ -100,13 +99,12 @@ internal fun SubjectReadouts(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Readout(
-                stringResource(
-                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
-                    formatProgressShare(bar.studied, locale),
-                ),
+            val share = formatProgressShare(bar.studied, locale)
+            ShareReadout(
+                share,
+                stringResource(if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study, share),
+                Modifier.alignByBaseline(),
             )
             mastery?.let {
                 Readout(
@@ -115,6 +113,7 @@ internal fun SubjectReadouts(
                         formatNumber(it.correct.toDouble(), locale),
                         formatNumber(it.answered.toDouble(), locale),
                     ),
+                    Modifier.alignByBaseline(),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }

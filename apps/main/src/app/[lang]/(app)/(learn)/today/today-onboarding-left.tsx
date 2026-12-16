@@ -127,7 +127,6 @@ export async function TodayOnboardingLeft({
         title={left.kind === "test" ? testTitle : setupTitle}
       />
 
-      {left.kind === "test" && !left.resultReady && <p>{t("Your answers are saved.")}</p>}
       {left.kind === "questions" && (
         <p className="text-muted-foreground font-mono text-sm tabular-nums">
           {t("{count, plural, one {# question left} other {# questions left}}", {

@@ -25,7 +25,6 @@
   "placementtest_range": "e3f9b3b75b9e5d325bdc6982c98d28ec36235fdcc7efdbca04f84b4b7245ed0e",
   "placementtest_reading_range": "46926aa07af8f417594bb0c32737e9fb24e9e9f93c208077e6b8b3bdca3ae489",
   "placementtest_reading_start": "e0a759c9d012beb05039f07775c009d162f726a23345511bd7af56aaf3579424",
-  "placementtest_restore": "2d8aa96a98969431e65ea3ce1b53dc06dafae7541f73cba4f37032703e1d23da",
   "placementtest_result_ready": "e9d4fef188f8f8c361ba79b71439bff7c4130750d04d9c029bde0a5ce795cac9",
   "placementtest_resume": "037047b97aca7f471cadd8233c995e81f513edf3568aeb46a20e8da71900eee2",
   "placementtest_retake_tomorrow": "e9243b5a572d038d48d3358c3e80d20cee8aec8a06d4827337f4913c2b493ec5",
@@ -106,7 +105,6 @@
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">レベル診断テストを受け直す</string>
     <string name="placementtest_skip_level">テストを受けて%1$sをスキップ</string>
-    <string name="placementtest_restore">レッスンを復元</string>
     <string name="placementtest_result_ready">テスト結果が出ました</string>
     <string name="placementtest_resume">テストを続ける</string>
     <string name="placementtest_start_level">%1$sから始める</string>
