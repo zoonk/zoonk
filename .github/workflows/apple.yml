@@ -124,9 +124,9 @@ jobs:
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
         run: make -C apps/apple build
 
-      - name: Report what was rebuilt
+      - name: Report what was compiled
         if: always()
-        run: sh apps/apple/scripts/report-rebuilt.sh "$RUNNER_TEMP/apple-build-restored"
+        run: sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
 
       - name: Trim unused Swift package binaries
         if: steps.last.outputs.save-packages == 'true'
@@ -204,9 +204,9 @@ jobs:
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
         run: make -C apps/apple test-mac
 
-      - name: Report what was rebuilt
+      - name: Report what was compiled
         if: always()
-        run: sh apps/apple/scripts/report-rebuilt.sh "$RUNNER_TEMP/apple-build-restored"
+        run: sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
 
       - name: Report unit test results
         if: always()
