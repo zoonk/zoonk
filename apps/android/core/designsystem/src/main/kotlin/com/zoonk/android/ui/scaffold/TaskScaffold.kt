@@ -49,12 +49,12 @@ import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ICON_BUTTON_BLANK
-import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WithStatusAction
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
 
@@ -125,6 +125,7 @@ internal fun CenteredTopBar(
     reserveActions: Boolean = false,
 ) {
     val margin = pageMargin()
+    val spread = spreadShows()
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
         Layout(
             modifier =
@@ -139,7 +140,9 @@ internal fun CenteredTopBar(
             },
         ) { (closeSlot, titleSlot, actionSlot), constraints ->
             val width = constraints.maxWidth
-            val page = foldStart?.roundToPx() ?: width
+            val pageEnd = foldStart?.roundToPx() ?: width
+            val pageStart = if (spread && foldStart != null) (pageEnd - TASK_COLUMN_WIDTH.roundToPx()).coerceAtLeast(0) else 0
+            val page = pageEnd - pageStart
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val close = closeSlot.measure(loose)
             val end = actionSlot.measure(loose.copy(maxWidth = width - close.width))
@@ -166,7 +169,10 @@ internal fun CenteredTopBar(
                 val line = if (stack) controls else height
                 close.placeRelative(0, top + (line - close.height) / 2)
                 end.placeRelative(width - end.width, top + (line - end.height) / 2)
-                label.placeRelative((page - label.width) / 2, if (stack) top + controls + gap else top + (height - label.height) / 2)
+                label.placeRelative(
+                    pageStart + (page - label.width) / 2,
+                    if (stack) top + controls + gap else top + (height - label.height) / 2,
+                )
             }
         }
     }
@@ -305,7 +311,7 @@ private fun TaskAsideRail(aside: TaskAside) {
                                 min = TopAppBarDefaults.TopAppBarExpandedHeight,
                             ).padding(horizontal = margin),
                         contentAlignment = Alignment.CenterStart,
-                    ) { SectionLabel(title) }
+                    ) { SectionHeader(title) }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     Column(
@@ -339,7 +345,7 @@ private fun TaskBottomBar(
     // Below a wide layout the bar keeps to the task's column, and so does its note; on one it spans the frame.
     BottomBar(
         note = note,
-        columnWidth = if (isWideLayout()) Dp.Unspecified else TASK_COLUMN_WIDTH,
+        columnWidth = if (isWideBar()) Dp.Unspecified else TASK_COLUMN_WIDTH,
         columnAtStart = spreadShows(),
         noteRoom = noteRoom,
         band = band,

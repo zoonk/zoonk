@@ -149,6 +149,7 @@ private struct StatsOverview: View {
 struct StatRow<Mark: View, Drawing: View>: View {
   var section: StatsSection?
   let title: Text
+  var description: String?
   /// "–" while there's nothing to show.
   let value: String
   @ViewBuilder let mark: Mark
@@ -175,21 +176,24 @@ struct StatRow<Mark: View, Drawing: View>: View {
       .buttonStyle(.plain)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(title)
-      .accessibilityValue(Text(verbatim: value))
+      .accessibilityValue(Text(verbatim: [description, value].compactMap { $0 }.joinedFacts()))
       .accessibilityAddTraits(.isButton)
       .padsItselfAsDividedRow()
     } else {
       row
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(Text(verbatim: value))
+        .accessibilityValue(Text(verbatim: [description, value].compactMap { $0 }.joinedFacts()))
     }
   }
 
   private var row: some View {
     let amount = Text(verbatim: value)
 
-    return ListRow(title, valuePart: .declared, hasMark: Mark.self != EmptyView.self) {
+    return ListRow(
+      title, description: description.map { Text(verbatim: $0) }, valuePart: .declared,
+      hasMark: Mark.self != EmptyView.self
+    ) {
       mark
         .frame(width: markWidth, alignment: isStacked ? .leading : .center)
     } trailing: {
@@ -229,8 +233,8 @@ private struct LevelStatRow: View {
 
   var body: some View {
     StatRow(
-      section: .level, title: Text(StatsSection.level.title),
-      value: level.map { "\($0.level)" } ?? dash
+      section: .level, title: Text(level?.belt.localizedTitle ?? StatsSection.level.title),
+      value: level.map { String(localized: "Level \($0.level)", table: "Navigation") } ?? dash
     ) {
       if let level {
         Belt(belt: level.belt).frame(width: 24)
@@ -252,6 +256,9 @@ private struct EnergyStatRow: View {
   var body: some View {
     StatRow(
       section: .energy, title: Text(StatsSection.energy.title),
+      description: String(
+        localized: "Right answers charge your buddy’s battery.", table: "Progress",
+        comment: "What the Energy battery on Statistics measures."),
       value: energy.map { wholePercent($0.currentEnergy) } ?? dash
     ) {
       EnergyBattery(share: (energy?.currentEnergy ?? 0) / 100).frame(width: 24)
@@ -302,8 +309,7 @@ private struct BestDayStatRow: View {
   var body: some View {
     StatRow(
       section: .patterns,
-      title: Text(
-        "Best day", tableName: "Progress", comment: "The day of the week the learner answers best"),
+      title: patterns?.bestDayTitle ?? Text("Best day", tableName: "Progress"),
       value: value
     ) {
       Image(systemName: "crown").foregroundStyle(.mutedForeground)
@@ -316,51 +322,45 @@ private struct BestDayStatRow: View {
     guard let patterns else { return dash }
 
     switch patterns.dayVerdict {
-    case .best(let day):
-      return day.weekday.localizedShortTitle()
+    case .best:
+      return patterns.bestDays.map { $0.localizedShortTitle() }.formatted(
+        .list(type: .and, width: .short).locale(.appLanguage))
     case .even:
-      return ScorePatterns.sameEveryDay
+      return ScorePatterns.similarScores
     case .notEnough:
       return dash
     }
   }
 }
 
-/// Main's `StatRowBars`: seven bars, one a weekday from Monday, scaled from the lowest share to the
-/// highest, the best one solid; grey bars stand in for the week before there are answers.
 private struct StatRowBars: View {
   let patterns: ScorePatterns?
 
   private static let empty = [0.6, 0.3, 0.5, 0.35, 0.8, 0.5, 0.4]
-  private static let week: [ProgressWeekday] = [
-    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
-  ]
-
   var body: some View {
-    let shares: [Double?] = Self.week.map { weekday in
-      guard let day = patterns?.weekdays.first(where: { $0.weekday == weekday }),
-        day.performance.totalAnswers > 0
+    let shares: [Double?] = ScorePatterns.week.map { weekday in
+      guard let patterns, let day = patterns.weekdays.first(where: { $0.weekday == weekday }),
+        day.performance.totalAnswers >= patterns.minimumAnswers
       else { return nil }
       return day.performance.score / 100
     }
-    let known = shares.compactMap(\.self)
-    let isEmpty = known.isEmpty
-    let low = known.min() ?? 0
-    let range = (known.max() ?? 0) - low
-    let best = patterns?.dayVerdict.best.flatMap { best in Self.week.firstIndex(of: best.weekday) }
+    let isEmpty = shares.allSatisfy { $0 == nil }
+    let best = patterns?.bestDays ?? []
 
     HStack(alignment: .bottom, spacing: 0) {
       ForEach(0..<7, id: \.self) { index in
         let share = isEmpty ? Self.empty[index] : shares[index]
-        let scaled = isEmpty || range == 0 ? (share ?? 0) : ((share ?? low) - low) / range
 
         if index > 0 { Spacer(minLength: 0) }
 
         RoundedRectangle(cornerRadius: 2, style: .continuous)
           .fill(
-            isEmpty ? Color.surface3 : index == best ? Color.success : Color.success.opacity(0.35)
+            isEmpty || share == nil
+              ? Color.surface3
+              : best.contains(ScorePatterns.week[index])
+                ? Color.success : Color.success.opacity(0.35)
           )
-          .frame(width: 6, height: 5 + scaled * 13)
+          .frame(width: 6, height: 5 + (share ?? 0) * 13)
       }
     }
     .frame(height: 20, alignment: .bottom)

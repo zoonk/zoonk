@@ -129,7 +129,7 @@ private struct ConversationLoad: View {
   private func content(_ resource: Resource<LanguageConversation>) -> some View {
     switch resource.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
         .navigationTitle(untitledCall)
     case .empty, .failed(.notFound):
       NotFoundView()
@@ -184,7 +184,7 @@ private struct RunningMockRedirect: View {
           Task { await reread() }
         }
       } else {
-        ProgressView()
+        PageLoading()
       }
     }
     .task { await reread() }

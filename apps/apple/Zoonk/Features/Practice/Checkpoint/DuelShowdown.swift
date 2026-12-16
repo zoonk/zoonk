@@ -14,7 +14,7 @@ enum DuelRematch: Equatable {
 struct DuelShowdownFacts: Equatable {
   let answered: Int
   let badge: Bool
-  /// The prize on a win, the learner's own answers' Brain Power on a loss.
+  /// The learner's answers' Brain Power, plus the prize on a win.
   let brainPower: Int
   let correct: Int
   let outcome: DuelDecision
@@ -37,7 +37,9 @@ struct DuelShowdown: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var played = false
 
-  private let size = DuelArtSize.object
+  private var size: CGFloat {
+    facts.outcome == .won ? min(128, DuelArtSize.object) : DuelArtSize.object
+  }
 
   private var plays: Bool { arrives && celebrates }
 
@@ -53,7 +55,7 @@ struct DuelShowdown: View {
       HStack(alignment: .bottom, spacing: 4) {
         if won {
           BuddyFigure(
-            look: buddy, height: size * 0.55, expression: .happy,
+            look: buddy, height: size, expression: .happy,
             reaction: plays ? ActReaction(act: .cheer, delay: .beat * 2) : nil)
         }
 
@@ -136,7 +138,7 @@ struct DuelShowdown: View {
                 comment:
                   "A second go at the Trickster, the character a phase's challenge is against")
             } icon: {
-              Image(systemName: "arrow.counterclockwise")
+              Image(systemName: "figure.fencing")
             }
           }
           .buttonStyle(.outline)

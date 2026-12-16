@@ -3,10 +3,11 @@
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { use, useId, useState } from "react";
 import { SubscribeGate } from "../_components/subscribe-gate";
 import { SURFACE_CLASS } from "../_components/surface";
 import { LearnLink } from "../learn-link";
+import { TutorActionVariant } from "./tutor-cards";
 
 export const TUTOR_CARD_WIDTH_CLASS = "w-full max-w-130";
 
@@ -55,10 +56,18 @@ export function OfferCard({
   );
 }
 
+export function useTutorActionVariant(standalone: React.ComponentProps<typeof Button>["variant"]) {
+  return use(TutorActionVariant) ?? standalone;
+}
+
 export function OfferLink({ children, href }: { children: React.ReactNode; href: string }) {
   return (
     <LearnLink
-      className={buttonVariants({ className: "self-start", size: "sm", variant: "outline" })}
+      className={buttonVariants({
+        className: "self-start",
+        size: "sm",
+        variant: useTutorActionVariant("outline"),
+      })}
       href={href}
     >
       {children}
@@ -72,8 +81,7 @@ function focusWayOn(gate: HTMLElement | null) {
 
 /**
  * A card's one action, a link or a press. One the learner's plan doesn't include looks like any
- * other: pressing it puts the gate, titled `gate`, in its place. A card that does what the learner
- * just asked for fills its action (`variant="default"`), as a plan change does.
+ * other: pressing it puts the gate, titled `gate`, in its place.
  */
 export function OfferAction({
   children,
@@ -107,8 +115,19 @@ export function OfferAction({
   );
 }
 
-export function OfferButton({ className, ...props }: React.ComponentProps<typeof Button>) {
-  return <Button className={cn("self-start", className)} size="sm" variant="outline" {...props} />;
+export function OfferButton({
+  className,
+  variant = "outline",
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      className={cn("self-start", className)}
+      size="sm"
+      variant={useTutorActionVariant(variant)}
+      {...props}
+    />
+  );
 }
 
 /** The catalog's other "Practice" names a section, which some languages say differently from the verb. */

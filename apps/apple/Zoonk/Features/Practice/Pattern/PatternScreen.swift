@@ -32,7 +32,7 @@ struct PatternScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let pattern):

@@ -287,6 +287,14 @@ internal class FakeGoalContentApi : GoalContentApi {
         return goalChapter()
     }
 
+    override suspend fun changeLessons(
+        session: AuthenticatedSession,
+        key: ChapterKey,
+        quote: String,
+    ) {
+        error("Unexpected plan change")
+    }
+
     override suspend fun practiceArea(
         session: AuthenticatedSession,
         goalId: UUID,

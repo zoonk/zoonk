@@ -45,7 +45,8 @@ struct SessionScreen: View {
   /// What the set teaches, while Up next stands on its own; a story's bar holds only its dots.
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
-      case .set(let next)? = today.view?.next
+      case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
+      case .set(let next) = view.next
     else { return "" }
 
     return next.set.title ?? ""
@@ -74,7 +75,7 @@ private struct SessionContent: View {
   /// Drawn from Today, which a task closing over this screen reads again.
   @ViewBuilder
   private var upNext: some View {
-    switch today.today.state {
+    switch today.sessionState(for: router.playback.shownStop) {
     case .loaded(.goal(let view)):
       if let next = view.next.open {
         UpNextScreen(
@@ -90,8 +91,7 @@ private struct SessionContent: View {
     case .failed:
       SessionLoadFailure()
     case .idle, .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     }
   }
 }
@@ -115,7 +115,7 @@ private struct SessionLoadFailure: View {
   var body: some View {
     PageLoadFailure(inBar: true) {
       Label {
-        Text("The session didn't load", tableName: "Session", comment: "Load failed")
+        Text("This page didn't load", tableName: "Session", comment: "Load failed")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
       }
@@ -191,8 +191,7 @@ private struct SessionStoryReadback: View {
       case .loaded(let story):
         told(story.shownBeats)
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       case .failed, .empty:
         told([])
       }

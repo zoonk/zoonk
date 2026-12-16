@@ -163,13 +163,31 @@ export const currentUserScoreResponseSchema = z
   })
   .meta({ id: "CurrentUserScoreResponse" });
 
+const patternResult = {
+  best: z
+    .boolean()
+    .meta({
+      description:
+        "True for every qualifying group tied at the highest whole percent when the verdict is best",
+    }),
+  percent: z
+    .number()
+    .int()
+    .min(0)
+    .max(100)
+    .meta({
+      description:
+        "Share correct rounded to the nearest whole percent, zero when there are no answers",
+    }),
+};
+
 const scorePatternVerdictSchema = z
   .object({
     kind: z
       .enum(["best", "even", "notEnough"])
       .meta({
         description:
-          "best: the strongest group (strongestWeekday for dayVerdict, strongestTime for timeVerdict) stands out from the others that count; even: the groups that count score a few points apart, so any of them works; notEnough: fewer than two groups count",
+          "best: one or more groups stand out at the highest whole percent; even: the groups that count score a few points apart, so any of them works; notEnough: fewer than two groups count",
       }),
     points: z
       .number()
@@ -196,7 +214,7 @@ export const currentUserScorePatternsResponseSchema = z
               "Answers a day or a time of day needs to count, so one lucky answer never makes a pattern; one with fewer shows but doesn't count",
           }),
         timeVerdict: scorePatternVerdictSchema,
-        times: z.array(timeScorePatternSchema).length(SCORE_DAYPART_COUNT),
+        times: z.array(timeScorePatternSchema.extend(patternResult)).length(SCORE_DAYPART_COUNT),
         weekSpread: z
           .object({ high: z.number().min(0).max(100), low: z.number().min(0).max(100) })
           .nullable()
@@ -204,7 +222,7 @@ export const currentUserScorePatternsResponseSchema = z
             description:
               "The lowest and highest score of the days that count; null while fewer than two count",
           }),
-        weekdays: z.array(weekdayScorePatternSchema).length(DAYS_PER_WEEK),
+        weekdays: z.array(weekdayScorePatternSchema.extend(patternResult)).length(DAYS_PER_WEEK),
       })
       .nullable(),
   })

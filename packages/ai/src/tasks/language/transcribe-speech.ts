@@ -1,12 +1,18 @@
 import "server-only";
 import { type GoogleTranscriptionModelOptions } from "@ai-sdk/google";
 import { type OpenAITranscriptionModelOptions } from "@ai-sdk/openai";
+import { detectMediaType } from "@ai-sdk/provider-utils";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { type TranscriptionResult, transcribe } from "ai";
 import { getModelFamily } from "../../_utils/model-family";
 import { NO_PROMPT_TRAINING } from "../../data-protection";
 import { zoonkGateway } from "../../gateway";
-import { addGatewayCharge, computeCallCostUsd } from "../../pricing/call-cost";
+import {
+  type CallUsage,
+  GATEWAY_PRICES,
+  addGatewayCharge,
+  computeCallCostUsd,
+} from "../../pricing/call-cost";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { readGatewayMetadata } from "../../provenance/gateway-metadata";
 import { type TaskRunDetails, startTaskRun } from "../../provenance/run-task-generation";
@@ -25,13 +31,9 @@ export const TRANSCRIPTION_MODELS = [
 export type TranscriptionModelId = (typeof TRANSCRIPTION_MODELS)[number];
 
 /**
- * On the 15 MP3 clips both accepted (8 Nov 2026), gpt-transcribe kept the learner's words on 14
- * (PT 2/3) and MAI Transcribe 2 on all 15 at about a third of the cost, but MAI can't read the WebM
- * and MP4 learners record. The model never gets the expected words: as `keywords` they hid three
- * more mistakes. MAI Transcribe 2.5 (4 Dec 2026, 40 scored clips, 3 runs) reads MP4 but still not
- * WebM, and graded 72.5% of all runs right against gpt-transcribe's 75%. On runs where the learner
- * said it right it kept 39 of 66 right against 45, hearing "Um médico", "Ah" for "un" and "más"
- * for "mas". Gemini Transcribe 1 (10 Dec 2026) graded 12 more of gpt-transcribe's 123 runs on
+ * No expected words: as keywords they hid three more mistakes. MAI Transcribe 2.5 (#3798)
+ * read MP4 but rejected WebM. Its 40-clip pronunciation baseline kept 39 of 66 understandable
+ * readings right against GPT's 45. Gemini Transcribe 1 (10 Dec 2026) graded 12 more of GPT's 123 runs on
  * those clips right, but as the default on 171 real WebM and MP4 recordings (2 runs) it marked 22 of
  * 220 right readings wrong against 13: Azure's recognizer mishears the same words, so fewer get
  * cleared.
@@ -55,7 +57,7 @@ const TRANSCRIPTION_PROMPT =
   "A language learner is practicing. Write exactly the words you hear, including mispronounced words, wrong grammar and wrong words. Never correct them.";
 
 /** Changes to how models are called that the prompt text doesn't show. */
-const TRANSCRIPTION_VERSION = "4";
+const TRANSCRIPTION_VERSION = "5";
 
 export type TranscribeSpeechParams = {
   audio: Uint8Array;
@@ -74,7 +76,7 @@ function getProviderOptions(language: string) {
   const code = getBaseLanguage(language);
 
   return {
-    azure: { locales: [code] },
+    azure: { locales: [code], transcribeStyle: "verbatim" },
     gateway: NO_PROMPT_TRAINING,
     google: { languageCodes: [code] } satisfies GoogleTranscriptionModelOptions,
     openai: {
@@ -85,9 +87,26 @@ function getProviderOptions(language: string) {
 }
 
 /**
- * Billed by audio length: a model that doesn't report a duration leaves the cost unknown, unless
- * the gateway's credentials paid and its debit is the whole cost.
+ * A model priced per second is billed by the length it reports. Google's models report no length
+ * and bill audio and text tokens the gateway doesn't pass on, so the price the gateway reports for
+ * the call is what our key paid.
  */
+function getUsageUsd({
+  gatewayCostUsd,
+  model,
+  usage,
+}: {
+  gatewayCostUsd?: number;
+  model: string;
+  usage: CallUsage;
+}): number | undefined {
+  const pricedPerSecond = GATEWAY_PRICES.models[model]?.perSecond !== undefined;
+
+  return pricedPerSecond && usage.audioSeconds !== undefined
+    ? computeCallCostUsd({ model, usage })
+    : gatewayCostUsd;
+}
+
 function buildTranscriptionProvenance({
   details,
   requestedModel,
@@ -105,7 +124,7 @@ function buildTranscriptionProvenance({
     ...details,
     costUsd: addGatewayCharge({
       charge: gateway.charge,
-      usageUsd: usage.audioSeconds === undefined ? undefined : computeCallCostUsd({ model, usage }),
+      usageUsd: getUsageUsd({ gatewayCostUsd: gateway.costUsd, model, usage }),
     }),
     credential: gateway.credential,
     gatewayCostUsd: gateway.costUsd,
@@ -116,15 +135,32 @@ function buildTranscriptionProvenance({
   };
 }
 
+async function recordingForModel({
+  audio,
+  model,
+}: {
+  audio: Uint8Array;
+  model: TranscriptionModelId;
+}) {
+  if (
+    !model.startsWith("microsoft/mai-transcribe-") ||
+    detectMediaType({ data: audio }) !== "audio/webm"
+  ) {
+    return audio;
+  }
+
+  const { wrapOpusInOgg } = await import("./_utils/opus-recording");
+  return wrapOpusInOgg(audio);
+}
+
 /**
- * The audio is only sent to the model; nothing here stores it. The default model, gpt-transcribe,
- * rejects a language it doesn't support, such as Irish or Malagasy; other models may return wrong
- * text instead. It has no fallback: no other gateway model reads the WebM and MP4 learners record
- * and also refuses a language it can't hear.
+ * Microsoft lists Ogg/Opus. MAI 2.5 also took MP4/AAC through Gateway (13 Dec 2026). Keep it opt-in until
+ * paired recordings establish grading quality and total wait. A refusal (e.g. Irish or Malagasy)
+ * still goes to the recording judge in core, with the original audio.
  */
 export async function transcribeSpeech({
   analytics,
-  audio,
+  audio: recording,
   language,
   model = defaultModel,
 }: TranscribeSpeechParams) {
@@ -135,11 +171,17 @@ export async function transcribeSpeech({
     task: "transcribe-speech",
   });
 
-  const result = await transcribe({
-    audio,
-    model: zoonkGateway.transcriptionModel(model),
-    providerOptions: getProviderOptions(language),
-  });
+  const audio = await recordingForModel({ audio: recording, model });
+
+  const result = await run.attempt(
+    () =>
+      transcribe({
+        audio,
+        model: zoonkGateway.transcriptionModel(model),
+        providerOptions: getProviderOptions(language),
+      }),
+    model,
+  );
 
   const provenance = await run.finish((details) =>
     buildTranscriptionProvenance({ details, requestedModel: model, result }),

@@ -1,6 +1,8 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { assertTargetDates } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
@@ -11,6 +13,7 @@ import {
   toDraftView,
 } from "./_utils/onboarding-draft";
 import { toPathDraftView } from "./_utils/path-draft-view";
+import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
 import { reviseUnderstanding } from "./_utils/revise-understanding";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
@@ -150,4 +153,40 @@ export async function revisePathOnboardingDraft(input: {
 }) {
   const result = await reviseDraft({ ...input });
   return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
+}
+
+/** Replacing a confirmed card frees active places, never past usage. Keep the whole setup when a replacement cannot start. */
+export async function releaseConfirmedSetup({
+  draftId,
+  goalIds,
+}: {
+  draftId: string;
+  goalIds: string[];
+}) {
+  const viewer = await getEntitlementViewer();
+
+  if (!viewer) {
+    return { status: "unauthorized" } as const;
+  }
+
+  const { userId } = viewer;
+
+  const result = await writeLearnerChange<UsageDecision | { status: "conflict" }>(
+    { planInputs: true, userId },
+    async (tx) => {
+      const released = await releaseInWrite(tx, viewer, { draftId, goalIds }, "release");
+
+      if (released.status === "replayed") {
+        return unchanged({ status: "allowed" });
+      }
+
+      return released.status === "allowed" ? released : unchanged(released);
+    },
+  );
+
+  if (result.status === "allowed") {
+    invalidateReleasedSetup(userId);
+  }
+
+  return result;
 }

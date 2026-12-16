@@ -1,5 +1,6 @@
 "use client";
 
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Undo2 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -49,18 +50,43 @@ export function CategorizeSorting({
   const t = useExtracted();
   const askId = useId();
 
+  const sorted = items.length - unplacedItems(items, state.placements).length;
+
+  const label = t({
+    description: "Progress while sorting: how many of the cards already have a group.",
+    message: "{sorted} of {total} sorted",
+    values: { sorted: String(sorted), total: String(items.length) },
+  });
+
   return (
     <>
-      <ActivityCanvasLabel className="tabular-nums">
-        {t({
-          description: "Progress while sorting: how many of the cards already have a group.",
-          message: "{sorted} of {total} sorted",
-          values: {
-            sorted: String(items.length - unplacedItems(items, state.placements).length),
-            total: String(items.length),
-          },
-        })}
-      </ActivityCanvasLabel>
+      {sorted ? (
+        <details className="text-sm">
+          <summary className="text-muted-foreground cursor-pointer text-xs font-medium tabular-nums">
+            {label}
+          </summary>
+          {groups.map((group) => {
+            const placed = items.filter((item) => state.placements[item.id] === group.id);
+
+            return (
+              placed.length > 0 && (
+                <div className="mt-3 flex flex-col gap-1" key={group.id}>
+                  <strong>
+                    <LessonRichText text={group.label} />
+                  </strong>
+                  {placed.map((item) => (
+                    <p key={item.id}>
+                      <LessonRichText text={item.text} />
+                    </p>
+                  ))}
+                </div>
+              )
+            );
+          })}
+        </details>
+      ) : (
+        <ActivityCanvasLabel className="tabular-nums">{label}</ActivityCanvasLabel>
+      )}
 
       <CategorizeCard cardId={card.id} items={items} />
 

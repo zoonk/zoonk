@@ -167,7 +167,12 @@ export async function recordSessionAttempt({
         throw new SessionAnswerUnchangedError({ status: "blockNotActive" });
       }
 
-      const { events, recorded } = await persistLearnerAnswer({ input, transaction: tx });
+      const answer =
+        payload.wordBoard && payload.wordBoard.id === input.itemId
+          ? { ...input, attemptId: payload.wordBoard.id, itemId: null }
+          : input;
+
+      const { events, recorded } = await persistLearnerAnswer({ input: answer, transaction: tx });
       await withAnswer?.(tx, recorded.attempt);
 
       if (block.kind === "checkpoint" && input.itemId) {

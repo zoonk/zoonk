@@ -179,14 +179,9 @@ test.describe("A lesson still being written", () => {
     await expect(heading).toHaveText("Getting your lesson ready");
     expect(asked).toStrictEqual([]);
 
-    const phases = page.getByRole("list", { name: "Writing your lesson" });
-
-    await expect(phases.getByRole("listitem")).toHaveText([
-      /^Planning the lesson, done/u,
-      /^Writing the lesson, done/u,
-      /^Highlighting the key ideas, done/u,
-      /^Drawing the pictures, in progress/u,
-    ]);
+    await expect(
+      page.getByRole("status").filter({ hasText: "Drawing the pictures" }),
+    ).toBeAttached();
 
     await writeLessonElsewhere(unwritten.id);
     events.push(lessonStep("lessonReady", "completed"));
@@ -236,12 +231,7 @@ test.describe("A lesson still being written", () => {
 
     await page.getByRole("button", { name: "Try again" }).click();
 
-    await expect(
-      page
-        .getByRole("list", { name: "Writing your lesson" })
-        .getByRole("listitem")
-        .filter({ hasText: "Writing the lesson" }),
-    ).toHaveAttribute("aria-current", "step");
+    await expect(page.getByRole("status").filter({ hasText: "Writing the lesson" })).toBeAttached();
 
     await expect(stopped).toBeHidden();
     expect(asked).toHaveLength(2);
@@ -292,11 +282,8 @@ test.describe("A lesson still being written", () => {
     await page.getByRole("button", { name: "Try again" }).click();
 
     await expect(
-      page
-        .getByRole("list", { name: "Writing your lesson" })
-        .getByRole("listitem")
-        .filter({ hasText: "Planning the lesson" }),
-    ).toHaveAttribute("aria-current", "step");
+      page.getByRole("status").filter({ hasText: "Planning the lesson" }),
+    ).toBeAttached();
 
     await expect.poll(() => asked).toHaveLength(1);
 

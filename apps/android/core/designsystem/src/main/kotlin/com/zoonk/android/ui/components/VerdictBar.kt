@@ -199,12 +199,12 @@ fun VerdictHeaderAction(
     busy: Boolean = false,
 ) {
     BusyContent(busy) {
-        Text(
+        LinkLabel(
             text = label,
             modifier = modifier.busyClickable(busy, onClick = onClick),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
         )
     }
 }
@@ -213,11 +213,19 @@ fun VerdictHeaderAction(
 fun VerdictCount(
     right: Int,
     total: Int,
+    label: String? = null,
 ) {
     val locale = currentLocale()
     val colors = MaterialTheme.colorScheme
+    val count = stringResource(R.string.verdict_count_of, formatNumber(right.toDouble(), locale), formatNumber(total.toDouble(), locale))
     Text(
-        stringResource(R.string.verdict_count_of, formatNumber(right.toDouble(), locale), formatNumber(total.toDouble(), locale)),
+        buildAnnotatedString {
+            if (label != null) {
+                withStyle(SpanStyle(fontFamily = MaterialTheme.typography.labelMedium.fontFamily)) { append(label) }
+                append("  ")
+            }
+            append(count)
+        },
         color = if (colors.background.luminance() < HALF) colors.onSurface else colors.onSurfaceVariant,
         style = MaterialTheme.zoonkType.data.copy(fontWeight = FontWeight.Medium),
     )
@@ -242,12 +250,10 @@ fun VerdictSaveMark(save: VerdictSave) {
         icon = if (fixed) R.drawable.ic_check else R.drawable.ic_edit_square,
         word = stringResource(if (fixed) R.string.verdict_fixed else R.string.verdict_saved),
         said =
-            if (save ==
-                VerdictSave.Pending
-            ) {
-                null
-            } else {
-                stringResource(if (fixed) R.string.verdict_fixed_said else R.string.verdict_saved_said)
+            when (save) {
+                VerdictSave.Pending -> null
+                VerdictSave.Fixed -> pluralStringResource(R.plurals.story_mistakes_fixed, 1, 1)
+                VerdictSave.Saved -> stringResource(R.string.verdict_saved_said)
             },
         modifier = if (save == VerdictSave.Pending) Modifier.alpha(0f) else Modifier,
     )
@@ -404,7 +410,6 @@ fun VerdictReason(
         text = text,
         modifier = modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-        maxLines = REASON_LINES,
     )
 }
 
@@ -498,6 +503,5 @@ private val VERDICT_MARK = 20.dp
 private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3
 private const val HALF = 0.5f
-private const val REASON_LINES = 4
 private const val SHORT_SCREEN_EMS = 36
 private const val BODY_EM = 16

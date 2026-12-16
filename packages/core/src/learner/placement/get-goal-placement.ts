@@ -1,6 +1,10 @@
 import "server-only";
 import { getOwnedGoal } from "../get-owned-goal";
-import { type PlacementState, loadPlacementState } from "./_utils/load-placement-state";
+import {
+  type PlacementState,
+  loadPlacementState,
+  readPlacementDay,
+} from "./_utils/load-placement-state";
 import { getOwnLevel } from "./placement-contract";
 
 export type GoalPlacementResult =
@@ -23,6 +27,7 @@ export async function getGoalPlacement({
   const placement = await loadPlacementState({
     goalId,
     ownLevel: getOwnLevel({ goal: owned.goal }),
+    today: await readPlacementDay(owned.goal),
     userId: owned.userId,
   });
 

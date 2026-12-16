@@ -93,7 +93,7 @@ export function LessonAnswerField({
   return (
     <div className="flex flex-col gap-2" ref={fieldRef}>
       {isNumber ? (
-        <InputGroup className="h-12 w-48">
+        <InputGroup className="has-[input:read-only]:bg-muted h-12 w-48 has-[input:read-only]:border-transparent">
           <SignKey disabled={isLocked} onChange={onChange} text={value} />
 
           <InputGroupInput
@@ -115,7 +115,7 @@ export function LessonAnswerField({
         <Textarea
           aria-describedby={hintId}
           aria-label={label}
-          className="min-h-28 text-base sm:text-lg"
+          className="read-only:bg-muted min-h-28 text-base read-only:border-transparent sm:text-lg"
           enterKeyHint="done"
           maxLength={MAX_TYPED_ANSWER_LENGTH}
           onChange={(event) => onChange(event.target.value)}

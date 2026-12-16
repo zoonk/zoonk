@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { loadWrittenSamples } from "../../../learner/facts/written-samples";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import {
@@ -42,7 +41,7 @@ function getEstimatedMinutes({
   return Math.max(1, Math.round((task.minutes * weight(task)) / total));
 }
 
-async function loadWritingPace({
+async function rankWritingTasks({
   examBlueprintId,
   keepsTask,
   picks,
@@ -74,36 +73,14 @@ async function loadWritingPace({
 
   const byTask = Map.groupBy(independent, ({ prompt }) => prompt.taskKey);
 
-  const ranked = available.map((task) => {
-    const history = byTask.get(task.key) ?? [];
-
-    const durations = history
-      .map(({ durationMs }) => durationMs)
-      .filter((duration) => duration > 0)
-      .toSorted((first, second) => first - second);
-
-    const middle = Math.floor(durations.length / 2);
-
-    const median =
-      durations.length % 2 === 0
-        ? ((durations[middle - 1] ?? 0) + (durations[middle] ?? 0)) / 2
-        : (durations[middle] ?? 0);
-
-    const pacing = task.minutes ? ("estimated" as const) : ("practice" as const);
-
-    return {
-      last: history[0]?.localDate.getTime() ?? 0,
-      minutes:
-        median > 0
-          ? Math.max(1, Math.round(median / MS_PER_MINUTE))
-          : getEstimatedMinutes({ privateExam, task, tasks }),
-      pacing: median > 0 ? ("personal" as const) : pacing,
-      placement: independent.length === 0,
-      taskKey: task.key,
-      title: task.description,
-      unit: "answer" as const,
-    };
-  });
+  const ranked = available.map((task) => ({
+    last: byTask.get(task.key)?.[0]?.localDate.getTime() ?? 0,
+    minutes: getEstimatedMinutes({ privateExam, task, tasks }),
+    pacing: task.minutes ? ("estimated" as const) : ("practice" as const),
+    taskKey: task.key,
+    title: task.description,
+    unit: "answer" as const,
+  }));
 
   return ranked.toSorted(
     (first, second) => first.last - second.last || first.minutes - second.minutes,
@@ -150,7 +127,7 @@ export async function loadProduce({
     planGraph &&
     planWritingScope({ graph: planGraph, skippedAreas: settings.skippedAreas, structure });
 
-  const ordered = await loadWritingPace({
+  const ordered = await rankWritingTasks({
     examBlueprintId: blueprint.id,
     keepsTask: keepsTask ?? scope?.keepsTask,
     picks: readExamPicks(planSettings),

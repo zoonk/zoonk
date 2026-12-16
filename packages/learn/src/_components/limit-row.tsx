@@ -9,26 +9,26 @@ export type Allowance = { left: number; total: number };
 /** More than this many cells in a row read as a texture, so a longer allowance is a short meter. */
 const MOST_CELLS = 10;
 
-const USED_CLASS = "bg-foreground/60";
+const FILLED_CLASS = "bg-foreground/60";
 
 /** `slots` keeps a short last row's cells the width of a full row's. */
 function Cells({
   className,
   count,
   slots = count,
-  used,
+  filled,
 }: {
   className?: string;
   count: number;
   slots?: number;
-  used: number;
+  filled: number;
 }) {
   return (
     <MeterParts as="span" className={className}>
       {Array.from({ length: slots }, (_, index) => (
         <MeterPart
           as="span"
-          className={cn(index < used && USED_CLASS, index >= count && "invisible")}
+          className={cn(index < filled && FILLED_CLASS, index >= count && "invisible")}
           key={index}
         />
       ))}
@@ -36,12 +36,7 @@ function Cells({
   );
 }
 
-/**
- * An allowance drawn: a cell for each use, the used ones in ink (never progress blue) and the ones
- * left pale. In a `row`, more than ten are a short meter instead, and one used up draws nothing:
- * all ink reads as full, and the row's "Back on …" says it. On a `screen` they are rows of ten
- * across the column.
- */
+/** Ink counts what's left. A row omits a spent allowance and uses a meter above ten cells. */
 export function AllowanceCells({
   allowance,
   className,
@@ -52,9 +47,9 @@ export function AllowanceCells({
   size?: "row" | "screen";
 }) {
   const total = Math.max(0, Math.round(allowance.total));
-  const used = Math.min(total, Math.max(0, total - Math.round(allowance.left)));
+  const filled = Math.min(total, Math.max(0, Math.round(allowance.left)));
 
-  if (total === 0 || (size === "row" && used === total)) {
+  if (total === 0 || (size === "row" && filled === 0)) {
     return null;
   }
 
@@ -76,7 +71,7 @@ export function AllowanceCells({
             count={Math.min(MOST_CELLS, total - start)}
             key={start}
             slots={rows.length > 1 ? MOST_CELLS : undefined}
-            used={Math.max(0, used - start)}
+            filled={Math.max(0, filled - start)}
           />
         ))}
       </span>
@@ -86,14 +81,14 @@ export function AllowanceCells({
   if (total > MOST_CELLS) {
     return (
       <Meter as="span" className={cn("w-12 shrink-0", className)} data-slot="allowance-cells">
-        <MeterFill as="span" className={USED_CLASS} share={used / total} />
+        <MeterFill as="span" className={FILLED_CLASS} share={filled / total} />
       </Meter>
     );
   }
 
   return (
     <span aria-hidden="true" className={cn("flex shrink-0", className)} data-slot="allowance-cells">
-      <Cells className="w-auto *:w-3.5 *:flex-none" count={total} used={used} />
+      <Cells className="w-auto *:w-3.5 *:flex-none" count={total} filled={filled} />
     </span>
   );
 }

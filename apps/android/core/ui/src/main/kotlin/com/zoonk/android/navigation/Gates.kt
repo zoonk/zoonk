@@ -1,6 +1,5 @@
 package com.zoonk.android.navigation
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,16 +17,56 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.EmptyState
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+
+@Composable
+fun AccountUnavailable(
+    app: AppContainer,
+    modifier: Modifier = Modifier,
+) {
+    BeforeFold(modifier) { beforeFold ->
+        Column(
+            modifier = beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AccountUnavailableNotice(app, Modifier.taskColumn())
+        }
+    }
+}
+
+@Composable
+fun AccountUnavailableNotice(
+    app: AppContainer,
+    modifier: Modifier = Modifier,
+    inBar: Boolean = true,
+) {
+    if (app.sessions.current == null) {
+        LoadFailedMessage(onRetry = app::retrySessionRestore, modifier = modifier, inBar = inBar)
+        return
+    }
+    EmptyState(
+        title = stringResource(R.string.account_unavailable),
+        description = stringResource(R.string.account_unavailable_description),
+        modifier = modifier,
+        icon = R.drawable.ic_wifi_off,
+    ) {
+        LoadFailureRetry(app::retrySessionRestore, inBar = inBar)
+    }
+}
 
 @Composable
 fun SignInGate(
@@ -36,7 +75,6 @@ fun SignInGate(
     padding: PaddingValues,
 ) {
     GateMessage(
-        icon = R.drawable.ic_lock,
         title = stringResource(if (ended) R.string.gate_session_ended_title else R.string.gate_sign_in_title),
         description = if (ended) stringResource(R.string.gate_session_ended_description) else null,
         padding = padding,
@@ -50,12 +88,12 @@ fun SignInGate(
 }
 
 /**
- * A gate that is the page's whole content: its words centered, and its ways in ([action], the main one
+ * A gate that is the page's whole content: its ways in ([action], the main one
  * given the `main` modifier of [TaskActions]) in the page's bottom bar.
  */
 @Composable
 fun GateMessage(
-    @DrawableRes icon: Int,
+    illustration: (@Composable () -> Unit)? = null,
     title: String,
     description: String?,
     padding: PaddingValues,
@@ -69,26 +107,32 @@ fun GateMessage(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(24.dp),
-                contentAlignment = Alignment.Center,
+                contentAlignment = if (illustration == null) Alignment.Center else Alignment.TopStart,
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    if (description != null) {
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                if (illustration != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                        PageHeader(title, description)
+                        illustration()
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_lock),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        StepTitle(title, textAlign = TextAlign.Center)
+                        if (description != null) {
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }
