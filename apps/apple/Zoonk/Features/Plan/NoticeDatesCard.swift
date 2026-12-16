@@ -11,7 +11,7 @@ func planNoticeDayText(date: String, dayNumber: Int?, estimated: Bool) -> Text {
     } ?? formatted
 
   if estimated {
-    return Text("The exam's likely date is \(day).", tableName: "Plan")
+    return Text("The exam’s likely date is \(day).", tableName: "Plan")
   }
 
   return Text("The official exam date is \(day). Use it?", tableName: "Plan")

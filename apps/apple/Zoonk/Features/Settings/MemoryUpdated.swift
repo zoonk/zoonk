@@ -25,7 +25,7 @@ struct MemoryUpdated: View {
           case .changedSince:
             FailureLine(
               message: LocalizedStringResource(
-                "Couldn't undo. It changed since.", table: "Settings"), reports: nil)
+                "Couldn’t undo. It changed since.", table: "Settings"), reports: nil)
           case .failed, .undoing, nil:
             SentenceWithAction(
               Self.sentence(first, more: changes.count - 1),
@@ -36,7 +36,7 @@ struct MemoryUpdated: View {
 
             if status == .failed {
               FailureLine(
-                message: LocalizedStringResource("Couldn't undo. Try again.", table: "Settings"))
+                message: LocalizedStringResource("Couldn’t undo. Try again.", table: "Settings"))
             }
           }
         }
@@ -59,21 +59,26 @@ struct MemoryUpdated: View {
 
   /// "Memory updated: <fact> <previous, struck through> and 2 more changes", as main says it.
   private static func sentence(_ change: Change, more: Int) -> AttributedString {
-    var label = AttributedString(String(localized: "Memory updated:", table: "Settings"))
-    label.inlinePresentationIntent = .stronglyEmphasized
-    label.foregroundColor = Color(.foreground)
-
-    var sentence = label
-
+    var value = AttributedString()
     if let fact = change.fact {
-      sentence += AttributedString(" " + fact)
+      value += RichInline(text: AttributedString(fact)).isolated.text
     }
-
     if let previous = change.previous {
+      if change.fact != nil { value += AttributedString(" ") }
       var struck = AttributedString(previous)
       struck.strikethroughStyle = .single
-      sentence += AttributedString(" ") + struck
+      value += RichInline(text: struck).isolated.text
     }
+
+    let line = RichInline(
+      localized: LocalizedStringResource(
+        "Memory updated: \(placeholder: .object)", table: "Settings"),
+      inserting: [RichInline(text: value)]
+    ) { label in
+      label.inlinePresentationIntent = .stronglyEmphasized
+      label.foregroundColor = Color(.foreground)
+    }
+    var sentence = line.text
 
     if more > 0 {
       sentence += AttributedString(

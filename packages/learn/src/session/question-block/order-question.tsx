@@ -1,7 +1,9 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { CheckedOrder } from "../../_components/checked-order";
+import { focusQuestionMainAction } from "../../_components/question-actions";
 import { SlideIntoPlace } from "../../_components/slide-into-place";
 import { SortableList } from "../../_components/sortable-list";
 import { ItemLine } from "../../questions/item-text";
@@ -52,10 +54,18 @@ export function OrderQuestion({
           />
         )}
       </SlideIntoPlace>
-      {!result && !disabled && (
-        <p className="text-muted-foreground text-sm font-medium">
-          {t("Drag the steps into order.")}
-        </p>
+      {!result && !disabled && steps.length === 2 && !order && (
+        <Button
+          className="self-start"
+          onClick={() => {
+            onChange({ order: [...displayed] });
+            focusQuestionMainAction();
+          }}
+          type="button"
+          variant="outline"
+        >
+          {t("Keep this order")}
+        </Button>
       )}
     </div>
   );

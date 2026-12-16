@@ -1,9 +1,9 @@
 import "server-only";
+import { type Sql, sql } from "@zoonk/db";
 import {
   type LearnerWriteTransaction,
   lockLearner,
   markLockedPlanInputsChanged,
-  markLockedPlanSourcesChanged,
   markPlanInputsChanged,
 } from "@zoonk/db/learner-writes";
 
@@ -29,13 +29,17 @@ export async function markLearnerChanged(
   await lockLearner(tx, { lockPlanIds: planInputs ? [] : lockPlanIds, userId });
 }
 
-async function lockDependentPlans(tx: LearnerWriteTransaction, planIds: readonly string[]) {
-  return tx.$queryRaw<{ id: string; userId: string }[]>`
+function selectLockedPlans(planIds: readonly string[]): Sql {
+  return sql`
     SELECT plan.id, goal.user_id AS "userId" FROM plans AS plan
     JOIN goals AS goal ON goal.id = plan.goal_id
     WHERE plan.id = ANY(${[...planIds]}::uuid[])
     ORDER BY plan.id FOR UPDATE OF plan
   `;
+}
+
+async function lockDependentPlans(tx: LearnerWriteTransaction, planIds: readonly string[]) {
+  return tx.$queryRaw<{ id: string; userId: string }[]>`${selectLockedPlans(planIds)}`;
 }
 
 /** Locks learners in id order after their plans to avoid deadlocks between shared-content writers. */
@@ -66,6 +70,8 @@ export async function markPlanSourcesChanged(
     return;
   }
 
-  const plans = await lockDependentPlans(tx, planIds);
-  await markLockedPlanSourcesChanged(tx, { planIds: plans.map((plan) => plan.id) });
+  await tx.$executeRaw`
+    WITH locked AS (${selectLockedPlans(planIds)})
+    UPDATE plans SET source_version = source_version + 1 FROM locked WHERE plans.id = locked.id
+  `;
 }

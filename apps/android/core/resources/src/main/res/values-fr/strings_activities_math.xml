@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "54a483c6906370568ced1370e1466ff3659afcdbe00261be4a7253ae8f5f8c4d",
   "activities_math_balance_level": "b26bfb54460ef0852f5af1e55e65f6dd602f866da417c469a358e6bb545c484d",
   "activities_math_balance_next": "8cd6393f96e5939c164d546619e5accdd7c6232f98dbcdb9d75bb8903e63e41f",
-  "activities_math_balance_not_quite": "a180cb806efd0ec233f2c0a105f6332ff8576030c8fce90bca2924a5d4c8f55b",
   "activities_math_balance_pick_move": "18538c18b58316680da9761a33f9033f7129935cb03bc7777ad7182af495b7ed",
   "activities_math_balance_right_heavier": "a79b86766f759ccc2271962729ad1b1e2f642dc52d3440e07164cf5736b4245b",
   "activities_math_balance_right_side": "1e7bfadc54226330601d74aed042d6aa65ae9cebff233499f87bc533005302a5",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "fd4a2b0e3332a3ff5c53a34266ee481d013b0968355bc655d458cf701a09a201",
   "activities_math_formula_before_curve": "7ac3627b307a865553170d3f6968ae471c5aa3a5d65826cc3867098e2939fb4e",
   "activities_math_formula_compared": "b6ce4f2ac12fc3c58cc287c7408fea25f9809689510b97b7653d82101a21e113",
-  "activities_math_formula_comparison": "4f865a337da22c8693a4359a1a2fe33ddbd233a7459f28f3b015f85ed619d267",
+  "activities_math_formula_comparison": "49ab49b82ec63bf2a9f142ccbfbbb1b62bddc6c70c73f755517c915d13c015f5",
   "activities_math_formula_description": "2f72a5befc7298fd46f28680d7788167592807a8edd4ecf244fffa140c14e45e",
   "activities_math_formula_from_start": "5e1de989d0d0604e10b8b684fa12fc4be9f076b9407c42474bc6b0e63adb24b2",
   "activities_math_formula_no_what_ifs": "3c355f83cd32e8526ad4d912607fdf391fdb358944bd0fc66afc4c53c69a0bea",
@@ -132,8 +131,6 @@
     <string name="activities_math_balance_left_heavier">Le plateau de gauche est plus lourd.</string>
     <string name="activities_math_balance_right_heavier">Le plateau de droite est plus lourd.</string>
     <string name="activities_math_balance_heavier">Plus lourd</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Ce n’est pas ça :</string>
     <string name="activities_math_balance_left_side">Côté gauche</string>
     <string name="activities_math_balance_right_side">Côté droit</string>
     <string name="activities_math_balance_take_left">Retirer du plateau gauche : %1$s</string>

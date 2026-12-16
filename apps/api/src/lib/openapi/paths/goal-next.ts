@@ -2,6 +2,7 @@ import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { goalNextSchema } from "@zoonk/core/sets/set-contract";
 import {
+  deferMockBodySchema,
   prepareGoalNextBodySchema,
   skipStopBodySchema,
   skippedStopSchema,
@@ -37,6 +38,26 @@ const notActive = `The goal is paused, completed or archived (${studySessionErro
 const notReady = `${notActive}, or its plan isn't built yet (${todayErrorCodes.planNotReady}).`;
 
 export const goalNextPaths = {
+  "/goals/{goalId}/mock-deferrals": {
+    post: {
+      description:
+        "Moves an unstarted full paper behind the next lesson set. A repeated request or a paper that has started or changed returns the current set without moving it.",
+      operationId: "deferGoalMock",
+      requestBody: {
+        content: { "application/json": { schema: deferMockBodySchema } },
+        required: true,
+      },
+      requestParams: { path: goalPathParamsSchema },
+      responses: {
+        "200": jsonResponse(goalNextSchema, "What comes next"),
+        ...readErrors,
+        "409": { ...conflictResponse, description: notActive },
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Move a mock exam after the next set of lessons",
+      tags: TAGS,
+    },
+  },
   "/goals/{goalId}/next": {
     get: {
       description:

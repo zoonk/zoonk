@@ -11,6 +11,7 @@ import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import {
+  type LearnerExamBlueprint,
   type Wording,
   loadLearnerBlueprint,
   readLearnerExamStructure,
@@ -129,13 +130,14 @@ type OptionGoal = Pick<Goal, "examBlueprintId" | "kind" | "language">;
 export async function loadExamOptionSource(
   { examBlueprintId, kind, language }: OptionGoal,
   wording: Wording = "store",
+  known?: LearnerExamBlueprint | null,
 ) {
   if (kind !== "exam" || !examBlueprintId) {
     return null;
   }
 
   const [blueprint, skillGraph] = await Promise.all([
-    loadLearnerBlueprint({ examBlueprintId, language, wording }),
+    known === undefined ? loadLearnerBlueprint({ examBlueprintId, language, wording }) : known,
     findExamSkillGraph({ examBlueprintId, language }),
   ]);
 

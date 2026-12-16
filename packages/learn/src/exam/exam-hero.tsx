@@ -43,7 +43,7 @@ function useDateTag(): { label: string; text: string } | null {
   }
 
   if (exam.namedMonth) {
-    return { label: t("Day not set yet"), text: t("We'll tell you the day once it's set.") };
+    return { label: t("Day not set yet"), text: t("We’ll tell you the day once it’s set.") };
   }
 
   return exam.daysEstimated
@@ -51,7 +51,7 @@ function useDateTag(): { label: string; text: string } | null {
         label: t("Estimated dates"),
         text: t({
           description: "Opened from the Estimated dates tag",
-          message: "The official dates aren't out yet. We'll tell you when they are.",
+          message: "The official dates aren’t out yet. We’ll tell you when they are.",
         }),
       }
     : null;

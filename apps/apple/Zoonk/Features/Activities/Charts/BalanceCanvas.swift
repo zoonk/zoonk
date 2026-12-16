@@ -80,9 +80,8 @@ private struct BlockBalance: View {
       .accessibilityHidden(true)
 
     if tilt != 0, let hint {
-      LessonRichText(hint)
+      FeedbackLine.notQuite(hint)
         .typeStyle(.body)
-        .foregroundStyle(.vizHighlight)
     }
 
     // Checked, the controls stay, dimmed, so the steps under them hold their place; the worked
@@ -376,9 +375,8 @@ private struct SymbolicBalance: View {
     }
 
     if let hint {
-      LessonRichText(hint)
+      FeedbackLine.notQuite(hint)
         .typeStyle(.body)
-        .foregroundStyle(.vizHighlight)
     }
 
   }

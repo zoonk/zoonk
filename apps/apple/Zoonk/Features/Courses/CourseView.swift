@@ -64,6 +64,7 @@ private struct CourseLandingList: View {
       ZoonkList {
         pitch(beside: false)
         contents
+        CourseClosingSection(courseID: detail.course.id, goal: goal)
       }
     }
     .catalogGoalSwitch()
@@ -85,10 +86,6 @@ private struct CourseLandingList: View {
     CourseHeroSection(detail: detail, beside: beside)
 
     if !beside { preview(beside: false) }
-
-    if !detail.course.isExam {
-      CoursePlanSections(detail: detail)
-    }
   }
 
   @ViewBuilder
@@ -103,8 +100,6 @@ private struct CourseLandingList: View {
         signedIn: !session.state.isSignedOut, summary: learner.summary.state,
         courseID: detail.course.id),
       disclosures: $outline)
-
-    CourseClosingSection(courseID: detail.course.id, goal: goal)
   }
 
   /// The learner's goal that follows this course. Its page offers "Continue your plan" then, since
@@ -114,7 +109,10 @@ private struct CourseLandingList: View {
   }
 
   private var outlineLead: String? {
-    detail.course.landingPage == nil ? nil : catalogText(detail.course.description)
+    guard let promise = catalogText(detail.course.landingPage?.valueProposition),
+      let description = catalogText(detail.course.description), promise != description
+    else { return nil }
+    return description
   }
 }
 
@@ -302,7 +300,7 @@ private struct CourseFitSections: View {
         }
       } header: {
         SectionTitle(
-          Text("Who it's for", tableName: "Courses", comment: "Header of who a course is for"),
+          Text("Who it’s for", tableName: "Courses", comment: "Header of who a course is for"),
           role: .section)
       }
     }
@@ -315,7 +313,7 @@ private struct CourseFitSections: View {
       } header: {
         SectionTitle(
           Text(
-            "What you'll be able to do", tableName: "Courses",
+            "What you’ll be able to do", tableName: "Courses",
             comment: "Header of what a course makes someone able to do"), role: .section)
       }
     }

@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 
-function loadSavedPlan(goalId: string) {
-  return prisma.plan.findUnique({
+export function loadSavedPlan(goalId: string, client: TransactionClient = prisma) {
+  return client.plan.findUnique({
     include: {
       items: {
         omit: { createdAt: true, planId: true, updatedAt: true },
@@ -17,11 +17,20 @@ function loadSavedPlan(goalId: string) {
 
 export type SavedPlan = NonNullable<Awaited<ReturnType<typeof loadSavedPlan>>>;
 
-/** GET-only fact after ownership authorization; writes must read fresh. Items are in plan order. */
-export async function readSavedPlan(userId: string, goalId: string): Promise<SavedPlan | null> {
+/** Flight decodes every nested skill on every cache hit. Keep the JSON column together until use. */
+async function readPlanRow(userId: string, goalId: string) {
   "use cache: private";
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  return loadSavedPlan(goalId);
+  const plan = await loadSavedPlan(goalId);
+  return plan ? { ...plan, graph: JSON.stringify(plan.graph) } : null;
+}
+
+/** GET-only fact after ownership authorization; writes must read fresh. Items are in plan order. */
+export async function readSavedPlan(userId: string, goalId: string): Promise<SavedPlan | null> {
+  const plan = await readPlanRow(userId, goalId);
+
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- Only readPlanRow encodes this JsonValue. Validating the graph here would repeat the readers' work.
+  return plan ? { ...plan, graph: JSON.parse(plan.graph) } : null;
 }

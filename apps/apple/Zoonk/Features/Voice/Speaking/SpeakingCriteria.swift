@@ -19,7 +19,7 @@ func speakingCriterionName(_ key: String, officialName: String?) -> String {
     String(localized: "Interaction", table: "Voice")
   case "interviewer":
     String(
-      localized: "The examiner's overall rating", table: "Voice")
+      localized: "The examiner’s overall rating", table: "Voice")
   case "language":
     String(
       localized: "Language", table: "Voice", comment: "[speaking-criterion] A speaking criterion")

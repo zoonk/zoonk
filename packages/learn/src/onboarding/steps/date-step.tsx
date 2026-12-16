@@ -204,7 +204,7 @@ function DateFieldStep({
       }
       onSkip={() => onAnswer({ question: "targetDate", targetDate: null })}
       pending={pending}
-      skipLabel={booked ? t("Not booked yet") : t("I don't know yet")}
+      skipLabel={booked ? t("Not booked yet") : t("I don’t know yet")}
       subject={subject}
       title={t("When is your exam?")}
     >

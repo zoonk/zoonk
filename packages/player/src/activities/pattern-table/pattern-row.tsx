@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_HELD_CLASS, ACTIVITY_LINE_CLASS } from "../_components/activity-canvas";
@@ -29,7 +30,6 @@ function CheckedBlank({
   expected: string | null;
   stem: string;
 }) {
-  const t = useExtracted();
   const isRight = chosen !== null && chosen === expected;
 
   return (
@@ -41,9 +41,10 @@ function CheckedBlank({
 
       {!isRight && expected && (
         <span className="text-success-text">
-          <span className="sr-only">{`${t("Correct answer:")} `}</span>
-          {stem}
-          <b className="font-semibold">{expected}</b>
+          <FeedbackLine kind="correctAnswer">
+            {stem}
+            <b className="font-semibold">{expected}</b>
+          </FeedbackLine>
         </span>
       )}
     </span>

@@ -1,5 +1,5 @@
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
-import { getCurrentGoal } from "@/lib/learn/current-goal";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getNoticedPattern } from "@zoonk/core/language/patterns/get-noticed-pattern";
 import { mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
 import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";

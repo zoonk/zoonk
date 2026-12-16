@@ -2,7 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { NotQuiteLead } from "../../components/not-quite-lead";
+import { NotQuite } from "../../components/not-quite";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { BalanceEquation } from "./balance-equation";
 
@@ -77,7 +77,7 @@ export function BalanceSymbolic({
 
       {hint && (
         <p aria-live="polite" className="text-sm leading-snug">
-          <NotQuiteLead /> {hint}
+          <NotQuite reason={hint} />
         </p>
       )}
     </div>

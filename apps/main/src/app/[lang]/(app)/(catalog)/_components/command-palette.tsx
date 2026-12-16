@@ -88,7 +88,7 @@ function useContinueFromPalette(learner: string | undefined) {
       const { data: opened } = await safeAsync(() => openStop(tapped));
 
       if (!opened) {
-        showErrorToast(t("Couldn't open your next step. Try again."));
+        showErrorToast(t("Couldn’t open your next step. Try again."));
       }
     });
   };
@@ -148,7 +148,7 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
 
   const locale = useAppLocale();
   const contentFeedback = useContentFeedback();
-  const switchFailed = t("We couldn't switch goals. Try again.");
+  const switchFailed = t("We couldn’t switch goals. Try again.");
   const [, startGoalSwitch] = useGoalSwitchTransition();
   const continueStop = useContinueFromPalette(learner?.userId ?? undefined);
 

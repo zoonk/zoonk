@@ -65,6 +65,7 @@ export async function openPlacementAttempt({ goalId, userId }: { goalId: string;
           questions: offer?.questions ?? COURSE_QUESTION_LIMIT,
           topics: bank.ready ? bank.topics : null,
         },
+        sortsOptions: true as const,
       };
 
       await savePlacementAttempt({ goal, record: { attempt, result: record.result }, tx });

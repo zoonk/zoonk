@@ -85,7 +85,6 @@ private fun courseBlocks(
     layout: CatalogPageLayout,
 ): List<CatalogBlock> {
     val course = detail.course
-    val plan = course.examplePlan
     val tryLesson = course.tryLesson
     val courseId = course.id.toString()
     val promise = course.landingPage?.valueProposition?.takeIf { it.isNotBlank() } ?: course.description
@@ -129,10 +128,6 @@ private fun courseBlocks(
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false) })
         }
 
-        if (plan != null && course.format != CourseResource.Format.EXAM) {
-            add(CatalogBlock("plan") { CoursePlanSection(detail, beside) })
-        }
-
         if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
             add(CatalogBlock("fit", trailing = true) { CourseFit(audience, outcomes, beside) })
         }
@@ -153,7 +148,9 @@ private fun courseBlocks(
             },
         )
 
-        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
+        if (!beside && !layout.twoPages) {
+            add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
+        }
     }
 }
 

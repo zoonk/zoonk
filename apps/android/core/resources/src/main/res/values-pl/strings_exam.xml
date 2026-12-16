@@ -6,8 +6,8 @@
   "exam_add_result_detail": "7475ecab293fbf9a626a6c25e852f0ccffc64c76a218d5d066d18609d480eae4",
   "exam_by_subject": "a0502053f695ec2dbd597ad2ca72d126e6c9aaa63f87cb2771b2d1cc576084b8",
   "exam_calibration": "9d8982563c1f4e9e47e561de653e0fb8eba7ad05e453d8ffa85cd71df46a4451",
-  "exam_calibration_blank_unsure": "0dcbff22092edb6cb48b2b616d213d8ee204f4e9b120f65aff9782475ba7dbdf",
-  "exam_calibration_keep_answering": "8fe8f13821e64e54f5fe846c9420d2f97ac055b0a3ddf664410e19312e29b373",
+  "exam_calibration_blank_unsure": "585e9a229f4461fd5ff7b40019f957a84eccbd9b466880568b45e85df47f1ad1",
+  "exam_calibration_keep_answering": "8ffe98896ef9c2e242b140dc036fcb5803977b156e430491105eb051961e8787",
   "exam_calibration_right": "5e1f28d3e5b8223506f13b92bbc80d2eadf5d0cc7bb4df95fb4561e3e040eea9",
   "exam_checklist_black_pen": "84f1ee195540af135588aa42df2bdeb6b7981173c11bf2c02c5f6f28313e26cd",
   "exam_checklist_count": "8453d550f94f66439e123a07952e30a090da917bbfa014d0feb6964b1768ee96",
@@ -15,20 +15,19 @@
   "exam_checklist_exam_time": "3d6b9f7010e4598633b4fdf954d21a015abb407e77af66adba9c7bb8d8e0d4ec",
   "exam_checklist_materials": "b048f01c6ecf2d48edb2a5b56f26e3ca27033c949448e944b8c17d6435e1416e",
   "exam_checklist_route": "4188d88a41130a6d83f8675ae27a58e310e8eef428a6bd43abd285b8b59cec47",
-  "exam_checklist_sleep": "8226d9a83c89299b663bcd363d47c5bee5e049b077703a98c2558c1e67537a4a",
+  "exam_checklist_sleep": "02faa511f7e3018a638440c983e5a264acbfef04d0e4f3b34c46bf1f369733cc",
   "exam_checklist_title": "a670db56f9d697528f4e3662a180df63dec374863e0f7ead00d69c8d0562cd4d",
   "exam_coming_today": "d01bf832931edc62decceed89f387d655e51dbce7564b682831c93c6d5008859",
   "exam_coming_tomorrow": "d13a48b09ad73b763477480b552d3130d8113c68f546441da005840d52aec4fa",
   "exam_continue": "5accd41e07de3510747e1ccc900a2f5913414b327d3a7d480c3f0818c540d900",
-  "exam_current": "1f395028b34838874ea626c8dbcb3e3116b1818c87019ca5eef39768d5280a7a",
   "exam_cutoff_goal": "8d2b14ac7a5052806e2d88389e2d729b5aef6c285711c54acd5d3742b5f6d591",
   "exam_cutoff_score": "433c4f3eef63e52597ece3999849026fda2a226773eef661d1c469343af189d8",
   "exam_cutoff_source": "7d957c5c356427003cbb87ca61a0cd7f6c6e68221ecd547b34e6e2d153cac92c",
   "exam_cutoff_title": "75d9dd0f02ed9ef6a2c6cad390e1c94c58397da7497fec299c4025e9dca8bb56",
   "exam_date_tag_day_not_set": "211865081fc1470416787c23a4b1bf983bbaf9cf6ec15c8810816becc3801f32",
-  "exam_date_tag_day_not_set_detail": "cd06e5a8489ab4a4d19e5d474420d27af1a27c5ee3f990f39c0e42fcabd52a97",
+  "exam_date_tag_day_not_set_detail": "464b3d7b9a63658bf408298b6b46fb7222764295fea3ce7c0be3b4fb44891963",
   "exam_date_tag_estimated": "3a8a9792ddd33950135f0b38743c1dbcf4e364249526ab95363c014c979e2045",
-  "exam_date_tag_estimated_detail": "e539314a203610fecc0468f54f52822f929a4b227613e391e74a8c86756edb49",
+  "exam_date_tag_estimated_detail": "08bbc3422a08d1a5fbb9d28f3c46ae63ae5ea27e3f7b0005309a69ee5b5794fe",
   "exam_day_time": "aaa0bce1a42dc7e34048d186384eb7823abb303c07e641038dcc3e60d77d81e4",
   "exam_days": "4982296402af964bba976436d1f398219981602d2bef21121bfcf61754db6838",
   "exam_days_until": "34f1372ce95c14b74775f24cbec746b0e44df80f6f419cfdf697b882ef48aef1",
@@ -42,7 +41,7 @@
   "exam_format_two_days": "3cc5d4a9474eeea26511162f255de63c69adf78944f3e92e3ce6c963cab1b6df",
   "exam_how_did_it_go": "57c90acd84b0ce91aed9611a1cd54fd3311b2f12e396ffd58633ae9660033471",
   "exam_map_from_past_exams": "1415c806dbed9b3bb713bd3c010951905146ae0cd9ae651ffacf528bd7d60d6a",
-  "exam_map_title": "dcd182bc4331a1b7563e668c70bd93de2c40fbc4af786328c22f1ef0284bce6f",
+  "exam_map_title": "ae30f254d69ff3c331e561e1ce766cfc8d0d5398171c34ef13c7632ed3b47b16",
   "exam_mocks": "00a6ba6ae4016f01272eada573403154f7fe210e0943377518c3d2fdcd592682",
   "exam_mocks_right_answers": "bde7f1300230ce106f7ea696314bb97b4e192f10e8e2cba3decf1d1e02c9ad28",
   "exam_mocks_score": "893a16cb60f81fed0045402e364c2c6ecb7d90ada5f71a01fe6c241b60701ae4",
@@ -61,7 +60,7 @@
   "exam_result_saved_score": "c8ea7d1b295791b28a3f16224d7d0f749f7ef889f2a5e1fa57ca380b4fd0a255",
   "exam_rule_irt": "7689052d71fc9f86daec50355dac470db37982780fb977b1b65ae573692d5397",
   "exam_rule_irt_title": "48b55ba15d6b135266e5d3972026a94ea593a1e8e21c29f003fcc1f5ee3e68fa",
-  "exam_rule_net": "60a894ab56d1ebd51bf0602ed3554e6213d1303d151474fcdc06bd6085dc7664",
+  "exam_rule_net": "d159910ee60ab1c71e15b8d2f45f243248f63181a5adbe719e0387f289c85166",
   "exam_rule_net_cancels": "489a83e6dcbf16191d86947561c38bd534f770e599912b61d9ee981ff2a7b4bd",
   "exam_rule_net_costs": "392fbcfcfc132292fed6d6e9b2ad546aaf15ee7be59abbf1a5717465e534ca3f",
   "exam_rule_raw": "2ff4a94034947f35cebf0589ecd3b4c4e4ce5f86278e52f024be238ee5cfc668",
@@ -211,8 +210,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s łącznie</string>
     <string name="exam_about">Poznaj egzamin</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">Bieżący</string>
     <string name="exam_scoring_title">Jak oblicza się wynik</string>
     <string name="exam_rule_net_cancels">Błędna odpowiedź odbiera punkty za jedną poprawną</string>
     <!-- %1$s is a share, such as 25%. -->

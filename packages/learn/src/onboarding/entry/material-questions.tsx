@@ -110,9 +110,9 @@ function TurnAnswer({
       Exclude<MaterialQuestionOutcome["status"], "answered" | "limitReached" | "reading">,
       string
     > = {
-      failed: t("We couldn't answer that. Try again in a moment."),
+      failed: t("We couldn’t answer that. Try again in a moment."),
       signInRequired: t("Create an account to ask about your material."),
-      slowDown: t("You're asking quickly. Try again in a few minutes."),
+      slowDown: t("You’re asking quickly. Try again in a few minutes."),
     };
 
     return (

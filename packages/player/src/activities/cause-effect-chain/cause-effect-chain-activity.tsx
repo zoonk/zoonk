@@ -139,7 +139,7 @@ export function CauseEffectChainActivity({
     const names = { cause: labelOf(fromId), effect: labelOf(effectId) };
 
     if (isGuided && !hasLink(fields.links, link)) {
-      setNotice(t("{cause} didn't lead straight to {effect} here. Try another link.", names));
+      setNotice(t("{cause} didn’t lead straight to {effect} here. Try another link.", names));
       return;
     }
 

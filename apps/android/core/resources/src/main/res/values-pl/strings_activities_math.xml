@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "0ed752db01c6b8c8dc24a9aa77e6f3266b65ec533070b00f17ff3e03c6f685b3",
   "activities_math_balance_level": "7a012d046a63c6c22416e872205aa1ee09b88369d527c0a8449d610d6b248d0b",
   "activities_math_balance_next": "c08043098dabfe0ef977ffe0d673eb505edf25e8c55772827d61806c4fd5e531",
-  "activities_math_balance_not_quite": "20056052c363567831f2594e094743c0f4d122b3b8c4a0407d2a038c7b0155eb",
   "activities_math_balance_pick_move": "f877496c2177a9d860ec32cd41fc3f99890b7653e00ba4e6f56d8c21016046f6",
   "activities_math_balance_right_heavier": "fdad1992753a2e295741b46060dff2288384f855814f2c57d4d1f1b8ae6d1b75",
   "activities_math_balance_right_side": "21d8593ebcc016f77ac0b34ce033bb7a052b85d3293ba4141126bae01aaff33e",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "4c4293886deaa22ada70968995893356ab91b490f72c6aec892b2f9e65cb5690",
   "activities_math_formula_before_curve": "b8b898230bd5293f5e23b39bdf56beb13b3fdb747800221e389872650ad6bfaf",
   "activities_math_formula_compared": "2d488474273e72ee70c45ba40d82e9d7e1b933f6b0df0383f9433ada2468537c",
-  "activities_math_formula_comparison": "81131d65fa5e10056b35314b661cda7a1b48e60d712539934701535af3e065ba",
+  "activities_math_formula_comparison": "497e9fbfa9ab0e10149b46c78cd841f27f55635e73e08ef37bb3e622d18379ca",
   "activities_math_formula_description": "a4254371708af0422afa2843a4ef24df6c58daf5c88130a3839578a3a1cfe736",
   "activities_math_formula_from_start": "42fa96fd08c1941cbd538a9b33571691981c60b9e0e4fb32b12290ac12ebadfc",
   "activities_math_formula_no_what_ifs": "476931632398fe2b164818c4211b094ff27125567063eec28dcf5e88d927f258",
@@ -133,8 +132,6 @@
     <string name="activities_math_balance_left_heavier">Lewa szalka jest cięższa.</string>
     <string name="activities_math_balance_right_heavier">Prawa szalka jest cięższa.</string>
     <string name="activities_math_balance_heavier">Cięższa</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Niezupełnie:</string>
     <string name="activities_math_balance_left_side">Lewa strona</string>
     <string name="activities_math_balance_right_side">Prawa strona</string>
     <string name="activities_math_balance_take_left">Zdejmij z lewej strony: %1$s</string>

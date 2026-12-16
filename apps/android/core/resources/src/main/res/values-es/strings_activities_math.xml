@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "7ffb77633de3acea7f2410c04505f9bb5c5248fd5156f553c546e680a7e1793b",
   "activities_math_balance_level": "25955681775d41229c796e0601d1bfafeb281bcdeab222b6eb7acc90b253dd48",
   "activities_math_balance_next": "6ddc6b2ce0ee92dd842c0efb3f8f44628d734596f64af69129c4d8cb6f46aa0a",
-  "activities_math_balance_not_quite": "6340cf09d0d931902d10b4c0ace91011b488d78275ad9996cbe4eff75a243395",
   "activities_math_balance_pick_move": "b6593370852b1083cdb576fcf943a4d2ab8049f46270c570132cc311c24a2999",
   "activities_math_balance_right_heavier": "646562b5eec047a46add04d5c42a961656f255d5ef1f80f3e4e2f8df3bf643ba",
   "activities_math_balance_right_side": "3f134c473771f29a84a588d5ab0f749cd2425e8b4747862c5c48b9fe6e581d63",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "0e4a00e7d0f34c0bf8929e263dc76b4f2fee6ffeef04154e1b32bdd4d2196d13",
   "activities_math_formula_before_curve": "52cdfac218a67245eeb372c3ab28e867253686c8bf546312727f2ada490711ce",
   "activities_math_formula_compared": "318a16df8062be31bc981682a238f04aec9c0c9a369b2d4d0e5d91545f0191d5",
-  "activities_math_formula_comparison": "ade6675fe01d1a53cad33b5d8782e215ce3d4d0bc941ac1c2c89107fc86751a8",
+  "activities_math_formula_comparison": "e1ba9db532bdb0a8a0feaeb978bb46b80470f6499932e423b8e7e6fa2e7fc243",
   "activities_math_formula_description": "841f8c060f9a0f83cc698a3dc12b1241625d0777208f81d5da465cf10349c83d",
   "activities_math_formula_from_start": "951fcb1040d7709878a844e53d44c8f02850f1518b474298a009c3b1f3020dca",
   "activities_math_formula_no_what_ifs": "1dfa9b2dede5cbc70a6d96a8759b44ea5b9f9984fa6ee96ea3d032d610ac1dda",
@@ -132,8 +131,6 @@
     <string name="activities_math_balance_left_heavier">El platillo izquierdo pesa más.</string>
     <string name="activities_math_balance_right_heavier">El platillo derecho pesa más.</string>
     <string name="activities_math_balance_heavier">Pesa más</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">No es así:</string>
     <string name="activities_math_balance_left_side">Lado izquierdo</string>
     <string name="activities_math_balance_right_side">Lado derecho</string>
     <string name="activities_math_balance_take_left">Quitar del lado izquierdo: %1$s</string>

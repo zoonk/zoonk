@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "c8d57afd5d3c64a07e2e495f091491c9c938cda4ebedc20eaebf106630d00e80",
   "activities_math_balance_level": "f01689308b0c41774075c2eb8f61a079460b0a152b8f5637357e4e1a971c6083",
   "activities_math_balance_next": "f3f29c62177d8b5e21af9f3e666e84c9cfd33bd1ad65d20df51e3e407e08e9cb",
-  "activities_math_balance_not_quite": "53e376ca193206f71e65bf941536f25ae37aeed59da1794112e36cc6bb36ae7b",
   "activities_math_balance_pick_move": "497342003c865e04b3865d49c0a02b2289654498de43fba18f624aaa972cd47a",
   "activities_math_balance_right_heavier": "369f8f1409e75faaa31be7ffeeaa79af339d5e0459f67e18b7d4469b05e3e28b",
   "activities_math_balance_right_side": "082cfca3ea5f63cd238569e0f84e4b9118313dd73400887fc01e3625205cf2db",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "7ed769c90672bceb163c3de4ac957b730ef64ce2a53fc3236b38be83c5557a47",
   "activities_math_formula_before_curve": "cddb9006cf944da09f8539ba80c320d8a0beb64f781e6b863d36d795658bb583",
   "activities_math_formula_compared": "a58aff92c440590187e6bc78f98d38ba7a49d9dd208a1f5c559e556cc965548d",
-  "activities_math_formula_comparison": "efb8374aa9792b9a77f7755ea0462d29fc4dbc5ec14958c38740560312b2b6b6",
+  "activities_math_formula_comparison": "dbabe6f0171b83682cf11163069f42df5ebf873c756eca1c609a2528a6e60d38",
   "activities_math_formula_description": "a1a25719352d09edb50b3f1f74401dd6389f4af24055f609e3adcdc45ea9707e",
   "activities_math_formula_from_start": "7b117857a08d209804b90f55868886745a2511e68137cb8964ad4cc68e593878",
   "activities_math_formula_no_what_ifs": "97be9055a51966d33f6f48cb989e3090ab54ceb0478409d36c32fb1f828609ff",
@@ -131,8 +130,6 @@
     <string name="activities_math_balance_left_heavier">Die linke Waagschale ist schwerer.</string>
     <string name="activities_math_balance_right_heavier">Die rechte Waagschale ist schwerer.</string>
     <string name="activities_math_balance_heavier">Schwerer</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Das stimmt so nicht:</string>
     <string name="activities_math_balance_left_side">Linke Seite</string>
     <string name="activities_math_balance_right_side">Rechte Seite</string>
     <string name="activities_math_balance_take_left">Links wegnehmen: %1$s</string>

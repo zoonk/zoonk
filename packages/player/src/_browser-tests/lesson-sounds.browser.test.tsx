@@ -112,7 +112,7 @@ describe("lesson sounds", () => {
 
     await expect
       .poll(() => document.querySelector("[data-slot=toast-title]")?.textContent)
-      .toBe("That didn't save. Try again.");
+      .toBe("That didn’t save. Try again.");
 
     await sounds.click();
 

@@ -1,6 +1,6 @@
-import { type Goal, type Skill, prisma } from "@zoonk/db";
+import { type Course, type Goal, type Skill, prisma } from "@zoonk/db";
 import "server-only";
-import { findUntaughtSkills } from "../library/curriculum/course-outline-state";
+import { findTaughtSkills } from "../library/curriculum/course-outline-state";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
@@ -122,6 +122,29 @@ function readStandInCourses(standIns: StandIns): Map<string, string> {
   });
 }
 
+function taughtInPlanCourses({
+  courseOf,
+  courses,
+  skillIds,
+  withToolChapters,
+}: {
+  courseOf: ReadonlyMap<string, string>;
+  courses: readonly Pick<Course, "id" | "userId" | "visibility">[];
+  skillIds: readonly string[];
+  withToolChapters: boolean;
+}) {
+  const grouped = Map.groupBy(skillIds, (id) => courseOf.get(id));
+
+  return findTaughtSkills({
+    courses: courses.map((course) => ({
+      courseId: course.id,
+      ownerId: course.visibility === "private" ? course.userId : null,
+      skillIds: grouped.get(course.id) ?? [],
+    })),
+    withToolChapters,
+  });
+}
+
 async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> {
   const courseOf = readStandInCourses(standIns);
 
@@ -141,34 +164,31 @@ async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> 
 
   const ordered = standIns.skillIds.flatMap((id) => skills.find((skill) => skill.id === id) ?? []);
 
-  const needs = await Promise.all(
-    courses.map(async (course) => {
-      const scope = toPlanCourseScope({ course, goal: standIns.goal });
-      const courseSkills = ordered.filter((skill) => courseOf.get(skill.id) === course.id);
+  const taught = await taughtInPlanCourses({
+    courseOf,
+    courses,
+    skillIds: standIns.skillIds,
+    withToolChapters,
+  });
 
-      const untaught = new Set(
-        await findUntaughtSkills({
-          courseId: course.id,
-          ownerId: scope.ownerId,
-          skillIds: courseSkills.map((skill) => skill.id),
-          withToolChapters,
-        }),
-      );
+  const needs = courses.map((course) => {
+    const scope = toPlanCourseScope({ course, goal: standIns.goal });
 
-      const bands = toBands({
-        areas,
-        skills: courseSkills.filter((skill) => untaught.has(skill.id)),
-        withToolChapters,
-      });
+    const bands = toBands({
+      areas,
+      skills: ordered.filter(
+        (skill) => courseOf.get(skill.id) === course.id && !taught.has(skill.id),
+      ),
+      withToolChapters,
+    });
 
-      return {
-        bands,
-        courseId: course.id,
-        scope,
-        ...toExamSkillAreas({ scope, skills: graphSkills }),
-      };
-    }),
-  );
+    return {
+      bands,
+      courseId: course.id,
+      scope,
+      ...toExamSkillAreas({ scope, skills: graphSkills }),
+    };
+  });
 
   return courseIds.flatMap((courseId) =>
     needs.filter((need) => need.courseId === courseId && need.bands.length > 0),
@@ -214,23 +234,7 @@ export async function listTaughtStandInSkills({
     goalUsesTools(goal, blueprint),
   ]);
 
-  const untaught = await Promise.all(
-    courses.map((course) =>
-      findUntaughtSkills({
-        courseId: course.id,
-        ownerId: course.visibility === "private" ? course.userId : null,
-        skillIds: skillIds.filter((id) => courseOf.get(id) === course.id),
-        withToolChapters,
-      }),
-    ),
-  );
-
-  const untaughtIds = new Set(untaught.flat());
-  const found = new Set(courses.map((course) => course.id));
-
-  return new Set(
-    skillIds.filter((id) => found.has(courseOf.get(id) ?? "") && !untaughtIds.has(id)),
-  );
+  return taughtInPlanCourses({ courseOf, courses, skillIds, withToolChapters });
 }
 
 /** Workflow bridge: authorize goalId first. Null means no stand-in; taught means nothing needs writing. */

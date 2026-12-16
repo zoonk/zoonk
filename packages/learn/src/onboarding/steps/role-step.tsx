@@ -65,7 +65,7 @@ export function RoleStep({ initialRole, onAnswer, pending, purpose, subject }: R
           />
           <TextField
             autoFocus={false}
-            label={t("What you'll use it for")}
+            label={t("What you’ll use it for")}
             onChange={setSecond}
             placeholder={t("E.g., reports, A/B tests")}
             value={second}

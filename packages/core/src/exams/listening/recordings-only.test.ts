@@ -182,13 +182,7 @@ async function readReview(goalId: string, readClaims?: () => Promise<string[]>) 
     throw new Error("Expected a saved path");
   }
 
-  const review = await buildDailyReview({
-    goal,
-    items: facts.items,
-    readClaims,
-    timeZone: facts.timeZone,
-    today: facts.today,
-  });
+  const review = await buildDailyReview({ facts, goal, readClaims });
 
   if (!review) {
     return [];

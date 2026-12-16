@@ -890,7 +890,7 @@ class OnboardingScreenshots {
         write("research-upload-capped-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** The ask's box holding a pasted notice: the chip takes the words' place, and the send names the ask. */
+    /** The ask's box holding a pasted notice: the chip takes the words' place. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun uploadAskWithPaste() {

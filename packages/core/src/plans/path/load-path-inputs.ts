@@ -3,7 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
-import { type Wording } from "../../library/exams/words/learner-exam";
+import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
+import { type LearnerExamBlueprint, type Wording } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
@@ -89,7 +90,15 @@ async function loadHeldLessons({
   return new Set(rows.map((lesson) => lesson.id));
 }
 
-export async function loadSavedPathBases({ context, now }: { context: PlanContext; now: Date }) {
+export async function loadSavedPathBases({
+  blueprint,
+  context,
+  now,
+}: {
+  blueprint: LearnerExamBlueprint | null;
+  context: PlanContext;
+  now: Date;
+}) {
   const { goal, state } = context;
   const wording = "read";
 
@@ -99,10 +108,10 @@ export async function loadSavedPathBases({ context, now }: { context: PlanContex
     return loaded.bases;
   }
 
-  const { resolved } = await loadExtraPlanGraph({ context, state, wording });
+  const { resolved } = await loadExtraPlanGraph({ context, read: { blueprint }, state, wording });
 
   const [exam, prerequisites] = await Promise.all([
-    loadPlannerExamFacts({ goal, graph: resolved, picks: state.settings }),
+    loadPlannerExamFacts({ blueprint, goal, graph: resolved, picks: state.settings }),
     loadSkillPrerequisites(resolved.skills.map(({ skillId }) => skillId)),
   ]);
 
@@ -114,7 +123,15 @@ export async function loadSavedPathBases({ context, now }: { context: PlanContex
 
   const loaded = await loadPathInputs({
     context,
-    known: { resolved, sources: { exam, prerequisites } },
+    known: {
+      resolved,
+      sources: {
+        blueprint,
+        exam,
+        prerequisites,
+        readPlanEvents: () => readPlanClaimEvents(goal.userId, goal.id),
+      },
+    },
     now,
     state,
     wording,
