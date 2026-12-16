@@ -5,7 +5,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 import { TaskAsideScroll } from "./aside-scroll";
 import { PageSectionTitle } from "./page";
-import { middleStyle } from "./size-task-bar";
 
 /** A column inside a task's body, such as a lesson step in mistake practice, is already in its gutter. */
 export const TASK_COLUMN_CLASS =
@@ -34,19 +33,22 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export const TASK_HEADER_BAR_CLASS =
-  "task-header-row @container grid w-full grid-cols-2 items-center px-[16px] py-2 data-lesson:[--reserve:calc(2*var(--task-control))] lg:px-frame xl:py-3";
+  "task-header-row grid w-full grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-[16px] py-2 data-lesson:[--reserve:calc(2*var(--task-control)-14px)] lg:px-frame xl:py-3";
 
-/** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
-export const TASK_TITLE_CLASS =
-  "text-foreground line-clamp-2 max-w-full text-sm leading-5 font-medium wrap-anywhere text-balance";
+/** A task's title, wherever its header shows one: one line, so a long title never moves what's under the bar. */
+export const TASK_TITLE_CLASS = "text-foreground max-w-full truncate text-sm leading-5 font-medium";
 
+/**
+ * The middle sits on the bar's middle while it fits there; a long title takes the room up to the
+ * buttons and is cut short, as a system bar's title is.
+ */
 export function TaskHeaderMiddle({ className, ...props }: React.ComponentProps<"div">) {
-  const base = "col-span-full flex min-w-0 items-center justify-center text-center";
-  return <div className={cn(base, className)} style={middleStyle} {...props} />;
+  const base = "col-start-2 row-start-1 flex min-w-0 items-center justify-center text-center";
+  return <div className={cn(base, className)} {...props} />;
 }
 
 export const TASK_HEADER_SIDE_CLASS = {
-  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end lg:self-start lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
+  end: "col-start-3 row-start-1 flex min-h-9 w-max min-w-[var(--reserve,var(--task-control))] items-center justify-end justify-self-end lg:self-start lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
     "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start lg:self-start lg:*:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
 } as const;

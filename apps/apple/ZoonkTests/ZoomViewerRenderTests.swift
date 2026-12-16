@@ -69,7 +69,7 @@ final class ZoomViewerRenderTests: XCTestCase {
     window.isHidden = true
   }
 
-  func testWritesTwoLineToolbarAtDefaultAndLargeText() async throws {
+  func testWritesLongToolbarTitleAtDefaultAndLargeText() async throws {
     guard let path = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] else {
       throw XCTSkip("Pass TEST_RUNNER_ZOONK_SHOTS=<folder> to write review renders")
     }

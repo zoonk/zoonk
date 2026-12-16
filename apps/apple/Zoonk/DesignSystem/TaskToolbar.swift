@@ -1,9 +1,10 @@
 import SwiftUI
 
 extension View {
-  /// A task's two-line title. The system keeps its name for VoiceOver and Back even when the
-  /// body already shows it or the toolbar runs vertically. A lesson holds room for its actions
-  /// while waiting, so its title stays put when the bookmark and menu arrive.
+  /// A task's one-line title, cut short rather than wrapped, on the screen's middle. The system
+  /// keeps its name for VoiceOver and Back even when the body already shows it or the toolbar runs
+  /// vertically. A lesson holds room for its actions while waiting, so its title stays put when the
+  /// bookmark and menu arrive.
   @ViewBuilder
   func taskTitle(_ title: Text, isShown: Bool = true, reservesActions: Bool = false) -> some View {
     if isShown {
@@ -66,8 +67,8 @@ extension View {
 }
 
 private struct TaskTitleToolbar: ViewModifier {
-  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.isToolbarVertical) private var isToolbarVertical
+  @Environment(\.layoutDirection) private var layoutDirection
   /// The screen's edges and the room the bar gives the title, both across the window.
   @State private var screen: ClosedRange<CGFloat>?
   @State private var room: ClosedRange<CGFloat>?
@@ -80,29 +81,28 @@ private struct TaskTitleToolbar: ViewModifier {
   /// The bookmark and menu together, including the bar's padding.
   private var reservedSide: CGFloat { reservesActions ? 127 : 0 }
 
-  private var stacksTitle: Bool {
-    if typeSize > .large { return true }
-    guard let screen else { return false }
-    return screen.upperBound - screen.lowerBound - 2 * reservedSide < 136
-  }
-
+  /// Capped like the system's bar title: past it, a long press shows the whole title large.
   private func heading(_ title: Text) -> some View {
     title
       .typeStyle(.rowTitle)
-      .lineLimit(2)
-      .minimumScaleFactor(stacksTitle ? 0.7 : 0.85)
-      .fixedSize(horizontal: false, vertical: true)
-      .multilineTextAlignment(.center)
+      .lineLimit(1)
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       .accessibilityAddTraits(.isHeader)
       .accessibilityShowsLargeContentViewer { title }
   }
 
-  private var inset: (leading: CGFloat, trailing: CGFloat) {
+  /// How far the title's room starts and ends from the screen's edges, in reading order.
+  private var gaps: (leading: CGFloat, trailing: CGFloat) {
     guard let screen, let room else { return (0, 0) }
-    let leading = room.lowerBound - screen.lowerBound
-    let trailing = screen.upperBound - room.upperBound
-    let side = max(leading, trailing, reservedSide)
-    return (side - leading, side - trailing)
+    let left = room.lowerBound - screen.lowerBound
+    let right = screen.upperBound - room.upperBound
+    return layoutDirection == .rightToLeft ? (right, left) : (left, right)
+  }
+
+  /// Evens out the two sides, so a title that fits sits on the screen's middle, as main's does.
+  private var centered: (leading: CGFloat, trailing: CGFloat) {
+    let side = max(gaps.leading, gaps.trailing, reservedSide)
+    return (side - gaps.leading, side - gaps.trailing)
   }
 
   func body(content: Content) -> some View {
@@ -116,33 +116,32 @@ private struct TaskTitleToolbar: ViewModifier {
       .navigationTitle(title ?? name)
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
-        if let title, !isToolbarVertical, !stacksTitle {
+        if let title, !isToolbarVertical {
           ToolbarItem(placement: .principal) {
-            heading(title)
-              .padding(.leading, inset.leading)
-              .padding(.trailing, inset.trailing)
-              // The bar sizes a title to its ideal width when it first lays it out, and then puts a
-              // short one on the screen's middle or after the close. Asking for every width gets it
-              // the whole room between the buttons on every layout, which the inset then evens out.
-              .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
-              .onGeometryChange(for: ClosedRange<CGFloat>.self) { proxy in
-                let frame = proxy.frame(in: .global)
-                return frame.minX...frame.maxX
-              } action: {
-                room = $0
-              }
+            // A longer title takes the room up to the buttons, cut to one line, as main's does.
+            ViewThatFits(in: .horizontal) {
+              heading(title)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.leading, centered.leading)
+                .padding(.trailing, centered.trailing)
+              heading(title)
+                .padding(.trailing, max(0, reservedSide - gaps.trailing))
+            }
+            // The bar sizes a title to its ideal width when it first lays it out, and then puts a
+            // short one on the screen's middle or after the close. Asking for every width gets it
+            // the whole room between the buttons on every layout.
+            .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
+            .onGeometryChange(for: ClosedRange<CGFloat>.self) { proxy in
+              let frame = proxy.frame(in: .global)
+              return frame.minX...frame.maxX
+            } action: {
+              room = $0
+            }
           }
         }
       }
-      .toolbar(removing: isToolbarVertical || stacksTitle ? .title : nil)
-      .safeAreaBar(edge: .top) {
-        if let title, !isToolbarVertical, stacksTitle {
-          heading(title)
-            .frame(maxWidth: .infinity)
-            .scenePadding(.horizontal)
-            .padding(.bottom, 4)
-        }
-      }
+      // Takes the title item with it.
+      .toolbar(removing: isToolbarVertical ? .title : nil)
   }
 }
 

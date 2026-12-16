@@ -22,7 +22,6 @@ import { useExtracted } from "next-intl";
 import { useRef } from "react";
 import { useAppLocale } from "../_utils/locale";
 import { getFocusAfterMenu } from "../_utils/task-focus";
-import { sizeTaskBar } from "./size-task-bar";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
   TASK_ASIDE_TOGGLE_ROOM_CLASS,
@@ -53,7 +52,7 @@ export function TaskHeader({ className, ...props }: React.ComponentProps<"div">)
 }
 
 export function TaskHeaderBar({ className, ...props }: React.ComponentProps<"header">) {
-  return <header className={cn(TASK_HEADER_BAR_CLASS, className)} ref={sizeTaskBar} {...props} />;
+  return <header className={cn(TASK_HEADER_BAR_CLASS, className)} {...props} />;
 }
 
 /**
@@ -70,16 +69,12 @@ export function TaskHeaderSide({
   const t = useExtracted();
 
   if (align === "start") {
-    return (
-      <div className={TASK_HEADER_SIDE_CLASS.start} data-task-side="">
-        {children}
-      </div>
-    );
+    return <div className={TASK_HEADER_SIDE_CLASS.start}>{children}</div>;
   }
 
   return (
     <>
-      <div className={TASK_HEADER_SIDE_CLASS.end} data-task-side="">
+      <div className={TASK_HEADER_SIDE_CLASS.end}>
         {children}
         <SidebarToggleRoom className={TASK_ASIDE_TOGGLE_ROOM_CLASS} />
       </div>

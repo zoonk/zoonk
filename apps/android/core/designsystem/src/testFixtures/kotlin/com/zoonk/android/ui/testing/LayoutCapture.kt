@@ -280,10 +280,6 @@ internal object LayoutCapture {
                                 "button"
                             }
 
-                            ancestors.any { it.config.getOrNull(LayoutTargetKey) == "task-title" } -> {
-                                "task-title"
-                            }
-
                             ancestors.any { it.config.contains(SemanticsProperties.Heading) } -> {
                                 "title"
                             }

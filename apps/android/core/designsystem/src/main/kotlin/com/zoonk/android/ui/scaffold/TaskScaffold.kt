@@ -55,7 +55,6 @@ import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WithStatusAction
 import com.zoonk.android.ui.components.isWideBar
-import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
 
 /** What leaving a task asks first when it would leave unsent work behind, in the screen's own words. */
@@ -135,7 +134,7 @@ internal fun CenteredTopBar(
                     .heightIn(min = TopAppBarDefaults.TopAppBarExpandedHeight),
             content = {
                 Box { navigationIcon() }
-                Box(Modifier.layoutTarget("task-title")) { title() }
+                Box { title() }
                 Row(Modifier.offset(x = ICON_BUTTON_BLANK - margin), content = actions)
             },
         ) { (closeSlot, titleSlot, actionSlot), constraints ->
@@ -147,32 +146,21 @@ internal fun CenteredTopBar(
             val close = closeSlot.measure(loose)
             val end = actionSlot.measure(loose.copy(maxWidth = width - close.width))
             val gap = 8.dp.roundToPx()
-            // Hold the bookmark and menu's room while a lesson opens. Across a fold they're on the other page.
-            val side =
-                when {
-                    foldStart != null -> close.width
-                    reserveActions -> maxOf(end.width, 2 * close.width)
-                    else -> maxOf(end.width, close.width)
-                }
-            val middle = page - 2 * (side + gap)
-            val below = middle < (160.dp * fontScale).roundToPx()
-            val label =
-                titleSlot.measure(
-                    loose.copy(maxWidth = if (below) (page - 2 * margin.roundToPx()).coerceAtLeast(0) else middle),
-                )
-            val controls = maxOf(close.height, end.height)
-            val stack = below && label.height > 0
-            val height = if (stack) controls + label.height + gap else maxOf(controls, label.height)
+            // Hold the bookmark and menu's room while a lesson opens, as main does. Across a fold they're on the other page.
+            val endRoom = maxOf(end.width, if (reserveActions) 2 * close.width else close.width)
+            val side = if (foldStart != null) close.width else endRoom
+            val middle = (page - 2 * (side + gap)).coerceAtLeast(0)
+            // A title that fits sits on the page's middle; a longer one takes the room up to the buttons, cut to one line.
+            val roomStart = if (foldStart != null) pageStart + side + gap else close.width + gap
+            val roomEnd = if (foldStart != null) pageEnd - side - gap else width - endRoom - gap
+            val label = titleSlot.measure(loose.copy(maxWidth = (roomEnd - roomStart).coerceAtLeast(0)))
+            val labelX = if (label.width <= middle) pageStart + (page - label.width) / 2 else roomStart
+            val height = maxOf(close.height, end.height, label.height)
             val barHeight = (height + 2 * gap).coerceIn(constraints.minHeight, constraints.maxHeight)
             layout(width, barHeight) {
-                val top = (barHeight - height) / 2
-                val line = if (stack) controls else height
-                close.placeRelative(0, top + (line - close.height) / 2)
-                end.placeRelative(width - end.width, top + (line - end.height) / 2)
-                label.placeRelative(
-                    pageStart + (page - label.width) / 2,
-                    if (stack) top + controls + gap else top + (height - label.height) / 2,
-                )
+                close.placeRelative(0, (barHeight - close.height) / 2)
+                end.placeRelative(width - end.width, (barHeight - end.height) / 2)
+                label.placeRelative(labelX, (barHeight - label.height) / 2)
             }
         }
     }
