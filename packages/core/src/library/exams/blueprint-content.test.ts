@@ -165,11 +165,17 @@ describe(toBlueprintContent, () => {
     });
   });
 
-  it("keeps a mock's sections only as a whole, and its days only when every one was kept", () => {
-    const withoutSection = readWith({ keep: (id) => id !== "mock.sections.1" });
+  it("keeps a mock's sections only as a whole, a part confirmed by its own claim or its time, questions or tasks, and its days only when every one was kept", () => {
+    const withoutSection = readWith({ keep: (id) => !id.startsWith("mock.sections.1") });
+    const withoutName = readWith({ keep: (id) => id !== "mock.sections.1" });
     const withoutDay = readWith({ keep: (id) => id !== "mock.sections.1.day" });
 
     expect(withoutSection.structure.mock?.sections).toStrictEqual([]);
+
+    expect(withoutName.structure.mock?.sections.map((section) => section.name)).toStrictEqual([
+      "Linguagens",
+      "Matemática",
+    ]);
 
     expect(withoutDay.structure.mock?.sections).toStrictEqual([
       { day: null, kind: "objective", minutes: 330, name: "Linguagens", questions: 45, tasks: [] },

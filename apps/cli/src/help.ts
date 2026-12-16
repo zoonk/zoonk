@@ -39,6 +39,11 @@ Disputed recordings
 Release repairs
   staff repair-warm-up <goalId> [--apply]  Check whether a first lesson needs a warm-up. With
                                            --apply, queue the missing deck for that goal.
+  staff repair-exam-reading <examBlueprintId> [--apply]
+                                           Name the shared exam whose notice would be read again.
+                                           With --apply, read it again with this release's
+                                           instructions, as Admin's "Read notice again" does, and
+                                           print the reading's workflow run. Spends about $2.
   staff repair-language-plan-sizes [--apply]
                                            List the language plans whose situations their sizing
                                            stretched past the skill graph's lessons; with --apply,
