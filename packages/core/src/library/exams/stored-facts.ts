@@ -8,7 +8,7 @@ type MockTask = NonNullable<MockSection["tasks"]>[number];
 
 const NON_FACT_KEYS = new Set(["citation", "citations", "key", "scores"]);
 
-function countFacts(value: unknown): number {
+export function countFacts(value: unknown): number {
   if (Array.isArray(value)) {
     return value.reduce<number>((sum, item) => sum + countFacts(item), 0);
   }
