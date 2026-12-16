@@ -257,21 +257,24 @@ struct TodayUploadRequestSection: View {
             TodayAnswer(text: thanks, mark: "doc.text.magnifyingglass") { EmptyView() }
           }
         } else {
-          TodayPrompt(
-            isOpen: $isOpen, mark: "doc.text.magnifyingglass",
-            label: Text("Upload", tableName: "Today", comment: "Opens the document request"),
-            failed: dismissal.outcome == false, tracksHeight: false
-          ) {
-            if let unreadableTitle {
-              Text(LocalizedStringResource.unreadableMaterial(title: unreadableTitle))
-                .lineLimit(nil)
-            } else {
-              Text(title)
+          // A picker opened from the wide card stays presented when the card folds into a line.
+          MaterialPicker(composer: composer, language: request.language) { picker in
+            TodayPrompt(
+              isOpen: $isOpen, mark: "doc.text.magnifyingglass",
+              label: Text("Upload", tableName: "Today", comment: "Opens the document request"),
+              failed: dismissal.outcome == false, tracksHeight: false
+            ) {
+              if let unreadableTitle {
+                Text(LocalizedStringResource.unreadableMaterial(title: unreadableTitle))
+                  .lineLimit(nil)
+              } else {
+                Text(title)
+              }
+            } details: { inSheet in
+              form(inSheet: inSheet, picker: inSheet ? nil : picker)
+            } actions: {
+              notNow
             }
-          } details: { inSheet in
-            form(inSheet: inSheet)
-          } actions: {
-            notNow
           }
         }
       }
@@ -289,7 +292,7 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  @ViewBuilder private func form(inSheet: Bool) -> some View {
+  @ViewBuilder private func form(inSheet: Bool, picker: Binding<MaterialPick?>?) -> some View {
     SuggestionHeader(Text(title))
     if !atUploadsLimit, unreadableTitle == nil {
       SuggestionDescription(Text(description))
@@ -311,7 +314,8 @@ struct TodayUploadRequestSection: View {
       words: words, composer: composer, language: request.language,
       label: Text("Your material", tableName: "Onboarding", comment: "The learner's material"),
       limit: PastedMaterial.maxTextLength, style: inSheet ? .sheetText : .meta,
-      returnKey: .send, uploadLabel: Text(action), isReadOnly: composer.isSending, onSubmit: send
+      returnKey: .send, uploadLabel: Text(action), picker: picker, isReadOnly: composer.isSending,
+      onSubmit: send
     ) {
       BusyButton(isBusy: composer.isSending, action: send) {
         Text("Send", tableName: "Tutor")
