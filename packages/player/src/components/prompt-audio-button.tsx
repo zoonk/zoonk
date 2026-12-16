@@ -4,7 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { ShortcutKbd, TooltipKbd } from "@zoonk/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
-import { PauseIcon, SnailIcon, Volume2Icon } from "lucide-react";
+import { CircleAlertIcon, PauseIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type PromptAudio } from "../player-audio-context";
 
@@ -94,7 +94,8 @@ const PLAYBACK_BUTTON_CLASS = "size-14 rounded-full [&_svg]:size-6";
 /** The bar's own button holds the audio key, so these answer a press only. */
 export function PromptAudioControls({ audio }: { audio: PromptAudio }) {
   const t = useExtracted();
-  const PlayIcon = audio.playing === "normal" ? PauseIcon : Volume2Icon;
+  const idleIcon = audio.failed ? CircleAlertIcon : Volume2Icon;
+  const PlayIcon = audio.playing === "normal" ? PauseIcon : idleIcon;
   const SlowIcon = audio.playing === "slow" ? PauseIcon : SnailIcon;
 
   return (

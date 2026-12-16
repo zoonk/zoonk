@@ -183,7 +183,7 @@ export function matchesMistakeSource({
     return false;
   }
 
-  const sample = getStepSampleAnswer(step);
+  const sample = getStepSampleAnswer(step, saved.format);
 
   return (
     step.kind === "typedAnswer" ||

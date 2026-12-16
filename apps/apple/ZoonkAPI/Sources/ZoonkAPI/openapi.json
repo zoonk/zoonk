@@ -84917,6 +84917,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -85061,6 +85065,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -85202,6 +85210,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -85306,6 +85318,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -85450,6 +85466,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -85591,6 +85611,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -85688,6 +85712,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -85832,6 +85860,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -85973,6 +86005,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -86034,6 +86070,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -86178,6 +86218,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -86319,6 +86363,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -86406,6 +86454,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -86550,6 +86602,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -86691,6 +86747,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -86803,6 +86863,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -86947,6 +87011,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -87088,6 +87156,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -87149,6 +87221,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -87293,6 +87369,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -87434,6 +87514,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {
@@ -87495,6 +87579,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -87639,6 +87727,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
                 "translation": {
                   "nullable": true,
                   "type": "string"
@@ -87780,6 +87872,10 @@
                 },
                 "romanization": {
                   "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
                   "type": "string"
                 },
                 "translation": {

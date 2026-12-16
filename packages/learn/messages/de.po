@@ -4065,6 +4065,7 @@ msgid "{share} of your final score"
 msgstr "{share} deines Gesamtscores"
 
 #: src/exam/use-wrong-answer-cost.ts
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "Eine falsche Antwort hebt eine richtige auf"
@@ -12064,11 +12065,6 @@ msgstr "{count, plural, =0 {# falsch} other {# falsch}}"
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "netto {net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "Eine falsche Antwort hebt eine richtige auf. Nicht sicher? Lass die Frage offen."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

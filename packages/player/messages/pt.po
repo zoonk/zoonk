@@ -2930,6 +2930,12 @@ msgid "What do you hear?"
 msgstr "O que você ouve?"
 
 #: src/components/listening-step.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr "Tocar de novo"
+
+#: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
 msgctxt "wCy_Tc"
@@ -2970,11 +2976,6 @@ msgstr "Ouvir"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "Tocar devagar"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "B4oZhQ"
-msgid "Play again"
-msgstr "Tocar de novo"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3280,6 +3281,11 @@ msgstr "Esta pergunta volta no fim da aula"
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "Feedback da resposta"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "Ouça de novo"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"

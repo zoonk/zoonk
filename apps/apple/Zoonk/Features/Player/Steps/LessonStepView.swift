@@ -515,19 +515,15 @@ private struct SpokenAnswerStepView: View {
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   private var mode: SpokenAnswerMode {
-    SpokenAnswerMode(
-      canListen: listening != nil, canSpeak: recording.input != nil, cantTalk: cantTalk,
-      cantListen: cantListen, lockedAnswer: context.isLocked ? context.answer : nil,
-      heard: context.result?.heard)
+    step.spokenAnswerMode(
+      canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
+      answer: context.answer, heard: context.result?.heard) ?? .cantAnswer
   }
 
   var body: some View {
     if mode == .listen, let listening {
       ArrangeWordsView(
-        exercise: listening, context: context, part: part, cantListen: leavingWhenCantListen
-      ) {
-        modeSwitch
-      }
+        exercise: listening, context: context, part: part, cantListen: $cantListen)
     } else {
       switch part {
       case .screen: screen
@@ -588,20 +584,10 @@ private struct SpokenAnswerStepView: View {
     }
   }
 
-  /// Not listening leaves this screen out, and an answer started by listening doesn't carry over.
-  private var leavingWhenCantListen: Binding<Bool> {
-    Binding {
-      cantListen
-    } set: {
-      context.select(nil)
-      cantListen = $0
-    }
-  }
-
   /// An answer started one way doesn't carry over.
   @ViewBuilder
   private var modeSwitch: some View {
-    if !context.isLocked, recording.input != nil {
+    if recording.input != nil, mode != .typed {
       Button {
         context.select(nil)
         cantTalk = mode == .speak
@@ -625,13 +611,30 @@ private struct SpokenAnswerStepView: View {
       }
       .buttonStyle(.outline)
       .controlSize(.large)
+      .modifier(LessonWayOut(isLocked: context.isLocked))
       // Main's label says where it leads when the screen has a listening version.
       .accessibilityHint(
-        mode == .speak && listening != nil && !cantListen
+        mode == .speak && listening?.promptAudio != nil && !cantListen
           ? Text(
             LocalizedStringResource(
               "listenInstead", defaultValue: "Listen", table: "Player"))
           : Text(verbatim: ""))
+    }
+  }
+}
+
+/// Keep the prompt still when the check hides the switches. Large text needs that space for
+/// the learner's answer and verdict.
+struct LessonWayOut: ViewModifier {
+  @Environment(\.stacksContent) private var isStacked
+  let isLocked: Bool
+
+  func body(content: Content) -> some View {
+    if !isLocked || !isStacked {
+      ButtonRow { content }
+        .disabled(isLocked)
+        .opacity(isLocked ? 0 : 1)
+        .accessibilityHidden(isLocked)
     }
   }
 }

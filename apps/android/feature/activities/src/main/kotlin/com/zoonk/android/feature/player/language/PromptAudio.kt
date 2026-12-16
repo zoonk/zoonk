@@ -160,7 +160,7 @@ internal fun shownPromptUrl(
 /**
  * The bar's sound, between back and the main action, which P plays and pauses too, as on main: the word or letter a reading
  * screen shows, or the sentence a listening screen asks about, which stays quiet once the learner can't listen. Listening says
- * on its screen when its sentence didn't play, with that note's Try again.
+ * on its screen when its sentence didn't play and offers to play it again.
  */
 @Composable
 fun PromptAudioBarButton(
@@ -212,8 +212,14 @@ internal fun PromptAudioControls(
             modifier = Modifier.size(PLAY_SIZE).semantics { contentDescription = normalLabel },
             shape = CircleShape,
         ) {
+            val icon =
+                when {
+                    playing && !prompt.slow -> R.drawable.ic_pause
+                    prompt.state is SpeechState.Failed -> R.drawable.ic_error
+                    else -> R.drawable.ic_volume_up
+                }
             Icon(
-                painterResource(if (playing && !prompt.slow) R.drawable.ic_pause else R.drawable.ic_volume_up),
+                painterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
             )
@@ -226,7 +232,7 @@ internal fun PromptAudioControls(
             Icon(
                 painterResource(if (playing && prompt.slow) R.drawable.ic_pause else R.drawable.ic_snail),
                 contentDescription = null,
-                modifier = Modifier.size(buttonIconSize()),
+                modifier = Modifier.size(24.dp),
             )
         }
     }

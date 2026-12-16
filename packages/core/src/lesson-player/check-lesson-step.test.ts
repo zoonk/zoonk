@@ -19,6 +19,8 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
+import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
+import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
@@ -1081,6 +1083,35 @@ describe(checkLessonStep, () => {
       stepId,
     });
 
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [
+        {
+          answer: { arrangedWords: ["o", "Quanto", "é", "aluguel?"], kind: "listening" },
+          isCorrect: false,
+          result: { checked: true, correctAnswer: "Quanto é o aluguel?" },
+          stepId,
+        },
+      ],
+    });
+
+    await expect(getMistakePractice({ includeAllFormats: true })).resolves.toMatchObject({
+      practice: [
+        {
+          lesson: {
+            step: {
+              id: stepId,
+              listening: {
+                wordBankOptions: expect.arrayContaining([
+                  expect.objectContaining({ tileWord: "quanto", word: "Quanto" }),
+                  expect.objectContaining({ tileWord: "aluguel", word: "aluguel?" }),
+                ]),
+              },
+            },
+          },
+        },
+      ],
+    });
+
     const right = await check({
       answer: { arrangedWords: ["Quanto", "é", "o", "aluguel?"], kind: "listening" },
       runId: run.id,
@@ -1094,9 +1125,25 @@ describe(checkLessonStep, () => {
       status: "checked",
     });
 
+    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
+
+    expect(mistake.snapshot).toMatchObject({ answer: "o Quanto é aluguel?", format: "listening" });
+
     await expect(
-      prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } }),
-    ).resolves.toMatchObject({ snapshot: { answer: "o Quanto é aluguel?", format: "listening" } });
+      answerMistakePractice({
+        input: {
+          answer: { dontKnow: true },
+          attemptId: randomUUID(),
+          durationMs: 2000,
+          stepId,
+          timeZone: "UTC",
+        },
+        mistakeId: mistake.id,
+      }),
+    ).resolves.toMatchObject({
+      feedback: { isCorrect: false, lessonResult: { correctAnswer: "Quanto é o aluguel?" } },
+      status: "ready",
+    });
   });
 
   it("counts a spoken screen answered by typing as writing, not speaking", async () => {

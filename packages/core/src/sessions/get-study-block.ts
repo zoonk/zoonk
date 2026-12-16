@@ -23,7 +23,7 @@ import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
 import { practiceSetView } from "./_utils/practice-sets";
 import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
-import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
+import { type StudyBlockView, toSayItLessonView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
 import { wordBoardItem } from "./_utils/word-board";
@@ -152,7 +152,7 @@ function toSayItView({
     return null;
   }
 
-  return { answered, lesson: readSayItLesson(sayIt), replacesItemIds };
+  return { answered, lesson: toSayItLessonView(readSayItLesson(sayIt)), replacesItemIds };
 }
 
 function coverSayItAnswers({

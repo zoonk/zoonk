@@ -32,7 +32,7 @@ const CARD_ACTIONS: Parameters<typeof getTutorCards>[0] = {
     getGoalRegion: () => null,
     getHomeCountry: () => null,
     hrefs: {
-      chooseFocus: "#",
+      chooseFocus: () => "#",
       chooseMock: "#",
       course: () => "#",
       logbook: "#",

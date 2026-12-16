@@ -7,12 +7,12 @@ import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
 import { SCREEN_TURN_CLASS, type ScreenTurn } from "../components/screen-turn";
-import { FILL_SCREEN_CLASS, PlayerContentFrame } from "../components/step-layouts";
+import { FILL_FOR_WORD_BANK_CLASS, PlayerContentFrame } from "../components/step-layouts";
 import { LessonCitation } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
-import { isLanguageStep } from "./_utils/lesson-steps";
+import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonRecapRow } from "./lesson-aside";
@@ -20,9 +20,14 @@ import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type LessonPlayerState } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
+import { usePresentedStep } from "./lesson-prompt";
 import { LessonStepView } from "./steps/lesson-step-view";
 
 const PICTURES_AHEAD = 2;
+
+function screenLayout(step?: PlayableLibraryStep) {
+  return step && hasWordBank(step) ? FILL_FOR_WORD_BANK_CLASS : undefined;
+}
 
 export function LessonScreenFrame({
   children,
@@ -31,13 +36,15 @@ export function LessonScreenFrame({
   children: React.ReactNode;
   turn: ScreenTurn | null;
 }) {
+  const layout = screenLayout(usePresentedStep());
+
   useLayoutEffect(() => {
     document.querySelector(`#${LESSON_CONTENT_ID}`)?.scrollTo({ top: 0 });
   }, []);
 
   return (
     <div
-      className={cn("flex w-full flex-col", FILL_SCREEN_CLASS, turn && SCREEN_TURN_CLASS[turn])}
+      className={cn("flex w-full flex-col", layout, turn && SCREEN_TURN_CLASS[turn])}
       data-slot="lesson-screen"
       data-turn={turn ?? undefined}
     >
@@ -75,6 +82,7 @@ export function LessonStage({
   step: PlayableLibraryStep;
   turn: ScreenTurn | null;
 }) {
+  const presented = usePresentedStep() ?? step;
   const { actions, state } = useLessonPlayer();
   const { soundsEnabled } = useLessonPlayerConfig();
   const missedTry = isShown ? state.missedTry : null;
@@ -103,8 +111,8 @@ export function LessonStage({
   );
 
   return (
-    <div className={cn("flex w-full flex-col", FILL_SCREEN_CLASS)} data-slot="lesson-stage">
-      <OrientationStrip step={step} />
+    <div className={cn("flex w-full flex-col", screenLayout(presented))} data-slot="lesson-stage">
+      <OrientationStrip step={presented} />
       {isShown && <LessonNotice />}
 
       <LessonScreenFrame turn={turn}>
@@ -127,7 +135,9 @@ export function LessonStage({
 
       {isShown && (
         <>
-          {!isChecked && !isLanguageStep(step) && <LessonCitation citation={step.citation} />}
+          {!isChecked && !isLanguageStep(presented) && (
+            <LessonCitation citation={presented.citation} />
+          )}
           <LessonRecapRow />
           <UpcomingPictures steps={getUpcomingSteps(state)} />
         </>
