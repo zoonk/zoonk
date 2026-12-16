@@ -5,11 +5,10 @@ import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useSentenceSpace } from "../_utils/locale";
-import { type ChangeEffect } from "../plan-diff/change-names";
+import { useTopicNames } from "../plan-diff/change-names";
 import { usePlanScreen } from "./plan-context";
 import { useOperationQuestion } from "./use-operation-question";
 import { useOperationStatement } from "./use-operation-statement";
-import { useShortList } from "./use-short-list";
 import { type PlanChangeContent, useSystemChangeSentence } from "./use-system-change-sentence";
 
 /** A notice that gives only a likely date asks about that date; every other date reads as any date. */
@@ -28,18 +27,6 @@ function useEstimatedDateQuestion() {
   };
 }
 
-/**
- * What an applied change says once it's saved. A switch of whom the lessons are for says nothing
- * here: its new lessons are still being written, and the goal's rebuild says how that goes.
- */
-export function useAppliedLine() {
-  const t = useExtracted();
-
-  return function appliedLine(effect?: ChangeEffect | null): string | null {
-    return effect?.audience ? null : t("Done.");
-  };
-}
-
 type ChangeWords = {
   /** The question a proposal asks, or what an applied change did. */
   title: string;
@@ -54,7 +41,7 @@ type ChangeWords = {
 export function useChangeWords() {
   const t = useExtracted();
   const format = useFormatter();
-  const shortList = useShortList();
+  const topicNames = useTopicNames();
   const question = useOperationQuestion();
   const statement = useOperationStatement();
   const estimatedDateQuestion = useEstimatedDateQuestion();
@@ -97,10 +84,7 @@ export function useChangeWords() {
     if (change.source === OWN_LEVEL_SOURCE && first?.kind === "addSkills") {
       return {
         title: t("For your new level, these come first: {skills}.", {
-          skills: shortList(
-            first.skills.map((skill) => skill.name),
-            "topics",
-          ),
+          skills: topicNames(first.skills.map((skill) => skill.name)),
         }),
         why: null,
       };

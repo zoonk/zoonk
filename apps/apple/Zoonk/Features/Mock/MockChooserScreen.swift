@@ -121,7 +121,7 @@ private struct MockChooser: View {
   let onStarted: (String) -> Void
 
   private var isOpen: Bool { view.access == .open }
-  private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
+  private var pickedChoice: [String]? { pickedOption.flatMap(pendingChoice) }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
   private var pickedOption: MockOption? {
     view.options.first { $0.id == picked }
@@ -256,11 +256,11 @@ private struct MockChooser: View {
       LimitWayOn(limit: limit)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
-    } else if isWaitingForChoice {
+    } else if let pickedChoice {
       Button {
         router.showRoot(of: .today)
       } label: {
-        Text("Choose on Today", tableName: "Mock")
+        Text(WritingLabels.choiceAction(pickedChoice))
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -302,7 +302,7 @@ private struct MockChooser: View {
       return BarNote(limit.sentence(), tone: .status)
     }
 
-    if isWaitingForChoice { return nil }
+    if pickedChoice != nil { return nil }
 
     if let pickedOption, let reason = rowLimit(pickedOption) {
       return BarNote(reason, tone: .status)
@@ -360,7 +360,7 @@ private struct MockChooser: View {
 
   private func optionRow(_ option: MockOption) -> some View {
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = optionDetail(option)
+    let facts = optionFacts(option)
     let title = Text(MockLabels.optionName(option, severalDays: severalDays, tests: tests))
 
     let isPicked = option.id == pickedOption?.id
@@ -390,9 +390,9 @@ private struct MockChooser: View {
           .padding(.top, 8)
           .padding(.bottom, 2)
 
-        if let detail {
-          Text(detail)
-            .layoutPart(.note, text: Text(detail))
+        if !facts.isEmpty {
+          FactSegments(facts)
+            .layoutPart(.note, text: Text(verbatim: facts.joinedFacts()))
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
         }
@@ -415,8 +415,8 @@ private struct MockChooser: View {
     .disabled(busy)
   }
 
-  private func optionDetail(_ option: MockOption) -> String? {
-    guard option.kind != .area else { return nil }
+  private func optionFacts(_ option: MockOption) -> [String] {
+    guard option.kind != .area else { return [] }
     let sections = option.sections ?? []
     var facts: [String] = []
     if severalDays, option.kind == .objective || option.kind == .written {
@@ -428,18 +428,12 @@ private struct MockChooser: View {
     if !option.areas.isEmpty {
       facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
     }
-    if option.kind != .written {
-      for name in option.written {
-        facts.append(name)
-        if option.questions > 0,
-          let count = sections.first(where: { $0.kind == .written && $0.name == name })?.questions,
-          count > 0
-        {
-          facts.append(MockLabels.questionCount(count))
-        }
-      }
+    for name in option.written {
+      if option.kind != .written { facts.append(name) }
+      let section = sections.first { $0.kind == .written && $0.name == name }
+      facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
     }
-    return facts.isEmpty ? nil : facts.joinedFacts()
+    return facts
   }
 
   private func start() {

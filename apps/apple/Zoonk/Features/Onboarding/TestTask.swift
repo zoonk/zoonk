@@ -16,10 +16,11 @@ enum TestTop: Equatable {
 struct TestQuestionTop: Equatable {
   /// A course topic's chapter, "Reading", "Listening", a Focus subject.
   let title: String
-  /// Questions answered before this one.
+  /// Answers given, including the last while the test finishes.
   let answered: Int
   /// The most questions the test asks.
   let total: Int
+  var hasFixedLength = false
   /// The sizes of the test's sections in order, where it has them.
   var groups: [Int] = []
   /// What ✕ reports as the learner leaves from this question.
@@ -28,12 +29,14 @@ struct TestQuestionTop: Equatable {
   var stop: TestStop?
 
   var segments: TaskSegments {
-    TaskSegments(
-      segments: (0..<max(total, answered + 1)).map { index in
+    let current = min(answered + 1, total)
+    return TaskSegments(
+      segments: (0..<total).map { index in
         index < answered ? .done : index == answered ? .current : .ahead
       },
       groups: groups,
-      label: Text(TestCopy.question(answered + 1, of: total)))
+      label: hasFixedLength
+        ? questionProgressLabel(current, of: total) : Text(TestCopy.question(current, of: total)))
   }
 }
 

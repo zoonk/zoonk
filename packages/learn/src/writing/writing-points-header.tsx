@@ -2,7 +2,8 @@
 
 import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
-import { useExtracted, useFormatter } from "next-intl";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { useExtracted } from "next-intl";
 import {
   LabeledStepTitle,
   StepCard,
@@ -11,8 +12,8 @@ import {
   StepRow,
   StepRows,
 } from "../_components/step-card";
-import { useFormatScore } from "../essay/essay-labels";
-import { getMinimumPoints, getMinimumShare } from "./minimum-points";
+import { useMinimumLine } from "../exam/use-subject-score";
+import { getMinimumShare } from "./minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "./points-readout";
 import { useFormatPointsRange } from "./writing-labels";
 
@@ -21,38 +22,14 @@ type Points = Extract<WritingResult, { kind: "points" }>;
 function PartMinimum({
   answerMax,
   part,
+  name,
 }: {
   answerMax: number;
+  name: WritingPrompt["part"];
   part: NonNullable<WritingPrompt["partMinimum"]>;
 }) {
-  const t = useExtracted();
-  const format = useFormatter();
-  const formatScore = useFormatScore();
-  const share = getMinimumShare(part);
-  const points = getMinimumPoints(part);
-
-  if (part.max !== answerMax && points !== null) {
-    const minimum = formatScore(points);
-
-    return (
-      <p className="text-muted-foreground text-xs">
-        {part.max === null
-          ? t("Minimum to pass the written test: {minimum} points in total", { minimum })
-          : t("Minimum to pass the written test: {minimum} of {max} points in total", {
-              max: formatScore(part.max),
-              minimum,
-            })}
-      </p>
-    );
-  }
-
-  if (share === null) {
-    return null;
-  }
-
-  const label = t("Minimum to pass the written test: {share} of the points", {
-    share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-  });
+  const minimum = useMinimumLine()(part);
+  const label = [name, minimum].filter(Boolean).join(FACT_SEPARATOR);
 
   return part.max === answerMax ? (
     <MinimumLegend>{label}</MinimumLegend>
@@ -126,7 +103,7 @@ export function PointsHeader({
           minimumShare={minimum?.max === grade.max ? getMinimumShare(minimum) : null}
           range={grade.total}
         />
-        {minimum && <PartMinimum answerMax={grade.max} part={minimum} />}
+        {minimum && <PartMinimum answerMax={grade.max} name={prompt.part} part={minimum} />}
       </div>
 
       {grade.zeroReason ? (

@@ -87,6 +87,7 @@ function useSwipe({ enabled, onSwipe }: { enabled: boolean; onSwipe: (isTrue: bo
 
 export function TrueFalseQuestion({
   allowBlank,
+  initialPick = null,
   disabled,
   onChange,
   result,
@@ -95,6 +96,7 @@ export function TrueFalseQuestion({
   trueFalseLabels,
 }: {
   allowBlank: boolean;
+  initialPick?: TrueFalseAnswer | null;
   disabled: boolean;
   onChange: (answer: TrueFalseAnswer | null) => void;
   result: TrueFalseResult | null;
@@ -105,7 +107,7 @@ export function TrueFalseQuestion({
   const t = useExtracted();
   const spoken = useSpokenText();
   const { answerLabel } = useTrueFalseLabels(trueFalseLabels);
-  const [picked, setPicked] = useState<TrueFalseAnswer | null>(null);
+  const [picked, setPicked] = useState<TrueFalseAnswer | null>(initialPick);
   const locked = disabled || result !== null;
 
   const scrollsSideways = parseRichBlocks(statement).some(

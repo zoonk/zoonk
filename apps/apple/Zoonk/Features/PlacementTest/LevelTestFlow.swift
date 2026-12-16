@@ -157,7 +157,7 @@ struct LevelTestFlow: View {
             total: total, canStop: canStop)
         }
       )
-      .id(question.id)
+      .id("\(attemptID):\(question.id)")
       .onAppear {
         shownAt = .now
         visit.firstQuestion(context, number: number, sitting: attemptID).map(UsageAnalytics.track)
@@ -487,6 +487,24 @@ struct LevelTestFlow: View {
       defer { isAnswering = false }
 
       do {
+        if failedAnswer != nil {
+          let current = try await store.languageTest(goalID: goalID, attemptID: attemptID)
+          try Task.checkCancellation()
+          let opened = LanguageTestPhase(opened: current)
+          guard case .question(let id, let next, _, _, _, _) = opened, id == attemptID,
+            next.id == question.id
+          else {
+            failedAnswer = nil
+            answerFailures = 0
+            phase = opened
+            if !isOnboarding, case .result = opened { savedTest = current }
+            if case .finish(let id) = opened, id == attemptID {
+              try await finish(id)
+            }
+            return
+          }
+        }
+
         let skipped = if skips, case .dontKnow = answer { true } else { false }
         let test = try await store.answerLevelTest(
           goalID: goalID, questionID: question.id, answerIndex: answer.levelTestIndex,

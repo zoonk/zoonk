@@ -21,7 +21,7 @@ export type LanguagePlanSizeRepair =
       /** Plans with an aim whose skill graph is gone, so their sizes can't be checked. */
       unverified: string[];
       repaired: number;
-      /** With `apply`, plans already at their graph's sizes whose path was laid out again. */
+      /** With `apply`, plans already at their graph's sizes, or with no aim, laid out again. */
       relaid: number;
       /** The id to pass as `after` for the next page, or null after the last one. */
       next: string | null;
@@ -65,6 +65,21 @@ async function loadBands(graph: PlanGraph): Promise<Map<string, CourseLevel | nu
   return new Map(skills.map((skill) => [skill.id, skill.level]));
 }
 
+/**
+ * A path laid out before a fix to what fills a situation can hold more lessons than its graph
+ * gives it, so applying lays it out again; nothing changes when the path is current.
+ */
+async function relayPlan({
+  apply,
+  plan,
+}: {
+  apply: boolean;
+  plan: { goalId: string; id: string };
+}) {
+  const refreshed = apply ? await refreshGoalPath({ goalId: plan.goalId }) : null;
+  return refreshed?.status === "refreshed" ? ({ planId: plan.id, relaid: true } as const) : null;
+}
+
 async function repairPlan({
   apply,
   plan,
@@ -83,11 +98,8 @@ async function repairPlan({
   const bands = await loadBands(graph);
   const restored = restoreGraphSizes({ bands, graph, sizes });
 
-  // A plan already at its graph's sizes may still hold a path laid out before a fix to what fills
-  // a situation, so applying lays it out again; nothing changes when its path is current.
   if (!restored) {
-    const refreshed = apply ? await refreshGoalPath({ goalId: plan.goalId }) : null;
-    return refreshed?.status === "refreshed" ? ({ planId: plan.id, relaid: true } as const) : null;
+    return relayPlan({ apply, plan });
   }
 
   const report = { after: countLessons(restored), before: countLessons(graph), planId: plan.id };
@@ -115,8 +127,8 @@ async function repairPlan({
  * release repair by a staff login: a page of plans at a time, after the `after` id, or the one
  * `plan` names. Their sizing used to stretch every situation to its band's hours; the path is then
  * laid out again under the current sizing, which drops the stand-ins the stretch added. A preview
- * only lists the plans it would change; applying needs the repair scope. Running it twice finds
- * nothing left.
+ * only lists the plans it would change; applying needs the repair scope, and also lays out again
+ * any other language path out of date. Running it twice finds nothing left.
  */
 export async function repairLanguagePlanSizes({
   after,
@@ -167,19 +179,16 @@ export async function repairLanguagePlanSizes({
     loadNamedSizes(named?.graphId),
   ]);
 
-  const aimed = plans.filter((plan) =>
-    readLanguageAim(isJsonObject(plan.goal.details) ? plan.goal.details : {}),
-  );
-
   const results = [];
 
-  for (const plan of aimed) {
+  for (const plan of plans) {
+    // Only an aim stretched a plan's sizes, but any language path may predate the situation cap.
+    const aimed = readLanguageAim(isJsonObject(plan.goal.details) ? plan.goal.details : {});
+
+    const sizes = graphSizes.get(plan.runId ?? "") ?? namedSizes;
+
     // oxlint-disable-next-line no-await-in-loop -- Each plan's path is laid out under its own lock, one at a time.
-    const result = await repairPlan({
-      apply,
-      plan,
-      sizes: graphSizes.get(plan.runId ?? "") ?? namedSizes,
-    });
+    const result = await (aimed ? repairPlan({ apply, plan, sizes }) : relayPlan({ apply, plan }));
 
     if (result) {
       results.push(result);

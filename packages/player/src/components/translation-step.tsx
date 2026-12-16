@@ -52,7 +52,7 @@ export function TranslationStep({
   const correctWord = step.word;
   const selectedOptionId = getSelectedOptionId(selectedAnswer);
   const options = step.translationOptions;
-  const isChecked = result !== undefined;
+  const isChecked = result !== undefined && result.checked !== false;
 
   const { play } = useWordAudio({ preloadUrls: options.map((word) => word.audioUrl) });
 
@@ -74,6 +74,8 @@ export function TranslationStep({
 
       <PlayerChoiceSceneOptions
         isChecked={isChecked}
+        isLocked={result !== undefined}
+        pickedCorrect={result?.result.isCorrect}
         onSelect={handleSelect}
         options={options.map((word) => ({
           content: <TranslationOptionContent word={word} />,

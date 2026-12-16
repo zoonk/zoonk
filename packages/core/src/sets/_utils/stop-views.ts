@@ -4,7 +4,7 @@ import { type GoalStop } from "../set-contract";
 import { loadEssayTask } from "./essay-block";
 import { lessonStopProgress } from "./lesson-stop-progress";
 import { type NextContext, type ShownSet } from "./load-goal-next";
-import { loadMockPaper } from "./long-task-size";
+import { canDeferMock, deferredDay, loadMockPaper } from "./long-task-size";
 import { loadLessonHolds } from "./next-hold";
 import { isRequiredSet } from "./planned-set";
 import { type SetClient } from "./set-facts";
@@ -134,21 +134,40 @@ async function countAnswered({
 }
 
 async function loadSize({
+  blocks,
   facts,
   goal,
   now,
   readBlueprint,
   set,
-}: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & { set: ShownSet }): Promise<
-  StopContext["size"]
-> {
+}: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & {
+  blocks: Promise<Map<string, StopBlock>>;
+  set: ShownSet;
+}): Promise<StopContext["size"]> {
   if (set.kind === "mock") {
-    const { minutes, number, questions } = await loadMockPaper({
-      goal,
-      known: { blueprint: readBlueprint?.(), picks: facts.settings },
-    });
+    const loaded = await blocks;
+    const block = loaded.get("mock");
 
-    return { minutes, number, questions: questions || null };
+    const day =
+      (block && readBlockPayload(block).checkpoint?.mockIdentity)?.day ??
+      deferredDay({ facts, number: set.number });
+
+    const { identity, minutes, number, questions, requested, summary, title } = await loadMockPaper(
+      { day, goal, known: { blueprint: readBlueprint?.(), picks: facts.settings } },
+    );
+
+    return {
+      minutes,
+      number,
+      paper: {
+        canDefer: !block && canDeferMock(facts),
+        day: identity.day,
+        requested: !block && requested,
+      },
+      questions: questions || null,
+      summary,
+      title,
+    };
   }
 
   if (set.kind === "test") {
@@ -179,10 +198,12 @@ export async function toStopViews({
   readBlueprint,
   set,
 }: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
+  const loaded = loadStopBlocks({ client, goal, set });
+
   const [lessons, blocks, size, holds] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
-    loadStopBlocks({ client, goal, set }),
-    loadSize({ facts, goal, now, readBlueprint, set }),
+    loaded,
+    loadSize({ blocks: loaded, facts, goal, now, readBlueprint, set }),
     loadLessonHolds({
       client,
       goal,

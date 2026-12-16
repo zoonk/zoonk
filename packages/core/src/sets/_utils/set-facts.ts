@@ -137,18 +137,19 @@ async function loadLongTaskFacts({
   goal: Goal;
   knownBlueprint?: ReadSetBlueprint;
   currentHistory?: SetHistory;
-  open: boolean;
+  open?: GoalSet;
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
   today: Date;
 }): Promise<LongTaskFacts | null> {
-  if (goal.kind !== "exam" || (currentHistory && open)) {
+  if (goal.kind !== "exam" || (currentHistory && open && open.kind !== "mock")) {
     return null;
   }
 
   const facts = {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
+    deferredAfter: settings.deferredMock?.afterSet,
     essayCadence: settings.writtenCadence,
     mocksAllowed: subscribed,
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
@@ -242,7 +243,7 @@ export async function loadSetFacts({
       currentHistory: currentOnly ? sets : undefined,
       goal,
       knownBlueprint: readBlueprint,
-      open: Boolean(open),
+      open,
       settings,
       subscribed,
       timeZone,

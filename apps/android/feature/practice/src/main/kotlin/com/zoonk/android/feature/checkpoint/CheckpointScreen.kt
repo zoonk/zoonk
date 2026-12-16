@@ -77,7 +77,6 @@ import com.zoonk.android.feature.questions.ReviewedAnswerPair
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
-import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.questions.verdict
@@ -425,7 +424,7 @@ private fun DuelActions(
     }
     TaskActions { width ->
         val done = question == null || state.feedback != null
-        val answer = state.selected ?: question?.initialAnswer
+        val answer = state.selected
         Button(
             busy = state.pending,
             onClick = {

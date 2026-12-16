@@ -10,7 +10,7 @@ import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload"
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { planEssay } from "./essay-block";
 import { planPhaseEvent } from "./event-block";
-import { loadMockPaper } from "./long-task-size";
+import { deferredDay, loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
 import { isReturningDue, readReturningKey, toReturningPayload } from "./returning-lesson";
 import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
@@ -194,11 +194,12 @@ async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
   };
 }
 
-async function planMock({ facts, goal, readBlueprint }: StopInput): Promise<StopBlockPlan> {
+async function planMock({ facts, goal, readBlueprint, set }: StopInput): Promise<StopBlockPlan> {
   // The sitting reads the exam's words in the learner's language, as any mock's start does.
   await ensureGoalExamWords(goal);
 
   const paper = await loadMockPaper({
+    day: deferredDay({ facts, number: set.number }),
     goal,
     known: { blueprint: readBlueprint?.(), picks: facts.settings },
   });

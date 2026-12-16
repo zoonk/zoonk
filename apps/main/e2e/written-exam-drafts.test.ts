@@ -96,6 +96,13 @@ test.describe("Written answer drafts", () => {
       });
 
       await expect(dialog).toBeVisible();
+
+      await expect(dialog.getByRole("definition")).toHaveText([
+        "Stale device draft",
+        "New server draft",
+      ]);
+
+      await expect(dialog).toContainText("The version you choose will replace the other one.");
       await expect(secondField).toHaveValue("Stale device draft");
       expect(await savedDraftText(blockId)).toBe("New server draft");
 

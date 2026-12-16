@@ -246,6 +246,8 @@ struct PlacementQuestionScreen<Media: View>: View {
   var second: QuestionSecondAction?
   let isSaving: Bool
   let failures: Int
+  var heldAnswer: PracticeAnswer?
+  var retry: (() -> Void)?
   var saveFailure: LocalizedStringResource?
   /// Said over the ways out behind ✕, when stopping is worth suggesting.
   var stopHint: LocalizedStringResource?
@@ -269,6 +271,8 @@ struct PlacementQuestionScreen<Media: View>: View {
       comment: "Answers a placement question without guessing")
   }
 
+  private var locked: Bool { isSaving || retry != nil }
+
   var body: some View {
     PracticeTaskLayout {
       media()
@@ -281,14 +285,20 @@ struct PlacementQuestionScreen<Media: View>: View {
       }
 
       if failures > 0, !isSaving {
-        SaveFailureNotice(failures: failures, onReport: onReport)
+        if let retry {
+          PracticeSaveError(failures: failures, onReport: onReport, retry: retry)
+        } else {
+          SaveFailureNotice(failures: failures, onReport: onReport)
+        }
       }
     } actions: {
-      let answer = question.answerToSubmit(draft)
+      let answer = draft?.complete
       PracticeActionRow {
         QuestionDontKnowButton(
           title: second?.label ?? Self.dontKnow, steadyAmong: second?.steadyAmong ?? [],
-          isBusy: isSaving && submission == .second, isDisabled: isSaving
+          isBusy: isSaving
+            && (retry == nil ? submission == .second : heldAnswer?.isDontKnow == true),
+          isDisabled: locked
         ) {
           submission = .second
 
@@ -303,8 +313,9 @@ struct PlacementQuestionScreen<Media: View>: View {
           title: LocalizedStringResource(
             "Confirm", table: "Onboarding", comment: "Sends a placement answer"),
           // A stop sent from behind ✕ has no button of its own on this screen.
-          isBusy: isSaving && (submission == .confirm || submission == .stop),
-          isDisabled: isSaving || answer == nil
+          isBusy: isSaving
+            && (retry == nil ? submission != .second : heldAnswer?.isDontKnow != true),
+          isDisabled: locked || answer == nil
         ) {
           if let answer {
             submission = .confirm
@@ -318,11 +329,11 @@ struct PlacementQuestionScreen<Media: View>: View {
 
   private var top: TestQuestionTop {
     TestQuestionTop(
-      title: subject, answered: number - 1, total: total, groups: groups,
+      title: subject, answered: number - 1, total: max(total, number), groups: groups,
       leaving: context.map { .testLeft($0, questionNumber: number) },
       stop: number > 1
         ? onStop.map { onStop in
-          TestStop(id: question.itemId, hint: stopHint, waits: isSaving) {
+          TestStop(id: question.itemId, hint: stopHint, waits: locked) {
             submission = .stop
             onStop()
           }
@@ -331,10 +342,11 @@ struct PlacementQuestionScreen<Media: View>: View {
 
   private var asked: PracticeQuestionView {
     PracticeQuestionView(
-      question: question, labels: labels, isLocked: isSaving, askedIn: askedIn, draft: $draft
+      question: question, labels: labels, isLocked: locked, askedIn: askedIn,
+      draft: retry == nil ? $draft : .constant(heldAnswer?.isDontKnow == true ? nil : heldAnswer)
     ) {
       answer in
-      guard !isSaving else { return }
+      guard !locked else { return }
       submission = .confirm
       onAnswer(answer)
     }
@@ -351,6 +363,8 @@ extension PlacementQuestionScreen where Media == EmptyView {
     labels: PracticeTrueFalseLabels,
     isSaving: Bool,
     failures: Int,
+    heldAnswer: PracticeAnswer? = nil,
+    retry: (() -> Void)? = nil,
     saveFailure: LocalizedStringResource? = nil,
     stopHint: LocalizedStringResource? = nil,
     context: AnalyticsEvent.TestContext? = nil,
@@ -360,7 +374,8 @@ extension PlacementQuestionScreen where Media == EmptyView {
   ) {
     self.init(
       subject: subject, number: number, total: total, question: question, askedIn: askedIn,
-      labels: labels, isSaving: isSaving, failures: failures, saveFailure: saveFailure,
+      labels: labels, isSaving: isSaving, failures: failures, heldAnswer: heldAnswer, retry: retry,
+      saveFailure: saveFailure,
       stopHint: stopHint, context: context, onReport: onReport, onAnswer: onAnswer,
       onStop: onStop, media: { EmptyView() }
     )

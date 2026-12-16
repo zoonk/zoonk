@@ -3,6 +3,7 @@ package com.zoonk.android.feature.pattern
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.MistakePattern
@@ -11,9 +12,17 @@ import com.zoonk.api.models.MistakePatternPracticeResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.util.UUID
+
+@Serializable
+data class PatternSubmission(
+    val answers: List<String>,
+    val requestId: String,
+)
 
 sealed interface DrillStep {
     data object Intro : DrillStep
@@ -59,6 +68,7 @@ class PatternViewModel(
     private val saved: SavedStateHandle,
     /** A study block's drill ends as the goal's other tasks do, on what comes next. */
     val leadsOn: Boolean = false,
+    private val submission: DraftHandle<PatternSubmission>? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<PatternDrill?>(null)
     val state: StateFlow<PatternDrill?> = mutableState.asStateFlow()
@@ -66,7 +76,7 @@ class PatternViewModel(
     val pattern get() = store.patterns[patternId]
 
     // "Try again" sends the same id, so a retry after a lost response counts the drill once.
-    private val requestId: UUID =
+    private var requestId: UUID =
         saved.get<String>(REQUEST_ID)?.let(UUID::fromString) ?: UUID.randomUUID().also { saved[REQUEST_ID] = it.toString() }
 
     private val closing = MutableStateFlow(false)
@@ -76,6 +86,36 @@ class PatternViewModel(
     /** Typos have nothing to practice, so showing them is what clears them, as main's. */
     fun begin(pattern: MistakePattern) {
         if (mutableState.value != null) return
+        if (submission != null) {
+            viewModelScope.launch {
+                val pending = submission.value.first()
+                if (pending != null && pending.answers.isNotEmpty() && pending.answers.size == pattern.drill.size &&
+                    pending.answers.zip(pattern.drill).all { (answer, question) -> answer in question.options }
+                ) {
+                    requestId = UUID.fromString(pending.requestId)
+                    saved[REQUEST_ID] = pending.requestId
+                    mutableState.value =
+                        PatternDrill(
+                            pattern,
+                            DrillStep.Question(pattern.drill.lastIndex),
+                            pending.answers,
+                            picked =
+                                pattern.drill
+                                    .last()
+                                    .options
+                                    .indexOf(pending.answers.last()),
+                            failures = 1,
+                        )
+                } else {
+                    open(pattern)
+                }
+            }
+        } else {
+            open(pattern)
+        }
+    }
+
+    private fun open(pattern: MistakePattern) {
         val drill =
             PatternDrill(
                 pattern,
@@ -119,7 +159,10 @@ class PatternViewModel(
         if (drill == null || drill.saving || drill.step !is DrillStep.Question) return
         change { it.copy(saving = true) }
         viewModelScope.launch {
+            val pending = PatternSubmission(drill.answers, requestId.toString())
+            submission?.save(pending)
             val result = store.practice(patternId, drill.answers, requestId)
+            if (result is MutationResult.Done) submission?.replace(pending, null)
             change {
                 when (result) {
                     is MutationResult.Done -> it.copy(step = DrillStep.Result(result.value), saving = false, failures = 0)

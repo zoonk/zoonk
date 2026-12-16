@@ -19,6 +19,7 @@ import com.zoonk.android.feature.player.toNotWritten
 import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.StopWritingAnswer
+import com.zoonk.api.models.GoalMockDeferralInput
 import com.zoonk.api.models.GoalNext
 import com.zoonk.api.models.GoalNextPreparationInput
 import com.zoonk.api.models.GoalStopSkip
@@ -81,6 +82,12 @@ interface GoalStopApi {
         body: GoalStopStartInput,
     ): GoalStopStart
 
+    suspend fun deferMock(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        body: GoalMockDeferralInput,
+    ): GoalNext
+
     suspend fun skip(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -123,6 +130,12 @@ class LiveGoalStopApi(
         goalId: UUID,
         body: GoalStopStartInput,
     ) = perform { api.clients(session).goalSets.startGoalStop(goalId, body) }
+
+    override suspend fun deferMock(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        body: GoalMockDeferralInput,
+    ) = perform { api.clients(session).goalSets.deferGoalMock(goalId, body) }
 
     override suspend fun skip(
         session: AuthenticatedSession,
@@ -242,6 +255,18 @@ class GoalStopStore(
             is MutationResult.Failed -> started
             MutationResult.Obsolete -> MutationResult.Obsolete
         }
+    }
+
+    suspend fun deferMock(
+        stop: StopRef,
+        day: Long?,
+    ): MutationResult<GoalNextView?> {
+        val result =
+            cache.mutate(invalidating = SKIPPING) { session ->
+                api.deferMock(session, stop.goalId, GoalMockDeferralInput(day = day, setId = stop.setId, timeZone = timeZone())).toView()
+            }
+        (result as? MutationResult.Done)?.let { show(stop.goalId, it.value) }
+        return result
     }
 
     suspend fun skip(stop: StopRef): MutationResult<StopSkip> {

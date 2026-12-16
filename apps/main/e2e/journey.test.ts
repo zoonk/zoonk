@@ -1,4 +1,6 @@
 import { prisma } from "@zoonk/db";
+import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
+import { createE2EPersona } from "@zoonk/e2e/fixtures/personas";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
@@ -34,6 +36,32 @@ async function loadFocusAreas(goalId: string): Promise<unknown> {
 }
 
 test.describe("Journey", () => {
+  test("a saved tool choice can be undone from Adjust plan", async ({ browser }) => {
+    const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
+    const page = await openAs(browser, user);
+    const editor = await openEditor(page);
+    const calculator = editor.getByRole("button", { name: /^Graphing calculator/u });
+    const before = await calculator.innerText();
+
+    await calculator.click();
+    const dialog = page.getByRole("dialog", { name: /Graphing calculator/u });
+    await dialog.getByRole("radio", { name: /I have it/u }).click();
+    await dialog.getByRole("button", { name: "Save" }).click();
+
+    const undo = editor.getByRole("button", { name: "Undo" });
+
+    await expect(undo).toHaveAccessibleDescription(/Graphing calculator/u);
+    await expect(calculator).toContainText("You have it");
+
+    await undo.click();
+
+    await expect(undo).toHaveCount(0);
+
+    await openEditor(page);
+
+    await expect(calculator).toHaveText(before, { useInnerText: true });
+  });
+
   test("the subject the learner picks comes first, and Undo takes it back", async ({ browser }) => {
     await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
       const [before, path] = await Promise.all([

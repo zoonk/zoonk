@@ -3,14 +3,14 @@
 import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { useExtracted } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
+import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
-import { useActivityNames, useAreaNames } from "./use-operation-names";
-import { useShortList } from "./use-short-list";
+import { useActivityNames, useAreaNames, useBalancedPractice } from "./use-operation-names";
 
 function useAreaQuestion() {
   const t = useExtracted();
   const areaNames = useAreaNames();
-  const shortList = useShortList();
+  const topicNames = useTopicNames();
 
   return function areaQuestion(operation: PathOperation): string | null {
     if (operation.kind === "addSkills") {
@@ -18,12 +18,7 @@ function useAreaQuestion() {
         description:
           "Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.",
         message: "Add to your plan: {topics}?",
-        values: {
-          topics: shortList(
-            operation.skills.map((skill) => skill.name),
-            "topics",
-          ),
-        },
+        values: { topics: topicNames(operation.skills.map((skill) => skill.name)) },
       });
     }
 
@@ -77,10 +72,15 @@ function useDateQuestion() {
 }
 
 function useDifficultyQuestion() {
+  const balanced = useBalancedPractice();
   const t = useExtracted();
 
   return function difficultyQuestion(operation: PathOperation): string | null {
     if (operation.kind === "setPracticeBias") {
+      if (operation.bias === "balanced") {
+        return balanced;
+      }
+
       return operation.bias === "morePractice" ? t("More practice?") : t("More explanation?");
     }
 

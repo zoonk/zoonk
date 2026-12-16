@@ -85,6 +85,8 @@ class TakeDispute(
     val takeId: UUID,
     private var recording: VoiceRecording?,
 ) {
+    val localTake: VoiceRecording? get() = recording?.takeIf { step == DisputeStep.Open }
+
     var step: DisputeStep by mutableStateOf(DisputeStep.Open)
         private set
 

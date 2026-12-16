@@ -56,11 +56,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,13 +76,14 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FullScreenDialog
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.Switch
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.iconButtonEdge
@@ -311,6 +314,21 @@ internal fun ColumnScope.PlanEditorBody(
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.zoonkType.sheetTitle,
         )
+        edits.latest?.takeIf { it.canUndo && !it.undone }?.let { latest ->
+            val description = planChangeSentence(latest.change)
+            val undo = stringResource(R.string.plan_undo)
+            OutlinedIconButton(
+                modifier =
+                    Modifier.padding(end = 12.dp).semantics {
+                        contentDescription = undo
+                        stateDescription = description
+                    },
+                busy = latest.undoing,
+                onClick = { edits.undo(latest.change) },
+            ) {
+                ButtonIcon(R.drawable.ic_undo)
+            }
+        }
         onClose?.let {
             CloseButton(
                 onClick = it,
@@ -319,7 +337,14 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
     }
-    EditorSettings(panel, page, edits) {
+    edits.latest?.let { latest ->
+        val message = Modifier.padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 8.dp)
+        if (latest.undoFailed) {
+            InlineFailure(stringResource(R.string.memory_undo_retry), message, politeness = LiveRegionMode.Assertive)
+        }
+        if (latest.undoRefused) UndoRefusedText(message)
+    }
+    EditorSettings(panel, edits) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
         PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
@@ -364,7 +389,6 @@ internal fun ColumnScope.PlanEditorBody(
 @Composable
 private fun ColumnScope.EditorSettings(
     panel: Boolean,
-    page: PlanEditorState,
     edits: PlanEdits,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -384,9 +408,8 @@ private fun ColumnScope.EditorSettings(
             verticalArrangement = Arrangement.spacedBy(28.dp),
             content = content,
         )
-        if (!panel) edits.latest?.let { LatestChange(page, it, edits.undo) }
+        edits.latest?.let { LatestChange(it) }
     }
-    if (panel) edits.latest?.let { LatestChange(page, it, edits.undo) }
 }
 
 /**
@@ -446,11 +469,7 @@ private val PANEL_WIDTH = 400.dp
 private val PANEL_CORNER = ZoonkRadius.xl
 
 @Composable
-private fun LatestChange(
-    page: PlanEditorState,
-    latest: EditorChange,
-    onUndo: (PlanChange) -> Unit,
-) {
+private fun LatestChange(latest: EditorChange) {
     HorizontalDivider()
     Column(
         modifier = Modifier.padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 24.dp),
@@ -466,15 +485,6 @@ private fun LatestChange(
             return@Column
         }
         PlanChangeSummary(change = latest.change, icon = R.drawable.ic_tune)
-        if (latest.canUndo) {
-            TextButton(edge = ButtonEdge.Start, busy = latest.undoing, onClick = {
-                onUndo(latest.change)
-            }, leadingIcon = { ButtonIcon(R.drawable.ic_undo) }) {
-                Text(stringResource(R.string.plan_undo))
-            }
-        }
-        if (latest.undoFailed) SaveFailedText()
-        if (latest.undoRefused) UndoRefusedText()
     }
 }
 
@@ -491,8 +501,7 @@ internal fun UndoRefusedText(modifier: Modifier = Modifier) {
 
 @Composable
 internal fun SaveFailedText(modifier: Modifier = Modifier) {
-    com.zoonk.android.ui.components
-        .InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
+    InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
 }
 
 /**
