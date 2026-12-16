@@ -10,8 +10,8 @@ import {
 export function getFocusTestActions(goalId: string): FocusTestActions {
   return {
     answer: (input) => answerPlacementAction({ ...input, goalId, timeZone: getLocalTimeZone() }),
-    finish: () =>
-      finishPlacementAction({ fromScratch: false, goalId, timeZone: getLocalTimeZone() }),
+    finish: (input) =>
+      finishPlacementAction({ ...input, fromScratch: false, goalId, timeZone: getLocalTimeZone() }),
     get: () => getPlacementAction({ goalId }),
     start: () => startPlacementSittingAction({ goalId, timeZone: getLocalTimeZone() }),
   };

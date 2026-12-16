@@ -51,6 +51,7 @@ import org.junit.runner.RunWith
 class FocusTestOutcomesTest {
     private val gate = CompletableDeferred<Unit>()
     private var saves = 0
+    private var sent: PlacementAnswerInput? = null
 
     /** Starting, answering and closing wait for [gate], then fail when [fails]; the host's save waits for [hostGate]. */
     private fun check(
@@ -61,7 +62,10 @@ class FocusTestOutcomesTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val models = ViewModelStore()
         try {
-            val fake = FakeOnboardingApi()
+            val fake =
+                FakeOnboardingApi().apply {
+                    placement = placementOf(focusTest = focusTestOf(sitting = focusSittingOf(questions = 2)))
+                }
             val api =
                 object : OnboardingApi by fake {
                     override suspend fun startPlacementSitting(
@@ -78,6 +82,7 @@ class FocusTestOutcomesTest {
                         goalId: String,
                         input: PlacementAnswerInput,
                     ): PlacementAnswerResult {
+                        sent = input
                         gate.await()
                         if (fails) throw ApiException(ApiError.Network)
                         return fake.answerPlacement(session, goalId, input)
@@ -158,7 +163,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aResultSeenAfterThePlanTestWasLeftGoesNowhereOnReturn() =
         check { vm ->
-            leaveWhile(vm) { vm.finish() }
+            leaveWhile(vm) { vm.finish(vm.question().sitting) }
 
             assertNull(vm.left.value)
             assertEquals("the host still saves the test it finished", 1, saves)
@@ -167,7 +172,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aResultSeenWhileTheTestIsRecreatedGoesOnOnce() =
         check { vm ->
-            recreateWhile { vm.finish() }
+            recreateWhile { vm.finish(vm.question().sitting) }
 
             assertEquals(1, vm.goOn())
         }
@@ -245,9 +250,21 @@ class FocusTestOutcomesTest {
         }
 
     @Test
+    fun aLostReplyDoesNotLeaveARetryOnTheSameItemInANewSitting() =
+        check(fails = true) { vm ->
+            val current = vm.question()
+            val previous = current.sitting.copy(id = "0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a78")
+            recreateWhile { vm.answer(current.copy(sitting = previous), picked, durationMs = 1_000) }
+
+            assertEquals(previous.id, sent?.attemptId.toString())
+            assertEquals(1_000L, sent?.durationMs)
+            assertEquals(0, vm.saveFailures)
+        }
+
+    @Test
     fun aStopThatFailsAfterTheTestWasLeftSaysNothingOnReturn() =
         check(fails = true) { vm ->
-            leaveWhile(vm) { vm.stop() }
+            leaveWhile(vm) { vm.stop(vm.question().sitting) }
 
             assertEquals(0, vm.saveFailures)
         }
@@ -255,7 +272,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aStopThatFailsWhileTheTestIsRecreatedSaysSoOnItsQuestion() =
         check(fails = true) { vm ->
-            recreateWhile { vm.stop() }
+            recreateWhile { vm.stop(vm.question().sitting) }
 
             assertEquals(1, vm.saveFailures)
         }

@@ -12,12 +12,27 @@ enum FocusTestPhase: Equatable {
   case loading
   case unavailable
   /// `answered`: the learner has test answers, so leaving the wait uses them.
-  case waiting(answered: Bool, failure: GenerationFailure?)
+  case waiting(answered: Bool, failure: GenerationFailure?, sitting: FocusTest.Sitting? = nil)
   case invitation(FocusTest)
   case question(FocusTestQuestion)
   /// A sitting that's over and not closed yet: the learner came back to it, or closing it failed.
-  case ended
+  case ended(FocusTest.Sitting)
   case checkpoint(FocusTest)
+
+  var sitting: FocusTest.Sitting? {
+    switch self {
+    case .question(let asked): asked.sitting
+    case .ended(let sitting): sitting
+    case .waiting(_, _, let sitting): sitting
+    default: nil
+    }
+  }
+
+  func isAsking(_ asked: FocusTestQuestion) -> Bool {
+    guard case .question(let current) = self else { return false }
+    return current.sitting.id == asked.sitting.id
+      && current.question.itemId == asked.question.itemId
+  }
 
   var isWaiting: Bool {
     if case .waiting = self { true } else { false }
@@ -25,7 +40,7 @@ enum FocusTestPhase: Equatable {
 
   /// A wait nothing went wrong in, which reads until its questions come.
   var readsForQuestions: Bool {
-    if case .waiting(_, failure: nil) = self { true } else { false }
+    if case .waiting(_, failure: nil, _) = self { true } else { false }
   }
 
   init(_ placement: GoalPlacement, opening: Bool) {
@@ -51,7 +66,8 @@ enum FocusTestPhase: Equatable {
       self =
         resting
         ?? .waiting(
-          answered: focusTest?.checkpoint != nil, failure: status == .failed ? .generation : nil)
+          answered: focusTest?.checkpoint != nil, failure: status == .failed ? .generation : nil,
+          sitting: focusTest?.sitting)
     case .asking, .done:
       guard let focusTest else {
         self = .unavailable
@@ -64,7 +80,7 @@ enum FocusTestPhase: Equatable {
       }
 
       guard let next else {
-        self = .ended
+        self = .ended(sitting)
         return
       }
 

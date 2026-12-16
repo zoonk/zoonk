@@ -148,7 +148,7 @@ export function FocusTestFlow({
       case "question":
         return (
           <FocusTestQuestion
-            key={shown.question.itemId}
+            key={`${shown.sitting.id}:${shown.question.itemId}`}
             onAnswer={test.answer(shown)}
             onClose={() =>
               analytics.left({
