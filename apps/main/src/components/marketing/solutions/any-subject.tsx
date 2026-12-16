@@ -45,7 +45,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
     also: {
       cells: [
         {
-          alt: t("A certificate for a quantum physics course, with the learner's name."),
+          alt: t("A certificate for a quantum physics course, with the learner’s name."),
           center: true,
           feature: "certificates",
           plate: "anythingCertificate",
@@ -62,7 +62,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       span: "half",
     },
     description: t(
-      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
+      "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
     ),
     examples: [
       goal,
@@ -100,7 +100,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
             />
             <Stem />
             <Plate
-              alt={t("A short lesson's question: is light a wave or a particle?")}
+              alt={t("A short lesson’s question: is light a wave or a particle?")}
               name="anythingLight"
             />
           </Scene>
@@ -118,7 +118,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           <Scene>
             <Plate
               alt={t(
-                "Today's lessons in a plan about quantum physics, the next one ready to start.",
+                "Today’s lessons in a plan about quantum physics, the next one ready to start.",
               )}
               name="homePlan"
             />
@@ -132,7 +132,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           description: "An idea's label on the Any subject page.",
           message: "Your questions",
         }),
-        lead: t("Didn't click? Ask for another example, a simpler explanation or the next step."),
+        lead: t("Didn’t click? Ask for another example, a simpler explanation or the next step."),
         scene: (
           <Scene>
             <Plate
@@ -149,7 +149,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           description: "An idea's label on the Any subject page.",
           message: "The fun part",
         }),
-        lead: t("Every few topics, a rival challenges you on what you've learned."),
+        lead: t("Every few topics, a rival challenges you on what you’ve learned."),
         scene: (
           <Scene>
             <Plate alt={t("A challenge question against the Trickster.")} name="anythingDuel" />
@@ -161,7 +161,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
     promise: t.rich({
       description:
         "The Any subject page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
-      message: "Learn what you're <em>curious about.</em>",
+      message: "Learn what you’re <em>curious about.</em>",
       values: { em },
     }),
     questions,
@@ -169,7 +169,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       description:
         "The Any subject page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
       message:
-        "<ink>You've always wanted to understand it.</ink> A thick book is hard to start, and a video is gone before it sticks. <ink>Short lessons get you going.</ink>",
+        "<ink>You’ve always wanted to understand it.</ink> A thick book is hard to start, and a video is gone before it sticks. <ink>Short lessons get you going.</ink>",
       values: { ink },
     }),
     title: t("Learn anything: a course from scratch, a few minutes at a time | Zoonk"),

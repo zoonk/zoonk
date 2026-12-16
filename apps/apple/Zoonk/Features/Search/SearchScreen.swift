@@ -15,6 +15,7 @@ struct SearchScreen: View {
   @Environment(SessionStore.self) private var session
   @Environment(TodayStore.self) private var today
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.openURL) private var openURL
   @State private var query = ""
   @State private var isFeedbackPresented = false
   @State private var goalSwitch = GoalSwitch()
@@ -59,14 +60,14 @@ struct SearchScreen: View {
     )
     .alert(
       Text(
-        "We couldn't switch goals. Try again.", tableName: "Search",
+        "We couldn’t switch goals. Try again.", tableName: "Search",
         comment: "Switching to another goal from search didn't go through"),
       isPresented: Bindable(goalSwitch).failed
     ) {}
     .reportsShownFailure(.change, when: goalSwitch.failed)
     .alert(
       Text(
-        "Couldn't open your next step. Try again.", tableName: "Search",
+        "Couldn’t open your next step. Try again.", tableName: "Search",
         comment: "Continue from search couldn't start the goal's next step"),
       isPresented: Binding {
         continuing.outcome == .failed
@@ -181,7 +182,7 @@ struct SearchScreen: View {
   private var groups: [SearchGroup] {
     searchGroups(
       summary: learner.summary.value, isSignedIn: !session.state.isSignedOut,
-      syllabus: syllabus?.value, mocks: exam?.value?.mocks ?? []
+      syllabus: syllabus?.value, mocks: exam?.value?.mocks ?? [], searching: text != nil
     )
     .compactMap { group in
       guard let text else {
@@ -242,6 +243,8 @@ struct SearchScreen: View {
     switch action {
     case .ask(let question):
       router.openBuddy(.new(ask: question))
+    case .blog:
+      openURL(AccountLinks.blog)
     case .open(let route):
       router.open(route)
     case .select(let tab):

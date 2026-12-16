@@ -81,7 +81,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         lead: t("The Trickster waits in your plan, after the lessons it asks about."),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a plan about light, with the Trickster after them.")}
+            alt={t("Today’s lessons in a plan about light, with the Trickster after them.")}
             name="challengesPlan"
           />
         ),
@@ -97,7 +97,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         question: t("When is there a challenge?"),
       },
       {
-        answer: t("Someone who'd like you to lose. You'll meet them in your first challenge."),
+        answer: t("Someone who’d like you to lose. You’ll meet them in your first challenge."),
         id: "rival",
         question: t("Who is the rival?"),
       },
@@ -108,7 +108,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
       description:
         "The Challenges page's statement: the pain, then what a challenge does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Reading it once feels like knowing it.</b> The day it counts is the worst time to find out it isn't. <b>A rival finds out first.</b>",
+        "<b>Reading it once feels like knowing it.</b> The day it counts is the worst time to find out it isn’t. <b>A rival finds out first.</b>",
       values: { b },
     }),
     title: t("Challenges: find out if you learned it | Zoonk"),

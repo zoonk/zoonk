@@ -223,7 +223,7 @@ class PlacementTestScreenshots(
                 asking(
                     answered = 6,
                     title = "Administrative law",
-                    stop = TestStop("Haven't studied most of this yet? That's fine. You can stop here and start learning.") {},
+                    stop = TestStop("Haven’t studied most of this yet? That’s fine. You can stop here and start learning.") {},
                 ),
             waysOut = true,
         ) {

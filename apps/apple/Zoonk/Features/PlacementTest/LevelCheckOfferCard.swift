@@ -55,7 +55,7 @@ struct LevelCheckOfferCard: View {
       if dismissFailed, !isDismissing {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Onboarding",
+            "That didn’t save. Try again.", table: "Onboarding",
             comment: "A change couldn't be saved"))
       }
     }

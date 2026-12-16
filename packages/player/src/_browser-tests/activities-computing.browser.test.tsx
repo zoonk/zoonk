@@ -280,7 +280,7 @@ describe("computing activities", () => {
 
     await formula.fill("5(x + 2)");
 
-    await expect.element(page.getByText("There's no x in this task. Use p.")).toBeVisible();
+    await expect.element(page.getByText("There’s no x in this task. Use p.")).toBeVisible();
     await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     await formula.fill("5(p + 2)");
@@ -348,7 +348,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     const pattern = page.getByRole("textbox", { name: "Your pattern" });
     const shouldNotMatch = page.getByRole("region", { name: "Should not match" });
-    const cantRun = page.getByText("Don't repeat a repeating group");
+    const cantRun = page.getByText("Don’t repeat a repeating group");
 
     await pattern.fill(BACKTRACKS_WITHOUT_END);
     await pattern.fill("^a+b$");

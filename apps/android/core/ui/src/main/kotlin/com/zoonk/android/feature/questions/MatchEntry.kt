@@ -56,6 +56,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.keptWhole
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.optionKeysShown
+import com.zoonk.android.ui.components.pickKey
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.balanced
@@ -104,9 +105,9 @@ fun MatchEntry(
     // Main's `pickKey`: 1 to 9, then 0 for the tenth; a card past it, done or unclickable has none.
     val key =
         place
-            ?.takeIf { it < PICK_KEYS && onClick != null && optionKeysShown() }
+            ?.takeIf { onClick != null && optionKeysShown() }
             ?.takeIf { state == MatchEntryState.Idle || state == MatchEntryState.Selected }
-            ?.let { (it + 1) % PICK_KEYS }
+            ?.let(::pickKey)
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val style = LocalMatchTextStyle.current ?: matchTextStyle(wide = false)
     val shake = remember { Animatable(0f) }
@@ -280,7 +281,6 @@ private val MARK_WIDTH = 20.dp
 private const val MARK_SHARE = 0.75f
 private val PICK_DOT = 10.dp
 private val WRONG_MARK = 16.dp
-private const val PICK_KEYS = 10
 
 /** Main's `press` with `--press-scale: 0.99`. */
 private const val PRESS_SCALE = 0.99f
