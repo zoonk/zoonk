@@ -33,14 +33,17 @@ export function getPhaseAreaId(phase: number): string {
 }
 
 export function expandItems({
+  graph,
   items,
   skills,
 }: {
+  graph: PlanGraph;
   items: readonly ProjectedPlanItem[];
   skills: ItemSkillRows;
 }): SkillEntry[] {
   const lessonRows = Map.groupBy(skills.lessonSkills, (row) => row.lessonId);
   const chapterRows = Map.groupBy(skills.chapterLessons, (row) => row.chapterId);
+  const rounds = new Map(graph.skills.map((skill) => [skill.skillId, skill.round]));
 
   return items.flatMap((item) => {
     const fallbackArea = item.chapterId ?? getPhaseAreaId(item.phase);
@@ -48,7 +51,7 @@ export function expandItems({
     const toEntry = ({ areaId, skillId }: Pick<SkillEntry, "areaId" | "skillId">): SkillEntry => ({
       areaId,
       planItemId: item.id,
-      round: item.phase,
+      round: rounds.get(skillId) ?? item.phase,
       skillId,
     });
 

@@ -158,7 +158,12 @@ async function loadPlanEntryRows(input: PlanRead) {
 
   const itemSkills = await loadItemSkills(plan.items, getLibrarySource(input));
 
-  const itemEntries = expandItems({ items: plan.items, skills: itemSkills });
+  const itemEntries = expandItems({
+    graph: parsePlanGraph(plan.graph),
+    items: plan.items,
+    skills: itemSkills,
+  });
+
   const planned = itemEntries.length > 0 ? itemEntries : toGraphEntries(plan.graph);
 
   const leftOut = withLeftOut
