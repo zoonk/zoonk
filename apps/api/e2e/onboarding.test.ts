@@ -113,7 +113,7 @@ test.describe("Onboarding API", () => {
       schema: onboardingResponseSchema,
     });
 
-    expect(onboarding.steps[0]).toBe("purpose");
+    expect(onboarding.steps[0]).toBe("level");
     expect(onboarding.steps.at(-1)).toBe("plan");
     expect(onboarding.steps).not.toContain("schedule");
     expect(onboarding.goal.examDate).toBeNull();

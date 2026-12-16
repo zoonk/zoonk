@@ -3,7 +3,6 @@ import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type CourseStart, readCourseStart } from "../../goals/course-start-details";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
-import { toIsoDate } from "../../plans/path/plan-date";
 import { isProfileQuestion } from "../../profile/questions/profile-question-rules";
 import {
   ONBOARDING_QUESTIONS,
@@ -33,11 +32,15 @@ type StepGoal = {
   targetDate: string | null;
 };
 
+/**
+ * What decides which exam or country comes first, then what decides where the goal starts, so a
+ * learner who leaves for their first lesson has answered what matters most.
+ */
 const ONBOARDING_QUESTION_ORDER = {
-  exam: ONBOARDING_QUESTIONS,
+  exam: ["contentCountry", "examChoice", "target", "targetDate", "level", "followUps"],
   explain: ONBOARDING_QUESTIONS,
-  language: ["reason", "level", "followUps"],
-  learn: ["contentCountry", "purpose", "level", "role", "followUps"],
+  language: ["level", "reason", "followUps"],
+  learn: ["contentCountry", "level", "purpose", "role", "followUps"],
 } as const satisfies Record<StepGoal["kind"], readonly OnboardingQuestion[]>;
 
 type StepProfile = {
@@ -281,20 +284,3 @@ export function isPlanRevealOwed(goal: Pick<Goal, "kind" | "planRevealedAt">): b
 }
 
 export type PathOnboardingStep = OnboardingStep;
-
-export function isGoalPathSetupLeft(
-  goal: Pick<Goal, "details" | "kind" | "planRevealedAt" | "replacesGoalId" | "targetDate">,
-): boolean {
-  return hasOnboardingQuestions(
-    getPathOnboardingSteps({
-      goal: {
-        details: isJsonObject(goal.details) ? goal.details : {},
-        kind: goal.kind,
-        planRevealed: goal.planRevealedAt !== null,
-        replacesGoalId: goal.replacesGoalId,
-        targetDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
-      },
-      profile: { hasBuddy: true, hasEarlierGoals: true },
-    }),
-  );
-}

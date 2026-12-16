@@ -18,6 +18,7 @@ import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
 import { readGoalMissionPicks, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
+import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readTodayFocusTest } from "../../learner/placement/focus-test-summary";
 import {
@@ -31,6 +32,7 @@ import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson, isPathLessonFinished } from "../../plans/path/path-progress";
 import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
+import { getNextProfileQuestion } from "../../profile/questions/_utils/profile-question-state";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
@@ -143,6 +145,23 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
   };
 }
 
+/** One at a time between sets: the next one waits for the next set, not for this one's answer. */
+async function loadProfileQuestion({
+  goal,
+  next,
+}: {
+  goal: Goal;
+  next: GoalNext;
+}): Promise<TodayFields["profileQuestion"]> {
+  const untouched =
+    next.status === "set" &&
+    next.set.stops.every((stop) => stop.status === "todo" || stop.status === "active");
+
+  return untouched
+    ? getNextProfileQuestion({ goal, state: await readProfileQuestionState(goal.userId) })
+    : null;
+}
+
 async function readAdmittedToday({
   owned,
   timeZone,
@@ -169,7 +188,10 @@ async function readAdmittedToday({
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const lessonStatus = await loadLessonStatus(next);
+  const [lessonStatus, profileQuestion] = await Promise.all([
+    loadLessonStatus(next),
+    loadProfileQuestion({ goal, next }),
+  ]);
 
   const { practice, ...shown } = notices;
   const focusTest = readTodayFocusTest({ firstSetFinished, goal });
@@ -184,7 +206,8 @@ async function readAdmittedToday({
       lessonStatus,
       missions: toGoalMissions({ goalId: id, next, picks }),
       next,
-      notice: pickGoalTodayNotice({ ...shown, focusTest, practice }),
+      notice: pickGoalTodayNotice({ ...shown, focusTest, practice, profileQuestion }),
+      profileQuestion,
       progress,
       userId,
       week,

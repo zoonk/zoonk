@@ -161,6 +161,7 @@
       "following": { "lessons": 3, "title": "Picking dividend payers" }
     },
     "notice": null,
+    "profileQuestion": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
     "sourceChange": null,
@@ -274,6 +275,7 @@
       "following": { "lessons": 3, "title": "Picking dividend payers" }
     },
     "notice": null,
+    "profileQuestion": null,
     "progress": { "lessons": { "done": 0, "total": 48 }, "measure": "lessons", "value": 0.0 },
     "rebuild": null,
     "sourceChange": null,
@@ -356,6 +358,7 @@
       "following": { "lessons": 3, "title": "Internal control" }
     },
     "notice": null,
+    "profileQuestion": null,
     "progress": { "measure": "preparation", "value": 0.18, "weekGain": 0.02 },
     "rebuild": null,
     "sourceChange": null,
@@ -392,6 +395,7 @@
     "missions": [],
     "next": { "status": "preparing", "writing": false },
     "notice": null,
+    "profileQuestion": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
     "sourceChange": null,
@@ -443,6 +447,7 @@
       "status": "finished"
     },
     "notice": null,
+    "profileQuestion": null,
     "progress": { "lessons": { "done": 48, "total": 48 }, "measure": "lessons", "value": 1.0 },
     "rebuild": null,
     "sourceChange": null,

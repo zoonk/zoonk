@@ -252,7 +252,7 @@ describe("onboarding a new goal", () => {
         generationId: null,
         goal: { id: goal?.id },
         goalIds: [goal?.id],
-        steps: ["purpose", "level", ...ENGLISH_PROFILE_STEPS, "buddy", "plan"],
+        steps: ["level", "purpose", ...ENGLISH_PROFILE_STEPS, "buddy", "plan"],
       },
       status: "ready",
     });

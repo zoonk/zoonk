@@ -5,6 +5,7 @@ import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
 import { examDocumentSchema } from "../../exams/exam-document-schema";
 import { todayFocusTestSchema } from "../../learner/placement/focus-test-contract";
+import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";
 import { goalNextSchema } from "../../sets/set-contract";
@@ -69,6 +70,13 @@ export const todayViewSchema = z.object({
 
     .nullable()
     .meta({ description: "The most pressing of the goal's notices; null when none applies" }),
+  profileQuestion: z
+    .enum(PROFILE_QUESTIONS)
+    .nullable()
+    .meta({
+      description:
+        "About you's next unanswered question, read with its options at GET /me/profile-questions and answered or skipped through the goal's onboarding answers. A skipped one isn't asked for this goal again. Only until the first stop of the open set is over, and never for a language goal; null otherwise",
+    }),
   progress: z
     .discriminatedUnion("measure", [
       z.object({

@@ -44,6 +44,8 @@ function NoticeOfKind({ kind }: { kind: GoalTodayNoticeKind | null }) {
       return <TodayInsight />;
     case "practice":
       return notices.practice;
+    case "profileQuestion":
+      return null;
     case "rebuild":
       return <TodayRebuild />;
     case "sourceChange":

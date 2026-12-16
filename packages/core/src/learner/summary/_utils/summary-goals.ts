@@ -14,7 +14,7 @@ import {
 } from "../../../language/reading-script/_utils/reader-script";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/path/plan-date";
-import { isGoalPathSetupLeft } from "../../../view-models/onboarding/onboarding-steps";
+import { isPlanRevealOwed } from "../../../view-models/onboarding/onboarding-steps";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type LearnerSummaryGoal } from "../learner-summary-contract";
 
@@ -101,7 +101,7 @@ export async function toSummaryGoals({
           displayName: goal.displayName,
           id: goal.id,
           isActive: goal.id === activeGoalId,
-          isSettingUp: isGoalPathSetupLeft(goal),
+          isSettingUp: isPlanRevealOwed(goal),
           kind: goal.kind,
           language: goal.language,
           languageFlag: getGoalLanguageFlag(goal),

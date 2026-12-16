@@ -243,7 +243,7 @@ export const onboardingPaths = {
   "/me/onboarding-resume": {
     get: {
       description:
-        "What a returning learner (guests included) should continue: a goal they typed but haven't confirmed (`draft`), their newest goal while its onboarding isn't over (`goal`): questions are left or they haven't pressed its plan reveal's action (`planRevealed`), or their day when they have an active goal (`today`). `resume` is null when there's nothing to continue.",
+        "What a returning learner (guests included) should continue: a goal they typed but haven't confirmed (`draft`), their newest goal until they press its plan reveal's action (`goal`, `planRevealed`), or their day when they have an active goal (`today`). `resume` is null when there's nothing to continue.",
       operationId: "getOnboardingResume",
       responses: {
         "200": jsonResponse(onboardingResumeSchema, "Where to continue"),

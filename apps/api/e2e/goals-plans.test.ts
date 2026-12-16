@@ -202,7 +202,6 @@ test.describe("Goals and plans API", () => {
     expect(created).toMatchObject({
       goals: [{ examDate: null, isActive: true, kind: "language" }],
       refused: [],
-      research: [],
     });
 
     const list = await readBody({

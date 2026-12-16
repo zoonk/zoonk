@@ -4,8 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { playLesson, startedStop } from "../../sets/_test-utils/play-stop";
 import { SET_NOW, pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
+import { answerPathOnboardingQuestion } from "../onboarding/answer-onboarding-question";
 import { getToday } from "./get-today";
 import { todayViewSchema } from "./today-contract";
+
+async function readQuestion(goalId: string) {
+  const result = await getToday({ goalId });
+  return result.status === "ready" ? result.today.profileQuestion : undefined;
+}
 
 describe(getToday, () => {
   it("reads what's next, the day's missions, the week and the goal's measure without writing", async () => {
@@ -29,7 +35,8 @@ describe(getToday, () => {
       goal: { id: goal.id, kind: "learn" },
       lessonStatus: Object.fromEntries(lessons.slice(0, 3).map((lesson) => [lesson.id, "ready"])),
       next: { nextKey: `lesson:${pick(lessons, 0).id}`, status: "set" },
-      notice: null,
+      notice: "profileQuestion",
+      profileQuestion: "work",
       progress: { lessons: { done: 0, total: 9 }, measure: "lessons", value: 0 },
       week: { daysStudied: 0, today: "2026-09-30" },
     });
@@ -53,10 +60,29 @@ describe(getToday, () => {
       today: {
         missions: today.missions.map(({ kind }) => ({ kind })),
         next: { nextKey: `lesson:${pick(lessons, 1).id}` },
+        notice: null,
+        profileQuestion: null,
         progress: { lessons: { done: 1, total: 9 } },
         week: { daysStudied: 1 },
       },
     });
+  });
+
+  it("asks one thing about the learner, the next after a skip, and nothing for a language", async () => {
+    freezeClock();
+    vi.setSystemTime(SET_NOW);
+    const { goal } = await setGoalFixture();
+
+    await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { answer: null, question: "work" },
+    });
+
+    await expect(readQuestion(goal.id)).resolves.toBe("studies");
+
+    const language = await setGoalFixture({ goal: { kind: "language", targetLanguage: "es" } });
+
+    await expect(readQuestion(language.goal.id)).resolves.toBeNull();
   });
 
   it("answers preparing while the plan isn't built, and nothing for a goal that isn't the learner's", async () => {

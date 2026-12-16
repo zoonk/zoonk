@@ -254,7 +254,7 @@ export const onboardingResumeSchema = z
       .nullable()
       .meta({
         description:
-          "A goal typed but not confirmed yet, the newest goal while its onboarding hasn't reached the plan, or the day; null when there's nothing to continue",
+          "A goal typed but not confirmed yet, the newest goal whose plan wasn't shown yet, or the day; null when there's nothing to continue",
       }),
   })
   .meta({ id: "OnboardingResume" }) satisfies z.ZodType<{ resume: OnboardingResumeView | null }>;
