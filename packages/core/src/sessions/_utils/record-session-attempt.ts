@@ -12,6 +12,7 @@ import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
   type BlockPayload,
   getBlockItemIds,
+  getSavedQuestionIds,
   readBlockPayload,
   readSayItLesson,
 } from "../block-payload";
@@ -168,8 +169,8 @@ export async function recordSessionAttempt({
       }
 
       const answer =
-        payload.wordBoard && payload.wordBoard.id === input.itemId
-          ? { ...input, attemptId: payload.wordBoard.id, itemId: null }
+        input.itemId && getSavedQuestionIds(payload).includes(input.itemId)
+          ? { ...input, attemptId: input.itemId, itemId: null }
           : input;
 
       const { events, recorded } = await persistLearnerAnswer({ input: answer, transaction: tx });

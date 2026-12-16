@@ -1,5 +1,6 @@
 import "server-only";
 import { type GoalKind, type GoalSetStop, prisma } from "@zoonk/db";
+import { hasTrickster } from "../../checkpoints/checkpoint-rules";
 import { type StoryBeat } from "../../sessions/completion-story-contract";
 import { type StopKind } from "../set-contract";
 import { type SetClient } from "./set-facts";
@@ -15,11 +16,15 @@ function toStopKind({
   goalKind: GoalKind;
   kind: GoalSetStop["kind"];
 }): StopKind {
-  if (kind !== "phaseEvent") {
+  if (kind !== "phaseEvent" && kind !== "trickster") {
     return kind;
   }
 
-  return goalKind === "language" ? "call" : "trickster";
+  if (hasTrickster(goalKind)) {
+    return "trickster";
+  }
+
+  return kind === "phaseEvent" ? "call" : "practice";
 }
 
 function getNextKind({

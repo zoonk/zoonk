@@ -16,6 +16,7 @@ import { loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { SESSION_ITEM_FORMATS } from "../../sessions/_utils/session-items";
+import { OWN_WORDS_KEY } from "../../sessions/_utils/word-board";
 import { toMinutes } from "../../sessions/block-minutes";
 import { type BlockCapsule, type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
@@ -201,7 +202,7 @@ async function chooseReview(
     review.capsules.unshift({
       format: "matchPairs",
       itemIds: [wordBoard.id],
-      key: "wordMeanings",
+      key: OWN_WORDS_KEY,
       lessonId: null,
       skillIds: [],
       title: wordBoard.question,

@@ -1,4 +1,4 @@
-import { type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
+import { type GoalKind, type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
 import { interleave } from "@zoonk/utils/interleave";
 import { listCoreLessonItems } from "../plans/_utils/core-lessons";
 import { LEARN_KINDS } from "../plans/path/plan-item-rules";
@@ -8,6 +8,11 @@ export const CHECKPOINT_QUESTIONS = 10;
 export const MIN_CHECKPOINT_QUESTIONS = 5;
 
 export const SHORT_TRICKSTER_QUESTIONS = 5;
+
+/** Language lessons write no bank questions, which are all he asks, so a practice takes his place there. */
+export function hasTrickster(goalKind: GoalKind): boolean {
+  return goalKind !== "language";
+}
 
 export const PASS_SHARE = 0.7;
 
