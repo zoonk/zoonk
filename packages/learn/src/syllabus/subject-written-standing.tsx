@@ -6,7 +6,7 @@ import { PageSection } from "../_components/page";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
 import { useMinimumLine } from "../exam/use-subject-score";
-import { getMinimumShare } from "../writing/minimum-points";
+import { getMinimumPoints, getMinimumShare } from "../writing/minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "../writing/points-readout";
 import { useWritingTaskName } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
@@ -49,14 +49,21 @@ function PointsScale({ written }: { written: WrittenSubject }) {
   const formatRange = useFormatPointsRange();
   const minimumLine = useMinimumLine();
   const taskName = useWritingTaskName();
-  const { max, minimum, range, tasks } = written.points;
+  const { max, minimum, range, standing, tasks } = written.points;
+
+  const hasVerdict =
+    range &&
+    minimum &&
+    (standing === "met" || standing === "unmeasured") &&
+    getMinimumPoints({ max, minimum }) !== null;
+
   const decimals = written.points.decimals ?? written.decimals;
 
   return (
     <>
       <div className="flex flex-col gap-3">
-        {range && max !== null ? (
-          <PointsReadout decimals={decimals} max={max} range={range} />
+        {range ? (
+          <PointsReadout decimals={decimals} max={max ?? undefined} range={range} />
         ) : (
           <p className="text-lg font-semibold">{t("Not measured yet")}</p>
         )}
@@ -67,36 +74,41 @@ function PointsScale({ written }: { written: WrittenSubject }) {
             range={range}
           />
         )}
-        {minimum &&
+        {hasVerdict ? (
+          <WrittenStandingLine part={written.points} />
+        ) : (
+          minimum &&
           (range ? (
             <MinimumLegend>{minimumLine(written.points)}</MinimumLegend>
           ) : (
             <p className="text-muted-foreground text-xs">{minimumLine(written.points)}</p>
-          ))}
-        <WrittenStandingLine part={written.points} />
+          ))
+        )}
       </div>
-      <StepRows>
-        {tasks.map((task) => (
-          <StepRow key={task.key}>
-            <span className="min-w-0 flex-1">
-              {taskName({ task: task.writingTask, title: task.name })}
-            </span>
-            <span
-              className={cn(
-                "shrink-0 font-mono text-xs tabular-nums",
-                (!task.range || task.max === null) && "text-muted-foreground font-sans",
-              )}
-            >
-              {task.range && task.max !== null
-                ? t("{range} of {max}", {
-                    max: formatScore(task.max),
-                    range: formatRange(task.range, { decimals }),
-                  })
-                : t("Not measured yet")}
-            </span>
-          </StepRow>
-        ))}
-      </StepRows>
+      {tasks.length > 1 && tasks.some((task) => task.range) && (
+        <StepRows>
+          {tasks.map((task) => (
+            <StepRow key={task.key}>
+              <span className="min-w-0 flex-1">
+                {taskName({ task: task.writingTask, title: task.name })}
+              </span>
+              <span
+                className={cn(
+                  "shrink-0 font-mono text-xs tabular-nums",
+                  (!task.range || task.max === null) && "text-muted-foreground font-sans",
+                )}
+              >
+                {task.range && task.max !== null
+                  ? t("{range} of {max}", {
+                      max: formatScore(task.max),
+                      range: formatRange(task.range, { decimals }),
+                    })
+                  : t("Not measured yet")}
+              </span>
+            </StepRow>
+          ))}
+        </StepRows>
+      )}
     </>
   );
 }

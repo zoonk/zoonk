@@ -185,7 +185,7 @@ export function SubjectScreen({
   return (
     <DetailLayout
       aside={
-        (written || hasSubjectDetails(subject)) && (
+        (written || hasSubjectDetails(subject, written)) && (
           <SubjectAside
             questionsSource={syllabus.questionsSource}
             subject={subject}
@@ -240,13 +240,13 @@ export function SubjectScreen({
           fromMaterial={syllabus.fromMaterial}
           mindMapsHref={hrefs.mindMaps?.(subject.key) ?? null}
           subject={subject}
-        />
-
-        <SubjectWrittenPractice
-          actions={actions}
-          practice={syllabus.writtenPractice}
-          subject={subject}
-        />
+        >
+          <SubjectWrittenPractice
+            actions={actions}
+            practice={syllabus.writtenPractice}
+            subject={subject}
+          />
+        </SubjectMore>
 
         <SubjectMatrix matrix={subject.matrix} />
       </DetailContent>

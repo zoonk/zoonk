@@ -12835,6 +12835,18 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "{lines} satırın yaklaşık {used} kadarı"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "İlk taslak"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "Geri bildirimden sonra"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
@@ -13281,11 +13293,6 @@ msgid "Keep this one"
 msgstr "Bu sürümü koru"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "kkwwJK"
-msgid "The exam notice doesn’t say how many points each criterion is worth."
-msgstr "Sınav ilanında her ölçütün kaç puan değerinde olduğu belirtilmiyor."
-
-#: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"
 msgid "Graded by level. A points estimate isn’t available for this answer yet."
 msgstr "Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor."
@@ -13562,9 +13569,9 @@ msgid "Since your last version"
 msgstr "Son yanıtından beri"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "Düzeltilenler: {criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "İlerleme gösterdin"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

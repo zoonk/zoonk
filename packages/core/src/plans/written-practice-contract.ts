@@ -13,18 +13,22 @@ import {
 import { writtenPartPointsSchema } from "../exams/scoring/written-points-contract";
 import { WRITTEN_CADENCES } from "./path/plan-state";
 
+const writtenVersionSchema = z.object({
+  criteria: z.object({ complete: z.int().nonnegative(), total: z.int().nonnegative() }).optional(),
+  decimals: writingDecimalsSchema.optional(),
+  range: writingRangeSchema.nullable(),
+});
+
 const writtenSubjectSchema = z.object({
   answers: z.array(
-    z.object({
+    writtenVersionSchema.extend({
       attemptId: uuidSchema(),
-      criteria: z
-        .object({ complete: z.int().nonnegative(), total: z.int().nonnegative() })
-        .optional(),
       date: z.iso.date(),
-      decimals: writingDecimalsSchema.optional(),
       estimatedLines: z.int().nonnegative().optional(),
+      latestRewrite: writtenVersionSchema
+        .optional()
+        .describe("The latest grade after feedback, excluded from the estimate"),
       lines: z.int().positive().nullable(),
-      range: writingRangeSchema.nullable(),
       taskKey: z.string(),
       title: z.string(),
       unit: writingUnitSchema.optional(),

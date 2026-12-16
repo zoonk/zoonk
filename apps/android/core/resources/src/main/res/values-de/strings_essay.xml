@@ -3,6 +3,7 @@
 {
   "essay_about_lines": "89d59e7c361b6b4239900b8346e4c1dfc92ce7bdda61a453d26398a8dd5b09eb",
   "essay_about_time": "44f97918fa726083c9829e469e00215796e1394e62af94562f8d4312986d3511",
+  "essay_after_feedback": "573f17d88299d9a1e7cd633ccfacf45da99771bdda1d900689d73bc9d890b4a3",
   "essay_back_on": "5d7c2f20a800d165cd2237ea59c5a84566cd78fc894e36d21015aec8cfb315bf",
   "essay_back_to_today": "83257d5ad8eb42173f286a6f02436193672bd306dbcec3056a281dccc1518056",
   "essay_back_tomorrow": "d5eb28bff98f832a4055ef31a53836573080c298c626516afbf1433c3b66fe12",
@@ -18,7 +19,7 @@
   "essay_content": "8a379a46dbb0e23acd71ebe5c8aae7992d558f325cee5320cca7969b48322f22",
   "essay_continue": "bc7cdfb7cd38ef06c68fb4c00dc1a957f1e60f531901367724a0438ce68eaee5",
   "essay_criteria": "3a8f2acf121eb2956dfc264182b140aa84fcb916f8ff3a986aebd9c321a8ad12",
-  "essay_criteria_complete": "dcf5f7d695eac6e9f5a206290feafdcdee4c31f80fe5b62636cdb35a607b4bd0",
+  "essay_criteria_complete": "0d7eb2425a9eec81be8e79d95734f02e63adb4b93b8e5950c80a62bcf9217c25",
   "essay_criteria_from_notice": "a37b68604d4efeb866f2becdb65a9bee5247ac0ff1778a392928effb8a010923",
   "essay_criteria_from_notice_practice_key": "5cc0c71f36ad1df574106e3b7fbf8e968198e6619906a63fc6fad342c65e3b78",
   "essay_criteria_not_counted": "a9160d3e2ae5570125fcdd4ccb07a0b16d46b6a8efd3456fc20bd9a9d6352c3f",
@@ -27,7 +28,7 @@
   "essay_estimated_score": "468f292db1e14bae7d29ff14778770c144e08e4ad0a9ef2f5dda43bc300ce10f",
   "essay_exercise_failed": "f6ec0360e92f3871bd31ddd8a579f306ec1e574d6906ea081d1b3f10b416492b",
   "essay_finish_failed": "33b8d26aab44f88bd55ba5d73bdf71171203eb03df502f6be37018fe37186e7a",
-  "essay_fixed": "d1851288d4bf63df11f39cf9bb4eb51c989d338c96c019e29032f902a81aacc3",
+  "essay_first_draft": "2dccdad32897b4fa867b47eb66e939b4ee9a5f601a154078fb4d88197815d9f9",
   "essay_for_example": "0fb360513a3e3f174d79b93dbe085bd871327d314ceda050462c5e9ccf00297e",
   "essay_from_notice": "3f45524eda4d993310a928bf8cb200dad225371c3069e2568dec2a9c31eb6eb4",
   "essay_from_notice_practice_key": "2901b6d430fd39a671540ef6a2a7d43a93253c37366f2cd97d43628d2951ec76",
@@ -40,6 +41,7 @@
   "essay_grading": "f725ff98db7b5f5e387501c44431c428aded4b5b6f80fdf2b521d5018b7fc7f9",
   "essay_grading_criteria": "45429a4ff80b0f0b9ad9a180f91ba3d08d4d04ca275108145d219bc96fc7e629",
   "essay_grading_slow": "7933ce2421d930a1c127547d7cd81da1135b801d3910ce88372082ab2b0c033b",
+  "essay_improved": "b4b49219a2a3cd511b0db4cf1d77a2333181e223b1a2c2e4fb86c90ff092cf2b",
   "essay_judged_on": "9fb9b6477e7438b72803f6d830953a02c71ca6857701bdd4b9b564d3b52a405f",
   "essay_keep_writing": "288583ef1a26e57f36c601f61909d393200f3592d2131625d7f725857b873641",
   "essay_language_errors": "7f40aa16aee4c13c3b7f492ed965f181a8d12e64cd9b083ca3f0c339ce21d940",
@@ -61,7 +63,6 @@
   "essay_minus_range": "c49ac3c41c0658cacd2efad7da0bb27b20c8c0587b6e3130b4764fa314c10be7",
   "essay_next_step": "393843763bdf51473e8375e5970829844693fcc3b0a4e081c9df8ccbcd751958",
   "essay_no_more_grading": "e2b92948839bc127aa826ade8a02d52be071d4a807a54fe4412c53a69415701b",
-  "essay_no_points_in_notice": "07afa113e9854da0ca193d141e2d7b26b4d2e15ba7218d8b7bd15ec6f69c9181",
   "essay_not_measured": "4595c037b7ed75bcbb7a6f7797b6422b46461f407543f77cb3a1ee12ef530e01",
   "essay_not_saved": "2c1ccd4dc9b5e4742478f933e3035278d0ed03f5d8cfa74185205573fed4f40c",
   "essay_nothing_left": "8cac855df905c7feedab9b168b432db4955f2cb584c3c15f41fcac1c4e1328d5",
@@ -248,7 +249,9 @@
     <string name="essay_minus_range">−%1$s bis −%2$s</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s bis −%2$s</string>
-    <string name="essay_fixed">Verbessert: %1$s</string>
+    <string name="essay_improved">Du hast dich verbessert</string>
+    <string name="essay_after_feedback">Nach dem Feedback</string>
+    <string name="essay_first_draft">Erster Entwurf</string>
     <string name="essay_still_to_work_on">Noch zu verbessern: %1$s</string>
     <string name="essay_next_step">Nächster Schritt</string>
     <string name="essay_what_to_rewrite">Was du überarbeiten kannst</string>
@@ -275,8 +278,8 @@
     <string name="essay_zero_identification_title">Lass alles weg, woran man dich erkennen kann</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
-        <item quantity="one">%1$d von %2$d Kriterium erfüllt</item>
-        <item quantity="other">%1$d von %2$d Kriterien erfüllt</item>
+        <item quantity="one">%1$s von %2$d Kriterium erfüllt</item>
+        <item quantity="other">%1$s von %2$d Kriterien erfüllt</item>
     </plurals>
     <string name="essay_criteria">Kriterien</string>
     <!-- A criterion of a written answer fully met. -->
@@ -287,7 +290,6 @@
     <string name="essay_level_partial">Teilweise</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Fehlt</string>
-    <string name="essay_no_points_in_notice">In der Prüfungsbeschreibung steht nicht, wie viele Punkte die einzelnen Kriterien wert sind.</string>
     <string name="essay_criteria_from_notice">Kriterien und Punkte aus der Prüfungsbeschreibung.</string>
     <string name="essay_criteria_from_notice_practice_key">Kriterien und Punkte aus der Prüfungsbeschreibung. Den Lösungsschlüssel haben wir zum Üben erstellt.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -31,6 +34,7 @@ import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
 import com.zoonk.android.feature.writing.minimumLine
+import com.zoonk.android.feature.writing.minimumPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.feature.writing.readableMinimum
@@ -92,20 +96,19 @@ internal fun LazyListScope.subjectWritten(
                     val estimated = answer.estimatedLines?.toInt()
                     val versions = answer.versions.toInt()
                     val criteria = answer.criteria?.takeIf { answer.range == null }
+                    val rewrite = answer.latestRewrite
                     ListRow(
                         headline = { Text(answer.title) },
                         onClick = { openAnswer(answer.attemptId) },
                         supporting = {
                             // A levels answer's result is its own line: as a trailing value it would squeeze the title on a phone.
                             criteria?.let {
-                                Text(
-                                    pluralStringResource(
-                                        R.plurals.essay_criteria_complete,
-                                        it.total.toInt(),
-                                        it.complete.toInt(),
-                                        it.total.toInt(),
-                                    ),
-                                )
+                                VersionScores(
+                                    first = it.complete.toString(),
+                                    after = rewrite?.criteria?.complete?.toString(),
+                                ) { complete ->
+                                    pluralStringResource(R.plurals.essay_criteria_complete, it.total.toInt(), complete, it.total.toInt())
+                                }
                             }
                             Text(
                                 factsLine(
@@ -144,8 +147,12 @@ internal fun LazyListScope.subjectWritten(
                         meta =
                             answer.range?.let {
                                 {
-                                    Text(
-                                        pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0),
+                                    VersionScores(
+                                        first = pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0),
+                                        after =
+                                            rewrite?.range?.let { after ->
+                                                pointsRange(after.low, after.high, rewrite.decimals?.toInt() ?: 0)
+                                            },
                                         style = MaterialTheme.zoonkType.data,
                                     )
                                 }
@@ -155,6 +162,25 @@ internal fun LazyListScope.subjectWritten(
             }
         }
     }
+}
+
+/** "2 → 21": the first draft, then its latest rewrite. TalkBack hears which is which. */
+@Composable
+private fun VersionScores(
+    first: String,
+    after: String?,
+    style: TextStyle = LocalTextStyle.current,
+    format: @Composable (String) -> String = { it },
+) {
+    if (after == null) {
+        Text(format(first), style = style)
+        return
+    }
+
+    val said =
+        "${stringResource(R.string.essay_first_draft)}: ${format(first)}. " +
+            "${stringResource(R.string.essay_after_feedback)}: ${format(after)}"
+    Text(format("$first → $after"), Modifier.semantics { contentDescription = said }, style = style)
 }
 
 /**
@@ -217,35 +243,48 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (range != null && max != null) {
+            if (range != null) {
                 PointsReadout(range.low, range.high, max, decimals = decimals)
             } else {
                 Text(stringResource(R.string.essay_not_measured), style = MaterialTheme.typography.titleLarge)
             }
             max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = share) }
-            minimumLine?.let {
-                if (range != null) {
-                    MinimumLegend(it)
-                } else {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            val hasVerdict = points.standing == WrittenPartPoints.Standing.MET || points.standing == WrittenPartPoints.Standing.UNMEASURED
+            when {
+                range != null && hasVerdict && points.minimumPoints() != null -> {
+                    WrittenStandingLine(points)
+                }
+
+                minimumLine != null && range != null -> {
+                    MinimumLegend(minimumLine)
+                }
+
+                minimumLine != null -> {
+                    Text(
+                        minimumLine,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
-            WrittenStandingLine(points)
         }
-        Column {
-            points.tasks.forEachIndexed { index, task ->
-                if (index > 0) HorizontalDivider()
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        writingTaskName(task.writingTask?.toName(), task.name),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
+        // One question is the part itself, and with none measured the headline already says so.
+        if (points.tasks.size > 1 && points.tasks.any { it.range != null }) {
+            Column {
+                points.tasks.forEachIndexed { index, task ->
+                    if (index > 0) HorizontalDivider()
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            writingTaskName(task.writingTask?.toName(), task.name),
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
+                    }
                 }
             }
         }

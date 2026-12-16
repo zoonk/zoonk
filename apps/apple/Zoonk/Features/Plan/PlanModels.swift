@@ -167,12 +167,19 @@ struct GoalPlan: Decodable, Equatable, Sendable {
           let total: Int
         }
 
+        struct Rewrite: Decodable, Equatable, Sendable {
+          let criteria: Criteria?
+          let decimals: Int?
+          let range: WritingRange?
+        }
+
         let attemptId: String
         let criteria: Criteria?
         let date: String
         let decimals: Int?
         /// The server's count of the lines sent; nil on answers from before it was counted.
         let estimatedLines: Int?
+        let latestRewrite: Rewrite?
         let lines: Int?
         let range: WritingRange?
         let taskKey: String

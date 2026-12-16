@@ -12835,6 +12835,18 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "전체 {lines}줄 중 약 {used}줄"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "초안"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "피드백 후"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
@@ -13281,11 +13293,6 @@ msgid "Keep this one"
 msgstr "이 버전 유지"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "kkwwJK"
-msgid "The exam notice doesn’t say how many points each criterion is worth."
-msgstr "시험 공고에 각 기준의 배점이 나와 있지 않아요."
-
-#: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"
 msgid "Graded by level. A points estimate isn’t available for this answer yet."
 msgstr "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
@@ -13562,9 +13569,9 @@ msgid "Since your last version"
 msgstr "이전 답안과 비교"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "수정됨: {criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "개선한 점"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

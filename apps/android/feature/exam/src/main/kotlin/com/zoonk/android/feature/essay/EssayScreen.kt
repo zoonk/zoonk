@@ -115,6 +115,7 @@ import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Essay
+import com.zoonk.api.models.EssayDraftsInner
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -794,7 +795,7 @@ private fun StatusLine(
 internal fun WritingResultScreen(
     essay: Essay,
     ui: EssayUi,
-    latest: GradedAnswer,
+    latest: EssayDraftsInner,
     finishing: Boolean,
     finishFailures: Int,
     viewModel: EssayViewModel,
@@ -866,7 +867,15 @@ internal fun WritingResultScreen(
     ) { padding ->
         CompositionLocalProvider(LocalStepHeading provides heading) {
             RunColumn(Modifier.padding(padding)) {
-                if (grade != null) WritingResultView(grade, essay.writing, latest.text)
+                if (grade != null) {
+                    val firstDraft =
+                        ui.results
+                            ?.takeIf { it.size > 1 }
+                            ?.last()
+                            ?.grade
+                            ?.toGrade()
+                    WritingResultView(grade, essay.writing, latest.text, firstDraft = firstDraft)
+                }
             }
         }
     }

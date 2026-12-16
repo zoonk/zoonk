@@ -149,21 +149,56 @@ function useLineFact() {
   };
 }
 
-/** A levels answer's result: how many criteria are complete. A points answer shows its range instead. */
-function useCriteriaResult() {
+type Versions = { after: string | null; first: string };
+
+/** An answer's result, and its latest rewrite's when both were graded the same way. */
+function useAnswerVersions() {
+  const formatRange = useFormatPointsRange();
+
+  return function answerVersions({ criteria, decimals, latestRewrite, range }: WrittenAnswer): {
+    criteria: Versions | null;
+    points: Versions | null;
+  } {
+    const rewrite = latestRewrite ?? null;
+
+    return {
+      criteria:
+        criteria && !range
+          ? {
+              after: rewrite?.criteria ? String(rewrite.criteria.complete) : null,
+              first: String(criteria.complete),
+            }
+          : null,
+      points: range && {
+        after: rewrite?.range ? formatRange(rewrite.range, { decimals: rewrite.decimals }) : null,
+        first: formatRange(range, { decimals }),
+      },
+    };
+  };
+}
+
+/** "2 → 21": the first draft, then its latest rewrite. Screen readers hear which is which. */
+function VersionScores({
+  format,
+  versions: { after, first },
+}: {
+  format: (score: string) => string;
+  versions: Versions;
+}) {
   const t = useExtracted();
 
-  return function criteriaResult({ criteria, range }: WrittenAnswer): string | null {
-    return criteria && !range
-      ? t({
-          description:
-            "A past written answer graded by level: how many of its criteria were fully met, out of all of them.",
-          message:
-            "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}",
-          values: { complete: String(criteria.complete), total: criteria.total },
-        })
-      : null;
-  };
+  if (after === null) {
+    return format(first);
+  }
+
+  return (
+    <>
+      <span aria-hidden="true">{format(`${first} → ${after}`)}</span>
+      <span className="sr-only">
+        {`${t("First draft")}: ${format(first)}. ${t("After feedback")}: ${format(after)}`}
+      </span>
+    </>
+  );
 }
 
 function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
@@ -171,8 +206,7 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
   const formatDate = useFormatIsoDate();
   const lineFact = useLineFact();
   const writingTitle = useWritingTaskTitle();
-  const formatRange = useFormatPointsRange();
-  const criteriaResult = useCriteriaResult()(answer);
+  const versions = useAnswerVersions()(answer);
 
   return (
     <ListRowLink href={href}>
@@ -180,7 +214,22 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
         <ListRowContent>
           <ListRowTitle>{answer.title}</ListRowTitle>
           {/* Its own line: as a trailing value it would squeeze the title on a phone. */}
-          {criteriaResult && <ListRowDescription>{criteriaResult}</ListRowDescription>}
+          {versions.criteria && (
+            <ListRowDescription>
+              <VersionScores
+                format={(complete) =>
+                  t({
+                    description:
+                      "A past written answer graded by level: how many of its criteria were fully met, out of all of them.",
+                    message:
+                      "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}",
+                    values: { complete, total: answer.criteria?.total ?? 0 },
+                  })
+                }
+                versions={versions.criteria}
+              />
+            </ListRowDescription>
+          )}
           <ListRowDescription>
             <FactSegments
               facts={[
@@ -195,9 +244,9 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
             />
           </ListRowDescription>
         </ListRowContent>
-        {answer.range && (
+        {versions.points && (
           <ListRowTrailing className="font-mono text-xs">
-            {formatRange(answer.range, { decimals: answer.decimals })}
+            <VersionScores format={String} versions={versions.points} />
           </ListRowTrailing>
         )}
       </ListRowBody>

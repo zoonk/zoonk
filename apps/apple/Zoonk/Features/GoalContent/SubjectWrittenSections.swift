@@ -43,6 +43,11 @@ private struct SubjectWrittenPoints: View {
   let points: WrittenPartPoints
   let decimals: Int?
 
+  /// One question is the part itself, and with none measured the headline already says so.
+  private var showsTasks: Bool {
+    points.tasks.count > 1 && points.tasks.contains { $0.range != nil }
+  }
+
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
@@ -50,8 +55,8 @@ private struct SubjectWrittenPoints: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
-        if let range = points.range, let max = points.max {
-          PointsReadout(range: range, max: max, decimals: decimals)
+        if let range = points.range {
+          PointsReadout(range: range, max: points.max, decimals: decimals)
         } else {
           Text("Not measured yet", tableName: "Plan")
             .typeStyle(.stepHeading)
@@ -63,7 +68,12 @@ private struct SubjectWrittenPoints: View {
           RangeBar(range: points.range, max: max, minimum: minimum)
         }
 
-        if let minimum = points.minimum {
+        if points.range != nil, points.minimumPoints != nil,
+          points.standing == .met || points.standing == .unmeasured
+        {
+          WrittenStandingLine(part: points)
+            .typeStyle(.note)
+        } else if let minimum = points.minimum {
           let text = Text(minimumText(minimum, max: points.max))
 
           if points.range != nil {
@@ -72,13 +82,10 @@ private struct SubjectWrittenPoints: View {
             text.typeStyle(.note).foregroundStyle(.mutedForeground)
           }
         }
-
-        WrittenStandingLine(part: points)
-          .typeStyle(.note)
       }
       .padding(.vertical, 4)
 
-      ForEach(points.tasks) { task in
+      ForEach(showsTasks ? points.tasks : []) { task in
         LabeledContent {
           if let range = task.range, let max = task.max {
             Text(verbatim: WritingLabels.range(range, of: max, decimals: decimals))
@@ -202,13 +209,17 @@ private struct SubjectWrittenAnswers: View {
             router.open(.writingAnswer(attemptId: answer.attemptId))
           } label: {
             ListRow(
-              Text(answer.title), description: criteriaResult(answer).map { Text($0) },
+              Text(answer.title),
+              description: criteriaResult(answer).map { result in
+                Text(result.shown).accessibilityLabel(result.said)
+              },
               descriptionFacts: facts(answer)
             ) {
               EmptyView()
             } trailing: {
-              if let range = answer.range {
-                Text(verbatim: WritingLabels.range(range, decimals: answer.decimals))
+              if let result = pointsResult(answer) {
+                Text(verbatim: result.shown)
+                  .accessibilityLabel(result.said)
                   .typeStyle(.data)
                   .foregroundStyle(Color(.foreground))
               }
@@ -242,15 +253,46 @@ private struct SubjectWrittenAnswers: View {
     }
   }
 
+  private typealias Answer = GoalPlan.WrittenPractice.Subject.Answer
+
+  private func pointsResult(_ answer: Answer) -> (shown: String, said: String)? {
+    guard let range = answer.range else { return nil }
+
+    return versions(
+      first: WritingLabels.range(range, decimals: answer.decimals),
+      after: answer.latestRewrite.flatMap { rewrite in
+        rewrite.range.map { WritingLabels.range($0, decimals: rewrite.decimals) }
+      })
+  }
+
   /// A levels answer's result, on its own line: as a trailing value it would squeeze the title.
-  private func criteriaResult(_ answer: GoalPlan.WrittenPractice.Subject.Answer) -> String? {
+  private func criteriaResult(_ answer: Answer) -> (shown: String, said: String)? {
     guard let criteria = answer.criteria, answer.range == nil else { return nil }
 
-    return String(
-      localized: "\(String(criteria.complete)) of \(criteria.total) criteria complete",
-      table: "Plan",
-      comment:
-        "A past written answer graded by level: how many of its criteria were fully met, out of all of them."
+    return versions(
+      first: String(criteria.complete),
+      after: answer.latestRewrite?.criteria.map { String($0.complete) }
+    ) { complete in
+      String(
+        localized: "\(complete) of \(criteria.total) criteria complete",
+        table: "Plan",
+        comment:
+          "A past written answer graded by level: how many of its criteria were fully met, out of all of them."
+      )
+    }
+  }
+
+  /// "2 → 21": the first draft, then its latest rewrite. VoiceOver hears which is which.
+  private func versions(
+    first: String, after: String?, format: (String) -> String = { $0 }
+  ) -> (shown: String, said: String) {
+    guard let after else { return (format(first), format(first)) }
+
+    let firstDraft = String(localized: "First draft", table: "Essay")
+    let afterFeedback = String(localized: "After feedback", table: "Essay")
+    return (
+      format("\(first) → \(after)"),
+      "\(firstDraft): \(format(first)). \(afterFeedback): \(format(after))"
     )
   }
 

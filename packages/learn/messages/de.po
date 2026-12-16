@@ -12835,6 +12835,18 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "etwa {used} von {lines} Zeilen"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "Erster Entwurf"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "Nach dem Feedback"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
@@ -13281,11 +13293,6 @@ msgid "Keep this one"
 msgstr "Diese Version behalten"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "kkwwJK"
-msgid "The exam notice doesn’t say how many points each criterion is worth."
-msgstr "In der Prüfungsbeschreibung steht nicht, wie viele Punkte die einzelnen Kriterien wert sind."
-
-#: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"
 msgid "Graded by level. A points estimate isn’t available for this answer yet."
 msgstr "Nach Level bewertet. Für diese Antwort gibt es noch keine Punktschätzung."
@@ -13562,9 +13569,9 @@ msgid "Since your last version"
 msgstr "Seit deiner letzten Version"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "Verbessert: {criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "Du hast dich verbessert"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

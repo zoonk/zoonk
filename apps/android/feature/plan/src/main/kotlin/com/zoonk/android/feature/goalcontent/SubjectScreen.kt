@@ -258,8 +258,8 @@ internal fun SubjectPage(
         onBack = actions.back,
         hero = { SubjectHero(syllabus, subject, written) },
         aside =
-            if (written != null || subject.hasDetails) {
-                { SubjectAside(syllabus, subject, today, written) }
+            if (written != null || subject.hasDetails(written)) {
+                { SubjectAside(syllabus, subject, written) }
             } else {
                 null
             },
@@ -280,9 +280,7 @@ internal fun SubjectPage(
 
         subjectChapters(subject, today, actions)
 
-        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions) }
-
-        item(key = "written", contentType = "written") { SubjectWrittenPractice(syllabus, subject, writes, actions) }
+        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions, writes) }
 
         subjectMatrix(subject.matrix)
     }

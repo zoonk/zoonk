@@ -367,7 +367,9 @@ private struct EssayContent: View {
 
   private func resultPage(_ answer: WritingAnswer) -> some View {
     ZoonkList {
-      WritingResultSections(grade: answer.grade, prompt: essay.writing, text: answer.text)
+      WritingResultSections(
+        grade: answer.grade, prompt: essay.writing, text: answer.text,
+        firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil)
     }
     .bottomBar(note: resultNote) {
       if essay.isClosed {

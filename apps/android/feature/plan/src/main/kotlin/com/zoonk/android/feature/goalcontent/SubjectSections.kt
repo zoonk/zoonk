@@ -214,36 +214,14 @@ private fun SaveFailed() {
     )
 }
 
-/** When the exam's written tests are practiced, on a written test's own page while the plan teaches it. */
-@Composable
-internal fun SubjectWrittenPractice(
-    syllabus: PathSyllabus,
-    subject: PathSyllabusSubject,
-    writes: SubjectWrites,
-    actions: SubjectActions,
-) {
-    val practice = syllabus.writtenPractice ?: return
-    if (subject.isExtra || subject.notPlannedReason?.value != null || subject.areas.none { it in practice.parts }) return
-
-    WrittenCadenceChoice(
-        practice = practice,
-        asked = writes.tappedCadence,
-        pending = writes.tappedCadence != null,
-        failed = writes.cadenceFailed,
-        onChange = actions.setCadence,
-        modifier = Modifier.padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp),
-    )
-}
-
-internal val PathSyllabusSubject.hasDetails: Boolean
-    get() = (questions ?: 0) > 0 || lessonsKnown > 0
+internal fun PathSyllabusSubject.hasDetails(written: WrittenPracticeSubjectsInner?): Boolean =
+    (written == null && (questions ?: 0) > 0) || lessonsKnown > 0
 
 /** Main's subject aside, from 72rem: a written part's standing and the subject's details. */
 @Composable
 internal fun ColumnScope.SubjectAside(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
-    today: LocalDate,
     written: WrittenPracticeSubjectsInner? = null,
 ) {
     // A written test leads with where it stands in points or levels: lessons are a small part of its time.
@@ -251,8 +229,8 @@ internal fun ColumnScope.SubjectAside(
         WrittenStanding(written)
     }
 
-    if (subject.hasDetails) {
-        AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, today) }
+    if (subject.hasDetails(written)) {
+        AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, written == null) }
     }
 }
 
@@ -260,12 +238,12 @@ internal fun ColumnScope.SubjectAside(
 private fun SubjectDetails(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
-    today: LocalDate,
+    showQuestions: Boolean,
 ) {
     val locale = currentLocale()
 
     fun number(value: Number) = formatNumber(value.toDouble(), locale)
-    val questions = subject.questions?.takeIf { it > 0 }
+    val questions = subject.questions?.takeIf { showQuestions && it > 0 }
     val edition = syllabus.questionsSource?.edition
 
     Column {
@@ -441,9 +419,14 @@ internal fun SubjectMore(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
     actions: SubjectActions,
+    writes: SubjectWrites,
 ) {
     val openMindMaps = actions.openMindMaps
-    if (openMindMaps == null && subject.topics.isEmpty()) return
+    val practice =
+        syllabus.writtenPractice?.takeIf { writing ->
+            !subject.isExtra && subject.notPlannedReason?.value == null && subject.areas.any { it in writing.parts }
+        }
+    if (openMindMaps == null && subject.topics.isEmpty() && practice == null) return
 
     Column(Modifier.padding(top = SECTION_GAP)) {
         openMindMaps?.let { open ->
@@ -456,6 +439,18 @@ internal fun SubjectMore(
         if (subject.topics.isNotEmpty()) {
             if (openMindMaps != null) ListDivider()
             TopicsRow(syllabus, subject, actions)
+        }
+        if (practice != null) {
+            if (openMindMaps != null || subject.topics.isNotEmpty()) ListDivider()
+            WrittenCadenceChoice(
+                practice = practice,
+                asked = writes.tappedCadence,
+                pending = writes.tappedCadence != null,
+                failed = writes.cadenceFailed,
+                onChange = actions.setCadence,
+                inList = true,
+            )
+            if (writes.cadenceFailed) SaveFailed()
         }
     }
 }

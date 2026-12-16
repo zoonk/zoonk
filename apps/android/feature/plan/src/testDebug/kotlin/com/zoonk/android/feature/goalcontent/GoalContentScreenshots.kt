@@ -292,7 +292,15 @@ class GoalContentScreenshots {
                 points = written.points.copy(range = null, standing = null, tasks = written.points.tasks.map { it.copy(range = null) }),
                 answers =
                     written.answers.map {
-                        it.copy(range = null, criteria = WrittenPracticeSubjectsInnerAnswersInnerCriteria(complete = 1L, total = 4L))
+                        it.copy(
+                            range = null,
+                            latestRewrite =
+                                it.latestRewrite?.copy(
+                                    range = null,
+                                    criteria = WrittenPracticeSubjectsInnerAnswersInnerCriteria(complete = 3L, total = 4L),
+                                ),
+                            criteria = WrittenPracticeSubjectsInnerAnswersInnerCriteria(complete = 1L, total = 4L),
+                        )
                     },
             )
 

@@ -104,6 +104,7 @@ private val writtenEssay =
       {"date":"2026-11-14","contentShare":0.6,"presentationShare":0.72,"errors":4},
       {"date":"2026-11-19","contentShare":0.64,"presentationShare":0.75,"errors":3}],
      "answers":[{"attemptId":"00000000-0000-4000-8000-0000000000c1","date":"2026-11-19","lines":30,"range":{"low":17,"high":19},
+       "latestRewrite":{"range":{"low":21,"high":21},"decimals":0},
        "taskKey":"short","title":"Transparency and access to information","versions":2,"estimatedLines":25,"decimals":0},
       {"attemptId":"00000000-0000-4000-8000-0000000000c2","date":"2026-11-14","lines":60,"range":{"low":37,"high":42},
        "taskKey":"long","title":"Accountability of public managers","versions":1,"estimatedLines":52,"decimals":0},

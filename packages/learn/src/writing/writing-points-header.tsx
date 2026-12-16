@@ -4,6 +4,7 @@ import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
+import { Eyebrow } from "../_components/eyebrow";
 import {
   LabeledStepTitle,
   StepCard,
@@ -38,8 +39,33 @@ function PartMinimum({
   );
 }
 
-function ScoreHeader({ children }: { children: React.ReactNode }) {
+function ScoreHeader({
+  children,
+  firstDraft,
+}: {
+  children: React.ReactNode;
+  firstDraft?: WritingResult;
+}) {
   const t = useExtracted();
+  const first = firstDraft?.kind === "points" ? firstDraft : null;
+
+  if (first || firstDraft?.zeroReason) {
+    return (
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+        <StepHeader>
+          <Eyebrow>{t("First draft")}</Eyebrow>
+          <PointsReadout
+            decimals={first?.decimals}
+            max={first?.max}
+            range={first?.total ?? { high: 0, low: 0 }}
+          />
+        </StepHeader>
+        <StepHeader>
+          <LabeledStepTitle label={t("After feedback")}>{children}</LabeledStepTitle>
+        </StepHeader>
+      </div>
+    );
+  }
 
   return (
     <StepHeader>
@@ -61,10 +87,10 @@ function ZeroRule({ reason }: { reason: string }) {
  * An answer graded in levels that breaks one of the exam's zero rules: the zero, then the rule in
  * the notice's words. With no scale, the zero stands alone.
  */
-export function ZeroHeader({ reason }: { reason: string }) {
+export function ZeroHeader({ firstDraft, reason }: { firstDraft?: WritingResult; reason: string }) {
   return (
     <StepCard className="items-stretch">
-      <ScoreHeader>
+      <ScoreHeader firstDraft={firstDraft}>
         <PointsReadout range={{ high: 0, low: 0 }} />
       </ScoreHeader>
       <ZeroRule reason={reason} />
@@ -74,10 +100,12 @@ export function ZeroHeader({ reason }: { reason: string }) {
 
 /** The total as a range on the question's scale, then what it's made of, so the parts never contradict it. */
 export function PointsHeader({
+  firstDraft,
   grade,
   prompt,
   text,
 }: {
+  firstDraft?: WritingResult;
   grade: Points;
   prompt: WritingPrompt;
   text: string;
@@ -93,7 +121,7 @@ export function PointsHeader({
 
   return (
     <StepCard className="items-stretch">
-      <ScoreHeader>
+      <ScoreHeader firstDraft={firstDraft}>
         <PointsReadout decimals={grade.decimals} max={grade.max} range={grade.total} />
       </ScoreHeader>
 

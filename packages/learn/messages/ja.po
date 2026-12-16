@@ -12835,6 +12835,18 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "全{lines}行のうち約{used}行"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "初稿"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "フィードバック後"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
@@ -13281,11 +13293,6 @@ msgid "Keep this one"
 msgstr "この内容を残す"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "kkwwJK"
-msgid "The exam notice doesn’t say how many points each criterion is worth."
-msgstr "試験要項には、各採点基準の配点が記載されていません。"
-
-#: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"
 msgid "Graded by level. A points estimate isn’t available for this answer yet."
 msgstr "レベル別に評価されています。この回答のポイントはまだ推定できません。"
@@ -13562,9 +13569,9 @@ msgid "Since your last version"
 msgstr "前回の答案から"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "改善した項目：{criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "改善した点"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

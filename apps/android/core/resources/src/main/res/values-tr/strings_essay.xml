@@ -3,6 +3,7 @@
 {
   "essay_about_lines": "8edec77f5f39ea75b1ef978232aa23a63fba4b0c926a5d0404d77ae615fe6ca3",
   "essay_about_time": "4d5640138d24ea2644e9008e2e0eb51322e2479a724d1025fd3656bfc8216375",
+  "essay_after_feedback": "63db73daa8a77034b8be60b3a9be238349bc2f8f8cf8508167775af72a9b1643",
   "essay_back_on": "8a42f07b12c5ea59c1aadf3b6220c94bf2dac32879f4b268161b21a856f511c0",
   "essay_back_to_today": "05f5e7bdec9461e9f938b1353d2e978f2fe18411197f2c935193e53546bc5295",
   "essay_back_tomorrow": "a9ffec964e4d5d0b797aca4098f424cf93e98fc69d9440423e9f7340645106d2",
@@ -18,7 +19,7 @@
   "essay_content": "055be29bcb468580aafa60eed4f5f90b848d0b21f9d60cd823142112f7fc5bc9",
   "essay_continue": "6a76dcccde5ac512f7a307ec89816de0459c5d57798ac9ca30714c76a995f6fb",
   "essay_criteria": "3fdd0ed672219a39a6535443cc48396ff325ad49fce5f6b4493c859baee941fd",
-  "essay_criteria_complete": "df32e2daaca548e9fc49fa23b8754269e3634c29b3df1831e8c27ab8091996b4",
+  "essay_criteria_complete": "729aec5dd2ec710354781feaed711863d23f0dec22273717f37440ff99aad76a",
   "essay_criteria_from_notice": "7621a90b8a38c93a2175f71d67de27591d54de7079dd2a565faa33e1fe446996",
   "essay_criteria_from_notice_practice_key": "cfbda53f0a502cd11b6c516e8904619cf339395766370dd514e5b25c1aba7ac9",
   "essay_criteria_not_counted": "cb6b3b6463e7dfde46b18e00478a7028eb004b778fbeab69548e856d850e980c",
@@ -27,7 +28,7 @@
   "essay_estimated_score": "df6e8ffac3e4cff9fed23a3f5521571ab390623ff8079b1866fa0a27a0ff59c4",
   "essay_exercise_failed": "c3d08f5b4fe6bd2fcb2bd8a08b300e0323dd566b7f4797a7da74fa5a1b57fa63",
   "essay_finish_failed": "7be4228f06e11ef8a3e65351c1233ba3830fa02d739b3f506c6fc6b367a2632c",
-  "essay_fixed": "da40d69cdde95a0fc09487402a3a6a77835510bf5d07b6115f997d9f7cca37f0",
+  "essay_first_draft": "3d2b41a378cf595bb841a04a125ee88461c1b52a873f4f668cee55b4516e41d4",
   "essay_for_example": "b3007d40b9b8f212c6b5be304a780696bb16afa60ae61b3d1e05b7727957ef2c",
   "essay_from_notice": "d91830f5dc57ba4133cfd1012444b7a86b15443c1c05b2edb0ed3783645f79ce",
   "essay_from_notice_practice_key": "7e8b81964258810e72f712886e5e37249d47ad2309e0a970f38f614ba2110858",
@@ -40,6 +41,7 @@
   "essay_grading": "2a5008f10aec6ddec33e511d64b993df83f63f44e7faf1c29096c5cad024acff",
   "essay_grading_criteria": "07b828e51872254c103965d36c92cc26123ab98e244bae32e3e708b97886e790",
   "essay_grading_slow": "e276ff862e2994d1cabd15b36bc450f378540f2fb3fa8aa810ab2f2301b2fa15",
+  "essay_improved": "6e4e1ac268b28fb2104499e850a84af525a47ad106c03f92b2edf7fe11a95209",
   "essay_judged_on": "9671f9defd732c13804b8593bfbdb06c3900d1a67ca551b66afdd7b8aa33909b",
   "essay_keep_writing": "b2de857194238bd5307b6d1fefeb4f21aa6233fd81b374472599942c90dc2750",
   "essay_language_errors": "bb42b3552e15119465f61ff4b0d92f6a0d4006ef74f06483a1e443b6977890ca",
@@ -61,7 +63,6 @@
   "essay_minus_range": "5e2a69bf458d6faa7dcf3e65792bdc642d715d4f0a6dff65ff7cc9fcbc2e83ce",
   "essay_next_step": "c99aca494c63df9f4f4ba2f16f459351b448e9e8ce334547afd8735309ae7137",
   "essay_no_more_grading": "8020e000b194e6db4c5b376ee87887f449be9d1856acc501cd2eb8ddf9462fef",
-  "essay_no_points_in_notice": "6371e9703a18b9d1201b39c202fc7fe5081c81e7fcf95d233fbafe49c713ef47",
   "essay_not_measured": "92b3f21fcd7fc300d5c0fbd64fcd9c808aeb88c9a2410580af007ad4a53b5305",
   "essay_not_saved": "25577e429f9ba78f9b6de2cc91fda2e3ff347881219b27398557f866115ab298",
   "essay_nothing_left": "cf5823fdc998ef5733617e89a3de0ffea12f81b59ab47bf962c04a82753de4ae",
@@ -248,7 +249,9 @@
     <string name="essay_minus_range">−%1$s ile −%2$s arası</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s ile −%2$s arası</string>
-    <string name="essay_fixed">Düzeltilenler: %1$s</string>
+    <string name="essay_improved">İlerleme gösterdin</string>
+    <string name="essay_after_feedback">Geri bildirimden sonra</string>
+    <string name="essay_first_draft">İlk taslak</string>
     <string name="essay_still_to_work_on">Üzerinde çalışılacaklar: %1$s</string>
     <string name="essay_next_step">Sonraki adım</string>
     <string name="essay_what_to_rewrite">Yeniden yazılacak kısım</string>
@@ -275,8 +278,8 @@
     <string name="essay_zero_identification_title">Seni tanıtabilecek şeyleri çıkar</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
-        <item quantity="one">%1$d / %2$d ölçüt tamamlandı</item>
-        <item quantity="other">%1$d / %2$d ölçüt tamamlandı</item>
+        <item quantity="one">%1$s / %2$d ölçüt tamamlandı</item>
+        <item quantity="other">%1$s / %2$d ölçüt tamamlandı</item>
     </plurals>
     <string name="essay_criteria">Ölçütler</string>
     <!-- A criterion of a written answer fully met. -->
@@ -287,7 +290,6 @@
     <string name="essay_level_partial">Kısmen</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Eksik</string>
-    <string name="essay_no_points_in_notice">Sınav ilanında her ölçütün kaç puan değerinde olduğu belirtilmiyor.</string>
     <string name="essay_criteria_from_notice">Sınav ilanındaki ölçütler ve puanlar.</string>
     <string name="essay_criteria_from_notice_practice_key">Sınav ilanındaki ölçütler ve puanlar. Cevap anahtarı bize ait, pratik yapman için hazırlandı.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->

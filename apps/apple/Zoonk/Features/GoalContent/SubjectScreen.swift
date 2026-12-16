@@ -96,12 +96,14 @@ private struct SubjectContent: View {
 
   var body: some View {
     PaneBeside(
-      isAvailable: written != nil || subject.hasDetails, paneEdge: .trailing, primaryShare: 0.55
+      isAvailable: written != nil || hasDetails, paneEdge: .trailing, primaryShare: 0.55
     ) {
       ZoonkList {
         writtenSections
-        if subject.hasDetails {
-          SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
+        if hasDetails {
+          SubjectDetails(
+            subject: subject, edition: syllabus.questionsSource?.edition,
+            showQuestions: written == nil)
         }
       }
     } content: { beside in
@@ -111,7 +113,6 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
-        cadenceSection
         matrixSection
       }
       .lonePage(!beside)
@@ -171,6 +172,10 @@ private struct SubjectContent: View {
       restoring.leave()
       cadenceChange.leave()
     }
+  }
+
+  private var hasDetails: Bool {
+    (written == nil && (subject.questions ?? 0) > 0) || subject.lessonsKnown > 0
   }
 
   private var written: GoalPlan.WrittenPractice.Subject? {
@@ -298,7 +303,7 @@ private struct SubjectContent: View {
   private var moreSection: some View {
     let mindMaps = learner.summary.value?.places.mindMaps == true
 
-    if mindMaps || !subject.topics.isEmpty {
+    if mindMaps || !subject.topics.isEmpty || cadencePractice != nil {
       Section {
         if mindMaps {
           Button {
@@ -324,6 +329,7 @@ private struct SubjectContent: View {
             .disclosureChevron()
           }
         }
+        if let practice = cadencePractice { cadenceRow(practice) }
       }
     }
   }
@@ -394,27 +400,29 @@ private struct SubjectContent: View {
 
   /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on a subject the
   /// plan teaches in one.
-  @ViewBuilder
-  private var cadenceSection: some View {
-    if let practice = syllabus.writtenPractice, !subject.isExtra, subject.notPlannedReason == nil,
+  private var cadencePractice: GoalPlan.WrittenPractice? {
+    guard let practice = syllabus.writtenPractice, !subject.isExtra,
+      subject.notPlannedReason == nil,
       subject.areas.contains(where: practice.parts.contains)
-    {
-      Section {
-        WrittenCadenceChoice(
-          practice: practice, asked: cadenceChange.isRunning ? askedCadence : nil
-        ) { cadence in
-          changeCadence(cadence)
-        }
+    else { return nil }
+    return practice
+  }
 
-        if cadenceChange.outcome == false {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn’t save. Try again.", table: "Plan",
-              comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
-          )
-          .listRowSeparator(.hidden)
-        }
-      }
+  @ViewBuilder
+  private func cadenceRow(_ practice: GoalPlan.WrittenPractice) -> some View {
+    WrittenCadenceChoice(
+      practice: practice, asked: cadenceChange.isRunning ? askedCadence : nil
+    ) { cadence in
+      changeCadence(cadence)
+    }
+
+    if cadenceChange.outcome == false {
+      FailureLine(
+        message: LocalizedStringResource(
+          "That didn’t save. Try again.", table: "Plan",
+          comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
+      )
+      .listRowSeparator(.hidden)
     }
   }
 
@@ -703,16 +711,13 @@ private struct SubjectReadouts: View {
   }
 }
 
-extension SyllabusSubject {
-  fileprivate var hasDetails: Bool { (questions ?? 0) > 0 || lessonsKnown > 0 }
-}
-
 private struct SubjectDetails: View {
   let subject: SyllabusSubject
   let edition: String?
+  let showQuestions: Bool
 
   var body: some View {
-    let questions = subject.questions ?? 0
+    let questions = showQuestions ? (subject.questions ?? 0) : 0
 
     Section {
       if questions > 0 {

@@ -46,7 +46,7 @@ final class WrittenStandingRenderTests: XCTestCase {
       "trueFalseLabels":"trueFalse","sizeSource":{"material":false,"questions":"notice","time":"notice"},\
       "scoreNotes":{"counts":"rawPoints","relative":false,"total":{"low":24,"high":28,"max":45},\
       "scale":{"max":100,"min":0,"passScore":36,"score":70,"range":{"low":68,"high":72}}},\
-      "result":{"areas":[],"blank":0,"correct":8,"minutesUsed":150,"plannedMinutes":235,"topics":[],\
+      "settling":false,"result":{"areas":[],"blank":0,"correct":8,"minutesUsed":150,"plannedMinutes":235,"topics":[],\
       "total":20,"unansweredAtTimeout":0,"points":{"asked":28,"earned":16,"max":28,"parts":[],\
       "unjudged":[],"written":[{"name":"Written test","max":17,"range":{"low":8,"high":12},"tasks":[]}]}}}
       """)
@@ -116,6 +116,18 @@ final class WrittenStandingRenderTests: XCTestCase {
         height: 420, to: folder.appending(path: "ios-subject-\(state.name).png"))
     }
 
+    let rewritten = try decode(
+      GoalPlan.WrittenPractice.Subject.self,
+      """
+      {"answers":[{"attemptId":"first","date":"2026-11-19","lines":30,"range":{"low":2,"high":2},\
+      "latestRewrite":{"range":{"low":21,"high":21}},\
+      "taskKey":"q1","title":"Internal and external control","versions":2}],\
+      "trend":[],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
+      """)
+    try await write(
+      ZoonkList { SubjectWrittenSections(written: rewritten) }.environment(AppRouter()),
+      height: 520, to: folder.appending(path: "ios-rewrite-history.png"))
+
     let cguPrompt = try decode(
       WritingPrompt.self,
       Self.prompt.replacingOccurrences(of: #""points":100"#, with: #""points":70"#))
@@ -132,6 +144,26 @@ final class WrittenStandingRenderTests: XCTestCase {
         "max":70,"decimals":0,"rows":[{"earned":\(total == 0 ? 0 : 14.67),"id":"c1","max":22,"decimals":0}],\
         "total":{"high":\(total),"low":\(total)},"zeroReason":\(zeroReason)}
         """)
+      if name == "points" {
+        var question = cguPrompt
+        question.points = 30
+        var first = grade
+        first.points?.total = WritingRange(high: 2, low: 2)
+        first.points?.max = 30
+        var latest = grade
+        latest.points?.max = 30
+        latest.points?.total = WritingRange(high: 21, low: 21)
+        latest.points?.content = WritingRange(high: 21, low: 21)
+        latest.points?.rows[0].earned = 21
+        latest.points?.rows[0].max = 30
+        latest.progress = .init(fixed: [], persists: ["c1"])
+        try await write(
+          ZoonkList {
+            WritingResultSections(
+              grade: latest, prompt: question, text: "Transparency matters.", firstDraft: first)
+          },
+          height: 850, to: folder.appending(path: "ios-rewrite.png"))
+      }
       try await write(
         ZoonkList {
           WritingResultSections(grade: grade, prompt: cguPrompt, text: "Transparency matters.")
