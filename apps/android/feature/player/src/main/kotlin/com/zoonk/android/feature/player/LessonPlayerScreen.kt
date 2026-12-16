@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -183,7 +182,6 @@ import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.revealPage
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
@@ -208,27 +206,6 @@ interface LessonPlayerExits {
     fun replace(route: AppRoute)
 }
 
-/** The column every screen of the lesson reads in, centered on wide windows. */
-@Composable
-internal fun LessonColumn(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Column(
-            modifier = Modifier.taskColumn(),
-            verticalArrangement = Arrangement.spacedBy(COLUMN_SPACING),
-            content = content,
-        )
-    }
-}
-
-/** For a screen with one decision, such as a gate or a wait. */
-@Composable
-fun LessonColumnBeforeFold(content: @Composable ColumnScope.() -> Unit) {
-    BeforeFold { beforeFold -> LessonColumn(beforeFold.padding(vertical = 24.dp), content) }
-}
-
 /**
  * A [LessonColumn] as tall as the view at least ([FillingColumn]). A page of a spread [align]s its
  * column toward the split, so on a very wide window the pages still meet there.
@@ -241,8 +218,6 @@ private fun StepColumn(
 ) {
     FillingColumn(modifier.wrapContentWidth(align).taskColumn(), COLUMN_SPACING, content)
 }
-
-private val COLUMN_SPACING = 20.dp
 
 @Composable
 fun LessonPlayer(
@@ -722,7 +697,9 @@ private fun Segments(
 }
 
 private const val SWIPE_DISTANCE = 96f
+
 private val STEP_PADDING = 16.dp
+
 private val REVEAL_MARGIN = 16.dp
 
 @Composable
@@ -1089,18 +1066,6 @@ private fun ActionBar(
         }
     }
 }
-
-fun PrimaryLabel.actionLabel(): Int =
-    when (this) {
-        PrimaryLabel.Check -> R.string.player_action_check
-        PrimaryLabel.Confirm -> R.string.player_action_confirm
-        PrimaryLabel.Continue -> R.string.player_action_continue
-        PrimaryLabel.NextStep -> R.string.player_action_next_step
-        PrimaryLabel.SeeAnswer -> R.string.player_action_see_answer
-        PrimaryLabel.SeeHowItWent -> R.string.player_action_see_how_it_went
-        PrimaryLabel.Start -> R.string.player_action_start
-        PrimaryLabel.TryAgain -> R.string.player_action_try_again
-    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

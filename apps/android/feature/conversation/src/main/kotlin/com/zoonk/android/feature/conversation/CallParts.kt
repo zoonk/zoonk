@@ -36,13 +36,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -50,9 +44,6 @@ import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
-import com.zoonk.android.ui.components.MarkStatus
-import com.zoonk.android.ui.components.MarkedLine
-import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.taskBarColumn
@@ -213,12 +204,6 @@ internal fun spokenAs(
     language: String,
 ) = withWords(template, inLanguage(text, language))
 
-/** Words in the language the learner studies, so TalkBack reads them in that language. */
-internal fun inLanguage(
-    text: String,
-    language: String,
-) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(text) } }
-
 @Composable
 internal fun CharacterRow(
     name: String,
@@ -281,28 +266,6 @@ internal fun Checklist(
                 done = met(objective.label),
                 description = objective.description.takeIf { describe },
             )
-        }
-    }
-}
-
-@Composable
-fun ChecklistRow(
-    label: AnnotatedString,
-    done: Boolean,
-    modifier: Modifier = Modifier,
-    description: String? = null,
-) {
-    val state = stringResource(if (done) R.string.conversation_goal_done else R.string.conversation_goal_not_yet)
-    MarkedLine(
-        firstLine = MaterialTheme.typography.bodyMedium,
-        mark = { StatusMark(if (done) MarkStatus.Done else MarkStatus.Todo) },
-        modifier = modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) { stateDescription = state },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            description?.let {
-                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
         }
     }
 }

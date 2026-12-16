@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -43,39 +42,10 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PathGoalUnderstandingStatus.UnclearReason
-
-@Composable
-internal fun OnboardingHeading(
-    title: String,
-    description: String? = null,
-    announceDescription: Boolean = false,
-    spokenTitle: String? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Each step swaps the whole screen: naming it as a pane makes TalkBack say which one arrived.
-        StepTitle(
-            title,
-            Modifier.pageTitle().semantics {
-                paneTitle = spokenTitle ?: title
-                spokenTitle?.let { contentDescription = it }
-            },
-        )
-        if (description != null) {
-            Text(
-                text = description,
-                modifier = if (announceDescription) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
 
 /**
  * Main's `OnboardingSubject`: the chip over a test's title, with where the learner is ([position]) on its own line under

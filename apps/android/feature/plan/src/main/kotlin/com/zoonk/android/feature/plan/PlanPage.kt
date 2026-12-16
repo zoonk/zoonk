@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -48,7 +47,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.OpeningDay
 import com.zoonk.android.ui.components.SuggestionLayout
@@ -327,7 +325,9 @@ internal fun PlanPage(
 private const val ADJUST = "adjust"
 
 private const val ADJUST_CHOICES = "choices"
+
 private const val ADJUST_AUDIENCE = "audience"
+
 private const val CHOOSE_FOCUS = "choose"
 
 /** Whether resuming asks first, which waits for the preview of what resuming changes; a failed preview asks. */
@@ -597,29 +597,6 @@ private fun ExamOverBar(
             onArchive = onArchive,
             onKeepStudying = { edits.change(PlanPart.FullCourse, keepStudying(true), PlanAsker.SaysFailure) },
         )
-    }
-}
-
-@Composable
-fun ActiveGoalsMenu(
-    goals: List<LearnerSummaryGoal>,
-    onSwitchGoal: (LearnerSummaryGoal) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
-        Button(onClick = { expanded = true }, modifier = modifier) { Text(stringResource(R.string.goal_switcher_your_goals)) }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            goals.filter { it.status == LearnerSummaryGoal.Status.ACTIVE && it.kind != LearnerSummaryGoal.Kind.EXPLAIN }.forEach { goal ->
-                DropdownMenuItem(
-                    text = { Text(goal.displayName) },
-                    onClick = {
-                        expanded = false
-                        onSwitchGoal(goal)
-                    },
-                )
-            }
-        }
     }
 }
 

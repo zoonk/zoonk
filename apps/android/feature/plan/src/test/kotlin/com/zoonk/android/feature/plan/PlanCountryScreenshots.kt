@@ -31,9 +31,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountryStore
 import com.zoonk.android.feature.country.LocalCountryCatalog
-import com.zoonk.android.feature.tutor.OfferSave
-import com.zoonk.android.feature.tutor.TutorOffer
-import com.zoonk.android.feature.tutor.TutorRoutes
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -44,8 +41,6 @@ import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfileSuggestedInner
 import com.zoonk.api.models.PathGoalExamCountry
-import com.zoonk.api.models.TutorToolOffer
-import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,7 +53,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.util.UUID
 
 /** Review screenshots of a goal's country on the Plan, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
@@ -224,18 +218,6 @@ class PlanCountryScreenshots {
         goal: LearnerSummaryGoal,
         general: LearnerSummaryGoal,
     ) {
-        val routes = TutorRoutes({}, {}, {}, {})
-
-        fun offer(kind: TutorToolOfferCountry.Kind) =
-            TutorToolOffer.TutorToolOfferCountryValue(
-                TutorToolOfferCountry(
-                    "PT",
-                    "Portugal",
-                    UUID.randomUUID(),
-                    kind,
-                    "pt",
-                ),
-            )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ContentCountryRow(
                 goal.editorState(plan()),
@@ -248,10 +230,6 @@ class PlanCountryScreenshots {
                 failed = false,
             )
             CountryFacts(general.editorState(plan()))
-            TutorOffer(offer(TutorToolOfferCountry.Kind.CONTENT_COUNTRY), routes, null, {})
-            TutorOffer(offer(TutorToolOfferCountry.Kind.CONTENT_COUNTRY), routes, OfferSave.Saved, {})
-            TutorOffer(offer(TutorToolOfferCountry.Kind.HOME_COUNTRY), routes, OfferSave.Failed, {})
-            TutorOffer(offer(TutorToolOfferCountry.Kind.HOME_COUNTRY), routes, OfferSave.Saved, {})
         }
     }
 

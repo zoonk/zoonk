@@ -1,16 +1,13 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,10 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -59,13 +53,10 @@ import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.theme.chip
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
-import java.net.URI
 
 internal val PAGE_PADDING = 16.dp
 
@@ -200,61 +191,6 @@ internal fun topicMarkWords(mark: TopicMark?): String? =
         is TopicMark.InProgress -> stringResource(R.string.goalcontent_topic_in_progress)
     }
 
-/** "Asked a lot": a few words on a soft amber tint, never color alone. */
-@Composable
-fun FrequencyChip(modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.goalcontent_asked_a_lot),
-        modifier =
-            modifier
-                .background(MaterialTheme.zoonk.warning.copy(alpha = CHIP_TINT_ALPHA), MaterialTheme.shapes.chip)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-        style = MaterialTheme.typography.labelMedium,
-        maxLines = 1,
-    )
-}
-
-/** Annotates [parts] found in [text] in order: links open their site, styles mark their words. */
-fun annotate(
-    text: String,
-    vararg parts: Pair<String, Any>,
-): AnnotatedString =
-    buildAnnotatedString {
-        var from = 0
-        val found =
-            parts
-                .mapNotNull { (words, how) -> text.indexOf(words).takeIf { it >= 0 && words.isNotEmpty() }?.let { Triple(it, words, how) } }
-                .sortedBy { it.first }
-        for ((start, words, how) in found) {
-            if (start < from) continue
-            append(text.substring(from, start))
-            when (how) {
-                is LinkTarget -> {
-                    withLink(LinkAnnotation.Url(how.url)) {
-                        append(words)
-                    }
-                }
-
-                is SpanStyle -> {
-                    withStyle(how) { append(words) }
-                }
-            }
-            from = start + words.length
-        }
-        append(text.substring(from))
-    }
-
-data class LinkTarget(
-    val url: String,
-)
-
-/** A source's site as people say it: "inep.gov.br". */
-fun sourceHost(url: String): String =
-    runCatching { URI(url).host }
-        .getOrNull()
-        ?.removePrefix("www.")
-        ?: url
-
 @Composable
 internal fun ContinueButton(
     started: Boolean,
@@ -314,9 +250,13 @@ internal fun WithPlanGoal(
 }
 
 private const val KNOWN_ALPHA = 0.7f
+
 private const val SMALL_MARK = 0.85f
+
 private const val MINUS_SHARE = 0.7f
+
 private const val MIN_RING_SHARE = 0.15
-private const val CHIP_TINT_ALPHA = 0.15f
+
 private val BAR_HEIGHT = 6.dp
+
 private val BAR_CORNER = 3.dp

@@ -48,6 +48,11 @@ const REASONS: Record<string, string> = {
     "The Checkout view model's own window holder, asked for when Play's sheet opens; no frame passes it.",
   "core/data SubscriptionStore.change(host)":
     "The PlusChanges view model's own window holder, asked for when Play's dialog opens; no frame passes it.",
+  "core/tutor TutorViewModel.applyOffer(write, saved)":
+    "Private: the view model's own write and the state it records once saved.",
+  "core/tutor TutorViewModel.lift(lifts)":
+    "Private: the view model's own test of which refusals lift, called before anything suspends.",
+  "core/tutor TutorViewModel.update(change)": "Private: the view model's own state change.",
   "feature/account PreferencesViewModel.save(write)": "Private: the view model's own write.",
   "feature/account RemindersViewModel.save(settle, write)":
     "Private: the view model's own write and its state reset after it.",
@@ -66,18 +71,11 @@ const REASONS: Record<string, string> = {
     "Called in the same frame, before anything suspends: it builds the goal's input.",
   "feature/onboarding StartGoalViewModel.update(transform)":
     "Private: the view model's own state change.",
-  "feature/onboarding UploadRequestViewModel.update(change)":
-    "Private: the view model's own state change.",
   "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",
   "feature/plan MemoryViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.saveGoal(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.update(transform)": "Private: the view model's own state change.",
-  "feature/plan TutorViewModel.applyOffer(write, saved)":
-    "Private: the view model's own write and the state it records once saved.",
-  "feature/plan TutorViewModel.lift(lifts)":
-    "Private: the view model's own test of which refusals lift, called before anything suspends.",
-  "feature/plan TutorViewModel.update(change)": "Private: the view model's own state change.",
   "feature/player LessonWritingViewModel.launchWork(block)":
     "Private: the view model's own work on its scope.",
   "feature/practice CheckpointViewModel.update(change)":
@@ -88,6 +86,8 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own state change.",
   "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
+  "feature/today UploadRequestViewModel.update(change)":
+    "Private: the view model's own state change.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");
