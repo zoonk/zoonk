@@ -28,7 +28,7 @@ export function ColumnScreen({
       <div className="sticky top-0 z-30 px-4 [--page-gutter:--spacing(4)]">
         <PageTopBar
           back={
-            <BackLink aria-label={BRAND_NAME} render={<Link href="/" />} tone="foreground">
+            <BackLink aria-label={BRAND_NAME} render={<Link href="/" />}>
               {BRAND_NAME}
             </BackLink>
           }

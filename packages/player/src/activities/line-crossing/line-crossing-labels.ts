@@ -126,7 +126,9 @@ function placeLineLabel({
     placed.every((other) => !touchesBox(box, other));
 
   const clearsAnswer = (box: LabelBox) =>
-    isInside(box, area) && requiredLines.every((line) => !touchesSegment(box, line));
+    box.left >= area.left + LABEL_GAP &&
+    isInside(box, area) &&
+    requiredLines.every((line) => !touchesSegment(box, line));
 
   const guides = marks.guides ?? [];
   const belongs = (box: LabelBox) => belongsWith(box, label.segment, marks.lines);

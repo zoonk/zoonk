@@ -10,7 +10,16 @@ struct LessonOption: Identifiable {
   var picture: LessonStepImage?
 }
 
+struct VisibleRightAnswer: PreferenceKey {
+  static let defaultValue: String? = nil
+  static func reduce(value: inout String?, nextValue: () -> String?) {
+    value = value ?? nextValue()
+  }
+}
+
 struct LessonOptionList: View {
+  @State private var visibleRightId: String?
+
   @Environment(\.lessonScreenHeight) private var screenHeight
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
 
@@ -64,6 +73,13 @@ struct LessonOptionList: View {
             select(option.id)
           }
           .practiceFocus(marker == 1 ? .answer : nil)
+          .onScrollVisibilityChange(threshold: 1) { visible in
+            if option.isCorrect == true { visibleRightId = visible ? option.id : nil }
+          }
+          .preference(
+            key: VisibleRightAnswer.self,
+            value: isChecked && visibleRightId == option.id && option.isCorrect == true
+              ? option.text : nil)
         }
       }
     }

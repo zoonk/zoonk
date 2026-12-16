@@ -8,6 +8,7 @@ import {
   levelTestProgressSchema,
   levelTestResultSchema,
 } from "./level-test-contract";
+import { countAsked } from "./level-test-rules";
 
 const attemptStateSchema = z.object({
   attempt: levelTestProgressSchema.optional(),
@@ -28,7 +29,7 @@ export function readLevelTestAttempts(goal: Pick<Goal, "details">) {
 function readOpenAttempt({ attempt }: ReturnType<typeof readLevelTestAttempts>) {
   return attempt?.attemptId && !attempt.result
     ? {
-        answered: attempt.answers.length,
+        answered: countAsked(attempt.answers),
         id: attempt.attemptId,
         testOutLevel: attempt.testOutLevel,
       }

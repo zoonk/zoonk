@@ -55,6 +55,7 @@ export async function prepareQuestionBlock({
     if (
       block.status === "active" &&
       block.kind !== "produce" &&
+      !payload.wordBoard &&
       itemIds.length > 0 &&
       (await countAskableQuestions({ db, itemIds })) === 0
     ) {

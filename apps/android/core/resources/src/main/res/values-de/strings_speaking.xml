@@ -25,10 +25,6 @@
   "speaking_tasks": "11af098887a8e2b8b822e5c812733c236264f84ff098af4cc924802a3a8dc35e",
   "speaking_title": "524f684f58e6b15be0f996f0178d5556e8067b443f6170242e6133d0d5101b0c",
   "speaking_writing_mock": "9a313de190942898dabe6b9ab7606db76f0030dac0fae665c27c144f185d3b20",
-  "speaking_writing_mock_line_1": "e4485fea044b376f4d829263aa6038abc55969e62fbf5b30f1b6571f49a3ed92",
-  "speaking_writing_mock_line_2": "78bfbc1218314b3a1bdb033f7affaa008d769e9cffd89ab6f8c48f8dd6323521",
-  "speaking_writing_mock_line_3": "7f085c15cc2ac481a1c44ce015209a192b80dd5ab41dbf93c0a0599dbd08836f",
-  "speaking_writing_mock_line_4": "463d83cfbaebb11a76dd960810d1de11be767808385b19605e370a49794078fa",
   "speaking_writing_mock_phase": "429fb3391c3dfa303a11540564d5cf8ef120bbb538fa4d6838285d110229e91f"
 }
 -->
@@ -66,8 +62,4 @@
     <string name="speaking_mock_failed">Die Probeprüfung ist nicht gestartet. Versuch es gleich noch einmal.</string>
     <string name="speaking_writing_mock">Wir erstellen deine Probeprüfung</string>
     <string name="speaking_writing_mock_phase">Wir erstellen den Leitfaden für die prüfende Person</string>
-    <string name="speaking_writing_mock_line_1">Wir wählen deine prüfende Person aus…</string>
-    <string name="speaking_writing_mock_line_2">Wir erstellen die Fragen für die prüfende Person…</string>
-    <string name="speaking_writing_mock_line_3">Wir stimmen die Teile auf etwa fünf Minuten ab…</string>
-    <string name="speaking_writing_mock_line_4">Wir ergänzen Formulierungen, die dir helfen können…</string>
 </resources>

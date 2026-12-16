@@ -1,7 +1,8 @@
 "use client";
 
-import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
+import { LABEL_FONT_SIZE, useChartSize } from "@zoonk/learn/visuals/_utils/use-chart-size";
 import { cn } from "@zoonk/ui/lib/utils";
+import { clamp } from "@zoonk/utils/clamp";
 import { type LinearScale, type NumericDomain, createLinearScale } from "@zoonk/utils/plot-scale";
 import { createContext, use } from "react";
 import { PLOT_DOT_RADIUS, PLOT_DOT_STROKE, PLOT_TICK_ROOM, TICK_GAP } from "../_utils/plot-ticks";
@@ -28,11 +29,19 @@ export function usePlotScales(): PlotScales {
   return scales;
 }
 
+const FULL_PLOT_WIDTH = 448;
+
+/** A narrow chart gives the caption and answer room, keeping the labels and handles at full size. */
+export function fitPlotHeight(height: number, minimum: number) {
+  return (width: number) => clamp(Math.round((height * width) / FULL_PLOT_WIDTH), minimum, height);
+}
+
 export function ActivityPlot({
   children,
   className,
   height: heightProp,
   padding = DEFAULT_PADDING,
+  scaleLabels = false,
   xDomain,
   xLabel,
   yDomain,
@@ -42,12 +51,14 @@ export function ActivityPlot({
   className?: string;
   height: number | ((width: number) => number);
   padding?: Partial<PlotPadding>;
+  scaleLabels?: boolean;
   xDomain: NumericDomain;
   xLabel?: string;
   yLabel?: string;
   yDomain: NumericDomain;
 }) {
-  const { ref, width } = useMeasuredWidth<HTMLDivElement>();
+  const chart = useChartSize({ measureBeforePaint: true });
+  const width = scaleLabels ? chart.width : chart.boxWidth;
   const inset = { ...DEFAULT_PADDING, ...padding };
   const height = typeof heightProp === "number" ? heightProp : heightProp(width);
 
@@ -60,9 +71,9 @@ export function ActivityPlot({
 
   return (
     <div
-      className={cn("flex w-full flex-col gap-1", className)}
+      className={cn("flex w-full flex-col gap-1 text-xs", className)}
       data-slot="activity-plot"
-      ref={ref}
+      ref={chart.ref}
     >
       {yLabel && (
         <ActivityCanvasLabel
@@ -75,9 +86,10 @@ export function ActivityPlot({
       )}
       <svg
         className="block overflow-visible text-xs tabular-nums select-none"
-        height={height}
+        height={scaleLabels ? height * chart.scale : height}
+        style={scaleLabels ? { fontSize: LABEL_FONT_SIZE } : undefined}
         viewBox={`0 0 ${width} ${height}`}
-        width={width}
+        width={chart.boxWidth}
       >
         <PlotContext value={scales}>{children}</PlotContext>
       </svg>

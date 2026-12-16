@@ -90,6 +90,7 @@ export async function loadNotice(
       details: goal.details,
       language: goal.language,
     }),
+    excluded: notice.excluded,
     fromMaterial,
     passMarks: getPassMarks({ language: goal.language, structure }),
     questionsSource,

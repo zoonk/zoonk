@@ -1,7 +1,6 @@
 package com.zoonk.android.ui.components
 
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +47,7 @@ fun ReadingText(
     val readingStyle = if (style.textAlign == TextAlign.Center) style.balanced() else style
     val paragraph = modifier.paragraphWidth(text, readingStyle, maxLines)
     val layout = if (drawMarks == null && drawOverlay == null) null else remember(text) { mutableStateOf<TextLayoutResult?>(null) }
-    Text(
+    LinkText(
         text,
         if (layout == null) {
             paragraph

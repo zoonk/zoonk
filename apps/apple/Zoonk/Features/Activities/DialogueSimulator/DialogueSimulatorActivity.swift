@@ -79,8 +79,7 @@ private struct DialogueCanvas: View {
         context.setAnswer(id == selectedId ? nil : .selection([id]))
       }
 
-      // Its room is held from the start, so it appears at the check without moving anything.
-      if let speak = audio.speak, let best = fields.replies.first(where: \.isBest) {
+      if isChecked, let speak = audio.speak, let best = fields.replies.first(where: \.isBest) {
         Button {
           Task { await speak(best.text, fields.language, nil, 1) }
         } label: {
@@ -92,9 +91,6 @@ private struct DialogueCanvas: View {
           }
         }
         .buttonStyle(.outline)
-        .opacity(isChecked ? 1 : 0)
-        .disabled(!isChecked)
-        .accessibilityHidden(!isChecked)
       }
     }
   }

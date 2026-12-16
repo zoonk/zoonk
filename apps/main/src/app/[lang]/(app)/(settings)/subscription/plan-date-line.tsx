@@ -26,7 +26,7 @@ function PlanDateSentence({ kind, moment }: { kind: PlanDateKind; moment: Date }
 }
 
 /**
- * The day Plus renews or ends, drawn large in the learner's zone, with the days left to it. Drawn
+ * The day Plus renews or ends, drawn large in the learner's zone, with a countdown only to an end. Drawn
  * in the browser, as every other date a learner reads.
  */
 export function PlanDateReadout({ kind, moment }: { kind: PlanDateKind; moment: Date }) {
@@ -56,7 +56,7 @@ export function PlanDateReadout({ kind, moment }: { kind: PlanDateKind; moment: 
         aria-hidden="true"
         className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
       >
-        <p className="flex items-baseline gap-2">
+        <p className="flex flex-wrap items-baseline gap-2">
           <span className={cn(QUANTITY_UNIT_CLASS, "text-base")}>{label}</span>
           <span className="text-readout text-5xl">
             {formatDate(moment, "row", { year: "never" })}
@@ -66,14 +66,16 @@ export function PlanDateReadout({ kind, moment }: { kind: PlanDateKind; moment: 
           </span>
         </p>
 
-        <p className="text-muted-foreground font-mono text-sm tabular-nums">
-          {t({
-            description:
-              "On the Plus card of the subscription page, beside the big date: how many days are left until it.",
-            message: "{count, plural, one {# day left} other {# days left}}",
-            values: { count: daysLeft },
-          })}
-        </p>
+        {kind !== "renews" && (
+          <p className="text-muted-foreground font-mono text-sm tabular-nums">
+            {t({
+              description:
+                "On the Plus card of the subscription page, beside the big date: how many days are left until it.",
+              message: "{count, plural, one {# day left} other {# days left}}",
+              values: { count: daysLeft },
+            })}
+          </p>
+        )}
       </div>
     </>
   );

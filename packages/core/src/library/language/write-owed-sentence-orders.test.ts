@@ -1,11 +1,131 @@
+import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { prisma } from "@zoonk/db";
 import { libraryLessonsFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { describe, expect, it } from "vitest";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
+import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
+import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import {
   generateSentenceOrderCandidates,
   listOwedSentenceOrders,
+  writeCheckedSentenceOrders,
 } from "./write-owed-sentence-orders";
+
+const PAY = { sentenceText: "I pay the rent", sentenceTranslation: "Eu pago o aluguel" };
+
+async function oweOrders({ lessonId, sentenceId }: { lessonId: string; sentenceId: string }) {
+  await prisma.lessonSentence.update({
+    data: { ordersOwedAt: new Date() },
+    where: { lessonId_sentenceId: { lessonId, sentenceId } },
+  });
+}
+
+function approveAll(sentenceKeep: boolean[], translationKeep: boolean[]) {
+  vi.mocked(checkSentenceOrders).mockResolvedValue({
+    data: { sentences: [{ sentenceKeep, translationKeep }] },
+    provenance: {} as never,
+    systemPrompt: "",
+    usage: {} as never,
+    userPrompt: "",
+  });
+}
+
+function candidatesFor({
+  lessonId,
+  otherOrders,
+  otherTranslationOrders,
+  sentenceId,
+}: {
+  lessonId: string;
+  otherOrders: string[];
+  otherTranslationOrders: string[];
+  sentenceId: string;
+}) {
+  return writeCheckedSentenceOrders({
+    candidates: {
+      candidates: [{ otherOrders, otherTranslationOrders }],
+      learnerLanguage: "pt",
+      sentences: [
+        {
+          distractors: ["are", "many"],
+          sentence: PAY.sentenceText,
+          sentenceId,
+          translation: PAY.sentenceTranslation,
+          translationDistractors: ["renda", "custa"],
+        },
+      ],
+      targetLanguage: "en",
+    },
+    lessonId,
+  });
+}
+
+describe(writeCheckedSentenceOrders, () => {
+  it("clears a saved mistake that the new answers accept, such as one without the pronoun", async () => {
+    const [user, { lesson, sentence, steps }] = await Promise.all([
+      userFixture(),
+      languageLessonFixture(PAY),
+    ]);
+
+    const stepId = steps.find((step) => step.kind === "listening")!.id;
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    mockSession(user.id);
+
+    await checkLessonStep({
+      input: {
+        answer: { arrangedWords: ["pago", "o", "aluguel"], kind: "listening" },
+        durationMs: 8000,
+        runId: run.id,
+        timeZone: "UTC",
+      },
+      stepId,
+    });
+
+    await expect(
+      prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+    ).resolves.toMatchObject({ status: "open" });
+
+    await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
+    approveAll([], [true]);
+
+    await candidatesFor({
+      lessonId: lesson.id,
+      otherOrders: [],
+      otherTranslationOrders: ["Pago o aluguel"],
+      sentenceId: sentence.id,
+    });
+
+    await expect(
+      prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+    ).resolves.toMatchObject({ status: "fixed" });
+  });
+
+  it("keeps a right answer an earlier run found when a new run misses it", async () => {
+    const { lesson, sentence } = await languageLessonFixture(PAY);
+    const where = { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } };
+
+    await prisma.lessonSentence.update({
+      data: { otherTranslationOrders: ["o aluguel Eu pago"] },
+      where,
+    });
+
+    await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
+    approveAll([], [true]);
+
+    await candidatesFor({
+      lessonId: lesson.id,
+      otherOrders: [],
+      otherTranslationOrders: ["Pago o aluguel"],
+      sentenceId: sentence.id,
+    });
+
+    await expect(prisma.lessonSentence.findUniqueOrThrow({ where })).resolves.toMatchObject({
+      otherTranslationOrders: ["pago o aluguel", "o aluguel Eu pago"],
+    });
+  });
+});
 
 describe(generateSentenceOrderCandidates, () => {
   it("does not schedule or spend attempts on an owed lesson without a target language", async () => {

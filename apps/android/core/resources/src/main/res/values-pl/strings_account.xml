@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "account_agreement": "5aef7e7df589da681d3476aa000351bb6475c2c8bb4feb15859e669c7de705e5",
+  "account_agreement": "a4f1b555bc18c93d19f69f8f089c87f03f61b5495b86f59e573d80d3a7aa7404",
   "account_change": "a0a42a3aa795682f6ddee76f159781cfcba14c48514c65e7d202e591fcb30d6c",
   "account_change_email": "4e062b348372afaf65ed0320b99eec8f17fc21a5541fa2af0bce14e803e58f26",
   "account_check_email_description": "0f991fcd65d432216c1a6021f4c74a5a2e4b61fdd926762f377b2ea9611d5d20",
   "account_check_email_title": "fb3a162bd926de2ca908ca96a8ecce834bb46a781a49042821320ac387521c81",
-  "account_code_label": "bd914820700b396611bfd1025f719f10bb62b7e00225d9d362c7a830590e75bb",
+  "account_code_label": "52ed6efc499b3ec9b4577d31aca8a401eb8308d0a16eeadad6218f9596121a42",
   "account_continue": "29e8b3b8bccced68feb43c1f52302cb6a0ed4d4a9f12a1125bebd8545018da4e",
-  "account_continue_with_apple": "db3f64de5dbb1a407c4e851e028fb190e2805f843dd70100e9a68d00ec6a2e45",
-  "account_continue_with_google": "b39223662b843ae1292810dec1d9bba88c34b2a2564787602cfae664a8baa346",
+  "account_continue_with_apple": "48ac6ab3df37fdfbcc57b23acdcd14c0acf0025cfc1bcde5cea9fe6898a50126",
+  "account_continue_with_google": "712f0e60b0924db6ec457032bc885a997c0c9a814aa200030e76d945e6c1325d",
   "account_did_not_get_it": "fc2dc6ed284bf25eb39313ad18445e50554e05a82f821d9b2eaeb0f999810969",
   "account_email": "3e8157ab894cfd27ae59d15fe836067c600cf06f9f5a8cd7d6467dc2c710d482",
   "account_email_placeholder": "398e87bfb948dce3bf46a59ce09dac37c575edcbe518157bb517cd684848056a",
-  "account_failure_code_expired": "4fff7b4d32e3b7081b113ffc2b3cbc7acdc7ecee933eaeee93d0c49ff6b55e9e",
-  "account_failure_code_locked": "8ddaec534cdeb50d04a79de3a3c017c2e4d73b98973d4a0376057a16bf9d0d9b",
+  "account_failure_code_expired": "2b78195223aae7964443d1735cf08c8244e083233c4a1222117211a637daf6ad",
+  "account_failure_code_locked": "608b671dac3df0c26c2f032e2be7a0464f08904f47da214dd3802548d8a163c7",
   "account_failure_disposable_email": "646a82ac1d677e62c40ae2e463c4ad61e3bea5cae307e5361916d70f80da9d74",
   "account_failure_invalid_email": "2835d7bf4f1f2e1f2b1cbdfff136c1cb687c9aed23e26a3c33983343a2e69e7d",
-  "account_failure_network": "edaf76323da3f363b7f0c92cf4315cf3e4d3889c7eff258652fffce605c963cf",
-  "account_failure_rate_limited": "b43c0430073ca5717e0b24d9169cce321e6e52cb4e48a84f093486c55e3697d0",
+  "account_failure_network": "1c868d4eacb469280baaf884988c1bafa0cc59cc07861eda97f4befba085f17a",
+  "account_failure_rate_limited": "bdd2a318d19d9f3e7cce17109065174a9ca901ca2f23d99d3c9ec49f9872d7d8",
   "account_failure_sign_in": "832205f4ea3385069d9f6777997734056b94d1d78396c9153986922829435199",
-  "account_failure_wrong_code": "732ca44d0112d6bfdcc52f35e3555bc7837d8ad086b57a42f5e72697cf9f29de",
+  "account_failure_wrong_code": "549346d4ad8dbc3c72f40c7779c1349fdf1ac2c7bb316074a1d46fa9e85e6b1b",
   "account_menu_create_account": "e73317386219b7fa86ce4ee556eec97ab39551665d1a5a1b14705c639f80e50a",
   "account_menu_help": "b1c1c5be45b586be1b07de9aab69f398f5de12638868bed0bb8c0c8d5ec5a373",
   "account_menu_log_out": "ff1f429372657457a4dd2e0d7b8613dc29b2e777abf11534596ee7b64c659434",
@@ -32,7 +32,7 @@
   "account_name_too_long": "50859025621593213cc448c74ba13555118cd7c301feb888ea68948c4b6893ca",
   "account_new_code_failed": "4ce90ea9af144aa9347712b4802278d71643ec73d96b2825fdf5eac5e0f6ad89",
   "account_new_code_sent": "12a575e7db168e38a17e4cf11c6a6e77bdad9293360c2de377476eaba83ee5c9",
-  "account_new_code_wait": "918f69c3a19597298642548d2957aab949919428989499f3b102e56a98c1702c",
+  "account_new_code_wait": "b2be7e48c7b797b99f9bf327f7ea4a39f7b37674c124e4ca2495506c6345c242",
   "account_or": "2f02de2f70c6cccba857ef3a0f77dcc1bcd480fc1f99d2b519d1730affcd2377",
   "account_privacy": "9c6c2ec2cf831df808fbbf237bd641bea6f81b4ccc84c843d15d9c454e9cc10b",
   "account_save_failed": "cd10b42bddc7a91ad84d04f5320cbdbe99df4bfff99a17f8aed835d76a26123c",
@@ -41,14 +41,16 @@
   "account_setup_title": "3d74310438976b55d115167ed72c0ede78ffaa5f14d60c6db435836256caa163",
   "account_sign_in_expired": "6b395c683d7537b3b85f9f2e40b8295beb000450d63d05f87333022e9f9b7016",
   "account_sign_in_title": "c0118a28af864deaa40ead5c871482c00f33b0db48b713f27fd59220e037f310",
-  "account_sign_out_failed": "c37f07f779e5af0653b622632180907b443dbb21a66cf8094a990f5cc3609755",
+  "account_sign_out_failed": "6b986e16dd7a9c7c06f3a7bc53902e1e914407ef8e6735419d6e05ec16f3a7b0",
   "account_terms": "73158147bf55eec60f77994dc2b165ee61cc3bfcc77c6c997f825172345f1e8a",
+  "account_unavailable": "50fdd17c319908eeea03d22c9d17f0bdaa90e6055f79a98ae13b612070d21b85",
+  "account_unavailable_description": "f2e2252547b01e92b76403d1f1cd016116b3ffed6a706dfccc0350011eab0d73",
   "account_username": "06418da10607cb3d75eaad34592a15817b53d92d42dd7716f8c5ce646c281630",
   "account_username_available": "2b02e8e0dbb22766ce17c8c70cee84c539732221d701d365cf6b2d2e08c85519",
   "account_username_checking": "5782f5c9f4b15085e55849fd2ca977abcef1792bb951e1dc149e81476f045a25",
   "account_username_line": "76f4ce7322e383222f8d378c623f05295a0946cb8abe1b644d6ce2664b92e1ee",
   "account_username_required": "2079b730652a532d54179bb06bbf2ee4d866b51da61265e37edbcb87a59132fa",
-  "account_username_rules": "8ef9083ad8275c1253a1666ae8eb0ab6728288b635dc4cfc980248f442349d65",
+  "account_username_rules": "8ab7986ab1cf367befab30e5cb81a307b73d524f9c4841f187393d33c3a4ddf8",
   "account_username_taken": "61ebc5e8d49d410b475bf335bad35a3988ccb4991212eaf7b6f9de340dc24e68",
   "account_welcome_note": "6fb853eddde99b48735ed1d46e46fba658e8a75632151e21ef11b74502bcb079"
 }
@@ -59,34 +61,34 @@
     <string name="account_privacy">Polityka prywatności</string>
     <string name="account_sign_in_title">Zaloguj się lub utwórz konto</string>
     <string name="account_sign_in_expired">Ten link wygasł. Zaloguj się ponownie.</string>
-    <string name="account_continue_with_google">Kontynuuj z Google</string>
-    <string name="account_continue_with_apple">Kontynuuj z Apple</string>
+    <string name="account_continue_with_google">Kontynuuj z Google</string>
+    <string name="account_continue_with_apple">Kontynuuj z Apple</string>
     <string name="account_or">Lub</string>
     <string name="account_email">E-mail</string>
     <!-- An example email address in an empty email field. Localize "you" and keep example.com. -->
     <string name="account_email_placeholder">ty@example.com</string>
     <string name="account_continue">Kontynuuj</string>
     <!-- %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link. -->
-    <string name="account_agreement">Kontynuując, akceptujesz zasady Zoonka: %1$s i %2$s.</string>
+    <string name="account_agreement">Kontynuując, akceptujesz zasady Zoonka: %1$s i %2$s.</string>
     <string name="account_check_email_title">Sprawdź pocztę</string>
     <!-- %1$s is an email address. -->
     <string name="account_check_email_description">Wpisz kod, który wysłaliśmy na adres %1$s.</string>
-    <string name="account_code_label">Kod z wiadomości e-mail</string>
+    <string name="account_code_label">Kod z wiadomości e-mail</string>
     <string name="account_send_new_code">Wyślij nowy kod</string>
     <string name="account_did_not_get_it">Kod nie dotarł?</string>
     <string name="account_send_again">Wyślij ponownie</string>
     <string name="account_change_email">Zmień adres e-mail</string>
     <!-- %1$s is an email address. -->
     <string name="account_new_code_sent">Ponownie wysłaliśmy wiadomość na adres %1$s.</string>
-    <string name="account_new_code_wait">Poczekaj minutę, zanim poprosisz o kolejny kod.</string>
+    <string name="account_new_code_wait">Poczekaj minutę, zanim poprosisz o kolejny kod.</string>
     <string name="account_new_code_failed">Nie udało się wysłać nowego kodu. Spróbuj ponownie.</string>
     <string name="account_failure_invalid_email">Wpisz poprawny adres e-mail</string>
     <string name="account_failure_disposable_email">Nie obsługujemy tymczasowych adresów e-mail. Użyj innego adresu.</string>
-    <string name="account_failure_network">Zoonk nie może się połączyć. Sprawdź połączenie i spróbuj ponownie.</string>
-    <string name="account_failure_rate_limited">Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie.</string>
-    <string name="account_failure_wrong_code">Kod się nie zgadza. Sprawdź wiadomość i spróbuj ponownie.</string>
-    <string name="account_failure_code_expired">Ten kod wygasł. Poproś o nowy.</string>
-    <string name="account_failure_code_locked">Ten kod wpisano błędnie zbyt wiele razy. Poproś o nowy.</string>
+    <string name="account_failure_network">Zoonk nie może się połączyć. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="account_failure_rate_limited">Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie.</string>
+    <string name="account_failure_wrong_code">Kod się nie zgadza. Sprawdź wiadomość i spróbuj ponownie.</string>
+    <string name="account_failure_code_expired">Ten kod wygasł. Poproś o nowy.</string>
+    <string name="account_failure_code_locked">Ten kod wpisano błędnie zbyt wiele razy. Poproś o nowy.</string>
     <string name="account_failure_sign_in">Nie udało się zalogować. Spróbuj ponownie lub napisz do nas na hello@zoonk.com.</string>
     <string name="account_setup_title">Jak mamy się do ciebie zwracać?</string>
     <!-- [profile-or-buddy-name] The label of the profile name field. -->
@@ -101,8 +103,10 @@
     <string name="account_username_available">Nazwa %1$s jest dostępna</string>
     <!-- %1$s is a username. -->
     <string name="account_username_taken">Nazwa %1$s jest już zajęta</string>
-    <string name="account_username_rules">3–30 znaków. Tylko litery a–z, cyfry i podkreślenia.</string>
+    <string name="account_username_rules">3–30 znaków. Tylko litery a–z, cyfry i podkreślenia.</string>
     <string name="account_save_failed">Nie udało się zapisać profilu. Spróbuj ponownie.</string>
+    <string name="account_unavailable">Konto niedostępne</string>
+    <string name="account_unavailable_description">Twoja sesja nadal jest aktywna. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="account_menu_settings">Ustawienia</string>
     <string name="account_menu_subscription">Subskrypcja</string>
     <string name="account_menu_pricing">Cennik</string>
@@ -110,7 +114,7 @@
     <string name="account_menu_help">Pomoc</string>
     <string name="account_menu_log_out">Wyloguj się</string>
     <string name="account_menu_create_account">Załóż bezpłatne konto</string>
-    <string name="account_sign_out_failed">Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="account_sign_out_failed">Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.</string>
     <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
     <string name="account_name_required">Imię</string>
     <string name="account_username_required">Nazwa użytkownika</string>

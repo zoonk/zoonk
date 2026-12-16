@@ -57,6 +57,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -270,7 +271,7 @@ private fun WaitNote(
             WaitMoment.Stopped -> words.stopped
         }
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(title), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        StepTitle(stringResource(title))
         val note =
             when (moment) {
                 WaitMoment.NotReady -> R.string.player_start_note

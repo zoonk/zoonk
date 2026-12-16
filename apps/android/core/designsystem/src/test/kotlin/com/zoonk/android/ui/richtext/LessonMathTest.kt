@@ -47,7 +47,7 @@ private val ENGLISH =
         modulo = "modulo",
     )
 
-private const val GAP = "\u2005"
+private const val GAP = "\u00A0"
 
 class LessonMathTest {
     private fun math(latex: String) = typesetMath(latex, ENGLISH)
@@ -62,6 +62,13 @@ class LessonMathTest {
         val marks = fraction.getStringAnnotations(MATH_MARK, 0, fraction.length)
         assertEquals(listOf("cancel", "bcancel"), marks.map { it.item })
         assertEquals(listOf("2", "2"), marks.map { fraction.text.substring(it.start, it.end) })
+    }
+
+    @Test
+    fun keepsOneBoxAroundAShortEquationWhenItsOperatorSpacesBecomeNonbreaking() {
+        val equation = math("\\boxed{x = 5}").text
+        val box = equation.getStringAnnotations(MATH_MARK, 0, equation.length).single()
+        assertEquals("x$GAP=${GAP}5", equation.text.substring(box.start, box.end).trim())
     }
 
     @Test
@@ -112,10 +119,16 @@ class LessonMathTest {
     }
 
     @Test
+    fun longEquationsCanWrapBeforeOperatorsWithoutSplittingNumbers() {
+        val equation = math("12x + 345 - 18x + 237 = 42x + 6")
+        assertTrue(equation.text.text.contains("237\u2005=${GAP}42x"))
+    }
+
+    @Test
     fun setsALongFractionAtFullSizeSoItsExponentsStayRaised() {
         val formula = math("\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}")
 
-        assertEquals("(\u2212b$GAP±$GAP√(b2$GAP\u2212${GAP}4ac))/(2a)", formula.text.text)
+        assertEquals("(\u2212b ±$GAP√(b2$GAP\u2212${GAP}4ac))/(2a)", formula.text.text)
 
         fun shifted(at: Int) = formula.text.spanStyles.any { it.start <= at && at < it.end && it.item.baselineShift != null }
         val square = formula.text.text.indexOf("b2")

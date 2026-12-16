@@ -1,10 +1,10 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type GoalSet, type TransactionClient } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { planNextSet } from "./planned-set";
+import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReturningLesson } from "./returning-lesson";
 import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";
 import { getGoalSetId } from "./set-id";
@@ -14,43 +14,40 @@ import { loadSetTitle } from "./set-title";
  * A lesson of the set that's already under way, such as one started on a day the previous release
  * built, serves its stop, so the learner goes on with it instead of starting over.
  */
-async function adoptActiveLessons(
+export async function saveSetStops(
   tx: TransactionClient,
-  { goal, set }: { goal: Pick<Goal, "id">; set: OpenSet },
-): Promise<OpenSet> {
-  const lessonIds = set.stops.flatMap((stop) => stop.lessonId ?? []);
+  { offset = 0, set, stops }: { offset?: number; set: GoalSet; stops: readonly PlannedStop[] },
+) {
+  const lessonIds = stops.flatMap((stop) => stop.lessonId ?? []);
 
   const blocks =
     lessonIds.length > 0
       ? await tx.studySessionBlock.findMany({
           orderBy: { startedAt: "desc" },
           select: { id: true, lessonId: true, payload: true },
-          where: { kind: "learn", session: { goalId: goal.id }, status: "active", stop: null },
+          where: { kind: "learn", session: { goalId: set.goalId }, status: "active", stop: null },
         })
       : [];
 
-  const adopted = set.stops.flatMap((stop) => {
-    const block = blocks.find(
-      (row) =>
-        (stop.planItemId !== null && readBlockPayload(row).planItemId === stop.planItemId) ||
-        (stop.lessonId !== null && row.lessonId === stop.lessonId),
-    );
+  const saved = await tx.goalSetStop.createManyAndReturn({
+    data: stops.map(({ title, ...stop }, index) => {
+      const block = blocks.find(
+        (row) =>
+          (stop.planItemId !== null && readBlockPayload(row).planItemId === stop.planItemId) ||
+          (stop.lessonId !== null && row.lessonId === stop.lessonId),
+      );
 
-    return block ? [{ blockId: block.id, id: stop.id }] : [];
+      return {
+        ...stop,
+        blockId: block?.id,
+        position: offset + index,
+        setId: set.id,
+        titleSnapshot: title,
+      };
+    }),
   });
 
-  for (const { blockId, id } of adopted) {
-    // oxlint-disable-next-line no-await-in-loop -- Each stop gets its own block, in turn on the transaction's one connection.
-    await tx.goalSetStop.update({ data: { blockId }, where: { id } });
-  }
-
-  return {
-    ...set,
-    stops: set.stops.map((stop) => ({
-      ...stop,
-      blockId: adopted.find((row) => row.id === stop.id)?.blockId ?? stop.blockId,
-    })),
-  };
+  return saved.toSorted((a, b) => a.position - b.position);
 }
 
 /**
@@ -106,19 +103,7 @@ export async function ensureOpenSet(
     },
   });
 
-  const saved = await tx.goalSetStop.createManyAndReturn({
-    data: stops.map(({ title, ...stop }, position) => ({
-      ...stop,
-      position,
-      setId: created.id,
-      titleSnapshot: title,
-    })),
-  });
-
-  return adoptActiveLessons(tx, {
-    goal,
-    set: { ...created, stops: saved.toSorted((a, b) => a.position - b.position) },
-  });
+  return { ...created, stops: await saveSetStops(tx, { set: created, stops }) };
 }
 
 export async function openAndPrepareNextSet(

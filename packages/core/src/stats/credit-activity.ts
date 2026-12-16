@@ -4,7 +4,13 @@ import { getLearnerLocalTime } from "../learner/_utils/local-time";
 import { clampEnergy } from "../progress/energy";
 
 /** Completion clock and decayed Energy read after taking the learner's progress lock. */
-export type ProgressLock = { completedAt: Date; completionDate: Date; currentEnergy: number };
+export type ProgressLock = {
+  completedAt: Date;
+  completionDate: Date;
+  currentEnergy: number;
+  /** A later activity's, which a hand-in settled after it never moves back. */
+  lastActiveAt?: Date | null;
+};
 
 export type ProgressChange = { after: number; before: number };
 
@@ -101,7 +107,10 @@ export async function creditActivity(
   const progress = await tx.userProgress.update({
     data: {
       currentEnergy: energy,
-      lastActiveAt: lock.completedAt,
+      lastActiveAt:
+        lock.lastActiveAt && lock.lastActiveAt > lock.completedAt
+          ? lock.lastActiveAt
+          : lock.completedAt,
       totalBrainPower: { increment: brainPower },
     },
     where: { userId },

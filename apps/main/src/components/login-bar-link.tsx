@@ -18,7 +18,7 @@ export async function LoginBarLink({
 
   return (
     <CurrentPageLoginLink
-      className={cn(buttonVariants({ edge, size: "bar", variant }), className)}
+      className={cn(buttonVariants({ edge, size: "bar", variant }), "max-w-none", className)}
       icon={<LogInIcon aria-hidden="true" />}
     >
       {t("Log in")}
@@ -43,7 +43,7 @@ export function VisitorBarLinks({
       <CoursesBarLink className={NARROW_BAR_CLASS} current={current === "courses"} />
       <PricingBarLink className={NARROW_BAR_CLASS} />
       <LoginBarLink
-        className="@max-[20rem]/page-bar:max-w-none @max-[20rem]/page-bar:shrink-0 @max-[20rem]/page-bar:gap-1 @max-[20rem]/page-bar:px-1"
+        className="@max-[20rem]/page-bar:shrink-0 @max-[20rem]/page-bar:gap-1 @max-[20rem]/page-bar:px-1"
         edge="end"
       />
     </div>
