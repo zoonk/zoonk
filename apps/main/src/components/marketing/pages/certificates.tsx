@@ -37,7 +37,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
           solo
         >
           <Plate
-            alt={t("A beginner SQL certificate with the learner's name and completion date.")}
+            alt={t("A beginner SQL certificate with the learner’s name and completion date.")}
             name="certificateCourse"
           />
         </Stage>
@@ -65,7 +65,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
     questions: [
       {
         answer: t(
-          "No. It shows what you finished on Zoonk. It isn't an official exam result or a degree.",
+          "No. It shows what you finished on Zoonk. It isn’t an official exam result or a degree.",
         ),
         id: "official",
         question: t("Is it an official certificate?"),
@@ -82,7 +82,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
       description:
         "The Certificates page's statement: the pain, then what a certificate does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Finishing a course should count for something.</b> Weeks of work, and nothing to show anyone. <b>Now there's a page with your name on it.</b>",
+        "<b>Finishing a course should count for something.</b> Weeks of work, and nothing to show anyone. <b>Now there’s a page with your name on it.</b>",
       values: { b },
     }),
     title: t("Certificates for each course and level you finish | Zoonk"),

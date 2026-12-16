@@ -260,7 +260,7 @@ private struct CauseEffectCanvas: View {
     if isGuided, !fields.expected.contains(link) {
       say(
         String(
-          localized: "\(cause) didn't lead straight to \(effect) here. Try another link.",
+          localized: "\(cause) didn’t lead straight to \(effect) here. Try another link.",
           table: "Activities"
         ))
       return

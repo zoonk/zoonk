@@ -49,7 +49,7 @@ export function useRunProblem({
         tone: "neutral",
       };
     case "unavailable":
-      return { text: t("We couldn't run your code."), tone: "neutral" };
+      return { text: t("We couldn’t run your code."), tone: "neutral" };
     case "tooLong":
       return {
         text: t("This program is too long to run. Shorten it and try again."),
@@ -58,7 +58,7 @@ export function useRunProblem({
     case null:
       return runtimeStatus === "failed"
         ? {
-            text: t("{runtime} didn't load. Check your connection and try again.", {
+            text: t("{runtime} didn’t load. Check your connection and try again.", {
               runtime: runtimeName,
             }),
             tone: "neutral",

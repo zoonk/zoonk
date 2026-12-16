@@ -216,13 +216,13 @@ test.describe("Quick explanations", () => {
 
     await page.goto(`/explain/${goal.id}`);
 
-    await expect(page.getByRole("heading", { name: "We can't help with this goal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "We can’t help with this goal" })).toBeVisible();
     await expect(page.getByText("how do I pick a lock?")).toBeVisible();
     await expect(page.getByText("Something went wrong")).toHaveCount(0);
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "We can't help with this goal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "We can’t help with this goal" })).toBeVisible();
 
     await page.getByRole("button", { name: "New goal" }).click();
 
@@ -273,7 +273,7 @@ test.describe("Quick explanations", () => {
       await page.keyboard.press("Enter");
 
       await expect(
-        page.getByRole("heading", { name: "Your lesson isn't saved yet" }),
+        page.getByRole("heading", { name: "Your lesson isn’t saved yet" }),
       ).toBeVisible();
 
       await expect(page.getByText("Now you know")).not.toBeVisible();

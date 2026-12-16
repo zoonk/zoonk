@@ -175,7 +175,7 @@ private struct GoalStartFlow: View {
           if saved?.failed == true {
             FailureLine(
               message: LocalizedStringResource(
-                "We couldn't save your material.", table: "Onboarding",
+                "We couldn’t save your material.", table: "Onboarding",
                 comment: "The material is still in this box but couldn't be saved for another visit"
               )
             )
@@ -214,7 +214,7 @@ private struct GoalStartFlow: View {
           if opensSavedMaterial, let saved, case .failed = saved.read.state {
             PageLoadFailure {
               Text(
-                "We couldn't load your material.", tableName: "Onboarding",
+                "We couldn’t load your material.", tableName: "Onboarding",
                 comment: "The material saved on Start couldn't be loaded")
             } retry: {
               await saved.read.refresh()
@@ -235,7 +235,7 @@ private struct GoalStartFlow: View {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
           } else {
-            StepHeader(title: Text("What's your goal?", tableName: "Onboarding"))
+            StepHeader(title: Text("What’s your goal?", tableName: "Onboarding"))
 
             GoalEntrySections(
               words: $words, sendsFromBar: true, error: error, composer: composer,

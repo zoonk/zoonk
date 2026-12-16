@@ -119,8 +119,8 @@ export function WriteScreen({
           ? {
               cancel: t("Keep writing"),
               confirm: t("Leave"),
-              description: t("It's kept on this device and saves when you're back online."),
-              title: t("Your answer isn't saved yet"),
+              description: t("It’s kept on this device and saves when you’re back online."),
+              title: t("Your answer isn’t saved yet"),
             }
           : null
       }

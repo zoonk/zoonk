@@ -347,10 +347,10 @@ enum PlanChangeWords {
     case "skipAreas":
       return count == 1
         ? String(
-          localized: "\(subjects) isn't in your plan.", table: "Plan",
+          localized: "\(subjects) isn’t in your plan.", table: "Plan",
           comment: "Says one subject left the plan")
         : String(
-          localized: "\(subjects) aren't in your plan.", table: "Plan",
+          localized: "\(subjects) aren’t in your plan.", table: "Plan",
           comment: "Says several subjects left the plan")
     case "restoreAreas":
       return addedStatement(subjects, count: count)
@@ -421,7 +421,7 @@ enum PlanChangeWords {
     case "setExtras":
       return operation.skillIds?.isEmpty == false
         ? String(localized: "Exam strategy added to your plan.", table: "Plan")
-        : String(localized: "Exam strategy isn't in your plan.", table: "Plan")
+        : String(localized: "Exam strategy isn’t in your plan.", table: "Plan")
     case "setExamChoice":
       return String(
         localized:

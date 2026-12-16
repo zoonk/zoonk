@@ -76,7 +76,7 @@ describe("a learner who can't listen now", () => {
       },
     });
 
-    await page.getByRole("button", { name: "I can't listen now" }).click();
+    await page.getByRole("button", { name: "I can’t listen now" }).click();
 
     await expect.element(page.getByText("What do you hear?")).not.toBeInTheDocument();
     await expect.element(page.getByText("How much is the rent?")).not.toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("a learner who can't listen now", () => {
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(0);
 
-    await page.getByRole("button", { name: "I can't listen now" }).click();
+    await page.getByRole("button", { name: "I can’t listen now" }).click();
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
     await expect.element(page.getByText("What do you hear?")).not.toBeInTheDocument();
@@ -112,11 +112,11 @@ describe("a learner who can't listen now", () => {
     countPlays();
     openLesson(spokenStepWithListening());
 
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
     const bank = page.getByRole("group", { name: "Word bank" });
     await bank.getByRole("button", { name: /^quanto$/iu }).click();
 
-    await page.getByRole("button", { name: "I can't listen now" }).click();
+    await page.getByRole("button", { name: "I can’t listen now" }).click();
 
     await expect
       .element(page.getByRole("status").filter({ hasText: "Speaking is off for today." }))
@@ -134,7 +134,7 @@ describe("a learner who can't listen now", () => {
     const plays = countPlays();
     openLesson(spokenStepWithListening());
 
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
     const bank = page.getByRole("group", { name: "Word bank" });
 
     for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel\?$/iu]) {

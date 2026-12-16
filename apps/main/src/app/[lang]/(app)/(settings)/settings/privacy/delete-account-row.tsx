@@ -106,13 +106,13 @@ export function DeleteAccountRow({
             <AlertDialogDescription className="flex flex-col gap-2" render={<div />}>
               <p>
                 {t(
-                  "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone.",
+                  "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone.",
                 )}
               </p>
               {plusNotice}
               {failed && (
                 <InputError role="alert">
-                  {t("We couldn't delete your account. Try again or email hello@zoonk.com.")}
+                  {t("We couldn’t delete your account. Try again or email hello@zoonk.com.")}
                 </InputError>
               )}
             </AlertDialogDescription>
