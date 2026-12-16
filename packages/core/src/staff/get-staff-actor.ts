@@ -1,5 +1,4 @@
 import "server-only";
-import { auth } from "@zoonk/auth";
 import {
   type STAFF_PROPOSE_SCOPE,
   STAFF_READ_SCOPE,
@@ -40,6 +39,7 @@ export async function getStaffActor(
     return { status: "unauthorized" };
   }
 
+  const { auth } = await import("@zoonk/auth");
   const access = await auth.api.verifyCliAccessToken({ body: { token } });
 
   if (!access) {
