@@ -21,6 +21,7 @@
     "deploy:ci-required": "node scripts/deploy/ci-required.mts",
     "deploy:cleanup": "node scripts/deploy/cleanup.mts",
     "deploy:database": "node scripts/deploy/database.mts",
+    "deploy:report-bases": "node scripts/deploy/report-sandbox-bases.mts",
     "deploy:require-ci": "node scripts/deploy/require-ci.mts",
     "dev": "node scripts/dev/start.mts",
     "dev:close-device-crash-alerts": "node scripts/dev/close-device-crash-alerts.mts",

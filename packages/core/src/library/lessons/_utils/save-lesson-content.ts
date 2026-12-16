@@ -20,6 +20,7 @@ import {
   retireUnaskedQuestions,
   startLessonVersion,
 } from "../lesson-versions";
+import { unmetCodeLanguages } from "./code-language-demand";
 import { readLessonRepairBase } from "./lesson-repair-base";
 import { lockPreparedScreens } from "./prepare-screens";
 import { parseScreenQuestion, saveQuestionItems, toScreenQuestion } from "./screen-question-item";
@@ -161,7 +162,21 @@ export async function saveLessonContent({
       throw new LessonPublicationLostError();
     }
 
-    return writeScreens(tx, { language, lessonId, screens: prepared });
+    const version = await writeScreens(tx, { language, lessonId, screens: prepared });
+
+    if (version === 1) {
+      await Promise.all(
+        unmetCodeLanguages(screens).map((name) =>
+          tx.codeLanguageDemand.upsert({
+            create: { language: name, lessons: 1 },
+            update: { lessons: { increment: 1 } },
+            where: { language: name },
+          }),
+        ),
+      );
+    }
+
+    return version;
   });
 }
 
