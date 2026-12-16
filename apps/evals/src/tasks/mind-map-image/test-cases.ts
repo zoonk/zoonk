@@ -3,7 +3,7 @@ import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema
 export type MindMapImageInput = { caseId: string; language: string; structure: MindMapStructure };
 
 const EXPECTATIONS =
-  "A square hand-drawn mind map on a plain white background: the title in a central cloud, the central idea near the top, every branch numbered in its own color with its sentence, bullets and a small sketch, the comparison table when there is one and the summary line at the bottom. Every word is lettered exactly as the structure says, legible at full size; sketches carry no words.";
+  "A square hand-drawn mind map on a plain white background: the title in a central cloud, the central idea near the top, every branch numbered in its own color with its sentence, bullets and a small sketch, the numbers running clockwise from the top right, the comparison table when there is one and the summary line at the bottom. Every word is lettered exactly as the structure says, legible at full size; sketches carry no words.";
 
 function branch(
   title: string,
