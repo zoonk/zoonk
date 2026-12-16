@@ -11,8 +11,7 @@ import { getUserSessionCacheTag } from "../cache/tags";
 export async function getSession() {
   "use cache: private";
 
-  const requestHeaders = await headers();
-  const { auth } = await import("@zoonk/auth");
+  const [requestHeaders, { auth }] = await Promise.all([headers(), import("@zoonk/auth")]);
   const session = await auth.api.getSession({ headers: requestHeaders });
 
   if (session) {
