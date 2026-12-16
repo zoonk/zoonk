@@ -99,7 +99,8 @@ export function alignmentLines(findings: AlignmentFinding[]): string[] {
     const faults = [
       ...Map.groupBy(
         findings.filter((item) => item.level === level),
-        (item) => faultKey(item),
+        // What an exception covers is listed apart from the same fault where nothing covers it.
+        (item) => `${faultKey(item)} ${item.exception ?? ""}`,
       ).values(),
     ];
 

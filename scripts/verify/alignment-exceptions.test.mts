@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { type AlignmentFinding } from "./alignment-capture.mts";
-import { failures, real } from "./alignment-fixtures.mts";
-import { summarize } from "./alignment-summary.mts";
-import { applyExceptions } from "./alignment.mts";
+import { element, failures, real } from "./alignment-fixtures.mts";
+import { webCapture } from "./alignment-probe.mts";
+import { alignmentLines, summarize } from "./alignment-summary.mts";
+import { applyExceptions, evaluateCapture } from "./alignment.mts";
 
 function undeclaredLoneWord(screen: string): AlignmentFinding {
   return {
@@ -17,6 +18,70 @@ function undeclaredLoneWord(screen: string): AlignmentFinding {
     screen,
   };
 }
+
+/** A public page's filled actions as a load reads them, one per label. */
+function filledOn(path: string, labels: string[]): AlignmentFinding[] {
+  const capture = webCapture({
+    app: "main",
+    page: {
+      activeSurface: "page",
+      elements: labels.map((text, index) =>
+        element({
+          group: null,
+          id: `action.${index}`,
+          part: "action",
+          piece: "action",
+          surface: "page",
+          text,
+          variant: "filled",
+        }),
+      ),
+    },
+    path,
+    scheme: "light",
+    viewport: "phone",
+  });
+
+  return applyExceptions(evaluateCapture(capture).filter((item) => item.rule === "one-filled"));
+}
+
+describe("a tool page's two filled actions", () => {
+  it("are granted in every language, however the page's address names it", () => {
+    const granted = [
+      filledOn("/features/mind-maps", ["Make my map", "Build my plan"]),
+      filledOn("/en/features/mind-maps", ["Make my map", "Build my plan"]),
+      filledOn("/pt/features/mind-maps", ["Criar meu mapa", "Montar meu plano"]),
+      filledOn("/ja/features/short-lessons", ["解説する", "プランを作る"]),
+    ];
+
+    for (const findings of granted) {
+      assert.equal(findings.length, 1);
+      assert.equal(summarize(findings).unresolved, 0);
+    }
+  });
+
+  it("stay a failure with a third one, and on a page that isn't a tool's", () => {
+    const third = filledOn("/pt/features/mind-maps", ["Criar meu mapa", "Montar meu plano", "Ver"]);
+    const other = filledOn("/pt/features/study-plan", ["Criar meu mapa", "Montar meu plano"]);
+
+    assert.equal(summarize(third).unresolved, 1);
+    assert.equal(summarize(other).unresolved, 1);
+  });
+
+  it("lists what the grant covers apart from the same failure elsewhere", () => {
+    const lines = alignmentLines([
+      ...filledOn("/features/mind-maps", ["Make my map", "Build my plan"]),
+      ...filledOn("/features/study-plan", ["Make my map", "Build my plan"]),
+    ]).filter((line) => line.startsWith("- "));
+
+    assert.equal(lines.length, 2);
+
+    assert.deepEqual(
+      lines.map((line) => line.includes("(excepted:")),
+      [true, false],
+    );
+  });
+});
 
 describe("alignment exceptions", () => {
   it("keeps an excepted fault listed but resolved", () => {

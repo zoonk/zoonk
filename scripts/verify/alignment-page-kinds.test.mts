@@ -119,6 +119,26 @@ describe("what a web capture says the page is", () => {
     assert.deepEqual(kind("admin", "/"), { marketing: false, specimen: false });
   });
 
+  const named = (path: string) => {
+    const { configuration, screen } = webCapture({
+      app: "main",
+      page,
+      path,
+      scheme: "light",
+      viewport: "phone",
+    });
+
+    return [screen, configuration.locale];
+  };
+
+  it("names a page once, whichever language it's opened in", () => {
+    assert.deepEqual(named("/features/mind-maps"), ["/features/mind-maps", "en"]);
+    assert.deepEqual(named("/en/features/mind-maps"), ["/features/mind-maps", "en"]);
+    assert.deepEqual(named("/pt/features/mind-maps"), ["/features/mind-maps", "pt"]);
+    assert.deepEqual(named("/pt"), ["/", "pt"]);
+    assert.deepEqual(named("/c/law"), ["/c/law", "en"]);
+  });
+
   it("marks the design site's pages as a specimen gallery, and the playground's lesson preview not", () => {
     assert.deepEqual(kind("playground", "/design/moments"), { marketing: false, specimen: true });
     assert.deepEqual(kind("playground", "/design"), { marketing: false, specimen: true });

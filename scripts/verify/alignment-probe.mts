@@ -2038,8 +2038,15 @@ export function readAlignment({
 }
 
 /** The UI's locale is the path's first segment where it names one (`/pt/plan`). */
+const LOCALE_PREFIX = /^\/(?<locale>[a-z]{2})(?=\/|$)/u;
+
 function localeOf(path: string) {
-  return /^\/(?<locale>[a-z]{2})(?:\/|$)/u.exec(path)?.groups?.locale ?? "en";
+  return LOCALE_PREFIX.exec(path)?.groups?.locale ?? "en";
+}
+
+/** The page without its language (`/plan` for `/pt/plan` and `/en/plan`), which the configuration names. */
+function screenOf(path: string) {
+  return path.replace(LOCALE_PREFIX, "") || "/";
 }
 
 /** The design site (`/design/*` in the playground) shows pieces as specimens: its own surface. */
@@ -2082,7 +2089,7 @@ export function webCapture({
     platform: "web",
     scale: size.deviceScaleFactor ?? 1,
     scenario: null,
-    screen: path,
+    screen: screenOf(path),
     unit: "px",
     version: 2,
   };

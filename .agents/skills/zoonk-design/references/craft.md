@@ -304,7 +304,7 @@ No rail, aside or panel is drawn with nothing in it.
 
 Each surface has one enabled filled button at most, its main action. A surface is the page, or a dialog, sheet or side panel over it; the page's aside and the cards in it or in the page (a suggestion, a proposed plan change) are part of the page. A suggestion's answer is filled in its sheet and in its panel on a page with no main action of its own; beside a page that has one (Today's "Start") it is outline, so the page's action stays the strongest thing on the screen (`useMainActionVariant`). A notice's buttons are outline wherever the page has a main action. A disabled filled button isn't a choice yet, so it doesn't count; once the screen's main action is enabled, an activity's own action steps down to outline (the rhythm tapper's "Try again" beside Check). A media control (the notation player's Play) and a composer's send, a control of its input, aren't the screen's action and aren't counted, however dark they're drawn, so the tutor's proposed plan change keeps its filled answer beside the field. Around them, buttons step down: outline, then ghost.
 
-- **Check.** On the surface on top, count the enabled filled buttons: one at most (`one-filled`).
+- **Check.** Count them on the top surface (`one-filled`).
 
 ## States
 
@@ -516,6 +516,7 @@ Each is one named place where a rule above doesn't hold, by the user's decision.
 - With a fine pointer a control is 36px; the bottom bar and touch keep 44px (Z1, Z3).
 - A row on Today that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
 - Where plans are compared (pricing, the subscription page), a plan is named ("Plus"); the action still reads "Subscribe" (R4).
+- A tool's own page fills the tool's button first and "Build my plan" last (D4).
 - A test's way to end early (the course test, the level test, the Focus test) lives in the sheet its ✕ opens and reads "Stop and use my answers": leaving early keeps the answers given so far, and the label has to say so, since "Stop" alone reads as losing them ([buttons are verbs](words.md)).
 - Sign-in's three steps (log in, the code, the name) keep "Continue" right under the field, in one layout: log in has several ways in, so no one action to pin, and the form stays the same through sign-in. The pinned bar starts where onboarding does (R2).
 - The lesson's "ask the buddy" sheet is the buddy's chat, so its header is the chat's row (the face, the name, the screen it's about) and its thread and composer keep the chat's 16px sides: a chat reads the same wherever it opens. Its ✕, its header's height, its dim, its corner and how it rises are the sheet's (T1, S4).
