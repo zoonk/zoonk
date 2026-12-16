@@ -52,7 +52,6 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.MAX_WRITING_CHARACTERS
 import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
-import com.zoonk.android.feature.exam.wrongAnswerCost
 import com.zoonk.android.feature.player.language.countWords
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceRows
@@ -145,7 +144,6 @@ private fun AnswerInput(
                 statement = question.question.question,
                 words = run.view.trueFalseWords,
                 allowBlank = run.view.scoring == MockExam.Scoring.NET && !run.moves.mustAnswer,
-                blankDetail = question.wrongPenalty?.takeIf { it > 0 }?.let { wrongAnswerCost(it) },
                 check = null,
                 picked = if (draft?.blankPicked == true) Answer.DontKnow else draft?.answer,
                 enabled = !locked,

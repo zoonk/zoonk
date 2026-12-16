@@ -79,7 +79,6 @@ import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.screenKeys
@@ -185,8 +184,7 @@ internal fun MockRunnerView(
         ) {
             Column(Modifier.taskColumn()) {
                 RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
-                val margin = if (isShortForText()) 8.dp else 24.dp
-                Column(Modifier.padding(vertical = margin), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                     key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
                     key(question.itemId) {
                         CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question) }

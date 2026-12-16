@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,10 +31,8 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.PickKeyOptions
-import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.richtext.RichBlock
 import com.zoonk.android.ui.richtext.parseRichBlocks
-import com.zoonk.android.ui.theme.balanced
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -66,21 +63,18 @@ fun TrueFalseQuestion(
     onAnswer: (Answer?) -> Unit,
     modifier: Modifier = Modifier,
     part: StepPart = StepPart.Whole,
-    blankDetail: String? = null,
 ) {
     val locked = !enabled || check != null
     // A table or code can scroll sideways, which a swipe would fight.
     val scrollsSideways = remember(statement) { parseRichBlocks(statement).any { it is RichBlock.Table || it is RichBlock.Code } }
     val sides = if (allowBlank) withBlank else statementOptions
     val shown = check?.answer ?: picked
-    val compact = allowBlank && blankDetail != null && isShortForText()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (part.showsScreen) {
             StatementCard(
                 statement = statement,
                 graded = check != null,
-                compact = compact,
                 canSwipe = !locked && !scrollsSideways,
                 onSwipe = { isTrue -> onAnswer(Answer.TrueFalse(isTrue)) },
             )
@@ -98,18 +92,7 @@ fun TrueFalseQuestion(
                             result = result,
                             onClick = { choose(side) },
                             enabled = !locked,
-                        ) {
-                            Column {
-                                Text(text = sideLabel(side, words))
-                                if (side == Answer.DontKnow && blankDetail != null) {
-                                    Text(
-                                        blankDetail,
-                                        style = MaterialTheme.typography.bodySmall.balanced(),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
+                        ) { Text(text = sideLabel(side, words)) }
                     }
                 }
             }
@@ -121,7 +104,6 @@ fun TrueFalseQuestion(
 private fun StatementCard(
     statement: String,
     graded: Boolean,
-    compact: Boolean,
     canSwipe: Boolean,
     onSwipe: (isTrue: Boolean) -> Unit,
 ) {
@@ -160,8 +142,7 @@ private fun StatementCard(
                 rotationZ = offset / density.density * TILT_DEGREES_PER_DP
             },
     ) {
-        val padding = Modifier.padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp)
-        QuestionTitle(text = statement, modifier = padding, graded = graded)
+        QuestionTitle(text = statement, modifier = Modifier.padding(20.dp), graded = graded)
     }
 }
 
