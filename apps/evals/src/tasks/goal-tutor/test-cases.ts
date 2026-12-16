@@ -183,7 +183,7 @@ const CONCURSO_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "intermediate",
-    practiceBias: "balanced",
+    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   today: {
@@ -386,7 +386,7 @@ const REPRODUCTIVE_MEDICINE_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "none",
-    practiceBias: "balanced",
+    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   today: {
@@ -498,7 +498,7 @@ const UX_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "none",
-    practiceBias: "balanced",
+    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   today: setOfLessons({
@@ -541,7 +541,7 @@ const INTERVIEW_PLAN = {
     areas: [],
     difficultyBias: "standard",
     ownLevel: "intermediate",
-    practiceBias: "balanced",
+    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   today: {
@@ -682,7 +682,7 @@ const OAB_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "intermediate",
-    practiceBias: "balanced",
+    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   today: null,

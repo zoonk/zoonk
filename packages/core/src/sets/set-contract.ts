@@ -208,10 +208,25 @@ const examLineSchema = z
   .nullable()
   .meta({ description: "The goal's exam in its last 30 days; null outside them" });
 
+const datedMockSchema = stopSchema
+  .extend({
+    turnId: uuidSchema().meta({
+      description:
+        "Names the dated mock in the requests that start, skip or move it, sent as their `setId`",
+    }),
+  })
+  .meta({ id: "GoalDatedMockStop" })
+  .nullable()
+  .meta({
+    description:
+      "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the set and before it. Null when none is due",
+  });
+
 export const goalNextSchema = z
   .discriminatedUnion("status", [
     z
       .object({
+        datedMock: datedMockSchema,
         exam: examLineSchema,
         following: z
           .object({ lessons: z.int().positive(), title: z.string() })
@@ -225,7 +240,7 @@ export const goalNextSchema = z
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next, one of the set's or the review's. Null while none is free to start",
+              "The `key` of the stop that comes next: the dated mock's, the set's or the review's. Null while none is free to start",
           }),
         review: stopSchema
           .extend({
@@ -248,6 +263,7 @@ export const goalNextSchema = z
       .meta({ id: "GoalNextSet" }),
     z
       .object({
+        datedMock: datedMockSchema,
         exam: examLineSchema.optional(),
         status: z.literal("preparing"),
         writing: z
@@ -263,6 +279,7 @@ export const goalNextSchema = z
       }),
     z
       .object({
+        datedMock: datedMockSchema,
         exam: examLineSchema.optional(),
         offer: nextLevelOfferSchema.nullable(),
         status: z.literal("finished"),
@@ -282,7 +299,7 @@ export type GoalNext = z.infer<typeof goalNextSchema>;
 
 /** The current stops shared by the day, its missions, and the learner summary. */
 export type GoalAgenda =
-  | (Pick<Extract<GoalNext, { status: "set" }>, "nextKey" | "review" | "status"> & {
+  | (Pick<Extract<GoalNext, { status: "set" }>, "datedMock" | "nextKey" | "review" | "status"> & {
       set: Pick<GoalSetView, "id" | "stops">;
     })
   | { status: "finished" | "preparing" };

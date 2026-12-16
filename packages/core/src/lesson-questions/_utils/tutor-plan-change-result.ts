@@ -32,7 +32,7 @@ export function toPlanChangeModelResult(
       if (result.change.deepen) {
         return {
           keptArea: result.change.deepen.keptArea,
-          leftOut: result.leftOut,
+          entries: result.entries,
           status: "deepening",
           topic: result.change.deepen.topic,
         };
@@ -42,21 +42,22 @@ export function toPlanChangeModelResult(
         cautions: result.cautions,
         changes: describeChange(result.change),
         effect: toModelEffect(result.change.effect),
-        leftOut: result.leftOut,
+        entries: result.entries,
         officialExamDate: result.change.officialDate,
         status: "proposed",
       };
     case "invalid":
-      return { leftOut: result.leftOut, reason: result.error, status: "notPossible" };
+      return { entries: result.entries, reason: result.error, status: "notPossible" };
     case "unchanged":
       return {
-        leftOut: result.leftOut,
+        entries: result.entries,
         ...(result.plannedTopic && { plannedTopic: result.plannedTopic }),
         reason: result.reason,
         status: "unchanged",
       };
-    case "notReady":
     case "notUnderstood":
+      return { ...(result.entries && { entries: result.entries }), status: "notUnderstood" };
+    case "notReady":
       return { status: result.status };
     case "notFound":
     case "unauthorized":

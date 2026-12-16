@@ -36,6 +36,7 @@ import {
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { offerTutorTool } from "./offer-tutor-tool";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
+import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { createAnswerLinks } from "./tutor-app-links";
 import { type TutorToolOffer } from "./tutor-tool-offer-contract";
 
@@ -75,9 +76,11 @@ function startGoalTutorAnswer(
   const proposals: TutorAnswerRun["proposals"] = [];
   const offers: TutorToolOffer[] = [];
 
-  const proposePlanChange = async (request: string): Promise<GoalTutorPlanChangeResult> => {
+  const proposePlanChange = async (
+    requests: PlanChangeRequest[],
+  ): Promise<GoalTutorPlanChangeResult> => {
     const { data, error } = await safeAsync(() =>
-      proposeTutorPlanChange({ questionId: claim.questionId, request, revision: claim.revision }),
+      proposeTutorPlanChange({ questionId: claim.questionId, requests, revision: claim.revision }),
     );
 
     if (error) {

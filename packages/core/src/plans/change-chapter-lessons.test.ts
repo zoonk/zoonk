@@ -60,7 +60,7 @@ describe(changeChapterLessons, () => {
     await expect(
       changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ bias: "morePractice", kind: "setPracticeBias" }] },
+        input: { operations: [{ amount: "more", kind: "setPractice", until: null }] },
       }),
     ).resolves.toMatchObject({ status: "applied" });
 

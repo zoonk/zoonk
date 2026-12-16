@@ -93,3 +93,9 @@ export async function loadMockPaper({
     title: written ? paper.written.join(FACT_SEPARATOR) : null,
   };
 }
+
+/** The exam's paper days in order, `[null]` for a one-day exam. */
+export async function loadPaperDays(goal: Goal): Promise<(number | null)[]> {
+  const facts = await loadExamFacts(goal);
+  return getMockDays(facts ? readMockStructure({ ...facts, includePendingWriting: true }) : null);
+}

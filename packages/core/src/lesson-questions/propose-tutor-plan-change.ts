@@ -1,4 +1,5 @@
 import "server-only";
+import { type PlanChangeEntryResult, type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toProvenanceData } from "../library/_utils/library-rows";
 import { isPlanReady } from "../plans/_utils/apply-plan-change";
@@ -6,7 +7,9 @@ import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/chan
 import { type PlannedTopic } from "../plans/_utils/deepen-request";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { type PlanContext } from "../plans/_utils/plan-context";
-import { interpretPlanWords } from "../plans/_utils/plan-words";
+import { describePlanOperation } from "../plans/_utils/describe-plan-operation";
+import { resolvePlanRequests } from "../plans/_utils/plan-requests";
+import { isPathOperation } from "../plans/path/path-operations";
 import { type PlanOperationError } from "../plans/path/plan-operations";
 import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
@@ -15,8 +18,8 @@ import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import { type AnsweringQuestion, loadTutorDeepenInput } from "./_utils/tutor-deepen-input";
 
-/** Requests the card does not cover, which the buddy answers separately. */
-type LeftOut = { leftOut: string[] };
+/** Each change the buddy asked for, answered: on the card, or why not. */
+type LeftOut = { entries: PlanChangeEntryResult[] };
 
 export type TutorPlanChangeResult =
   | (LeftOut & {
@@ -33,17 +36,18 @@ export type TutorPlanChangeResult =
       reason: "alreadyIn" | "cantMove";
       status: "unchanged";
     })
-  | { status: "notFound" | "notReady" | "notUnderstood" | "unauthorized" };
+  | (Partial<LeftOut> & { status: "notUnderstood" })
+  | { status: "notFound" | "notReady" | "unauthorized" };
 
 async function proposeForGoal({
   answering,
   questionId,
-  request,
+  requests,
   revision,
 }: {
   answering: AnsweringQuestion;
   questionId: string;
-  request: string;
+  requests: readonly PlanChangeRequest[];
   revision: number;
 }): Promise<
   | Exclude<TutorPlanChangeResult, { status: "proposed" }>
@@ -67,54 +71,52 @@ async function proposeForGoal({
 
   const input = await loadTutorDeepenInput({ answering, context: owned.context });
 
-  const { data, provenance } = await interpretPlanWords({
+  const resolved = await resolvePlanRequests({
     ...input,
     context: owned.context,
-    text: request,
+    requests,
   });
 
-  const deepening = data.operations.some((operation) => operation.kind === "deepenTopic");
+  const { entries, operations, plannedTopic } = resolved;
+  const deepening = operations.some((operation) => operation.kind === "deepenTopic");
 
-  if (!data.understood) {
-    return data.plannedTopic
-      ? {
-          leftOut: data.leftOut,
-          plannedTopic: data.plannedTopic,
-          reason: "alreadyIn",
-          status: "unchanged",
-        }
-      : { status: "notUnderstood" };
+  if (operations.length === 0) {
+    return plannedTopic
+      ? { entries, plannedTopic, reason: "alreadyIn", status: "unchanged" }
+      : { entries, status: "notUnderstood" };
   }
 
   const result = await proposePathChange({
     answer: {
       questionId,
-      replaces: data.revises === undefined ? undefined : input.open?.id,
+      replaces: resolved.revises === undefined ? undefined : input.open?.id,
       revision,
     },
     goalId: owned.context.goal.id,
-    operations: data.operations,
-    provenance: toProvenanceData(provenance),
-    reason: data.summary,
+    operations,
+    provenance: resolved.provenance ? toProvenanceData(resolved.provenance) : null,
+    reason: operations
+      .flatMap((operation) =>
+        isPathOperation(operation, owned.context.goal.kind) ? [describePlanOperation(operation)] : [],
+      )
+      .join("; "),
     source: "planEdit",
   });
 
-  const { leftOut } = data;
-
   if (result.status === "unchanged") {
-    return { leftOut, reason: deepening ? "cantMove" : "alreadyIn", status: "unchanged" };
+    return { entries, reason: deepening ? "cantMove" : "alreadyIn", status: "unchanged" };
   }
 
   if (result.status === "invalid") {
     const { error } = result;
 
     return error === "retiredOperation"
-      ? { status: "notUnderstood" }
-      : { error, leftOut, status: "invalid" };
+      ? { entries, status: "notUnderstood" }
+      : { entries, error, status: "invalid" };
   }
 
   if (result.status === "proposed") {
-    return { ...result, goal: owned.context.goal, leftOut, operations: data.operations };
+    return { ...result, entries, goal: owned.context.goal, operations };
   }
 
   return { status: "notFound" };
@@ -123,12 +125,12 @@ async function proposeForGoal({
 /** Only the claimed answer may propose changes to its saved goal; never applies them. The learner must confirm, after seeing cautions. */
 export async function proposeTutorPlanChange({
   questionId,
-  request,
+  requests,
   revision,
 }: {
   questionId: string;
-  /** Self-contained learner words; resolve references such as that or the same before calling. */
-  request: string;
+  /** The buddy's changes, one per thing the learner asked, with references already resolved. */
+  requests: readonly PlanChangeRequest[];
   revision: number;
 }): Promise<TutorPlanChangeResult> {
   const session = await getSession();
@@ -137,9 +139,7 @@ export async function proposeTutorPlanChange({
     return { status: "unauthorized" };
   }
 
-  const text = request.trim();
-
-  if (!isUuid(questionId) || !text) {
+  if (!isUuid(questionId) || requests.length === 0) {
     return { status: "notFound" };
   }
 
@@ -149,7 +149,7 @@ export async function proposeTutorPlanChange({
     return { status: "notFound" };
   }
 
-  const proposed = await proposeForGoal({ answering, questionId, request: text, revision });
+  const proposed = await proposeForGoal({ answering, questionId, requests, revision });
 
   if (proposed.status !== "proposed") {
     return proposed;
@@ -165,7 +165,7 @@ export async function proposeTutorPlanChange({
   return {
     cautions,
     change,
-    leftOut: proposed.leftOut,
+    entries: proposed.entries,
     replaced: proposed.replaced,
     status: "proposed",
   };

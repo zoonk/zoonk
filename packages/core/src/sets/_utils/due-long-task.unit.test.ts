@@ -9,6 +9,7 @@ function due(input: Partial<Parameters<typeof getDueLongTask>[0]>) {
     essayCadence: null,
     essays: NONE,
     finishedLessonSets: 0,
+    mockCadence: "usual",
     mocks: NONE,
     mocksAllowed: true,
     ...input,
@@ -16,6 +17,15 @@ function due(input: Partial<Parameters<typeof getDueLongTask>[0]>) {
 }
 
 describe(getDueLongTask, () => {
+  it("brings a mock once a week, or never, when the learner chose so", () => {
+    const thisWeek = { lastAfterSets: 1, openedThisWeek: true };
+
+    expect(due({ finishedLessonSets: 2, mockCadence: "weekly" })).toBe("mock");
+    expect(due({ finishedLessonSets: 2, mockCadence: "weekly", mocks: thisWeek })).toBeNull();
+    expect(due({ finishedLessonSets: 5, mockCadence: "off" })).toBeNull();
+    expect(due({ finishedLessonSets: 5, mockCadence: "off", mocksAllowed: false })).toBeNull();
+  });
+
   it.each([
     [4, null, null],
     [5, null, "mock"],

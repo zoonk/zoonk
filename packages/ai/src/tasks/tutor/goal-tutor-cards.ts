@@ -5,8 +5,13 @@ import {
   GOAL_TUTOR_APP_TOOLS_DESCRIPTION,
   type GoalTutorAppTool,
 } from "./goal-tutor-tools";
+import {
+  type PlanChangeEntryResult,
+  type PlanChangeRequest,
+  planChangeRequestSchema,
+} from "./plan-change-requests";
 
-const MAX_REQUEST_LENGTH = 500;
+const MAX_CHANGES = 10;
 
 /** As long as a goal the learner types to start one. */
 const MAX_GOAL_LENGTH = 2000;
@@ -20,26 +25,29 @@ export type GoalTutorPlanChangeEffect = {
 } | null;
 
 /** The change itself only happens once the learner confirms it on the card. */
+/** One answer per change asked, in order: on the card, or why not. */
+type Entries = { entries: PlanChangeEntryResult[] };
+
 export type GoalTutorPlanChangeResult =
-  | {
+  | (Entries & {
       effect: GoalTutorPlanChangeEffect;
       /** What the change costs, to say before the learner applies it. */
       cautions: { area: string; kind: "leavesOutExamSubject"; questions: number }[];
-      /** To answer in words. */
-      leftOut: string[];
       /** Set when the change moves the exam off the notice's day. */
       officialExamDate: { date: string; source: string | null } | null;
       /** As the card says it: the plan changes only this way. */
       changes: string;
       status: "proposed";
-    }
-  | { keptArea: string | null; leftOut: string[]; status: "deepening"; topic: string }
-  | { leftOut?: string[]; reason: string; status: "notPossible" }
+    })
+  | (Entries & { keptArea: string | null; status: "deepening"; topic: string })
+  | (Partial<Entries> & { reason: string; status: "notPossible" })
   /** The plan already works that way, or the change wouldn't move anything in it. */
-  | { leftOut: string[]; plannedTopic?: { title: string }; reason?: string; status: "unchanged" }
-  | { status: "notReady" | "notUnderstood" };
+  | (Entries & { plannedTopic?: { title: string }; reason?: string; status: "unchanged" })
+  | (Partial<Entries> & { status: "notReady" | "notUnderstood" });
 
-export type ProposeGoalPlanChange = (request: string) => Promise<GoalTutorPlanChangeResult>;
+export type ProposeGoalPlanChange = (
+  changes: PlanChangeRequest[],
+) => Promise<GoalTutorPlanChangeResult>;
 
 export type GoalTutorAppToolResult =
   | {
@@ -104,19 +112,11 @@ export type GoalTutorAppToolRequest = {
 
 export type OfferGoalAppTool = (input: GoalTutorAppToolRequest) => Promise<GoalTutorAppToolResult>;
 
-/**
- * Every call of one step shares the conversation it answered, and the next step's is longer by
- * that step's own calls and results.
- */
-function getStep(messages: readonly unknown[]): number {
-  return messages.length;
-}
 
 /**
- * A message shows one card, the first a call shows, except that a plan change asked for in the
- * same step wins over a feature whatever order the model calls them in (`changeFirst`). Calls run
- * in order and never reject, so the queue never breaks; a step's calls are all known before any
- * runs (`onInputAvailable`).
+ * A message shows at most one plan-change card, holding every plan change it asked for, and at
+ * most one feature's card beside it. Calls run in order and never reject, so the queue never
+ * breaks.
  */
 export function createCardTools({
   offerAppTool,
@@ -125,11 +125,8 @@ export function createCardTools({
   offerAppTool: OfferGoalAppTool;
   proposePlanChange: ProposeGoalPlanChange;
 }) {
-  const card = { shown: false };
+  const shown = { feature: false, plan: false };
   const queue: { last: Promise<unknown> } = { last: Promise.resolve() };
-
-  // The plan changes a step asked for that haven't run yet: their call ids, with the step.
-  const changesAhead = new Map<string, number>();
 
   const inTurn = <T>(call: () => Promise<T>): Promise<T> => {
     const result = queue.last.then(call);
@@ -137,48 +134,30 @@ export function createCardTools({
     return result;
   };
 
-  const offer = async ({
-    request,
-    step,
-  }: {
-    request: GoalTutorAppToolRequest;
-    step: number;
-  }): Promise<GoalTutorAppToolResult> => {
-    if (card.shown) {
+  const offer = async (request: GoalTutorAppToolRequest): Promise<GoalTutorAppToolResult> => {
+    if (shown.feature) {
       return { reason: "onePerMessage", status: "unavailable", tool: request.tool };
     }
 
-    if ([...changesAhead.values()].includes(step)) {
-      return { reason: "changeFirst", status: "unavailable", tool: request.tool };
-    }
-
     const result = await offerAppTool(request);
-    card.shown = result.status === "offered";
+    shown.feature = result.status === "offered";
     return result;
   };
 
-  const propose = async ({
-    request,
-    toolCallId,
-  }: {
-    request: string;
-    toolCallId: string;
-  }): Promise<GoalTutorPlanChangeResult> => {
-    changesAhead.delete(toolCallId);
-
-    if (card.shown) {
+  const propose = async (changes: PlanChangeRequest[]): Promise<GoalTutorPlanChangeResult> => {
+    if (shown.plan) {
       return { reason: "onePerMessage", status: "notPossible" };
     }
 
-    const result = await proposePlanChange(request);
-    card.shown = result.status === "proposed" || result.status === "deepening";
+    const result = await proposePlanChange(changes);
+    shown.plan = result.status === "proposed" || result.status === "deepening";
     return result;
   };
 
   return {
     offerAppTool: tool({
       description: GOAL_TUTOR_APP_TOOLS_DESCRIPTION,
-      execute: (request, { messages }) => inTurn(() => offer({ request, step: getStep(messages) })),
+      execute: (request) => inTurn(() => offer(request)),
       inputSchema: z.object({
         area: z
           .string()
@@ -211,19 +190,11 @@ export function createCardTools({
     }),
     proposePlanChange: tool({
       description:
-        "Proposes a change to the learner's study plan. The app shows it as a card under your answer, and nothing changes until the learner confirms it there.",
-      execute: ({ request }, { toolCallId }) => inTurn(() => propose({ request, toolCallId })),
+        "Proposes changes to the learner's study plan, one entry per thing they asked, in their order. The app shows them together as one card under your answer, and nothing changes until the learner confirms it there. The result answers each entry.",
+      execute: ({ changes }) => inTurn(() => propose(changes)),
       inputSchema: z.object({
-        request: z
-          .string()
-          .max(MAX_REQUEST_LENGTH)
-          .describe(
-            "The change the learner asked for, as one self-contained sentence in their language, with every detail the conversation gave",
-          ),
+        changes: z.array(planChangeRequestSchema).min(1).max(MAX_CHANGES),
       }),
-      onInputAvailable: ({ messages, toolCallId }) => {
-        changesAhead.set(toolCallId, getStep(messages));
-      },
     }),
   };
 }

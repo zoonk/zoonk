@@ -169,7 +169,7 @@ describe("the day Today opens", () => {
 
     const edit = await changeGoalPath({
       goalId,
-      input: { operations: [{ bias: "morePractice", kind: "setPracticeBias" }], timeZone: "UTC" },
+      input: { operations: [{ amount: "more", kind: "setPractice", until: null }], timeZone: "UTC" },
     });
 
     if (edit.status !== "applied") {
@@ -196,7 +196,7 @@ describe("the day Today opens", () => {
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-    ).resolves.not.toMatchObject({ settings: { practiceBias: "morePractice" } });
+    ).resolves.not.toMatchObject({ settings: { practice: { amount: "more" } } });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
       timezone: AWAY,

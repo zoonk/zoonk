@@ -19,8 +19,14 @@ function isSingleLever(operation: PlanOperation): operation is SingleLeverOperat
 
 function toStudyLevers(operation: StudyOperation): string[] {
   switch (operation.kind) {
-    case "setPracticeBias":
+    case "setPractice":
       return ["practice"];
+    case "setReview":
+      return ["review"];
+    case "setMockCadence":
+      return ["mockCadence"];
+    case "addMockTurns":
+      return operation.turns.map((turn) => `mockTurn:${turn.from}`);
     case "setDifficultyBias":
       return ["difficulty"];
     case "setWrittenCadence":

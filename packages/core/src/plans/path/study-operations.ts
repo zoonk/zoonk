@@ -1,4 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type PlanOperation } from "../plan-contract";
 import { type BaseChoice, type PlanState } from "./plan-state";
 
@@ -9,7 +10,10 @@ const STUDY_KINDS: ReadonlySet<PlanOperation["kind"]> = new Set([
   "setDifficultyBias",
   "setExtras",
   "setFullCourse",
-  "setPracticeBias",
+  "setMockCadence",
+  "setPractice",
+  "setReview",
+  "addMockTurns",
   "setWrittenCadence",
 ]);
 
@@ -55,6 +59,31 @@ function setExtras({
     : { state: { ...state, settings: { ...state.settings, extras } } };
 }
 
+/**
+ * A day the learner named again replaces the turn it had, unless that one's sitting already started:
+ * it keeps its place, and the day gets no second one.
+ */
+function addMockTurns({
+  mocks,
+  turns,
+}: {
+  mocks: PlanState["settings"]["mocks"];
+  turns: readonly { day: number | null; from: string }[];
+}): PlanState["settings"]["mocks"] {
+  const named = new Set(turns.map((turn) => turn.from));
+  const kept = mocks.turns.filter((turn) => !named.has(turn.from) || turn.blockId);
+  const taken = new Set(kept.map((turn) => turn.from));
+
+  const added = turns
+    .filter((turn) => !taken.has(turn.from))
+    .map(({ day, from }) => ({ day, from, id: getHashedUuid(`mockTurn:${from}:${day ?? 0}`) }));
+
+  return {
+    ...mocks,
+    turns: [...kept, ...added].toSorted((a, b) => a.from.localeCompare(b.from)),
+  };
+}
+
 export type StudyOperation = Extract<
   PlanOperation,
   {
@@ -63,7 +92,10 @@ export type StudyOperation = Extract<
       | "setDifficultyBias"
       | "setExtras"
       | "setFullCourse"
-      | "setPracticeBias"
+      | "setMockCadence"
+      | "setPractice"
+      | "setReview"
+      | "addMockTurns"
       | "setWrittenCadence";
   }
 >;
@@ -82,8 +114,18 @@ export function applyStudyOperation({
   });
 
   switch (operation.kind) {
-    case "setPracticeBias":
-      return withSettings({ practiceBias: operation.bias });
+    case "setPractice":
+      return withSettings({ practice: { amount: operation.amount, until: operation.until } });
+    case "setReview":
+      return withSettings({ review: { off: operation.off, until: operation.until } });
+    case "setMockCadence":
+      return goalKind === "exam"
+        ? withSettings({ mocks: { ...state.settings.mocks, cadence: operation.cadence } })
+        : { error: "notExam" };
+    case "addMockTurns":
+      return goalKind === "exam"
+        ? withSettings({ mocks: addMockTurns({ mocks: state.settings.mocks, turns: operation.turns }) })
+        : { error: "notExam" };
     case "setDifficultyBias":
       return withSettings({ difficultyBias: operation.bias });
     case "setWrittenCadence":

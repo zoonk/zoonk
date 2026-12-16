@@ -1,3 +1,4 @@
+import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
@@ -49,16 +50,32 @@ export async function loadChapterTitles(chapterIds: string[]): Promise<Map<strin
 }
 
 export function buildSteeringView({
+  goalKind,
   items,
   settings,
+  today,
 }: {
+  goalKind: PlanContext["goal"]["kind"];
   items: readonly Pick<PlanReadContext["items"][number], "kind" | "status">[];
   settings: PlanSettings;
+  /** The learner's day, as a UTC-midnight label, for choices that hold until a day. */
+  today: Date;
 }): PlanView["steering"] {
+  const amount = readPracticeAmount({ settings, today });
+  const reviewOff = isReviewOff({ settings, today });
+
   return {
     difficultyBias: settings.difficultyBias,
     lessonsStudied: items.filter((item) => item.kind === "lesson" && item.status === "done").length,
-    practiceBias: settings.practiceBias,
+    mocks:
+      goalKind === "exam"
+        ? {
+            cadence: settings.mocks.cadence,
+            turns: settings.mocks.turns.map(({ day, from }) => ({ day, from })),
+          }
+        : null,
+    practice: { amount, until: amount === "usual" ? null : settings.practice.until },
+    review: { off: reviewOff, until: reviewOff ? settings.review.until : null },
     skippedActivities: settings.skippedActivities,
   };
 }

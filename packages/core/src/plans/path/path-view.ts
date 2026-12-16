@@ -275,7 +275,7 @@ export async function buildPathView({
     }),
     ready: phases.length > 0 && (goal.planRevealedAt !== null || !context.plan.buildFailedAt),
     state: finished ? "finished" : state,
-    steering: buildSteeringView({ items, settings }),
+    steering: buildSteeringView({ goalKind: goal.kind, items, settings, today: context.today }),
     tools: toPlanToolViews({ settings, tools }),
     writtenPractice:
       noticeFacts.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),

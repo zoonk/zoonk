@@ -25,9 +25,12 @@ import {
   type PlanSettings,
   parsePlanGraph,
   parsePlanPhases,
+  type PracticeAmount,
   parsePlanSettings,
 } from "../../plans/path/plan-state";
+import { readPracticeAmount } from "../../plans/path/study-choices";
 import { isLearnItem } from "./cut-set";
+import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
 import { type LongTaskFacts, type SetHistory, getLongTask } from "./planned-set";
 
 export type SetClient = TransactionClient | typeof prisma;
@@ -49,6 +52,8 @@ export type SetFacts = {
   pathPending: boolean;
   phaseChallengesRequired: boolean;
   phaseNames: string[];
+  /** The practice that closes sets today, as the learner's choice holds. */
+  practice: PracticeAmount;
   planId: string;
   prerequisites: Map<string, string[]>;
   /** Every set the goal has had, oldest first, each with whether the learner studied a lesson in it. */
@@ -58,6 +63,8 @@ export type SetFacts = {
   timeZone: string;
   /** The learner-local date, as a UTC-midnight label. */
   today: Date;
+  /** The mocks the learner dated, on an exam goal, with where each stands today. */
+  turns: TurnState[];
 };
 
 async function loadPrerequisites({
@@ -146,6 +153,7 @@ async function loadLongTaskFacts({
   subscribed,
   timeZone,
   today,
+  turns,
 }: {
   client: SetClient;
   goal: Goal;
@@ -156,6 +164,7 @@ async function loadLongTaskFacts({
   subscribed: boolean;
   timeZone: string;
   today: Date;
+  turns: readonly TurnState[];
 }): Promise<LongTaskFacts | null> {
   if (goal.kind !== "exam" || (currentHistory && open && open.kind !== "mock")) {
     return null;
@@ -165,7 +174,12 @@ async function loadLongTaskFacts({
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
     deferredAfter: settings.deferredMock?.afterSet,
     essayCadence: settings.writtenCadence,
+    heldForTurn: isHeldForTurn(turns),
+    mockCadence: settings.mocks.cadence,
     mocksAllowed: subscribed,
+    turnSittings: turns.flatMap(({ afterSets, startedAt }) =>
+      afterSets !== undefined && startedAt ? [{ afterSets, openedAt: startedAt }] : [],
+    ),
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
   };
 
@@ -230,7 +244,7 @@ export async function loadSetFacts({
 
   const items = path ? [...path] : [];
 
-  const [rows, studied, subscribed, prerequisites] = await Promise.all([
+  const [rows, studied, subscribed, prerequisites, turns] = await Promise.all([
     client.goalSet.findMany({ orderBy: { openedAt: "asc" }, where: { goalId: goal.id } }),
     client.goalSetStop.findMany({
       distinct: ["setId"],
@@ -242,6 +256,7 @@ export async function loadSetFacts({
         (subscription) => subscription !== null,
       ),
     loadPrerequisites({ client, items }),
+    goal.kind === "exam" ? loadTurnStates({ client, settings, today }) : [],
   ]);
 
   const studiedIds = new Set(studied.map((stop) => stop.setId));
@@ -262,6 +277,7 @@ export async function loadSetFacts({
       subscribed,
       timeZone,
       today,
+      turns,
     }),
   ]);
 
@@ -276,11 +292,13 @@ export async function loadSetFacts({
     phaseChallengesRequired: goal.kind !== "language" || subscribed,
     phaseNames: parsePlanPhases(plan.phases).map((phase) => phase.name),
     planId: plan.id,
+    practice: readPracticeAmount({ settings, today }),
     prerequisites,
     sets,
     settings,
     subscribed,
     timeZone,
     today,
+    turns,
   };
 }

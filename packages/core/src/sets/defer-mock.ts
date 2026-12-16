@@ -5,13 +5,15 @@ import { getGoalsCacheTag } from "../cache/tags";
 import { countFinishedMocksBefore } from "../exams/mocks/_utils/mock-number";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { addDays, toIsoDate } from "../plans/path/plan-date";
+import { withTurn } from "./_utils/dated-mocks";
 import { loadGoalNext } from "./_utils/load-goal-next";
 import { canDeferMock, deferredDay, loadMockPaper } from "./_utils/long-task-size";
 import { ensureOpenSet } from "./_utils/open-set";
 import { type SetFacts, loadSetFacts } from "./_utils/set-facts";
 import { owePath } from "./_utils/start-in-set";
 import { unstartedPaper, writeMockStop } from "./_utils/write-mock-stop";
-import { changedStop } from "./_utils/write-stop";
+import { changedStop, writeStop } from "./_utils/write-stop";
 import { type GoalNext } from "./set-contract";
 import { type DeferMockInput } from "./stop-action-contract";
 
@@ -66,6 +68,37 @@ async function movePaper(
   return { status: "moved" as const };
 }
 
+/** "Later" on a mock the learner dated moves it to their next day, nothing else. */
+async function deferTurn({ facts, goal, input }: { facts: SetFacts; goal: Goal; input: DeferMockInput }) {
+  const result = await writeStop({ facts, goal, timeZone: input.timeZone }, async (tx, locked) => {
+    const current = await loadSetFacts({ client: tx, goal: locked, now: new Date(), timeZone: input.timeZone });
+    const turn = current?.turns.find((candidate) => candidate.id === input.setId);
+
+    if (!current || turn?.status !== "due") {
+      return null;
+    }
+
+    const from = toIsoDate(addDays(current.today, 1));
+
+    await tx.plan.update({
+      data: {
+        settings: withTurn({
+          change: (saved) => ({ ...saved, from }),
+          settings: current.settings,
+          turnId: turn.id,
+        }),
+      },
+      where: { id: current.planId },
+    });
+
+    return { status: "moved" as const };
+  });
+
+  if (result.status === "moved") {
+    revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+  }
+}
+
 export async function deferMock(input: DeferMockInput): Promise<Result> {
   const { day = null, goalId, timeZone } = input;
   const owned = await findOwnedGoal(goalId);
@@ -90,7 +123,9 @@ export async function deferMock(input: DeferMockInput): Promise<Result> {
 
   const set = unstartedPaper(read, input);
 
-  if (set && canDeferMock(read)) {
+  if (read.turns.some((turn) => turn.id === input.setId)) {
+    await deferTurn({ facts: read, goal, input });
+  } else if (set && canDeferMock(read)) {
     const paper = await loadMockPaper({
       day: deferredDay({ facts: read, number: set.number }),
       goal,

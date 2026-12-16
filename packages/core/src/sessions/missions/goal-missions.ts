@@ -9,6 +9,8 @@ import {
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
+import { parsePlanSettings } from "../../plans/path/plan-state";
+import { readPracticeAmount } from "../../plans/path/study-choices";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { type GoalAgenda } from "../../sets/set-contract";
 import { type Mission } from "../missions";
@@ -118,11 +120,24 @@ async function loadOutsideCandidates({
   return [...open, ...done.filter((pick) => !open.some(({ kind }) => kind === pick.kind))];
 }
 
+/** A learner who took practice out of their plan isn't sent to practise by a mission either. */
+async function hasPracticeOff({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
+  const plan = await prisma.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } });
+
+  return (
+    plan !== null &&
+    readPracticeAmount({
+      settings: parsePlanSettings(plan.settings),
+      today: getActivityDay({ finishedAt: now, goal }),
+    }) === "off"
+  );
+}
+
 async function pickMissions(
   facts: GoalMissionFacts,
   input: Pick<GoalMissionInput, "goal" | "now" | "readPreparation">,
 ): Promise<MissionPick[]> {
-  if (input.goal.kind === "language") {
+  if (input.goal.kind === "language" || (await hasPracticeOff(input))) {
     return pickGoalMissions(facts);
   }
 

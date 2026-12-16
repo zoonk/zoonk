@@ -16,10 +16,12 @@ import { findLessonFinishes } from "../_utils/save-plan-items";
 import { undoTestOutResult } from "../_utils/undo-test-out-result";
 import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
+import { type PlanOperation } from "../plan-contract";
 import { commitPath } from "./commit-path";
 import { computePath } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isPathProposal } from "./path-operations";
+import { type PlanState } from "./plan-state";
 
 function restorePathStatuses({
   context,
@@ -84,6 +86,30 @@ async function restoreTestedOutItems({
   return [...restored.values()];
 }
 
+/**
+ * The mocks a learner dated move on their own after the change (one taken, skipped or moved), so
+ * undoing a change that didn't date one keeps them as they are now.
+ */
+function keepLiveTurns({
+  live,
+  operations,
+  restored,
+}: {
+  live: PlanState;
+  operations: readonly PlanOperation[];
+  restored: PlanState;
+}): PlanState {
+  return operations.some((operation) => operation.kind === "addMockTurns")
+    ? restored
+    : {
+        ...restored,
+        settings: {
+          ...restored.settings,
+          mocks: { ...restored.settings.mocks, turns: live.settings.mocks.turns },
+        },
+      };
+}
+
 export async function undoPathChange({
   change,
   context,
@@ -109,7 +135,9 @@ export async function undoPathChange({
   const [computed, skillIds] = await Promise.all([
     computePath({
       context: { ...context, items },
-      state: testedOut ? context.state : snapshot.state,
+      state: testedOut
+        ? context.state
+        : keepLiveTurns({ live: context.state, operations: payload.operations, restored: snapshot.state }),
     }),
     testedOut && !payload.startedPastSkillIds
       ? loadPlanItemSkillIds({ goalId: context.goal.id, planItemIds: payload.planItemIds })

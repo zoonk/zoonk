@@ -26,9 +26,15 @@ import {
   type StopStart,
   passOverStop,
   startDailyReview,
+  startDatedMock,
   startSetStop,
 } from "./_utils/start-in-set";
-import { type StopBlockPlan, planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
+import {
+  type StopBlockPlan,
+  planMockBlock,
+  planReviewBlock,
+  planStopBlock,
+} from "./_utils/stop-blocks";
 import { getStopOpening } from "./_utils/stop-opening";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { writeMockStop } from "./_utils/write-mock-stop";
@@ -58,12 +64,12 @@ async function answerStarted({
     prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
   ]);
 
-  const stop =
-    next?.status === "set"
-      ? [...next.set.stops, ...(next.review ? [next.review] : [])].find(
-          (shown) => shown.key === input.stopKey,
-        )
-      : undefined;
+  const shown = [
+    ...(next?.datedMock ? [next.datedMock] : []),
+    ...(next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : []),
+  ];
+
+  const stop = shown.find((candidate) => candidate.key === input.stopKey);
 
   if (!next || !block || !stop) {
     return next ? { next, status: "changed" } : { status: "notFound" };
@@ -93,6 +99,12 @@ async function planTarget({
   readBlueprint: ReadSetBlueprint;
   target: Exclude<StopTarget, { kind: "changed" }>;
 }): Promise<StopBlockPlan | "resume" | "changed"> {
+  if (target.kind === "turn") {
+    return target.turn.blockId
+      ? "resume"
+      : planMockBlock({ day: target.turn.day, facts, goal, readBlueprint });
+  }
+
   if (target.kind === "stop") {
     return target.stop.saved?.blockId
       ? "resume"
@@ -175,6 +187,47 @@ async function answerQuestionsNeeded({
     : startOwnedStop({ ...attempt, afterWriting: true });
 }
 
+/**
+ * A dated mock whose paper isn't written yet asks for it once, while the turn still waits to start,
+ * the same way a mock stop does.
+ */
+async function oweDatedPaper({
+  attempt,
+  facts,
+  paper,
+  turnId,
+}: {
+  attempt: Attempt;
+  facts: SetFacts;
+  paper: Parameters<typeof mockPaperKey>[0];
+  turnId: string;
+}): Promise<StartStopResult> {
+  const { goal, input } = attempt;
+
+  const result = await writeStop({ facts, goal, timeZone: input.timeZone }, async (tx, locked) => {
+    const current = await loadSetFacts({ client: tx, currentOnly: true, goal: locked, now: new Date() });
+    const turn = current?.turns.find((candidate) => candidate.id === turnId);
+
+    if (!turn || turn.status !== "due") {
+      return null;
+    }
+
+    await oweMockPaper({ goal: locked, paper, planned: true, tx });
+    return { status: "requested" as const };
+  });
+
+  if (result.status === "stale") {
+    return changedStop(input);
+  }
+
+  revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+
+  return {
+    status: "writingNeeded",
+    writing: { goalId: goal.id, kind: "mock", paper: mockPaperKey(paper) },
+  };
+}
+
 async function answerRefusal({
   attempt,
   facts,
@@ -200,6 +253,10 @@ async function answerRefusal({
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, facts, plan, target });
     case "preparing": {
+      if (target.kind === "turn") {
+        return oweDatedPaper({ attempt, facts, paper: refusal.paper, turnId: target.turn.id });
+      }
+
       const result = await writeMockStop(
         { facts, goal, input: attempt.input },
         async (tx, current) => {
@@ -289,7 +346,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   }
 
   const mockSetup =
-    target.kind === "stop" && target.stop.kind === "mock"
+    target.kind === "turn" || (target.kind === "stop" && target.stop.kind === "mock")
       ? await loadAnytimeMockSetup({ goal, wording: "store" })
       : undefined;
 
@@ -307,9 +364,13 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   };
 
   const { data: outcome, error } = await safeAsync(() =>
-    writeStop({ facts, goal, timeZone }, (tx) =>
-      target.kind === "review" ? startDailyReview(tx, start) : startSetStop(tx, start),
-    ),
+    writeStop({ facts, goal, timeZone }, (tx) => {
+      if (target.kind === "turn") {
+        return startDatedMock(tx, start);
+      }
+
+      return target.kind === "review" ? startDailyReview(tx, start) : startSetStop(tx, start);
+    }),
   );
 
   if (error instanceof StudyBlockStartUnchangedError) {

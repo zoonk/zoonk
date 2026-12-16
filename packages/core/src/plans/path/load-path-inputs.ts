@@ -21,6 +21,31 @@ import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
 
+function isUnstarted(stops: readonly { blockId: string | null; status: string }[]) {
+  return stops.every((stop) => stop.status === "todo" && stop.blockId === null);
+}
+
+/**
+ * A mock, essay or test the plan brought on its own that the learner's change now holds back: a
+ * mock they dated comes before any of them, and mocks they turned off take the all-topic test too.
+ */
+function heldLongTask({
+  after,
+  before,
+  kind,
+}: {
+  after: PlanState["settings"];
+  before: PlanState["settings"];
+  kind: string;
+}): boolean {
+  if (kind === "lessons") {
+    return false;
+  }
+
+  const dates = after.mocks.turns.some((turn) => !before.mocks.turns.some((old) => old.id === turn.id));
+  return dates || (kind !== "essay" && after.mocks.cadence === "off");
+}
+
 /** A set prepared between lessons can follow a change of subjects or focus until the learner acts on a stop. */
 export async function loadPathSet(
   client: Pick<TransactionClient, "goalSet">,
@@ -30,6 +55,7 @@ export async function loadPathSet(
   const set = await client.goalSet.findFirst({
     select: {
       id: true,
+      kind: true,
       stops: {
         orderBy: { position: "asc" },
         select: { blockId: true, key: true, kind: true, status: true },
@@ -40,6 +66,10 @@ export async function loadPathSet(
 
   const before = context.state.settings;
   const after = state.settings;
+
+  if (set && isUnstarted(set.stops) && heldLongTask({ after, before, kind: set.kind })) {
+    return { keys: [], replaceId: set.id };
+  }
 
   const focusChanged =
     context.goal.kind === "exam" &&

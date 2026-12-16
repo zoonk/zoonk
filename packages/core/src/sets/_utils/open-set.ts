@@ -72,6 +72,7 @@ export async function ensureOpenSet(
     items: facts.items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,
+    practice: facts.practice,
     prerequisites: facts.prerequisites,
     sets: facts.sets,
   });

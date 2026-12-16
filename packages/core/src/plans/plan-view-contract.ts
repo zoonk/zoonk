@@ -17,7 +17,11 @@ import {
 } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import { type DeepenCard } from "./deepen-card-contract";
-import { type DifficultyBias, type PracticeBias } from "./path/plan-state";
+import {
+  type DifficultyBias,
+  type MockCadence,
+  type PracticeAmount,
+} from "./path/plan-state";
 import { type PlanCourseView } from "./plan-course-contract";
 import { type PathChangeView } from "./plan-path-view-contract";
 import { type ToolChoice, type ToolSystem } from "./plan-tools-contract";
@@ -105,7 +109,15 @@ export type PlanView = {
   steering: {
     difficultyBias: DifficultyBias;
     lessonsStudied: number;
-    practiceBias: PracticeBias;
+    /**
+     * Exam goals only: when mock exams come on their own, and the ones the learner dated, each due
+     * from its day until it's taken or skipped.
+     */
+    mocks: { cadence: MockCadence; turns: { day: number | null; from: string }[] } | null;
+    /** The practice that closes sets, as it holds today, and the last day a dated choice holds. */
+    practice: { amount: PracticeAmount; until: string | null };
+    /** Whether the daily review is off today, and the last day a dated choice holds. */
+    review: { off: boolean; until: string | null };
     skippedActivities: LanguageActivityType[];
   };
   tools: PlanToolView[];

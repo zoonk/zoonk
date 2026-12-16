@@ -1,5 +1,5 @@
 import "server-only";
-import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
+import { type PlanEditKind, interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { isPathOperation } from "../path/path-operations";
 import { type PlanOperation } from "../plan-contract";
 import {
@@ -203,11 +203,14 @@ async function toPlanOperations({
 
 export async function interpretPlanWords({
   context,
+  kind,
   lesson,
   open,
   text,
 }: {
   context: PlanContext;
+  /** The one kind the words are for. */
+  kind: PlanEditKind;
   lesson?: PlanEditLesson;
   open?: OpenDeepening;
   text: string;
@@ -225,6 +228,7 @@ export async function interpretPlanWords({
   const edit = await interpretPlanEdit({
     examStrategyOffered: examStrategy !== undefined,
     ...toPlanEditInput({ context, headings, lesson, open }),
+    kind,
     memory,
     request: text,
   });
