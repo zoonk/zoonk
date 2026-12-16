@@ -25,4 +25,4 @@ When the check needs what your brief rules out or what you don't have (spend, a 
 
 ## In a report or a question
 
-A number says where it came from (a local build, a preview, production) and how it was taken, and a wait or a cost never appears without its share. A question to the user arrives with the result that decides it and your pick: while you can still run the check, it's too early to ask.
+A number says where it came from (a local build, a preview, production) and how it was taken, and a wait or a cost comes with its share, or with why the share is unknown. A question to the user arrives with the result that decides it and your pick: while you can still run the check, it's too early to ask.
