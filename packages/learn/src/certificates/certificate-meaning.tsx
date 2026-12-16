@@ -3,6 +3,7 @@
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted, useFormatter } from "next-intl";
+import { type ReactNode } from "react";
 import { DoneMark } from "../_components/status-mark";
 import { useLanguageNameInSentence } from "../_utils/use-language-name";
 import { LearnLink } from "../learn-link";
@@ -79,7 +80,16 @@ export function CertificateCovered({ facts }: { facts: CertificateFacts }) {
   );
 }
 
-export function CertificateStart({ facts, href }: { facts: CertificateFacts; href: string }) {
+/** `note` is the app's line under the button, which it hides from someone who has an account. */
+export function CertificateStart({
+  facts,
+  href,
+  note,
+}: {
+  facts: CertificateFacts;
+  href: string;
+  note: ReactNode;
+}) {
   const t = useExtracted();
   const languageName = useLanguageNameInSentence();
 
@@ -99,9 +109,7 @@ export function CertificateStart({ facts, href }: { facts: CertificateFacts; hre
         <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href={href}>
           {t("Start this course")}
         </LearnLink>
-        <span className="text-muted-foreground text-compact">
-          {t("Start free, no account needed.")}
-        </span>
+        <span className="text-muted-foreground text-compact">{note}</span>
       </div>
     </div>
   );

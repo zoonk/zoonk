@@ -1001,13 +1001,28 @@
 
   &[data-part="top"] {
     top: 0;
-    height: 20px;
+    height: var(--st-stem-top, 20px);
   }
 
   &[data-part="bottom"] {
     top: 52px;
     height: 20px;
   }
+}
+
+/*
+ * A note its reader doesn't get (`NoAccountStartNote`, `NoSessionNote`) leaves its room empty, so
+ * the stem runs through it, from a signed-in browser's first frame.
+ */
+:is(.st-tree, .st-branch, .st-onstem):has(
+  > .st-note
+    :is(
+      .invisible,
+      .hidden,
+      :where([data-signed-in]) :is(.signed-in\:invisible, .signed-in\:hidden)
+    )
+) {
+  --st-stem-top: 52px;
 }
 
 /* The bus, with a 12px arc down to each end node. */
