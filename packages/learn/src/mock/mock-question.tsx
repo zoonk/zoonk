@@ -73,7 +73,7 @@ function MockWordAnswer({ question }: { question: MockQuestion }) {
 }
 
 /** The written answer's count sits in the runner's header, in view however long the answer grows. */
-export function getEssayCountId(itemId: string): string {
+function getEssayCountId(itemId: string): string {
   return `mock-answer-count-${itemId}`;
 }
 
