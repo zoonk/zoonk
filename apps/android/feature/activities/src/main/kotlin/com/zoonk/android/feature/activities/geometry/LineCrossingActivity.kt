@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -197,12 +196,6 @@ private fun LineCrossingActivity(props: ActivityProps) {
         )
 
         if (moved) {
-            fields.lines.firstOrNull { offsetOf(it) != 0.0 }?.let { line ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ActivityCanvasLabel(stringResource(R.string.player_your_answer))
-                    Text(movedText(line, offsetOf(line), axis), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
             FlowRow(
                 Modifier.clearAndSetSemantics {},
                 horizontalArrangement = Arrangement.spacedBy(16.dp),

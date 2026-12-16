@@ -177,7 +177,7 @@ struct PlacementResultUndo {
       BusyButton(isBusy: request.isRunning, icon: .undo) {
         request.run(action)
       } label: {
-        Text("Restore lessons", tableName: "Onboarding")
+        Text("Undo", tableName: "Onboarding")
       }
       .buttonStyle(.outline)
       .disabled(disabled && !request.isRunning)

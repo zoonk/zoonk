@@ -162,9 +162,6 @@ private fun ColumnScope.FocusComparison(
     subjects: List<FocusTestSubject>,
     applied: Boolean = false,
 ) {
-    focus.suggestionChanged?.let { changed ->
-        Note(stringResource(if (changed) R.string.focustest_changed else R.string.focustest_confirmed))
-    }
     FocusSubjects(focus.rows, subjects)
     if (!applied && !focus.currentSubjects.isNullOrEmpty()) {
         Note(stringResource(R.string.focustest_plan_focus))
@@ -182,16 +179,7 @@ private fun ColumnScope.FocusProposal(
 ) {
     val pending = plan.deciding != null
     SetupContent {
-        TestHeader(
-            stringResource(R.string.focustest_proposal_title),
-            if (focus.suggestionChanged ==
-                null
-            ) {
-                stringResource(R.string.focustest_proposal_picked)
-            } else {
-                null
-            },
-        )
+        TestHeader(stringResource(R.string.focustest_proposal_title), stringResource(R.string.focustest_proposal_picked))
         FocusComparison(focus, subjects)
         PlanEffectDiff(proposal.effect, repriced = plan.repriced != null)
         OnboardingActions {

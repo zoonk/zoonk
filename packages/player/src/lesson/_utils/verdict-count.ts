@@ -52,7 +52,7 @@ function countArrangement({
 }
 
 /**
- * How much was right on the first try, where it has parts the learner can count: a written
+ * How much of a missed answer was right, where it has parts the learner can count: a written
  * answer's key points, an arrangement's tiles, pairs or links. Null when it's all or nothing, or when
  * every part was right and the miss is in the form.
  */
@@ -63,16 +63,11 @@ export function getVerdictCount({
   answer: LessonPlayerAnswer | undefined;
   result: Pick<LessonStepResult, "expected" | "isCorrect" | "keyPoints">;
 }): VerdictCount | null {
-  if (result.isCorrect && answer?.kind === "matchColumns" && answer.mistakes === 1) {
-    const total = answer.userPairs.length;
-    return { right: total - 1, total };
+  if (result.isCorrect) {
+    return null;
   }
 
   const expected = result.expected?.kind === "interaction" ? result.expected.answer : null;
-
-  if (result.isCorrect && expected?.kind !== "assignment") {
-    return null;
-  }
 
   const count = result.keyPoints
     ? {

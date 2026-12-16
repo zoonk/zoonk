@@ -1,6 +1,64 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "You didn’t say much, so this estimate is rough." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast nicht viel gesagt, deshalb ist diese Einschätzung nur grob."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu respuesta fue breve, así que esta estimación es poco precisa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme tu as peu parlé, cette estimation est approximative."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai parlato poco, quindi questa stima è approssimativa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話した内容が少ないため、スコアは大まかな推定です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변이 짧아서 정확하게 추정하기 어려워요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypowiedź jest krótka, więc to tylko przybliżony wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você falou pouco, então esta estimativa é menos precisa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevabın kısa olduğu için bu tahmin pek kesin değil."
+          }
+        }
+      }
+    },
     "Allow the microphone in Settings, then press Record." : {
       "comment" : "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording.",
       "localizations" : {
@@ -14414,64 +14472,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka bir sohbettesin"
-          }
-        }
-      }
-    },
-    "Your answers were short, so this is a rough estimate, not an official score." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Antworten waren kurz. Deshalb ist das nur eine grobe Schätzung und kein offizieller Score."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Como tus respuestas fueron breves, este puntaje es solo una estimación y no es oficial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes réponses étaient courtes, donc cette estimation reste approximative. Ce n’est pas un score officiel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue risposte erano brevi, quindi questa è una stima approssimativa, non un punteggio ufficiale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje odpowiedzi były krótkie, więc to tylko przybliżony wynik, a nie oficjalny wynik egzaminu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Como suas respostas foram curtas, essa é só uma estimativa aproximada, não uma pontuação oficial."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil."
           }
         }
       }

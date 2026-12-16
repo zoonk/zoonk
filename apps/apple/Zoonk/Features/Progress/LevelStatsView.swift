@@ -100,7 +100,7 @@ private struct NextLevel: View {
               Text(next.belt.localizedTitle)
             } else {
               Text(
-                "Next level \(level.level + 1)", tableName: "Progress",
+                "Level \(level.level + 1)", tableName: "Progress",
                 comment: "The next level to reach, on the Level page")
             }
           }

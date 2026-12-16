@@ -74,7 +74,6 @@
   "certificates_see_full": "b7f84860e4b4d254adcf875b4d292f9aa9566b6a848ca83f170ab0817190149c",
   "certificates_share": "1667a04a3fa87ab77b2af29918c4e5937c3ed9b0dd266072e1aa943c71739091",
   "certificates_study": "b8cfdbf6143148eee26a0b724e5f9f0cb2d0052808e596956ae9ece775fe1a8d",
-  "certificates_tested_out": "1d95cf6fa2192e701dea45852f9822dabf0345ce6e1351e57587f81e21fbd0b1",
   "certificates_title": "e7dd358dc931effbbf24d9491bf7d473b1db8e856c697ea1209be98ea816e65c",
   "certificates_topics_covered": "0090afe0bb5329a502e5847116df80cbda15ab483a4fcd977b5d905a5908de0a",
   "certificates_verified": "ebc12e6b7894dae692f213859e6bec215903b9c3dc12637a0cb7e2e5d928befa",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">Öğrenmeye devam et</string>
     <string name="certificates_finish">Bir seviyeyi veya planı tamamla</string>
     <string name="certificates_study">Derslerin en az yarısını çalış</string>
-    <string name="certificates_tested_out">Seviye tespit testinde atlanan dersler çalışılmış sayılmaz.</string>
     <string name="certificates_challenges">Gerekli meydan okumaları kazan</string>
     <string name="certificates_gate_title">Sertifikalar için abonelik gerekiyor</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

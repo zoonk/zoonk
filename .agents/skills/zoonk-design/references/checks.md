@@ -17,7 +17,7 @@ You can't judge your own screen: you know what it means. For every new or change
 
 For a [marketing page](marketing-pages.md#the-first-glance-test), the reader and the questions change.
 
-A scan that falls short (V1 to V3), a wrong guess, an unknown word, a name it can only guess at or a "not sure" is a finding. A reader given a screen as text can't run the scan, so that isn't this test. Give it a flow's screens in the order a learner meets them, from the first one they see, so a name counts as known only after the screen that showed it. Don't explain the screen and ask again: change it, by the fix order in [Words](words.md) for an app screen and by the list in [marketing pages](marketing-pages.md) for one of those, or [rethink it](../SKILL.md#rethink-when-stuck). Then use the flow yourself, start to finish, as a learner with a real goal.
+A scan that falls short (V1 to V3), a wrong guess about what the screen is for or what its main action does, an unknown word or a name it can only guess at is a finding. A mark, a number or a small control it can't name isn't one: a still can't be tapped ([an "unclear" finding](words.md#an-unclear-finding)). A reader given a screen as text can't run the scan, so that isn't this test. Give it a flow's screens in the order a learner meets them, from the first one they see, so a name counts as known only after the screen that showed it. Don't explain the screen and ask again: change it, by the fix order in [Words](words.md) for an app screen and by the list in [marketing pages](marketing-pages.md) for one of those, or [rethink it](../SKILL.md#rethink-when-stuck). Then use the flow yourself, start to finish, as a learner with a real goal.
 
 ## The craft read
 

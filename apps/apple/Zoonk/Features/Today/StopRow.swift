@@ -36,8 +36,7 @@ extension GoalStop {
     guard kind == .mock || kind == .test else { return [] }
 
     return [
-      questionCount,
-      summary,
+      questionCount ?? summary,
       fullPaper
         ? String(
           localized: "The real paper", table: "Session",

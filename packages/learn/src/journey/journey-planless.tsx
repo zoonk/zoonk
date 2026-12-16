@@ -65,11 +65,7 @@ export function JourneySetup({
         <h2 className={SETUP_TITLE_CLASS} id={SETUP_TITLE_ID}>
           {test ? title : heading}
         </h2>
-        {(!test || stage !== "result") && (
-          <p className="text-muted-foreground text-sm">
-            {test ? t("Your answers are saved.") : body}
-          </p>
-        )}
+        {!test && <p className="text-muted-foreground text-sm">{body}</p>}
       </PageSection>
 
       {paused ? (

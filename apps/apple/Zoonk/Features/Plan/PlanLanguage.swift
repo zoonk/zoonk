@@ -24,25 +24,38 @@ extension LanguageStanding.Target {
   }
 }
 
+/// Main's `LevelValue`: the lessons' level, then the goal, smaller and muted, as "A1 → B1+".
 struct LessonLevelValue: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
   let standing: LanguageStanding
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text("Lesson level", tableName: "Plan", comment: "The level of the lessons in the plan")
-        .typeStyle(.rowTitle)
-        .foregroundStyle(.mutedForeground)
-      AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 4) {
-        Text(verbatim: standing.lessonLabel)
-          .typeStyle(standing.level == nil ? .stepHeading : .momentReadout)
-        if let target = standing.target {
-          Text(verbatim: target.goalText)
-            .typeStyle(.readoutTarget)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-    }
-    .accessibilityElement(children: .combine)
+    value
+      .typeStyle(standing.level == nil ? .stepHeading : .momentReadout)
+      .foregroundStyle(Color(.foreground))
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(
+        Text("Lesson level", tableName: "Plan", comment: "The level of the lessons in the plan")
+      )
+      .accessibilityValue(
+        Text(
+          verbatim: [standing.lessonLabel, standing.target?.goalText].compactMap { $0 }
+            .joinedFacts()))
+  }
+
+  private var value: Text {
+    guard let target = standing.target else { return Text(verbatim: standing.lessonLabel) }
+
+    var environment = EnvironmentValues()
+    environment.dynamicTypeSize = dynamicTypeSize
+    environment.legibilityWeight = legibilityWeight
+    let aim = Text(verbatim: " → \(target.label)")
+      .font(TypeStyle.readoutTarget.font(in: environment))
+      .foregroundStyle(.mutedForeground)
+
+    return Text("\(Text(verbatim: standing.lessonLabel))\(aim)")
   }
 }
 

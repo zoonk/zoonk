@@ -39,7 +39,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
-import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -215,19 +214,16 @@ internal fun PhaseRow(
     )
 }
 
-/** Main's `ChapterCells`: the chapter the learner is in, as a ring and its lessons done, like 1/4. */
+/** Main's `ChapterCells`: the chapter the learner is in, as its lessons done, like 1/4. */
 @Composable
 internal fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
-    Row(
+    Text(
+        "$done/${cells.size}",
         Modifier.clearAndSetSemantics { contentDescription = spoken },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        GoalRing(share = if (cells.isEmpty()) 0f else done.toFloat() / cells.size, size = 16.dp)
-        Text("$done/${cells.size}", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
-    }
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+    )
 }
 
 @Composable

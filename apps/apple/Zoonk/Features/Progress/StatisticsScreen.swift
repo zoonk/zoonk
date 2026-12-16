@@ -145,11 +145,13 @@ private struct StatsOverview: View {
   }
 }
 
-/// Main's `StatRow`: a stat's mark, its name, its fact drawn small and its value.
+/// Main's `StatRow`: a stat's mark, its name and its value. `drawing` is for rows that share one
+/// measure, where a meter compares them.
 struct StatRow<Mark: View, Drawing: View>: View {
   var section: StatsSection?
   let title: Text
-  var description: String?
+  /// Said before the value, for a mark that draws a fact, such as the belt's name.
+  var markLabel: String?
   /// "–" while there's nothing to show.
   let value: String
   @ViewBuilder let mark: Mark
@@ -176,29 +178,26 @@ struct StatRow<Mark: View, Drawing: View>: View {
       .buttonStyle(.plain)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(title)
-      .accessibilityValue(Text(verbatim: [description, value].compactMap { $0 }.joinedFacts()))
+      .accessibilityValue(Text(verbatim: [markLabel, value].compactMap { $0 }.joinedFacts()))
       .accessibilityAddTraits(.isButton)
       .padsItselfAsDividedRow()
     } else {
       row
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(Text(verbatim: [description, value].compactMap { $0 }.joinedFacts()))
+        .accessibilityValue(Text(verbatim: [markLabel, value].compactMap { $0 }.joinedFacts()))
     }
   }
 
   private var row: some View {
     let amount = Text(verbatim: value)
 
-    return ListRow(
-      title, description: description.map { Text(verbatim: $0) }, valuePart: .declared,
-      hasMark: Mark.self != EmptyView.self
-    ) {
+    return ListRow(title, valuePart: .declared, hasMark: Mark.self != EmptyView.self) {
       mark
         .frame(width: markWidth, alignment: isStacked ? .leading : .center)
     } trailing: {
       HStack(spacing: 12) {
-        if !dynamicTypeSize.isAccessibilitySize {
+        if Drawing.self != EmptyView.self, !dynamicTypeSize.isAccessibilitySize {
           drawing
             .frame(width: 80)
         }
@@ -211,6 +210,17 @@ struct StatRow<Mark: View, Drawing: View>: View {
           // edge; stacked under the words, on their edge.
           .frame(minWidth: isStacked ? nil : valueWidth, alignment: .trailing)
       }
+    }
+  }
+}
+
+extension StatRow where Drawing == EmptyView {
+  init(
+    section: StatsSection? = nil, title: Text, markLabel: String? = nil, value: String,
+    @ViewBuilder mark: () -> Mark
+  ) {
+    self.init(section: section, title: title, markLabel: markLabel, value: value, mark: mark) {
+      EmptyView()
     }
   }
 }
@@ -233,19 +243,15 @@ private struct LevelStatRow: View {
 
   var body: some View {
     StatRow(
-      section: .level, title: Text(level?.belt.localizedTitle ?? StatsSection.level.title),
-      value: level.map { String(localized: "Level \($0.level)", table: "Navigation") } ?? dash
+      section: .level, title: Text(StatsSection.level.title),
+      markLabel: level.map { String(localized: $0.belt.localizedTitle) },
+      value: level.map { "\($0.level)" } ?? dash
     ) {
       if let level {
         Belt(belt: level.belt).frame(width: 24)
       } else {
         Image(systemName: "circle").foregroundStyle(.faint)
       }
-    } drawing: {
-      StatRowMeter(
-        share: level.flatMap {
-          $0.isMaxLevel ? nil : Double($0.progressInLevel) / Double(max($0.bpPerLevel, 1))
-        }, color: .brain)
     }
   }
 }
@@ -256,14 +262,9 @@ private struct EnergyStatRow: View {
   var body: some View {
     StatRow(
       section: .energy, title: Text(StatsSection.energy.title),
-      description: String(
-        localized: "Right answers charge your buddy’s battery.", table: "Progress",
-        comment: "What the Energy battery on Statistics measures."),
       value: energy.map { wholePercent($0.currentEnergy) } ?? dash
     ) {
       EnergyBattery(share: (energy?.currentEnergy ?? 0) / 100).frame(width: 24)
-    } drawing: {
-      EmptyView()
     }
   }
 }
@@ -279,8 +280,6 @@ private struct DaysStudiedStatRow: View {
       value: days > 0 ? days.formatted(.number.locale(.appLanguage)) : dash
     ) {
       Image(systemName: "calendar.badge.checkmark").foregroundStyle(.success)
-    } drawing: {
-      StatRowDays(days: activity?.days ?? [])
     }
   }
 }
@@ -297,8 +296,6 @@ private struct RightAnswersStatRow: View {
       value: score.map { metricPercent($0.score) } ?? dash
     ) {
       Image(systemName: "checkmark.circle").foregroundStyle(.success)
-    } drawing: {
-      StatRowMeter(share: score.map { $0.score / 100 }, color: .success)
     }
   }
 }
@@ -313,8 +310,6 @@ private struct BestDayStatRow: View {
       value: value
     ) {
       Image(systemName: "crown").foregroundStyle(.mutedForeground)
-    } drawing: {
-      StatRowBars(patterns: patterns)
     }
   }
 
@@ -330,69 +325,6 @@ private struct BestDayStatRow: View {
     case .notEnough:
       return dash
     }
-  }
-}
-
-private struct StatRowBars: View {
-  let patterns: ScorePatterns?
-
-  private static let empty = [0.6, 0.3, 0.5, 0.35, 0.8, 0.5, 0.4]
-  var body: some View {
-    let shares: [Double?] = ScorePatterns.week.map { weekday in
-      guard let patterns, let day = patterns.weekdays.first(where: { $0.weekday == weekday }),
-        day.performance.totalAnswers >= patterns.minimumAnswers
-      else { return nil }
-      return day.performance.score / 100
-    }
-    let isEmpty = shares.allSatisfy { $0 == nil }
-    let best = patterns?.bestDays ?? []
-
-    HStack(alignment: .bottom, spacing: 0) {
-      ForEach(0..<7, id: \.self) { index in
-        let share = isEmpty ? Self.empty[index] : shares[index]
-
-        if index > 0 { Spacer(minLength: 0) }
-
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(
-            isEmpty || share == nil
-              ? Color.surface3
-              : best.contains(ScorePatterns.week[index])
-                ? Color.success : Color.success.opacity(0.35)
-          )
-          .frame(width: 6, height: 5 + (share ?? 0) * 13)
-      }
-    }
-    .frame(height: 20, alignment: .bottom)
-    .accessibilityHidden(true)
-  }
-}
-
-/// Main's `StatRowDays`: the last seven days as squares, oldest first, each shaded as the Activity
-/// calendar shades it, against the year's longest day.
-private struct StatRowDays: View {
-  let days: [ActivityProgressDay]
-
-  var body: some View {
-    let maximumSeconds = days.map(\.timeSpentSeconds).max() ?? 0
-    let week = Array(days.suffix(7))
-
-    HStack(spacing: 0) {
-      ForEach(week.indices, id: \.self) { index in
-        if index > 0 { Spacer(minLength: 0) }
-
-        let step = week[index].step(maximumSeconds: maximumSeconds)
-        let square = RoundedRectangle(cornerRadius: 2, style: .continuous)
-
-        square
-          .fill(ActivityCalendar.shades[0])
-          .overlay {
-            if step > 0 { square.fill(ActivityCalendar.shades[step]) }
-          }
-          .frame(width: 10, height: 10)
-      }
-    }
-    .accessibilityHidden(true)
   }
 }
 

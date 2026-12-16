@@ -74,7 +74,6 @@
   "certificates_see_full": "640bda5d43d541494217d5d866fabe006247c30bc8983ff7545c4c1ca81ea120",
   "certificates_share": "729d731cda2858dded768005f1ce34735cde99aaff95b8ab88c44cf92c3ee810",
   "certificates_study": "0be926fc0f405fb75d814b2d533f28b42c55b09dafc51bcd2e815f05f3b69106",
-  "certificates_tested_out": "3cf79aaa764a33a7aad4692fc42319a9f2dbd891d476ec51410d169e8f67a993",
   "certificates_title": "ac813ce4e18294aa493d99a32d68b1d6d7fd07f1337edc8a445f69abc7bba662",
   "certificates_topics_covered": "b1a6f13a7435cd30843c8cb44c4f7da714ed3b271a6feb2d4246d6d3a7612d7a",
   "certificates_verified": "7be2a9dbc2061d65d1ed3626702cf5ccf99c41fd0e779fd79468f69c9c383e9c",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">Continuar aprendendo</string>
     <string name="certificates_finish">Concluir um nível ou plano de estudos</string>
     <string name="certificates_study">Estudar pelo menos metade das aulas</string>
-    <string name="certificates_tested_out">As aulas que você pulou no teste não contam como estudadas.</string>
     <string name="certificates_challenges">Vencer os desafios necessários</string>
     <string name="certificates_gate_title">Para ter certificados, é preciso assinar</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

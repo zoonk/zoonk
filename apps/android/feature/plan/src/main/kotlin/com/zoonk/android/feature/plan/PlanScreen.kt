@@ -367,16 +367,9 @@ private fun PlanSetupLeft(
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
-        if (left != OnboardingLeft.Result) {
+        if (left != OnboardingLeft.Result && (paused || left != OnboardingLeft.Test)) {
             Text(
-                text =
-                    stringResource(
-                        when {
-                            paused -> R.string.plan_nothing_planned_until_resume
-                            left == OnboardingLeft.Test -> R.string.onboarding_answers_saved
-                            else -> R.string.plan_setup_left_description
-                        },
-                    ),
+                text = stringResource(if (paused) R.string.plan_nothing_planned_until_resume else R.string.plan_setup_left_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

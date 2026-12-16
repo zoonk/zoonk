@@ -29,6 +29,7 @@
   "story_reminder_title": "f9e54b34577b97c1152721df0795d87809720b731e02e4e10fb4e0d8edba27bd",
   "story_review_complete": "d6b78b1d8aa3be099f4668a9266c2c523b7f495a64b2b7281ee8621f4c1993cd",
   "story_score": "c6f8eabbe504d427d97b48398cb89638381aac378cca3b4406641a2dd43d53f2",
+  "story_view": "7d421c3b7dbe74b4c572e240713ca03aeac816ed80627c4d40cc4806df7d5d8b",
   "story_writing_complete": "c4f7098ef89be6905b279880818459d147e8647a681ad9d8851df3050e59c498"
 }
 -->
@@ -60,6 +61,8 @@
         <item quantity="many">%d missões concluídas</item>
         <item quantity="other">%d missões concluídas</item>
     </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">Ver</string>
     <!-- Opens the certificate the learner just earned. -->
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">Certificado de conclusão</string>

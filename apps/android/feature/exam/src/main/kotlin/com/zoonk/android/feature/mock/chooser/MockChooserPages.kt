@@ -365,7 +365,10 @@ private fun mockOptionDetail(
     facts += sections.mapNotNull { it.session }.distinct()
     if (option.areas.isNotEmpty()) facts += formatList(option.areas, currentLocale())
     for (name in option.written) {
-        if (option.kind != MockOption.Kind.WRITTEN) facts += name
+        if (option.kind != MockOption.Kind.WRITTEN) {
+            facts += name
+            continue
+        }
         val part = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }
         facts += writtenTaskFacts(part?.tasks, currentLocale())
     }

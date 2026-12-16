@@ -1485,15 +1485,6 @@ msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle ya da ok tuşlarını kullan."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Cevabın"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
 msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
 msgstr "{first} ve {second} çizgilerini gösteren bir grafik. Dikey eksende {y}, yatay eksende {x} var."
@@ -2864,6 +2855,14 @@ msgid "Position {position}: {item}. Remove."
 msgstr "Sıra {position}: {item}. Kaldır."
 
 #: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Cevabın"
+
+#: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Cevabını oluşturmak için kelimeleri seç"
@@ -3523,11 +3522,6 @@ msgstr "biraz daha yüksek"
 msgctxt "jzSjBX"
 msgid "How the case is going"
 msgstr "Durumun gidişatı"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "u2BixT"
-msgid "out of 100"
-msgstr "/ 100"
 
 #: src/lesson/steps/challenge/challenge-meters.tsx
 msgctxt "yeDos5"

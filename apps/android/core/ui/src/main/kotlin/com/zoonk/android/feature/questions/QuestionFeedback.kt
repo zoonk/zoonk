@@ -25,7 +25,6 @@ import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
-import com.zoonk.android.ui.components.VerdictCount
 import com.zoonk.android.ui.components.VerdictExplainRow
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
@@ -86,7 +85,7 @@ fun questionExplains(
 }
 
 /**
- * A checked question's verdict for the bottom bar's band (main's `QuestionVerdict`): the small label with the count, streak
+ * A checked question's verdict for the bottom bar's band (main's `QuestionVerdict`): the small label with the streak
  * or notebook's mark, the right answer on a miss as its heaviest line, one reason, and the row that opens
  * everything else ([onExplain]), which takes focus back when Explain closes ([explainFocus]).
  */
@@ -102,7 +101,7 @@ fun QuestionVerdict(
     val reason = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).reason
 
     VerdictBar(verdict.tone) {
-        VerdictHeader(word = verdict.label) { QuestionVerdictEnd(checked) }
+        VerdictHeader(word = verdict.label) { QuestionVerdictEnd(checked.feedback) }
         line?.let { VerdictAnswer(it) }
         reason?.let { VerdictReason(it, inExplain = onExplain != null) }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
@@ -110,19 +109,12 @@ fun QuestionVerdict(
 }
 
 @Composable
-private fun QuestionVerdictEnd(checked: CheckedQuestion) {
-    val feedback = checked.feedback
-    val answer = checked.answer as? Answer.Matches
-    val corrected =
-        checked.question.key
-            ?.size
-            ?.takeIf { it > 1 && checked.question.isBankQuestion && feedback.isCorrect && answer?.misses?.size == 1 }
-    corrected?.let { VerdictCount(it - 1, it) }
+private fun QuestionVerdictEnd(feedback: AnswerFeedback) {
     val streak = feedback.hyperdrive?.streak ?: 0
     when {
         feedback.fixedCount > 0 -> VerdictSaveMark(VerdictSave.Fixed)
         feedback.savedToNotebook -> VerdictSaveMark(VerdictSave.Saved)
-        corrected == null && feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
+        feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
     }
 }
 

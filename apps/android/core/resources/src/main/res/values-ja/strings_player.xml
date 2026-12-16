@@ -37,7 +37,6 @@
   "player_challenge_much_lower": "b7d33b8d7f3fac21fc683167476f4cc405d923ef1cd6af3e7ae5f756facf4cfc",
   "player_challenge_no_change": "e61c09647c22d195038da994c86a6b93d0681fd7f17134617061889b39c3a6c2",
   "player_challenge_not_written_title": "1ab49956dbffe17aca033a607801d77dd3d607abcb9ff5e3ddeddb2653923800",
-  "player_challenge_out_of_100": "129d04d0beb47f2773b681ac3779ace9a20e2a2e5b3bf166061841ed257252a0",
   "player_challenge_phase_fix": "4648200c8d1418812ef67b537716dda9c527783b6a81747ad24d877377b473fd",
   "player_challenge_phase_plan": "343cb489dc70b31306c4c558a50d777708291d6962bc8a032066556e72060a49",
   "player_challenge_phase_write": "8c1951297076de2d98d06345bdff1875bbbbc59c76977bb60409e9f8a3b7b928",
@@ -324,7 +323,6 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">開始時の数値</string>
     <string name="player_challenge_team">チーム</string>
-    <string name="player_challenge_out_of_100">／100</string>
     <string name="player_challenge_higher_is_better">高いほど良いです</string>
     <string name="player_challenge_lower_is_better">低いほど良いです</string>
     <string name="player_challenge_meters">現在の状況</string>

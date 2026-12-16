@@ -1485,15 +1485,6 @@ msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Przeciągnij uchwyt linii w górę lub w dół albo użyj klawiszy strzałek."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Twoja odpowiedź"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
 msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
 msgstr "Wykres z dwiema liniami: {first} i {second}. Oś pionowa: {y}, oś pozioma: {x}."
@@ -2864,6 +2855,14 @@ msgid "Position {position}: {item}. Remove."
 msgstr "Element {position}: {item}. Usuń."
 
 #: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Twoja odpowiedź"
+
+#: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Wybierz słowa, aby ułożyć odpowiedź"
@@ -3523,11 +3522,6 @@ msgstr "trochę wyżej"
 msgctxt "jzSjBX"
 msgid "How the case is going"
 msgstr "Jak rozwija się sytuacja"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "u2BixT"
-msgid "out of 100"
-msgstr "z 100"
 
 #: src/lesson/steps/challenge/challenge-meters.tsx
 msgctxt "yeDos5"

@@ -429,7 +429,10 @@ private struct MockChooser: View {
       facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
     }
     for name in option.written {
-      if option.kind != .written { facts.append(name) }
+      guard option.kind == .written else {
+        facts.append(name)
+        continue
+      }
       let section = sections.first { $0.kind == .written && $0.name == name }
       facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
     }

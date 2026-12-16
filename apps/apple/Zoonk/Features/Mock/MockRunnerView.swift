@@ -721,9 +721,14 @@ private struct MockAnswerSheet: View {
                 let total = counts?.total ?? (section.questions + section.essays)
                 Text(
                   String(
+                    localized: "\(answered) of \(total)", table: "Mock", locale: .appLanguage,
+                    comment: "Answered questions of a section's total")
+                )
+                .monospacedDigit()
+                .accessibilityLabel(
+                  String(
                     localized: "\(answered) of \(total) answered", table: "Practice",
-                    locale: .appLanguage)
-                ).monospacedDigit()
+                    locale: .appLanguage))
               }
             } label: {
               Text(MockLabels.sectionTitle(section))

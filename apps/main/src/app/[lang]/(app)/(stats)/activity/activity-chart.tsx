@@ -19,7 +19,7 @@ const INTENSITY_CLASSES = [
 ] as const;
 
 /** Each day's shade, darker for more minutes than the other days. */
-export function getActivityDayClasses(days: LearningActivityDay[]): string[] {
+function getActivityDayClasses(days: LearningActivityDay[]): string[] {
   const maximumTimeSpentSeconds = Math.max(0, ...days.map((day) => day.timeSpentSeconds));
 
   return days.map((day) => {
