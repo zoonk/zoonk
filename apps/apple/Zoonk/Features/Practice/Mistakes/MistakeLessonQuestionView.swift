@@ -166,7 +166,7 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      segments: segments, index: index,
+      hasPassage: replay.step.hasPassage, segments: segments, index: index,
       note: recordInBar.note ?? dispute?.barNote,
       band: band,
       fillsHeight: replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)

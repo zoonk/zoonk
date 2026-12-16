@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
+import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { prisma } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
 import { holdScripts } from "@zoonk/e2e/hydration";
@@ -13,6 +14,10 @@ const PHOTO = "Cell cycle notes.jpg";
 const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
 const UNREADABLE_LINE = `We couldn’t read “${PHOTO}”. Try a sharper photo or paste the text.`;
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
+
+function uploadUse(userId: string) {
+  return { countedAt: new Date(), kind: "upload" as const, targetId: randomUUID(), userId };
+}
 
 async function addUpload({
   extractedText = null,
@@ -449,7 +454,144 @@ test.describe("Material that's read after it's added", () => {
     await expect(page).toHaveURL(/\/start$/u);
   });
 
-  test("a link that can't be added after the learner left Start and came back leaves the box", async ({
+  for (const first of ["existing", "new"]) {
+    test(`a pending link keeps its place when the ${first} link lands first`, async ({
+      noProgressUser: user,
+      userWithoutProgress: page,
+    }) => {
+      const previous = await addUpload({
+        extractedText: NOTES,
+        title: "Syllabus",
+        userId: user.id,
+      });
+
+      const fresh = await addUpload({ extractedText: LONG_NOTES, title: "Notes", userId: user.id });
+      const existing = Promise.withResolvers<Route>();
+      const added = Promise.withResolvers<Route>();
+
+      await page.route("**/v1/uploads", (route) => {
+        const request =
+          route.request().postDataJSON().url === "https://example.com/syllabus" ? existing : added;
+
+        request.resolve(route);
+      });
+
+      await page.goto("/start");
+      const box = page.getByRole("textbox", { name: "I want to" });
+      await pasteInto(box, "https://example.com/syllabus");
+      await pasteInto(box, "https://example.com/notes");
+      const [reuse, upload] = await Promise.all([existing.promise, added.promise]);
+
+      const finish = async (route: Route) => {
+        const source = route === reuse ? previous : fresh;
+
+        if (route === upload) {
+          // A second device spent another upload between reads.
+          await prisma.usageRecord.createMany({ data: [uploadUse(user.id), uploadUse(user.id)] });
+        }
+
+        await route.fulfill({
+          json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+        });
+      };
+
+      const left = page.locator('[data-slot="uploads-left"]');
+      const paperclip = page.getByLabel("Add a file or a photo");
+
+      await expect(left).toHaveText("1 upload left");
+
+      if (first === "existing") {
+        await finish(reuse);
+
+        await expect(left).toHaveText("2 uploads left");
+
+        await finish(upload);
+      } else {
+        await finish(upload);
+
+        await expect(page.getByText("No more material today")).toBeVisible();
+        await expect(paperclip).toHaveCount(0);
+
+        await finish(reuse);
+      }
+
+      await expect(page.getByRole("button", { name: "Remove Notes" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Remove Syllabus" })).toBeVisible();
+      await expect(left).toHaveText("1 upload left");
+      await expect(paperclip).toHaveCount(1);
+    });
+  }
+
+  test("a lost response after registration leaves the last upload counted", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const limit = getFreePlanLimits().uploadsPerDay ?? 0;
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: limit - 2 }, () => uploadUse(user.id)),
+    });
+
+    await page.goto("/start");
+
+    await page.route("**/v1/uploads", async (route) => {
+      // Another device took one slot and this request took the last before its response failed.
+      await prisma.usageRecord.createMany({ data: [uploadUse(user.id), uploadUse(user.id)] });
+      await route.fulfill({ json: {}, status: 503 });
+    });
+
+    await pasteInto(page.getByRole("textbox", { name: "I want to" }), "https://example.com/notes");
+
+    await expect(page.getByText("We couldn’t add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("No more material today")).toBeVisible();
+    await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
+  });
+
+  test("reusing material from an earlier visit leaves the last upload for a new link", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const limit = getFreePlanLimits().uploadsPerDay ?? 0;
+    const previous = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: limit - 1 }, () => uploadUse(user.id)),
+    });
+
+    await page.goto("/start");
+
+    await page.route("**/v1/uploads", async (route) => {
+      const repeated = route.request().postDataJSON().url === "https://example.com/syllabus";
+
+      const source = repeated
+        ? previous
+        : await addUpload({ extractedText: LONG_NOTES, title: "Notes", userId: user.id });
+
+      if (!repeated) {
+        await prisma.usageRecord.create({ data: uploadUse(user.id) });
+      }
+
+      await route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+      });
+    });
+
+    const box = page.getByRole("textbox", { name: "I want to" });
+    await pasteInto(box, "https://example.com/syllabus");
+
+    await expect(page.getByRole("button", { name: "Remove Syllabus" })).toBeVisible();
+    await expect(page.locator('[data-slot="uploads-left"]')).toHaveText("1 upload left");
+    await expect(page.getByLabel("Add a file or a photo")).toHaveCount(1);
+
+    await pasteInto(box, "https://example.com/notes");
+
+    await expect(page.getByRole("button", { name: "Remove Notes" })).toBeVisible();
+    await expect(page.getByText("No more material today")).toBeVisible();
+    await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
+  });
+
+  test("a failed link leaves the box and its upload is available for a retry after coming back to Start", async ({
+    noProgressUser: user,
     userWithoutProgress: page,
   }) => {
     await page.goto("/start");
@@ -465,6 +607,21 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page.getByText("We couldn’t add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("list", { name: "Your material" })).toBeHidden();
+
+    const source = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
+
+    await page.route("**/v1/uploads", async (route) => {
+      await prisma.usageRecord.create({ data: uploadUse(user.id) });
+
+      await route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+      });
+    });
+
+    await pasteInto(goalBox, "https://example.com/syllabus");
+
+    await expect(page.getByRole("button", { name: "Remove Syllabus" })).toBeVisible();
+    await expect(page.locator('[data-slot="uploads-left"]')).toHaveText("2 uploads left");
   });
 
   test("a goal sent while its material is being added isn't sent once the learner leaves and comes back", async ({

@@ -331,6 +331,7 @@ final class SessionStoreTests: XCTestCase {
   func testEmailDeletionKeepsRecoverableCodeAndDeliveryErrors() async {
     for (error, failure) in [
       (AccountAPIError.invalidCode, AccountFailure.invalidCode),
+      (.expiredCode, .expiredCode), (.lockedCode, .lockedCode),
       (.accountMismatch, .accountMismatch), (.rateLimited, .rateLimited),
       (.network, .network), (.invalidResponse, .accountDeletion),
     ] {

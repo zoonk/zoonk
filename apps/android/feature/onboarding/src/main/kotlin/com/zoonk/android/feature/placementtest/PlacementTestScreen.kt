@@ -208,6 +208,7 @@ internal fun ColumnScope.PlacementTestFlow(
                         title,
                         question.attempt.answered,
                         question.attempt.questions,
+                        hasPassage = !question.item.context.isNullOrBlank(),
                         stop = TestStop(enabled = !vm.busy) { vm.stop(question) }.takeIf { question.number > 1 },
                     )
                 }

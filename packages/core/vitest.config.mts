@@ -47,6 +47,8 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
 const SERIAL_DATABASE_TESTS = [
   MISSION_COMPLETION_TEST,
   "src/library/plan-source-writers.test.ts",
+  // The repair reads and rewrites every active language plan, including other tests' fixtures.
+  "src/staff/repair-language-plan-sizes.test.ts",
   ...TABLE_LOCK_TESTS,
 ];
 

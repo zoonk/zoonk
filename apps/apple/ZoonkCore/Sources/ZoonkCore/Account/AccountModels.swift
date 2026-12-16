@@ -183,7 +183,9 @@ public enum AccountFailure: Equatable, Sendable {
   case accountDeletion
   case accountMismatch
   case disposableEmail
+  case expiredCode
   case invalidCode
+  case lockedCode
   case invalidEmail
   case network
   case rateLimited

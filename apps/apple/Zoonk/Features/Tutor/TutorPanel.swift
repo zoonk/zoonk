@@ -66,7 +66,6 @@ struct TutorPanel: View {
       }
 
       if conversation.turns.isEmpty, conversation.asking == nil, !loadFailed {
-        let buddy = summary.summary.value?.buddy ?? BuddyLook()
         let layout =
           isPane
           ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
@@ -74,12 +73,10 @@ struct TutorPanel: View {
 
         layout {
           if isPane {
-            BuddyFigure(look: buddy)
+            BuddyFigure(look: summary.summary.value?.buddy ?? BuddyLook())
               .accessibilityHidden(true)
           } else {
-            BuddyCharacter(look: buddy, crop: .face)
-              .frame(width: 32, height: 32)
-              .accessibilityHidden(true)
+            TutorAvatar()
           }
 
           Text("\(name) is an AI study buddy and can make mistakes.", tableName: "Tutor")
@@ -247,4 +244,14 @@ struct OpenTutorAction: Equatable {
 
 extension EnvironmentValues {
   @Entry var opensTutor: OpenTutorAction?
+}
+
+struct TutorAvatar: View {
+  @Environment(LearnerSummaryStore.self) private var summary
+
+  var body: some View {
+    BuddyCharacter(look: summary.summary.value?.buddy ?? BuddyLook(), crop: .face)
+      .frame(width: 32, height: 32)
+      .accessibilityHidden(true)
+  }
 }

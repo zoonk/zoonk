@@ -19,12 +19,12 @@ import {
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
-  PDF_CONTENT_TYPE,
   SOURCE_READ_VERSION,
   type SourceStructure,
   type SourceTopic,
   sourceStructureSchema,
 } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { oweSourceChangeNotice } from "./unnoticed-changes";
 
 type WebSource = Omit<Source, "extractedText">;

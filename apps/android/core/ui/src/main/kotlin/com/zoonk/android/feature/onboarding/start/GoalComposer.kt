@@ -68,11 +68,14 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.data.KeyedResources
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
+import com.zoonk.android.feature.onboarding.UPLOAD_CONTENT_TYPES
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.uploadLimit
 import com.zoonk.android.feature.subscription.ShownAllowance
@@ -105,19 +108,6 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
-
-/** What the uploads route reads. */
-private val ACCEPTED_TYPES =
-    arrayOf(
-        "application/pdf",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        "text/plain",
-        "text/markdown",
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-    )
 
 /**
  * The goal box's paperclip: a menu of the three ways to add material (a photo taken now, one from the library, a file).
@@ -179,7 +169,7 @@ fun AttachButton(
             }
             AttachItem(R.string.onboarding_attach_choose_file, R.drawable.ic_description) {
                 open = false
-                files.launch(ACCEPTED_TYPES)
+                files.launch(UPLOAD_CONTENT_TYPES.toTypedArray())
             }
         }
     }
@@ -618,8 +608,10 @@ fun AttachFailure(
  */
 @Composable
 fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
-    val counted = remember(read) { landedUploads }
-    val uploads = read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    val current = allowance?.collectShown()?.value?.value ?: read
+    // A reused file can return exactly the same allowance.
+    val counted = remember(current, allowance?.revision) { landedUploads }
+    val uploads = current.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
     return uploads?.takeUnless { limitLifted(it.limit) }
 }
 

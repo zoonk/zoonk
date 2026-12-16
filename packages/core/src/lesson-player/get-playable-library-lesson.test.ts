@@ -20,7 +20,7 @@ import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-orders-constants";
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { readSavedStepMarks } from "../library/marks/step-marks";
-import { PPTX_CONTENT_TYPE } from "../library/sources/source-contract";
+import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";

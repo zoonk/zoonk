@@ -3,7 +3,9 @@ package com.zoonk.android.feature.onboarding
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SignInResult
@@ -305,6 +307,24 @@ class OnboardingStoreTest {
             store.attachFile(notes, "en")
 
             assertEquals(SourceReadStatus.READING, shownStatus())
+        }
+
+    @Test
+    fun anUploadWhoseAnswerWasLostReadsWhatIsLeftAgain() =
+        runTest {
+            val session = FakeSession(ana)
+            val cache = AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)))
+            val api = FakeOnboardingApi().apply { attachFailure = ApiException(ApiError.Unavailable) }
+            val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
+            var left = 1
+            val uploads = cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance)) { left }
+            uploads.load()
+            assertEquals(1, uploads.state.value.value)
+
+            left = 0
+            assertEquals(WriteOutcome.Failed, store.attachLink("https://example.com/notes", "en"))
+            uploads.load()
+            assertEquals(0, uploads.state.value.value)
         }
 
     @Test

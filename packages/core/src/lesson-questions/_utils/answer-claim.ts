@@ -150,7 +150,10 @@ async function completeWithSharedAnswer({
   }
 
   const { id: targetId } = where;
-  await refundUsageInTransaction({ kind: "tutorMessage", targetId, transaction, userId });
+
+  if (where.generationRevision === 0) {
+    await refundUsageInTransaction({ kind: "tutorMessage", targetId, transaction, userId });
+  }
 
   return { answer: shared.answer, questionId: targetId, status: "shared" as const };
 }
@@ -185,7 +188,7 @@ export async function claimAnswerInTransaction({
     return { status: "conflict" as const };
   }
 
-  if (await hasBlockingQuestion({ question, transaction })) {
+  if (await hasBlockingQuestion({ now, question, transaction })) {
     return { status: "conflict" as const };
   }
 

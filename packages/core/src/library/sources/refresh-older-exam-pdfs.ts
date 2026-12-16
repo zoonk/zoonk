@@ -7,7 +7,8 @@ import { type FetchedDocument, fetchDocument } from "./fetch-document";
 import { hashPreviousReading } from "./parse-document";
 import { keepPublicFileCopy, readPublicFileCopy } from "./public-file-copy";
 import { type ReadScan, keepExamReading, readPublicText } from "./read-public-pdf";
-import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
+import { SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { parseFetchedWebDocument, toDownload } from "./web-sources";
 
 /** An archive's PDFs are read by the same reader, so FIPI's zip of a subject's papers ages with it. */

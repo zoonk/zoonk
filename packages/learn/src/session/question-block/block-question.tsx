@@ -146,29 +146,21 @@ function hasTextStimulus(question: StudyQuestion): boolean {
   return Boolean(question.set) && !question.set?.listening;
 }
 
-function QuestionText({
+function QuestionMaterial({
   continued,
-  graded,
   question,
 }: {
   continued: boolean;
-  graded: boolean;
   question: StudyQuestion;
 }) {
+  if (!question.set || !hasTextStimulus(question)) {
+    return null;
+  }
+
   return (
-    <>
-      <QuotedSource question={question} />
-      {question.set && hasTextStimulus(question) && (
-        <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
-          <ItemSetStimulus continued={continued} set={question.set} />
-        </TaskAsideContent>
-      )}
-      <QuestionLead
-        graded={graded}
-        question={question}
-        withTitle={!drawsOwnTitle(question.format)}
-      />
-    </>
+    <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
+      <ItemSetStimulus continued={continued} set={question.set} />
+    </TaskAsideContent>
   );
 }
 
@@ -221,19 +213,29 @@ export function BlockQuestion({
         key={question.itemId}
         ref={focusQuestion}
       >
-        <QuestionText
-          continued={isSetContinued({ detail, index: run.state.index })}
+        <QuestionLead
+          withTitle={!drawsOwnTitle(question.format)}
           graded={phase.kind === "feedback"}
           question={question}
-        />
-        <QuestionView
-          detail={detail}
-          order={draft.answer && "order" in draft.answer ? draft.answer.order : undefined}
-          onChange={draft.set}
-          onSubmit={(answer) => void run.submit(answer)}
-          phase={phase}
-          question={question}
-        />
+          media={
+            <>
+              <QuotedSource question={question} />
+              <QuestionMaterial
+                continued={isSetContinued({ detail, index: run.state.index })}
+                question={question}
+              />
+            </>
+          }
+        >
+          <QuestionView
+            detail={detail}
+            order={draft.answer && "order" in draft.answer ? draft.answer.order : undefined}
+            onChange={draft.set}
+            onSubmit={(answer) => void run.submit(answer)}
+            phase={phase}
+            question={question}
+          />
+        </QuestionLead>
       </section>
     </>
   );

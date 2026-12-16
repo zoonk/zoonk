@@ -10,7 +10,7 @@ import { type Skill, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getGoalsCacheTag } from "../../cache/tags";
+import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
 import { toListeningContent } from "../../library/listening/listening-content";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
@@ -178,4 +178,49 @@ export async function fillTestOut(
   }
 
   return filled.ready;
+}
+
+/** A retry keeps already written questions. Only a run that saved nothing can return its assist. */
+export async function settleTestOutWriting({
+  testOutId,
+  usageId,
+  written,
+}: {
+  testOutId: string;
+  usageId: string;
+  written: boolean;
+}) {
+  const sitting = await loadOpenSitting(testOutId);
+
+  if (!sitting) {
+    return;
+  }
+
+  const { userId } = sitting;
+
+  const changed = await writeLearnerChange({ userId }, async (tx) => {
+    const current = await tx.testOut.findUnique({ where: { id: testOutId } });
+
+    if (!current || current.finishedAt || readQuestionRefs(current).length > 0) {
+      return unchanged(false);
+    }
+
+    const { count } = await tx.usageRecord.updateMany({
+      data: written ? { countedAt: new Date() } : { releasedAt: new Date(), targetId: usageId },
+      where: {
+        countedAt: null,
+        id: usageId,
+        kind: "assist",
+        releasedAt: null,
+        targetId: testOutId,
+        userId,
+      },
+    });
+
+    return count ? true : unchanged(false);
+  });
+
+  if (changed && !written) {
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
+  }
 }

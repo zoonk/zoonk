@@ -197,7 +197,7 @@ export async function gradeSayIt({
     userId,
   });
 
-  const claim = await claimSayItGrade({ attemptId, found });
+  const claim = await claimSayItGrade(found);
 
   if (claim.status === "answered") {
     const current = await findSayIt({
@@ -216,6 +216,8 @@ export async function gradeSayIt({
   }
 
   try {
+    let charged = false;
+
     const { data: result, error } = await safeAsync(async () => {
       const clips = new TakeClips();
 
@@ -237,41 +239,33 @@ export async function gradeSayIt({
         userId,
       });
 
+      if (!("charged" in graded)) {
+        return graded;
+      }
+
+      charged = graded.charged;
+
       return graded.status === "graded"
-        ? recordSpokenSayIt({
-            attemptId,
-            charged: claim.charged,
-            clips,
-            fields,
-            found,
-            grade: graded.grade,
-          })
-        : graded;
+        ? recordSpokenSayIt({ attemptId, charged, clips, fields, found, grade: graded.grade })
+        : { status: graded.status };
     });
 
     if (error) {
-      if (claim.charged) {
-        trackSayIt({
-          charged: true,
-          fallback: null,
-          found,
-          isCorrect: null,
-          mode: "spoken",
-          outcome: "failed",
-        });
-      }
+      trackSayIt({
+        charged,
+        fallback: null,
+        found,
+        isCorrect: null,
+        mode: "spoken",
+        outcome: "failed",
+      });
 
       throw error;
     }
 
-    if (
-      claim.charged &&
-      (result.status === "noSpeech" ||
-        result.status === "missedStart" ||
-        result.status === "slowDown")
-    ) {
+    if (charged && (result.status === "noSpeech" || result.status === "missedStart")) {
       trackSayIt({
-        charged: true,
+        charged,
         fallback: null,
         found,
         isCorrect: null,

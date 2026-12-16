@@ -19,7 +19,8 @@ extension AccountFailure {
       .signIn
     case .emailCodeDelivery, .accountDeletion:
       .change
-    case .accountMismatch, .disposableEmail, .invalidCode, .invalidEmail, .network, .rateLimited,
+    case .accountMismatch, .disposableEmail, .expiredCode, .invalidCode, .lockedCode, .invalidEmail,
+      .network, .rateLimited,
       .usernameTaken, .validation:
       nil
     }

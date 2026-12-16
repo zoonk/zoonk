@@ -22,6 +22,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.received
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
@@ -147,6 +148,21 @@ private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
 /** The biggest file a guest can add, as the API's upload token allows it. */
 const val GUEST_MAX_UPLOAD_BYTES = 5L * 1024 * 1024
 
+/** What the uploads route reads. */
+val UPLOAD_CONTENT_TYPES =
+    setOf(
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "text/plain",
+        "text/markdown",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    )
+
+private const val MAX_UPLOAD_BYTES = 20L * 1024 * 1024
+
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
 /** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
@@ -187,6 +203,7 @@ class OnboardingStore(
     private val clock: Clock = Clock.systemUTC(),
     /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
     val heldTexts: HeldTexts = HeldTexts.Unkept,
+    val allowance: Resource<AllowanceResponse>? = null,
     private val deviceDrafts: DraftStore? = null,
     private val startGuest: suspend () -> SignInResult,
 ) {
@@ -522,6 +539,9 @@ class OnboardingStore(
         val sent = if (file.isPhoto) withContext(Dispatchers.IO) { file.shrunkPhoto() } else file
         // The upload token refuses a guest's bigger file anyway; saying so first spares the upload.
         if (guest && (sent.size ?: 0) > GUEST_MAX_UPLOAD_BYTES) return WriteOutcome.Refused(Refusal.GuestBound(SIZE_BOUND))
+        if ((sent.size ?: 0) > MAX_UPLOAD_BYTES || (sent.mimeType != null && sent.mimeType !in UPLOAD_CONTENT_TYPES)) {
+            return WriteOutcome.Refused(Refusal.Unsupported)
+        }
         return attach { session ->
             val extension =
                 UPLOAD_EXTENSION
@@ -569,10 +589,23 @@ class OnboardingStore(
     /** Adding material a read failed on reads it again, so the answer replaces how that earlier read ended. */
     private suspend fun attach(upload: suspend (AuthenticatedSession) -> Source): WriteOutcome<AttachedSource> =
         when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, write = upload)) {
-            is WriteOutcome.Done -> WriteOutcome.Done(outcome.value.attached())
-            is WriteOutcome.Refused -> outcome
-            WriteOutcome.Failed -> WriteOutcome.Failed
-            WriteOutcome.Obsolete -> WriteOutcome.Obsolete
+            is WriteOutcome.Done -> {
+                WriteOutcome.Done(outcome.value.attached())
+            }
+
+            is WriteOutcome.Refused -> {
+                outcome
+            }
+
+            WriteOutcome.Failed -> {
+                // Registration can spend the upload before its response is lost.
+                cache.invalidate(setOf(DataDomain.Allowance))
+                WriteOutcome.Failed
+            }
+
+            WriteOutcome.Obsolete -> {
+                WriteOutcome.Obsolete
+            }
         }
 
     private fun replacingDraft(draft: PathOnboardingDraft) = listOf(drafts[draft.id.toString()].replacing(draft))

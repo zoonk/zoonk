@@ -1,11 +1,10 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
 import { prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
+import { runMetered } from "../../entitlements/run-metered";
 import { getSession } from "../../users/get-session";
 import {
   type MaterialPage,
@@ -74,28 +73,32 @@ export async function answerMaterialQuestion(
     return { status: "notFound" };
   }
 
-  const decision = await claimUsage({ kind: "tutorMessage", targetId: randomUUID() });
-
-  if (decision.status !== "allowed") {
-    return decision;
-  }
-
-  after(() =>
-    trackLearnerEvents({
-      events: [{ name: "Tutor Asked", properties: { scope: "material" } }],
-      userId,
-    }),
-  );
-
   const pages = selectMaterialPages({ pages: toMaterialPages(material), query: input.question });
 
-  const { data } = await answerFromMaterial({
-    analytics: { contentScope: "personal", distinctId: userId },
-    language: input.language,
-    material: formatMaterialPages(pages),
-    question: input.question,
+  const result = await runMetered({
+    kind: "tutorMessage",
+    run: () => {
+      after(() =>
+        trackLearnerEvents({
+          events: [{ name: "Tutor Asked", properties: { scope: "material" } }],
+          userId,
+        }),
+      );
+
+      return answerFromMaterial({
+        analytics: { contentScope: "personal", distinctId: userId },
+        language: input.language,
+        material: formatMaterialPages(pages),
+        question: input.question,
+      });
+    },
   });
 
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  const { data } = result.value;
   const citations = toCitations({ pages, refs: data.refs });
 
   return {

@@ -97,7 +97,7 @@ final class TutorConversation {
       return turns
     }
 
-    return turns.filter { $0.about != .answer || $0.status != .completed }
+    return turns.filter { $0.about != .answer || $0.isInProgress }
   }
 
   /// Nothing can be sent until it lifts, so its notice sits over the composer, which keeps what
@@ -117,8 +117,13 @@ final class TutorConversation {
 
   /// The limit refusal the composer answers to, lifted or not.
   private var heldLimit: TutorFailure? {
-    askFailure?.isLimit == true
-      ? askFailure : turns.last.flatMap { answerFailures[$0.id] }.flatMap { $0.isLimit ? $0 : nil }
+    if let askFailure, askFailure.isLimit { return askFailure }
+    let questions = thread.value?.turns ?? []
+    return questions.reversed().lazy.compactMap { turn -> TutorFailure? in
+      guard turn.status == .failed, let failure = self.answerFailures[turn.id], failure.isLimit
+      else { return nil }
+      return turn.id == questions.last?.id || !failure.isLifted(at: self.now()) ? failure : nil
+    }.first
   }
 
   var isAsking: Bool {
@@ -130,10 +135,9 @@ final class TutorConversation {
     unresolved != nil
   }
 
-  /// Every earlier question needs its answer first: a failed one is retried first, as on main.
   var canAsk: Bool {
     thread.value != nil && !isAsking && answeringID == nil && limit == nil
-      && !turns.contains { $0.status != .completed }
+      && !turns.contains(where: \.isInProgress)
   }
 
   var canSendDraft: Bool {
@@ -171,9 +175,10 @@ final class TutorConversation {
       return
     }
 
+    guard self.draft == typed else { return }
     if canAsk && !hasUnsentQuestion {
       await send(draft.suggestion)
-    } else if self.draft == typed {
+    } else {
       fill(draft)
     }
   }
@@ -188,8 +193,14 @@ final class TutorConversation {
     await ask(suggestion.label, suggestion: suggestion.lessonSuggestionID)
   }
 
+  func canRetry(_ id: String) -> Bool {
+    answeringID == nil && !isAsking && !turns.contains { $0.id != id && $0.isInProgress }
+  }
+
   func retryAnswer(_ id: String) async {
-    guard answeringID == nil, !isAsking else {
+    guard canRetry(id), let turn = turns.first(where: { $0.id == id }),
+      turn.status == .pending || turn.status == .failed
+    else {
       return
     }
 

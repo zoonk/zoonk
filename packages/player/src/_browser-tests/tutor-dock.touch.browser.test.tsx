@@ -53,7 +53,7 @@ describe("the buddy beside a lesson on a touch screen", () => {
     const aside = page.getByRole("complementary", { name: "Help with this screen" });
     const suggestions = aside.getByRole("list", { name: "Suggested questions" });
 
-    await tap(suggestions.getByRole("button", { name: "I want to go deeper" }));
+    await tap(suggestions.getByRole("button", { name: "Explain in more detail" }));
 
     const conversation = page.getByRole("region", { name: "Questions to Pip" });
 

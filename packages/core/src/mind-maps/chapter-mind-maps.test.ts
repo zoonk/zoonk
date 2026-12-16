@@ -429,6 +429,30 @@ describe("chapter mind maps", () => {
     expect(rows.find((row) => row.targetId === preparedLesson.id)?.costMicros).toBe(200_000);
   });
 
+  it("counts a plain start for a map that joins another learner's pending lesson", async () => {
+    const { current, goal, lessons, user } = await finishedChapter();
+    const writer = await userFixture();
+    const targetId = lessons[2]!.id;
+
+    await prisma.usageRecord.create({
+      data: {
+        costMicros: 200_000,
+        generated: true,
+        kind: "lessonStart",
+        targetId,
+        userId: writer.id,
+      },
+    });
+
+    await expect(
+      requestChapterMindMap({ chapterId: current, goalId: goal.id }),
+    ).resolves.toMatchObject({ status: "writingLessons" });
+
+    await expect(
+      prisma.usageRecord.findFirstOrThrow({ where: { targetId, userId: user.id } }),
+    ).resolves.toMatchObject({ costMicros: 0, countedAt: expect.any(Date), generated: false });
+  });
+
   it("claims the map and each lesson it writes first together, or none of them", async () => {
     const { current, goal, lessons, user } = await finishedChapter();
     const [writing, unstarted] = lessons.slice(2).map((lesson) => lesson.id);

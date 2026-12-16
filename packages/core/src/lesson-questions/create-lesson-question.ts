@@ -38,6 +38,7 @@ import {
   findTutorThread,
   getSubjectThreadColumn,
 } from "./_utils/tutor-subject";
+import { activeAnswerWhere } from "./answer-status";
 import {
   type CreateLessonQuestionInput,
   type LessonScreenSuggestion,
@@ -170,12 +171,14 @@ async function persistLessonQuestion({
       );
     }
 
+    const askedAt = new Date();
+
     const unfinishedQuestion = await transaction.lessonQuestion.findFirst({
       omit: lessonQuestionResourceOmit,
       where: {
         ...mistakeQuestionWhere(mistakeId),
+        OR: [{ status: "pending" }, activeAnswerWhere(askedAt)],
         libraryStepId: stepId,
-        status: { not: "completed" },
         threadId: thread.id,
       },
     });
@@ -183,8 +186,6 @@ async function persistLessonQuestion({
     if (unfinishedQuestion) {
       return unchanged({ status: "conflict" });
     }
-
-    const askedAt = new Date();
 
     const questionSnapshot = {
       ...toDatabaseLessonQuestionContextSnapshot(contextSnapshot),

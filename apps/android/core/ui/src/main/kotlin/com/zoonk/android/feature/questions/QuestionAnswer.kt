@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.scaffold.passageBeside
 
 /** A checked answer: what was sent, the right one when the server says it, and the verdict. */
 data class AnswerCheck(
@@ -18,11 +19,8 @@ data class AnswerCheck(
 /**
  * The answer controls for any format (main's `QuestionView`). [onAnswer] gets the answer as it's
  * made, null until it's complete; [onSubmit] gets one Done sends from a typed or numeric box, or a learning match its
- * last pair sends. Key it
- * by the question. A statement shows its own words on its card, so its host leaves the title out.
- * Across a spread ([part]) only a statement's card draws on the screen's page; every control draws
- * on the turn's. A statement shows [draft], what [onAnswer] last got, so its card and its answers
- * show the same pick on both pages.
+ * last pair sends. A title or statement card leads a spread, except on a short phone where
+ * the passage has the first page to itself and the prompt stays with the controls.
  */
 @Composable
 fun QuestionAnswer(
@@ -38,7 +36,13 @@ fun QuestionAnswer(
     part: StepPart = StepPart.Whole,
     focusAnswer: Boolean = true,
 ) {
-    if (!part.showsTurn && question.format != QuestionFormat.TrueFalse) return
+    val beside = passageBeside()
+    if (beside && !part.showsTurn) return
+    val prompt = if (beside) StepPart.Whole else part
+    if (question.format != QuestionFormat.TrueFalse) {
+        if (prompt.showsScreen) QuestionTitle(question.question, graded = check != null)
+        if (!prompt.showsTurn) return
+    }
 
     val answer = if (part.showsTurn && focusAnswer) modifier.focusOnShow(question.itemId) else modifier
     when (question.format) {
@@ -101,7 +105,7 @@ fun QuestionAnswer(
                 enabled = enabled,
                 onAnswer = onAnswer,
                 modifier = answer,
-                part = part,
+                part = prompt,
             )
         }
 
