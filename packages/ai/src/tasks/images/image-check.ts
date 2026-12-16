@@ -11,8 +11,8 @@ import { type ImageScene, describeImageScene } from "./image-scene-schema";
 /**
  * A check that misses a wrong picture teaches something false, so catching them comes first. Read by
  * eye, 50 of the 372 pictures in production on 16 Dec 2026 were wrong (a grid labeled "2 blocks"
- * drawing 3, an arrow pointing away from what it names). Over three runs GPT-6.1 Terra caught 91% of
- * them and rejected 5% of the good ones, for $2.26/1k at 2.3 s p50. Claude Haiku 5.5 at high
+ * drawing 3, an arrow pointing away from what it names). Over three runs GPT-6.1 Terra caught 95% of
+ * them and rejected 4% of the good ones, for $2.26/1k at 2.3 s p50. Claude Haiku 5.5 at high
  * reasoning caught 72% and rejected 2%, for $0.56/1k; without reasoning, as it ran before, it can't
  * count and caught 18%. Gemini 3.8 Flash caught 62% at 7.6 s, so it stays last.
  */
