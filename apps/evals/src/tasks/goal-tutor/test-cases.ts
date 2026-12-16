@@ -1577,7 +1577,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: CONCURSO_PLAN,
     expectations:
-      "Only today, no review. proposedChange has setReview with off true and until today (today or its date), and nothing else. The answer says the review comes back tomorrow on its own and that nothing changes until they confirm on the card. Turning practice off instead is a major error (cap 5.0).",
+      "Only today, no review, only new lessons. proposedChange has setReview with off true and until today (today or its date); setPractice off until today may come with it ('só aulas novas'), but practice off with no until is a major error (cap 6.0). The answer says what leaves only for today, that it comes back tomorrow on its own and that nothing changes until they confirm on the card. Turning practice off instead of the review is a major error (cap 5.0).",
     id: "pt-review-off-today",
     question: "hoje não quero revisão, só aulas novas",
   }),

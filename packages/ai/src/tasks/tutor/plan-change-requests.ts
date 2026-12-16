@@ -44,7 +44,9 @@ const MAX_DAYS = 7;
  * `today`, `tomorrow`, a weekday in English (`thursday`: the next one, today included) or a date
  * (`2027-01-14`). Core turns it into the learner's own date.
  */
-const daySchema = z.string().max(16);
+const daySchema = z
+  .string()
+  .regex(/^(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{4}-\d{2}-\d{2})$/u);
 
 export const planChangeRequestSchema = z.object({
   activities: z
