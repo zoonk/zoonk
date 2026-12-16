@@ -31,7 +31,6 @@
     <string name="focustest_proposal_title">Give these subjects more time?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">Picked from your answers and how much your exam asks about each.</string>
-    <string name="focustest_update_plan">Update my plan</string>
     <string name="focustest_proposal_applied">Your plan now gives these subjects more time.</string>
     <string name="focustest_proposal_declined">Your plan stays as it was.</string>
     <string name="focustest_proposal_undone">Undone. Your plan is back as it was.</string>
