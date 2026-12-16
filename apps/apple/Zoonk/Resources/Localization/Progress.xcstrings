@@ -3604,7 +3604,7 @@
       }
     },
     "Less" : {
-      "comment" : "The light end of a heatmap's legend: less activity.",
+      "comment" : "[activity-legend] The light end of a heatmap's legend: less activity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -238,7 +238,7 @@
   "plan_not_in_your_plan": "0b30749e8760f031c5e2ed7904cf4b18a73f8259ce98cb1a63cc9d8eb0da8635",
   "plan_not_now": "8f2703f53d7b927f11a5ca4e89f8ff1282d071f25b3ee9dc6602c614c20d8c88",
   "plan_nothing_planned_until_resume": "b1f111ec47fc8436958b19cc9ba795c834f71fa9987ef6b9ff2d958748ccf723",
-  "plan_off": "87629971621d0350f75862d57b66040476b9c3c78b4b9537d61f5d2ce9502463",
+  "plan_off": "8fde05dcdf00ad5a29ba6bb98aca68e9fb0a28de38b9e7faf8e29e818162d7ab",
   "plan_options": "f3cee82c74a292395099a5d18d2a09eade63ced448764e4e972d49c2e215faec",
   "plan_outside_not_ready": "b87adf22ac18590e667e4e6ecb48ea6876b2d92322c3dc4645a560bd52fd9a13",
   "plan_outside_past_basics": "1ff45c72db29a4c3ba03bb49c9868fe6a509158380feebc6fe905a5d5b70cca3",
@@ -720,7 +720,7 @@
     <string name="plan_tool_writing_setup_phase">Criando as instruções de configuração para seu dispositivo</string>
     <string name="plan_tool_device">Seu aparelho</string>
     <!-- [setting] The choice that takes practice or mock exams out of the plan. -->
-    <string name="plan_off">Desativado</string>
+    <string name="plan_off">Desativados</string>
     <!-- [setting] How much practice the plan has: less than usual. -->
     <string name="plan_less">Menos</string>
     <!-- [setting] How much practice the plan has: more than usual. -->

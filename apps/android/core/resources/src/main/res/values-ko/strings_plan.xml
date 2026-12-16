@@ -238,7 +238,7 @@
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
   "plan_nothing_planned_until_resume": "1e05571e0cb22cfbff285c94fad39f052e3ed27e5c722af8e81e59bf9e26bccd",
-  "plan_off": "25cb418c218a16e53df7d99310a24a5867fd38cdc5bab9111fbe833b412924bf",
+  "plan_off": "2de96cdd1b31732ed52732a229987a1db504eef8bf4fe5b288876604bf09b3a3",
   "plan_options": "28ccaa73a83f60b4ca956808cf2d2c806638026d68f3789dc15d2b88baac8311",
   "plan_outside_not_ready": "a4858cb7683d5719b3c1157f73490fb248a48e5a6e02d3da7196299b5964bd98",
   "plan_outside_past_basics": "9fbdfa66fe326d4c802a9d674998f545b1bb72e99994433da5d63bf9b1fd186c",
@@ -670,7 +670,7 @@
     <string name="plan_tool_writing_setup_phase">기기에 맞는 초기 설정 안내를 만들고 있어요</string>
     <string name="plan_tool_device">내 기기</string>
     <!-- [setting] The choice that takes practice or mock exams out of the plan. -->
-    <string name="plan_off">안 함</string>
+    <string name="plan_off">꺼짐</string>
     <!-- [setting] How much practice the plan has: less than usual. -->
     <string name="plan_less">적게</string>
     <!-- [setting] How much practice the plan has: more than usual. -->

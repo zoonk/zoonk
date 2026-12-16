@@ -4978,11 +4978,9 @@ msgid ", in progress"
 msgstr ", en curso"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
-#. [setting] How much practice the plan has: more than usual.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
-#: src/plan/study-rows.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Más"
@@ -10690,7 +10688,7 @@ msgstr "Aplicaciones y herramientas"
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
-msgstr "Desactivado"
+msgstr "Desactivados"
 
 #. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
@@ -10703,6 +10701,12 @@ msgstr "Habitual"
 msgctxt "mFYgAX"
 msgid "Less"
 msgstr "Menos"
+
+#. [setting] How much practice the plan has: more than usual.
+#: src/plan/study-rows.tsx
+msgctxt "practiceAmountMore"
+msgid "More"
+msgstr "Más"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx

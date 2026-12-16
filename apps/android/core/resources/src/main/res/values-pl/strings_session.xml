@@ -120,5 +120,6 @@
         <item quantity="many">%1$s lekcji</item>
         <item quantity="other">%1$s lekcji</item>
     </plurals>
+    <!-- [button] Moves an unstarted mock exam to later: past the next lessons, or to tomorrow for one the learner dated. -->
     <string name="session_defer_mock">Później</string>
 </resources>

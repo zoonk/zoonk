@@ -12,19 +12,19 @@ enum PracticeAmount: String, CaseIterable, Codable, Sendable {
     case .off:
       String(
         localized: "Off", table: "Plan",
-        comment: "[plan-amount] The plan's Practice or Mock exams setting: none comes on its own")
+        comment: "[setting] The plan's Practice or Mock exams setting: none comes on its own")
     case .less:
       String(
         localized: "Less", table: "Plan",
-        comment: "The plan's Practice setting: less practice after lessons than usual")
+        comment: "[setting] The plan's Practice setting: less practice after lessons than usual")
     case .usual:
       String(
         localized: "Usual", table: "Plan",
-        comment: "[plan-amount] The plan's Practice or Mock exams setting: as much as usual")
+        comment: "[setting] The plan's Practice or Mock exams setting: as much as usual")
     case .more:
       String(
         localized: "practiceAmountMore", defaultValue: "More", table: "Plan",
-        comment: "The plan's Practice setting: more practice after lessons than usual")
+        comment: "[setting] The plan's Practice setting: more practice after lessons than usual")
     }
   }
 }
@@ -40,15 +40,15 @@ enum MockCadence: String, CaseIterable, Codable, Sendable {
     case .usual:
       String(
         localized: "Usual", table: "Plan",
-        comment: "[plan-amount] The plan's Practice or Mock exams setting: as much as usual")
+        comment: "[setting] The plan's Practice or Mock exams setting: as much as usual")
     case .weekly:
       String(
         localized: "Weekly", table: "Plan",
-        comment: "The plan's Mock exams setting: one comes every week")
+        comment: "[setting] The plan's Mock exams setting: one comes every week")
     case .off:
       String(
         localized: "Off", table: "Plan",
-        comment: "[plan-amount] The plan's Practice or Mock exams setting: none comes on its own")
+        comment: "[setting] The plan's Practice or Mock exams setting: none comes on its own")
     }
   }
 }

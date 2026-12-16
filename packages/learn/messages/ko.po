@@ -4978,11 +4978,9 @@ msgid ", in progress"
 msgstr ", 진행 중"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
-#. [setting] How much practice the plan has: more than usual.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
-#: src/plan/study-rows.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "더 보기"
@@ -10690,7 +10688,7 @@ msgstr "앱과 도구"
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
-msgstr "안 함"
+msgstr "꺼짐"
 
 #. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
@@ -10703,6 +10701,12 @@ msgstr "평소대로"
 msgctxt "mFYgAX"
 msgid "Less"
 msgstr "적게"
+
+#. [setting] How much practice the plan has: more than usual.
+#: src/plan/study-rows.tsx
+msgctxt "practiceAmountMore"
+msgid "More"
+msgstr "많이"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx

@@ -127,6 +127,7 @@
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
     <!-- [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
     <string name="stats_study_time">学習時間</string>
+    <!-- [activity-legend] The end of the calendar legend with less study activity. -->
     <string name="stats_less">少ない</string>
     <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">多い</string>

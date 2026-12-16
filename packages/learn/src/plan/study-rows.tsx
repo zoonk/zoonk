@@ -48,6 +48,7 @@ export function PracticeAmountRow() {
     }),
     more: t({
       description: "[setting] How much practice the plan has: more than usual.",
+      id: "practiceAmountMore",
       message: "More",
     }),
     off: useOffWord(),

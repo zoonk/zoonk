@@ -34,14 +34,14 @@
   "plan_ask_lessons_professionals": "f5db67c1c974aaf3f2494a9b95ed6a12628fc2e3f2692e0bbb981f08fe89b7de",
   "plan_ask_mock_dates": "8c85cab0b5c8d2cfd5af1bf6b80cd0d65561e10322b04418a78679d7625cf45d",
   "plan_ask_mock_off": "daddbf7f87aea037053e41a3700d77ea0a00cdaf782765d22bbc873922e70d59",
-  "plan_ask_mock_usual": "ce8c2ce37bf8edde8314cc319f713381b1fa1d550a303a7f377217d38fa7a47e",
+  "plan_ask_mock_usual": "5e337e462d067b8df9ef8bbc58abec5732695ac9f96ee86dfb6c063abff88840",
   "plan_ask_mock_weekly": "7ede2584513456e7eae34b9f745acdc454c7cee4d52d29b195d0b74052c4a54a",
-  "plan_ask_practice_less": "4db22638f1f3d3146b07d9362a7f1b0bde455a30d28656d775463a5eceaf7b7a",
-  "plan_ask_practice_less_until": "52cd2c7aed291fa6dcdd4def01944e4ae280a1ee435f35154338dfbf43b918e3",
+  "plan_ask_practice_less": "97f9e9d00d0509f491f1d1e9bfd90aba4495a634ffe82d310a022c7cb8794d1f",
+  "plan_ask_practice_less_until": "714ab8f806dd864526a4649abd30c5c934c70f6ab8e2ce46be47a40de5d1a0c2",
   "plan_ask_practice_more": "6441242e25d035ab637043f91e678637a23ca0092c03bd6c3a6366553f0f9214",
   "plan_ask_practice_more_until": "c79bcbd2cb3a9038f52540e423f8ed5e2062160e41cdedee9704e988a42d4b18",
-  "plan_ask_practice_off": "a4c45bf1ef8f98c029c21bcd8ea00c421e77729b1719550de7d47e5c986d20ac",
-  "plan_ask_practice_off_until": "140fbf063b49fc477846580844ba5aab6d95682d88a3f321d73b808259ad6faa",
+  "plan_ask_practice_off": "50b1e17594377e68e5b32e670bd1e839c56547a46fa5b15eece664819947533e",
+  "plan_ask_practice_off_until": "afcbd10cdb63098890cb65030d295543b51bb89c4a15a3b170f08fdfe38cd471",
   "plan_ask_practice_usual": "83ee5c7a6c22affab558684ebe94ecc22e2c11d3a900c7502052dab4c74662cf",
   "plan_ask_practice_usual_until": "6f52ce6d380bce103b164cefcbeda1b7abdf3d2ee27e857d96a4561990c2dbab",
   "plan_ask_prerequisites": "6a4d5105be9372392e3945136f1811f17ccf474f7990ad0df1a9a4fade6ee9ab",
@@ -105,7 +105,7 @@
   "plan_change_likely_date": "9b3922683c26663e8c409de6bc6d611afe56c80610929a4cd436c683cd5a37c8",
   "plan_change_mock_dates": "02f85380664e56fd4f9e3083cebdac058c00520ded62362f0034b6b4c4f43c7a",
   "plan_change_mock_off": "313bf2c986f7b0a82fb3f8e0e4526ac928d8283c23b7a72427ec84e2b450c334",
-  "plan_change_mock_usual": "86b251a06dbfdc5c49cc3161f1eb77ea2c0924dbeb3498c171baf2f5d962db8c",
+  "plan_change_mock_usual": "21c6e0541a1fb4fb14e76ff326fbf128a603e80242c873d9311f5c90f829e1fe",
   "plan_change_mock_weekly": "4f4ede74dcd0107dd19d84f4fe4d4ad9f1abb8959132ea3a69ddfa39857fd4d1",
   "plan_change_more_time_for": "db88641e80c1af95b367648534e7cb01929b6201e461748f595a56272cf9bbac",
   "plan_change_names_and_more_topics": "a3ae43972aa266e15a5061254607aa665331e23306af1bebb6df2f3b36d6364e",
@@ -113,8 +113,8 @@
   "plan_change_notice_says": "f476d0a60a3cb9b15e04b24ffbd8daf11f9d5641a151de027270ad87462d9cad",
   "plan_change_official_date": "959078aaabeb1a6f91aae0a6a7cd6666f2a78248b99bfcadaae951e170523fab",
   "plan_change_own_level_first": "779363d80b9edcd8a671c48f191c6d278c2734677b89f8f5d6378fce01950c13",
-  "plan_change_practice_less": "2ad1c3ce789350566398787ca18115272bef3eed6812af672219f3bf161f3161",
-  "plan_change_practice_less_until": "b1fcb116f9e3f72fa9d9a8d2c9806bb647108fe118840d550fc127d4921bda94",
+  "plan_change_practice_less": "724380e90f46cc0eab0b862b9dc754422593a9ca51e8650a0f8faea3bd21d378",
+  "plan_change_practice_less_until": "4b78fff4910dcdb2dbc8ddc070e8fd8959e7262031b188a43aba5567e438362c",
   "plan_change_practice_more": "d1bd890a830dcf7400e7545f72a4595082677737d659869ddcb5d3dacd239454",
   "plan_change_practice_more_until": "206c7853a42d6aea0047e766ee4deadb71ecc80d76e617dc0fd5f0d06aeeb67f",
   "plan_change_practice_off": "7560ffbecc3b2271db1e1a54d8bd22eb3425ee1e931d8b3f9d533ffe406c30e4",
@@ -594,8 +594,8 @@
     <string name="plan_change_activities_back">%1$s znów w twoich lekcjach.</string>
     <string name="plan_change_practice_off">Bez ćwiczeń po lekcjach.</string>
     <string name="plan_change_practice_off_until">Bez ćwiczeń po lekcjach, aż nadejdzie %1$s.</string>
-    <string name="plan_change_practice_less">Ćwiczyć o połowę rzadziej.</string>
-    <string name="plan_change_practice_less_until">Ćwiczyć o połowę rzadziej, aż nadejdzie %1$s.</string>
+    <string name="plan_change_practice_less">Ćwiczyć o połowę rzadziej.</string>
+    <string name="plan_change_practice_less_until">Ćwiczyć o połowę rzadziej, aż nadejdzie %1$s.</string>
     <string name="plan_change_practice_usual">Zwykłe ćwiczenia po lekcjach.</string>
     <string name="plan_change_practice_usual_until">Zwykłe ćwiczenia po lekcjach, aż nadejdzie %1$s.</string>
     <string name="plan_change_practice_more">Dłuższe ćwiczenia po lekcjach.</string>
@@ -605,7 +605,7 @@
     <string name="plan_change_review_on">Codzienna powtórka znów jest włączona.</string>
     <string name="plan_change_mock_weekly">Jeden egzamin próbny co tydzień.</string>
     <string name="plan_change_mock_off">Egzaminy próbne nie są już dodawane automatycznie.</string>
-    <string name="plan_change_mock_usual">Egzaminy próbne w zwykłym tempie.</string>
+    <string name="plan_change_mock_usual">Egzaminy próbne w zwykłym tempie.</string>
     <string name="plan_change_mock_dates">Pełny egzamin próbny: %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Od teraz lekcje są trudniejsze.</string>
@@ -836,10 +836,10 @@
     <string name="plan_ask_exam_date_around">Ustaw orientacyjny termin egzaminu: %1$s?</string>
     <string name="plan_ask_keep_studying">Uczyć się dalej po egzaminie?</string>
     <string name="plan_ask_end_at_exam">Zakończyć plan w dniu egzaminu?</string>
-    <string name="plan_ask_practice_off">Wyłączyć ćwiczenia w planie?</string>
-    <string name="plan_ask_practice_off_until">Wyłączyć ćwiczenia w planie, aż nadejdzie %1$s?</string>
-    <string name="plan_ask_practice_less">Ćwiczyć o połowę rzadziej?</string>
-    <string name="plan_ask_practice_less_until">Ćwiczyć o połowę rzadziej, aż nadejdzie %1$s?</string>
+    <string name="plan_ask_practice_off">Wyłączyć ćwiczenia w planie?</string>
+    <string name="plan_ask_practice_off_until">Wyłączyć ćwiczenia w planie, aż nadejdzie %1$s?</string>
+    <string name="plan_ask_practice_less">Ćwiczyć o połowę rzadziej?</string>
+    <string name="plan_ask_practice_less_until">Ćwiczyć o połowę rzadziej, aż nadejdzie %1$s?</string>
     <string name="plan_ask_practice_usual">Wrócić do zwykłych ćwiczeń?</string>
     <string name="plan_ask_practice_usual_until">Wrócić do zwykłych ćwiczeń, aż nadejdzie %1$s?</string>
     <string name="plan_ask_practice_more">Dłuższe ćwiczenia po lekcjach?</string>
@@ -849,7 +849,7 @@
     <string name="plan_ask_review_on">Przywrócić codzienną powtórkę?</string>
     <string name="plan_ask_mock_weekly">Jeden egzamin próbny co tydzień?</string>
     <string name="plan_ask_mock_off">Bez automatycznie dodawanych egzaminów próbnych?</string>
-    <string name="plan_ask_mock_usual">Egzaminy próbne w zwykłym tempie?</string>
+    <string name="plan_ask_mock_usual">Egzaminy próbne w zwykłym tempie?</string>
     <string name="plan_ask_mock_dates">Pełny egzamin próbny: %1$s?</string>
     <string name="plan_ask_harder">Trudniejsze lekcje?</string>
     <string name="plan_ask_easier">Łatwiejsze lekcje?</string>

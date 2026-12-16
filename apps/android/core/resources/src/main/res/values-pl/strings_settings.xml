@@ -53,7 +53,7 @@
     <string name="settings_memory">Pamięć</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Prywatność</string>
-    <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
+    <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Wyłączone</string>
     <string name="settings_profile">Profil</string>
     <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->

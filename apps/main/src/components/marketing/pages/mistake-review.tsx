@@ -60,7 +60,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
       {
         headline: t("It comes back on another day."),
         label: t({
-          description: "The word beside an idea's number: when a missed question returns.",
+          description: "[idea-label] The word beside an idea's number: when a missed question returns.",
           message: "Later",
         }),
         lead: t(

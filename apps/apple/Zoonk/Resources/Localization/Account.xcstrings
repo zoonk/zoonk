@@ -2366,7 +2366,7 @@
       }
     },
     "Off" : {
-      "comment" : "Study reminders are off: the value beside the Reminders row in Settings",
+      "comment" : "[setting] Study reminders are off: the value beside the Reminders row in Settings",
       "localizations" : {
         "de" : {
           "stringUnit" : {

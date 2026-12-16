@@ -238,7 +238,7 @@
   "plan_not_in_your_plan": "929f5270df12ab90f2d9a1c85709227d55e93ecf698847e26ebb8eda3f7e53d4",
   "plan_not_now": "30e0274de07444d80da93f7fff9e3645cc878887e83803903481ac23a5468673",
   "plan_nothing_planned_until_resume": "bacb95752bb9f0edd29215f8c1cca716d72f90ad13601641d4b3128ec8766f1e",
-  "plan_off": "56ceeacf4ddb25ead65192291a68d0aa79aa3e02f9db0a6ad4de401ffd283967",
+  "plan_off": "55d092bf3741dd01953b480d72ad3f76ee87b1de3b67395214e50a7420337836",
   "plan_options": "adb6f1c7e8160b647a1c0163c2b3d05224011ee6fbb752eab272eff5ee2c8e36",
   "plan_outside_not_ready": "ce8b8b4c83b2c1f48429ee0887dd893bca32cfd633f07563fb3172522edeaad9",
   "plan_outside_past_basics": "479850f16f5ee50f2b0a87e8ba0e30a023ebcb030f5db397d337962068fd8765",
@@ -670,7 +670,7 @@
     <string name="plan_tool_writing_setup_phase">端末に合った設定手順を作成しています</string>
     <string name="plan_tool_device">使う端末</string>
     <!-- [setting] The choice that takes practice or mock exams out of the plan. -->
-    <string name="plan_off">なし</string>
+    <string name="plan_off">オフ</string>
     <!-- [setting] How much practice the plan has: less than usual. -->
     <string name="plan_less">少なめ</string>
     <!-- [setting] How much practice the plan has: more than usual. -->

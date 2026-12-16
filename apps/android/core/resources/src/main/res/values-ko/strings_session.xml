@@ -108,5 +108,6 @@
     <plurals name="session_set_lessons">
         <item quantity="other">레슨 %1$s개</item>
     </plurals>
+    <!-- [button] Moves an unstarted mock exam to later: past the next lessons, or to tomorrow for one the learner dated. -->
     <string name="session_defer_mock">나중에</string>
 </resources>

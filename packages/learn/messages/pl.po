@@ -4978,11 +4978,9 @@ msgid ", in progress"
 msgstr ", w trakcie nauki"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
-#. [setting] How much practice the plan has: more than usual.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
-#: src/plan/study-rows.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Więcej"
@@ -10704,6 +10702,12 @@ msgctxt "mFYgAX"
 msgid "Less"
 msgstr "Mniej"
 
+#. [setting] How much practice the plan has: more than usual.
+#: src/plan/study-rows.tsx
+msgctxt "practiceAmountMore"
+msgid "More"
+msgstr "Więcej"
+
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
 msgctxt "_clOBU"
@@ -11057,7 +11061,7 @@ msgstr "{count, plural, =0 {Nie pominięto żadnej lekcji} one {Pominięto # lek
 #: src/plan/use-study-words.ts
 msgctxt "6nDCJa"
 msgid "Take practice out of your plan until {date}?"
-msgstr "Wyłączyć ćwiczenia w planie, aż nadejdzie {date}?"
+msgstr "Wyłączyć ćwiczenia w planie, aż nadejdzie {date}?"
 
 #: src/plan/use-study-words.ts
 msgctxt "ordsXN"
@@ -11067,12 +11071,12 @@ msgstr "Bez ćwiczeń po lekcjach, aż nadejdzie {date}."
 #: src/plan/use-study-words.ts
 msgctxt "-8bOjX"
 msgid "Practice half as often until {date}?"
-msgstr "Ćwiczyć o połowę rzadziej, aż nadejdzie {date}?"
+msgstr "Ćwiczyć o połowę rzadziej, aż nadejdzie {date}?"
 
 #: src/plan/use-study-words.ts
 msgctxt "BLGGpR"
 msgid "Practice half as often until {date}."
-msgstr "Ćwiczyć o połowę rzadziej, aż nadejdzie {date}."
+msgstr "Ćwiczyć o połowę rzadziej, aż nadejdzie {date}."
 
 #: src/plan/use-study-words.ts
 msgctxt "gGlwYH"
@@ -11097,12 +11101,12 @@ msgstr "Zwykłe ćwiczenia po lekcjach, aż nadejdzie {date}."
 #: src/plan/use-study-words.ts
 msgctxt "ulkDBb"
 msgid "Practice half as often?"
-msgstr "Ćwiczyć o połowę rzadziej?"
+msgstr "Ćwiczyć o połowę rzadziej?"
 
 #: src/plan/use-study-words.ts
 msgctxt "0yg_67"
 msgid "Practice half as often."
-msgstr "Ćwiczyć o połowę rzadziej."
+msgstr "Ćwiczyć o połowę rzadziej."
 
 #: src/plan/use-study-words.ts
 msgctxt "BBfDz7"
@@ -11117,7 +11121,7 @@ msgstr "Dłuższe ćwiczenia po lekcjach."
 #: src/plan/use-study-words.ts
 msgctxt "ky4NbQ"
 msgid "Take practice out of your plan?"
-msgstr "Wyłączyć ćwiczenia w planie?"
+msgstr "Wyłączyć ćwiczenia w planie?"
 
 #: src/plan/use-study-words.ts
 msgctxt "hPk43d"
@@ -11179,12 +11183,12 @@ msgstr "Egzaminy próbne nie są już dodawane automatycznie."
 #: src/plan/use-study-words.ts
 msgctxt "FLbSHj"
 msgid "Mock exams at the usual pace?"
-msgstr "Egzaminy próbne w zwykłym tempie?"
+msgstr "Egzaminy próbne w zwykłym tempie?"
 
 #: src/plan/use-study-words.ts
 msgctxt "0Cloze"
 msgid "Mock exams at the usual pace."
-msgstr "Egzaminy próbne w zwykłym tempie."
+msgstr "Egzaminy próbne w zwykłym tempie."
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"
