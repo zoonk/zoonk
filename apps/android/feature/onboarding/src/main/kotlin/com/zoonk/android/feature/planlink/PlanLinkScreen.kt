@@ -35,9 +35,15 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.course.CourseStartFailure
+import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.goalStartLimit
+import com.zoonk.android.feature.onboarding.lifted
+import com.zoonk.android.feature.onboarding.start.CreateAccountButton
+import com.zoonk.android.feature.onboarding.start.GoalLimitButtons
 import com.zoonk.android.feature.plan.SharedPlanPath
 import com.zoonk.android.feature.plan.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
@@ -126,6 +132,9 @@ internal fun PlanLinkScreen(
     val link = (state as? LoadState.Loaded)?.value
     val scope = rememberCoroutineScope()
 
+    // A monthly cap whose day came while the page is open gives Start back; the server decides again.
+    val limit = (vm.failure as? CourseStartFailure.Limit)?.reason?.takeUnless { GoalError.Limit(it).lifted() }
+
     if (room == null && vm.roomOpen) LaunchedEffect(vm.pausing) { vm.closeRoom() }
     LaunchedEffect(link?.owner) { if (link?.owner != null) navigator.showRoot(AppTab.Plan) }
 
@@ -137,9 +146,18 @@ internal fun PlanLinkScreen(
                 {
                     if (room != null) {
                         AtLimitBar(onSubscribe = { navigator.open(AppRoute.Subscription) }, onMakeRoom = vm::openRoom)
+                    } else if (limit?.needsAccount == true) {
+                        CreateAccountButton { navigator.open(AppRoute.Login) }
+                    } else if (limit?.isPlusLimit == true) {
+                        GoalLimitButtons(
+                            limit,
+                            onSubscribe = { navigator.open(AppRoute.Subscription) },
+                            onOpenPlan = { navigator.showRoot(AppTab.Plan) },
+                        )
                     } else {
                         Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
-                            if (signedIn) {
+                            // A plan on a private course has no name to start from, so the learner types their own goal.
+                            if (signedIn && shared.outline.subject != null) {
                                 vm.start(route.planId)
                             } else {
                                 navigator.open(
@@ -205,7 +223,7 @@ internal fun PlanLinkScreen(
                                 }
                             }
                         } else if (signedIn) {
-                            StartForm(vm)
+                            StartForm(limit, failed = vm.failure == CourseStartFailure.Failed)
                         } else {
                             Note(stringResource(R.string.planlink_signed_out))
                         }
@@ -252,25 +270,37 @@ private fun Heading(link: PlanLink) {
     }
 }
 
+/** Why a start was refused takes the place of what starting gives, as main's does. */
 @Composable
-private fun StartForm(vm: PlanLinkViewModel) {
+private fun StartForm(
+    limit: GoalLimitReason?,
+    failed: Boolean,
+) {
     Column(Modifier.widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        vm.failure?.let {
+        if (failed) {
             Text(
-                stringResource(if (it == StartFailure.Refused) R.string.planlink_refused else R.string.planlink_failed),
+                stringResource(R.string.planlink_failed),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Note(stringResource(R.string.planlink_make_it_yours))
+        if (limit != null) {
+            Note(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        } else {
+            Note(stringResource(R.string.planlink_make_it_yours))
+        }
     }
 }
 
 @Composable
-private fun Note(text: String) {
+private fun Note(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text,
+        modifier = modifier,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )

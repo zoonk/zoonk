@@ -7,12 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.course.CourseStartFailure
+import com.zoonk.android.feature.onboarding.goalLimitReason
 import kotlinx.coroutines.launch
 import java.util.UUID
-
-internal enum class StartFailure { Refused, Failed }
 
 /** Opening a shared plan only reads it; the learner's Start makes their own goal from it. */
 internal class PlanLinkViewModel(
@@ -24,7 +23,7 @@ internal class PlanLinkViewModel(
     /** The learner's own goal from the plan started: their Plan opens. */
     val started = visit.outcome<Unit>()
 
-    private val startFailure = visit.outcome<StartFailure>()
+    private val startFailure = visit.outcome<CourseStartFailure>()
 
     var isStarting by mutableStateOf(false)
         private set
@@ -62,6 +61,8 @@ internal class PlanLinkViewModel(
             val paused = pause(goalId)
             pausing = null
             pauseFailed = !paused
+            // The limit a start met may be gone now; the refreshed allowance and the next start say.
+            if (paused) startFailure.clear()
         }
     }
 
@@ -77,11 +78,11 @@ internal class PlanLinkViewModel(
                 }
 
                 is WriteOutcome.Refused -> {
-                    startFailure.send(asked, if (outcome.refusal.isGoalCap()) StartFailure.Refused else StartFailure.Failed)
+                    startFailure.send(asked, CourseStartFailure.Limit(outcome.refusal.goalLimitReason()))
                 }
 
                 WriteOutcome.Failed -> {
-                    startFailure.send(asked, StartFailure.Failed)
+                    startFailure.send(asked, CourseStartFailure.Failed)
                 }
 
                 WriteOutcome.Obsolete -> {}
@@ -90,6 +91,3 @@ internal class PlanLinkViewModel(
         }
     }
 }
-
-/** Only a goal cap is "can't start another goal"; a busy moment just asks to try again. */
-private fun Refusal.isGoalCap() = this is Refusal.Limit || this == Refusal.SignUpRequired

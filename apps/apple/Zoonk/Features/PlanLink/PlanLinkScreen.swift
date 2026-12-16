@@ -11,6 +11,7 @@ struct PlanLinkScreen: View {
   @State private var isStarting = false
   @State private var error: GoalError?
   @State private var goalID: String?
+  @State private var naming: TextEditing?
   @State private var startTask: Task<Void, Never>?
 
   var body: some View {
@@ -58,6 +59,7 @@ struct PlanLinkScreen: View {
       }
     }
     .loads(resource, settings.allowance, refreshable: false)
+    .editTextSheet($naming)
     .onDisappear {
       startTask?.cancel()
     }
@@ -192,7 +194,7 @@ struct PlanLinkScreen: View {
         } else if error?.needsAccount == true {
           CreateAccountButton()
         } else {
-          BusyButton(isBusy: isStarting, action: start) {
+          BusyButton(isBusy: isStarting, action: { start(outline) }) {
             Text(
               "Start my own plan", tableName: "PlanLink",
               comment: "Starts the learner's own plan from a shared one")
@@ -230,7 +232,24 @@ struct PlanLinkScreen: View {
     }
   }
 
-  private func start() {
+  /// A plan on a private course has no name to start from, so the learner names their goal.
+  private func start(_ outline: Components.Schemas.PlanLink.OutlinePayload) {
+    guard outline.subject == nil else {
+      start(title: nil)
+      return
+    }
+
+    naming = TextEditing(
+      title: Text("What’s your goal?", tableName: "Onboarding"),
+      label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
+      limit: goalNameLimit, value: ""
+    ) { name in
+      start(title: name)
+      return true
+    }
+  }
+
+  private func start(title: String?) {
     guard !isStarting else {
       return
     }
@@ -242,7 +261,7 @@ struct PlanLinkScreen: View {
       defer { isStarting = false }
 
       do {
-        let started = try await onboarding.startFromPlanLink(id: planId)
+        let started = try await onboarding.startFromPlanLink(id: planId, title: title)
 
         if started.isNew {
           goalID = started.goalID

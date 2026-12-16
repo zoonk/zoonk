@@ -9,6 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
+import { createPathGoals } from "../goals/create-goals";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeOwnLevel } from "./change-own-level";
@@ -206,6 +207,58 @@ describe("plan links", () => {
     const questions = await getPathOnboarding({ goalId });
 
     expect(questions.status === "ready" && questions.onboarding.steps).not.toContain("schedule");
+  });
+
+  it("gives a lost start sent again its one goal, with the shared plan and what it owes", async () => {
+    const { course, library, plan } = await setup();
+    const visitor = await userFixture();
+    mockSession(visitor.id);
+
+    // Where a request that ends right after its write leaves the learner.
+    const lost = await createPathGoals(
+      {
+        goals: [
+          {
+            kind: "learn",
+            language: "en",
+            primaryCourseId: course.id,
+            prompt: course.title,
+            title: course.title,
+          },
+        ],
+        timeZone: "UTC",
+      },
+      { keptReading: { subjectIsDiscipline: false }, sourcePlanId: plan.id },
+    );
+
+    const goalId = lost.status === "created" ? lost.goals[0]?.id : undefined;
+
+    await expect(listOwed(visitor.id)).resolves.toContainEqual({
+      input: { goalId, platform: null },
+      key: goalId,
+      kind: "prepareGoal",
+    });
+
+    const input = { timeZone: "UTC" };
+
+    const again = await Promise.all([
+      startGoalFromPathLink({ input, planId: plan.id }),
+      startGoalFromPathLink({ input, planId: plan.id }),
+    ]);
+
+    const same = { goal: { id: goalId, isActive: true }, status: "existing" };
+
+    expect(again).toMatchObject([same, same]);
+
+    await expect(prisma.goal.count({ where: { userId: visitor.id } })).resolves.toBe(1);
+
+    const copy = await prisma.plan.findUniqueOrThrow({
+      include: { items: true },
+      where: { goalId },
+    });
+
+    expect(copy.graph).toMatchObject({ skills: library.graph.skills });
+    expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
   });
 
   it("copies practitioner lessons while letting the visitor choose their own audience", async () => {

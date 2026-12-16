@@ -22,7 +22,7 @@ function startRequest(goalId: string) {
 describe("POST /v1/goals/{goalId}/generations", () => {
   it("resumes a healthy saved graph without buying a rebuild", async () => {
     const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
+    const goal = await goalFixture({ generationRunId: "wrun_first", userId: user.id });
     const skill = await skillFixture();
 
     await planFixture({

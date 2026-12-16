@@ -392,4 +392,4 @@ extension PlanStore {
 }
 
 /// Core's `MAX_TITLE_LENGTH`, which bounds a goal's name.
-private let goalNameLimit = 120
+let goalNameLimit = 120

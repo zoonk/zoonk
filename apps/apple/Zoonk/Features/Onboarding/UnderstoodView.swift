@@ -854,8 +854,6 @@ private struct SourceLinkLabelStyle: LabelStyle {
 }
 
 private struct RowEditor: View {
-  private static let goalNameLimit = 120
-
   let row: UnderstoodRow
   let field: UnderstoodField
   let timeZone: String
@@ -888,7 +886,7 @@ private struct RowEditor: View {
         }
       case .text:
         FittedTextInput(
-          text: $text, limit: field == .displayName ? Self.goalNameLimit : onboardingAnswerLimit
+          text: $text, limit: field == .displayName ? goalNameLimit : onboardingAnswerLimit
         ) { text, selection in
           LabeledTextField(text: text, selection: selection, prompt: Text(row.label)) {
             Text(row.label)
