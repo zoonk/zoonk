@@ -942,6 +942,10 @@
   }
 }
 
+.st-bar-go:focus-visible {
+  box-shadow: 0 0 0 2px var(--st-accent);
+}
+
 /*
  * A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. Under
  * 64rem the page's column stops at 640px, so a tablet's bar stacks like a phone's.

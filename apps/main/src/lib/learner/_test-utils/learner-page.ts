@@ -85,6 +85,7 @@ export function stubPage({ seeded }: { seeded: boolean }) {
   const browser = {
     addEventListener: vi.fn(),
     cookie: "zoonk-signed-in=1",
+    documentElement: { toggleAttribute: vi.fn() },
     querySelector: () => (page.seeded ? {} : null),
     visibilityState: "visible",
   };

@@ -15,3 +15,14 @@ export function getSessionHint(): "none" | "session" | "unknown" {
 export function hasSessionHint(): boolean {
   return getSessionHint() === "session";
 }
+
+export const SIGNED_IN_ATTRIBUTE = "data-signed-in";
+
+/**
+ * The document is marked from the cookie before the first paint, and only then. Once the summary
+ * says who holds the session the mark follows it, so a session that starts or ends without a load
+ * changes what the mark styles.
+ */
+export function markSession(held: boolean): void {
+  document.documentElement.toggleAttribute(SIGNED_IN_ATTRIBUTE, held || hasSessionHint());
+}
