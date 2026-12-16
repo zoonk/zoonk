@@ -48,7 +48,7 @@ const mockOptionSchema = mockShapeSchema
       .optional()
       .meta({
         description:
-          "How the learner last did on what it asks, as a percent of its points, or of its questions where the exam isn't scored in points: a test's or a day's from the latest sitting of it, a subject's from the latest mock that asked the whole subject (its own, a test's or the exam's). Absent before the first, and for a written test, whose grade comes outside its result",
+          "How the learner last did on it, as a percent of its points, or of its questions where the exam isn't scored in points: from its latest sitting, or for a subject from a later test or day that asked the whole subject. Absent before the first, and for a mock of written parts alone, whose grade comes outside its result",
       }),
     leftOut: mockLeftOutSchema,
     minutes: z

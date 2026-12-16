@@ -93,7 +93,7 @@ export async function getMockOptions({
 
   const sat = recent.map((mock) => ({
     result: nameMockResult({ nameOf, result: mock.result }).result,
-    shape: nameMockShape(mock.shape, nameOf),
+    shape: mock.shape,
   }));
 
   const options = nameOptionAreas({
