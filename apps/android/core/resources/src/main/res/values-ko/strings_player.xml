@@ -37,7 +37,6 @@
   "player_challenge_much_lower": "f78f8b9d1e81f6a5df1fc121e61080ac744f4eabb3982c1e4e2d8f7d1162d012",
   "player_challenge_no_change": "0bbe753c248c38cfbefe25ad3d4afe15b293a0a01a6a1f5d61ce76872f0b4027",
   "player_challenge_not_written_title": "44d189980b9d8bf632d5e55aa9ff54f4945ac37d4bf178ddeaab08d48ba32d50",
-  "player_challenge_out_of_100": "71652e9972a339b376b78f9e329b82458341f5bb6b0458580f3a4b20e48fa5d2",
   "player_challenge_phase_fix": "75175ab2bea12f4b5ac552154701dd54ba43a13ccb2f67b6c6f9ca95d4ad403b",
   "player_challenge_phase_plan": "cca102731ac022b35ce55f8208c62f82ac12e39502e815083900b68fdf98e56f",
   "player_challenge_phase_write": "72f4a2e0538f7893c7eeb30991b613cfc43c826b0e1c991a8af9e5c5dad10126",
@@ -322,7 +321,6 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">시작 수치</string>
     <string name="player_challenge_team">내 팀</string>
-    <string name="player_challenge_out_of_100">최대 100</string>
     <string name="player_challenge_higher_is_better">높을수록 좋아요</string>
     <string name="player_challenge_lower_is_better">낮을수록 좋아요</string>
     <string name="player_challenge_meters">현재 상황</string>

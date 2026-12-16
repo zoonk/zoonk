@@ -666,29 +666,13 @@ private fun ChallengeMeters(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    formatNumber(meter.value.toDouble(), currentLocale()),
-                                    Modifier.alignByBaseline(),
-                                    style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
-                                )
-                                Text(
-                                    stringResource(R.string.player_challenge_out_of_100),
-                                    Modifier.alignByBaseline(),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            Text(
+                                formatNumber(meter.value.toDouble(), currentLocale()),
+                                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                            )
                             if (moved) MeterChange(meter)
                         }
                     }
-                    LinearProgressIndicator(
-                        progress = { share },
-                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        trackColor = MaterialTheme.colorScheme.surface,
-                        drawStopIndicator = {},
-                    )
                     val direction =
                         if (meter.meter.goodWhen ==
                             GoodWhen.HIGH
@@ -697,10 +681,13 @@ private fun ChallengeMeters(
                         } else {
                             R.string.player_challenge_lower_is_better
                         }
-                    Text(
-                        stringResource(direction),
+                    val better = stringResource(direction)
+                    LinearProgressIndicator(
+                        progress = { share },
+                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = better },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
+                        trackColor = MaterialTheme.colorScheme.surface,
+                        drawStopIndicator = {},
                     )
                 }
             }

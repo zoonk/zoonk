@@ -162,7 +162,6 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Starting figures</string>
     <string name="player_challenge_team">Your team</string>
-    <string name="player_challenge_out_of_100">out of 100</string>
     <string name="player_challenge_higher_is_better">higher is better</string>
     <string name="player_challenge_lower_is_better">lower is better</string>
     <string name="player_challenge_meters">How the case is going</string>

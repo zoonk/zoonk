@@ -37,7 +37,6 @@
   "player_challenge_much_lower": "38d44c7bd1a3763f0652485a4c5c06923625d226c810870ac2a4b132db5fb388",
   "player_challenge_no_change": "b2ade55bc71c352251db1b1942e2c5884ea0d2f8a8204564524e55f846836694",
   "player_challenge_not_written_title": "da9b22fcc313ef69721a4bb0c85ef458b37739b89c690dce80ee6dc650f1d3da",
-  "player_challenge_out_of_100": "9a4512bf70551da8ec1ae91782584fe899939a9420b1c1ce21a9501df176ab3f",
   "player_challenge_phase_fix": "974ff49adba61a745e5dcbea2a32eddc3d0b5332c9f6aa7689809410b05142e0",
   "player_challenge_phase_plan": "96f9f737a7cecfe94311dc2618ee6384814fe541b1cae4470f30c0bfded03bed",
   "player_challenge_phase_write": "42c37f36d6d595df444a0bd1f9d5921f1ebd84141643e8817b3f77e5b6fd01ab",
@@ -325,7 +324,6 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Startwerte</string>
     <string name="player_challenge_team">Dein Team</string>
-    <string name="player_challenge_out_of_100">von 100</string>
     <string name="player_challenge_higher_is_better">Höher ist besser</string>
     <string name="player_challenge_lower_is_better">Niedriger ist besser</string>
     <string name="player_challenge_meters">Wie sich der Fall entwickelt</string>
