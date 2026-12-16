@@ -20,13 +20,12 @@ extension GoalStop {
     return kind.name
   }
 
-  /// How many questions it asks: a long task's chip, a Review's line.
   var questionCount: String? {
-    questions.map {
-      String(
-        localized: "\($0) questions", table: "Session", locale: .appLanguage,
-        comment: "[assessment-count] How many questions a mock exam, a test or a review asks")
-    }
+    guard let questions else { return nil }
+    if kind == .mock { return MockLabels.questionCount(questions) }
+    return String(
+      localized: "\(questions) questions", table: "Session", locale: .appLanguage,
+      comment: "[practice-count] The number of practice or challenge questions outside an exam.")
   }
 
   var tileLine: String? {

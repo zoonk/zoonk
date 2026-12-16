@@ -18,6 +18,7 @@ import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
 import { expectSet } from "../../sets/_test-utils/play-stop";
 import { finishedSets } from "../../sets/_test-utils/set-goal";
+import { loadMockPaper } from "../../sets/_utils/long-task-size";
 import { getGoalNext } from "../../sets/get-goal-next";
 import { startStop } from "../../sets/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
@@ -346,6 +347,8 @@ describe("written mock sittings", () => {
       },
     });
 
+    await expect(loadMockPaper({ goal })).resolves.toMatchObject({ minutes: 510, questions: 170 });
+
     const key = JSON.stringify([shape.kind, null, null]);
 
     await expect(startAnytimeMock({ goalId: goal.id, input: { shape } })).resolves.toStrictEqual({
@@ -542,8 +545,17 @@ describe("written mock sittings", () => {
       current: {
         questionTotal: 2,
         questions: [
-          { itemId: short.id, number: 1, writing: { taskKey: "short" } },
-          { itemId: long?.id, number: 2, writing: { taskKey: "long" } },
+          {
+            area: "Written test",
+            itemId: short.id,
+            number: 1,
+            writing: { part: "Written test", place: { number: 1, total: 2 }, taskKey: "short" },
+          },
+          {
+            itemId: long?.id,
+            number: 2,
+            writing: { part: "Written test", place: { number: 2, total: 2 }, taskKey: "long" },
+          },
         ],
       },
       minutes: 210,
@@ -624,7 +636,11 @@ describe("written mock sittings", () => {
           },
           status: "graded",
           unsure: true,
-          writing: { partMinimum: PART_MINIMUM },
+          writing: {
+            part: "Written test",
+            partMinimum: PART_MINIMUM,
+            place: { number: 1, total: 2 },
+          },
         },
         { grade: null, status: "blank" },
       ],

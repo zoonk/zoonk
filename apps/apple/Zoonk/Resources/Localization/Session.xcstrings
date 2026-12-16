@@ -2151,7 +2151,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] How many questions a mock exam, a test or a review asks\n[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
+      "comment" : "[practice-count] The number of practice or challenge questions outside an exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -2270,6 +2270,12 @@
         "pl" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie"
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2282,16 +2288,10 @@
                   "value" : "%lld pytań"
                 }
               },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pytanie"
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pytania"
+                  "value" : "%lld pytań łącznie"
                 }
               }
             }
@@ -2303,13 +2303,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questão"
+                  "value" : "%lld pergunta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questões"
+                  "value" : "%lld perguntas"
                 }
               }
             }

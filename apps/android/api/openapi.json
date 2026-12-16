@@ -29984,6 +29984,12 @@
             ],
             "x-zoonk-closed-enum": true
           },
+          "part": {
+            "description": "The written test this task belongs to, when known",
+            "nullable": true,
+            "type": "string",
+            "minLength": 1
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -29997,6 +30003,28 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
             "description": "The densest handwriting a board read in full; text past `lines` even at this width is not graded"
+          },
+          "place": {
+            "description": "The task’s position within the written test in this mock",
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "number",
+              "total"
+            ]
           }
         },
         "required": [
@@ -51942,6 +51970,13 @@
                   "exclusiveMinimum": true,
                   "maximum": 1
                 },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WrittenTaskFact"
+                  },
+                  "description": "The tasks listed for this written test, excluding provisional practice prompts."
+                },
                 "trend": {
                   "type": "array",
                   "items": {
@@ -52040,6 +52075,25 @@
           "finalWeeksFrom",
           "lessonsBetween",
           "parts"
+        ],
+        "additionalProperties": false
+      },
+      "WrittenTaskFact": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "description"
         ],
         "additionalProperties": false
       },
@@ -57420,6 +57474,13 @@
                 "session": {
                   "nullable": true,
                   "type": "string"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WrittenTaskFact"
+                  },
+                  "description": "The tasks listed for this written test, excluding provisional practice prompts."
                 }
               },
               "required": [
@@ -62334,6 +62395,12 @@
               "answer"
             ]
           },
+          "part": {
+            "description": "The written test this task belongs to, when known",
+            "nullable": true,
+            "type": "string",
+            "minLength": 1
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -62347,6 +62414,29 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
             "description": "The densest handwriting a board read in full; text past `lines` even at this width is not graded"
+          },
+          "place": {
+            "description": "The task’s position within the written test in this mock",
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "number",
+              "total"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

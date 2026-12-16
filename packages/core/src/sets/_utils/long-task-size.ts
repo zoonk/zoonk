@@ -9,7 +9,6 @@ import { mockPaperKey, readMockSupplyRequest } from "../../exams/mocks/_utils/mo
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { getFullDayOption, isWrittenDay } from "../../exams/mocks/mock-day-options";
 import { getMockDays } from "../../exams/mocks/mock-plan";
-import { getDayWrittenParts } from "../../exams/mocks/written-parts";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadExamFacts } from "../../sessions/_utils/exam-structure";
 import { cutSet, withoutCut } from "./cut-set";
@@ -80,20 +79,9 @@ export async function loadMockPaper({
   const key = mockPaperKey(paper);
   const written = isWrittenDay(paper);
 
-  const tasks =
-    paper.written.length > 0
-      ? getDayWrittenParts({ day: paper.day, structure })
-          .filter((part) =>
-            paper.sections?.some(
-              (section) =>
-                section.kind === "written" &&
-                section.name === part.name &&
-                section.questions !== null,
-            ),
-          )
-          .flatMap((part) => part.tasks)
-          .map(({ count, description }) => (count > 1 ? `${count} × ${description}` : description))
-      : [];
+  const tasks = (paper.sections ?? [])
+    .flatMap((section) => section.tasks ?? [])
+    .map(({ count, description }) => (count > 1 ? `${count} × ${description}` : description));
 
   return {
     identity: { day: paper.day, fullLength: true as const },
