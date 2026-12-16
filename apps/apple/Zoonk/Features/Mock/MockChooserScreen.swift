@@ -212,12 +212,7 @@ private struct MockChooser: View {
     Section {
       tiles(examOptions, spansLast: true)
     } header: {
-      if tests > 1 {
-        SectionTitle(
-          Text(
-            "Your exam has \(tests) tests", tableName: "Mock",
-            comment: "Over the mock exams of an exam held as several tests"))
-      } else if !rest.isEmpty {
+      if tests > 1 || !rest.isEmpty {
         SectionTitle(
           Text("The exam", tableName: "Mock", comment: "Mock exams of a whole exam or exam day"))
       }
@@ -323,7 +318,10 @@ private struct MockChooser: View {
       return BarNote(failure)
     }
 
-    return pickedOption.map { BarNote(figure: MockLabels.size($0)) }
+    return pickedOption.map {
+      let name = MockLabels.optionName($0, severalDays: severalDays, tests: tests)
+      return BarNote(figure: [name, MockLabels.size($0)].joinedFacts())
+    }
   }
 
   /// The exam choices an option's written test waits for, from the options or a refused start.
@@ -382,7 +380,7 @@ private struct MockChooser: View {
         ? MockLabels.daySize(fullLength: true, day: option.day ?? 1) : nil,
       lastPercent: option.lastPercent,
       returns: gradingReturns(option).map(Self.returnDay),
-      isScored: option.kind != .written)
+      isScored: option.questions > 0)
   }
 
   private static func returnDay(_ day: String) -> String {
