@@ -309,7 +309,7 @@ class OnboardingStore(
             } else {
                 setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)
             }
-        return write(domains, replacing = ::replacingDraft) { api.understand(it, input) }
+        return request(domains, replacing = ::replacingDraft) { api.understand(it, input) }
             .also {
                 if (it is WriteOutcome.Done) sent += it.value.id.toString()
                 resume.invalidate()
@@ -321,7 +321,8 @@ class OnboardingStore(
             api.markPlanRevealed(it, goalId)
         }
 
-    suspend fun readAgain(draftId: String) = write(setOf(DataDomain.Allowance), replacing = ::replacingDraft) { api.readAgain(it, draftId) }
+    suspend fun readAgain(draftId: String) =
+        request(setOf(DataDomain.Allowance), replacing = ::replacingDraft) { api.readAgain(it, draftId) }
 
     suspend fun revise(
         draftId: String,
@@ -355,7 +356,7 @@ class OnboardingStore(
         input: PathGoalCreateInput,
         planId: String?,
     ): WriteOutcome<List<String>> =
-        write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
+        request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             if (planId == null) {
                 val goals = api.createGoals(session, input).goals
                 check(goals.isNotEmpty())
@@ -385,7 +386,7 @@ class OnboardingStore(
         startAsGuest()?.let { return it }
         val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id)
         val started =
-            write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
+            request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
                 api.startCourse(it, courseId, body).id.toString()
             }
         return when (started) {
@@ -431,7 +432,7 @@ class OnboardingStore(
 
     /** A signed-in learner's own goal from a shared plan; the owner gets their own goal back. */
     suspend fun startFromPlanLink(planId: String): WriteOutcome<String> =
-        write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
+        request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             api
                 .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
                 .id
@@ -447,24 +448,23 @@ class OnboardingStore(
         goalId: String,
         input: PathOnboardingAnswerInput,
     ): WriteOutcome<PathOnboarding> =
-        cache.scope
-            .async {
-                withTimeoutOrNull(ANSWER_DEADLINE) {
-                    write(
-                        invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
-                        replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
-                        refuse = { it.answerRefusal(clock.instant()) },
-                        shows = ShownFailure.AnswersNotSent,
-                    ) { api.answer(it, goalId, input) }
-                } ?: WriteOutcome.Failed
-            }.await()
+        cache.save {
+            withTimeoutOrNull(ANSWER_DEADLINE) {
+                request(
+                    invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
+                    replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
+                    refuse = { it.answerRefusal(clock.instant()) },
+                    shows = ShownFailure.AnswersNotSent,
+                ) { api.answer(it, goalId, input) }
+            } ?: WriteOutcome.Failed
+        }
 
     val generationRuns =
         cache.keyed<String, GoalGenerationRun>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId ->
             session?.let { api.goalGenerationRun(it, goalId) }
         }
 
-    suspend fun writeGoal(goalId: String) = write { api.writeGoal(it, goalId) }
+    suspend fun writeGoal(goalId: String) = request { api.writeGoal(it, goalId) }
 
     suspend fun releaseConfirmedSetup(
         draftId: String,
@@ -571,7 +571,7 @@ class OnboardingStore(
         sourceIds: List<String>,
         language: String,
     ): WriteOutcome<MaterialQuestionAnswer> =
-        write(setOf(DataDomain.Allowance)) {
+        request(setOf(DataDomain.Allowance)) {
             api.askMaterial(it, MaterialQuestionInput(language, question, sourceIds.map(UUID::fromString)))
         }
 
@@ -618,9 +618,17 @@ class OnboardingStore(
         refuse: (ApiException) -> Refusal? = { it.refusal(clock.instant()) },
         shows: ShownFailure = ShownFailure.ChangeNotSaved,
         write: suspend (AuthenticatedSession) -> T,
+    ): WriteOutcome<T> = cache.save { request(invalidating, replacing, refuse, shows, write) }
+
+    private suspend fun <T> request(
+        invalidating: Set<DataDomain> = emptySet(),
+        replacing: (T) -> List<Replacement> = { emptyList() },
+        refuse: (ApiException) -> Refusal? = { it.refusal(clock.instant()) },
+        shows: ShownFailure = ShownFailure.ChangeNotSaved,
+        write: suspend (AuthenticatedSession) -> T,
     ): WriteOutcome<T> {
         val result =
-            cache.mutate<WriteOutcome<T>>(
+            cache.request<WriteOutcome<T>>(
                 invalidating = invalidating,
                 shows = shows,
                 replacing = { outcome -> (outcome as? WriteOutcome.Done)?.let { replacing(it.value) }.orEmpty() },
@@ -671,7 +679,7 @@ class OnboardingStore(
      * test taken from the plan.
      */
     suspend fun startPlacementSitting(goalId: String): WriteOutcome<Placement> =
-        write(setOf(DataDomain.Goals), replacing = { listOf(placements[goalId].replacing(it)) }) {
+        request(setOf(DataDomain.Goals), replacing = { listOf(placements[goalId].replacing(it)) }) {
             api.startPlacementSitting(it, goalId)
         }
 
@@ -706,11 +714,11 @@ class OnboardingStore(
         attemptId: UUID?,
     ) = attemptId?.let { levelTestAttempts[LevelTestAttempt(goalId, it)] } ?: levelTests[goalId]
 
-    suspend fun prepareLevelTest(goalId: String) = write { api.prepareLevelTest(it, goalId) }
+    suspend fun prepareLevelTest(goalId: String) = request { api.prepareLevelTest(it, goalId) }
 
     /** Opens the level test, or answers with the one already open. */
     suspend fun startLevelTest(goalId: String) =
-        write(
+        request(
             invalidating = setOf(DataDomain.Goals),
             replacing = { test: LanguageLevelTest -> test.attemptId?.let { listOf(levelTest(goalId, it).replacing(test)) }.orEmpty() },
         ) { api.startLevelTest(it, goalId) }

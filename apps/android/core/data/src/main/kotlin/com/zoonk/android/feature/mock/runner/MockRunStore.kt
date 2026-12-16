@@ -258,6 +258,9 @@ class MockRunStore(
         blockId: String,
     ): DraftHandle<List<MockDraft>> = drafts.open(session, "mock:$blockId", ListSerializer(MockDraft.serializer()))
 
+    /** The app's, so answers still waiting when the mock's screen goes are sent too. */
+    val saveScope get() = cache.scope
+
     suspend fun save(
         blockId: String,
         draft: MockDraft,
@@ -266,7 +269,7 @@ class MockRunStore(
     suspend fun play(
         blockId: String,
         setId: String,
-    ): MutationResult<PlayOutcome> = cache.mutate { api.play(it, blockId, setId) }
+    ): MutationResult<PlayOutcome> = cache.request { api.play(it, blockId, setId) }
 
     /** Each step answers with where the mock stands. Handing in the last section grades it. */
     suspend fun submitSection(
@@ -283,7 +286,7 @@ class MockRunStore(
 
     /** The mock read again once the part started, or the run writing its paper first. */
     suspend fun startSpeaking(blockId: String): MutationResult<Written<MockExam?>> =
-        cache.mutate { session ->
+        cache.request { session ->
             api.startSpeaking(session, blockId)?.let { Written.Writing(it) }
                 ?: Written.Ready(readMock(session, blockId))
         }

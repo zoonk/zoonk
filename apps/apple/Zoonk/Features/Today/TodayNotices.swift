@@ -66,7 +66,7 @@ struct TodayExamChoiceSection: View {
         failed: editor?.failed == true
       ) {
         title
-      } details: { _ in
+      } details: {
         SuggestionHeader(title)
         ExamChoiceAnswers(
           group: choice.group, options: choice.options, take: choice.take,
@@ -125,21 +125,53 @@ struct TodayExamChoiceSection: View {
 }
 
 private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {
-  @Environment(\.isPaneSplit) private var isBeside
   @Binding var isOpen: Bool
   let mark: String
   var label: Text?
   var failed = false
-  var tracksHeight = true
   @ViewBuilder let summary: Summary
-  @ViewBuilder let details: (_ inSheet: Bool) -> Details
+  @ViewBuilder let details: Details
+  @ViewBuilder let actions: Actions
+
+  var body: some View {
+    TodayPromptSection(mark: mark, label: label, failed: failed) {
+      isOpen = true
+    } summary: {
+      summary
+    } details: {
+      details
+    } actions: {
+      actions
+    }
+    .sheet(isPresented: $isOpen) {
+      SuggestionSheet {
+        SuggestionSheetBody(note: failed ? BarNote(SuggestionSaveError.message) : nil) {
+          details
+        } actions: {
+          actions
+        }
+      }
+      .zoonkSheet()
+    }
+  }
+}
+
+/// A prompt as the list draws it: a line that opens its sheet, or the whole card in a pane.
+private struct TodayPromptSection<Summary: View, Details: View, Actions: View>: View {
+  @Environment(\.isPaneSplit) private var isBeside
+  let mark: String
+  var label: Text?
+  var failed = false
+  let open: () -> Void
+  @ViewBuilder let summary: Summary
+  @ViewBuilder let details: Details
   @ViewBuilder let actions: Actions
 
   var body: some View {
     Section {
       if isBeside {
         TodaySuggestionCard {
-          details(false)
+          details
           ButtonRow(wraps: true) { actions }
           if failed { SuggestionSaveError() }
         }
@@ -150,22 +182,10 @@ private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {
         } summary: {
           summary
         } action: {
-          SuggestionViewButton(label: label) { isOpen = true }
+          SuggestionViewButton(label: label, action: open)
         }
         .listRowSeparator(.hidden)
       }
-    }
-    .sheet(isPresented: $isOpen) {
-      SuggestionSheet {
-        SuggestionSheetBody(
-          note: failed ? BarNote(SuggestionSaveError.message) : nil, tracksHeight: tracksHeight
-        ) {
-          details(true)
-        } actions: {
-          actions
-        }
-      }
-      .zoonkSheet()
     }
   }
 }
@@ -212,13 +232,8 @@ struct AnsweredUpload: Equatable {
 /// Main's `UploadRequestClient`: research couldn't read the official document or class material,
 /// so the learner can upload it, and research reads it instead, or dismiss the ask.
 struct TodayUploadRequestSection: View {
-  @Environment(TodayStore.self) private var store
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(SettingsStore.self) private var settings
   @Environment(\.scenePhase) private var scenePhase
-
-  @State private var isOpen = false
 
   let request: TodayView.UploadRequest
   /// Answered here, it thanks the learner while they stay and it's being read, whatever Today
@@ -228,25 +243,14 @@ struct TodayUploadRequestSection: View {
   let composer: MaterialComposer
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
+  /// Opens `TodayUploadRequestSheet`, which Today presents from above its list.
+  let open: () -> Void
   let onAnswered: (AttachedSource) -> Void
   /// Once reading the answer ends: readable, or with nothing to read on it.
   let onRead: (SourceReadStatus) -> Void
 
   private var answered: Bool {
     answer.map { !$0.isUnreadable } ?? false
-  }
-
-  private var atUploadsLimit: Bool {
-    learner.atUploadsLimit(for: composer, allowance: settings.allowance.value)
-  }
-
-  /// The upload that last answered it with nothing to read on it, by name.
-  private var unreadableTitle: String? {
-    if let answer, answer.isUnreadable {
-      answer.source.title ?? ""
-    } else {
-      request.unreadableUpload?.title
-    }
   }
 
   var body: some View {
@@ -259,27 +263,26 @@ struct TodayUploadRequestSection: View {
         } else {
           // A picker opened from the wide card stays presented when the card folds into a line.
           MaterialPicker(composer: composer, language: request.language) { picker in
-            TodayPrompt(
-              isOpen: $isOpen, mark: "doc.text.magnifyingglass",
+            TodayPromptSection(
+              mark: "doc.text.magnifyingglass",
               label: Text("Upload", tableName: "Today", comment: "Opens the document request"),
-              failed: dismissal.outcome == false, tracksHeight: false
+              failed: dismissal.outcome == false, open: open
             ) {
-              if let unreadableTitle {
+              if let unreadableTitle = request.unreadableTitle(answer) {
                 Text(LocalizedStringResource.unreadableMaterial(title: unreadableTitle))
                   .lineLimit(nil)
               } else {
-                Text(title)
+                Text(request.title)
               }
-            } details: { inSheet in
-              form(inSheet: inSheet, picker: inSheet ? nil : picker)
+            } details: {
+              TodayUploadForm(
+                request: request, answer: answer, composer: composer, dismissal: dismissal,
+                picker: picker, onAnswered: onAnswered)
             } actions: {
-              notNow
+              TodayUploadNotNow(request: request, composer: composer, dismissal: dismissal)
             }
           }
         }
-      }
-      .onChange(of: answered) {
-        if answered { isOpen = false }
       }
       .announcesStatus(answered ? thanks : nil)
       // Read only: an answered upload is followed while it's read, to ask again if it can't be,
@@ -292,10 +295,88 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  @ViewBuilder private func form(inSheet: Bool, picker: Binding<MaterialPick?>?) -> some View {
-    SuggestionHeader(Text(title))
-    if !atUploadsLimit, unreadableTitle == nil {
-      SuggestionDescription(Text(description))
+  /// While the answered upload is read; once reading it ends, Today keeps what it found, so a
+  /// readable one isn't checked again and one with nothing to read on it brings the ask back.
+  private func followAnswer() async {
+    guard let answer, answer.source.readStatus == .reading else {
+      return
+    }
+
+    while true {
+      do {
+        let status = try await onboarding.readStatus(sourceID: answer.source.id)
+
+        if status != .reading {
+          onRead(status)
+          return
+        }
+      } catch {
+        // Asked again on the next beat.
+      }
+
+      do {
+        try await Task.sleep(for: .seconds(3))
+      } catch {
+        return
+      }
+    }
+  }
+
+  private var thanks: String {
+    String(
+      localized: "Thanks. We’re reading it now, and your plan will update in a few minutes.",
+      table: "Today", comment: "After the learner uploaded the document research asked for")
+  }
+}
+
+/// The ask in its sheet. Today presents it from above its list: presented by the row, it was drawn
+/// again as the keyboard resized the list, which dropped the box's focus.
+struct TodayUploadRequestSheet: View {
+  let request: TodayView.UploadRequest
+  let answer: AnsweredUpload?
+  let composer: MaterialComposer
+  let dismissal: VisitRequest<Bool>
+  let onAnswered: (AttachedSource) -> Void
+
+  var body: some View {
+    SuggestionSheet {
+      SuggestionSheetBody(
+        note: dismissal.outcome == false ? BarNote(SuggestionSaveError.message) : nil,
+        tracksInsets: false
+      ) {
+        TodayUploadForm(
+          request: request, answer: answer, composer: composer, dismissal: dismissal,
+          onAnswered: onAnswered)
+      } actions: {
+        TodayUploadNotNow(request: request, composer: composer, dismissal: dismissal)
+      }
+    }
+    .zoonkSheet()
+  }
+}
+
+private struct TodayUploadForm: View {
+  @Environment(TodayStore.self) private var store
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
+  @Environment(\.isInSuggestionSheet) private var isInSheet
+
+  let request: TodayView.UploadRequest
+  let answer: AnsweredUpload?
+  let composer: MaterialComposer
+  let dismissal: VisitRequest<Bool>
+  var picker: Binding<MaterialPick?>?
+  let onAnswered: (AttachedSource) -> Void
+
+  var body: some View {
+    let unreadableTitle = request.unreadableTitle(answer)
+
+    SuggestionHeader(Text(request.title))
+    if unreadableTitle == nil,
+      !learner.atUploadsLimit(for: composer, allowance: settings.allowance.value)
+    {
+      SuggestionDescription(Text(request.description))
     }
 
     if composer.failure == nil, let unreadableTitle {
@@ -313,8 +394,9 @@ struct TodayUploadRequestSection: View {
     MaterialBox(
       words: words, composer: composer, language: request.language,
       label: Text("Your material", tableName: "Onboarding", comment: "The learner's material"),
-      limit: PastedMaterial.maxTextLength, style: inSheet ? .sheetText : .meta,
-      returnKey: .send, uploadLabel: Text(action), picker: picker, isReadOnly: composer.isSending,
+      limit: PastedMaterial.maxTextLength, style: isInSheet ? .sheetText : .meta,
+      returnKey: .send, uploadLabel: Text(request.action), picker: picker,
+      isReadOnly: composer.isSending,
       onSubmit: send
     ) {
       BusyButton(isBusy: composer.isSending, action: send) {
@@ -326,14 +408,6 @@ struct TodayUploadRequestSection: View {
     .disabled(dismissal.isRunning)
 
     MaterialBoxNotes(composer: composer)
-  }
-
-  private var notNow: some View {
-    BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
-      Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
-    }
-    .buttonStyle(.outline)
-    .disabled(composer.isSending)
   }
 
   private var canSend: Bool {
@@ -381,32 +455,21 @@ struct TodayUploadRequestSection: View {
       break
     }
   }
+}
 
-  /// While the answered upload is read; once reading it ends, Today keeps what it found, so a
-  /// readable one isn't checked again and one with nothing to read on it brings the ask back.
-  private func followAnswer() async {
-    guard let answer, answer.source.readStatus == .reading else {
-      return
+private struct TodayUploadNotNow: View {
+  @Environment(TodayStore.self) private var store
+
+  let request: TodayView.UploadRequest
+  let composer: MaterialComposer
+  let dismissal: VisitRequest<Bool>
+
+  var body: some View {
+    BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
+      Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
     }
-
-    while true {
-      do {
-        let status = try await onboarding.readStatus(sourceID: answer.source.id)
-
-        if status != .reading {
-          onRead(status)
-          return
-        }
-      } catch {
-        // Asked again on the next beat.
-      }
-
-      do {
-        try await Task.sleep(for: .seconds(3))
-      } catch {
-        return
-      }
-    }
+    .buttonStyle(.outline)
+    .disabled(composer.isSending)
   }
 
   private func dismiss() {
@@ -418,17 +481,22 @@ struct TodayUploadRequestSection: View {
       }
     }
   }
+}
 
-  private var thanks: String {
-    String(
-      localized: "Thanks. We’re reading it now, and your plan will update in a few minutes.",
-      table: "Today", comment: "After the learner uploaded the document research asked for")
+extension TodayView.UploadRequest {
+  /// The upload that last answered it with nothing to read on it, by name.
+  fileprivate func unreadableTitle(_ answer: AnsweredUpload?) -> String? {
+    if let answer, answer.isUnreadable {
+      answer.source.title ?? ""
+    } else {
+      unreadableUpload?.title
+    }
   }
 
-  private var isNotice: Bool { request.examDocument == .notice }
+  private var isNotice: Bool { examDocument == .notice }
 
-  private var title: String {
-    switch (request.reason, request.goalKind) {
+  fileprivate var title: String {
+    switch (reason, goalKind) {
     case (.classMaterial, _):
       String(
         localized: "Add your class material", table: "Today",
@@ -452,8 +520,8 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  private var description: String {
-    switch (request.reason, request.goalKind) {
+  fileprivate var description: String {
+    switch (reason, goalKind) {
     case (.classMaterial, _):
       String(
         localized:
@@ -474,14 +542,14 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  private var action: String {
-    if request.reason == .classMaterial {
+  fileprivate var action: String {
+    if reason == .classMaterial {
       return String(
         localized: "Upload your material", table: "Today",
         comment: "Opens the ways to add a class's material")
     }
 
-    if request.goalKind != .exam {
+    if goalKind != .exam {
       return String(
         localized: "Upload a document", table: "Today",
         comment: "Opens the ways to add the goal's official source")
@@ -529,7 +597,7 @@ struct TodayFocusTestSection: View {
             Text(
               "The Focus test shows what to study most.", tableName: "Today",
               comment: "Today's suggestion of the Focus test, in one line")
-          } details: { _ in
+          } details: {
             details(shown)
           } actions: {
             SuggestionActions {
@@ -610,7 +678,7 @@ struct TodayExamMomentSection: View {
     if let words = moment.words {
       TodayPrompt(isOpen: $isOpen, mark: moment.icon, label: openLabel) {
         Text(words.title)
-      } details: { _ in
+      } details: {
         details(words)
       } actions: {
         Button {

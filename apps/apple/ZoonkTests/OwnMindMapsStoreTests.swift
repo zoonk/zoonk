@@ -38,6 +38,25 @@ final class OwnMindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.reads, 3)
   }
 
+  func testLeavingAMapWhileItsDeletedStillDeletesItAndTakesItOffTheList() async throws {
+    let api = OwnMindMapsAPIStub(listed: [.fixture(status: .ready)], reads: [])
+    let store = makeStore(api: api)
+    await store.list.load()
+    await api.holdDelete()
+
+    let visit = VisitRequest<Bool>()
+    visit.run({ await store.delete(id: "map") }, then: { _ in XCTFail("The map's page is gone") })
+    try await waitForTestCondition("The map wasn't deleted") { await api.isHoldingDelete }
+    visit.leave()
+    await api.releaseDelete()
+
+    try await waitForTestCondition("The deleted map is still listed") {
+      store.list.value?.mindMaps.isEmpty != false
+    }
+    let deleted = await api.deleted
+    XCTAssertEqual(deleted, ["map"])
+  }
+
   func testTheMakerSendsTheSameKeyAgainAfterALostAnswer() async {
     let api = OwnMindMapsAPIStub(reads: [], failsFirstMake: true)
     let store = makeStore(api: api)
@@ -98,20 +117,26 @@ private actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
 
   private(set) var calls = Calls()
   private(set) var asks: [MindMapAsk] = []
+  private(set) var deleted: [String] = []
+  private let listed: [OwnMindMap]
+  private var holdsDelete = false
+  private var heldDelete: TestContinuation<Void>?
   private let answer: OwnMindMap
   private var reads: [OwnMindMap]
   private var failsFirstMake: Bool
 
   init(
-    answer: OwnMindMap = .fixture(status: .ready), reads: [OwnMindMap], failsFirstMake: Bool = false
+    answer: OwnMindMap = .fixture(status: .ready), listed: [OwnMindMap] = [], reads: [OwnMindMap],
+    failsFirstMake: Bool = false
   ) {
     self.answer = answer
+    self.listed = listed
     self.reads = reads
     self.failsFirstMake = failsFirstMake
   }
 
   func list(token: String) async throws -> OwnMindMapList {
-    OwnMindMapList(mindMaps: [])
+    OwnMindMapList(mindMaps: listed.filter { !deleted.contains($0.id) })
   }
 
   func map(token: String, id: String) async throws -> OwnMindMap {
@@ -132,7 +157,20 @@ private actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
     return .made(answer)
   }
 
-  func delete(token: String, id: String) async throws {}
+  func holdDelete() { holdsDelete = true }
+
+  var isHoldingDelete: Bool { heldDelete != nil }
+
+  func releaseDelete() { heldDelete?.resume() }
+
+  func delete(token: String, id: String) async throws {
+    if holdsDelete {
+      await withTestVoidContinuation { heldDelete = $0 }
+    }
+
+    try Task.checkCancellation()
+    deleted.append(id)
+  }
 
   func share(token: String, id: String) async throws -> MindMapShare {
     MindMapShare(shareCode: "CODE", slug: nil)

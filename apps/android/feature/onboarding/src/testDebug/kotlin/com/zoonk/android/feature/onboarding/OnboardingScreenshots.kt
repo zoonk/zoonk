@@ -113,6 +113,7 @@ import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -220,6 +221,33 @@ class OnboardingScreenshots {
         compose.waitForIdle()
         write("setup-profile-menu-phone-screen", compose.captureScreenRender().asAndroidBitmap())
     }
+
+    /** A shared plan's start the server refuses, each with what gets the learner going. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun planLinkRefused() {
+        val refusals =
+            mapOf(
+                "guest" to goalLimit("""{"limit":1,"period":"total","resource":"activeGoals","tier":"guest"}"""),
+                "active-goals" to goalLimit("""{"limit":3,"period":"total","resource":"activeGoals","tier":"free"}"""),
+                "daily-goals" to goalLimit("""{"limit":3,"period":"day","resource":"goal","tier":"free"}"""),
+                "slow-down" to ApiException(ApiError.Unavailable, "SLOW_DOWN", 429),
+            )
+        var shown by mutableStateOf<ApiException?>(null)
+        compose.setContent {
+            ZoonkTheme { Surface { key(shown) { PlanLink(FakeOnboardingApi().apply { refusal = shown }) } } }
+        }
+        refusals.forEach { (name, refusal) ->
+            compose.activity.viewModelStore.clear()
+            shown = refusal
+            compose.waitForIdle()
+            compose.onNodeWithText(appString(R.string.planlink_start)).tapForRender()
+            compose.waitForIdle()
+            write("plan-link-refused-$name-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+        }
+    }
+
+    private fun goalLimit(limit: String) = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", 403, Json.parseToJsonElement(limit))
 
     /** Questions still being written wait for the learner's Start, so it's tapped first. */
     @Test

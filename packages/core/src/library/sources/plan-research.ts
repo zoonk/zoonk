@@ -1,5 +1,5 @@
 import "server-only";
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
   type ChangingFactsTopic,
   detectChangingFacts,
@@ -49,41 +49,48 @@ export async function loadResearchGoal(goalId: string): Promise<ResearchGoal | n
   return { ...goal, details: plan.details, planGoal: plan.goal, planPersonal: plan.personal };
 }
 
-type ExamPlanRequest = { analytics: ResearchAnalytics } & (
-  | { goal: ResearchGoal }
-  | { identity: ExamIdentity }
-);
-
-function examPlanInput(input: ExamPlanRequest) {
-  const { analytics } = input;
-
-  if ("identity" in input) {
-    const { identity } = input;
-
-    return {
-      analytics,
-      details: JSON.stringify({
-        board: identity.board,
-        country: identity.country,
-        edition: "next",
-      }),
-      goal: formatExamName(identity),
-      serviceTier: chooseServiceTier({ wait: "later" }),
-    };
-  }
-
-  const { goal } = input;
-
-  return {
+/** Names the exam a goal is about. Its domains and queries never drive a search others read. */
+export async function planExamResearch({
+  analytics,
+  goal,
+}: {
+  analytics: ResearchAnalytics;
+  goal: ResearchGoal;
+}): Promise<ExamResearchPlan> {
+  const { data } = await generateExamResearchPlan({
     analytics: toPlanAnalytics({ analytics, personal: goal.planPersonal }),
     details: goal.details,
     goal: goal.planGoal,
-  };
+  });
+
+  return data;
 }
 
-export async function planExamResearch(input: ExamPlanRequest): Promise<ExamResearchPlan> {
-  const { data } = await generateExamResearchPlan(examPlanInput(input));
-  return data;
+/**
+ * The search for a notice every learner of the exam reads, planned from the exam's shared identity
+ * so no learner's words choose the sites it trusts.
+ */
+export async function planSharedExamSearch({
+  analytics,
+  edition,
+  identity,
+  wait,
+}: {
+  analytics: ResearchAnalytics;
+  edition: string | null;
+  identity: ExamIdentity;
+  wait: CallWait;
+}): Promise<ExamResearchPlan> {
+  const { board, country, language } = identity;
+
+  const { data } = await generateExamResearchPlan({
+    analytics,
+    details: JSON.stringify({ board, country, edition }),
+    goal: formatExamName(identity),
+    serviceTier: chooseServiceTier({ wait }),
+  });
+
+  return { ...data, country, language };
 }
 
 export async function planSourceResearch({
@@ -107,6 +114,30 @@ export async function planSourceResearch({
   });
 
   return data;
+}
+
+/** As `planSharedExamSearch`, for a law, product or syllabus whose pages every learner may read. */
+export async function planSharedSourceSearch({
+  analytics,
+  country,
+  language,
+  name,
+  topic,
+}: {
+  analytics: ResearchAnalytics;
+  country: string;
+  language: string;
+  name: string;
+  topic: SourceResearchTopic;
+}): Promise<SourceResearchPlan> {
+  const { data } = await generateSourceResearchPlan({
+    analytics,
+    details: JSON.stringify({ country, language }),
+    goal: name,
+    topic,
+  });
+
+  return { ...data, country, language, name };
 }
 
 export async function classifyChangingFacts({

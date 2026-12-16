@@ -158,7 +158,7 @@ describe("onboarding's reason answer", () => {
       throw new Error("Expected IELTS to move the language goal");
     }
 
-    const exam = await prisma.goal.findUniqueOrThrow({ where: { id: result.movedTo.goal.id } });
+    const exam = await prisma.goal.findUniqueOrThrow({ where: { id: result.movedTo.id } });
 
     expect.soft(exam.details).not.toHaveProperty("targetScore");
 
@@ -235,12 +235,8 @@ describe("onboarding's reason answer", () => {
       const archived = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
       const again = await answerPathOnboardingQuestion({ goalId: goal.id, input });
 
-      expect(first).toMatchObject({ movedTo: { created: true }, status: "saved" });
-
-      expect(again).toStrictEqual({
-        movedTo: { created: false, goal: first.status === "saved" && first.movedTo?.goal },
-        status: "saved",
-      });
+      expect(first).toMatchObject({ movedTo: { kind: "exam" }, status: "saved" });
+      expect(again).toStrictEqual(first);
 
       await expect(
         prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
@@ -258,10 +254,7 @@ describe("onboarding's reason answer", () => {
 
     const moved = answers.map((answer) => (answer.status === "saved" ? answer.movedTo : null));
 
-    // One of them created it; the other got it without starting its work again.
-    expect(moved.filter((entry) => entry?.created)).toHaveLength(1);
-    expect(moved.filter((entry) => entry?.created === false)).toHaveLength(1);
-    expect(moved[0]?.goal.id).toBe(moved[1]?.goal.id);
+    expect(moved[0]?.id).toBe(moved[1]?.id);
 
     await expect(prisma.goal.count({ where: { kind: "exam", userId: user.id } })).resolves.toBe(1);
   });
@@ -281,7 +274,7 @@ describe("onboarding's reason answer", () => {
     // Sent again, the reason moves it.
     await expect(
       answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
-    ).resolves.toMatchObject({ movedTo: { created: true, goal: { title: "IELTS" } } });
+    ).resolves.toMatchObject({ movedTo: { title: "IELTS" } });
   });
 
   it("gives the exam goal the moved goal's place among the goals typed with it", async () => {
@@ -300,7 +293,7 @@ describe("onboarding's reason answer", () => {
     });
 
     const answer = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
-    const exam = answer.status === "saved" ? answer.movedTo?.goal : null;
+    const exam = answer.status === "saved" ? answer.movedTo : null;
 
     if (!exam) {
       throw new Error("Expected the goal to move");

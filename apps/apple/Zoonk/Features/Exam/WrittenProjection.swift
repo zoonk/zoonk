@@ -356,7 +356,7 @@ struct WriteNowButton: View {
       }
     }
     .buttonStyle(.mainAction)
-    .onDisappear { writing.leave() }
+    .onVisitEnd { writing.leave() }
   }
 }
 

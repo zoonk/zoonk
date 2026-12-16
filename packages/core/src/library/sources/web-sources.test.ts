@@ -97,7 +97,10 @@ describe(findWebSourceCopy, () => {
     vi.resetAllMocks();
   });
 
-  it("finds the Library's copy of a document published at another address", async () => {
+  it.each([
+    { found: true, host: "www.cebraspe.org.br", where: "another address of its site" },
+    { found: false, host: "editais.example", where: "another site" },
+  ])("takes the Library's copy from $where: $found", async ({ found, host }) => {
     const word = uniqueWord();
 
     const copy = await sourceFixture({
@@ -106,6 +109,7 @@ describe(findWebSourceCopy, () => {
       mimeType: "text/html",
       publisher: "Cebraspe",
       title: `Edital ${word}`,
+      url: `https://${host}/${randomUUID()}`,
       visibility: "public",
     });
 
@@ -119,7 +123,7 @@ describe(findWebSourceCopy, () => {
       url: `https://cdn.cebraspe.org.br/${randomUUID()}.pdf`,
     });
 
-    expect(copyId).toBe(copy.id);
+    expect(copyId).toBe(found ? copy.id : null);
     expect(getCandidateIds(decision)).toContain(copy.id);
   });
 

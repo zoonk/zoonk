@@ -27,7 +27,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -93,7 +92,7 @@ class StartVisitFailureTest {
             runCurrent()
             if (leaveFirst) asker.end()
             held.complete(Unit)
-            advanceUntilIdle()
+            runCurrent()
             if (!leaveFirst) {
                 assertNotNull("it shows on the visit that asked", shown())
                 asker.end()

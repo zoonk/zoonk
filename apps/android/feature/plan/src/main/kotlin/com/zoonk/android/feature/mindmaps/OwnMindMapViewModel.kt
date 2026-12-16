@@ -62,7 +62,7 @@ class OwnMindMapViewModel(
 
     private val saves =
         MapPictureSaves(
-            viewModelScope,
+            pictures.pictureScope,
             visit,
             pictures::picture,
             currentSession,

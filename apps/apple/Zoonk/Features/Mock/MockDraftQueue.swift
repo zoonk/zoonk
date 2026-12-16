@@ -43,7 +43,6 @@ final class MockDraftQueue {
   @ObservationIgnored private var refused: Set<String> = []
   @ObservationIgnored private(set) var refusals = 0
   @ObservationIgnored private var retryTask: Task<Void, Never>?
-  @ObservationIgnored private var sendTask: Task<Void, Never>?
   @ObservationIgnored private var isStopped = false
 
   init(
@@ -106,20 +105,25 @@ final class MockDraftQueue {
     sendNext()
   }
 
-  /// For good: its screen is gone. What it hadn't sent stays on the device for the mock's next opening.
+  /// For good: its screen is gone. What's waiting still goes out, unless the server can't be reached:
+  /// then it stays on the device for the mock's next opening.
   func stop() {
     isStopped = true
-    sendTask?.cancel()
-    sendTask = nil
+
+    if retryTask != nil {
+      end()
+    }
+  }
+
+  private func end() {
     retryTask?.cancel()
     retryTask = nil
     waiting.removeAll()
-    sending = false
     settle()
   }
 
   private func sendNext() {
-    guard !isStopped, !sending, retryTask == nil, !waiting.isEmpty else {
+    guard !sending, retryTask == nil, !waiting.isEmpty else {
       settle()
       return
     }
@@ -128,13 +132,8 @@ final class MockDraftQueue {
     sending = true
     settle()
 
-    sendTask = Task {
+    Task {
       let outcome = await save(draft)
-
-      guard !isStopped else {
-        return
-      }
-
       sending = false
       if outcome == .stored {
         storedDrafts[draft.itemId] = draft
@@ -145,6 +144,8 @@ final class MockDraftQueue {
       }
 
       switch outcome {
+      case .unreachable where isStopped:
+        end()
       case .unreachable:
         // Keep it first in line, unless a newer answer to its question replaced it meanwhile.
         if !waiting.contains(where: { $0.itemId == draft.itemId }) {

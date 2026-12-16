@@ -25,7 +25,8 @@ export async function findExamBlueprintStep({
   if (!blueprint) {
     return {
       blueprintId: null,
-      identity,
+      // A learner's plan can name any board, which isn't part of the key other learners find the exam by.
+      identity: { ...identity, board: null },
       identityKey: buildExamIdentityKey(identity),
       isCurrent: false,
     };

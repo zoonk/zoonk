@@ -69,6 +69,13 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("settleSessionDay"),
   }),
   z.object({
+    input: z.object({
+      goalId: uuidSchema(),
+      platform: z.enum(["android", "ios", "web"]).nullable(),
+    }),
+    kind: z.literal("prepareGoal"),
+  }),
+  z.object({
     input: z.object({ goalId: uuidSchema(), lessonsAskedAt: z.number().nullable() }),
     kind: z.literal("prepareGoalLessons"),
   }),

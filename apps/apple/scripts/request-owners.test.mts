@@ -25,9 +25,11 @@ const OWNERS: Record<string, string> = {
     "A certificate's page has no split.",
   "Features/Collection/CollectionScreen.swift: opening, wearing":
     "The collection page has no split; a page pushed over the buddy goes away only when left.",
+  "Features/Country/CountryPickerSheet.swift: request":
+    "The country sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
     "The course, chapter and lesson pages' goal switch, attached to the view that holds their PaneSplit.",
-  "Features/Essay/EssayScreen.swift: finishing":
+  "Features/Essay/EssayScreen.swift: closing, finishing":
     "A written task's screen has no split; closing it is leaving the task.",
   "Features/Essay/WritingStartView.swift: asking":
     "The written question's wait has no split; closing it ends following the run, which goes on.",
@@ -35,6 +37,10 @@ const OWNERS: Record<string, string> = {
     "The exam page, which holds its PaneSplit.",
   "Features/Exam/WrittenProjection.swift: writing":
     "Write's own button, in a bottom bar or a sheet's footer, outside any split.",
+  "Features/Explain/ExplainScreen.swift: retryRequest":
+    "A quick explanation's outline, a task with no split.",
+  "Features/FocusTest/FocusTestCheckpoint.swift: proposalSave":
+    "The focus test's checkpoint, a task with no split; the decision saves anyway.",
   "Features/FocusTest/FocusTestFlow.swift: tasks": "The focus test has no split.",
   "Features/GoalContent/ChapterScreen.swift: changingLessons, practicing":
     "The chapter page, which holds its PaneSplit.",
@@ -51,12 +57,18 @@ const OWNERS: Record<string, string> = {
   "Features/MindMaps/OwnMindMapScreen.swift: deleting, maker, sharing, stopping":
     "A learner's map, a task with no split; closing it is leaving the map.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
+  "Features/Mock/MockScreen.swift: closing":
+    "The learner's own close of the mock, held above its panes.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
     "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
   "Features/Onboarding/GoalStartScreen.swift: composer, sending": "The start flow has no split.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
+  "Features/Onboarding/LanguageAim.swift: request":
+    "The aim's sheet itself: closing it is leaving, and the pick saves anyway.",
+  "Features/Onboarding/LanguageFocus.swift: request":
+    "The focus's sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":
@@ -72,6 +84,8 @@ const OWNERS: Record<string, string> = {
     "The exam date's own sheet, presented above the Plan's split or Adjust plan: closing it is leaving.",
   "Features/Plan/GoalOptionsToolbar.swift: changes": "The Plan's options, applied above its split.",
   "Features/Plan/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
+  "Features/Plan/LanguageVariety.swift: request":
+    "The language's sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Plan/PlanBasesView.swift: saving":
     "In the Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/PlanFocusSheet.swift: editor":
@@ -104,6 +118,8 @@ const OWNERS: Record<string, string> = {
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
   "Features/Session/UpNextScreen.swift: moving, starting":
     "Up next owns both actions above the split NextStopWait draws.",
+  "Features/Settings/AboutYouView.swift: saving":
+    "An About you question, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":
@@ -112,15 +128,19 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, tapTask, uploadComposer, uploadDismissal":
+  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, tapTask, uploadDismissal":
     "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
+  "Features/Today/TodayGoalView.swift: uploadComposer":
+    "The same page, whose files on their way keep going under a lesson opened from it.",
   "Features/Today/TodayScreen.swift: composer":
     "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
-  "Features/Today/TodayScreen.swift: resuming": "A paused goal's Today has no split.",
+  "Features/Today/TodayScreen.swift: goalSwitch, resuming": "A paused goal's Today has no split.",
   "Features/Today/TodayScreen.swift: revealStart":
     "Today itself, above its states: the reveal's start ends the reveal, which swaps Today's reveal for the day before the step opens.",
-  "Features/Tutor/TutorThreadView.swift: decisions, pendingAsk":
-    "The conversation holds proposal requests above its turns. An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
+  "Features/Tutor/TutorThreadView.swift: decisions":
+    "The conversation holds what its cards' answers are waiting for above its lazy turns.",
+  "Features/Tutor/TutorThreadView.swift: pendingAsk":
+    "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
   "Features/Tutor/TutorTurnView.swift: blockOpen":
     "The answer owns its link. Its disappearance cancels it, including on resize; another tap is the accepted cost.",
   "Features/Voice/Audio/VoiceAnswerRecorder.swift: grading, recorder":
@@ -134,19 +154,19 @@ const OWNERS: Record<string, string> = {
   "Features/Voice/Speaking/SpeakingScreen.swift: more":
     "The speaking hub owns history pagination above its PaneSplit.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
+  "Navigation/ShellToolbar.swift: goalRequest":
+    "The tab's own page, above the bar items a resize draws again.",
 };
 
 /**
- * Every `Task {}` nobody keeps (not assigned, so nothing can cancel it) that routes after an
- * `await`, and why routing then is right: the screen that started it may be gone by the time it
+ * Every `Task {}` nobody keeps (not assigned, so nothing can cancel it) that routes or dismisses
+ * after an `await`, and why routing then is right: the screen that started it may be gone by the time it
  * lands, and what it opens covers wherever the learner went. Keep the task in an owner that ends it
  * as the screen closes instead (`apps/apple/AGENTS.md`, "Requests outlive a layout change").
  */
 const LOOSE_ROUTES: Record<string, string> = {
   "App/ZoonkApp.swift: router.openStudyReminder":
-    "A study reminder the learner tapped, opened from the app's root, which never leaves.",
-  "Navigation/ShellToolbar.swift: router.popToRoots":
-    "The top bar's goal menu: the shell never leaves, and a switch changes every tab's goal.",
+    "A study reminder the learner tapped, opened from the app's root, which never leaves; the router stays put once the learner went somewhere else.",
 };
 
 const SOURCES = path.join(import.meta.dirname, "../Zoonk");
@@ -197,7 +217,7 @@ describe("what a view ends as it disappears", () => {
     assert.deepEqual(
       found.filter((site) => !(site in OWNERS)),
       [],
-      "A view ends work in onDisappear: list it in OWNERS with why its disappearance is the end of that work, or move the work to the screen that holds the split",
+      "A view ends work in onVisitEnd or onDisappear: list it in OWNERS with why that's the end of that work, or move the work to the screen that holds the split. A page a task can cover uses onVisitEnd, since it never disappears under one",
     );
 
     assert.deepEqual(
@@ -239,6 +259,18 @@ describe(looseRoutesIn, () => {
     assert.deepEqual(looseRoutesIn(source, "Card.swift"), ["Card.swift: router.showRoot"]);
   });
 
+  it("reads a dismiss after the task's await, which may close what the learner opened since", () => {
+    const source = `
+      func save() {
+        Task {
+          if await write() { dismiss() }
+        }
+      }
+    `;
+
+    assert.deepEqual(looseRoutesIn(source, "Sheet.swift"), ["Sheet.swift: dismiss"]);
+  });
+
   it("leaves a kept task, and a call before the await, to the owners list", () => {
     const source = `
       func pick() {
@@ -268,6 +300,16 @@ describe(sitesIn, () => {
     `;
 
     assert.deepEqual(sitesIn(source, "Card.swift"), ["Card.swift: start", "Card.swift: start #2"]);
+  });
+
+  it("reads a page's onVisitEnd", () => {
+    const source = `
+      struct Page: View {
+        var body: some View { Text("a").onVisitEnd { start.leave() } }
+      }
+    `;
+
+    assert.deepEqual(sitesIn(source, "Page.swift"), ["Page.swift: start"]);
   });
 
   it("reads a cancellation passed as onDisappear's perform", () => {
@@ -305,6 +347,20 @@ describe("request outcomes have an owner", () => {
       Object.keys(REQUEST_STATES).filter((site) => !found.has(site)),
       [],
     );
+  });
+
+  it("finds a failure a task nobody keeps writes, from a refusal or a save's result", () => {
+    for (const work of [
+      "if case .failed = await write() { failed = true }",
+      "failed = !(await save())",
+    ]) {
+      const source = `struct Card: View {
+        @State private var failed = false
+        func apply() { failed = false; Task { ${work} } }
+      }`;
+
+      assert.deepEqual(screenFailuresIn(source, "Card.swift"), ["Card.swift: Card"], work);
+    }
   });
 
   it("checks each view separately and accepts owned outcomes", () => {

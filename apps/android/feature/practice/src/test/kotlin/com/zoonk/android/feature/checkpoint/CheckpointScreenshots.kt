@@ -156,7 +156,7 @@ class CheckpointScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneLost() =
-        show("phone-lost", checkpoint(duelQuestion(Q1, answered = false), duelQuestion(Q2), duelQuestion(Q3)), feedback = {
+        show("phone-checkpoint-lost", checkpoint(duelQuestion(Q1, answered = false), duelQuestion(Q2), duelQuestion(Q3)), feedback = {
             studyFeedback(isCorrect = false)
         }, play = { confirm("Moon") })
 

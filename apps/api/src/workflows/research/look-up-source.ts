@@ -35,7 +35,7 @@ export async function lookUpSource({
   }
 
   await waitForRun(
-    await startOnce(sourceLookupWorkflow, [{ source }], getSourceLookupToken(source)),
+    await startOnce(sourceLookupWorkflow, [{ isPrivate, source }], getSourceLookupToken(source)),
   );
 
   const looked = await readSourceLookupStep(source);

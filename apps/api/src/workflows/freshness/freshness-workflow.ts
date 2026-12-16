@@ -12,10 +12,10 @@ import { lookUpExamDays } from "../research/exam-days";
 import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
 import { findAndStoreSources } from "../research/research-sources";
+import { planSharedExamSearchStep } from "../research/steps/plan-research-step";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
 import { loadBlueprintIdentityStep } from "./steps/load-blueprint-identity-step";
 import { loadBlueprintNoticeStep } from "./steps/load-blueprint-notice-step";
-import { planNextNoticeStep } from "./steps/plan-next-notice-step";
 import {
   recordFailedSourceNoticeStep,
   recordSourceNoticeStep,
@@ -40,7 +40,12 @@ async function searchNextNotice({
     return;
   }
 
-  const plan = await planNextNoticeStep({ analytics, identity });
+  const plan = await planSharedExamSearchStep({
+    analytics,
+    edition: "next",
+    identity,
+    wait: "later",
+  });
 
   const { board, notDownloaded, sourceIds } = await findAndStoreSources({
     analytics,

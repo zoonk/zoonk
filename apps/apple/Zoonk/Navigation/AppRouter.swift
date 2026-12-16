@@ -327,11 +327,17 @@ final class AppRouter {
   }
 
   /// Today on the goal that still has work, made the active goal as the goal switcher does; when
-  /// that fails, Today on the active goal.
+  /// that fails, Today on the active goal. A learner who went somewhere meanwhile stays there.
   func openStudyReminder(
     goalID: String, switchGoal: (String) async -> MutationResult<Void>
   ) async {
+    let start = shown
     _ = await switchGoal(goalID)
+
+    guard shown == start else {
+      return
+    }
+
     sheet = nil
     popToRoots()
     select(.today)
@@ -345,6 +351,21 @@ final class AppRouter {
     tasks = []
     stacks = [:]
     parked = nil
+  }
+
+  /// Signing in keeps a visitor's place, and a guest's: their plan and progress move to the account.
+  /// Any other change leaves what was open, which belongs to no one now. The server ends a guest's
+  /// session while they sign in (`isSigningIn`), before the account's arrives.
+  func accountChanged(
+    from previous: String?, to current: String?, guestID: String?, isSigningIn: Bool
+  ) {
+    let keepsPlace =
+      previous == nil || previous == current
+      || (previous == guestID && (current != nil || isSigningIn))
+
+    if !keepsPlace {
+      popToRoots()
+    }
   }
 
   private func moveListedPlaceToItsRow() {

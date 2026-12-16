@@ -110,7 +110,7 @@ class LessonWritingViewModel(
             read = {
                 mutableWriting.first { it == null || it == LessonWriting.Writing || it == LessonWriting.Failed }
                 asked = asks
-                cache.mutate(shows = null) { store.api.readiness(it, lessonId) }.also {
+                cache.request(shows = null) { store.api.readiness(it, lessonId) }.also {
                     // A first read that fails offers the start, which asks again.
                     if (it is MutationResult.Failed && mutableWriting.value == null) mutableWriting.value = LessonWriting.NotStarted
                 }
@@ -200,8 +200,8 @@ class LessonWritingViewModel(
     private suspend fun write(): WriteOutcome? {
         val session = owner
         val result =
-            cache.mutate(shows = ShownFailure.PreparationNotStarted) { current ->
-                if (current != session) return@mutate null
+            cache.request(shows = ShownFailure.PreparationNotStarted) { current ->
+                if (current != session) return@request null
                 try {
                     WriteOutcome.Started(store.api.write(current, lessonId))
                 } catch (e: ApiException) {

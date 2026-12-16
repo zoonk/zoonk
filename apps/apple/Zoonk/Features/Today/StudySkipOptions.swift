@@ -74,7 +74,6 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
   @Environment(TodayStore.self) private var today
   @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var identity
-  @Environment(\.isCoveredByTask) private var isCovered
   @State private var action = VisitRequest<MutationResult<StopSkip>>()
 
   let source: StudySkipSource?
@@ -115,11 +114,8 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       .task(id: isTask ? identity.authenticatedSession : nil) {
         if isTask { await today.today.show() }
       }
-      .onChange(of: isCovered) { _, covered in
-        if covered { action.leave() }
-      }
       .onChange(of: identity.authenticatedSession) { action.leave() }
-      .onDisappear { action.leave() }
+      .onVisitEnd { action.leave() }
   }
 
   private var isTask: Bool {

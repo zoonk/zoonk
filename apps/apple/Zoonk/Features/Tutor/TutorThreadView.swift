@@ -172,10 +172,8 @@ private struct TutorConversationView<Header: View>: View {
         conversation.prepare(draft)
       }
     }
-    .onDisappear {
-      pendingAsk?.cancel()
-      decisions.leave()
-    }
+    .onDisappear { pendingAsk?.cancel() }
+    .onVisitEnd { decisions.leave() }
     .onChange(of: conversation.turns.last?.id) { previous, latest in
       if previous != nil || conversation.turns.count == 1 {
         reveal(latest)

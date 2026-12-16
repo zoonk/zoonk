@@ -69,10 +69,15 @@ struct ScrollingTextField: UIViewRepresentable {
       field.selectedRange = range
     }
 
-    // After this update: changing the first responder during it loops SwiftUI's graph.
+    // After this update: changing the first responder during it loops SwiftUI's graph. A tap can
+    // focus the field in between, so it reads what's wanted by then. Turning editing off above drops
+    // the focus where SwiftUI ignores the change, so it's told here, or the field would take the
+    // focus back once enabled.
     if isFocused != field.isFirstResponder {
-      Task { @MainActor [isFocused] in
-        if isFocused {
+      Task { @MainActor in
+        if !field.isEditable {
+          coordinator.parent.isFocused = false
+        } else if coordinator.parent.isFocused {
           field.becomeFirstResponder()
         } else {
           field.resignFirstResponder()

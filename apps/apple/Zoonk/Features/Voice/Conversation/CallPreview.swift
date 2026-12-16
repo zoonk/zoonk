@@ -3,7 +3,6 @@ import SwiftUI
 struct CallPreview: View {
   @Environment(VoiceServices.self) private var voice
   @Environment(\.scenePhase) private var phase
-  @Environment(\.isCoveredByTask) private var covered
   @State private var visit = CallVisit()
   @State private var minutes: Int?
   @State private var situation = ""
@@ -114,8 +113,7 @@ struct CallPreview: View {
       visit.request.isRunning ? nil : source.preparation.blockId.map { .task(blockID: $0) }
     )
     .onChange(of: phase, initial: true) { visit.scene($1) }
-    .onChange(of: covered) { if covered { visit.leave() } }
-    .onDisappear { visit.leave() }
+    .onVisitEnd { visit.leave() }
     .clearsRefusal { visit.request.outcome = nil }
     .task(id: limited?.availableAt) {
       if let date = limited?.availableAt, date > .now {

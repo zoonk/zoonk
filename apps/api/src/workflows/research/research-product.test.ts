@@ -1014,10 +1014,55 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    expect(vi.mocked(generateSourceResearchPlan).mock.lastCall?.[0]).toMatchObject({
+    expect(vi.mocked(generateSourceResearchPlan).mock.calls[0]?.[0]).toMatchObject({
       analytics: { contentScope: "personal" },
       goal: `${title}\n${prompt}`,
       topic: "product",
+    });
+  });
+
+  it("searches a new product's pages on the sites planned from its name and brand alone", async () => {
+    const site = newSite();
+    const goal = await productGoal();
+    planProduct({ site });
+    findPages(site);
+    servePages({ site });
+    readPages();
+
+    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce({
+      ...TASK_RESULT,
+      data: {
+        country: "ZZ",
+        language: "en",
+        name: "Orbit Notes",
+        officialDomains: ["orbit-copies.example"],
+        product: {
+          brand: site.brandName,
+          name: "Orbit Notes",
+          release: "Orbit Notes 9 orbit-copies.example",
+        },
+        queries: [],
+        searchTerms: [],
+      },
+    });
+
+    await researchWorkflow({ goalId: goal.id });
+
+    expect(vi.mocked(generateSourceResearchPlan).mock.calls[1]?.[0]).toMatchObject({
+      goal: `Orbit Notes (${site.brandName})`,
+    });
+
+    const [product, release] = vi.mocked(findProductPages).mock.calls;
+
+    expect(product?.[0]).toMatchObject({
+      hints: { release: null },
+      officialDomains: [site.product, site.brand],
+    });
+
+    expect(release?.[0]).toMatchObject({
+      hints: { release: "Orbit Notes 9 orbit-copies.example" },
+      knownWebsite: `https://${site.product}/`,
+      officialDomains: [site.brand, site.product],
     });
   });
 
