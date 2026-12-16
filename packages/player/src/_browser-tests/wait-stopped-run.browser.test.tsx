@@ -106,7 +106,7 @@ function WaitingUpNext({
             goalId="goal"
             lesson={lesson}
             next={LESSON_NEXT}
-            stop={LESSON_STOP}
+            shown={{ setId: LESSON_NEXT.set.id, stop: LESSON_STOP }}
             warmUp={deck}
           />
         </RunContext>

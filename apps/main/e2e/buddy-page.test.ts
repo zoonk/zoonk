@@ -24,17 +24,17 @@ async function applyAndUndo(card: Locator, changeId: string) {
   await card.getByRole("button", { name: "Change my plan" }).click();
 
   await expect(card.getByText(REPRICED)).toBeVisible();
-  await expect(card).toHaveAccessibleName("More practice?");
+  await expect(card).toHaveAccessibleName("Longer practice after your lessons?");
   expect(await readChangeStatus(changeId)).toBe("proposed");
 
   await card.getByRole("button", { name: "Change my plan" }).click();
 
-  await expect(card).toHaveAccessibleName("More practice from now on.");
+  await expect(card).toHaveAccessibleName("Longer practice after your lessons.");
   await expect.poll(() => readChangeStatus(changeId)).toBe("applied");
 
   await card.getByRole("button", { name: "Undo" }).click();
 
-  await expect(card).toHaveAccessibleName("More practice?");
+  await expect(card).toHaveAccessibleName("Longer practice after your lessons?");
   await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
   await expect.poll(() => readChangeStatus(changeId)).toBe("proposed");
 }
@@ -506,7 +506,7 @@ test.describe("Buddy tab", () => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
       const change = await proposeMorePractice(plan.id);
-      const question = "More practice?";
+      const question = "Longer practice after your lessons?";
 
       const asked = await stubBuddy({
         answers: [
@@ -566,7 +566,7 @@ test.describe("Buddy tab", () => {
       const release = await holdScripts(page);
       await page.goto("/buddy", { waitUntil: "domcontentloaded" });
 
-      const card = page.getByRole("region", { name: "More practice?" });
+      const card = page.getByRole("region", { name: "Longer practice after your lessons?" });
       await card.getByRole("button", { name: "Not now" }).click();
       await release();
 
