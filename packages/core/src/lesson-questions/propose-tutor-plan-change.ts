@@ -104,7 +104,13 @@ async function proposeForGoal({
   });
 
   if (result.status === "unchanged") {
-    return { entries, reason: deepening ? "cantMove" : "alreadyIn", status: "unchanged" };
+    return {
+      entries: entries.map((entry) =>
+        entry.result === "included" ? { ...entry, result: "alreadySet" } : entry,
+      ),
+      reason: deepening ? "cantMove" : "alreadyIn",
+      status: "unchanged",
+    };
   }
 
   if (result.status === "invalid") {

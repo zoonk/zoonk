@@ -46,7 +46,9 @@ export function resolveRequestDay({ day, today }: { day: string; today: Date }):
   return ISO_DATE.test(word) && toIsoDate(fromIsoDate(word)) === word ? word : null;
 }
 
-type Resolved = { dates?: string[]; operation: PlanOperation } | { reason: PlanChangeReason };
+type Resolved =
+  | { dates?: string[]; datesLeftOut?: string[]; operation: PlanOperation }
+  | { reason: PlanChangeReason };
 
 type Facts = {
   context: PlanContext;
@@ -146,8 +148,11 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
 
   const paperDays = await facts.paperDays();
 
+  const left = dates.filter((date) => !allowed.includes(date));
+
   return {
     dates: allowed,
+    ...(left.length > 0 && { datesLeftOut: left }),
     operation: {
       kind: "addMockTurns",
       turns: allowed.map((from, index) => ({
@@ -244,6 +249,7 @@ function needsWords(request: PlanChangeRequest): boolean {
 }
 
 type ResolvedWords = {
+  leftOut: string[];
   operations: PlanOperation[];
   plannedTopic?: PlannedTopic;
   provenance?: Awaited<ReturnType<typeof interpretPlanWords>>["provenance"];
@@ -282,7 +288,13 @@ async function resolveWords({
         )
       : data.operations;
 
-  return { operations, plannedTopic: data.plannedTopic, provenance, revises: data.revises };
+  return {
+    leftOut: data.leftOut,
+    operations,
+    plannedTopic: data.plannedTopic,
+    provenance,
+    revises: data.revises,
+  };
 }
 
 function resolveSetting(facts: Facts, request: PlanChangeRequest): Promise<Resolved> | Resolved {
@@ -335,35 +347,58 @@ export async function resolvePlanRequests({
 
   type Answer = { request: PlanChangeRequest; resolved: Resolved; words?: ResolvedWords };
 
+  const resolveOne = async (request: PlanChangeRequest): Promise<Answer> => {
+    if (!needsWords(request)) {
+      return { request, resolved: await resolveSetting(facts, request) };
+    }
+
+    const words = await resolveWords({ context, lesson, open, request });
+    const [operation] = words.operations;
+    return { request, resolved: operation ? { operation } : { reason: "unresolved" }, words };
+  };
+
+  const isDeepening = (answer: Answer) =>
+    "operation" in answer.resolved && answer.resolved.operation.kind === "deepenTopic";
+
+  // A card for more lessons stands alone, so the other words wait unread until it's answered.
+  const deepens = (request: PlanChangeRequest) =>
+    request.kind === "deepenTopic" || request.kind === "reviseDeepening";
+
+  const first = await Promise.all(
+    requests.map((request) => (deepens(request) ? resolveOne(request) : null)),
+  );
+
+  const early = first.find((answer) => answer && isDeepening(answer)) ?? undefined;
+
   const answers = await Promise.all(
-    requests.map(async (request): Promise<Answer> => {
-      if (!needsWords(request)) {
-        return { request, resolved: await resolveSetting(facts, request) };
-      }
-
-      const words = await resolveWords({ context, lesson, open, request });
-      const [operation] = words.operations;
-
-      return {
-        request,
-        resolved: operation ? { operation } : { reason: "unresolved" },
-        words,
-      };
-    }),
+    requests.map(
+      (request, index): Promise<Answer> =>
+        first[index]
+          ? Promise.resolve(first[index])
+          : early && needsWords(request)
+            ? Promise.resolve({ request, resolved: { reason: "afterDeepening" } })
+            : resolveOne(request),
+    ),
   );
 
-  const deepening = answers.find(
-    (answer) => "operation" in answer.resolved && answer.resolved.operation.kind === "deepenTopic",
-  );
+  const deepening = answers.find((answer) => isDeepening(answer));
 
-  const entries = answers.map(({ request, resolved }, index): PlanChangeEntryResult => {
+  const entries = answers.map(({ request, resolved, words }, index): PlanChangeEntryResult => {
     if (deepening && answers[index] !== deepening && "operation" in resolved) {
       return { kind: request.kind, result: "afterDeepening" };
     }
 
-    return "operation" in resolved
-      ? { ...(resolved.dates && { dates: resolved.dates }), kind: request.kind, result: "included" }
-      : { kind: request.kind, result: resolved.reason };
+    if (!("operation" in resolved)) {
+      return { kind: request.kind, result: resolved.reason };
+    }
+
+    return {
+      ...(resolved.dates && { dates: resolved.dates }),
+      ...(resolved.datesLeftOut && { datesLeftOut: resolved.datesLeftOut }),
+      kind: request.kind,
+      ...(words?.leftOut.length && { leftOut: words.leftOut }),
+      result: "included",
+    };
   });
 
   const chosen = deepening ? [deepening] : answers;

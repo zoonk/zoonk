@@ -122,6 +122,10 @@ export type PlanChangeReason = (typeof PLAN_CHANGE_REASONS)[number];
 export type PlanChangeEntryResult = {
   /** The learner-local dates core resolved the change's days to, when it has any. */
   dates?: string[];
+  /** Days the learner named that got no mock: they fall in the exam's last 3 days. */
+  datesLeftOut?: string[];
+  /** Parts of the change's words the plan couldn't take, in the learner's words. */
+  leftOut?: string[];
   kind: PlanChangeKind;
   result: "included" | PlanChangeReason;
 };

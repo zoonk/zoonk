@@ -585,7 +585,7 @@ describe("plan changes the buddy proposes", () => {
         requests: [planRequest({ areas: ["Math"], kind: "focusAreas" })],
       }),
     ).resolves.toStrictEqual({
-      entries: [{ kind: "focusAreas", result: "included" }],
+      entries: [{ kind: "focusAreas", result: "alreadySet" }],
       reason: "alreadyIn",
       status: "unchanged",
     });
@@ -1107,7 +1107,7 @@ describe("plan changes the buddy proposes", () => {
         requests: [planRequest({ areas: ["Law"], kind: "setAreaStart", start: "pastBasics" })],
       }),
     ).resolves.toStrictEqual({
-      entries: [{ kind: "setAreaStart", result: "included" }],
+      entries: [{ kind: "setAreaStart", result: "alreadySet" }],
       reason: "alreadyIn",
       status: "unchanged",
     });
