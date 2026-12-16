@@ -21,18 +21,19 @@ struct PlanExamSettings: View {
         choiceRow(choice)
       }
 
+      PlanPracticeRow(editor: editor, plan: plan)
+      PlanReviewRow(editor: editor, plan: plan)
+
+      if let mocks = plan.steering.mocks {
+        PlanMocksRow(editor: editor, cadence: mocks.cadence)
+      }
+
       if let written = plan.writtenPractice {
         WrittenCadenceChoice(practice: written) { cadence in
           editor.run {
             await editor.change([.writtenCadence(cadence)])
           }
         }
-      }
-
-      PlanPracticeRow(editor: editor, plan: plan)
-
-      if let mocks = plan.steering.mocks {
-        PlanMocksRow(editor: editor, cadence: mocks.cadence)
       }
 
       SettingToggle(

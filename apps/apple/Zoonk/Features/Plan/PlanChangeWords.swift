@@ -37,6 +37,8 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var estimated: Bool?
   /// `conversation` or `balanced`.
   var focus: String?
+  /// The days of the dated mock exams a change takes out.
+  var froms: [String]?
   var fullCourse: Bool?
   var group: String?
   var off: Bool?
@@ -290,7 +292,13 @@ enum PlanChangeWords {
       return String(
         localized: "Full mock exam on \(mockDates(operation))?", table: "Plan",
         comment:
-          "Asks to add a full mock exam on each of these days; the argument lists days like \"December 17\""
+          "Asks to add a full mock exam on each of these days; the argument lists days like \"Friday, December 18\""
+      )
+    case "removeMockTurns":
+      return String(
+        localized: "No full mock exam on \(mockDates(operation))?", table: "Plan",
+        comment:
+          "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days like \"Friday, December 18\""
       )
     default:
       return nil
@@ -362,9 +370,11 @@ enum PlanChangeWords {
     operation.until.map { PlanDate.format($0, .sentence, today: PlanDate.today()) }
   }
 
+  /// The days a change dates or takes out. Learners date a mock by its weekday, and a move names
+  /// two days in one sentence.
   private static func mockDates(_ operation: PlanChangeOperation) -> String {
-    (operation.turns ?? [])
-      .map { PlanDate.format($0.from, .sentence, today: PlanDate.today()) }
+    (operation.froms ?? (operation.turns ?? []).map(\.from))
+      .map { PlanDate.format($0, .sentence, today: PlanDate.today(), weekday: true) }
       .formatted(.list(type: .and))
   }
 
@@ -503,7 +513,13 @@ enum PlanChangeWords {
       return String(
         localized: "Full mock exam on \(mockDates(operation)).", table: "Plan",
         comment:
-          "Says a full mock exam comes on each of these days; the argument lists days like \"December 17\""
+          "Says a full mock exam comes on each of these days; the argument lists days like \"Friday, December 18\""
+      )
+    case "removeMockTurns":
+      return String(
+        localized: "No full mock exam on \(mockDates(operation)).", table: "Plan",
+        comment:
+          "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days like \"Friday, December 18\""
       )
     case "setDifficultyBias":
       switch operation.bias {

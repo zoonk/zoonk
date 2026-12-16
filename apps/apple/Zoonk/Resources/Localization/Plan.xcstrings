@@ -15355,7 +15355,7 @@
       }
     },
     "Full mock exam on %@?" : {
-      "comment" : "Asks to add a full mock exam on each of these days; the argument lists days like \"December 17\"",
+      "comment" : "Asks to add a full mock exam on each of these days; the argument lists days like \"Friday, December 18\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15414,7 +15414,7 @@
       }
     },
     "Full mock exam on %@." : {
-      "comment" : "Says a full mock exam comes on each of these days; the argument lists days like \"December 17\"",
+      "comment" : "Says a full mock exam comes on each of these days; the argument lists days like \"Friday, December 18\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20904,7 +20904,7 @@
       }
     },
     "Off" : {
-      "comment" : "[setting] The plan's Practice or Mock exams setting: none comes on its own",
+      "comment" : "[setting] The plan's Practice, Review or Mock exams setting: none comes on its own. One word serves all three settings, so it agrees with none of them.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33640,6 +33640,15 @@
           }
         }
       }
+    },
+    "No full mock exam on %@?" : {
+      "comment" : "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days like \"Friday, December 18\""
+    },
+    "No full mock exam on %@." : {
+      "comment" : "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days like \"Friday, December 18\""
+    },
+    "On" : {
+      "comment" : "[setting] The plan's Review setting: the daily review comes"
     }
   },
   "version" : "1.0"

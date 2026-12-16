@@ -19,6 +19,16 @@ final class PlanChangeShots: XCTestCase {
       ("card-practice-and-mocks", try Self.turn([Self.practiceOff, Self.mocks])),
       ("card-mocks", try Self.turn([Self.oneDayMock])),
       ("card-practice-until", try Self.turn([Self.practiceOffUntil])),
+      ("card-remove-mock", try Self.turn([Self.removedMock], question: "No mock on Friday.")),
+      (
+        "card-move-mock",
+        try Self.turn([Self.removedMock, Self.movedMock], question: Self.moveQuestion)
+      ),
+      (
+        "card-move-mock-applied",
+        try Self.turn(
+          [Self.removedMock, Self.movedMock], status: "applied", question: Self.moveQuestion)
+      ),
       ("card-applied", try Self.turn([Self.practiceOff, Self.mocks], status: "applied")),
       ("card-with-offer", try Self.turn([Self.practiceOff], offer: true)),
     ] {
@@ -93,8 +103,17 @@ final class PlanChangeShots: XCTestCase {
     {"kind": "addMockTurns", "turns": [{"day": null, "from": "2026-12-17"}]}
     """
 
+  private static let removedMock = #"{"froms": ["2026-12-18"], "kind": "removeMockTurns"}"#
+  private static let movedMock = """
+    {"kind": "addMockTurns", "turns": [{"day": null, "from": "2026-12-19"}]}
+    """
+
+  private static let moveQuestion = "Move my Friday mock to Saturday."
+
   private static func turn(
-    _ operations: [String], status: String = "proposed", offer: Bool = false
+    _ operations: [String], status: String = "proposed", offer: Bool = false,
+    question: String =
+      "Take the practice out of my plan, then a full mock Thursday and Friday."
   ) throws -> TutorTurn {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
@@ -110,7 +129,7 @@ final class PlanChangeShots: XCTestCase {
         """.utf8))
     return TutorTurn(
       id: "turn",
-      question: "Take the practice out of my plan, then a full mock Thursday and Friday.",
+      question: question,
       answer: "Here’s the change. Confirm it below.", status: .completed, createdAt: .now,
       about: .plan, planChange: change,
       toolOffer: offer

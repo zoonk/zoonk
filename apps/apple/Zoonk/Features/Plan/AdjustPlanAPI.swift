@@ -17,6 +17,8 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   /// The practice after the learner's sets, kept until they change it.
   case practice(PracticeAmount)
   case restoreActivities([String])
+  /// The daily review, kept on or off until they change it.
+  case review(off: Bool)
   /// Brings subjects the learner took out back into the plan.
   case restoreAreas([String])
   case skipActivities([String])
@@ -43,6 +45,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case focus
     case fullCourse
     case kind
+    case off
     case targetDate
     case until
   }
@@ -86,6 +89,10 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case .practice(let amount):
       try container.encode("setPractice", forKey: .kind)
       try container.encode(amount, forKey: .amount)
+      try container.encodeNil(forKey: .until)
+    case .review(let off):
+      try container.encode("setReview", forKey: .kind)
+      try container.encode(off, forKey: .off)
       try container.encodeNil(forKey: .until)
     case .restoreActivities(let activities):
       try container.encode("restoreActivities", forKey: .kind)
