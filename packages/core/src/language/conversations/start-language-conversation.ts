@@ -1,4 +1,3 @@
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type AllowanceLimit } from "../../entitlements/contract";
@@ -8,6 +7,7 @@ import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { getSession } from "../../users/get-session";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { startExamTask } from "../exam-speaking/_utils/start-exam-task";
+import { canStartCalls } from "./_utils/calls-open";
 import { resolveCheckpointCallScenario } from "./_utils/checkpoint-block";
 import {
   type CheckpointRefusal,
@@ -60,7 +60,7 @@ async function startPractice({
     return { status: "notLanguage" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!(await canStartCalls())) {
     return { status: "callsPaused" };
   }
 
@@ -171,7 +171,7 @@ async function startSpeakingMock({
     return { status: "notLanguage" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!(await canStartCalls())) {
     return { status: "callsPaused" };
   }
 

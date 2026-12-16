@@ -2,8 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import {
   claimGuestSpend,
-  fitsGuestSpend,
-  readGuestSpentMicros,
+  readGuestMicrosLeft,
 } from "../../../entitlements/_utils/guest-spend-budget";
 import { type WritingSupplyInput, loadWritingSupply } from "../writing-prompt-pool";
 
@@ -17,11 +16,7 @@ export async function canFundWritingPrompts(userId: string, count: number): Prom
 
   return Boolean(
     user &&
-    (!user.isAnonymous ||
-      fitsGuestSpend({
-        costMicros: count * PROMPT_COST_MICROS,
-        spentMicros: await readGuestSpentMicros(new Date()),
-      })),
+    (!user.isAnonymous || count * PROMPT_COST_MICROS <= (await readGuestMicrosLeft(new Date()))),
   );
 }
 

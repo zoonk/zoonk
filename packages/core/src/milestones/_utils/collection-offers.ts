@@ -1,5 +1,4 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type BuddyGlasses, type Goal, type UsageKind } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { evaluateUsage } from "../../entitlements/_utils/evaluate-usage";
@@ -8,6 +7,7 @@ import { type EntitlementTier } from "../../entitlements/contract";
 import { getEstimatedCostMicros, getExamPrepAccess } from "../../entitlements/limits";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import { getMockOptions } from "../../exams/mocks/get-mock-options";
+import { readCallsOpen } from "../../language/conversations/_utils/calls-open";
 import { readGoalSpeakingFormat } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -87,7 +87,7 @@ async function loadLanguageOffers(
   return {
     ...(offersHeart && {
       heart:
-        chapterId && isLiveCallAvailable()
+        chapterId && (await readCallsOpen())
           ? {
               actionable: canUse("conversation", 1, SECONDS_PER_MINUTE),
               opens: { chapterId, kind: "call" },
@@ -146,7 +146,7 @@ async function loadExamHeartOffer(
   return {
     actionable:
       (!speaking || getExamPrepAccess(tier).includesMockExams) &&
-      isLiveCallAvailable() &&
+      (await readCallsOpen()) &&
       canUse("conversation"),
     opens: { kind: "examSpeaking" },
   };

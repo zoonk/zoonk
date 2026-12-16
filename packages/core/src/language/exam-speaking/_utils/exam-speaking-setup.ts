@@ -1,6 +1,5 @@
 import "server-only";
 import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-exams";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
@@ -11,6 +10,7 @@ import { getAllowance } from "../../../entitlements/get-allowance";
 import { getEstimatedCostMicros } from "../../../entitlements/limits";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
+import { readCallsOpen } from "../../conversations/_utils/calls-open";
 import { getSpeakingLevel, toSpeakingLevel } from "../../conversations/_utils/conversation-goal";
 import { type SpeakingPaperView } from "../speaking-contract";
 import { type SpeakingFormat } from "../speaking-format";
@@ -71,13 +71,12 @@ export async function loadSpeakingPaper({
     return null;
   }
 
-  const lastTries = await loadLastTries({ format, goal });
+  const [lastTries, callsOpen] = await Promise.all([
+    loadLastTries({ format, goal }),
+    readCallsOpen(),
+  ]);
 
-  return toSpeakingPaperView({
-    access: isLiveCallAvailable() ? access : "callsPaused",
-    format,
-    lastTries,
-  });
+  return toSpeakingPaperView({ access: callsOpen ? access : "callsPaused", format, lastTries });
 }
 
 export async function loadSpeakingPaperEntry({

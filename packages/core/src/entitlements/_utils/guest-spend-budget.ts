@@ -1,43 +1,50 @@
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { cacheLife } from "next/cache";
+import { readFlag } from "../../flags/read-flag";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../limits";
 import { getUsagePeriodStarts } from "./usage-periods";
 
 const ALERT_SHARE = 0.8;
+const MICROS_PER_USD = 1_000_000;
 
-const ALERT_MICROS = Math.floor(GUEST_DAILY_SPEND_BUDGET_MICROS * ALERT_SHARE);
+/** One shared copy for the claims and the offers, so a guest is rarely shown a start the claim refuses. */
+async function readGuestBudgetMicros(): Promise<number> {
+  "use cache";
+  // A raised budget should let guests back in within minutes.
+  cacheLife("minutes");
+
+  const budgetUsd = await readFlag(
+    "guest-daily-budget-usd",
+    GUEST_DAILY_SPEND_BUDGET_MICROS / MICROS_PER_USD,
+  );
+
+  return budgetUsd * MICROS_PER_USD;
+}
 
 function crossesGuestAlert({
+  budgetMicros,
   costMicros,
   spentMicros,
 }: {
+  budgetMicros: number;
   costMicros: number;
   spentMicros: number;
 }): boolean {
-  return spentMicros >= ALERT_MICROS && spentMicros - costMicros < ALERT_MICROS;
+  const alertMicros = Math.floor(budgetMicros * ALERT_SHARE);
+  return spentMicros >= alertMicros && spentMicros - costMicros < alertMicros;
 }
 
-/**
- * Whether a guest's cost fits what all guests have left today: the one rule the claim enforces and
- * the offers read, so a guest is never shown a start the claim would refuse.
- */
-export function fitsGuestSpend({
-  costMicros,
-  spentMicros,
-}: {
-  costMicros: number;
-  spentMicros: number;
-}): boolean {
-  return spentMicros + costMicros <= GUEST_DAILY_SPEND_BUDGET_MICROS;
-}
+/** GET-only: what all guests can still spend today. Takes nothing from it. */
+export async function readGuestMicrosLeft(now: Date): Promise<number> {
+  const [budgetMicros, today] = await Promise.all([
+    readGuestBudgetMicros(),
+    prisma.guestSpendDay.findUnique({
+      select: { spentMicros: true },
+      where: { day: getUsagePeriodStarts(now).day },
+    }),
+  ]);
 
-/** GET-only: what all guests spent today. Takes nothing from it. */
-export async function readGuestSpentMicros(now: Date): Promise<number> {
-  const today = await prisma.guestSpendDay.findUnique({
-    select: { spentMicros: true },
-    where: { day: getUsagePeriodStarts(now).day },
-  });
-
-  return today?.spentMicros ?? 0;
+  return budgetMicros - (today?.spentMicros ?? 0);
 }
 
 export async function claimGuestSpend({
@@ -49,19 +56,21 @@ export async function claimGuestSpend({
   now: Date;
   transaction: TransactionClient;
 }): Promise<boolean> {
-  if (!fitsGuestSpend({ costMicros, spentMicros: 0 })) {
+  const budgetMicros = await readGuestBudgetMicros();
+
+  if (costMicros > budgetMicros) {
     return false;
   }
 
   const day = getUsagePeriodStarts(now).day;
 
-  // `fitsGuestSpend` in one statement, so two guests can't both take the last of the day.
+  // Checked and taken in one statement, so two guests can't both take the last of the day.
   const [spent] = await transaction.$queryRaw<{ spentMicros: number }[]>(sql`
     INSERT INTO guest_spend_days (day, spent_micros)
     VALUES (${day}::date, ${costMicros})
     ON CONFLICT (day) DO UPDATE
       SET spent_micros = guest_spend_days.spent_micros + EXCLUDED.spent_micros
-      WHERE guest_spend_days.spent_micros + EXCLUDED.spent_micros <= ${GUEST_DAILY_SPEND_BUDGET_MICROS}
+      WHERE guest_spend_days.spent_micros + EXCLUDED.spent_micros <= ${budgetMicros}
     RETURNING spent_micros AS "spentMicros"
   `);
 
@@ -69,11 +78,11 @@ export async function claimGuestSpend({
     return false;
   }
 
-  if (crossesGuestAlert({ costMicros, spentMicros: spent.spentMicros })) {
+  if (crossesGuestAlert({ budgetMicros, costMicros, spentMicros: spent.spentMicros })) {
     const { captureMessage } = await import("@sentry/nextjs");
 
     captureMessage("Guests passed the alert line of today's AI budget", {
-      extra: { budgetMicros: GUEST_DAILY_SPEND_BUDGET_MICROS, spentMicros: spent.spentMicros },
+      extra: { budgetMicros, spentMicros: spent.spentMicros },
       level: "warning",
     });
   }

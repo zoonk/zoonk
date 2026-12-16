@@ -1196,6 +1196,9 @@ importers:
       '@vercel/blob':
         specifier: 2.9.0
         version: 2.9.0
+      '@vercel/flags-core':
+        specifier: 1.12.1
+        version: 1.12.1(next@16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ws@8.23.2)
       '@vercel/functions':
         specifier: 'catalog:'
         version: 4.0.0(ws@8.23.2)
@@ -5384,6 +5387,17 @@ packages:
     resolution: {integrity: sha512-x/6r9BiCB7tnUcp4ERuWkYRVByefq8UY1golBtgqLButggGWmyQj2bmzW5X67AWDsGxXF6RAeDbqK6EkiIUT/A==}
     engines: {node: '>=22.19.0'}
 
+  '@vercel/flags-core@1.12.1':
+    resolution: {integrity: sha512-/hZv7SF768uApItbc++dsPJN9+rSIolwhAEdNN/C6cZr7RPmb40nAEWBkz6lvevbUImxb8hDQEWDFgykvj/E3Q==}
+    peerDependencies:
+      '@openfeature/server-sdk': 1.18.0
+      next: '*'
+    peerDependenciesMeta:
+      '@openfeature/server-sdk':
+        optional: true
+      next:
+        optional: true
+
   '@vercel/functions@3.13.0':
     resolution: {integrity: sha512-Hp0vWFhFGyOPQxtbXFeFIaE1YfY3VBgUD8M5rANGlNF6+E1JuED3nzir56mSWccyTbI8xXOSkp78WTHd3Ds3gg==}
     engines: {node: '>= 20'}
@@ -7112,6 +7126,10 @@ packages:
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
+
+  js-xxhash@4.0.0:
+    resolution: {integrity: sha512-3Q2eIqG6s1KEBBmkj9tGM9lef8LJbuRyTVBdI3GpTnrvtytunjLPO0wqABp5qhtMzfA32jYn1FlnIV7GH1RAHQ==}
+    engines: {node: '>=18.0.0'}
 
   jsdom@31.2.0:
     resolution: {integrity: sha512-caXr7Roz//+6iDEMOs+qZr0Fs9CPMx2AErFoDQmmGA14mM4iefbbcikeY5odc8OtlqLaObaB/5P1nlgNzkh9RA==}
@@ -12079,6 +12097,19 @@ snapshots:
       undici: 8.14.1
       zod: 4.6.7
 
+  '@vercel/flags-core@1.12.1(next@16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ws@8.23.2)':
+    dependencies:
+      '@vercel/functions': 3.13.0(ws@8.23.2)
+      '@vercel/oidc': 5.0.2
+      dequal: 2.0.3
+      jose: 5.10.0
+      js-xxhash: 4.0.0
+    optionalDependencies:
+      next: 16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-web-identity'
+      - ws
+
   '@vercel/functions@3.13.0(ws@8.23.2)':
     dependencies:
       '@vercel/oidc': 5.1.0
@@ -14099,6 +14130,8 @@ snapshots:
   jose@6.3.1: {}
 
   js-tokens@4.0.0: {}
+
+  js-xxhash@4.0.0: {}
 
   jsdom@31.2.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.0):
     dependencies:

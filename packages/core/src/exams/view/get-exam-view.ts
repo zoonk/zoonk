@@ -1,9 +1,9 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAllowance } from "../../entitlements/get-allowance";
+import { readCallsOpen } from "../../language/conversations/_utils/calls-open";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
@@ -281,7 +281,7 @@ export async function getExamView({
       sessionsDone,
       speaking,
       speakingMock: getSpeakingMockExam(goal),
-      speakingMockPaused: getSpeakingMockExam(goal) !== null && !isLiveCallAvailable(),
+      speakingMockPaused: getSpeakingMockExam(goal) !== null && !(await readCallsOpen()),
       stage: getExamStage({ examDate: goal.targetDate, examDays: toStageDates(calendar), today }),
       targetScore: readTargetScore(goal.details),
       timeZone: calendar.timeZone,

@@ -1,9 +1,9 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AllowanceLimit } from "../../../entitlements/contract";
 import { saveDayBeforeActivity } from "../../../sessions/save-day-before-activity";
+import { canStartCalls } from "../../conversations/_utils/calls-open";
 import { type PreparingCall } from "../../conversations/call-writing-contract";
 import { type SpeakingFormat, type SpeakingTaskFormat } from "../speaking-format";
 import { getSpeakingTask } from "../speaking-formats";
@@ -85,7 +85,7 @@ export async function startExamTask({
     return { status: "plusRequired" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!(await canStartCalls())) {
     return { status: "callsPaused" };
   }
 

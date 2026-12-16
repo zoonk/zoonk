@@ -10,9 +10,10 @@ import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { flagsClient } from "../../_test-utils/test-boundaries";
 import {
   LIVE_CALL_WRAP_UP_SECONDS,
   getCallMonthlyBudgetMicros,
@@ -48,6 +49,11 @@ async function learner(options: Parameters<typeof liveCallFixture>[0] = {}) {
   const fixture = await liveCallFixture({ minutes: 2, ...options });
   mockSession(fixture.user.id);
   return fixture;
+}
+
+function pauseCallsByFlag() {
+  vi.stubEnv("VERCEL", "1");
+  flagsClient.evaluate.mockResolvedValue({ value: true });
 }
 
 function reserve(conversationId: string, input?: { takeover?: boolean }) {
@@ -197,6 +203,10 @@ describe("live calls", () => {
         sdp: "test-answer",
         sessionId: `session-${crypto.randomUUID()}`,
       }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -1063,11 +1073,14 @@ describe("live calls", () => {
     );
   });
 
-  it("[4] pauses calls at Connect and at the SDP step without an OpenAI key", async () => {
+  it.each([
+    ["without an OpenAI key", () => vi.mocked(isLiveCallAvailable).mockReturnValue(false)],
+    ["once staff pause them", pauseCallsByFlag],
+  ])("[4] pauses calls at Connect and at the SDP step %s", async (_, pause) => {
     const { conversation } = await learner();
     const setup = await reserved(conversation.id);
 
-    vi.mocked(isLiveCallAvailable).mockReturnValue(false);
+    pause();
 
     await expect(offer(setup, conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });

@@ -3,7 +3,6 @@ import { LiveCallCreationRefusedError } from "@zoonk/ai/tasks/language/live-call
 import {
   createLiveCallSession,
   hangUpLiveCallSession,
-  isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
 import {
   LIVE_CONVERSATION_MODEL,
@@ -21,6 +20,7 @@ import { getLiveCallCostMicros } from "../../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readCallNote } from "../../memory/call-fact";
 import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/reader-script";
+import { canStartCalls } from "./_utils/calls-open";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { getEndingCharge, isWithinConnectWindow } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
@@ -78,11 +78,13 @@ function unusableReservation({
 }
 
 async function prepareCreation({
+  callsOpen,
   connectionId,
   conversationId,
   isGuest,
   userId,
 }: {
+  callsOpen: boolean;
   connectionId: string;
   conversationId: string;
   isGuest: boolean;
@@ -119,7 +121,7 @@ async function prepareCreation({
       return unchanged({ status: "plusRequired" as const });
     }
 
-    if (!isLiveCallAvailable()) {
+    if (!callsOpen) {
       return unchanged({ status: "callsPaused" as const });
     }
 
@@ -238,6 +240,7 @@ export async function redeemLiveCallSdp({
   }
 
   const prepared = await prepareCreation({
+    callsOpen: await canStartCalls(),
     connectionId,
     conversationId,
     isGuest: viewer.isGuest,

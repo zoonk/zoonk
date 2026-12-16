@@ -1,5 +1,4 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { getLiveConversationVoice } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -10,6 +9,7 @@ import { claimLiveCallUsageForViewer } from "../../entitlements/_utils/claim-usa
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type StartStudyBlockResult, startStudyBlock } from "../../sessions/start-study-block";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
+import { canStartCalls } from "./_utils/calls-open";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
@@ -101,7 +101,7 @@ export async function connectLanguageConversation({
     return { status: "plusRequired" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!(await canStartCalls())) {
     return { status: "callsPaused" };
   }
 

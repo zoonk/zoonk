@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../../../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../../../_test-utils/mock-session";
-import { readGuestSpentMicros } from "../../../entitlements/_utils/guest-spend-budget";
+import { readGuestMicrosLeft } from "../../../entitlements/_utils/guest-spend-budget";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../../../entitlements/limits";
 import { scriptedSandbox } from "./_test-utils/scripted-sandbox";
 import { runLearnerProgram } from "./run-learner-program";
@@ -28,6 +28,10 @@ async function finish(admission: Awaited<ReturnType<typeof runLearnerProgram>>) 
   }
 
   return admission.run(() => {});
+}
+
+async function readGuestSpentMicros(now: Date): Promise<number> {
+  return GUEST_DAILY_SPEND_BUDGET_MICROS - (await readGuestMicrosLeft(now));
 }
 
 describe("learner code run admission", () => {

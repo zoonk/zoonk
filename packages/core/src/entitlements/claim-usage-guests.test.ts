@@ -6,7 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
-import { boundaries } from "../_test-utils/test-boundaries";
+import { boundaries, flagsClient } from "../_test-utils/test-boundaries";
 import { claimUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { claimUsage } from "./claim-usage";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getEstimatedCostMicros } from "./limits";
@@ -35,6 +35,7 @@ describe("guest usage", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.useRealTimers();
   });
 
@@ -182,6 +183,34 @@ describe("guest usage", () => {
 
     await expect(claimUsage({ kind: "assist", targetId: randomUUID() })).resolves.toStrictEqual({
       status: "allowed",
+    });
+  });
+
+  it("follows the day's budget staff set, above and below the usual one", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const goalCostMicros = getEstimatedCostMicros({ generated: false, kind: "goal" });
+
+    await prisma.guestSpendDay.create({
+      data: { day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS },
+    });
+
+    flagsClient.evaluate.mockResolvedValue({ value: 300 });
+    await useGuest();
+
+    await expect(claimUsage({ kind: "goal", targetId: randomUUID() })).resolves.toStrictEqual({
+      status: "allowed",
+    });
+
+    await prisma.guestSpendDay.update({
+      data: { spentMicros: 50_000_000 - goalCostMicros + 1 },
+      where: { day: today() },
+    });
+
+    flagsClient.evaluate.mockResolvedValue({ value: 50 });
+    await useGuest();
+
+    await expect(claimUsage({ kind: "goal", targetId: randomUUID() })).resolves.toStrictEqual({
+      status: "signUpRequired",
     });
   });
 

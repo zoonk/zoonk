@@ -1,8 +1,8 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import { readGoalDetails } from "../../language/_utils/language-goal";
+import { readCallsOpen } from "../../language/conversations/_utils/calls-open";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import {
   getTargetLevel,
@@ -80,7 +80,7 @@ export async function getLanguageProgressView(
       levels,
       speaking,
       speakingMock: getSpeakingMockExam(goal),
-      speakingMockPaused: getSpeakingMockExam(goal) !== null && !isLiveCallAvailable(),
+      speakingMockPaused: getSpeakingMockExam(goal) !== null && !(await readCallsOpen()),
       target,
     },
     status: "ready",

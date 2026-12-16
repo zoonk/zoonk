@@ -89,6 +89,25 @@ For a patch, branch from the last successfully deployed release tag, apply the f
 
 App builds generate Prisma but never migrate a database. Each deployment workflow migrates once before starting the builds. Migrations must support the previously deployed apps while the new builds run and switch domains. So before migrating, a production release stops if its apps serve different releases, as an outage between promotions can leave them, and moves each project's Skew Protection boundary to the deployment its domain serves, so open tabs stop reaching older deployments. Hotfix migrations must not depend on unreleased migrations from `main`.
 
+## Switches that need no release
+
+Two [Vercel Flags](https://vercel.com/zoonk/zoonk-api/flags) change production without a deployment. The API's project owns them, and Main reads them through a Project Connection, so one change reaches both apps:
+
+| Flag                     | What it does                                                                                                          | Reaches learners                                             |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `calls-paused`           | On: nobody can start or connect a call, and screens say calls are paused. A call under way goes on.                   | Starts at once; screens within a few minutes.                |
+| `guest-daily-budget-usd` | What all guests' AI may cost per UTC day before they must sign up. At 0, guests must sign up before anything uses AI. | Within a few minutes, for what's offered and what's allowed. |
+
+Change one in the dashboard, or with the CLI:
+
+```sh
+vercel flags set calls-paused --project zoonk-api --scope zoonk --environment production --variant true
+```
+
+An amount the budget doesn't list yet is added first with `vercel flags update`. When Vercel can't say what a flag holds, the apps use the last value they read, then the one saved in the build, then the code's default (calls open, $150).
+
+Vercel bills each request that reads a flag. Add one only for what staff must change faster than a release, and read it next to the AI work it controls or through a shared `"use cache"` leaf, never once per page view ([`readFlag`](../packages/core/src/flags/read-flag.ts)).
+
 ## Local verification
 
 Run `pnpm test:deploy` for deployment orchestration tests and `pnpm --filter @zoonk/utils test src/url.test.ts src/origin.test.ts` for API URL/origin behavior. Tests intercept the provider HTTP calls and Neon CLI execution; they never deploy or migrate a live database.

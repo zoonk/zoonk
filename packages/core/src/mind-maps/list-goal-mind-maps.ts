@@ -1,6 +1,6 @@
 import "server-only";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
-import { readGuestSpentMicros } from "../entitlements/_utils/guest-spend-budget";
+import { readGuestMicrosLeft } from "../entitlements/_utils/guest-spend-budget";
 import { readUsageLedger } from "../entitlements/bundle-claims";
 import {
   getGoalContentLanguage,
@@ -117,7 +117,7 @@ export async function listGoalMindMaps(
   const chapters = listed.map((row) => row.view);
   const bulk = sortBulkChapters(chapters);
 
-  const [scopeLessonMaps, ledger, guestSpent] = await Promise.all([
+  const [scopeLessonMaps, ledger, guestMicrosLeft] = await Promise.all([
     loadScopeLessonMaps({ chapters: listed.map((row) => row.facts), userId: goal.userId }),
     viewer &&
       readUsageLedger({
@@ -127,7 +127,7 @@ export async function listGoalMindMaps(
         now,
         viewer,
       }),
-    viewer?.isGuest ? readGuestSpentMicros(now) : null,
+    viewer?.isGuest ? readGuestMicrosLeft(now) : null,
   ]);
 
   const lessonMaps = listFirstLessonPlacements(scopeLessonMaps);
@@ -137,7 +137,7 @@ export async function listGoalMindMaps(
     {
       mindMaps: {
         chapters,
-        createOffer: offerChapterMaps({ chapters, guestSpent, ledger }),
+        createOffer: offerChapterMaps({ chapters, guestMicrosLeft, ledger }),
         firstTab: chooseFirstTab({ chapters, lessonGroups }),
         goal: { displayName: goal.displayName, id: goal.id, title: goal.title },
         lessonGroups,

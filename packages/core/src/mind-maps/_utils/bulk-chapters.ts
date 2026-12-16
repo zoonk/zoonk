@@ -1,5 +1,4 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { fitsGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import {
   type BundleClaim,
   type UsageLedger,
@@ -100,19 +99,19 @@ export function toAllowanceStop({
 }
 
 /**
- * What all guests spent today, for a guest; null for an account, which never takes from it. The
+ * What all guests can still spend today, for a guest; null for an account, which never takes from it. The
  * write takes a guest's cost from that day too.
  */
-type GuestSpent = number | null;
+type GuestMicrosLeft = number | null;
 
 /** As the write admits them, against the same ledger rules: a map already claimed starts free. */
 function countStartable({
   eligible,
-  guestSpent,
+  guestMicrosLeft,
   ledger,
 }: {
   eligible: readonly string[];
-  guestSpent: GuestSpent;
+  guestMicrosLeft: GuestMicrosLeft;
   ledger: UsageLedger;
 }): number {
   const walked = eligible.reduce(
@@ -124,18 +123,18 @@ function countStartable({
 
       const costMicros = decided.recorded.reduce((sum, claim) => sum + claim.costMicros, 0);
 
-      const fits =
-        walk.guestSpent === null || fitsGuestSpend({ costMicros, spentMicros: walk.guestSpent });
+      const fits = walk.guestMicrosLeft === null || costMicros <= walk.guestMicrosLeft;
 
       return decided.decision.status === "allowed" && fits
         ? {
-            guestSpent: walk.guestSpent === null ? null : walk.guestSpent + costMicros,
+            guestMicrosLeft:
+              walk.guestMicrosLeft === null ? null : walk.guestMicrosLeft - costMicros,
             ledger: decided.ledger,
             startable: walk.startable + 1,
           }
         : walk;
     },
-    { guestSpent, ledger, startable: 0 },
+    { guestMicrosLeft, ledger, startable: 0 },
   );
 
   return walked.startable;
@@ -143,10 +142,10 @@ function countStartable({
 
 /** What stops a map the learner hasn't claimed yet; a failed map's retry doesn't count as one. */
 function stopNewMap({
-  guestSpent,
+  guestMicrosLeft,
   ledger,
 }: {
-  guestSpent: GuestSpent;
+  guestMicrosLeft: GuestMicrosLeft;
   ledger: UsageLedger;
 }): MindMapAllowanceStop | null {
   const decision = decideNewClaim({ claim: MAP_CLAIM, ledger });
@@ -161,7 +160,7 @@ function stopNewMap({
 
   const costMicros = getEstimatedCostMicros(MAP_CLAIM);
 
-  return guestSpent === null || fitsGuestSpend({ costMicros, spentMicros: guestSpent })
+  return guestMicrosLeft === null || costMicros <= guestMicrosLeft
     ? null
     : toAllowanceStop({ decision: { status: "signUpRequired" }, now: ledger.now });
 }
@@ -169,11 +168,11 @@ function stopNewMap({
 /** What "Create all chapter maps" would start now, and what stops a new map now. */
 export function offerChapterMaps({
   chapters,
-  guestSpent,
+  guestMicrosLeft,
   ledger,
 }: {
   chapters: readonly BulkChapter[];
-  guestSpent: GuestSpent;
+  guestMicrosLeft: GuestMicrosLeft;
   ledger: UsageLedger | null;
 }): MindMapCreateOffer {
   const { eligible, needLessons } = sortBulkChapters(chapters);
@@ -185,7 +184,7 @@ export function offerChapterMaps({
 
   return {
     ...counts,
-    startable: countStartable({ eligible, guestSpent, ledger }),
-    stop: stopNewMap({ guestSpent, ledger }),
+    startable: countStartable({ eligible, guestMicrosLeft, ledger }),
+    stop: stopNewMap({ guestMicrosLeft, ledger }),
   };
 }

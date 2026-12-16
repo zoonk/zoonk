@@ -1,9 +1,9 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getCallTimeLeft } from "../../../entitlements/_utils/evaluate-usage";
 import { getAllowance } from "../../../entitlements/get-allowance";
 import { type PracticeCallLengths, toPracticeCallLengths } from "./call-lengths";
+import { readCallsOpen } from "./calls-open";
 import { findUnitScenario } from "./unit-scenario";
 
 type PracticeScenarioKey = { chapterId: string; level: CefrLevel; targetRegion: string };
@@ -39,7 +39,7 @@ export async function loadCallLengths(): Promise<PracticeCallLengths & { paused:
 
   return {
     ...toPracticeCallLengths({ availableAt: item.availableAt, left, tier }),
-    paused: !isLiveCallAvailable(),
+    paused: !(await readCallsOpen()),
   };
 }
 

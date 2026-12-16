@@ -1,5 +1,5 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
+import { canStartCalls } from "../../language/conversations/_utils/calls-open";
 import { type PreparingCall } from "../../language/conversations/call-writing-contract";
 import {
   findExamSpeakingSetup,
@@ -46,7 +46,7 @@ export async function startMockSpeaking({
     return { status: "plusRequired" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!(await canStartCalls())) {
     return { status: "callsPaused" };
   }
 

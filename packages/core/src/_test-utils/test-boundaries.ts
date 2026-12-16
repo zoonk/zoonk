@@ -34,6 +34,9 @@ async function gradeForReal(params: GradeTypedAnswerParams) {
   return actual.gradeTypedAnswer(params);
 }
 
+/** Set `VERCEL` to 1 to have flags read from it. */
+export const flagsClient = { evaluate: vi.fn() };
+
 /** A file-local `vi.mock` requires its own worker; shared mocks belong here. */
 export const boundaries = {
   "@sentry/nextjs": { captureMessage: vi.fn() },
@@ -46,6 +49,7 @@ export const boundaries = {
     put: vi.fn(),
     setTtl: vi.fn(),
   },
+  "@vercel/flags-core": { createClient: vi.fn(() => flagsClient) },
   "@vercel/oidc": { getVercelOidcToken: vi.fn() },
   // A clip ends where its text does, unless a test says otherwise.
   "@zoonk/ai/tasks/audio/check-clip-ending": {
@@ -164,6 +168,7 @@ export async function resetBoundaries(): Promise<void> {
     dateContext.getRequestProgressDateContext,
     analytics.trackServerEvent,
     analytics.trackSystemEvent,
+    flagsClient.evaluate,
     ...Object.values(boundaries).flatMap((mocks) => Object.values(mocks)),
   ].forEach((fn) => {
     if (vi.isMockFunction(fn)) {

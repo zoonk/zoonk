@@ -175,7 +175,10 @@ const EXAM_PREP_ACCESS: Record<EntitlementTier, { includesMockExams: boolean }> 
 
 export const FAIR_USE_SPACING_SECONDS = 300;
 
-/** Shared guest AI budget per UTC day; exhaustion requires sign-up rather than spending another guest's allowance. */
+/**
+ * Shared guest AI budget per UTC day; exhaustion requires sign-up rather than spending another
+ * guest's allowance. The `guest-daily-budget-usd` flag changes it without a release.
+ */
 export const GUEST_DAILY_SPEND_BUDGET_MICROS = 150_000_000;
 
 export function getUsageRule({ kind, tier }: { kind: UsageKind; tier: EntitlementTier }) {

@@ -990,6 +990,7 @@
     "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@vercel/blob": "2.9.0",
+    "@vercel/flags-core": "1.12.1",
     "@vercel/functions": "catalog:",
     "@vercel/oidc": "6.0.0",
     "@vercel/sandbox": "5.3.1",
