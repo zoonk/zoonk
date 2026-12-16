@@ -232,9 +232,6 @@ private struct WritingProgressSection: View {
           )
           .foregroundStyle(.mutedForeground)
         }
-      } header: {
-        SectionTitle(
-          Text("Since your last version", tableName: "Essay"))
       }
     }
   }

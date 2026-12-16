@@ -46,7 +46,7 @@ final class WrittenStandingRenderTests: XCTestCase {
       "trueFalseLabels":"trueFalse","sizeSource":{"material":false,"questions":"notice","time":"notice"},\
       "scoreNotes":{"counts":"rawPoints","relative":false,"total":{"low":24,"high":28,"max":45},\
       "scale":{"max":100,"min":0,"passScore":36,"score":70,"range":{"low":68,"high":72}}},\
-      "result":{"areas":[],"blank":0,"correct":8,"minutesUsed":150,"plannedMinutes":235,"topics":[],\
+      "settling":false,"result":{"areas":[],"blank":0,"correct":8,"minutesUsed":150,"plannedMinutes":235,"topics":[],\
       "total":20,"unansweredAtTimeout":0,"points":{"asked":28,"earned":16,"max":28,"parts":[],\
       "unjudged":[],"written":[{"name":"Written test","max":17,"range":{"low":8,"high":12},"tasks":[]}]}}}
       """)
