@@ -37,7 +37,6 @@ struct MistakesScreen: View {
         if let counts = open.value?.counts, counts.open + counts.fixed > 0 {
           Section {
             MistakesTally(fixed: counts.fixed, open: counts.open)
-              .listRowBackground(Color.clear)
           }
         }
 
@@ -120,7 +119,6 @@ struct MistakesScreen: View {
         .pickerStyle(.segmented)
       }
     }
-    .listRowBackground(Color.clear)
   }
 
   private func listTitle(fixed: Bool, counts: Components.Schemas.MistakeList.CountsPayload?)
@@ -128,7 +126,6 @@ struct MistakesScreen: View {
   {
     listName(fixed: fixed, counts: counts)
       .typeStyle(.body.weight(.semibold))
-      .listRowBackground(Color.clear)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -342,9 +339,8 @@ private struct MistakeListSections: View {
       PracticeLoadFailureView(error: error, inBar: false, reports: nil) {
         Task { await resource.refresh() }
       }
-      .listRowBackground(Color.clear)
     } else {
-      ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+      ProgressView().frame(maxWidth: .infinity)
     }
   }
 
@@ -513,7 +509,7 @@ private struct MistakeEntryView: View {
     if lesson.failed.contains(mistake.id) {
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn't open this step. Try again.", table: "Today",
+          "We couldn’t open this step. Try again.", table: "Today",
           comment: "Under a step of the day, or a mission, that didn't open")
       )
       .typeStyle(.note)
@@ -540,7 +536,7 @@ private struct MistakeEntryView: View {
     switch mistake.cause?.value1 {
     case .gap:
       String(
-        localized: "Didn't know it", table: "Practice",
+        localized: "Didn’t know it", table: "Practice",
         comment:
           "Why the learner got a question wrong: they didn't know the content yet. Not missing course content."
       )

@@ -74,7 +74,6 @@ struct FocusTestCheckpoint: View {
 
       Section {
         PlanEffectDiff(effect: proposal.effect, repriced: repriced != nil)
-          .listRowBackground(Color.clear)
       }
 
       FocusTestSaveFailure(failed: decideFailed)
@@ -101,7 +100,6 @@ struct FocusTestCheckpoint: View {
           title(rows: rows.count, lessonsSkipped: lessonsSkipped),
           chip: Chip(Text(FocusTestCopy.name))
         )
-        .listRowBackground(Color.clear)
 
         if let decision {
           answerLead(decision)
@@ -121,7 +119,6 @@ struct FocusTestCheckpoint: View {
             )
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
-            .listRowBackground(Color.clear)
           }
         }
       }
@@ -167,7 +164,6 @@ struct FocusTestCheckpoint: View {
         .disabled(deciding != nil)
       }
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
 
@@ -190,7 +186,7 @@ struct FocusTestCheckpoint: View {
       Section {
         Text(verbatim: names.formatted(.list(type: .and)))
       } header: {
-        Text("Your plan's focus", tableName: "FocusTest")
+        Text("Your plan’s focus", tableName: "FocusTest")
       }
     }
 
@@ -301,7 +297,7 @@ struct FocusTestCheckpoint: View {
               "Change focus", tableName: "FocusTest",
               comment: "Opens the choice of the subjects the plan gives more time")
             : Text(
-              "Your plan's focus", tableName: "FocusTest",
+              "Your plan’s focus", tableName: "FocusTest",
               comment: "A row on the Focus test's result: the subjects the plan gives more time"),
           systemImage: "target",
           tag: planFocusMark,
@@ -312,7 +308,6 @@ struct FocusTestCheckpoint: View {
             if let planLine {
               Text(planLine)
                 .foregroundStyle(.mutedForeground)
-                .listRowBackground(Color.clear)
             }
 
             Button {
@@ -326,7 +321,6 @@ struct FocusTestCheckpoint: View {
             }
             .buttonStyle(.outline)
             .controlSize(.large)
-            .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
           }
         }
@@ -356,7 +350,6 @@ struct FocusTestCheckpoint: View {
             .buttonStyle(.outline)
             .controlSize(.large)
             .disabled(pressed != nil)
-            .listRowBackground(Color.clear)
           }
         }
       }

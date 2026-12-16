@@ -261,12 +261,12 @@ struct CourseGridLoadMoreView: View {
     switch failure {
     case .network:
       Text(
-        "Couldn't load more while offline.",
+        "Couldn’t load more while offline.",
         tableName: "Courses",
         comment: "Message when another course page cannot load because the device is offline.")
     case .unavailable:
       Text(
-        "Couldn't load more courses.",
+        "Couldn’t load more courses.",
         tableName: "Courses",
         comment: "Message when another course page cannot be loaded.")
     }

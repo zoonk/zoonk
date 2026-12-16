@@ -94,6 +94,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -330,10 +331,9 @@ internal fun WritingAvailable(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+            StepTitle(
                 writingTaskTitle(drill, task?.name, task?.description?.ifBlank { null }),
                 Modifier.pageTitle(),
-                style = MaterialTheme.typography.headlineSmall,
             )
             task?.minutes?.takeIf { it > 0 }?.let {
                 Text(
@@ -367,7 +367,7 @@ internal fun WritingSignUp(
             }
         },
     ) {
-        Text(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+        StepTitle(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle())
     }
 }
 
@@ -399,10 +399,9 @@ internal fun WritingFailed(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+            StepTitle(
                 stringResource(if (drill) R.string.essay_exercise_failed else R.string.essay_question_failed),
                 Modifier.pageTitle(),
-                style = MaterialTheme.typography.headlineSmall,
             )
             Text(
                 stringResource(R.string.essay_nothing_lost),
@@ -431,7 +430,7 @@ internal fun WritingRemoved(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.essay_removed), Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+            StepTitle(stringResource(R.string.essay_removed), Modifier.pageTitle())
             Text(
                 stringResource(R.string.essay_removed_detail),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -884,7 +883,7 @@ internal fun WritingRefused(
                 modifier = Modifier.size(24.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(stringResource(R.string.essay_no_more_grading), Modifier.pageTitle(), style = MaterialTheme.typography.headlineSmall)
+            StepTitle(stringResource(R.string.essay_no_more_grading), Modifier.pageTitle())
             Text(
                 if (returnsOn?.isAfter(LocalDate.now().plusDays(1)) == true) {
                     gradingReturnsLine(returnsOn)

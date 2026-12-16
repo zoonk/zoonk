@@ -203,7 +203,6 @@ private struct CourseHeroSection: View {
         )
         .padding(.top, 4)
       }
-      .listRowBackground(Color.clear)
     }
   }
 
@@ -303,7 +302,7 @@ private struct CourseFitSections: View {
         }
       } header: {
         SectionTitle(
-          Text("Who it's for", tableName: "Courses", comment: "Header of who a course is for"),
+          Text("Who it’s for", tableName: "Courses", comment: "Header of who a course is for"),
           role: .section)
       }
     }
@@ -316,7 +315,7 @@ private struct CourseFitSections: View {
       } header: {
         SectionTitle(
           Text(
-            "What you'll be able to do", tableName: "Courses",
+            "What you’ll be able to do", tableName: "Courses",
             comment: "Header of what a course makes someone able to do"), role: .section)
       }
     }
@@ -396,7 +395,6 @@ struct CatalogClosing<Line: View, Start: View>: View {
         start
           .padding(.top, 8)
       }
-      .listRowBackground(Color.clear)
     }
   }
 }

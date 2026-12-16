@@ -70,14 +70,13 @@ struct PlacementWaitScreen: View {
           wait: shown, failure: failure, isActing: isActing || skip.isBusy,
           act: failure.map { failure in { onRetry(failure) } })
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     } extra: {
       VStack(spacing: 6) {
         if skip.failed, !skip.isBusy {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Onboarding",
+              "That didn’t save. Try again.", table: "Onboarding",
               comment: "A change couldn't be saved")
           )
           .multilineTextAlignment(.center)

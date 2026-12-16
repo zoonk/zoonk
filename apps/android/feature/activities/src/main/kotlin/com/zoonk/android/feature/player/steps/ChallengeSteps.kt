@@ -79,6 +79,7 @@ import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.RichText
@@ -670,7 +671,7 @@ private fun ChallengeDebriefView(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.bringIntoViewRequester(top), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
+            StepTitle(
                 stringResource(
                     if (content.variant ==
                         Variant.WHAT_IF
@@ -680,8 +681,6 @@ private fun ChallengeDebriefView(
                         R.string.player_challenge_complete
                     },
                 ),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
             )
             outcome?.let {
                 RichText(

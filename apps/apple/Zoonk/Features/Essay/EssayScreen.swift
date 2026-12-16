@@ -61,7 +61,7 @@ private struct EssayLoader: View {
       case .failed:
         PageLoadFailure {
           Label {
-            Text("The question didn't load", tableName: "Essay", comment: "Loading failed")
+            Text("The question didn’t load", tableName: "Essay", comment: "Loading failed")
           } icon: {
             Image(systemName: "wifi.exclamationmark")
           }
@@ -194,30 +194,19 @@ private struct EssayContent: View {
         }
       }
       .sheet(item: $sheet) { sheet in
-        NavigationStack {
-          ZoonkList {
-            switch sheet {
-            case .question:
-              WritingQuestionBody(essay: essay)
-              WritingCriteriaList(writing: essay.writing)
-            case .criteria:
-              WritingCriteriaList(writing: essay.writing, detail: true)
-            }
-          }
-          .navigationTitle(
-            sheet == .question
-              ? essay.writing.title
-              : String(localized: "Grading criteria", table: "Essay")
-          )
-          .navigationBarTitleDisplayMode(.inline)
-          .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-              Button(role: .close) { self.sheet = nil }
-            }
+        DetailsSheet(
+          title: sheet == .question
+            ? Text(verbatim: essay.writing.title)
+            : Text("Grading criteria", tableName: "Essay")
+        ) {
+          switch sheet {
+          case .question:
+            WritingQuestionBody(essay: essay)
+            WritingCriteriaList(writing: essay.writing)
+          case .criteria:
+            WritingCriteriaList(writing: essay.writing, detail: true)
           }
         }
-        .presentationDetents(sheet == .question ? [.large] : [.medium, .large])
-        .zoonkSheet()
       }
       .feedbackSheet(
         isPresented: $showsSaveReport,
@@ -249,10 +238,10 @@ private struct EssayContent: View {
         }
       } message: {
         Text(
-          "Keep the version you're writing here, or switch to the other one.", tableName: "Essay")
+          "Keep the version you’re writing here, or switch to the other one.", tableName: "Essay")
       }
       .alert(
-        Text("Your answer isn't saved yet", tableName: "Essay"),
+        Text("Your answer isn’t saved yet", tableName: "Essay"),
         isPresented: $asksToLeave
       ) {
         Button(role: .cancel) {
@@ -265,7 +254,7 @@ private struct EssayContent: View {
           Text("Leave", tableName: "Essay")
         }
       } message: {
-        Text("It's kept on this device and saves when you're back online.", tableName: "Essay")
+        Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
       .onDisappear { finishing.leave() }
@@ -398,7 +387,7 @@ private struct EssayContent: View {
 
     return BarNote(
       LocalizedStringResource(
-        "That didn't go through. Try again in a moment.", table: "Essay",
+        "That didn’t go through. Try again in a moment.", table: "Essay",
         comment: "Finishing or rewriting a written task failed"),
       action: .init(
         label: Text("Report", tableName: "Essay", comment: "Reports a save that keeps failing"),
@@ -534,7 +523,7 @@ struct WritingEditorPage: View {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "That didn't go through. Your text is still here. Try again in a moment.",
+          "That didn’t go through. Your text is still here. Try again in a moment.",
           table: "Essay", comment: "Grading failed"))
     case .grading:
       BarNote(
@@ -548,7 +537,7 @@ struct WritingEditorPage: View {
         tone: .status)
     case .idle where writer.saveFailed:
       BarNote(
-        LocalizedStringResource("Not saved yet. It's kept on this device.", table: "Essay"),
+        LocalizedStringResource("Not saved yet. It’s kept on this device.", table: "Essay"),
         tone: .status)
     case .idle:
       nil

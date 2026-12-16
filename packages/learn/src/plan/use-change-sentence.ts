@@ -157,7 +157,7 @@ export function useOfficialDateLine() {
     const date = formatDate(change.officialDate.date, "sentence");
 
     return target && target.targetDate > change.officialDate.date
-      ? t("That's after the official exam date, {date}.", { date })
+      ? t("That’s after the official exam date, {date}.", { date })
       : t("The official exam date is {date}.", { date });
   };
 }

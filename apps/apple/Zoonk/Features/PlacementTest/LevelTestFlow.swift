@@ -169,7 +169,7 @@ struct LevelTestFlow: View {
       TestOutcome(
         title: Text(TestCopy.answersSaved),
         failureMessage: LocalizedStringResource(
-          "That didn't go through. Try again in a moment.", table: "Plan"),
+          "That didn’t go through. Try again in a moment.", table: "Plan"),
         isSaving: isAnswering || pressed != nil, failed: failed
       ) {
         save(.main) { try await finish(attemptID) }
@@ -273,7 +273,6 @@ struct LevelTestFlow: View {
             Text(PlacementWaitScreen.laterNote)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
-              .listRowBackground(Color.clear)
           }
         }
       }

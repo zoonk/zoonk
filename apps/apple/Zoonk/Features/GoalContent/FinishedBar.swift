@@ -1,5 +1,29 @@
 import SwiftUI
 
+struct LessonListHeader: View {
+  let title: String
+  let lessons: [GoalChapter.Lesson]
+  let place: String?
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 4) {
+        PageHeader(title)
+        if !lessons.isEmpty {
+          LessonsMeter(lessons: lessons, place: place)
+        } else if let place {
+          Text(verbatim: place)
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+      .listRowSeparator(.hidden)
+      .rowInsets(.bottom, 0)
+    }
+    .sectionSpacing(0)
+  }
+}
+
 /// Main's `LessonsMeter`: a chapter's or a unit's lessons as a cell each, the place it holds on the
 /// left and its minutes on the right. Once every lesson is done the place turns to a check.
 struct LessonsMeter: View {
@@ -115,7 +139,7 @@ extension VisitRequest<PracticeEnd> {
       case .failed:
         return PracticeEnd.note(
           String(
-            localized: "That didn't work. Try again in a moment.", table: "Plan",
+            localized: "That didn’t work. Try again in a moment.", table: "Plan",
             comment: "Says the practice didn't start"), isFailure: true)
       case .obsolete:
         return nil

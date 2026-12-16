@@ -130,7 +130,7 @@ struct LanguageUnitScreen: View {
           StateMessage {
             Label {
               Text(
-                "This unit isn't in your plan", tableName: "Plan",
+                "This unit isn’t in your plan", tableName: "Plan",
                 comment: "Shown for a unit that isn't in the learner's plan")
             } icon: {
               Image(systemName: "character.book.closed")
@@ -141,7 +141,7 @@ struct LanguageUnitScreen: View {
           PageLoadFailure {
             Label {
               Text(
-                "Couldn't load this unit", tableName: "Plan",
+                "Couldn’t load this unit", tableName: "Plan",
                 comment: "Title shown when a language unit failed to load")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
@@ -263,19 +263,7 @@ struct LanguageUnitContent: View {
     let lessons = unit.lessons
     let done = lessons.filter { $0.state == .done }.count
 
-    Section {
-      PageHeader(unit.unit.title)
-
-      if !lessons.isEmpty {
-        LessonsMeter(lessons: lessons, place: place)
-          .listRowSeparator(.hidden)
-      } else if let place {
-        Text(verbatim: place)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
-    }
+    LessonListHeader(title: unit.unit.title, lessons: lessons, place: place)
 
     if !lessons.isEmpty {
       LessonListSection(
@@ -626,7 +614,7 @@ struct PracticeCallSection: View {
             "Calls are paused", tableName: "Plan", comment: "Practice calls are paused for everyone"
           )
           Text(
-            "It's the same for everyone right now. Try again later.", tableName: "Plan",
+            "It’s the same for everyone right now. Try again later.", tableName: "Plan",
             comment: "Explains paused practice calls"
           )
           .typeStyle(.note)
@@ -642,7 +630,7 @@ struct PracticeCallSection: View {
         {
           FailureLine(
             message: LocalizedStringResource(
-              "The call didn't start. Try again in a moment.", table: "Plan",
+              "The call didn’t start. Try again in a moment.", table: "Plan",
               comment: "Says the practice call didn't start"))
         }
       }
@@ -712,7 +700,7 @@ struct PracticeCallSection: View {
         title: Text(
           "Writing your call", tableName: "Plan", comment: "A practice call is being written"),
         hint: Text(
-          "Your call opens as soon as it's ready.", tableName: "Plan",
+          "Your call opens as soon as it’s ready.", tableName: "Plan",
           comment: "A practice call opens by itself once it's written"))
     case .start(let isEnabled):
       BusyButton(isBusy: start.isStarting, isRow: true) {

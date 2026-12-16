@@ -100,7 +100,7 @@ export async function PlusQuestionItems({
 
   return (
     <>
-      <PublicDisclosure open={firstOpen} summary={t("What's free?")}>
+      <PublicDisclosure open={firstOpen} summary={t("What’s free?")}>
         <FreePlanAnswer viewerState={viewerState} />
       </PublicDisclosure>
 
@@ -123,7 +123,7 @@ export async function PlusQuestionItems({
             description:
               "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.",
             message:
-              "You keep Plus until the end of the period you already paid for. Then you're back to free, and your goals and progress stay with you.",
+              "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
           })}
         </p>
       </PublicDisclosure>
@@ -131,7 +131,7 @@ export async function PlusQuestionItems({
       <PublicDisclosure summary={t("Can I get a refund?")}>
         <p className={DISCLOSURE_ANSWER_CLASS}>
           {t.rich(
-            "<link>Write to us</link> and we'll look into it. Purchases in the App Store or Google Play follow Apple's or Google's refund rules.",
+            "<link>Write to us</link> and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules.",
             { link: renderHelpLink },
           )}
         </p>

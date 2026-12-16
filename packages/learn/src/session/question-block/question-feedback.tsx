@@ -119,7 +119,7 @@ export function WorkedSteps({ locale, steps }: { locale?: string; steps: string[
   }
 
   const lines = steps.map((step, index): DiffLine => ({
-    kind: index === steps.length - 1 ? "added" : "context",
+    kind: index === steps.length - 1 ? "result" : "context",
     text: <ItemLine locale={locale} text={step} />,
   }));
 

@@ -120,7 +120,6 @@ struct UpNextScreen: View {
         )
         .stageStartRoom()
       }
-      .listRowBackground(Color.clear)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
@@ -150,7 +149,6 @@ struct UpNextScreen: View {
             (String(localized: $0), words.line.map { String(localized: $0) })
           })
       }
-      .listRowBackground(Color.clear)
 
       if let alternative = alternative(to: stop) {
         Section {
@@ -186,7 +184,6 @@ struct UpNextScreen: View {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
       }
-      .listRowBackground(Color.clear)
     }
 
     if let offer {
@@ -262,11 +259,11 @@ struct UpNextScreen: View {
     comment: "A lesson written while the learner waited, offered with Start")
 
   private static let unfinished = String(
-    localized: "We couldn't get this lesson ready", table: "Session",
+    localized: "We couldn’t get this lesson ready", table: "Session",
     comment: "A lesson whose writing failed, offered again with Try again")
 
   private static let setAsideTitle = String(
-    localized: "This lesson isn't available", table: "Session",
+    localized: "This lesson isn’t available", table: "Session",
     comment: "A lesson its quality checks set aside")
 
   private static let setAsideReason = String(
@@ -317,7 +314,7 @@ struct UpNextScreen: View {
     if starting.outcome == true {
       return BarNote(
         LocalizedStringResource(
-          "We couldn't open the next step. Try again.", table: "Session",
+          "We couldn’t open the next step. Try again.", table: "Session",
           comment: "Opening the next step failed"))
     }
 
@@ -610,7 +607,7 @@ extension GenerationWait.Kind {
     switch self {
     case .challenge:
       LocalizedStringResource(
-        "It starts here when it's ready.", table: "Session",
+        "It starts here when it’s ready.", table: "Session",
         comment: "A challenge whose questions are being made")
     default:
       LocalizedStringResource(

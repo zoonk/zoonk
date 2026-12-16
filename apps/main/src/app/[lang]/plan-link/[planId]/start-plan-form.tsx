@@ -79,7 +79,7 @@ export function StartPlanForm({
       )}
       {failure && failure.status !== "limitReached" && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("That didn't work. Try again in a moment.")}
+          {t("That didn’t work. Try again in a moment.")}
         </p>
       )}
       {!blocked && <p className="text-muted-foreground text-compact sm:text-sm">{note}</p>}
