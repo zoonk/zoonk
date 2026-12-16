@@ -200,7 +200,7 @@ struct TutorTurnView: View {
     switch failure {
     case .signUpRequired, .slowDown, .limit:
       return String(
-        localized: "This one wasn't answered.", table: "Tutor")
+        localized: "This one wasn’t answered.", table: "Tutor")
     case .signedOut, .plusRequired, .gone:
       return failure.message
     case .invalid, .conflict, .failed:
@@ -209,7 +209,7 @@ struct TutorTurnView: View {
   }
 
   private static let unfinished = String(
-    localized: "We couldn't finish this answer.", table: "Tutor")
+    localized: "We couldn’t finish this answer.", table: "Tutor")
 
   private static let noAnswer = String(
     localized: "No answer available.", table: "Tutor")
@@ -352,12 +352,12 @@ struct TutorAnswerText: View {
 extension LocalizedStringResource {
   fileprivate static var blockOpenFailed: LocalizedStringResource {
     LocalizedStringResource(
-      "We couldn't open this step. Try again.", table: "Tutor")
+      "We couldn’t open this step. Try again.", table: "Tutor")
   }
 
   fileprivate static var blockClosed: LocalizedStringResource {
     LocalizedStringResource(
-      "This step isn't available anymore.", table: "Tutor",
+      "This step isn’t available anymore.", table: "Tutor",
       comment:
         "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since"
     )

@@ -119,7 +119,7 @@ function SaveMap({ save }: { save: MapSave }) {
       if (removed) {
         setSavedId(null);
       } else {
-        showErrorToast(t("Couldn't remove this map. Try again."));
+        showErrorToast(t("Couldn’t remove this map. Try again."));
       }
 
       return;
@@ -129,7 +129,7 @@ function SaveMap({ save }: { save: MapSave }) {
     setPending(false);
 
     if (!id) {
-      showErrorToast(t("Couldn't save this map. Try again."));
+      showErrorToast(t("Couldn’t save this map. Try again."));
       return;
     }
 
@@ -164,7 +164,7 @@ function ShareButton({ className }: { className?: string }) {
       onClick={() =>
         void copy(`${globalThis.location.origin}${pathname}`).then(
           () => showSuccessToast(t("Link copied")),
-          () => showErrorToast(t("We couldn't copy the link.")),
+          () => showErrorToast(t("We couldn’t copy the link.")),
         )
       }
       size="lg"

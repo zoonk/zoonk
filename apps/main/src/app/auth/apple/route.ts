@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 
   const message = escapeHtml(
     t(
-      "Your browser didn't open the Zoonk app. Close this page and sign in with Apple again in the app.",
+      "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app.",
     ),
   );
 

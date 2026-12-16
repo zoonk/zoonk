@@ -55,7 +55,7 @@ extension AppRoute {
         comment: "What the mind maps page shows, under its title until it can open")
     case .exam:
       LocalizedStringResource(
-        "Your exam's areas, how ready you are for each, and its mock exams.", table: "Exam",
+        "Your exam’s areas, how ready you are for each, and its mock exams.", table: "Exam",
         comment: "What the exam page shows, for a goal that isn't an exam")
     case .mockChooser:
       LocalizedStringResource(
@@ -71,7 +71,7 @@ extension AppRoute {
         comment: "What Your lessons shows, under its title until it can open")
     case .speaking:
       LocalizedStringResource(
-        "Calls in the language you're learning, at your level.", table: "Voice",
+        "Calls in the language you’re learning, at your level.", table: "Voice",
         comment: "What speaking practice is, without a goal")
     case .collection:
       LocalizedStringResource(
@@ -83,7 +83,7 @@ extension AppRoute {
   }
 
   fileprivate static let planDescription = LocalizedStringResource(
-    "What you'll study to reach your goal, and what it covers.", table: "Navigation",
+    "What you’ll study to reach your goal, and what it covers.", table: "Navigation",
     comment: "What the plan shows, under its title until it can open")
 
   @MainActor

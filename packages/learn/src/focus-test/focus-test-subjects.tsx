@@ -107,7 +107,7 @@ export function FocusComparison({
       <FocusSubjects rows={focus.rows} subjects={subjects} />
       {focus.currentSubjects?.length && !applied ? (
         <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-sm">{t("Your plan's focus")}</p>
+          <p className="text-muted-foreground text-sm">{t("Your plan’s focus")}</p>
           <p className="font-medium">
             {format.list(focus.currentSubjects, { type: "conjunction" })}
           </p>

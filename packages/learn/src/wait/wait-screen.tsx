@@ -221,7 +221,7 @@ export function WaitSlot({
 
   if (!quiz.hasNext) {
     return (
-      <p className="text-muted-foreground text-sm lg:text-right">{t("That's all for now.")}</p>
+      <p className="text-muted-foreground text-sm lg:text-right">{t("That’s all for now.")}</p>
     );
   }
 

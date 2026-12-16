@@ -286,7 +286,7 @@ struct LessonDidntGetIt: View {
       } label: {
         Label {
           Text(
-            "I didn't get this", tableName: "Player",
+            "I didn’t get this", tableName: "Player",
             comment:
               "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
           )

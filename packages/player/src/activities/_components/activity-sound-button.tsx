@@ -40,7 +40,7 @@ export function ActivitySoundNote({ status }: { status: InstrumentStatus }) {
 
   return (
     <p className="text-muted-foreground text-sm" role="status">
-      {t("The sound couldn't load. You can still see every note.")}
+      {t("The sound couldn’t load. You can still see every note.")}
     </p>
   );
 }

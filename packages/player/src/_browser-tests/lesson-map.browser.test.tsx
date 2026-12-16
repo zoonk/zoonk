@@ -176,18 +176,18 @@ describe("the opening guess's action bar", () => {
     const adapters = buildAdapters(lesson);
     renderLessonPlayer({ adapters, lesson });
 
-    await expect.element(page.getByText("Just a guess, it doesn't count")).toBeVisible();
+    await expect.element(page.getByText("Just a guess, it doesn’t count")).toBeVisible();
 
     await expect
       .element(page.getByText("Getting it wrong now helps you remember later."))
       .not.toBeInTheDocument();
 
-    await expect.element(barButton("I don't know yet")).not.toBeInTheDocument();
+    await expect.element(barButton("I don’t know yet")).not.toBeInTheDocument();
 
     await barButton("See answer").click();
 
     await expect
-      .element(page.getByRole("status").filter({ hasText: "Here's the answer" }))
+      .element(page.getByRole("status").filter({ hasText: "Here’s the answer" }))
       .toBeVisible();
 
     await expect.element(page.getByRole("radio", { name: "No" })).toMatchTextContent(/Correct/u);
@@ -225,7 +225,7 @@ describe("the opening guess's action bar", () => {
     await barButton("See answer").click();
 
     await expect
-      .element(page.getByRole("status").filter({ hasText: "Here's the answer" }))
+      .element(page.getByRole("status").filter({ hasText: "Here’s the answer" }))
       .toBeVisible();
 
     expect(requestExampleLine).toHaveBeenCalledExactlyOnceWith({ stepId: lesson.steps[1]?.id });
@@ -241,7 +241,7 @@ describe("the opening guess's action bar", () => {
     await press("Enter");
 
     await expect
-      .element(page.getByRole("status").filter({ hasText: "Here's the answer" }))
+      .element(page.getByRole("status").filter({ hasText: "Here’s the answer" }))
       .toBeVisible();
 
     first.unmount();
@@ -281,6 +281,6 @@ describe("the opening guess's action bar", () => {
     renderLessonPlayer({ adapters, lesson, resume: answers });
 
     await expect.element(page.getByText("Reading it")).toBeVisible();
-    await expect.element(page.getByText("Just a guess, it doesn't count")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Just a guess, it doesn’t count")).not.toBeInTheDocument();
   });
 });

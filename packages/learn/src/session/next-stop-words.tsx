@@ -107,7 +107,7 @@ export function StopWords({
 
         {failed && (
           <p className={LINE_CLASS} role="status">
-            {t("We couldn't get this lesson ready")}
+            {t("We couldn’t get this lesson ready")}
           </p>
         )}
 

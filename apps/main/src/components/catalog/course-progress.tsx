@@ -147,7 +147,7 @@ export function CourseContinueLink({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const switchFailed = t("We couldn't switch goals. Try again.");
+  const switchFailed = t("We couldn’t switch goals. Try again.");
   const goal = useCourseGoal(courseId, true);
   const [isPending, startTransition] = useTransition();
 

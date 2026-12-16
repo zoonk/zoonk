@@ -13,15 +13,15 @@ msgstr "Log in to Zoonk"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Lgbcpa"
-msgid "Temporary emails don't work. Use another."
-msgstr "Temporary emails don't work. Use another."
+msgctxt "vfGboh"
+msgid "Temporary emails don’t work. Use another."
+msgstr "Temporary emails don’t work. Use another."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "QDMzfE"
-msgid "We couldn't log you in. Try again."
-msgstr "We couldn't log you in. Try again."
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "We couldn’t log you in. Try again."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -83,9 +83,9 @@ msgid "Continue with Apple"
 msgstr "Continue with Apple"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "bWxjFV"
-msgid "We couldn't send a new code. Try again."
-msgstr "We couldn't send a new code. Try again."
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
+msgstr "We couldn’t send a new code. Try again."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "QNbzsf"
@@ -113,9 +113,9 @@ msgid "Too many wrong tries. Get a new code."
 msgstr "Too many wrong tries. Get a new code."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "vnORxw"
-msgid "That code isn't right. Try again."
-msgstr "That code isn't right. Try again."
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
+msgstr "That code isn’t right. Try again."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "5UeJRL"
@@ -128,9 +128,9 @@ msgid "Send a new code"
 msgstr "Send a new code"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "X1bhjS"
-msgid "Didn't get it?"
-msgstr "Didn't get it?"
+msgctxt "ttkc4T"
+msgid "Didn’t get it?"
+msgstr "Didn’t get it?"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "qs4xBq"
@@ -163,9 +163,9 @@ msgid "What should we call you?"
 msgstr "What should we call you?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
-msgctxt "bz5AYp"
-msgid "We couldn't save your profile. Try again."
-msgstr "We couldn't save your profile. Try again."
+msgctxt "3r-8pk"
+msgid "We couldn’t save your profile. Try again."
+msgstr "We couldn’t save your profile. Try again."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
@@ -184,9 +184,9 @@ msgid "Go to Zoonk and log in again."
 msgstr "Go to Zoonk and log in again."
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
-msgctxt "cUktz7"
-msgid "That link didn't work"
-msgstr "That link didn't work"
+msgctxt "-qGEan"
+msgid "That link didn’t work"
+msgstr "That link didn’t work"
 
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
@@ -199,9 +199,9 @@ msgid "The link may be old or mistyped."
 msgstr "The link may be old or mistyped."
 
 #: src/app/global-not-found.tsx
-msgctxt "qFSQAX"
-msgid "This page isn't here"
-msgstr "This page isn't here"
+msgctxt "d12dsY"
+msgid "This page isn’t here"
+msgstr "This page isn’t here"
 
 #. The link shows only the word "Zoonk", so keep "Zoonk" as a separate word, with no ending or particle attached.
 #: src/components/auth-frame.tsx
@@ -275,9 +275,9 @@ msgid "It picks up where you left off in your {goal} plan."
 msgstr "It picks up where you left off in your {goal} plan."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "-tRdY4"
-msgid "You've started it. Your {goal} plan is right where you left it."
-msgstr "You've started it. Your {goal} plan is right where you left it."
+msgctxt "Ok9D8H"
+msgid "You’ve started it. Your {goal} plan is right where you left it."
+msgstr "You’ve started it. Your {goal} plan is right where you left it."
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "YWH7h9"
@@ -350,9 +350,9 @@ msgid "Below you can change the country your lessons are about."
 msgstr "Below you can change the country your lessons are about."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "ejo0Qg"
-msgid "Below you can start a short practice call whenever you're ready."
-msgstr "Below you can start a short practice call whenever you're ready."
+msgctxt "PX5SPX"
+msgid "Below you can start a short practice call whenever you’re ready."
+msgstr "Below you can start a short practice call whenever you’re ready."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "c7OWI5"
@@ -395,9 +395,9 @@ msgid "Below you can say again the words that were hard to pronounce."
 msgstr "Below you can say again the words that were hard to pronounce."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "BXdAAo"
-msgid "I've put the change to your plan below. Nothing changes until you apply it."
-msgstr "I've put the change to your plan below. Nothing changes until you apply it."
+msgctxt "xgEEN0"
+msgid "I’ve put the change to your plan below. Nothing changes until you apply it."
+msgstr "I’ve put the change to your plan below. Nothing changes until you apply it."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "cVQNWB"

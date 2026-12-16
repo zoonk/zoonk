@@ -555,7 +555,7 @@
         }
       }
     },
-    "%@ hasn't moved." : {
+    "%@ hasn’t moved." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4719,7 +4719,7 @@
         }
       }
     },
-    "A text box for a regular expression, tested live against examples that should and shouldn't match." : {
+    "A text box for a regular expression, tested live against examples that should and shouldn’t match." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6078,7 +6078,7 @@
         }
       }
     },
-    "Can't read this formula." : {
+    "Can’t read this formula." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6136,7 +6136,7 @@
         }
       }
     },
-    "Can't read what comes after “%@”." : {
+    "Can’t read what comes after “%@”." : {
       "comment" : "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.",
       "localizations" : {
         "de" : {
@@ -6601,7 +6601,7 @@
         }
       }
     },
-    "doesn't match" : {
+    "doesn’t match" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6659,7 +6659,7 @@
         }
       }
     },
-    "Don't repeat a repeating group" : {
+    "Don’t repeat a repeating group" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7356,7 +7356,7 @@
         }
       }
     },
-    "For comparison, at %@ it's %@." : {
+    "For comparison, at %@ it’s %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7367,7 +7367,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "For comparison, at %1$@ it's %2$@."
+            "value" : "For comparison, at %1$@ it’s %2$@."
           }
         },
         "es" : {
@@ -12381,7 +12381,7 @@
         }
       }
     },
-    "There's no %@ in this task. Use %@." : {
+    "There’s no %@ in this task. Use %@." : {
       "comment" : "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.",
       "localizations" : {
         "de" : {
@@ -12393,7 +12393,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "There's no %1$@ in this task. Use %2$@."
+            "value" : "There’s no %1$@ in this task. Use %2$@."
           }
         },
         "es" : {

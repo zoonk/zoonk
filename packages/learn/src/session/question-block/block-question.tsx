@@ -310,7 +310,7 @@ export function BlockQuestionActions({
             disabled={checking}
             onPress={() => void props.run.submit(NOT_SURE, { sender: "notSure" })}
           >
-            {noGuessing ? t("I'm not sure") : netScored && t("Leave blank")}
+            {noGuessing ? t("I’m not sure") : netScored && t("Leave blank")}
           </QuestionDontKnow>
         )
       }
