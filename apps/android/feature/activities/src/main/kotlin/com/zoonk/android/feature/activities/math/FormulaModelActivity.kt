@@ -51,6 +51,7 @@ import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.TOGGLE_SHAPE
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -170,12 +171,15 @@ private fun FormulaModelBoard(
                 },
             formatX = formatX,
         )
-        view.baseline?.let { ModelLegend(it.kind) }
+        view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val drives = formatOutput(charted, view.chartedNow)
             fields.variables.forEach { variable ->
                 val value = sliders[variable.name] ?: variable.initial
                 val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
+                val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
+                val current = formatInput(value)
+                val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
                     trackModifier =
                         if (variable.name == axis.name) {
@@ -189,8 +193,8 @@ private fun FormulaModelBoard(
                     label = variable.label,
                     range = SnapRange(variable.min, variable.max, variable.step),
                     value = value,
-                    valueLabel = formatInput(value),
-                    valueText = stringResource(R.string.activities_math_formula_slider_value, formatInput(value), charted.label, drives),
+                    valueLabel = reading,
+                    valueText = stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives),
                     onValueChange = { update(sliders + (variable.name to it), events) },
                     disabled = props.isLocked,
                 ) {
@@ -256,7 +260,7 @@ private fun description(
         when {
             fields.events.isNullOrEmpty() -> null
             view.activeLabels.isEmpty() -> stringResource(R.string.activities_math_formula_no_what_ifs)
-            else -> stringResource(R.string.activities_math_formula_what_ifs_on, view.activeLabels.joinToString(", "))
+            else -> stringResource(R.string.activities_math_formula_what_ifs_on, formatList(view.activeLabels, currentLocale()))
         },
         *readouts
             .map {
@@ -320,11 +324,19 @@ private fun OutputReadouts(readouts: List<Readout>) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { readout ->
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            readout.output.label,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (readout.isPrimary && readouts.size > 1) {
+                                val accent = MaterialTheme.zoonk.vizAccent
+                                Canvas(Modifier.size(width = 16.dp, height = 8.dp)) {
+                                    drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
+                                }
+                            }
+                            Text(
+                                readout.output.label,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                         ActivityReadout(
                             readout.value,
                             color = if (readout.isPrimary) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.onSurface,
@@ -373,7 +385,6 @@ private fun FormulaChart(
     val density = LocalDensity.current
     val minDelta = with(density) { MIN_DELTA.toPx() }
 
-    // The readouts and sliders name both values, so the chart repeats neither as an axis title.
     ActivityPlot(
         xDomain = axis.min..axis.max,
         yDomain = view.yDomain,
@@ -406,7 +417,10 @@ private fun FormulaChart(
 }
 
 @Composable
-private fun ModelLegend(kind: BaselineKind) {
+private fun ModelLegend(
+    kind: BaselineKind,
+    activeLabels: List<String>,
+) {
     val accent = MaterialTheme.zoonk.vizAccent
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FlowRow(
@@ -416,15 +430,13 @@ private fun ModelLegend(kind: BaselineKind) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         LegendItem(
-            stringResource(
-                if (kind ==
-                    BaselineKind.WhatIf
-                ) {
-                    R.string.activities_math_formula_with_what_ifs
-                } else {
-                    R.string.activities_math_formula_now
-                },
-            ),
+            if (kind ==
+                BaselineKind.WhatIf
+            ) {
+                formatList(activeLabels, currentLocale())
+            } else {
+                stringResource(R.string.activities_math_formula_now)
+            },
         ) {
             drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
         }

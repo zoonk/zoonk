@@ -256,13 +256,12 @@ private fun WeekReadouts(recap: WeeklyRecap) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Readout(formatMinutes(recap.week.minutes.toInt(), locale), style = MaterialTheme.typography.displaySmall)
+            Readout(formatMinutes(recap.week.minutes.toInt(), locale))
             if (minutes > 0) Gain(stringResource(R.string.recap_time_more, formatMinutes(minutes, locale)))
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Readout(
                 pluralStringResource(R.plurals.recap_questions_count, asked, formatNumber(asked.toDouble(), locale)),
-                style = MaterialTheme.typography.displaySmall,
             )
             if (minutes <= 0 &&
                 questions > 0

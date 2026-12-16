@@ -30,7 +30,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 fun Readout(
     text: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.headlineSmall,
+    style: TextStyle = MaterialTheme.typography.displayMedium,
     textAlign: TextAlign? = null,
 ) {
     Text(text = readout(text, unitStyle(style)), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
@@ -42,7 +42,7 @@ fun Readout(
     text: String,
     strong: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.headlineSmall,
+    style: TextStyle = MaterialTheme.typography.displayMedium,
 ) {
     val unit = unitStyle(style).copy(fontWeight = FontWeight.Medium)
     val at = text.indexOf(strong)

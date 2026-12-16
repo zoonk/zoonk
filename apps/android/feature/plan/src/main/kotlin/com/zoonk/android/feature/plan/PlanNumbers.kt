@@ -42,7 +42,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.EstimatedScore
@@ -145,7 +144,7 @@ internal fun PreparationDetails(
         if (forExam) PreparationLabel(stringResource(R.string.plan_study_progress))
         Readout(
             if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
-            style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
+            style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayMedium,
         )
         Meter(share.toFloat())
     }
@@ -179,7 +178,7 @@ private fun EstimatedScoreBlock(
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PreparationLabel(stringResource(R.string.plan_estimated_score))
-        Text(scoreRange(score.low, score.high, score.scale), style = MaterialTheme.typography.headlineMedium.withTabularFigures())
+        Readout(scoreRange(score.low, score.high, score.scale))
         MetaLine(estimateSource(score, mocks))
     }
 }

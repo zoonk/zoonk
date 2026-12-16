@@ -79,7 +79,7 @@ export async function LevelProgression({ currentBelt }: { currentBelt: BeltLevel
     <>
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <BigQuantity className="text-5xl">
+          <BigQuantity>
             {t({
               description:
                 "[belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.",

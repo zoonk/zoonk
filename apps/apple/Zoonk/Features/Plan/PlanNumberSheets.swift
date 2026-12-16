@@ -140,7 +140,7 @@ struct PlanStandingSheet: View {
           PreparationLabel(
             Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan"))
         }
-        BigQuantity(text, style: scoreFirst ? .section : .readout)
+        BigQuantity(text, style: scoreFirst ? .section : .momentReadout)
 
         Meter(value: share, fill: .success)
           .accessibilityHidden(true)
