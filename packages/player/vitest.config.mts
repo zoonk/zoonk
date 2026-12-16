@@ -40,7 +40,7 @@ const webHapticsShim = fileURLToPath(
   new URL("src/_test-utils/shims/web-haptics-react.ts", import.meta.url),
 );
 
-const runtimeRoutes = new WeakMap<BrowserContext, Promise<void>>();
+const runtimeRoutes = new WeakMap<BrowserContext, ReturnType<BrowserContext["route"]>>();
 
 const serveLocalRuntimes: BrowserCommand<[]> = ({ context }) => {
   const installed = runtimeRoutes.get(context);

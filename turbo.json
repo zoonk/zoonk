@@ -141,7 +141,7 @@
     },
     "transit": { "dependsOn": ["^transit"] },
     "typecheck": {
-      "dependsOn": ["db:generate", "^typecheck"],
+      "dependsOn": ["db:generate", "transit"],
       "outputs": [".next/types/**", "next-env.d.ts"]
     }
   }
