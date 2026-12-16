@@ -468,10 +468,15 @@ struct SuggestionSheet<Content: View>: View {
         .scrollEdgeEffectHidden(headerCloses, for: .top)
         .onPreferenceChange(SuggestionHeaderCloses.self) { headerCloses = $0 }
     }
-    .onGeometryChange(for: CGFloat.self) {
-      $0.safeAreaInsets.bottom
-    } action: {
-      homeIndicator = $0
+    .background {
+      // Without the keyboard, whose room would shrink the sheet as it opens.
+      Color.clear
+        .onGeometryChange(for: CGFloat.self) {
+          $0.safeAreaInsets.bottom
+        } action: {
+          homeIndicator = $0
+        }
+        .ignoresSafeArea(.keyboard)
     }
     // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
     // plan's suggestion loads, the sheet opens at half the screen.
@@ -484,7 +489,7 @@ struct SuggestionSheet<Content: View>: View {
 
 /// How tall a suggestion sheet's body is, so the sheet takes that height.
 @Observable final class SuggestionSheetSize {
-  /// Without the bar's note, which comes and goes over a body that keeps its opening height.
+  /// Without the bar's note, which comes and goes over a body that keeps its opening insets.
   var height: CGFloat?
   var noteRoom: CGFloat = 0
 }
@@ -493,12 +498,13 @@ struct SuggestionSheet<Content: View>: View {
 /// phone with the main one on top, as every sheet's footer is. A failed answer is the bar's line.
 struct SuggestionSheetBody<Content: View, Actions: View>: View {
   var note: BarNote?
-  /// An editor keeps its opening height: resizing for the keyboard changes the insets again.
-  var tracksHeight = true
+  /// An editor keeps its opening insets, which the keyboard changes, and grows only with its words.
+  var tracksInsets = true
   @ViewBuilder let content: Content
   @ViewBuilder let actions: Actions
 
   @Environment(SuggestionSheetSize.self) private var size: SuggestionSheetSize?
+  @State private var insets: CGFloat?
 
   var body: some View {
     let noteRoom = size?.noteRoom ?? 0
@@ -515,23 +521,32 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       .listMarginsPadding()
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
-    .onScrollGeometryChange(for: CGFloat?.self) { geometry in
+    .onScrollGeometryChange(for: BodyRoom?.self) { geometry in
       if !isNoteMeasured
-        || !tracksHeight
+        || !tracksInsets
           && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
       {
         return nil
       }
-      return geometry.contentSize.height + geometry.contentInsets.top
-        + geometry.contentInsets.bottom - noteRoom
-    } action: { _, height in
-      if let height, tracksHeight || size?.height == nil { size?.height = height }
+      return BodyRoom(
+        content: geometry.contentSize.height,
+        insets: geometry.contentInsets.top + geometry.contentInsets.bottom - noteRoom)
+    } action: { _, room in
+      guard let room else { return }
+      let kept = tracksInsets ? room.insets : insets ?? room.insets
+      insets = kept
+      size?.height = room.content + kept
     }
     .bottomBar(note: note) {
       actions
     }
     .onPreferenceChange(BarNoteRoomKey.self) { size?.noteRoom = $0 }
   }
+}
+
+private struct BodyRoom: Equatable {
+  let content: CGFloat
+  let insets: CGFloat
 }
 
 extension SuggestionSheetBody where Actions == EmptyView {
