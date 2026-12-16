@@ -33,7 +33,7 @@ async function findProblems({
       scene,
     });
 
-    return data.passed ? [] : data.problems;
+    return data.passed ? [] : ["rejected by the picture check", ...data.problems];
   } catch (error) {
     if (error instanceof DiagramFlawError) {
       return [error.message];

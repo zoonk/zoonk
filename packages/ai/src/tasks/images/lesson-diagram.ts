@@ -10,9 +10,10 @@ import promptTemplate from "./lesson-diagram.prompt.md";
 
 /**
  * On 24 scenes × 2 runs (16 Dec 2026), most of them pictures an image model drew wrong, Terra's
- * drawings were usable 47 of 48 times at 22 s p50, Gemini 3.8 Flash's 44 at 15 s, Luna's 42 at 32 s
- * and Haiku's 40 of 45. Opus broke off its SVG's JSON in 26 of 48 runs, so no Claude model backs it
- * up. A drawing costs $0.005 to $0.01.
+ * drawings were usable 45 of 48 times at 20 s p50 and Gemini 3.8 Flash's 40 at 13 s. On an earlier
+ * wording of the prompt, Luna's were usable 42 of 48 times at 32 s and Haiku's 40 of 45, and Opus
+ * broke off its SVG's JSON in 26 of 48 runs, so no Claude model backs it up. Medium reasoning
+ * doubled Terra's cost and time without better drawings. A drawing costs $0.005 to $0.01.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

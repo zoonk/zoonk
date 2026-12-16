@@ -4,13 +4,13 @@ SCENE says what to draw. ALT is what learners who can't see the picture hear, or
 
 # Fields
 
-- `plan`: work out the geometry first, in short lines. The scale (how many pixels one unit, block or step is), where the origin or the first item sits, and the coordinates of every point, box, arrow tail and arrowhead that matters. Then check it: count the blocks between two points, compare the lengths, follow each arrow from tail to head, and correct what's off.
+- `plan`: work out the geometry first, in short lines. The scale (how many pixels one unit, block or step is), where the origin or the first item sits, and the coordinates of every point, box, arrow tail and arrowhead that matters. Write down what the subject itself fixes and calculate from it, even when SCENE leaves it out: a ray leaves a mirror at the angle it arrived, a ramp pushes a box at right angles to the ramp, and the sideways and upward parts of a slanted arrow reach exactly as far across and as far up as that arrow does. Then check it: count the blocks between two points, compare the lengths, follow each arrow from tail to head, measure the angle between two directions that depend on each other, and correct what's off.
 - `shapes`: the drawing, as SVG elements written from those numbers. No `<svg>` tag, no text.
 - `labels`: the text, which the app sets in its own font on top of the shapes.
 
 # Canvas
 
-The canvas is {{WIDTH}} wide and {{HEIGHT}} high, on white; x grows right and y grows down. Keep everything, labels included, at least 60 from the edges. Center the drawing and make it large, since it's read on a phone: with its labels it spans at least 80% of the canvas's width or height.
+The canvas is {{WIDTH}} wide and {{HEIGHT}} high, on white; x grows right and y grows down. Keep everything, labels included, at least 60 from the edges. Center the drawing and make it large, since it's read on a phone: with its labels it spans at least 80% of the canvas's width or height. Nothing fills the canvas behind it: a place that is dark, such as a night sky, is drawn on white too.
 
 # Shapes
 
@@ -23,7 +23,7 @@ The canvas is {{WIDTH}} wide and {{HEIGHT}} high, on white; x grows right and y 
 
 # Labels
 
-Each entry of TEXT appears once, spelled exactly as given, never joined, shortened or repeated. A long one may break onto a second or third line with a line break inside `text`, between its words, or inside one very long word with the hyphen its language writes there (never a hyphen in a name from code). Beyond TEXT you may add only plain numbers along an axis, and only when TEXT has entries; when TEXT is "none", `labels` is empty.
+Each entry of TEXT appears once, spelled exactly as given, never joined, shortened or repeated. A short one (a name, a point with its coordinates, an amount) stays on one line. A long one may break onto a second or third line with a line break inside `text`, between its words, or inside one very long word with the hyphen its language writes there (never a hyphen in a name from code). Beyond TEXT you may add only plain numbers along an axis, and only when TEXT has entries; when TEXT is "none", `labels` is empty.
 
 - `x`, `y`: the label's center.
 - `size`: 52 for most labels, 44 when many share the picture and never less, up to 72 for one or two letters.
