@@ -24,7 +24,7 @@ async function LocalizedNotFound() {
       <OpenZoonkScreen
         description={t("The link may be old or mistyped.")}
         locale={locale}
-        title={t("This page isn't here")}
+        title={t("This page isn’t here")}
       />
     </div>
   );

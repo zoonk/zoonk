@@ -163,7 +163,7 @@ test("a choice on Today leaves one Undo, which can be retried after a failed sav
     await page.route("**/today", (route) => route.abort(), { times: 1 });
     await undo.click();
 
-    await expect(page.getByText("That didn't save. Try again.")).toBeVisible();
+    await expect(page.getByText("That didn’t save. Try again.")).toBeVisible();
 
     await expect(
       page.getByText(`${SPANISH} is in your plan.`).filter({ visible: true }),

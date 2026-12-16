@@ -70,7 +70,7 @@ export function UploadRequestClient({
       <SuggestionLine>
         {answered ? (
           <SuggestionResult>
-            {t("Thanks. We're reading it now, and your plan will update in a few minutes.")}
+            {t("Thanks. We’re reading it now, and your plan will update in a few minutes.")}
           </SuggestionResult>
         ) : (
           <>
@@ -83,7 +83,7 @@ export function UploadRequestClient({
       {answered ? (
         <SuggestionContent statement>
           <SuggestionResult>
-            {t("Thanks. We're reading it now, and your plan will update in a few minutes.")}
+            {t("Thanks. We’re reading it now, and your plan will update in a few minutes.")}
           </SuggestionResult>
         </SuggestionContent>
       ) : (

@@ -72,17 +72,17 @@ test.describe("A goal sent with the learner's material", () => {
     await send.click();
 
     await expect(
-      page.getByText(`We can't read “${NOTES_TITLE}” anymore. Remove it and add it again.`),
+      page.getByText(`We can’t read “${NOTES_TITLE}” anymore. Remove it and add it again.`),
     ).toBeVisible();
 
-    await expect(attached).toContainText("Can't be read anymore");
+    await expect(attached).toContainText("Can’t be read anymore");
     await expect(goalBox).toHaveValue(words);
 
     await removeNotes.click();
     await pasteInto(goalBox, LONG_NOTES);
 
     await expect(removeNotes).toBeVisible();
-    await expect(attached).not.toContainText("Can't be read");
+    await expect(attached).not.toContainText("Can’t be read");
 
     await send.click();
 
@@ -120,7 +120,7 @@ test.describe("A goal sent with the learner's material", () => {
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
     await expect(material).toBeVisible();
 
     await page.getByRole("button", { name: "Looks right" }).click();
@@ -129,7 +129,7 @@ test.describe("A goal sent with the learner's material", () => {
 
     const setup = page.url();
     await page.goBack();
-    await page.getByRole("button", { name: "Back to What's your goal?" }).click();
+    await page.getByRole("button", { name: "Back to What’s your goal?" }).click();
 
     await expect(goalBox).toHaveValue(words);
     await expect(attached).toContainText(NOTES_TITLE);
@@ -245,7 +245,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
         response.request().postDataJSON().sourceIds.length > 0,
     );
 
-    await page.getByRole("button", { exact: true, name: "Back to What's your goal?" }).click();
+    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
 
     await expect(field).toHaveValue("Why do cells divide?");
 

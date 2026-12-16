@@ -53,7 +53,7 @@ export function JourneySetup({
 
   const body = paused
     ? t("Nothing is planned until you resume it.")
-    : t("Answer them and we'll plan your lessons until you reach your goal.");
+    : t("Answer them and we’ll plan your lessons until you reach your goal.");
 
   const title = stage === "result" ? t("Your test result is ready") : t("Continue your test");
 

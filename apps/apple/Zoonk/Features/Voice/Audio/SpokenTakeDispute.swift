@@ -200,7 +200,7 @@ extension SpokenTakeDispute {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "We couldn't take this answer back. Wait a moment and try “\(String(localized: VerdictBarDispute.label))” again.",
+          "We couldn’t take this answer back. Wait a moment and try “\(String(localized: VerdictBarDispute.label))” again.",
           table: "Voice",
           comment:
             "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label."

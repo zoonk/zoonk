@@ -125,7 +125,7 @@ function CatalogState({ onRetry, status }: { onRetry: () => void; status: "faile
         ))
       ) : (
         <p className="text-muted-foreground flex flex-wrap items-center gap-x-1 py-2 text-sm sm:px-2.5">
-          {t("Couldn't load the list.")}
+          {t("Couldn’t load the list.")}
           <Button onClick={onRetry} type="button" variant="link">
             {t("Try again")}
           </Button>
