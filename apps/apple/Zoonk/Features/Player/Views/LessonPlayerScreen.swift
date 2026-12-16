@@ -512,27 +512,29 @@ private struct LessonPlayerContent: View {
       }
     }
 
-    // iOS 27's toolbar overflow menu shows a Toggle disabled, so the switch is a button whose
-    // speaker says whether sounds are on.
-    Button {
-      store.setSoundsEnabled(!store.soundsEnabled, in: soundSave)
-    } label: {
+    Toggle(
+      isOn: Binding {
+        store.soundsEnabled
+      } set: {
+        store.setSoundsEnabled($0, in: soundSave)
+      }
+    ) {
       Label {
         Text("Sounds", tableName: "Player")
       } icon: {
-        Image(systemName: store.soundsEnabled ? "speaker.wave.2" : "speaker.slash")
+        Image(systemName: "speaker.wave.2")
       }
     }
     .disabled(store.savingSounds)
-    .accessibilityAddTraits(store.soundsEnabled ? [.isToggle, .isSelected] : .isToggle)
 
     if let scripts = store.lesson?.scripts, let other = scripts.other {
-      let isOn = scripts.current == other.code
-
-      // A button for the same reason as Sounds; its mark says whether the lesson shows Latin.
-      Button {
-        store.readInOtherScript(!isOn)
-      } label: {
+      Toggle(
+        isOn: Binding {
+          scripts.current == other.code
+        } set: {
+          store.readInOtherScript($0)
+        }
+      ) {
         Label {
           Text(
             "Latin letters", tableName: "Player",
@@ -540,10 +542,9 @@ private struct LessonPlayerContent: View {
               "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic"
           )
         } icon: {
-          Image(systemName: isOn ? "checkmark" : "textformat")
+          Image(systemName: "textformat")
         }
       }
-      .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
       // An answer being checked comes back in the letters it was sent in, so the switch waits for it.
       .disabled(state.phase == .checking)
     }

@@ -54,13 +54,13 @@ extension View {
   func taskOptions<Actions: View>(
     isShown: Bool = true, label: Text, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(TaskOptionsToolbar(isShown: isShown, label: label, actions: actions()))
+    modifier(TaskOptionsToolbar(isShown: isShown, label: label, actions: actions().menuSwitches()))
   }
 
   func pageOptions<Actions: View>(
     inHeader: Bool, label: Text, @ViewBuilder actions: () -> Actions
   ) -> some View {
-    let items = actions()
+    let items = actions().menuSwitches()
     let menu = Menu {
       items
     } label: {
