@@ -22,7 +22,7 @@ import { getBankTypedParts } from "./_utils/mock-typed-parts";
 import { type MockOptionsView, mockConditionsSchema } from "./mock-contract";
 import { getOptionLastPercent } from "./mock-option-results";
 import { nameOptionAreas } from "./mock-options";
-import { nameMockResult, nameMockShape } from "./mock-result-names";
+import { nameMockShape } from "./mock-result-names";
 
 export type MockOptionsResult =
   | { status: "ready"; view: MockOptionsView }
@@ -91,17 +91,12 @@ export async function getMockOptions({
     subjects: setup.structure?.subjects ?? [],
   });
 
-  const sat = recent.map((mock) => ({
-    result: nameMockResult({ nameOf, result: mock.result }).result,
-    shape: mock.shape,
-  }));
-
   const options = nameOptionAreas({
     nameOf,
     options: setup.options,
     structure: setup.structure,
   }).map((entry) => {
-    const lastPercent = getOptionLastPercent({ mocks: sat, option: entry });
+    const lastPercent = getOptionLastPercent({ mocks: recent, option: entry });
     return lastPercent === undefined ? entry : { ...entry, lastPercent };
   });
 
