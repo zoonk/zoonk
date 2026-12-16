@@ -130,6 +130,7 @@ struct ConversationResultView: View {
         title: LocalizedStringResource(
           "Your calls", table: "Voice", comment: "Past calls and feedback"), icon: nil
       ) {
+        router.speakingShowsCalls = true
         router.open(.speaking)
       }
     }

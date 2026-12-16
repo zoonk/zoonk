@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -67,9 +68,9 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.CallHistory
 import com.zoonk.api.models.CallTime
@@ -89,7 +90,7 @@ fun SpeakingScreen(
     val summary by app.learnerSummary.summary.collectShown()
     if (summary is LoadState.Failed) {
         val scope = rememberCoroutineScope()
-        TabRootScaffold { padding ->
+        PageScaffold(onBack = { navigator.back() }) { padding ->
             LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } }, modifier = Modifier.padding(padding))
         }
         return
@@ -124,6 +125,7 @@ fun SpeakingScreen(
                 calls,
                 past,
                 navigator::open,
+                back = { navigator.back() },
                 retry = { scope.launch { history.refresh() } },
                 more = { app.speaking.more(goal) },
                 route = route,
@@ -139,6 +141,7 @@ internal fun SpeakingHub(
     calls: UnitCalls,
     past: LoadState<CallHistory>,
     open: (AppRoute) -> Unit,
+    back: () -> Unit,
     retry: () -> Unit,
     more: suspend () -> Boolean,
     route: AppRoute.Speaking = AppRoute.Speaking(),
@@ -149,7 +152,10 @@ internal fun SpeakingHub(
     val tasks = (paper.value as? SpeakingRead.Paper)?.paper?.tasks.orEmpty()
     var showAll by rememberSaveable { mutableStateOf(false) }
     val goal = calls.goalId.toString()
-    TabRootScaffold { padding ->
+    PageScaffold(
+        onBack = back,
+        title = { Text(stringResource(R.string.navigation_speaking), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    ) { padding ->
         PageWithSupportingPane(
             modifier = Modifier.padding(padding),
             supportingPane =
