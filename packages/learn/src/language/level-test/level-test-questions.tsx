@@ -79,7 +79,7 @@ function useListeningOuts(): Record<ListeningOut, string> {
     notUnderstood: t({
       description:
         "Button on a listening question, after the learner played the message: they heard it and didn't understand it.",
-      message: "I didn't understand",
+      message: "I didn’t understand",
     }),
     skip: t("Skip"),
   };
@@ -201,6 +201,11 @@ export function LevelTestQuestion({
   const { next } = test;
 
   return isAsked(next) ? (
-    <AskedQuestion key={next.question.id} step={next} test={test} {...props} />
+    <AskedQuestion
+      key={`${test.attemptId}:${next.question.id}`}
+      step={next}
+      test={test}
+      {...props}
+    />
   ) : null;
 }

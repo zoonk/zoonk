@@ -70,7 +70,7 @@ struct LogbookScreen: View {
         case .failed(let error) where error != .unauthorized:
           PageLoadFailure {
             Label {
-              Text("The summary didn't load", tableName: "Session", comment: "Load failed")
+              Text("The summary didn’t load", tableName: "Session", comment: "Load failed")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
             }
@@ -236,7 +236,7 @@ private struct WeeklySummary: View {
           String(
             localized: "\(recap.week.questions) questions", table: "Session",
             comment:
-              "[assessment-count] The week's questions answered, as a big number, such as “106 questions”."
+              "[practice-count] The number of practice or challenge questions outside an exam."
           ))
 
         if recap.comparison.minutes <= 0, recap.comparison.questions > 0 {

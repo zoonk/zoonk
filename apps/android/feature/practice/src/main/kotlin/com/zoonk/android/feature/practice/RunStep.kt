@@ -84,7 +84,6 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.questions.hasPassage
-import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
@@ -684,7 +683,7 @@ internal data class Draft(
 internal fun Draft?.answerFor(
     step: Int,
     question: Question?,
-): Answer? = this?.takeIf { it.step == step && it.itemId == question?.itemId }?.answer ?: question?.initialAnswer
+): Answer? = this?.takeIf { it.step == step && it.itemId == question?.itemId }?.answer
 
 /** A run belongs to the account that started it: another account signing in gets its own. */
 @Composable

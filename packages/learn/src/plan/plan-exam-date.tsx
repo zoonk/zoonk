@@ -180,7 +180,7 @@ export function ExamDateRow() {
           <ListRowContent>
             <ListRowTitle>{t("Exam date")}</ListRowTitle>
           </ListRowContent>
-          <ListRowTrailing>
+          <ListRowTrailing className="font-sans">
             <ExamDateValue examDate={plan.examDate} />
           </ListRowTrailing>
         </ListRowBody>

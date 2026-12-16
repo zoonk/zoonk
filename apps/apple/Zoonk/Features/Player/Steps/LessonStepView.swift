@@ -38,7 +38,7 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.taggedSummary)
+        openingMap: store.lesson?.openingMap)
     case .explanation(let content):
       ExplanationStepView(step: step, content: content, part: part)
     case .workedExample(let content):
@@ -146,7 +146,6 @@ struct LessonStepContext {
 
 private struct HookStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   let step: LessonStep
   let content: HookContent
@@ -180,7 +179,7 @@ private struct HookStepView: View {
     if content.asksGuess, let question = content.question {
       Chip(
         Text(
-          "Just a guess, it doesn't count", tableName: "Player",
+          "Just a guess, it doesn’t count", tableName: "Player",
           comment:
             "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
         ),
@@ -200,9 +199,7 @@ private struct HookStepView: View {
       }
 
       if showsOpeningMap, let openingMap {
-        // A large screen centers it in the room under the scene; a phone keeps it under the text.
         LessonOpeningMap(summary: openingMap)
-          .frame(maxHeight: horizontalSizeClass == .regular ? .infinity : nil)
       }
     }
   }
@@ -213,7 +210,8 @@ private struct HookStepView: View {
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
-        isChecked: context.result != nil,
+        isChecked: context.result?.checked == true,
+        pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
         isGuess: true
       ) { context.select(.hookGuess(optionId: $0)) }
@@ -284,7 +282,6 @@ struct ExplanationStepView: View {
 /// learner's page, right above the button that shows the next one.
 struct WorkedExampleStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.legibilityWeight) private var legibilityWeight
 
   let step: LessonStep
   let content: WorkedExampleContent
@@ -322,7 +319,7 @@ struct WorkedExampleStepView: View {
     NumberedRows(Array(content.steps.prefix(shown)), divided: false) { solved in
       LessonTextBlocks(solved.text)
       if let math = solved.math {
-        Text(LessonMath.typeset(math), legibility: legibilityWeight)
+        DisplayFormula(inline: LessonMath.typeset(math))
       }
     }
     .announcesStatus(newestStep)
@@ -383,7 +380,8 @@ private struct CheckStepView: View {
             picture: step.optionPictures[$0.id])
         },
         selectedId: context.answer.flatMap { if case .check(let id) = $0 { id } else { nil } },
-        isChecked: context.result != nil,
+        isChecked: context.result?.checked == true,
+        pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
         picturesPending: step.imagePending
       ) { context.select(.check(optionId: $0)) }
@@ -582,7 +580,7 @@ private struct SpokenAnswerStepView: View {
     case .cantAnswer:
       // Only where nothing leaves this screen out, such as the mistakes notebook.
       if recording.input == nil {
-        Text("This device can't record your voice.", tableName: "Player")
+        Text("This device can’t record your voice.", tableName: "Player")
           .foregroundStyle(.mutedForeground)
       }
     case .listen:
@@ -611,7 +609,7 @@ private struct SpokenAnswerStepView: View {
         if mode == .speak {
           Label {
             Text(
-              "I can't talk now", tableName: "Player"
+              "I can’t talk now", tableName: "Player"
             )
           } icon: {
             Image(systemName: "mic.slash")

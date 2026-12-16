@@ -105,7 +105,7 @@ function CriteriaStep({ feedback, typed }: { feedback: SpeakingMockFeedback; typ
         <StepTitle>{t("By criterion")}</StepTitle>
         {typed && (
           <StepDetail>
-            {t("You typed all your answers, so we didn't score pronunciation.")}
+            {t("You typed all your answers, so we didn’t score pronunciation.")}
           </StepDetail>
         )}
       </StepHeader>
@@ -176,7 +176,7 @@ function NoScoreStep() {
   return (
     <StepCard>
       <StepTitle>{t("This mock has no score")}</StepTitle>
-      <StepDetail>{t("Try another one when you're ready.")}</StepDetail>
+      <StepDetail>{t("Try another one when you’re ready.")}</StepDetail>
     </StepCard>
   );
 }
@@ -231,7 +231,7 @@ export function SpeakingMockResult({
             <>
               {onTryAgain && (
                 <TryCallAgain
-                  hint={t("Your mock opens as soon as it's ready.")}
+                  hint={t("Your mock opens as soon as it’s ready.")}
                   kind="speakingMock"
                   onTryAgain={onTryAgain}
                 >

@@ -3,7 +3,7 @@
     <!-- The name of the app's notification channel in Android's settings. -->
     <string name="reminders_channel_name">Study reminders</string>
     <!-- Under the channel's name in Android's settings. -->
-    <string name="reminders_channel_description">One reminder a day, if you haven\'t studied yet.</string>
+    <string name="reminders_channel_description">One reminder a day, if you haven’t studied yet.</string>
     <string name="reminders_remind_me">Remind me</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Notifications are off for Zoonk.</string>
@@ -11,7 +11,7 @@
     <string name="reminders_open_settings">Open Settings</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">Allow notifications?</string>
-    <string name="reminders_permission_body">Zoonk sends one reminder a day, if you haven\'t studied yet.</string>
+    <string name="reminders_permission_body">Zoonk sends one reminder a day, if you haven’t studied yet.</string>
     <string name="reminders_permission_continue">Continue</string>
     <string name="reminders_not_now">Not now</string>
     <!-- The title of the clock that changes the reminder's time. -->
@@ -32,8 +32,8 @@
     <string name="reminders_this_device">This device</string>
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Use this device</string>
-    <string name="reminders_quiet">Paused while you\'re away. Studying turns them back on.</string>
-    <string name="reminders_save_failed">That didn\'t save. Try again.</string>
+    <string name="reminders_quiet">Paused while you’re away. Studying turns them back on.</string>
+    <string name="reminders_save_failed">That didn’t save. Try again.</string>
     <!-- Under the time a study reminder goes out: how often it does. -->
     <string name="reminders_every_day">Every day</string>
 </resources>

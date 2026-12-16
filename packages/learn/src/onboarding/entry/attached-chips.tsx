@@ -93,7 +93,7 @@ function useChipState(item: StartAttachment): string | null {
     return t({
       description:
         "Read by screen readers after the name of an attached file that's gone, so it must be added again.",
-      message: "Can't be read anymore",
+      message: "Can’t be read anymore",
     });
   }
 
@@ -215,12 +215,12 @@ function MissingLine({ items }: { items: StartAttachment[] }) {
     ? t({
         description:
           "Under the learner's attached material when several items sent with their goal can't be read anymore.",
-        message: "We can't read some of your files anymore. Remove them and add them again.",
+        message: "We can’t read some of your files anymore. Remove them and add them again.",
       })
     : t({
         description:
           "Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like \"Cell cycle.pdf\".",
-        message: "We can't read “{title}” anymore. Remove it and add it again.",
+        message: "We can’t read “{title}” anymore. Remove it and add it again.",
         values: { title: only.title || t("Your text") },
       });
 }
@@ -240,12 +240,12 @@ export function useNoWordsHint() {
       ? t({
           description:
             "Under the learner's attached material when nothing could be read on several of their files, like blurry photos of notes. The files are marked in red above.",
-          message: "We couldn't read these files. Try sharper photos or paste the text.",
+          message: "We couldn’t read these files. Try sharper photos or paste the text.",
         })
       : t({
           description:
             'Under the learner\'s attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like "Notes.jpg".',
-          message: "We couldn't read “{title}”. Try a sharper photo or paste the text.",
+          message: "We couldn’t read “{title}”. Try a sharper photo or paste the text.",
           values: { title: only.title || t("Your text") },
         });
   };

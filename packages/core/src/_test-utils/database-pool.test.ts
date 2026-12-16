@@ -1,5 +1,7 @@
+import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { createDatabasePool } from "../../../db/src/pool";
+import { withOneFreeConnection } from "./one-free-connection";
 
 const ACQUISITION_DEADLINE_MS = 12_000;
 
@@ -89,5 +91,41 @@ describe(createDatabasePool, () => {
       held.forEach((client) => client.release());
       await pool.end();
     }
+  });
+});
+
+describe("a write's transaction", () => {
+  it("waits for a busy pool as long as a read does, instead of losing the write", async () => {
+    const outcome = await withOneFreeConnection(async () => {
+      const held = Promise.withResolvers<null>();
+      const released = Promise.withResolvers<null>();
+
+      const lastConnection = prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT 1`;
+        held.resolve(null);
+        await released.promise;
+      });
+
+      await held.promise;
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+      try {
+        const write = Promise.allSettled([
+          prisma.$transaction((tx) => tx.$queryRaw`SELECT 1 AS ok`),
+        ]);
+
+        await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+        vi.advanceTimersByTime(8000);
+        vi.useRealTimers();
+        released.resolve(null);
+        return await write;
+      } finally {
+        vi.useRealTimers();
+        released.resolve(null);
+        await lastConnection;
+      }
+    });
+
+    expect(outcome).toStrictEqual([{ status: "fulfilled", value: [{ ok: 1 }] }]);
   });
 });

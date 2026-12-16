@@ -9,8 +9,10 @@ import { useId } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { AnswerPair } from "../_components/answer-pair";
 import { DetailsDrawer } from "../_components/details-drawer";
+import { FeedbackLine } from "../_components/feedback-line";
 import { PageSectionTitle } from "../_components/page";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
+import { STATEMENT_SIDES } from "../questions/_utils/statement-answer";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemLine, ItemStem, ItemText } from "../questions/item-text";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
@@ -25,10 +27,6 @@ export function useReviewedAnswers(): ReviewedAnswer[] {
   return duel.state.completion?.checkpoint?.answers ?? checkpoint.result?.answers ?? [];
 }
 
-function mutedLabel(words: React.ReactNode) {
-  return <span className="text-muted-foreground">{words}</span>;
-}
-
 function ReviewAnswer({
   answer,
   question,
@@ -36,14 +34,13 @@ function ReviewAnswer({
   answer: ReviewedAnswer;
   question: CheckpointQuestion;
 }) {
-  const t = useExtracted();
   const { checkpoint } = useCheckpointScreen();
   const { answerLabel } = useTrueFalseLabels(checkpoint.trueFalseLabels);
   const answerLine = useAnswerLine(checkpoint.trueFalseLabels);
 
   const labels =
     question.format === "trueFalse"
-      ? [answerLabel(true), answerLabel(false)]
+      ? STATEMENT_SIDES.map((side) => answerLabel(side))
       : (question.options ?? []);
 
   const options = getReviewedOptions({
@@ -92,10 +89,9 @@ function ReviewAnswer({
 
   return (
     <p className="text-sm">
-      {t.rich("<label>Right answer:</label> <answer></answer>", {
-        answer: () => rightAnswer,
-        label: mutedLabel,
-      })}
+      <FeedbackLine kind="rightAnswer" labelClassName="text-muted-foreground">
+        {rightAnswer}
+      </FeedbackLine>
     </p>
   );
 }

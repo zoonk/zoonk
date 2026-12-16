@@ -97,6 +97,9 @@ struct MistakePracticeScreen: View {
       await read()
     }
     .trackQuestionTime($shownAt)
+    .onReconnect {
+      if finishFailures > 0, !isFinishing { Task { await finish() } }
+    }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true
@@ -302,7 +305,7 @@ struct MistakePracticeScreen: View {
         }
       }
     case .answering, .checking, .answerFailed, .feedback:
-      let answer = step.question?.answerToSubmit(draft)
+      let answer = draft?.complete
       if case .answerFailed(let sent) = state.phase {
         PracticeSaveError(
           failures: state.saveFailures, onReport: { showsSaveReport = true },
@@ -430,7 +433,7 @@ struct MistakePracticeScreen: View {
         SaveFailureNotice(
           failures: finishFailures,
           firstMessage: LocalizedStringResource(
-            "We couldn't mark it done. Check your connection.", table: "Practice",
+            "We couldn’t mark it done. Check your connection.", table: "Practice",
             comment:
               "Under \"Already fixed\" when marking the day's practice done didn't reach the server."
           )
@@ -472,14 +475,14 @@ struct MistakePracticeScreen: View {
       SaveFailureNotice(
         failures: finishFailures,
         firstMessage: LocalizedStringResource(
-          "We couldn't mark it done. Check your connection.", table: "Practice",
+          "We couldn’t mark it done. Check your connection.", table: "Practice",
           comment:
             "Under \"Already fixed\" when marking the day's practice done didn't reach the server.")
       ) { showsSaveReport = true }
     } else {
       PracticeResultTitle(
         title: LocalizedStringResource(
-          "Your practice isn't saved yet", table: "Practice",
+          "Your practice isn’t saved yet", table: "Practice",
           comment:
             "Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet."
         ),

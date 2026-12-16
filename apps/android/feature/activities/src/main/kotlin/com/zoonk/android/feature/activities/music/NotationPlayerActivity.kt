@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -28,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +43,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
@@ -109,7 +114,12 @@ private fun NotationPlayerActivity(props: ActivityProps) {
 
         NotationStaff(tune, showsTab, Modifier.semantics { contentDescription = outline }, playing = { playback.playing })
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             PlayButton(playback.isPlaying, enabled = tune.hasMusic) {
                 if (playback.isPlaying) playback.stop() else playback.play(tune, tempo)
             }
@@ -132,10 +142,11 @@ private fun ViewToggle(
     val label = stringResource(R.string.activities_music_show_as)
     val views = listOf(false to R.string.activities_music_staff, true to R.string.activities_music_tab)
 
-    SingleChoiceSegmentedButtonRow(Modifier.semantics { contentDescription = label }) {
+    SingleChoiceSegmentedButtonRow(Modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Max).semantics { contentDescription = label }) {
         views.forEachIndexed { index, (isTab, text) ->
             SegmentedButton(
                 selected = showsTab == isTab,
+                modifier = Modifier.fillMaxHeight(),
                 onClick = { if (showsTab != isTab) onChange(isTab) },
                 shape =
                     SegmentedButtonDefaults.itemShape(
@@ -146,7 +157,7 @@ private fun ViewToggle(
                                 .RoundedCornerShape(com.zoonk.android.ui.theme.ZoonkRadius.md),
                     ),
             ) {
-                Text(stringResource(text))
+                Text(stringResource(text), textAlign = TextAlign.Center)
             }
         }
     }
@@ -175,24 +186,27 @@ private fun PlaybackProgress(
     bars: Int,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LinearProgressIndicator(
-            progress = { if (bar == null || bars == 0) 0f else (bar + 1f) / bars },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clearAndSetSemantics {},
-            color = MaterialTheme.zoonk.vizSecondary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
+    val style = MaterialTheme.typography.labelMedium.withTabularFigures()
+    val total = pluralStringResource(R.plurals.activities_music_bars, bars, bars)
+    val last = stringResource(R.string.activities_music_bar_of, bars, bars)
+    val measurer = rememberTextMeasurer()
+    val minimum = maxOf(measurer.measure(total, style).size.width, measurer.measure(last, style).size.width)
+    Column(modifier.widthIn(min = with(LocalDensity.current) { minimum.toDp() }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.fillMaxWidth().height(6.dp)) {
+            LinearProgressIndicator(
+                progress = { if (bar == null || bars == 0) 0f else (bar + 1f) / bars },
+                modifier = Modifier.matchParentSize().clearAndSetSemantics {},
+                color = MaterialTheme.zoonk.vizSecondary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
+        }
         Text(
-            if (bar == null) {
-                pluralStringResource(R.plurals.activities_music_bars, bars, bars)
-            } else {
-                stringResource(R.string.activities_music_bar_of, bar + 1, bars)
-            },
+            if (bar == null) total else stringResource(R.string.activities_music_bar_of, bar + 1, bars),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+            style = style,
         )
     }
 }

@@ -45,7 +45,8 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.onboarding.setup.savedResult
-import com.zoonk.android.feature.onboarding.setup.skillName
+import com.zoonk.android.feature.plan.CEFR_LEVELS
+import com.zoonk.android.feature.plan.RANGE_SKILLS
 import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -58,7 +59,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanPlacementTest
@@ -383,11 +383,11 @@ private fun LevelRanges(
         val setsStart = key == startingSkill && range != null
         val description =
             if (setsStart) {
-                stringResource(if (key == READING) R.string.placementtest_reading_start else R.string.placementtest_listening_start)
+                stringResource(if (key == "reading") R.string.placementtest_reading_start else R.string.placementtest_listening_start)
             } else {
                 null
             }
-        LevelRow(skillName(skill), label, range == null, description) {
+        LevelRow(stringResource(skill), label, range == null, description) {
             if (range != null) RangeMeter(range, if (setsStart) startLevel else null)
         }
     }
@@ -401,7 +401,7 @@ private fun RangeMeter(
     Box(contentAlignment = Alignment.Center) {
         LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value))
         if (start != null) {
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 CEFR_LEVELS.forEach { band ->
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         if (band == start) {
@@ -424,14 +424,3 @@ private fun RangeMeter(
         }
     }
 }
-
-private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
-
-private const val READING = "reading"
-private const val LISTENING = "listening"
-
-private val RANGE_SKILLS =
-    listOf(
-        READING to LanguageLevelTestResultLevelsInner.Skill.READING,
-        LISTENING to LanguageLevelTestResultLevelsInner.Skill.LISTENING,
-    )

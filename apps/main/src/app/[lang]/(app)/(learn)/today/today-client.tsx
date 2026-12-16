@@ -125,6 +125,10 @@ function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }
   return { next: came?.from === read ? came.next : read, onNext };
 }
 
+function opensUpNext(stop: GoalStop): boolean {
+  return Boolean(stop.hold) || (stop.kind === "mock" && stop.status === "todo");
+}
+
 /**
  * A written lesson, or one under way, opens its own page at once, which starts it there. One a limit
  * holds opens Up next, which says when more come back.
@@ -142,7 +146,7 @@ function toStopOpen({
 }): StopOpen {
   const { goal } = today;
 
-  if (stop.hold) {
+  if (opensUpNext(stop)) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
@@ -183,7 +187,7 @@ export function TodayClient({
           ? next.set.stops.find((item) => item.key === stopKey)
           : null;
 
-      if (stop?.hold) {
+      if (stop && opensUpNext(stop)) {
         router.push(getSessionHref({ goalId, limit: null, stopKey }));
         return Promise.resolve(true);
       }

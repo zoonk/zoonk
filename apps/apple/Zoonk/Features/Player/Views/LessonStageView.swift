@@ -72,7 +72,7 @@ struct LessonStageView: View {
     if state.checkFailed {
       return BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Player"))
+          "We couldn’t check your answer this time. Try again.", table: "Player"))
     }
 
     if isCheckSlow, state.phase == .checking {
@@ -161,17 +161,16 @@ struct LessonStageView: View {
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
         let recap = state.recap
-        let map = store.lesson?.taggedSummary
+        let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
-        let opensWithMap = step.opensLesson && map != nil
         let isUnsupported = step.kind == .unsupported
         let bankAtBottom = spread == nil && step.keepsBankAtBottom(spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
             ScrollViewReader { scroll in
-              LessonPage(store: store, fillsHeight: opensWithMap) {
+              LessonPage(store: store) {
                 LessonNotice(state: state, store: store)
 
                 VStack(alignment: .leading, spacing: 20) {
@@ -205,9 +204,7 @@ struct LessonStageView: View {
           }
 
           ScrollViewReader { scroll in
-            LessonPage(
-              store: store, fillsHeight: bankAtBottom || (spread == nil && opensWithMap)
-            ) {
+            LessonPage(store: store, fillsHeight: bankAtBottom) {
               if spread == nil {
                 LessonNotice(state: state, store: store)
               }
@@ -239,7 +236,8 @@ struct LessonStageView: View {
               {
                 LessonSpokenWordsView(
                   heard: heard, language: content.language,
-                  transcript: state.currentResult?.answerText)
+                  transcript: state.currentResult?.answerText,
+                  take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
               if spread == nil, offersDidntGetIt {
@@ -441,7 +439,7 @@ extension LessonPlayerState.Notice {
     switch self {
     case .answerNotSaved:
       String(
-        localized: "Your answer here didn't save. Answer it again to finish the lesson.",
+        localized: "Your answer here didn’t save. Answer it again to finish the lesson.",
         table: "Player")
     case .pictureReady:
       String(
@@ -518,7 +516,7 @@ struct LessonActionBar: View {
           store.dontKnow()
         } label: {
           Text(
-            "I don't know yet", tableName: "Player"
+            "I don’t know yet", tableName: "Player"
           )
         }
         // Main's `QuestionDontKnow`: tighter on a phone, so Check keeps the larger part of the row.
@@ -788,7 +786,16 @@ private struct LessonNotice: View {
   let store: LessonPlayerStore
 
   var body: some View {
-    if let quickCheck = state.quickCheckProgress {
+    if let step = state.currentStep, store.refusedSteps.contains(step.id), state.notice == nil {
+      let message = [
+        String(localized: "An answer wasn’t saved.", table: "Mock"),
+        String(localized: "This question comes back at the end of the lesson", table: "Player"),
+      ].joined(separator: " ")
+      Label(message, systemImage: "icloud.slash")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .announcesStatus(message)
+    } else if let quickCheck = state.quickCheckProgress {
       Chip(
         Text(
           "Quick check · \(quickCheck.current) of \(quickCheck.total)", tableName: "Player"),

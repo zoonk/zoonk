@@ -340,7 +340,7 @@ struct QuestionBlockView: View {
     let question = run.question
     let checked = graded(phase) != nil
     let accepts = phase.acceptsAnswer
-    let answer = question?.answerToSubmit(run.draft)
+    let answer = run.draft?.complete
 
     PracticeActionRow {
       if !checked {

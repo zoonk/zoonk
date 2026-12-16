@@ -36,7 +36,7 @@ struct PlanSlotCard<Content: View, Actions: View>: View {
       VStack(alignment: .leading, spacing: 8) {
         words
 
-        ButtonRow(wraps: true, fills: true) {
+        ButtonRow(wraps: true) {
           actions
         }
         .buttonStyle(.outline)

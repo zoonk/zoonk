@@ -1,9 +1,15 @@
 package com.zoonk.android.ui.richtext
 
-import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 private val ENGLISH =
     MathWords(
@@ -20,6 +26,25 @@ private val ENGLISH =
         hat = { "$it hat" },
         tilde = { "$it tilde" },
         vector = { "vector $it" },
+        boxed = { "$it in a box" },
+        cancelled = { "$it crossed out" },
+        underlined = { "$it underlined" },
+        actuarial = { "$it with a top and right rule" },
+        choose = { value, base -> "$value choose $base" },
+        above = { value, base -> "$value above $base" },
+        below = { value, base -> "$value below $base" },
+        overbrace = { "brace above $it" },
+        underbrace = { "brace below $it" },
+        unknown = "unknown symbol",
+        floor = "floor of",
+        ceiling = "ceiling of",
+        either = "or",
+        both = "and",
+        xor = "exclusive or",
+        therefore = "therefore",
+        because = "because",
+        arrow = "right arrow",
+        modulo = "modulo",
     )
 
 private const val GAP = "\u00A0"
@@ -27,17 +52,55 @@ private const val GAP = "\u00A0"
 class LessonMathTest {
     private fun math(latex: String) = typesetMath(latex, ENGLISH)
 
+    @Test
+    fun marksOnlyTheSignificantDigitAndTheCancelledFactors() {
+        val number = math("0.0000000000\\underline{5}3").text
+        val digit = number.spanStyles.single { it.item.textDecoration == TextDecoration.Underline }
+        assertEquals("5", number.text.substring(digit.start, digit.end))
+
+        val fraction = math("\\frac{\\cancel{2} \\cdot 3}{\\bcancel{2} \\cdot 5}").text
+        val marks = fraction.getStringAnnotations(MATH_MARK, 0, fraction.length)
+        assertEquals(listOf("cancel", "bcancel"), marks.map { it.item })
+        assertEquals(listOf("2", "2"), marks.map { fraction.text.substring(it.start, it.end) })
+    }
+
+    @Test
+    fun keepsOneBoxAroundAShortEquationWhenItsOperatorSpacesBecomeNonbreaking() {
+        val equation = math("\\boxed{x = 5}").text
+        val box = equation.getStringAnnotations(MATH_MARK, 0, equation.length).single()
+        assertEquals("x$GAP=${GAP}5", equation.text.substring(box.start, box.end).trim())
+    }
+
+    @Test
+    fun keepsAWordLabelAndItsBaseTogetherBetweenSpokenPhrases() {
+        val line =
+            buildAnnotatedString {
+                append("Given ")
+                appendMath(math("x^2"))
+                append(", ")
+                appendMath(math("\\overset{\\text{a very long label}}{x}"))
+                append(", then continue.")
+            }
+        val parts = splitAtDisplayMath(line)
+        assertEquals(listOf("Given x squared,", "a very long label above x,", "then continue."), parts.map { it.spoken ?: it.text.text })
+    }
+
     @Test fun punctuationAfterDisplayMathStaysWithTheFormula() {
         val parts =
-            splitAtDisplayMath(listOf(RichSegment(SegmentKind.DisplayMath, "x = 1"), RichSegment(SegmentKind.Text, ", then continue.")))
-        assertEquals("x = 1\\text{,}", parts.first().single().text)
-        assertEquals("then continue.", parts.last().single().text)
+            splitAtDisplayMath(
+                buildAnnotatedString {
+                    append("x = 1, then continue.")
+                    addStringAnnotation(DISPLAY, "x = 1", 0, 5)
+                },
+            )
+        assertEquals("x = 1,", parts.first().text.text)
+        assertEquals("then continue.", parts.last().text.text)
     }
 
     @Test
     fun raisesExponentsAndLowersIndicesAndSaysThemInWords() {
         val squared = math("x^2")
-        val raised = squared.text.spanStyles.single { it.item.baselineShift == BaselineShift.Superscript }
+        val raised = squared.text.spanStyles.single { (it.item.baselineShift?.multiplier ?: 0f) > 0f }
 
         assertEquals("x2", squared.text.text)
         assertEquals("2", squared.text.text.substring(raised.start, raised.end))
@@ -117,11 +180,12 @@ class LessonMathTest {
         assertEquals("x2", math("{x}^2").text.text)
     }
 
-    /** A power inside an exponent can't rise a second level here, so it's written out, its base and exponent kept apart. */
     @Test
-    fun aPowerInsideAnExponentIsWrittenOut() {
-        assertEquals("e(x^2+1)/2", math("e^{\\frac{x^2+1}{2}}").text.text)
-        assertEquals("ex^(n+1)", math("e^{x^{n+1}}").text.text)
+    fun raisesAPowerInsideAnExponentRelativeToItsBase() {
+        val math = math("e^{x^2}")
+        val shifts = math.text.spanStyles.mapNotNull { it.item.baselineShift?.multiplier }
+        assertEquals("ex2", math.text.text)
+        assertTrue(shifts.last() > shifts.first())
     }
 
     /** In an exponent the fraction is grouped against the exponent's own line, so its sum keeps its brackets. */
@@ -166,7 +230,7 @@ class LessonMathTest {
     @Test
     fun namesARootByItsIndexAndSetsTheIndexRaised() {
         val cubeRoot = math("\\sqrt[3]{8}")
-        val raised = cubeRoot.text.spanStyles.single { it.item.baselineShift == BaselineShift.Superscript }
+        val raised = cubeRoot.text.spanStyles.single { (it.item.baselineShift?.multiplier ?: 0f) > 0f }
 
         assertEquals("3√8", cubeRoot.text.text)
         assertEquals("3", cubeRoot.text.text.substring(raised.start, raised.end))
@@ -182,7 +246,17 @@ class LessonMathTest {
     }
 
     @Test
-    fun keepsUnknownCommandsReadable() {
-        assertTrue(math("\\unknown{x}").text.text.startsWith("unknown"))
+    fun keepsFormulaSymbolsAndTheirReadingAcrossPlayers() {
+        val fixtures = File(requireNotNull(System.getProperty("zoonk.mathRendering"))).readText()
+        Json.parseToJsonElement(fixtures).jsonArray.forEach { item ->
+            fun value(key: String) =
+                item.jsonObject
+                    .getValue(key)
+                    .jsonPrimitive.content
+            val latex = value("latex")
+            val result = math(latex)
+            assertEquals(latex, value("symbols"), result.text.text.filterNot(Char::isWhitespace))
+            assertEquals(latex, value("spoken"), result.spoken)
+        }
     }
 }

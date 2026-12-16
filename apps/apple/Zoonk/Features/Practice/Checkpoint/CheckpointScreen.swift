@@ -197,7 +197,7 @@ struct CheckpointScreen: View {
             ? LocalizedStringResource("Continue", table: "Practice")
             : LocalizedStringResource("Check", table: "Practice"),
         isBusy: state.isPending,
-        isDisabled: !advances && question?.answerToSubmit(draft) == nil
+        isDisabled: !advances && draft?.complete == nil
       ) {
         Task {
           if state.failure != nil {
@@ -306,7 +306,7 @@ struct CheckpointScreen: View {
 
   private func confirm() async {
     guard case .loaded(let loaded) = load, let question = state?.currentQuestion,
-      let answer = question.answerToSubmit(draft), state?.isPending == false, state?.feedback == nil
+      let answer = draft?.complete, state?.isPending == false, state?.feedback == nil
     else { return }
 
     state?.confirm()
@@ -433,7 +433,7 @@ struct CheckpointResultView: View {
               "The questions were removed", table: "Practice",
               comment: "A checkpoint ended without questions."),
             detail: LocalizedStringResource(
-              "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost.",
+              "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost.",
               table: "Practice",
               comment: "Why a checkpoint without questions isn't scored."))
         } actions: {
@@ -588,7 +588,6 @@ private struct CheckpointReviewRow: View {
   let answer: Components.Schemas.CheckpointReviewAnswer
   let labels: PracticeTrueFalseLabels
 
-  @Environment(\.legibilityWeight) private var legibility
   @State private var reportedQuestion: FeedbackContext?
 
   var body: some View {
@@ -636,7 +635,7 @@ private struct CheckpointReviewRow: View {
               MistakeAnswerRow(answer: yours, isRight: false)
               MistakeAnswerRow(answer: words, isRight: true)
             } else {
-              Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
+              FeedbackLine(message: PracticeAnswerText.rightAnswer, value: words, labelStyle: .body)
                 .typeStyle(.body)
             }
           }

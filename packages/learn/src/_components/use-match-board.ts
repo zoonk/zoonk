@@ -87,7 +87,7 @@ function useMoveLine({
 
     if (move.kind === "miss") {
       const why = selected && explainMiss?.(move.attempt, selected.side);
-      const line = fill(t("{left} and {right} don't go together.", { left, right }));
+      const line = fill(t("{left} and {right} don’t go together.", { left, right }));
       return [line, why].filter(Boolean).join(space);
     }
 

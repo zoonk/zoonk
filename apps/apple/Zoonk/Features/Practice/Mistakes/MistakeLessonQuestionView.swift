@@ -178,7 +178,8 @@ struct MistakeLessonQuestionView: View {
         let heard = state.currentResult?.heard, dispute?.isDisputed != true
       {
         LessonSpokenWordsView(
-          heard: heard, language: content.language, transcript: state.currentResult?.answerText)
+          heard: heard, language: content.language, transcript: state.currentResult?.answerText,
+          take: dispute?.localTake)
       }
     } actions: {
       if grade == nil, state.phase == .playing, failures > 0 {

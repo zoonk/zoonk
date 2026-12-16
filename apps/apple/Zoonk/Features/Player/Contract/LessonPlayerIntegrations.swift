@@ -15,6 +15,8 @@ struct LessonAudio: Sendable {
         _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
       ) async -> Void
     )?
+  typealias PlayTake = @MainActor @Sendable (Data, Range<Int>, String) async throws -> Void
+  private let playingTake: PlayTake?
   private let stopping: @MainActor @Sendable (_ owner: String) -> Void
 
   init(
@@ -26,10 +28,12 @@ struct LessonAudio: Sendable {
         _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
       ) async -> Void
     )?,
+    playTake: PlayTake? = nil,
     stop: @escaping @MainActor @Sendable (_ owner: String) -> Void
   ) {
     playing = play
     speaking = speak
+    playingTake = playTake
     stopping = stop
   }
 
@@ -63,6 +67,12 @@ struct LessonAudio: Sendable {
   @MainActor
   func play(_ url: URL, rate: Float = 1, autoplay: Bool = false) async {
     await playing(url, rate, autoplay, owner)
+  }
+
+  @MainActor
+  func playTake(_ data: Data, milliseconds: Range<Int>) async throws {
+    guard let playingTake else { throw APIError.unavailable }
+    try await playingTake(data, milliseconds, owner)
   }
 
   /// A sound still loading never starts.

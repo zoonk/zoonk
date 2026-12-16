@@ -62,7 +62,7 @@ function ResultScreen({
       exitHref={hrefs.exit}
       footer={
         <TaskActions>
-          {closed && <TaskMainLink href={hrefs.exit}>{t("Today")}</TaskMainLink>}
+          {closed && <TaskMainLink href={hrefs.exit}>{t("Done")}</TaskMainLink>}
           {!closed && done && (
             <TaskMainButton busy={finishing.pending} onClick={() => void finishing.finish()}>
               {t("Continue")}

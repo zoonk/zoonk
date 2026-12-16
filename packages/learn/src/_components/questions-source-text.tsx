@@ -24,13 +24,19 @@ export function QuestionsSourceText({
   );
 
   return source.edition
-    ? t.rich("Questions per subject in the {edition}, as counted by <link>{publisher}</link>.", {
-        edition: source.edition,
-        link,
-        publisher,
+    ? t.rich({
+        description:
+          "Source for the number of exam questions in each subject on the official exam.",
+        id: "WO4U48",
+        message: "Questions per subject in the {edition}, as counted by <link>{publisher}</link>.",
+        values: { edition: source.edition, link, publisher },
       })
-    : t.rich("Questions per subject in the latest exam, as counted by <link>{publisher}</link>.", {
-        link,
-        publisher,
+    : t.rich({
+        description:
+          "Source for the number of exam questions in each subject on the official exam.",
+        id: "ZzIKNp",
+        message:
+          "Questions per subject in the latest exam, as counted by <link>{publisher}</link>.",
+        values: { link, publisher },
       });
 }

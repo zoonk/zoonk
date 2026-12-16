@@ -4,6 +4,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+  @Environment(\.stacksContent) private var isStacked
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
@@ -12,7 +13,7 @@ struct ShellToolbar: ViewModifier {
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
   /// chevron (34), the gap the bar leaves before its next item (12), the belt and level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
-  /// compact label reserves room for the belt's color above the number.
+  /// compact label reserves room for the belt's color below the number.
   @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 320
   @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 248
   private let tabsInBar: CGFloat = 470
@@ -29,16 +30,19 @@ struct ShellToolbar: ViewModifier {
       measured(content).toolbar {
         items(
           goal: goal.visibilityPriority(.high),
-          account: account.visibilityPriority(.high),
+          account: account(at: .topBarPinnedTrailing),
           level: level.visibilityPriority(.low))
       }
     } else {
-      measured(content).toolbar { items(goal: goal, account: account, level: level) }
+      measured(content).toolbar {
+        items(goal: goal, account: account(at: .topBarTrailing), level: level)
+      }
     }
   }
 
   private func measured(_ content: Content) -> some View {
     content
+      .toolbar(removing: learner.summary.value == nil ? nil : .title)
       .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
       .onPreferenceChange(ScreenOptionsKey.self) { hasScreenOptions = $0 }
   }
@@ -57,15 +61,17 @@ struct ShellToolbar: ViewModifier {
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
   }
 
-  /// The centered tabs can leave a narrow end even on a regular-width screen. Like main, the
-  /// visible level can show only its number when there isn't room for the words.
+  /// Keep "Account level" when accessibility sizes or the page's own options can push the belt
+  /// into overflow, including beside the iPad tabs.
   private var isLevelInWords: Bool {
+    if hasScreenOptions || isStacked { return true }
+
     if tabBarPlacement == .topBar {
       guard let barWidth else { return false }
       return (barWidth - tabsInBar) / 2 >= barEndWithLevelInWords
     }
 
-    guard horizontalSizeClass == .compact, !hasScreenOptions else {
+    guard horizontalSizeClass == .compact else {
       return true
     }
 
@@ -126,8 +132,8 @@ struct ShellToolbar: ViewModifier {
     }
   }
 
-  private var account: some ToolbarContent {
-    ToolbarItem(placement: .topBarTrailing) {
+  private func account(at placement: ToolbarItemPlacement) -> some ToolbarContent {
+    ToolbarItem(placement: placement) {
       AccountToolbarButton {
         router.present(.account())
       }
@@ -181,7 +187,7 @@ private struct GoalSwitcherRetry: View {
     }
     .accessibilityLabel(
       Text(
-        "Your goals didn't load. Try again", tableName: "Navigation",
+        "Your goals didn’t load. Try again", tableName: "Navigation",
         comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
       ))
   }
@@ -197,8 +203,8 @@ private struct LevelLabel: View {
       Belt(belt: belt)
         .frame(width: 22)
 
+      // A text-only toolbar button takes just the first Text.
       VStack(alignment: .leading, spacing: 0) {
-        Text(belt.shortTitle).font(.caption2)
         if inWords {
           Text(
             "Account level \(level)", tableName: "Navigation",
@@ -206,6 +212,7 @@ private struct LevelLabel: View {
         } else {
           Text(verbatim: level.formatted(.number.locale(.appLanguage)))
         }
+        Text(belt.shortTitle).font(.caption2)
       }
       .font(.caption.weight(.medium))
       .lineLimit(1)
@@ -499,11 +506,11 @@ struct GoalSwitcher: View {
     switch failure {
     case .start:
       Text(
-        "We couldn't start this goal. Try again.", tableName: "Navigation",
+        "We couldn’t start this goal. Try again.", tableName: "Navigation",
         comment: "A goal waiting in the goal switcher didn't start")
     case .switchGoal:
       Text(
-        "We couldn't switch goals. Try again.", tableName: "Navigation",
+        "We couldn’t switch goals. Try again.", tableName: "Navigation",
         comment: "Switching to another goal in the goal switcher didn't go through")
     }
   }

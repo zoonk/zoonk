@@ -99,7 +99,7 @@ function PlacementOpenTest({
         <PlacementQuestionScreen
           answered={phase.attempt.answered}
           failures={phase.failures}
-          key={phase.question.itemId}
+          key={`${phase.attempt.id}:${phase.question.itemId}`}
           onAnswer={test.answer(phase)}
           onClose={() =>
             analytics.left({ ...toSittingFacts(phase.attempt), number: phase.attempt.answered + 1 })

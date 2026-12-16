@@ -287,7 +287,7 @@ export function MockChooserScreen({
       bottomBar={
         <ChooserBar
           busy={busy}
-          choose={Boolean(pickedChoice)}
+          choose={pickedChoice}
           refusal={refusal}
           disabled={!option || blocked}
           gated={gated}

@@ -175,16 +175,17 @@ function PracticeBody({
             : t({
                 description:
                   "Under \"Already fixed\" when marking the day's practice done didn't reach the server.",
-                message: "We couldn't mark it done. Check your connection.",
+                message: "We couldn’t mark it done. Check your connection.",
               })
         }
+        onReconnect={run.end}
         onRetry={run.end}
         title={
           answered
             ? t({
                 description:
                   "Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet.",
-                message: "Your practice isn't saved yet",
+                message: "Your practice isn’t saved yet",
               })
             : t({
                 description:

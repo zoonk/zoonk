@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A list's groups as one row of small buttons that scrolls sideways, as main's tabs do where
-/// there's no room beside the list: the group shown filled, the others outlined. `nil` is every
+/// there's no room beside the list: the open group checked. `nil` is every
 /// group, and comes first.
 struct FilterChips<ID: Hashable, Label: View>: View {
   @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
@@ -34,6 +34,9 @@ struct FilterChips<ID: Hashable, Label: View>: View {
       .scrollIndicators(.hidden)
       .accessibilityElement(children: .contain)
       .accessibilityLabel(name)
+      .onChange(of: groups, initial: true) {
+        proxy.scrollTo(selection, anchor: .center)
+      }
       .layoutCellControl("chips")
       .onGeometryChange(for: CGFloat.self) {
         $0.size.width
@@ -86,22 +89,17 @@ private struct FilterChip<Label: View>: View {
   @ViewBuilder let label: Label
 
   var body: some View {
-    Group {
-      if isSelected {
-        button.buttonStyle(.mainAction)
-      } else {
-        button.buttonStyle(.outline)
-      }
-    }
-    .accessibilityAddTraits(isSelected ? .isSelected : [])
-  }
-
-  private var button: some View {
     Button(action: select) {
       HStack(spacing: 6) {
+        if isSelected {
+          Image(systemName: "checkmark")
+            .accessibilityHidden(true)
+        }
         label
       }
     }
+    .buttonStyle(.outline)
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
     .controlSize(.small)
   }
 }

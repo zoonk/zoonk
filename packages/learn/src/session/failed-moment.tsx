@@ -10,11 +10,13 @@ import { MomentHeader } from "./moment-header";
 export function FailedMoment({
   failures,
   message,
+  onReconnect,
   onRetry,
   title,
 }: {
   failures: number;
   message?: string;
+  onReconnect?: () => void;
   onRetry: () => void;
   title?: string;
 }) {
@@ -23,8 +25,8 @@ export function FailedMoment({
   return (
     <>
       <TaskBody data-slot="failed-moment">
-        <MomentHeader title={title ?? t("Your lesson isn't saved yet")}>
-          <AnswersSaveError failures={failures} message={message} />
+        <MomentHeader title={title ?? t("Your lesson isn’t saved yet")}>
+          <AnswersSaveError failures={failures} message={message} onReconnect={onReconnect} />
         </MomentHeader>
       </TaskBody>
 

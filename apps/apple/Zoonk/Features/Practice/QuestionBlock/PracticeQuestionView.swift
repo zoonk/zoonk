@@ -21,7 +21,6 @@ struct PracticeQuestionView: View {
   let translation: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
-  let blankDetail: String?
   let result: PracticeItemResult?
   let isLocked: Bool
   /// The question before it shared its text, so a long one folds.
@@ -38,7 +37,7 @@ struct PracticeQuestionView: View {
 
   init(
     question: PracticeQuestion, translation: String = "", labels: PracticeTrueFalseLabels,
-    allowsBlank: Bool = false, blankDetail: String? = nil, result: PracticeItemResult? = nil,
+    allowsBlank: Bool = false, result: PracticeItemResult? = nil,
     isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
     recordingQuestions: (prompts: [String], current: Int)? = nil,
@@ -49,7 +48,6 @@ struct PracticeQuestionView: View {
     self.translation = translation
     self.labels = labels
     self.allowsBlank = allowsBlank
-    self.blankDetail = blankDetail
     self.result = result
     self.isLocked = isLocked
     self.continuesSet = continuesSet
@@ -153,7 +151,7 @@ struct PracticeQuestionView: View {
 
   private var responseContent: some View {
     PracticeItemView(
-      question: question, labels: labels, allowsBlank: allowsBlank, blankDetail: blankDetail,
+      question: question, labels: labels, allowsBlank: allowsBlank,
       result: result,
       isLocked: isLocked, showsStatement: !statementLeads, draft: $draft, onSubmit: onSubmit
     )
@@ -250,7 +248,7 @@ enum PracticeVerdict: Equatable {
       LocalizedStringResource(
         "Left blank", table: "Practice")
     case .notSure:
-      LocalizedStringResource("Here's a good answer", table: "Player")
+      LocalizedStringResource("Here’s a good answer", table: "Player")
     }
   }
 
@@ -275,15 +273,13 @@ enum PracticeVerdict: Equatable {
 struct WorkedStepsView: View {
   let steps: [String]
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         let result = index == steps.count - 1
         HStack(alignment: .firstTextBaseline, spacing: 4) {
           if result { Text(verbatim: "✓").accessibilityHidden(true) }
-          Text(LessonRichText.typeset(step), legibility: legibilityWeight)
+          LessonRichText(step)
         }
         .typeStyle(.meta.monospacedDigit())
         .foregroundStyle(result ? Color.successText : .mutedForeground)
@@ -310,17 +306,9 @@ enum PracticeAnswerText {
     joined([LessonRichText.typeset(left), LessonRichText.typeset(right)], separator: " → ")
   }
 
-  static func rightAnswerLine(_ answer: RichInline) -> RichInline {
-    RichInline(
-      text: AttributedString(
-        localized: "Right answer: \(answer.text)", table: "Practice",
-        comment: "The right answer in words, under a wrong answer's verdict."),
-      spoken: answer.spoken.map {
-        String(
-          localized: "Right answer: \($0)", table: "Practice",
-          comment: "The right answer in words, under a wrong answer's verdict.")
-      })
-  }
+  static let rightAnswer = LocalizedStringResource(
+    "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
+    comment: "The right answer in words, under a wrong answer's verdict.")
 
   /// The pairs the learner first mixed up on a match checked pair by pair, so the reason that
   /// follows has something to explain.

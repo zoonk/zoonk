@@ -48,6 +48,7 @@ final class SpeechPlayer {
   @ObservationIgnored private var clips: [ClipKey: Task<(url: URL, checking: Bool), any Error>] =
     [:]
   @ObservationIgnored private var clipsSession: AuthenticatedSession?
+  @ObservationIgnored private var takeEngine: AVAudioEngine?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var delegate: PlayerDelegate?
   @ObservationIgnored private var run = 0
@@ -115,6 +116,44 @@ final class SpeechPlayer {
     }
   }
 
+  func playTake(_ data: Data, milliseconds: Range<Int>, owner: AnyHashable) async throws {
+    stopCurrent()
+    let mine = run
+    current = (owner, .loading)
+    defer {
+      if mine == run {
+        takeEngine?.stop()
+        takeEngine = nil
+        delegate = nil
+        current = nil
+        releaseSession()
+      }
+    }
+
+    guard let buffer = SpokenWordClip.decode(data, milliseconds: milliseconds) else {
+      throw APIError.unavailable
+    }
+    try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+    try SharedAudioSession.activate(for: self)
+    let engine = AVAudioEngine()
+    let node = AVAudioPlayerNode()
+    engine.attach(node)
+    engine.connect(node, to: engine.mainMixerNode, format: buffer.format)
+    takeEngine = engine
+    try engine.start()
+    try await withCheckedThrowingContinuation {
+      (continuation: CheckedContinuation<Void, any Error>) in
+      let delegate = PlayerDelegate(continuation: continuation)
+      self.delegate = delegate
+      node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in
+        Task { @MainActor in delegate.finish(throwing: nil) }
+      }
+      node.play()
+      current = (owner, .playing)
+    }
+    guard mine == run else { throw CancellationError() }
+  }
+
   /// Another screen's sound keeps playing.
   func stop(owner: AnyHashable) {
     guard current?.owner == owner else {
@@ -140,6 +179,8 @@ final class SpeechPlayer {
 
   private func stopCurrent() {
     run += 1
+    takeEngine?.stop()
+    takeEngine = nil
     player?.stop()
     player = nil
     delegate?.finish()

@@ -142,7 +142,22 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
-  rewrites: async () => ({ afterFiles: [], beforeFiles: [visitorSummaryRewrite], fallback: [] }),
+  // Plan prefetches its subject links together. Direct visits and other pages need just one subject.
+  rewrites: async () => ({
+    afterFiles: [],
+    beforeFiles: [
+      visitorSummaryRewrite,
+      {
+        destination: "/:lang/plan/subjects/:subject",
+        has: [
+          { key: "sec-fetch-dest", type: "header", value: "empty" },
+          { key: "referer", type: "header", value: "https?://[^/]+/(?:[^/]+/)?plan/?(?:[?].*)?" },
+        ],
+        source: "/:lang/plan/:subject",
+      },
+    ],
+    fallback: [],
+  }),
   // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
   serverExternalPackages: ["mediabunny"],
   turbopack: {

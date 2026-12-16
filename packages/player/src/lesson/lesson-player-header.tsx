@@ -39,7 +39,7 @@ function LessonClose() {
     ? {
         cancel: t("Keep writing"),
         confirm: t("Leave"),
-        description: t("Your answer hasn't been checked, so it won't be kept."),
+        description: t("Your answer hasn’t been checked, so it won’t be kept."),
         title: t("Leave for now?"),
       }
     : null;
@@ -75,7 +75,7 @@ function UnsavedAnswers() {
 
           <PopoverContent align="end" className="w-64">
             <PopoverDescription className="text-popover-foreground">
-              {t("Some answers aren't saved yet. We'll keep trying while this lesson is open.")}
+              {t("Some answers aren’t saved yet. We’ll keep trying while this lesson is open.")}
             </PopoverDescription>
           </PopoverContent>
         </Popover>
