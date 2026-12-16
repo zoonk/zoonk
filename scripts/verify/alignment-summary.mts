@@ -25,6 +25,10 @@ function faultKey(item: AlignmentFinding) {
   return `${item.level} ${item.rule} ${item.message}`;
 }
 
+function exceptedOrNot(item: AlignmentFinding) {
+  return item.exception ?? "";
+}
+
 export function summarize(
   findings: AlignmentFinding[],
   scenariosMissing: number | null = null,
@@ -99,8 +103,7 @@ export function alignmentLines(findings: AlignmentFinding[]): string[] {
     const faults = [
       ...Map.groupBy(
         findings.filter((item) => item.level === level),
-        // What an exception covers is listed apart from the same fault where nothing covers it.
-        (item) => `${faultKey(item)} ${item.exception ?? ""}`,
+        (item) => `${faultKey(item)} ${exceptedOrNot(item)}`,
       ).values(),
     ];
 

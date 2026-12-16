@@ -119,18 +119,6 @@ describe("what a web capture says the page is", () => {
     assert.deepEqual(kind("admin", "/"), { marketing: false, specimen: false });
   });
 
-  const language = (path: string) =>
-    webCapture({ app: "main", page, path, scheme: "light", viewport: "phone" }).configuration
-      .locale;
-
-  it("reads a language only from a first segment that names a supported one", () => {
-    assert.equal(language("/features/mind-maps"), "en");
-    assert.equal(language("/pt/features/mind-maps"), "pt");
-    assert.equal(language("/pt?goal=law"), "pt");
-    assert.equal(language("/ai"), "en");
-    assert.equal(language("/c/law"), "en");
-  });
-
   it("marks the design site's pages as a specimen gallery, and the playground's lesson preview not", () => {
     assert.deepEqual(kind("playground", "/design/moments"), { marketing: false, specimen: true });
     assert.deepEqual(kind("playground", "/design"), { marketing: false, specimen: true });

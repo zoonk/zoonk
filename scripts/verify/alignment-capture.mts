@@ -197,16 +197,12 @@ export type AlignmentFinding = {
   source?: string;
 };
 
-/** A web address's language (`/pt/plan`), where its first segment names one the apps support. */
 export const LOCALE_PREFIX = new RegExp(
   `^/(?<locale>${SUPPORTED_LOCALES.join("|")})(?=[/?#]|$)`,
   "u",
 );
 
-/**
- * The page a web address opens, however it was typed: without its language, which the configuration
- * names, its query or a trailing slash. A native screen's name has none of them and stays as it is.
- */
+/** A native screen's name has no language, query or trailing slash, so it passes through. */
 export function pageOf(screen: string) {
   return (
     screen
