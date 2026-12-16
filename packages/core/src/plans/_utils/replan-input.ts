@@ -35,8 +35,8 @@ function keepFinishedTopics({
 }
 
 /**
- * A lesson the learner finished stays on their path after its chapter drops it, so it fills one of
- * its skill's lessons and the chapters' lessons and stand-ins fill only the rest.
+ * A lesson the learner finished stays on their path after its chapter or level drops it, so it fills
+ * one of its situation's lessons and the chapters' lessons and stand-ins fill only the rest.
  */
 function makeRoomForDroppedLessons({
   graph,
@@ -115,28 +115,30 @@ export function shapePlannerInputs<
     state,
   });
 
-  const graph = makeRoomForDroppedLessons({
-    graph: planned,
-    items: context.items,
-    lessons: credited,
-  });
-
   const lessons = keepPastBasicsBands({
-    graph,
+    graph: planned,
     keepSkillIds: loaded.missedSkillIds,
     lessons: credited,
     pastBasicsAreas: state.settings.pastBasicsAreas,
   });
+
+  if (context.goal.kind !== "language") {
+    return { fullGraph, graph: planned, inputs: { ...loaded, lessons } };
+  }
+
+  const graph = makeRoomForDroppedLessons({ graph: planned, items: context.items, lessons });
 
   return {
     fullGraph,
     graph,
     inputs: {
       ...loaded,
-      lessons:
-        context.goal.kind === "language"
-          ? keepSituationLessons({ graph, items: context.items, lessons, settings: state.settings })
-          : lessons,
+      lessons: keepSituationLessons({
+        graph,
+        items: context.items,
+        lessons,
+        settings: state.settings,
+      }),
     },
   };
 }

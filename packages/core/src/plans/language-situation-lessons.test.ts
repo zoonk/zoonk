@@ -19,6 +19,7 @@ import { getPlanLevelLabel, listPlanLevels } from "../language/levels/plan-level
 import { listSkillExtensions } from "../library/curriculum/skill-extensions";
 import { unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanScope } from "./_utils/plan-scope";
+import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
 import { refreshGoalPath } from "./refresh-goal-path";
@@ -267,6 +268,66 @@ describe("a language situation's lessons, up to its size", () => {
     const planned = items.reduce((sum, item) => sum + (item.lessonId ? 1 : (item.lessons ?? 0)), 0);
 
     expect(items.filter((item) => item.status === "done")).toHaveLength(2);
+    expect(planned).toBe(12);
+  });
+
+  it("counts a lesson the learner finished after skipping the basics drops it", async () => {
+    const course = await courseFixture({
+      format: "language",
+      language: "pt",
+      targetLanguage: "en",
+    });
+
+    const skill = await beginnerSkill();
+
+    const [basics, next] = await Promise.all([
+      addChapter({
+        courseId: course.id,
+        lessons: 4,
+        position: 0,
+        skillIds: [skill.id],
+        title: "A",
+      }),
+      addChapter({
+        courseId: course.id,
+        lessons: 4,
+        position: 1,
+        skillIds: [skill.id],
+        title: "B",
+      }),
+    ]);
+
+    await prisma.courseChapter.updateMany({
+      data: { level: "intermediate" },
+      where: { chapterId: next.id },
+    });
+
+    const { goal, plan } = await aimedGoal({
+      courseId: course.id,
+      skills: [{ id: skill.id, lessons: 12, name: skill.name }],
+    });
+
+    const first = await prisma.planItem.findFirstOrThrow({
+      where: { chapterId: basics.id, kind: "lesson", planId: plan.id },
+    });
+
+    await prisma.planItem.update({
+      data: { completedAt: new Date(), status: "done" },
+      where: { id: first.id },
+    });
+
+    await changeGoalPath({
+      goalId: goal.id,
+      input: {
+        operations: [{ areas: ["English"], kind: "setAreaStart", start: "pastBasics" }],
+        timeZone: "UTC",
+      },
+    });
+
+    const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+    const planned = items.reduce((sum, item) => sum + (item.lessonId ? 1 : (item.lessons ?? 0)), 0);
+
+    expect(items.filter((item) => item.status === "done")).toHaveLength(1);
     expect(planned).toBe(12);
   });
 
