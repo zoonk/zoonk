@@ -1,5 +1,12 @@
 import "server-only";
-import { type CourseLevel, type Lesson, type LessonUncheckedCreateInput, prisma } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type Lesson,
+  type LessonUncheckedCreateInput,
+  isPrismaUniqueConstraintError,
+  prisma,
+} from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import {
@@ -118,22 +125,20 @@ async function insertHomeLessons(
     const rows = await tx.lesson.createManyAndReturn({
       data: assigned.map(({ lesson, slug }) => toLessonRow({ input: lesson, slug })),
       omit: lessonOmit,
-      skipDuplicates: true,
     });
 
-    const bySlug = new Map(rows.map((row) => [row.slug, row]));
-    const inserted = assigned.map(({ slug }) => bySlug.get(slug) ?? null);
+    const skillIdsBySlug = new Map(assigned.map(({ lesson, slug }) => [slug, lesson.skillIds]));
 
     await tx.lessonSkill.createMany({
-      data: assigned.flatMap(({ lesson }, index) =>
-        toLessonSkills(lesson.skillIds).flatMap((tag) => {
-          const lessonId = inserted[index]?.id;
-          return lessonId ? [{ ...tag, lessonId }] : [];
-        }),
+      data: rows.flatMap((row) =>
+        toLessonSkills(skillIdsBySlug.get(row.slug) ?? []).map((tag) => ({
+          ...tag,
+          lessonId: row.id,
+        })),
       ),
     });
 
-    return inserted;
+    return rows;
   });
 }
 
@@ -171,7 +176,18 @@ function assignSlugs<T extends { title: string }>({
   }, []);
 }
 
-/** Internal workflow bridge with the same trust requirements as `createLibraryLesson`; results preserve input order. */
+function findLesson<Row extends Pick<Lesson, "identityKey" | "language">>(
+  rows: readonly Row[],
+  { identityKey, language }: CreateLibraryLessonInput,
+): Row | undefined {
+  return rows.find((row) => row.identityKey === identityKey && row.language === language);
+}
+
+/**
+ * Internal workflow bridge with the same trust requirements as `createLibraryLesson`; results
+ * preserve input order. A lesson or slug another writer took first rolls the batch back with its
+ * plan marks, and each missing lesson is then created on its own.
+ */
 export async function createHomeChapterLessons({
   homeChapterId,
   lessons,
@@ -198,21 +214,28 @@ export async function createHomeChapterLessons({
     }),
   ]);
 
-  const findSaved = ({ identityKey, language }: CreateLibraryLessonInput) =>
-    saved.find((row) => row.identityKey === identityKey && row.language === language);
+  const missing = inputs.filter((input) => !findLesson(saved, input));
 
-  const assigned = assignSlugs({ lessons: inputs.filter((input) => !findSaved(input)), taken });
-  const inserted = assigned.length > 0 ? await insertHomeLessons(assigned) : [];
+  const batch =
+    missing.length > 0
+      ? await safeAsync(() => insertHomeLessons(assignSlugs({ lessons: missing, taken })))
+      : null;
+
+  if (batch?.error && !isPrismaUniqueConstraintError(batch.error)) {
+    throw batch.error;
+  }
+
+  const inserted = batch?.data ?? [];
 
   return Promise.all(
     inputs.map(async (input) => {
-      const found = findSaved(input);
+      const found = findLesson(saved, input);
 
       if (found) {
         return { created: false, lesson: found };
       }
 
-      const row = inserted[assigned.findIndex(({ lesson }) => lesson === input)];
+      const row = findLesson(inserted, input);
       return row ? { created: true, lesson: row } : createLibraryLesson(input);
     }),
   );

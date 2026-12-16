@@ -363,6 +363,35 @@ describe("D5 sibling writer admission", () => {
     );
   });
 
+  it("leaves plans unmarked by the batch that loses a lesson to another writer", async () => {
+    const scope = await selectionScope();
+    const lessons = [creationInput(scope)];
+    const before = await versions(scope);
+    const holder = holdPlanLock({ planId: scope.plans[0]!.id });
+    const pid = await holder.pid;
+
+    const write = () =>
+      createHomeChapterLessons({ homeChapterId: scope.chapter.id, lessons, ownerId: null });
+
+    const calls = Promise.all([write(), write()]);
+
+    try {
+      await waitForBlockedStatement(pid, /SELECT plan.id, goal.user_id/u, 2);
+    } finally {
+      holder.release();
+      await Promise.all([holder.done, calls]);
+    }
+
+    const results = await calls;
+
+    expect(results.flat().filter(({ created }) => created)).toHaveLength(1);
+    expect(new Set(results.flat().map(({ lesson }) => lesson.id)).size).toBe(1);
+
+    await expect(versions(scope)).resolves.toStrictEqual(
+      changedVersions({ before, scope, writes: 1 }),
+    );
+  });
+
   it("retains slug-conflict retries without committing a marker for the losing insertion attempt", async () => {
     const scope = await selectionScope();
     const first = creationInput(scope);
