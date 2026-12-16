@@ -205,6 +205,7 @@ private fun ExamChoiceNotice(
             modifier = modifier,
             mark = mark,
             answered = true,
+            failed = viewModel.examChoiceFailedOn == state.read.noticeVisit(),
             lineAction = undo,
         ) {
             SuggestionResult(sentence)

@@ -93,30 +93,13 @@ private struct WritingPointsSection: View {
             minimum: sameScale ? part?.share.map { $0 * points.max } : nil)
 
           if let part {
-            if !sameScale, let minimum = part.points {
-              let minimumLabel = WritingLabels.partPoints(minimum)
-              Group {
-                if let max = part.max {
-                  Text(
-                    "Minimum to pass the written test: \(minimumLabel) of \(WritingLabels.partPoints(max)) points in total",
-                    tableName: "Essay")
-                } else {
-                  Text(
-                    "Minimum to pass the written test: \(minimumLabel) points in total",
-                    tableName: "Essay")
-                }
-              }
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-            } else if let share = part.share {
-              let label = Text(
-                "Minimum to pass the written test: \(WritingLabels.share(share)) of the points",
-                tableName: "Essay")
-              if sameScale {
-                MinimumLegend(label)
-              } else {
-                label.typeStyle(.note).foregroundStyle(.mutedForeground)
-              }
+            let label = Text(
+              verbatim: [prompt.part, minimumText(part.minimum, max: part.max)].compactMap(\.self)
+                .joinedFacts())
+            if sameScale {
+              MinimumLegend(label)
+            } else {
+              label.typeStyle(.note).foregroundStyle(.mutedForeground)
             }
           }
         }

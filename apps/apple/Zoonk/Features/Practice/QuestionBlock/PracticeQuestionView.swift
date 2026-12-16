@@ -294,13 +294,9 @@ enum PracticeAnswerText {
     joined([LessonRichText.typeset(left), LessonRichText.typeset(right)], separator: " → ")
   }
 
-  static func rightAnswerLine(_ answer: RichInline) -> RichInline {
-    RichInline(
-      localized: LocalizedStringResource(
-        "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
-        comment: "The right answer in words, under a wrong answer's verdict."),
-      inserting: [answer])
-  }
+  static let rightAnswer = LocalizedStringResource(
+    "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
+    comment: "The right answer in words, under a wrong answer's verdict.")
 
   /// The pairs the learner first mixed up on a match checked pair by pair, so the reason that
   /// follows has something to explain.

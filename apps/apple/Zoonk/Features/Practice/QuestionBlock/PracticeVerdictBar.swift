@@ -157,14 +157,10 @@ struct PracticeExplainView<Notes: View>: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       if let listed = checked.listedAnswer {
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Right answer:", tableName: "Practice")
-            .typeStyle(.meta.weight(.medium))
-            .foregroundStyle(.mutedForeground)
-          RichInlineText(listed)
-            .typeStyle(.reading)
-        }
-        .accessibilityElement(children: .combine)
+        FeedbackLine(
+          message: PracticeAnswerText.rightAnswer, value: listed, labelStyle: .meta.weight(.medium)
+        )
+        .typeStyle(.reading)
       }
 
       checked.misses

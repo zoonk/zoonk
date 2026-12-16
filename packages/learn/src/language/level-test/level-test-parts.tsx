@@ -8,7 +8,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
-import { CEFR_LEVELS } from "@zoonk/utils/cefr";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -228,13 +228,7 @@ export function LevelRanges({
             <dd className="flex flex-col gap-2 font-medium text-pretty">
               {description ?? t("Not tested yet")}
               {range && (
-                <LevelBar
-                  range={{
-                    high: CEFR_LEVELS.indexOf(range.high),
-                    low: CEFR_LEVELS.indexOf(range.low),
-                    start: skill === startingSkill ? startLevel : undefined,
-                  }}
-                />
+                <LevelBar range={range} start={skill === startingSkill ? startLevel : undefined} />
               )}
               {range && skill === startingSkill && (
                 <span className="sr-only">{startDescription(skill)}</span>
@@ -244,5 +238,38 @@ export function LevelRanges({
         );
       })}
     </dl>
+  );
+}
+
+export function SavedLevelRanges({ ranges }: { ranges: LevelTestRanges }) {
+  const t = useExtracted();
+  const skillName = useSkillName();
+
+  return (
+    <ul className="border-border col-span-full grid grid-cols-subgrid items-center not-last:border-b">
+      {RANGE_SKILLS.map((skill) => {
+        const range = ranges[skill];
+
+        return (
+          <li
+            key={skill}
+            className="border-border col-span-full grid min-h-11 grid-cols-subgrid items-center gap-y-1.5 border-t py-2.5 first:border-t-0"
+          >
+            <span className="text-sm font-medium @max-[21rem]/levels:col-span-full">
+              {skillName(skill)}
+            </span>
+            <LevelBar range={range} />
+            <span
+              className={cn(
+                "text-end text-xs whitespace-nowrap tabular-nums",
+                range ? "font-mono font-medium" : "text-muted-foreground",
+              )}
+            >
+              {range ? formatLevelRange(range) : t("Not tested yet")}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

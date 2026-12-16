@@ -58,5 +58,11 @@ final class CodeFenceRichTextTests: XCTestCase {
 
     XCTAssertEqual(String(quote.text.characters), "**x** → " + String(formula.text.characters))
     XCTAssertEqual(quote.spoken, "**x** → " + formula.said)
+
+    let feedback = RichInline(
+      localized: "「\(placeholder: .object)」", inserting: [quote.isolated])
+    XCTAssertEqual(
+      String(feedback.text.characters), "「\u{2068}\(String(quote.text.characters))\u{2069}」")
+    XCTAssertEqual(feedback.said, "「**x** → " + formula.said + "」")
   }
 }

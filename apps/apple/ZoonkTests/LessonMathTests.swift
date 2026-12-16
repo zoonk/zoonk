@@ -130,13 +130,14 @@ final class LessonMathTests: XCTestCase {
   }
 
   @MainActor
-  func testCheckpointAnswerKeepsCancelledTermsAndLiteralInput() {
-    let math = PracticeAnswerText.rightAnswerLine(LessonRichText.typeset(#"$\cancel{2} \cdot 3$"#))
+  func testCheckpointAnswerKeepsTheCancellationOnTheRightFactor() throws {
+    let value = LessonRichText.typeset(#"$\cancel{2} \cdot 3$"#)
+    let math = RichInline(localized: PracticeAnswerText.rightAnswer, inserting: [value.isolated])
+    let mark = try XCTUnwrap(FormulaMark.spans(in: math.text).first)
+    let shown = String(math.text.characters) as NSString
+    XCTAssertEqual(shown.substring(with: NSRange(mark.range)), "2")
     XCTAssertEqual(FormulaMark.spans(in: math.text).map(\.kind), [.rising])
     XCTAssertEqual(math.said, "Right answer: 2 crossed out × 3")
-
-    let answer = PracticeAnswerText.rightAnswerLine(RichInline(text: AttributedString("**Sun**")))
-    XCTAssertEqual(String(answer.text.characters), "Right answer: **Sun**")
   }
 
   func testRaisesNestedPowersRelativeToTheirBase() {

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { listDataTableLookups } from "@zoonk/core/library/data-tables/data-table-request";
 import { describe, expect, it, vi } from "vitest";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { findDataTablesForWriter } from "./find-data-tables-for-writer";
@@ -29,8 +30,8 @@ describe(findDataTablesForWriter, () => {
 
     const tables = await findDataTablesForWriter({
       cachedOnly: true,
+      lookups: listDataTableLookups([request, request]),
       privateInput: false,
-      requests: [request, request],
     });
 
     expect(tables).toStrictEqual([]);

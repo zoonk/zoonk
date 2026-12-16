@@ -24,7 +24,6 @@ import {
   offersNotSure,
 } from "../../mistakes/drill/drill-types";
 import { focusQuestion } from "../../questions/focus-question";
-import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
 import { useSpokenText } from "../../rich-text/use-spoken-text";
 import {
@@ -173,14 +172,14 @@ function QuestionText({
   );
 }
 
-export function useDraftAnswer(index: number, question: StudyQuestion | null) {
+export function useDraftAnswer(index: number) {
   const [draft, setDraft] = useState<{ answer: StudyQuestionAnswer | null; index: number }>({
     answer: null,
     index,
   });
 
   return {
-    answer: (draft.index === index ? draft.answer : null) ?? initialOrderAnswer(question),
+    answer: draft.index === index ? draft.answer : null,
     set: (answer: StudyQuestionAnswer | null) => setDraft({ answer, index }),
   };
 }

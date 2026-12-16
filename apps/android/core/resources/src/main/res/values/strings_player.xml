@@ -13,14 +13,8 @@
     <string name="player_idea_position">Idea %1$s of %2$s</string>
     <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">Example</string>
-    <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
+    <!-- Heading above the ideas on a lesson's opening screen. -->
     <string name="player_opening_map_title">What you’ll learn in this lesson</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">Tap an idea to see what it covers</string>
-    <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
-    <string name="player_opening_map_idea">Idea %1$s</string>
-    <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
-    <string name="player_opening_map_show">See what it covers</string>
     <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">I didn’t get this</string>
     <string name="player_progress">Lesson progress</string>
@@ -64,9 +58,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn’t count.</string>
-    <string name="player_spelled">Spelled:</string>
+    <string name="player_spelled">Spelled: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">Also correct:</string>
+    <string name="player_also_correct_label">Also correct: %1$s</string>
     <string name="player_explain_answer">Explain my answer</string>
     <string name="player_explain_answer_failed">We couldn’t explain it right now. Try again in a moment.</string>
     <string name="player_explain_answer_title">Why that answer misses</string>
@@ -80,7 +74,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s of %2$s key point</item>
         <item quantity="other">%1$s of %2$s key points</item>
     </plurals>
-    <string name="player_stated">Stated:</string>
+    <string name="player_stated">Stated: %1$s</string>
     <string name="player_correction_yours">Your answer</string>
     <string name="player_correction_right">Correct answer</string>
     <string name="player_comes_back_at_end">This question comes back at the end of the lesson</string>
@@ -210,7 +204,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Lesson complete</string>
     <string name="player_already_knew">You already knew this</string>
     <string name="player_saving_progress">Saving your progress…</string>
-    <string name="player_save_failed">That didn’t go through. Your answers are kept.</string>
     <string name="player_lesson_not_saved">Your lesson isn’t saved yet</string>
     <string name="player_next_lesson">Next lesson</string>
     <string name="player_back_to_chapter">Back to chapter</string>

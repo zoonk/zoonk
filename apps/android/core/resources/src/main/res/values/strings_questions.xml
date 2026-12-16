@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="questions_pick_all">Select all that apply.</string>
+    <string name="questions_hold_step">Touch and hold a step to move it.</string>
+    <string name="questions_keep_order">Keep this order</string>
     <plurals name="questions_pick_count">
         <item quantity="one">Choose %d option.</item>
         <item quantity="other">Choose %d options.</item>
@@ -54,7 +55,7 @@ Marks the learner's answer as wrong. -->
     <!-- [start-button] Starts the practice questions. -->
     <string name="questions_drill_start">Start</string>
     <string name="questions_drill_not_sure_praise">Good call. Saying you’re not sure beats a guess.</string>
-    <string name="questions_drill_trap">The trap:</string>
+    <string name="questions_drill_trap">The trap: %1$s</string>
     <string name="questions_drill_not_sure">I’m not sure</string>
     <string name="questions_drill_open_lesson">Go over the lesson</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

@@ -132,11 +132,13 @@ final class PlanEditor {
   }
 
   @discardableResult
-  func chooseExamOptions(_ subjects: [String], in group: String) async -> Bool {
+  func chooseExamOptions(_ subjects: [String], in group: String, sentence: String? = nil) async
+    -> Bool
+  {
     let goalId = goalId
     let choice = PlanChangeOperation(kind: "setExamChoice", group: group, subjects: subjects)
 
-    return await apply(sentence: PlanChangeWords.statement(choice)) {
+    return await apply(sentence: sentence ?? PlanChangeWords.statement(choice)) {
       api, token in
       try await api.chooseExamOption(token: token, goalId: goalId, group: group, subjects: subjects)
     }

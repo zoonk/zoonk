@@ -926,14 +926,6 @@ msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnVa
 msgstr "{title}: {rowLabel} ({rowValues}) z boku, {columnLabel} ({columnValues}) u góry, a w każdym polu ich iloczyn."
 
 #: src/activities/combination-grid/grid-board.tsx
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-msgctxt "3nOd8f"
-msgid "Your answer:"
-msgstr "Twoja odpowiedź:"
-
-#: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
 msgstr "Pole {number}, {row} i {column}: puste"
@@ -1008,11 +1000,6 @@ msgstr "Rozmowa: {scene}. Wybierz pasującą odpowiedź."
 msgctxt "acVN1T"
 msgid "Hear the best reply"
 msgstr "Posłuchaj najlepszej odpowiedzi"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-msgctxt "HArSl0"
-msgid "Best reply:"
-msgstr "Najlepsza odpowiedź:"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
@@ -1105,11 +1092,6 @@ msgstr "Rozwiązanie w {count} krokach. Jeden z nich jest błędny; wybierz go
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "Błąd jest w kroku {number}."
-
-#: src/activities/find-error/find-error-explain.tsx
-msgctxt "psOwvR"
-msgid "Corrected:"
-msgstr "Poprawiona wersja:"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
@@ -1375,13 +1357,6 @@ msgid "Pick a name"
 msgstr "Wybierz nazwę"
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-#: src/activities/pattern-table/pattern-row.tsx
-msgctxt "QAJ_Tl"
-msgid "Correct answer:"
-msgstr "Poprawna odpowiedź:"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "vjLo-k"
 msgid "Spots to label"
 msgstr "Miejsca do podpisania"
@@ -1512,6 +1487,7 @@ msgstr "Przeciągnij uchwyt linii w górę lub w dół albo użyj klawiszy str
 #: src/activities/line-crossing/line-crossing-parts.tsx
 #: src/components/arrange-words-answer-area.tsx
 #: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -2699,11 +2675,6 @@ msgctxt "LjV93h"
 msgid "Your first pick: <choice></choice>"
 msgstr "Twój pierwszy wybór: <choice></choice>"
 
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "5SURVE"
-msgid "Right:"
-msgstr "Poprawna odpowiedź:"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -2965,12 +2936,6 @@ msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Połącz w pary."
 
-#. Starts the explanation of why the learner's answer is wrong.
-#: src/components/not-quite-lead.tsx
-msgctxt "Ilqo6R"
-msgid "Not quite:"
-msgstr "Niezupełnie:"
-
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
@@ -3055,17 +3020,11 @@ msgctxt "CCQ4rY"
 msgid "Idea {current} of {total}"
 msgstr "Zagadnienie {current} z {total}"
 
-#. Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.
+#. Heading above the ideas on a lesson's opening screen.
 #: src/lesson/_components/opening-map.tsx
 msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Czego nauczysz się na tej lekcji"
-
-#. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
-#: src/lesson/_components/opening-map.tsx
-msgctxt "twXJ5H"
-msgid "Tap an idea to see what it covers"
-msgstr "Dotknij zagadnienia, by zobaczyć, co obejmuje"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
@@ -3258,22 +3217,6 @@ msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Nie udało nam się teraz tego wyjaśnić. Spróbuj ponownie za chwilę."
 
 #: src/lesson/feedback/lesson-explain.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "Prawidłowa odpowiedź:"
-
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "Inna poprawna wersja:"
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "Pisownia:"
-
-#: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
 msgid "Correct answer"
 msgstr "Poprawna odpowiedź"
@@ -3282,16 +3225,6 @@ msgstr "Poprawna odpowiedź"
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
 msgstr "{met} z {total, plural, =0 {# kluczowych punktów} one {# kluczowego punktu} other {# kluczowych punktów}}"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "usytt1"
-msgid "Stated:"
-msgstr "Uwzględniono:"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "Brakuje:"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
@@ -3333,6 +3266,7 @@ msgid "First try"
 msgstr "Pierwsza próba"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "To pytanie wróci na końcu lekcji"
@@ -3384,6 +3318,11 @@ msgstr "Pomoc do tego ekranu"
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "Włącz ponownie"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "bG3ACS"
+msgid "An answer wasn’t saved."
+msgstr "Nie udało się zapisać odpowiedzi."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
@@ -3626,6 +3565,11 @@ msgstr "Zezwól na dostęp do mikrofonu w ustawieniach przeglądarki, a potem 
 msgctxt "7bAGHZ"
 msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Spróbuj wysłać ponownie"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

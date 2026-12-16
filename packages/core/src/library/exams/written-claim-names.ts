@@ -9,33 +9,147 @@ export type CriterionPlace = { count: number; criterion: Criterion; index: numbe
 const LEVEL_LABEL_WORDS = 12;
 const MIN_QUOTED_WORDS = 3;
 
-let lastWords: { line: string; text: string } | null = null;
+/** A PDF's text layer prints a footnote mark as a plain number between a bracket and ";". */
+const FOOTNOTE_MARK = /(?<=\))\d{1,2}(?=;)/gu;
+
+const ELLIPSIS = /…|\.{3}/u;
+
+/** Room for a label before a quoted row and its points after it. */
+const ROW_MARGIN = 120;
 
 function toWordLine(text: string): string {
   return ` ${normalizeText(text).match(WORD_PATTERN)?.join(" ") ?? ""} `;
 }
 
-/** Every word of `quote` in order with nothing between them: only punctuation and spacing differ. */
-export function isWordForWord({ quote, text }: { quote: string; text: string }): boolean {
-  if (lastWords?.text !== text) {
-    lastWords = { line: toWordLine(text), text };
+/** A document's own text, with its footnote marks dropped when `marked` is false. */
+function toDocumentLine({ marked, text }: { marked: boolean; text: string }): string {
+  return toWordLine(marked ? text : normalizeText(text).replaceAll(FOOTNOTE_MARK, ""));
+}
+
+function toStretches({ marked, passage }: { marked: boolean; passage: string }): string[] {
+  return passage
+    .split(ELLIPSIS)
+    .map((stretch) => toDocumentLine({ marked, text: stretch }))
+    .filter((stretch) => stretch.trim());
+}
+
+function hasInOrder({ line, stretches }: { line: string; stretches: string[] }): boolean {
+  let from = 0;
+
+  return stretches.every((stretch) => {
+    const at = line.indexOf(stretch, from);
+    from = at + stretch.length - 1;
+    return at !== -1;
+  });
+}
+
+/** Whether some stretch sits in `line` over the character at `position`. */
+function coversPosition({
+  line,
+  position,
+  stretches,
+}: {
+  line: string;
+  position: number;
+  stretches: string[];
+}): boolean {
+  return stretches.some((stretch) => {
+    const at = line.indexOf(stretch, Math.max(0, position - stretch.length + 1));
+    return at !== -1 && at <= position;
+  });
+}
+
+let lastLines: { lines: string[]; text: string } | null = null;
+
+function documentLines(text: string): string[] {
+  if (lastLines?.text !== text) {
+    lastLines = { lines: [true, false].map((marked) => toDocumentLine({ marked, text })), text };
   }
 
-  const words = toWordLine(quote);
-  return words.split(" ").length - 2 >= MIN_QUOTED_WORDS && lastWords.line.includes(words);
+  return lastLines.lines;
 }
 
 /**
- * A long descriptor's passage skips part of it with "…", and a checker rejects the words it skipped.
- * When code finds the descriptor word for word in the document, the checker only places the level and
- * its points, so its opening words name it.
+ * The rule word for word in the document, in the row its passage quotes around "…": a stretch of the
+ * passage runs over the rule's first word and one over its last. Only punctuation, spacing and
+ * footnote marks may differ, so another row that opens the same way, such as another task's level,
+ * doesn't count.
  */
-export function describeLevel({ quoted, text }: { quoted: boolean; text: string }): string {
-  const words = text.split(/\s+/u);
+export function isQuotedInRow({
+  passage,
+  quote,
+  text,
+}: {
+  passage: string;
+  quote: string;
+  text: string;
+}): boolean {
+  const rule = toWordLine(quote);
 
-  return quoted && words.length > LEVEL_LABEL_WORDS
-    ? `the level that begins "${words.slice(0, LEVEL_LABEL_WORDS).join(" ")}"`
-    : `the level "${text}"`;
+  if (rule.split(" ").length - 2 < MIN_QUOTED_WORDS) {
+    return false;
+  }
+
+  return documentLines(text).some((line, index) => {
+    const stretches = toStretches({ marked: index === 0, passage });
+
+    for (let at = line.indexOf(rule); at !== -1; at = line.indexOf(rule, at + 1)) {
+      const from = Math.max(0, at - ROW_MARGIN);
+      const row = line.slice(from, at + rule.length + ROW_MARGIN);
+      const ends = [at + 1, at + rule.length - 2].map((position) => position - from);
+
+      if (
+        hasInOrder({ line: row, stretches }) &&
+        ends.every((position) => coversPosition({ line: row, position, stretches }))
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  });
+}
+
+type QuotedRule = { passage: string; quoted: boolean; text: string };
+
+/**
+ * A long rule's passage can skip part of it with "…", and a checker rejects the words it skipped.
+ * When code finds the rule word for word in the document, the checker only places it, so the claim
+ * names it by its opening words, as many as one stretch of the passage quotes.
+ */
+function quotedOpening({ passage, quoted, text }: QuotedRule): string | null {
+  const words = text.split(/\s+/u);
+  const marks = [true, false];
+
+  if (
+    !quoted ||
+    words.length <= LEVEL_LABEL_WORDS ||
+    marks.some((marked) => toDocumentLine({ marked, text: passage }).includes(toWordLine(text)))
+  ) {
+    return null;
+  }
+
+  const stretches = marks.flatMap((marked) => toStretches({ marked, passage }));
+
+  for (let count = LEVEL_LABEL_WORDS; count >= MIN_QUOTED_WORDS; count -= 1) {
+    const opening = words.slice(0, count).join(" ");
+
+    if (stretches.some((stretch) => stretch.includes(toWordLine(opening)))) {
+      return opening;
+    }
+  }
+
+  return null;
+}
+
+export function describeLevel(rule: QuotedRule): string {
+  const opening = quotedOpening(rule);
+  return opening ? `the level that begins "${opening}"` : `the level "${rule.text}"`;
+}
+
+export function describeConvention(rule: QuotedRule): string {
+  const opening = quotedOpening(rule);
+  return opening ? `the grading rule that begins "${opening}" applies` : rule.text;
 }
 
 /**

@@ -129,6 +129,14 @@ fun RichInlineText(
         return
     }
 
+    RichTextLine(richLine(text, mark), modifier, style, maxLines)
+}
+
+@Composable
+fun richLine(
+    text: String,
+    mark: String? = null,
+): SpokenText {
     val locale = currentLocale()
     val segments =
         remember(text, mark, locale) {
@@ -136,7 +144,7 @@ fun RichInlineText(
             typeset(if (mark.isNullOrEmpty()) parsed else markRichInline(parsed, mark), locale)
         }
 
-    RichTextLine(richText(segments), modifier, style, maxLines)
+    return richText(segments)
 }
 
 /**

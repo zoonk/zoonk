@@ -3,6 +3,7 @@ import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
 import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
@@ -19,10 +20,13 @@ import {
   setGoalFixture,
 } from "./_test-utils/set-goal";
 import { writeOpenLessonStates } from "./_utils/open-lesson-states";
+import { deferMock } from "./defer-mock";
+import { ensureOpenSetFor } from "./ensure-open-set-for";
 import { getGoalNext } from "./get-goal-next";
 import { requestSetQuestionsFor } from "./set-questions";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
+import { deferMockBodySchema } from "./stop-action-contract";
 
 function setClock() {
   freezeClock();
@@ -256,10 +260,12 @@ async function examGoalFixture({
   lessons = 9,
   plus,
   sets = 5,
+  written = false,
 }: {
   lessons?: number;
   plus: boolean;
   sets?: number;
+  written?: boolean;
 }) {
   const blueprint = await examBlueprintFixture({
     structure: {
@@ -269,7 +275,11 @@ async function examGoalFixture({
         citations: [],
         order: null,
         scoring: { description: "How it's scored", method: "raw" },
-        sections: [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
+        sections: written
+          ? (CGU.mock?.sections ?? [])
+              .toReversed()
+              .map((section) => ({ ...section, day: section.kind === "written" ? 1 : 2 }))
+          : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
         timeLimitMinutes: 30,
         totalQuestions: 18,
       },
@@ -300,6 +310,150 @@ async function examGoalFixture({
 }
 
 describe("a long task between two sets", () => {
+  it("opens the written day with its own name and clock without asking for a paper or starting one", async () => {
+    setClock();
+    const { goal } = await examGoalFixture({ plus: true, written: true });
+    const read = await readNext(goal.id);
+
+    expect(read.set.stops).toMatchObject([
+      {
+        minutes: 210,
+        paper: { canDefer: true, day: 1 },
+        questions: null,
+        summary: "Short question · Long question",
+        title: "Written test",
+      },
+    ]);
+
+    await expect(readNext(goal.id)).resolves.toStrictEqual(read);
+    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: goal.userId } }),
+    ).resolves.toBe(0);
+
+    await expect(prisma.writingAdmission.count({ where: { userId: goal.userId } })).resolves.toBe(
+      0,
+    );
+  });
+
+  it("moves an open written paper past one set, even after a retry and a start from the old screen", async () => {
+    setClock();
+    const { goal } = await examGoalFixture({ plus: true, written: true });
+    const goalId = goal.id;
+    await ensureOpenSetFor({ goalId, userId: goal.userId });
+    const current = await readNext(goalId);
+    const fields = { goalId, setId: current.set.id, timeZone: SET_ZONE };
+
+    await expect(deferMock(fields)).resolves.toMatchObject({ next: current });
+    await expect(deferMock({ ...fields, day: 2 })).resolves.toMatchObject({ next: current });
+
+    const request = { ...fields, day: 1 };
+    const moved = await deferMock(request);
+
+    expect(moved).toMatchObject({ next: { set: { kind: "lessons" } }, status: "ready" });
+    await expect(deferMock(request)).resolves.toStrictEqual(moved);
+
+    await expect(
+      startStop({ goalId, setId: request.setId, stopKey: "mock", timeZone: SET_ZONE }),
+    ).resolves.toMatchObject({ status: "changed" });
+
+    await prisma.mockExam.create({
+      data: {
+        conditions: {},
+        finishedAt: SET_NOW,
+        goalId,
+        sectionStartedAt: SET_NOW,
+        status: "finished",
+        userId: goal.userId,
+      },
+    });
+
+    const { set } = await readNext(goalId);
+
+    for (const stop of set.stops) {
+      // oxlint-disable-next-line no-await-in-loop -- Finish each stop in the order the learner sees it.
+      await skipStop({ goalId, setId: set.id, stopKey: stop.key, timeZone: SET_ZONE });
+    }
+
+    const next = await readNext(goalId);
+
+    expect(next.set.id).not.toBe(request.setId);
+
+    expect(next.set.stops).toMatchObject([
+      { kind: "mock", minutes: 210, paper: { day: 1 }, title: "Written test" },
+    ]);
+
+    await expect(prisma.mockExam.count({ where: { goalId, status: "active" } })).resolves.toBe(0);
+  });
+
+  it.each([{}, { day: null }])(
+    "moves a single-day paper with the native request %j",
+    async (fields) => {
+      setClock();
+      const { goal } = await examGoalFixture({ plus: true });
+
+      const body = deferMockBodySchema.parse({
+        ...fields,
+        setId: await readSetId(goal.id),
+        timeZone: SET_ZONE,
+      });
+
+      await expect(deferMock({ ...body, goalId: goal.id })).resolves.toMatchObject({
+        next: { set: { kind: "lessons" } },
+        status: "ready",
+      });
+    },
+  );
+
+  it("keeps the last paper in place when moving it would promise a sitting during rest", async () => {
+    setClock();
+    const { goal } = await examGoalFixture({ plus: true });
+
+    const timeZone = "Pacific/Kiritimati";
+
+    await prisma.goal.update({
+      data: { targetDate: new Date("2026-10-05T00:00:00Z") },
+      where: { id: goal.id },
+    });
+
+    const home = await readNext(goal.id);
+
+    expect(home.set.stops).toMatchObject([{ paper: { canDefer: true } }]);
+
+    const shown = await getGoalNext({ goalId: goal.id, timeZone });
+    const current = expectSet(shown.status === "ready" ? shown.next : undefined);
+
+    expect(current.set.stops).toMatchObject([{ kind: "mock", paper: { canDefer: false } }]);
+
+    await expect(
+      deferMock({ day: null, goalId: goal.id, setId: current.set.id, timeZone }),
+    ).resolves.toMatchObject({ next: current });
+  });
+
+  it("serializes a move with Start and never moves a started clock", async () => {
+    setClock();
+    const { goal } = await examGoalFixture({ plus: true });
+    const goalId = goal.id;
+    const request = { goalId, setId: await readSetId(goalId), timeZone: SET_ZONE };
+
+    const [started] = await Promise.all([
+      startStop({ ...request, stopKey: "mock" }),
+      deferMock({ ...request, day: null }),
+    ]);
+
+    const next = await readNext(goalId);
+    const count = await prisma.mockExam.count({ where: { goalId } });
+    const [stop] = next.set.stops;
+
+    expect([
+      { count: 1, set: "mock", start: "started", status: "active" },
+      { count: 0, set: "lessons", start: "changed", status: "todo" },
+    ]).toContainEqual({ count, set: next.set.kind, start: started.status, status: stop?.status });
+
+    await expect(deferMock({ ...request, day: null })).resolves.toMatchObject({ next });
+  });
+
   it("offers the mock as a stop of its own that a skip passes without blocking the next set", async () => {
     setClock();
     const { goal, lessons } = await examGoalFixture({ plus: true });
@@ -348,6 +502,14 @@ describe("a long task between two sets", () => {
 
     expect(opening).toMatchObject({ blockId: mock.blockId, kind: "mock" });
     expect(stop).toMatchObject({ fullPaper: true, kind: "mock", status: "active" });
+
+    const resumed = await startedStop({ goalId: goal.id, stopKey: "mock" });
+
+    expect(resumed.opening).toMatchObject({ blockId: mock.blockId });
+
+    await expect(prisma.mockExam.findMany({ where: { goalId: goal.id } })).resolves.toMatchObject([
+      { id: mock.id, startedAt: mock.startedAt },
+    ]);
 
     expect(mock.conditions).toMatchObject({
       fullLength: true,

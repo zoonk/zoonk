@@ -2,9 +2,10 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { decodePage } from "../sources/decode-page";
 import { fetchDocument } from "../sources/fetch-document";
-import { type PageTags, readPageTags } from "./page-tags";
-import { toNameKey, toRegistrableDomain } from "./product-keys";
+import { type PageTags } from "./page-tags";
+import { toNameKey } from "./product-keys";
 import { listProductPageIds } from "./product-pages";
+import { toRegistrableDomain } from "./registrable-domain";
 
 type InspectedPage = { domain: string; tags: PageTags; url: string };
 
@@ -160,6 +161,8 @@ async function inspectPage(url: string): Promise<InspectedPage | null> {
   if (!domain || !fetched.contentType.includes("html")) {
     return null;
   }
+
+  const { readPageTags } = await import("./page-tags");
 
   return {
     domain,

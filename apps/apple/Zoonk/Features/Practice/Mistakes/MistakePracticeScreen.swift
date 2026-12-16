@@ -97,6 +97,9 @@ struct MistakePracticeScreen: View {
       await read()
     }
     .trackQuestionTime($shownAt)
+    .onReconnect {
+      if finishFailures > 0, !isFinishing { Task { await finish() } }
+    }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true
@@ -301,7 +304,7 @@ struct MistakePracticeScreen: View {
         }
       }
     case .answering, .checking, .answerFailed, .feedback:
-      let answer = step.question?.answerToSubmit(draft)
+      let answer = draft?.complete
       if case .answerFailed(let sent) = state.phase {
         PracticeSaveError(
           failures: state.saveFailures, onReport: { showsSaveReport = true },
