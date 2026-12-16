@@ -36,6 +36,8 @@ export type OpenSet = GoalSet & { stops: GoalSetStop[] };
 
 /** What a goal's sets are planned and read from, loaded once per read or write. */
 export type SetFacts = {
+  /** The goal's first lesson when the learner finished it before the goal had any set; else null. */
+  finishedFirstKey: string | null;
   graph: PlanGraph;
   items: PathItem[];
   /** When the learner asked for the plan's next lessons; null when no ask is open. */
@@ -178,6 +180,15 @@ async function loadLongTaskFacts({
     : { ...facts, essayCadence: null };
 }
 
+function findFinishedFirst({ goal, items }: { goal: Goal; items: readonly PathItem[] }) {
+  const first = items.find(
+    (item) =>
+      item.lessonId !== null && item.lessonId === goal.openingLessonId && item.status === "done",
+  );
+
+  return first?.key ?? null;
+}
+
 /**
  * Reads fresh, for a write, a worker or a read that already authorized the goal. Null until the
  * goal has a plan with items.
@@ -266,6 +277,7 @@ export async function loadSetFacts({
   ]);
 
   return {
+    finishedFirstKey: rows.length === 0 ? findFinishedFirst({ goal, items }) : null,
     graph: parsePlanGraph(plan.graph),
     items,
     lessonsAskedAt: plan.lessonsAskedAt,

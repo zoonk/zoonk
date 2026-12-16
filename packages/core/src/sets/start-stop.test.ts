@@ -56,6 +56,42 @@ describe(startStop, () => {
     ).resolves.toBe(1);
   });
 
+  it("counts a first lesson finished before any set as the first set's first stop", async () => {
+    setClock();
+    const { chapters, goal, lessons } = await setGoalFixture();
+    const [first, second, third] = lessons.map(({ id }) => `lesson:${id}`);
+
+    await prisma.goal.update({
+      data: { openingLessonId: pick(lessons, 0).id },
+      where: { id: goal.id },
+    });
+
+    await playLesson({
+      lessonId: pick(lessons, 0).id,
+      steps: pick(pick(chapters, 0).rows, 0).steps,
+    });
+
+    const before = await getGoalNext({ goalId: goal.id, timeZone: SET_ZONE });
+    const shown = expectSet(before.status === "ready" ? before.next : undefined);
+
+    expect(shown.nextKey).toBe(second);
+
+    expect(shown.set.stops.slice(0, 3).map(({ key, status }) => [key, status])).toStrictEqual([
+      [first, "done"],
+      [second, "todo"],
+      [third, "todo"],
+    ]);
+
+    await startedStop({ goalId: goal.id, stopKey: second ?? "" });
+
+    const saved = await prisma.goalSetStop.findFirstOrThrow({
+      where: { key: first, set: { goalId: goal.id } },
+    });
+
+    expect(saved).toMatchObject({ finishedAt: SET_NOW, position: 0, status: "done" });
+    expect(saved.brainPower).toBeGreaterThan(0);
+  });
+
   it("starts a lesson as a block of the day's record and reads it as under way", async () => {
     setClock();
     const { goal, items, lessons } = await setGoalFixture();

@@ -147,6 +147,7 @@ function replayFrom({ facts, history, now }: Replay, progress: Progress): Seeded
       );
 
   const plan = planNextSet({
+    finishedFirstKey: null,
     items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,

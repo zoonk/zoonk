@@ -1,7 +1,8 @@
 import "server-only";
-import { type Goal, type GoalSet, type TransactionClient } from "@zoonk/db";
+import { type Goal, type GoalSet, type GoalSetStop, type TransactionClient } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type PlannedStop, planNextSet } from "./planned-set";
@@ -10,13 +11,39 @@ import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";
 import { getGoalSetId } from "./set-id";
 import { loadSetTitle } from "./set-title";
 
+type NewStop = PlannedStop & Partial<Pick<GoalSetStop, "brainPower" | "finishedAt">>;
+
+/** A first lesson finished before the set opened brings what it earned then. */
+async function withEarlyFinish(
+  tx: TransactionClient,
+  { stops, userId }: { stops: readonly PlannedStop[]; userId: string },
+): Promise<NewStop[]> {
+  const early = stops.find((stop) => stop.status === "done" && stop.lessonId);
+
+  const run = early?.lessonId
+    ? await tx.learningEvent.findFirst({
+        orderBy: { endedAt: "asc" },
+        select: { brainPower: true, endedAt: true },
+        where: {
+          ...lessonRunsWhere({ lessonId: early.lessonId, userId }),
+          ...NOT_A_CAPSULE,
+          endedAt: { not: null },
+        },
+      })
+    : null;
+
+  return stops.map((stop) =>
+    stop === early && run ? { ...stop, brainPower: run.brainPower, finishedAt: run.endedAt } : stop,
+  );
+}
+
 /**
  * A lesson of the set that's already under way, such as one started on a day the previous release
  * built, serves its stop, so the learner goes on with it instead of starting over.
  */
 export async function saveSetStops(
   tx: TransactionClient,
-  { offset = 0, set, stops }: { offset?: number; set: GoalSet; stops: readonly PlannedStop[] },
+  { offset = 0, set, stops }: { offset?: number; set: GoalSet; stops: readonly NewStop[] },
 ) {
   const lessonIds = stops.flatMap((stop) => stop.lessonId ?? []);
 
@@ -69,6 +96,7 @@ export async function ensureOpenSet(
   }
 
   const plan = planNextSet({
+    finishedFirstKey: facts.finishedFirstKey,
     items: facts.items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,
@@ -80,7 +108,8 @@ export async function ensureOpenSet(
     return plan.status;
   }
 
-  const { stops: planned, ...set } = plan.set;
+  const { stops: cut, ...set } = plan.set;
+  const planned = await withEarlyFinish(tx, { stops: cut, userId: goal.userId });
 
   const returning =
     set.kind === "lessons" && planned.some((stop) => stop.kind === "lesson")

@@ -53,6 +53,7 @@ export async function loadFinishFacts(tx: TransactionClient, finish: Finish): Pr
     !facts.openSet &&
     !facts.pathPending &&
     planNextSet({
+      finishedFirstKey: null,
       items: facts.items,
       longTask: facts.longTask,
       phaseChallengesRequired: facts.phaseChallengesRequired,

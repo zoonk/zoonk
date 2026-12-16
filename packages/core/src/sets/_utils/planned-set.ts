@@ -11,6 +11,8 @@ export type PlannedStop = {
   kind: GoalSetStop["kind"];
   lessonId: string | null;
   planItemId: string | null;
+  /** `done` for a goal's first lesson the learner finished before its first set could open. */
+  status?: GoalSetStop["status"];
   title: string | null;
 };
 
@@ -170,18 +172,45 @@ function planChallengesLeft({
     : null;
 }
 
+function cutNextLessons({
+  finishedFirstKey,
+  items,
+  prerequisites,
+}: Pick<Parameters<typeof planNextSet>[0], "finishedFirstKey" | "items" | "prerequisites">) {
+  if (!finishedFirstKey) {
+    return cutSet({ items, prerequisites });
+  }
+
+  const started = cutSet({
+    items: items.map((item) =>
+      item.key === finishedFirstKey ? { ...item, status: "todo" as const } : item,
+    ),
+    prerequisites,
+  });
+
+  // A set of nothing but the finished lesson has nothing left to do.
+  const opens =
+    started.status === "cut" &&
+    started.cut.lessons.some((lesson) => lesson.key !== finishedFirstKey);
+
+  return opens ? started : cutSet({ items, prerequisites });
+}
+
 /**
  * The set a goal opens next, from its path and the sets it has had: the long task that's due, else
  * the next lessons and what closes them, else the challenges that are left. Every set in `sets` is
  * finished; a goal with one open has no next set to plan.
  */
 export function planNextSet({
+  finishedFirstKey,
   items,
   longTask,
   phaseChallengesRequired,
   prerequisites,
   sets,
 }: {
+  /** The goal's first lesson, finished before any set: the first set counts it as its first stop. */
+  finishedFirstKey: string | null;
   items: readonly PathItem[];
   /** Null for a goal that has no long tasks. */
   longTask: LongTaskFacts | null;
@@ -190,7 +219,7 @@ export function planNextSet({
   sets: SetHistory;
 }): SetPlan {
   const lessonSets = countLessonSets(sets);
-  const result = cutSet({ items, prerequisites });
+  const result = cutNextLessons({ finishedFirstKey, items, prerequisites });
   const task = result.status === "noLessons" ? null : getLongTask({ facts: longTask, sets });
 
   if (task) {
@@ -240,7 +269,14 @@ export function planNextSet({
       number,
       phase: cut.phase,
       skillId: cut.chapterId ? null : cut.skillId,
-      stops: [...cut.lessons.map((lesson) => toLessonStop(lesson)), ...closingStops],
+      stops: [
+        ...cut.lessons.map((lesson) =>
+          lesson.key === finishedFirstKey
+            ? { ...toLessonStop(lesson), status: "done" as const }
+            : toLessonStop(lesson),
+        ),
+        ...closingStops,
+      ],
     },
     status: "set",
   };

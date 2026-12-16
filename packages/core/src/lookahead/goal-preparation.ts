@@ -93,6 +93,7 @@ function isMockAhead({ facts, items }: { facts: SetFacts; items: readonly PathIt
       : facts.sets;
 
   const next = planNextSet({
+    finishedFirstKey: null,
     items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,

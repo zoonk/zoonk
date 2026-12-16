@@ -37,6 +37,7 @@ function getCurrentSet({
   }
 
   const plan = planNextSet({
+    finishedFirstKey: facts.finishedFirstKey,
     items: facts.items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,
@@ -82,7 +83,7 @@ export function findStopTarget({
     return { kind: "changed" };
   }
 
-  return (stop.saved?.status ?? "todo") === "todo"
+  return (stop.saved?.status ?? stop.status ?? "todo") === "todo"
     ? { kind: "stop", set, stop }
     : { kind: "changed" };
 }
