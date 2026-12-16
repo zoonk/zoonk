@@ -17,17 +17,23 @@ A learner gives a screen about two seconds and knows only what earlier screens s
 - **Examples travel.** A placeholder or an example is one a learner in any country knows, or it's written per market.
 - **Code names stay in code.** Source strings are English, and Brazilian Portuguese is the main market. Code may say `journey` and `tutor`; everything learners see, aria labels included, says Plan and buddy. The [shared](../../../../packages/i18n/.eloqnt/styleguide.md) and [English](../../../../packages/i18n/.eloqnt/styleguide.en.md) style guides and the translations' glossaries apply to every string.
 
-When a review or a walk finds that a learner wouldn't understand something, first look for what already says it: a pick's fill, the page's title, where a control sits. If something does, the finding closes with no change. A reader guessing at a still picture isn't a lost learner, and saying a thing twice (a check on a filled chip, a label beside a Save under the title it saves) only crowds the screen. Otherwise fix it in this order and stop at the first that works; each step takes away or replaces before the last one adds:
+Internal tools (Admin, evals, the playground, the CLI) follow the same rules for a staff person: [internal tools](internal-tools.md).
+
+## An "unclear" finding
+
+"A newcomer can't tell what this is", "no unit", "unlabeled", "could be misread": a reader of still pictures can say this of any good interface. They can't tap it, they haven't seen it before and nothing they were doing led them there; a learner has all three. So ask one thing: **what does the learner do wrong because of it?**
+
+**Nothing, or they'd tap it and see.** Close the finding with no change, whatever fix it suggests and however many readers said it. A mark or a number in its place needs no name, no unit and no caption. If a screen reader gets less than the eye does, the words go in the accessible name (`sr-only`, `aria-label`, the native label), where they cost the screen nothing.
+
+**They pick the wrong thing, get stuck, lose something or act on something untrue the screen says.** You can name the tap they get wrong; a misreading you have to imagine is the first kind. Fix it, and stop at the first that works; only the last adds words:
 
 1. Remove the thing that needs explaining.
-2. Rename it in the learner's words.
+2. Rename it in the learner's words, no longer than before.
 3. Show it: draw it (a mark, a number, a meter, an example) in place of its words.
-4. Move the explanation to the moment it matters.
-5. Add a sentence, and take another one out.
+4. Move the explanation to the moment it matters, or behind a tap that's already there, never a sheet or a hint made for it.
+5. Add a sentence, and take another one out. The screen gets [the scan](show-first.md#the-scan) again before the finding closes.
 
-A screen that gained a line this way gets [the scan](show-first.md#the-scan) again before the finding closes.
-
-Internal tools (Admin, evals, the playground, the CLI) follow the same rules for a staff person: [internal tools](internal-tools.md).
+A name over or beside a mark, a unit or a noun added to a number, a short label made longer, a second line in a one-line control and a caption under a readout are never the fix for the first kind, in a bar, a row or a chip as much as in the page.
 
 ## Nothing owed
 
