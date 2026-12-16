@@ -25,9 +25,10 @@ export async function loadExtraPlanGraph({
   });
 
   return {
-    resolved: await resolveMergedSkills(
-      withAskedExtras(chosen, state.settings.extras),
-      read ? "shared" : undefined,
-    ),
+    resolved: await resolveMergedSkills({
+      from: read ? "shared" : undefined,
+      graph: withAskedExtras(chosen, state.settings.extras),
+      skippedAreas: state.settings.skippedAreas,
+    }),
   };
 }

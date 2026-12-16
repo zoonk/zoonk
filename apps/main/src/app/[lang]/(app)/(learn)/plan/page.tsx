@@ -1,4 +1,3 @@
-import { getPathname } from "@/i18n/navigation";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -17,11 +16,9 @@ import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllab
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
-import { lang } from "next/root-params";
 import { Suspense } from "react";
 import {
   retryGoalRebuildAction,
@@ -133,7 +130,9 @@ function getPlanGoal({
 }
 
 /** Kept with the page's prefetch, so the tab opens on the right screen; goal and profile writes expire it. */
-async function loadPlanlessStage(goalId: string): Promise<"building" | "setup" | null> {
+async function loadPlanlessStage(
+  goalId: string,
+): Promise<"building" | "setup" | "test" | "result" | null> {
   "use cache: private";
 
   const session = await getSession();
@@ -146,6 +145,14 @@ async function loadPlanlessStage(goalId: string): Promise<"building" | "setup" |
 
   const onboarding = await getPathOnboarding({ goalId });
   const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
+
+  if (
+    onboarding.status === "ready" &&
+    steps[0] === "placement" &&
+    onboarding.onboarding.placement?.mode === "resume"
+  ) {
+    return onboarding.onboarding.placement.resultReady ? "result" : "test";
+  }
 
   return hasOnboardingQuestions(steps) ? "setup" : "building";
 }
@@ -161,10 +168,16 @@ async function JourneyWithoutPlan({
     return <PlanNoGoal />;
   }
 
-  const Planless = stage === "setup" ? JourneySetupClient : JourneyBuildingClient;
+  const props = {
+    goalId: goal.id,
+    goalStatus: getGoalStatus(goal),
+    goalTitle: goal.displayName,
+  } as const;
 
-  return (
-    <Planless goalId={goal.id} goalStatus={getGoalStatus(goal)} goalTitle={goal.displayName} />
+  return stage === "building" ? (
+    <JourneyBuildingClient {...props} key={goal.id} />
+  ) : (
+    <JourneySetupClient {...props} key={goal.id} stage={stage} />
   );
 }
 
@@ -213,15 +226,13 @@ async function loadPlanDetails() {
 }
 
 async function JourneyContent() {
-  // The locale comes from the root param: a prefetch warms its caches with `params` still pending.
-  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, activeGoal] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, activeGoal] =
     await Promise.all([
       getReadAt(),
       getPlanTabPathView(),
       loadPlanDetails(),
       getLanguageAlphabet(),
       getLearnerBuddy(),
-      lang(),
       getActiveGoalSettings(),
     ]);
 
@@ -278,6 +289,7 @@ async function JourneyContent() {
       goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
       goalId={goal.id}
       goalStatus={goalStatus}
+      key={goal.id}
       language={language}
       lessons={activeGoal?.id === goal.id && activeGoal.lessons}
       outliningNext={outliningNext}
@@ -288,10 +300,7 @@ async function JourneyContent() {
       }
       readAt={readAt}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
-      shareHref={getPathname({
-        href: `/plan-link/${plan.planId}`,
-        locale: getSupportedLocaleFromLanguage(locale),
-      })}
+      shareHref={`/plan-link/${plan.planId}`}
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
       syllabus={subjects}
     />

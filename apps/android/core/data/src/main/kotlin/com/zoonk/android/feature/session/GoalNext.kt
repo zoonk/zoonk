@@ -75,13 +75,17 @@ data class ExamSoon(
 /** Where a finished goal can go on. */
 @Immutable
 sealed interface NextLevel {
+    val courses: List<NextLevelCourse> get() = emptyList()
     val goalId: UUID
 
     data class Level(
         override val goalId: UUID,
         val title: String,
         val startedGoalId: UUID?,
-    ) : NextLevel
+        val field: NextLevelCourse? = null,
+    ) : NextLevel {
+        override val courses: List<NextLevelCourse> get() = listOfNotNull(this.field)
+    }
 
     data class Aim(
         override val goalId: UUID,
@@ -91,7 +95,7 @@ sealed interface NextLevel {
 
     data class Related(
         override val goalId: UUID,
-        val courses: List<NextLevelCourse>,
+        override val courses: List<NextLevelCourse>,
     ) : NextLevel
 }
 
@@ -233,7 +237,7 @@ private fun GoalReviewStop.toSetStop(): SetStop? {
 fun NextLevelOffer.toNextLevel(): NextLevel? =
     when (this) {
         is NextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
         }
 
         is NextLevelOffer.NextLevelOfferAimValue -> {
@@ -253,7 +257,7 @@ fun NextLevelOffer.toNextLevel(): NextLevel? =
 fun PathNextLevelOffer.toNextLevel(): NextLevel? =
     when (this) {
         is PathNextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
         }
 
         is PathNextLevelOffer.PathNextLevelAimValue -> {

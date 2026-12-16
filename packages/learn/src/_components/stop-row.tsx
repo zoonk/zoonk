@@ -9,6 +9,7 @@ import { ListChecksIcon, Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
+import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
 import { CHIP_CLASS } from "./chip";
@@ -20,7 +21,7 @@ import { TITLE_ROW_CLASS } from "./title-row";
 
 /** 44px inside the hairline under it, where the row's press area ends. */
 const ROW_CLASS = cn(
-  "group/stop relative isolate flex items-center gap-3 border-b py-3 last:border-b-0 has-[+[data-current=tile]]:border-b-0",
+  "group/stop relative isolate flex items-center gap-3 border-b py-3 last:border-b-0",
   "before:-inset-x-bleed before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors",
 );
 
@@ -28,8 +29,8 @@ const PRESSABLE_ROW_CLASS =
   "[@media(hover:hover)]:has-[[data-slot=stop-open]:hover]:before:bg-muted/70";
 
 const TILE_CLASS = cn(
-  "group/stop relative isolate flex flex-col gap-2 py-3.5",
-  "before:-inset-x-bleed before:bg-muted before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:rounded-xl",
+  "group/stop relative isolate flex flex-col gap-2 border-b py-3.5 last:border-b-0",
+  "before:-inset-x-bleed before:bg-surface-3 before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-xl",
 );
 
 /** Its `::after` covers the whole row, so the row is one target with its focus ring there. */
@@ -107,13 +108,13 @@ function useStatusText() {
   };
 }
 
-function OpenButton({
-  children,
-  start,
-}: {
+type OpenButtonProps = {
   children: React.ReactNode;
+  ref: React.Ref<HTMLButtonElement>;
   start: () => Promise<boolean>;
-}) {
+};
+
+function OpenButton({ children, ref, start }: OpenButtonProps) {
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -134,6 +135,7 @@ function OpenButton({
         className={OPEN_CLASS}
         data-slot="stop-open"
         onClick={pending ? undefined : open}
+        ref={ref}
         type="button"
       >
         {children}
@@ -143,10 +145,8 @@ function OpenButton({
   );
 }
 
-function Open({ children, open }: { children: React.ReactNode; open: StopOpen | undefined }) {
-  if (!open) {
-    return children;
-  }
+function Open({ children, open }: { children: React.ReactNode; open: StopOpen }) {
+  const focus = useStopFocus();
 
   return "href" in open ? (
     <LearnLink
@@ -155,18 +155,21 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen | 
       href={open.href}
       lessonWritten={open.lessonWritten}
       prefetch={open.prefetch}
+      ref={focus}
     >
       {children}
     </LearnLink>
   ) : (
-    <OpenButton start={open.start}>{children}</OpenButton>
+    <OpenButton ref={focus} start={open.start}>
+      {children}
+    </OpenButton>
   );
 }
 
 /** A long task's minutes, which a press on the row turns into its spinner; a lock where it can't start. */
-function StopValue({ isTile, locked, stop }: { isTile: boolean; locked: boolean; stop: GoalStop }) {
+function StopValue({ locked, stop }: { locked: boolean; stop: GoalStop }) {
   const formatDuration = useFormatDuration();
-  const valueClass = cn(VALUE_CLASS, isTile ? "h-6" : "h-5");
+  const valueClass = cn(VALUE_CLASS, "h-5");
 
   if (isOver(stop)) {
     return null;
@@ -205,8 +208,8 @@ function StopName({ isTile, locked, mission, stop }: StopDisplay) {
   return (
     <span
       className={cn(
-        "text-balance",
-        isTile ? "text-lg leading-6 font-semibold tracking-tight" : "text-sm leading-5 font-medium",
+        "text-sm leading-5 text-balance",
+        isTile ? "font-semibold" : "font-medium",
         (isOver(stop) || locked) && "text-muted-foreground",
       )}
     >
@@ -269,21 +272,18 @@ function StopLine({
   stop,
 }: StopLineProps & { isTile: boolean }) {
   const mission = countsTowardMission && !isOver(stop);
+  const name = <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />;
 
   return (
     <>
-      <span className={cn("flex w-4 shrink-0 items-center justify-center", isTile ? "h-6" : "h-5")}>
+      <span className="flex h-5 w-4 shrink-0 items-center justify-center">
         <StopMark stop={stop} />
       </span>
       <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
-        <Open open={open}>
-          <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />
-        </Open>
-        <span
-          className={mission ? cn("flex items-center gap-1.5", isTile ? "h-6" : "h-5") : "contents"}
-        >
+        {open ? <Open open={open}>{name}</Open> : name}
+        <span className={mission ? "flex h-5 items-center gap-1.5" : "contents"}>
           {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
-          <StopValue isTile={isTile} locked={locked} stop={stop} />
+          <StopValue locked={locked} stop={stop} />
         </span>
       </span>
     </>

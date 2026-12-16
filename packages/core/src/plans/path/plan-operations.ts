@@ -1,4 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
+import { REPLACES_EXAM_SUBJECT } from "../../exams/choices/exam-choice-contract";
 import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { applyAreaOperation, isAreaOperation } from "./area-operations";
 import { applyDeepening } from "./deepen-units";
@@ -95,6 +96,14 @@ function setExamChoice({
   operation: Extract<PlanOperation, { kind: "setExamChoice" }>;
   state: PlanState;
 }): PlanState {
+  if (REPLACES_EXAM_SUBJECT in operation) {
+    const examSubjects = state.settings.examSubjects.flatMap((name) =>
+      name === operation.group ? operation.subjects : [name],
+    );
+
+    return { ...state, settings: { ...state.settings, examSubjects: [...new Set(examSubjects)] } };
+  }
+
   const choice = { group: operation.group, subjects: operation.subjects };
   const current = state.settings.examChoices;
   const isPicked = current.some((item) => item.group === operation.group);

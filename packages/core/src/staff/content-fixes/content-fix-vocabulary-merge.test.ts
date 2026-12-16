@@ -38,7 +38,12 @@ async function approveMerge(change: { id: string; mergeInto: string; model: "Wor
 
   expect(fix.effects).toStrictEqual(
     expect.arrayContaining([
-      expect.objectContaining({ kind: "vocabularyMerged", links: 1, reviews: 1, steps: 1 }),
+      expect.objectContaining({
+        kind: "vocabularyMerged",
+        links: 1,
+        reviews: change.model === "Word" ? 2 : 1,
+        steps: 1,
+      }),
     ]),
   );
 
@@ -84,6 +89,17 @@ describe("merging Serbian vocabulary", () => {
           wordId: latin.id,
         },
       }),
+      prisma.wordMeaningReview.create({
+        data: {
+          dueOn: late,
+          lastReviewedAt: early,
+          meaning: "love",
+          stage: 2,
+          userId: words.userId,
+          userLanguage: "en",
+          wordId: latin.id,
+        },
+      }),
       prisma.learnerWord.createMany({
         data: [
           { ...words, learnedAt: early, text: latin.word, wordId: latin.id },
@@ -102,6 +118,10 @@ describe("merging Serbian vocabulary", () => {
       prisma.learnerWord.findMany({ where: words }),
       prisma.pronunciationReview.findMany({ where: words }),
     ]);
+
+    await expect(
+      prisma.wordMeaningReview.findMany({ where: { userId: words.userId } }),
+    ).resolves.toMatchObject([{ meaning: "love", stage: 2, wordId: cyrillic.id }]);
 
     expect(source).toBeNull();
     expect(steps).toMatchObject({ wordId: cyrillic.id });

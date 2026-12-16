@@ -1,6 +1,7 @@
 import "server-only";
 import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getOwnedGoal } from "../learner/get-owned-goal";
@@ -8,9 +9,10 @@ import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-
 import { getSession } from "../users/get-session";
 import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
+import { openPracticeRound, roundSteps } from "./_utils/practice-round";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
-import { loadMistakePracticeAvailability } from "./mistake-availability";
+import { getPracticeTimeZone, loadMistakePracticeAvailability } from "./mistake-availability";
 import { type MistakeLesson, findMistakeLessons, getMistakeLessonPlace } from "./mistake-lessons";
 import { type MistakeSnapshot, toMistakeSnapshotView } from "./mistake-snapshot";
 
@@ -29,6 +31,7 @@ type MistakeCounts = {
   byCause: Record<MistakeCause | "unsorted", number>;
   fixed: number;
   open: number;
+  unavailable: number;
 };
 
 export type CurrentUserMistakes =
@@ -43,10 +46,7 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function countMistakes(where: {
-  skillId?: { in: string[] };
-  userId: string;
-}): Promise<MistakeCounts> {
+async function countMistakes(where: { skillId?: { in: string[] }; userId: string }) {
   const groups = await prisma.mistake.groupBy({
     _count: { id: true },
     by: ["cause", "status"],
@@ -92,14 +92,19 @@ export async function listCurrentUserMistakes(
 
   const goal = owned?.status === "ready" ? owned.goal : null;
 
-  const [skillIds, structure] = await Promise.all([
+  await io();
+
+  const [skillIds, structure, readyIds, timeZone] = await Promise.all([
     getScopeSkillIds(input),
     readMistakeStructure(goal),
+    loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
+    getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
   const scope = { userId, ...(skillIds ? { skillId: { in: skillIds } } : {}) };
+  const filter = filterMistakes(input.status, readyIds);
 
-  const [rows, counts, practiceAvailability] = await Promise.all([
+  const [rows, round, counts] = await Promise.all([
     prisma.mistake.findMany({
       include: {
         skill: { select: { id: true, name: true } },
@@ -108,11 +113,21 @@ export async function listCurrentUserMistakes(
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: input.offset,
       take: input.limit + 1,
-      where: { ...visibleMistakeWhere, ...scope, cause: input.cause, status: input.status },
+      where: { ...visibleMistakeWhere, ...scope, cause: input.cause, ...filter },
+    }),
+    openPracticeRound({
+      input,
+      localDate: getDateInTimeZone({ date: new Date(), timeZone }),
+      userId,
     }),
     countMistakes(scope),
-    loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
   ]);
+
+  const unavailable = Math.max(0, counts.open - readyIds.size);
+
+  const resume = Boolean(
+    round && (roundSteps(round).length > 0 || round.mistakeIds.some((id) => readyIds.has(id))),
+  );
 
   const page = rows.slice(0, input.limit);
 
@@ -122,8 +137,8 @@ export async function listCurrentUserMistakes(
   });
 
   return {
-    availability: practiceAvailability.availability,
-    counts,
+    availability: { ready: readyIds.size, resume },
+    counts: { ...counts, open: readyIds.size, unavailable },
     hasMore: rows.length > input.limit,
     mistakes: await Promise.all(
       page.map((row) =>
@@ -135,7 +150,7 @@ export async function listCurrentUserMistakes(
             id: row.id,
             itemId: row.itemId,
             lesson: lessons.get(row.id) ?? null,
-            practiceAvailable: practiceAvailability.readyIds.has(row.id),
+            practiceAvailable: readyIds.has(row.id),
             skill: row.skill,
             snapshot: toMistakeSnapshotView(row.snapshot),
             status: row.status,
@@ -151,4 +166,12 @@ export async function listCurrentUserMistakes(
     status: "ready",
     trueFalseLabels: getTrueFalseLabels(structure),
   };
+}
+
+function filterMistakes(status: MistakeListInput["status"], readyIds: ReadonlySet<string>) {
+  if (status === "unavailable") {
+    return { id: { notIn: [...readyIds] }, status: "open" as const };
+  }
+
+  return status === "open" ? { id: { in: [...readyIds] }, status } : { status };
 }

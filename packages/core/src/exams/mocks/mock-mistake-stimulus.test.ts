@@ -10,8 +10,8 @@ import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
-import { finishMock } from "./finish-mock";
 import { type MockAnswer } from "./mock-answer-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 
@@ -161,9 +161,9 @@ describe("a mock mistake's saved stimulus", () => {
         },
       });
 
-      await expect(finishMock({ blockId, input: { timeZone: "UTC" } })).resolves.toStrictEqual({
-        status: "finished",
-      });
+      await expect(finishAndSettle({ blockId, input: { timeZone: "UTC" } })).resolves.toMatchObject(
+        { status: "finished" },
+      );
 
       const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId: user.id } });
 
@@ -250,7 +250,7 @@ describe("a mock mistake's saved stimulus", () => {
         },
       });
 
-      await finishMock({ blockId, input: { timeZone: "UTC" } });
+      await finishAndSettle({ blockId, input: { timeZone: "UTC" } });
       const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId: user.id } });
 
       const transcript = content.script.turns.map((turn) => ({

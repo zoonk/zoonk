@@ -1,6 +1,5 @@
 "use client";
 
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainTutorScope, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { useWriteNow } from "@/lib/essays/use-write-now";
@@ -54,11 +53,7 @@ export function SubjectScreenClient() {
   return (
     <>
       <title>{`${subject?.shortName ?? fallbackTitle} | Zoonk`}</title>
-      {subject ? (
-        <ChosenSubject {...props} subject={subject} />
-      ) : (
-        <NotFoundPage>{missing}</NotFoundPage>
-      )}
+      {subject ? <ChosenSubject {...props} subject={subject} /> : missing}
     </>
   );
 }

@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
@@ -21,10 +20,10 @@ export async function SubjectData({ children, subjectKey }: Props) {
 
   if (result.status !== "ready") {
     return (
-      <NotFoundPage>
+      <>
         <title>{`${t("Plan")} | Zoonk`}</title>
         <LearnNotFound />
-      </NotFoundPage>
+      </>
     );
   }
 

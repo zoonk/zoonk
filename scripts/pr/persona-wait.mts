@@ -38,9 +38,8 @@ export function capturePersonaWait(path: string): Steps {
     await page.goto(path);
 
     await page
-      .locator(
-        '[data-slot="generation-timeline-step"][data-status="active"] [data-slot="generation-timeline-step-time"]',
-      )
+      .locator('[data-slot="generation-activity"]')
+      .filter({ hasText: "Choosing what to learn" })
       .waitFor({ timeout: WAIT_VISIBLE_TIMEOUT_MS });
 
     await shot("Plan being built", { settle: false });

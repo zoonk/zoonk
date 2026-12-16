@@ -19,7 +19,7 @@ struct SettingPicker<Value: Hashable, Options: View>: View {
       .pickerStyle(.inline)
     } label: {
       ListRow(title) {
-        Image(systemName: systemImage)
+        RowSymbol(systemImage)
       } trailing: {
         shown
       }

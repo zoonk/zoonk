@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -29,18 +30,24 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.goalLimitMessage
+import com.zoonk.android.feature.onboarding.setup.AnswerField
+import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.PageActions
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
+import com.zoonk.android.feature.onboarding.setup.StepForm
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.PathGoalUnderstandingStatus.UnclearReason
 
 @Composable
 internal fun OnboardingHeading(
@@ -50,11 +57,7 @@ internal fun OnboardingHeading(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Each step swaps the whole screen: naming it as a pane makes TalkBack say which one arrived.
-        Text(
-            text = title,
-            modifier = Modifier.pageTitle().semantics { paneTitle = title },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        StepTitle(title, Modifier.pageTitle().semantics { paneTitle = title })
         if (description != null) {
             Text(
                 text = description,
@@ -205,11 +208,9 @@ internal fun ColumnScope.ExplainGoal(
         stringResource(R.string.onboarding_explain_description),
     )
     GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
-        Button(
-            busy = isStarting,
-            onClick = onStart,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.onboarding_explain_it)) }
+        TaskActions { main ->
+            Button(busy = isStarting, onClick = onStart, modifier = main) { Text(stringResource(R.string.onboarding_explain_it)) }
+        }
     }
 }
 
@@ -231,20 +232,49 @@ internal fun ColumnScope.DeclinedGoal(
     OutcomeIcon(R.drawable.ic_volunteer_activism)
     OnboardingHeading(stringResource(R.string.onboarding_declined_title), stringResource(R.string.onboarding_declined_description))
     OnboardingActions {
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_try_another_goal)) }
+        TaskActions { main -> Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.onboarding_try_another_goal)) } }
     }
 }
 
+/** Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one more line of it. */
 @Composable
 internal fun ColumnScope.UnclearGoal(
     goal: String,
-    onRetry: () -> Unit,
+    reason: UnclearReason?,
+    onAnswer: (String) -> Unit,
 ) {
-    TypedGoal(goal)
-    OutcomeIcon(R.drawable.ic_contact_support)
-    OnboardingHeading(stringResource(R.string.onboarding_unclear_title), stringResource(R.string.onboarding_unclear_description))
-    OnboardingActions {
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_write_again)) }
+    val (title, description) =
+        when (reason) {
+            UnclearReason.EXAM -> R.string.onboarding_unclear_exam_title to R.string.onboarding_unclear_exam_description
+            UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
+            else -> R.string.onboarding_unclear_title to R.string.onboarding_unclear_description
+        }
+    val editing = goal.length + 1 + MAX_ANSWER_LENGTH > MAX_GOAL_LENGTH
+    val answer = rememberTextFieldState(if (editing) goal else "")
+    val trimmed = answer.text.toString().trim()
+    val canAnswer = trimmed.isNotEmpty() && (!editing || trimmed != goal)
+    val send = { onAnswer(if (editing) trimmed else "$goal\n$trimmed") }
+
+    StepForm(
+        title = stringResource(title),
+        description = stringResource(description),
+        pending = false,
+        canContinue = canAnswer,
+        onContinue = send,
+        lead = {
+            if (!editing) TypedGoal(goal)
+            OutcomeIcon(R.drawable.ic_contact_support)
+        },
+    ) {
+        AnswerField(
+            label = stringResource(title),
+            placeholder = stringResource(R.string.onboarding_your_answer),
+            state = answer,
+            hideLabel = true,
+            maxLength = if (editing) MAX_GOAL_LENGTH else MAX_ANSWER_LENGTH,
+            multiline = editing,
+            onDone = { if (canAnswer) send() },
+        )
     }
 }
 
@@ -293,7 +323,7 @@ internal fun ColumnScope.InstrumentGoal(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = onCreateAccount) { Text(stringResource(R.string.onboarding_create_account)) }
+                LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
             }
         }
 

@@ -217,6 +217,53 @@
   "overrides": [
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
     {
+      "files": ["apps/main/src/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/font/google",
+                "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+              },
+              {
+                "name": "next/font/local",
+                "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+              },
+              {
+                "name": "next-intl",
+                "importNames": ["useLocale"],
+                "allowTypeImports": true,
+                "message": "Use useAppLocale from @zoonk/learn/_utils/locale for routing and content. next-intl's locale is for formatting."
+              },
+              {
+                "name": "lucide-react",
+                "importNames": ["LucideSend", "Send", "SendIcon"],
+                "message": "Use SendIcon from @zoonk/ui/components/send-icon: it centers Lucide's paper plane, which sits half a unit low in its box."
+              },
+              {
+                "name": "next-intl/server",
+                "importNames": ["getLocale"],
+                "allowTypeImports": true,
+                "message": "Use getAppLocale from @/i18n/locale for routing and content. next-intl's locale is for formatting."
+              },
+              {
+                "name": "@sentry/nextjs",
+                "importNames": ["captureException", "captureMessage"],
+                "message": "Report a failure with reportFailure from @zoonk/utils/logger: it opens one Sentry issue per operation and key, in the browser and on the server."
+              },
+              {
+                "name": "next/navigation",
+                "importNames": ["notFound"],
+                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @/components/errors/not-found-page. Main keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/main/src/components/marketing/**", "apps/main/src/lib/public/**"],
       "rules": {
         "eslint/no-restricted-imports": [
@@ -248,6 +295,11 @@
               {
                 "name": "@zoonk/core/entitlements/plan-limits",
                 "message": "Public pages show the big picture: no free-plan limits, counts or quotas, which change often. Say what's free in one shared answer that links to /pricing (getFreeQuestion)."
+              },
+              {
+                "name": "next/navigation",
+                "importNames": ["notFound"],
+                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @/components/errors/not-found-page. Main keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
               }
             ]
           }
@@ -258,6 +310,7 @@
       "files": [
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
+        "apps/main/src/components/errors/not-found-page.tsx",
         "packages/core/src/analytics/sentry-browser-sdk.ts",
         "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",

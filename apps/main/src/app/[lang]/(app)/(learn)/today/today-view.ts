@@ -20,7 +20,7 @@ export type TodayScreenData = {
   examOver: boolean;
   language: LanguageTodayView | null;
   lessons: boolean;
-  mistakes: MistakeAvailability;
+  mistakes: Pick<MistakeAvailability, "ready">;
   mocks: MockOptionsView | null;
   today: GoalTodayView;
 };

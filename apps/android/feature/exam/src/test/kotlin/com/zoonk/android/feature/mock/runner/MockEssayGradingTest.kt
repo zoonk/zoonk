@@ -64,8 +64,12 @@ class MockEssayGradingTest {
         drafts.follow { DraftsChange(next = ana.accountId) }
         cache = AppCache(session, scope)
         store = MockRunStore(api, cache, drafts) { "UTC" }
-        return MockRunnerViewModel(store, session, RUN_BLOCK, OpenedMock(initial, emptyList()), reread = {
-        }, writingWaits = writingWaits(WritingRuns()), clock = clock)
+        lateinit var runner: MockRunnerViewModel
+        runner =
+            MockRunnerViewModel(store, session, RUN_BLOCK, OpenedMock(initial, emptyList()), reread = {
+                runner.show(api.mock)
+            }, writingWaits = writingWaits(WritingRuns()), clock = clock)
+        return runner
     }
 
     private fun essays(vararg essays: String) = finishedMock(extra = """"essays":[${essays.joinToString(",")}]""")
@@ -75,16 +79,22 @@ class MockEssayGradingTest {
             .map { it.status }
 
     @Test
-    fun finishingGradesTheEssaysRightAway() =
+    fun finishingFollowsTheServerGradeAcrossAnInterruption() =
         runTest(dispatcher) {
-            api.afterFinish = essays(pendingEssay())
-            api.afterGrade = essays(gradedEssay())
+            api.afterFinish = essays(pendingEssay(grading = true))
             val viewModel = viewModel()
 
             viewModel.finish()
+            runCurrent()
+            assertEquals(EssayGrading.Grading, viewModel.essayGrading.value)
+            viewModel.onStop()
+            api.mock = essays(gradedEssay())
+            advanceUntilIdle()
+            assertEquals(listOf(MockEssay.Status.PENDING), viewModel.essayStatuses)
+            viewModel.onStart()
             advanceUntilIdle()
 
-            assertEquals(1, api.grades)
+            assertEquals(0, api.grades)
             assertEquals(EssayGrading.Idle, viewModel.essayGrading.value)
             assertEquals(listOf(MockEssay.Status.GRADED), viewModel.essayStatuses)
         }
@@ -97,6 +107,8 @@ class MockEssayGradingTest {
             val viewModel = viewModel()
 
             viewModel.finish()
+            advanceUntilIdle()
+            viewModel.gradeEssays()
             advanceUntilIdle()
             assertEquals(EssayGrading.Failed, viewModel.essayGrading.value)
             assertEquals(listOf(MockEssay.Status.PENDING), viewModel.essayStatuses)
@@ -119,11 +131,24 @@ class MockEssayGradingTest {
             val viewModel = viewModel()
 
             viewModel.finish()
+            runCurrent()
+            viewModel.gradeEssays()
             advanceTimeBy(119.seconds)
             assertEquals(EssayGrading.Grading, viewModel.essayGrading.value)
 
             advanceTimeBy(2.seconds)
             assertEquals(EssayGrading.Failed, viewModel.essayGrading.value)
+        }
+
+    @Test
+    fun reopeningWhileGradingReadsUntilTheServerReleasesTheFailedAnswer() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(essays(pendingEssay(grading = true)))
+            assertEquals(EssayGrading.Grading, viewModel.essayGrading.value)
+            api.mock = essays(pendingEssay())
+            advanceUntilIdle()
+            assertEquals(EssayGrading.Idle, viewModel.essayGrading.value)
+            assertEquals(0, api.grades)
         }
 
     @Test

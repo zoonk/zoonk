@@ -1,3 +1,4 @@
+import { ANSWER_LINE } from "@zoonk/learn/_components/answer-tone";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { createContext, use } from "react";
@@ -38,7 +39,7 @@ export const ACTIVITY_EMPTY_CLASS = "border-dashed bg-transparent";
  */
 export const ACTIVITY_LINE_CLASS = {
   active: ACTIVITY_COLOR.working.box,
-  missed: "outline-success border-transparent outline-2 -outline-offset-2 outline-dashed",
+  missed: ANSWER_LINE.missed,
   right: ACTIVITY_COLOR.right.box,
   wrong: ACTIVITY_COLOR.wrong.box,
 };

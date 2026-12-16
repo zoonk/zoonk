@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
@@ -108,11 +107,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
   });
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   return (
@@ -124,6 +119,8 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
             doneHref={scope.blockId ? "/session" : undefined}
             goalId={goal.id}
             practice={result.practice}
+            progress={result.progress}
+            roundId={result.roundId}
             scope={{ blockId: scope.blockId, mockId: scope.mockId, skillId: scope.skillId }}
             trueFalseLabels={result.trueFalseLabels}
             tutor={tutor}

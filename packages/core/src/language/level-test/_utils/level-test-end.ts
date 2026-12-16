@@ -1,5 +1,6 @@
 import { LANGUAGE_LEVEL_TEST_OFFER, type LevelTestResult } from "../level-test-contract";
 import {
+  countAsked,
   getLevelTestAssessment,
   getLevelTestConfirmation,
   getNextLevelTestStep,
@@ -28,7 +29,7 @@ export function getLevelTestEnd(
     return "stopped";
   }
 
-  if (input.progress.answers.length >= LANGUAGE_LEVEL_TEST_OFFER.total) {
+  if (countAsked(input.progress.answers) >= LANGUAGE_LEVEL_TEST_OFFER.total) {
     return "question_cap";
   }
 

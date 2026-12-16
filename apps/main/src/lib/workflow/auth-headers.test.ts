@@ -5,7 +5,7 @@ type SessionRead = { data: { session: { token: string } } | null; error: unknown
 const auth = vi.hoisted(() => ({ getSession: vi.fn<() => Promise<SessionRead>>() }));
 
 // Better Auth's client needs its server to read a session.
-vi.mock("@zoonk/auth/client", () => ({ authClient: { getSession: auth.getSession } }));
+vi.mock("@zoonk/auth/client/guest", () => ({ authClient: { getSession: auth.getSession } }));
 
 function session(token: string): SessionRead {
   return { data: { session: { token } }, error: null };

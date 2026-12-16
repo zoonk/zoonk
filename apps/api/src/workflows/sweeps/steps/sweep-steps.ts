@@ -1,3 +1,4 @@
+import { failAbandonedCalls } from "@zoonk/core/ai-calls/fail-abandoned-calls";
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
 import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
 import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
@@ -58,6 +59,12 @@ export async function purgeMemoryFactsStep(): Promise<number> {
 
   const { purged } = await purgeMemoryFacts();
   return purged;
+}
+
+export async function failAbandonedCallsStep(): Promise<number> {
+  "use step";
+
+  return failAbandonedCalls();
 }
 
 export async function purgeEvaluationRunsStep(): Promise<number> {

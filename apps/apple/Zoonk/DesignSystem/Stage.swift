@@ -121,20 +121,23 @@ struct Stage<Object: View, Readouts: View>: View {
 /// Main's stage `Readout`: a drawn value over its words.
 struct StageReadout<Value: View>: View {
   let label: Text
+  var compact = false
   @ViewBuilder let value: Value
 
   var body: some View {
-    VStack(spacing: 8) {
+    VStack(spacing: compact ? 4 : 8) {
       ZStack {
-        Text(verbatim: "0")
-          .stageReadoutStyle()
-          .hidden()
+        if !compact {
+          Text(verbatim: "0")
+            .stageReadoutStyle()
+            .hidden()
+        }
         value
       }
-      .frame(minHeight: 44)
+      .frame(minHeight: compact ? nil : 44)
       .accessibilityHidden(true)
       label
-        .typeStyle(.body)
+        .typeStyle(compact ? .note : .body)
         .foregroundStyle(.mutedForeground)
         .multilineTextAlignment(.center)
     }
@@ -208,13 +211,20 @@ struct StageStartWords: View {
   var value: Text?
   let title: Text
   let titleWords: String?
+  /// Under a page's own title, such as a finished goal's Today, the title is a block's, a size
+  /// under the page's, as main's is.
+  var isUnderTitle = false
   var line: String?
 
-  init(chip: Text? = nil, value: Text? = nil, title: some PageTitleSource, line: String? = nil) {
+  init(
+    chip: Text? = nil, value: Text? = nil, title: some PageTitleSource, isUnderTitle: Bool = false,
+    line: String? = nil
+  ) {
     self.chip = chip
     self.value = value
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
+    self.isUnderTitle = isUnderTitle
     self.line = line
   }
 
@@ -236,8 +246,8 @@ struct StageStartWords: View {
       }
 
       title
-        .typeStyle(.heroTitle)
-        .wholeWords(titleWords, in: .heroTitle, balanced: true)
+        .typeStyle(isUnderTitle ? .section : .heroTitle)
+        .wholeWords(titleWords, in: isUnderTitle ? .section : .heroTitle, balanced: true)
         .accessibilityAddTraits(.isHeader)
 
       if let line {

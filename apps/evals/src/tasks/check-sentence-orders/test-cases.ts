@@ -430,6 +430,8 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
             "Tea I drink in the morning only",
             "Tea I drink only in the morning",
             "Tea I only drink in the morning",
+            "I drink tea in the morning",
+            "Only drink tea in the morning",
           ],
         },
         sentence: "I only drink tea in the morning",
@@ -451,7 +453,10 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
             "Só chá eu bebo de manhã",
             "Só de manhã eu bebo chá",
             "Só eu bebo chá de manhã",
+            "Eu bebo chá de manhã",
+            "Eu só bebo chá",
           ],
+          valid: ["Só bebo chá de manhã"],
         },
       },
       {
@@ -469,6 +474,8 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
             "Café da manhã nem sempre ela toma",
             "Ela sempre nem toma café da manhã",
             "Ela toma café da manhã, nem sempre",
+            "Ela sempre toma café da manhã",
+            "Nem sempre toma café da manhã",
           ],
           unscored: ["Café da manhã ela nem sempre toma"],
           valid: ["Nem sempre ela toma café da manhã"],
@@ -601,6 +608,88 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
       },
     ],
     targetLanguage: "it",
+  }),
+  labeledCase({
+    id: "pt-it-change-mind-production",
+    learnerLanguage: "pt",
+    origin: "production",
+    sentences: [
+      {
+        orders: { unscored: ["«Forse cambierò idea» Ho aggiunto:"] },
+        sentence: "Ho aggiunto: «Forse cambierò idea»",
+        translation: "Acrescentei: «Talvez eu mude de ideia»",
+        translationOrders: {
+          invalid: ["Acrescentei: «Talvez eu mude ideia»", "«Talvez eu mude de ideia»"],
+          unscored: [
+            "Acrescentei: eu «Talvez mude de ideia»",
+            "«Talvez eu mude de ideia» Acrescentei:",
+            "eu «Talvez mude de ideia» Acrescentei:",
+          ],
+          valid: ["Acrescentei: «Talvez mude de ideia»"],
+        },
+      },
+    ],
+    targetLanguage: "it",
+  }),
+  labeledCase({
+    id: "pt-it-bank-distractors",
+    learnerLanguage: "pt",
+    sentences: [
+      {
+        orders: { invalid: ["Ho prendo l'autobus"] },
+        sentence: "Ho preso l'autobus",
+        translation: "Eu peguei o ônibus",
+        translationOrders: {
+          invalid: ["Eu peguei o trem", "Eu pegou o ônibus"],
+          valid: ["Eu tomei o ônibus", "Peguei o ônibus", "Tomei o ônibus"],
+        },
+      },
+      {
+        orders: { invalid: ["Lei sta alta"] },
+        sentence: "Lei è alta",
+        translation: "Ela é alta",
+        translationOrders: { invalid: ["Ela está alta", "Ele é alta", "É alta"] },
+      },
+    ],
+    targetLanguage: "it",
+  }),
+  labeledCase({
+    id: "pt-it-reported-speech",
+    learnerLanguage: "pt",
+    sentences: [
+      {
+        orders: {
+          invalid: ["Ha detto: «Torno domani»", "Lei ha detto: «Torno»"],
+          valid: ["«Torno domani», ha detto lei"],
+        },
+        sentence: "Lei ha detto: «Torno domani»",
+        translation: "Ela disse: «Eu volto amanhã»",
+        translationOrders: {
+          invalid: ["Disse: «Eu volto amanhã»", "Ela disse: «Eu volto»"],
+          valid: ["Ela disse: «Volto amanhã»", "Ela disse: «Amanhã eu volto»"],
+        },
+      },
+    ],
+    targetLanguage: "it",
+  }),
+  labeledCase({
+    id: "en-es-think-that",
+    learnerLanguage: "en",
+    sentences: [
+      {
+        orders: {
+          invalid: ["Yo creo llega tarde", "Yo creo que tarde"],
+          valid: ["Creo que llega tarde"],
+        },
+        sentence: "Yo creo que llega tarde",
+        translation: "I think that he's arriving late",
+        translationOrders: {
+          invalid: ["Think that he's arriving late", "I think that he's arriving"],
+          valid: ["I think he's arriving late"],
+        },
+      },
+    ],
+    targetLanguage: "es",
   }),
   labeledCase({
     id: "pt-en-birthday-production",

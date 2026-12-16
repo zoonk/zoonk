@@ -1,5 +1,6 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
+import { NotFoundMessage } from "@/components/public/not-found-message";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicMapView } from "@/components/tools/public-map-view";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
@@ -9,7 +10,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
 import "@/components/public/public-site.css";
 
@@ -62,7 +62,7 @@ async function PublicMapBody({ params }: Props) {
   const map = await readMap(slug);
 
   if (!map) {
-    notFound();
+    return <NotFoundMessage underHeader />;
   }
 
   return (

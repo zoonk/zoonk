@@ -24,6 +24,13 @@ export const suggestProfileToolsTask: Task<
   generate: suggestProfileTools,
   id: "suggest-profile-tools",
   name: "Suggest profile tools",
+  priorities: {
+    distribution: "private",
+    first: "cost",
+    reads: "A learner chooses from the suggested tools",
+    reason: "Suggestions should fit the job and cost little for each learner",
+    waits: "The suggestions are prepared alongside profile setup",
+  },
   score: scoreSuggestProfileTools,
   testCases: TEST_CASES,
 };
