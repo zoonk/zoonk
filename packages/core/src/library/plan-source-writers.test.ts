@@ -64,7 +64,6 @@ import { loadGoalCurriculumInputs } from "./curriculum/goal-curriculum-inputs";
 import { placeChaptersAfter } from "./curriculum/place-chapters-after";
 import { saveExamSkillGraph } from "./curriculum/reusable-curriculum";
 import { saveLessonSpecs } from "./curriculum/save-lesson-specs";
-import { saveOutlineChapter } from "./curriculum/save-outline-chapter";
 import { tagTeachingChapters } from "./curriculum/teaching-chapters";
 import { examStructureSchema } from "./exams/blueprint-contract";
 import { getExamFormats } from "./exams/exam-choice-format";
@@ -164,8 +163,8 @@ const REGISTRY: Record<string, Registration[]> = {
   "library/chapters/attach-course-chapter.ts": [
     {
       verdict: "marks",
-      why: "placement: chapter lessons, tags, course",
-      writes: ["courseChapter.upsert"],
+      why: "placement and the goal skills it teaches: chapter lessons, tags, course",
+      writes: ["chapterSkill.createMany", "courseChapter.upsert"],
     },
   ],
   "library/chapters/create-library-chapter.ts": [
@@ -226,9 +225,6 @@ const REGISTRY: Record<string, Registration[]> = {
       why: "chapter order and lesson minutes",
       writes: ["chapterLesson.updateMany", "lesson.updateMany", "raw:chapter_lessons"],
     },
-  ],
-  "library/curriculum/save-outline-chapter.ts": [
-    { verdict: "marks", why: "chapter tools", writes: ["chapter.update"] },
   ],
   "library/curriculum/teaching-chapters.ts": [
     {
@@ -422,7 +418,11 @@ const REGISTRY: Record<string, Registration[]> = {
     },
   ],
   "library/lessons/create-library-lesson.ts": [
-    { verdict: "marks", why: "a new lesson teaching skills", writes: ["lesson.create"] },
+    {
+      verdict: "marks",
+      why: "new lessons teaching skills",
+      writes: ["lesson.create", "lesson.createManyAndReturn", "lessonSkill.createMany"],
+    },
   ],
   "library/lessons/lesson-laws.ts": [
     {
@@ -438,8 +438,8 @@ const REGISTRY: Record<string, Registration[]> = {
   "library/lessons/place-chapter-lessons.ts": [
     {
       verdict: "marks",
-      why: "chapter membership and order",
-      writes: ["chapterLesson.createMany", "chapterLesson.deleteMany"],
+      why: "chapter membership, order and tools",
+      writes: ["chapter.update", "chapterLesson.createMany", "chapterLesson.deleteMany"],
     },
   ],
   "library/lessons/redraft-set-aside-lesson.ts": [
@@ -856,7 +856,6 @@ const SHARE_LOCKS = {
 
 type SourceRoot = { id: string; table: keyof typeof SHARE_LOCKS };
 
-const WRITER_WAIT = { timeout: 10_000 };
 const READER_TIMEOUT_MS = 20_000;
 
 function holdShare({ id, table }: SourceRoot) {
@@ -879,7 +878,6 @@ function holdShare({ id, table }: SourceRoot) {
 }
 
 type WriterCase = {
-  beforeRelease?: () => Promise<void>;
   expectWritten: () => Promise<void>;
   inputMarks?: number;
   marks?: number;
@@ -888,7 +886,7 @@ type WriterCase = {
   write: () => Promise<unknown>;
 };
 
-async function writeWhileRead({ beforeRelease, expectWritten, plan, root, write }: WriterCase) {
+async function writeWhileRead({ expectWritten, plan, root, write }: WriterCase) {
   const reader = holdShare(root);
   const readerPid = await reader.pid;
   const writing = write();
@@ -896,7 +894,6 @@ async function writeWhileRead({ beforeRelease, expectWritten, plan, root, write 
 
   try {
     await waitForBlockedStatement(readerPid, sourceLock);
-    await beforeRelease?.();
   } finally {
     reader.release();
     await Promise.all([reader.done, writing]);
@@ -1319,18 +1316,24 @@ async function pastQuestionsCase(): Promise<WriterCase> {
 async function placeLessonsCase(): Promise<WriterCase> {
   const [chapter, lesson] = await Promise.all([libraryChapterFixture(), libraryLessonFixture()]);
   const plan = await planOnLesson(lesson.id);
+  const tools = [{ essential: true, name: "Spreadsheet (Google Sheets or Excel)" }];
 
   return {
-    expectWritten: () =>
-      expect(
+    expectWritten: async () => {
+      await expect(
         prisma.chapterLesson.findMany({
           select: { lessonId: true },
           where: { chapterId: chapter.id },
         }),
-      ).resolves.toStrictEqual([{ lessonId: lesson.id }]),
+      ).resolves.toStrictEqual([{ lessonId: lesson.id }]);
+
+      await expect(
+        prisma.chapter.findUniqueOrThrow({ where: { id: chapter.id } }),
+      ).resolves.toMatchObject({ tools });
+    },
     plan,
     root: lessonRoot(lesson.id),
-    write: () => placeChapterLessons({ chapterId: chapter.id, lessonIds: [lesson.id] }),
+    write: () => placeChapterLessons({ chapterId: chapter.id, lessonIds: [lesson.id], tools }),
   };
 }
 
@@ -1380,71 +1383,27 @@ async function lessonSpecsCase(): Promise<WriterCase> {
   };
 }
 
-const TOOLS = [{ essential: true, name: "Spreadsheet (Google Sheets or Excel)" }];
-
-async function outlineCase(): Promise<WriterCase> {
-  const [course, tag] = await Promise.all([courseFixture(), skillFixture()]);
-  const plan = await learnerPlan({ plan: { sourceSkillIds: [tag.id] } });
-  const title = `Budgets ${uniqueWord()}`;
-
-  mockSearchTerms([uniqueWord()]);
-  mockDecision(null);
-
-  const placement = () =>
-    prisma.courseChapter.findFirst({ include: { chapter: true }, where: { courseId: course.id } });
-
-  return {
-    beforeRelease: () => vi.waitFor(() => expect(placement()).resolves.not.toBeNull(), WRITER_WAIT),
-    expectWritten: async () => {
-      const placed = await placement();
-
-      expect(placed?.chapter.tools).toStrictEqual(TOOLS);
-
-      await expect(
-        prisma.chapterSkill.count({ where: { chapterId: placed?.chapterId, skillId: tag.id } }),
-      ).resolves.toBe(1);
-    },
-    marks: 3,
-    plan,
-    root: skillRoot(tag.id),
-    write: () =>
-      saveOutlineChapter({
-        chapter: {
-          description: `What ${title} covers`,
-          lessons: [],
-          objectives: ["Build a monthly budget"],
-          skillKeys: ["budget"],
-          title,
-          tools: TOOLS,
-        },
-        courseId: course.id,
-        goalSkills: [
-          { description: "Build a monthly budget", id: tag.id, key: "budget", name: tag.name },
-        ],
-        level: "beginner",
-        position: 0,
-        provenance: DATED_PROVENANCE,
-        scope: SCOPE,
-        workflowRunId: randomUUID(),
-      }),
-  };
-}
-
 async function attachCase(): Promise<WriterCase> {
-  const [course, chapter, lesson] = await Promise.all([
+  const [course, chapter, lesson, tag] = await Promise.all([
     courseFixture(),
     libraryChapterFixture(),
     libraryLessonFixture(),
+    skillFixture(),
   ]);
 
   await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
   const plan = await learnerPlan({ goal: { primaryCourseId: course.id } });
 
   return {
-    expectWritten: () =>
-      expect(
+    expectWritten: async () => {
+      await expect(
         prisma.courseChapter.count({ where: { chapterId: chapter.id, courseId: course.id } }),
-      ).resolves.toBe(1),
+      ).resolves.toBe(1);
+
+      await expect(
+        prisma.chapterSkill.count({ where: { chapterId: chapter.id, skillId: tag.id } }),
+      ).resolves.toBe(1);
+    },
     plan,
     root: lessonRoot(lesson.id),
     write: () =>
@@ -1453,6 +1412,7 @@ async function attachCase(): Promise<WriterCase> {
         courseId: course.id,
         level: "beginner",
         position: 0,
+        skillIds: [tag.id],
       }),
   };
 }
@@ -2425,7 +2385,6 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
   "library/curriculum/place-chapters-after.ts": { placeChaptersAfter: continuationsCase },
   "library/curriculum/reusable-curriculum.ts": { saveExamSkillGraph: sharedGraphCase },
   "library/curriculum/save-lesson-specs.ts": { saveLessonSpecs: lessonSpecsCase },
-  "library/curriculum/save-outline-chapter.ts": { saveOutlineChapter: outlineCase },
   "library/curriculum/teaching-chapters.ts": { tagTeachingChapters: teachingChaptersCase },
   "library/exams/record-exam-days.ts": { recordExamDays: examDaysCase },
   "library/exams/record-subject-questions.ts": { recordSubjectQuestions: subjectQuestionsCase },

@@ -24,6 +24,7 @@ export function finishScreens(
     ...state,
     checkFailed: false,
     checkIssue: null,
+    failedTake: undefined,
     notice: null,
     phase: "map",
     position: Math.max(0, state.queue.length - 1),

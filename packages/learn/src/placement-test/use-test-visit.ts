@@ -101,7 +101,7 @@ export function useTestVisit<Read>({
     pressed,
     reopen: readNow,
     run,
-    save: (button: TestPressed, action: () => Promise<boolean>) => {
+    save: (button: TestPressed, action: () => Promise<boolean | typeof LEFT>) => {
       if (waitingPress.current) {
         return;
       }
