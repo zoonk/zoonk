@@ -6979,7 +6979,7 @@ msgstr "Escribe la redacción de tu examen y recibe comentarios según sus crite
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Eu6Vqs"
 msgid "Know what to fix <em>next.</em>"
-msgstr "Ten claro qué corregir <em>después.</em>"
+msgstr "Ten claro qué corregir <em>a continuación.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.r-rtp1"
@@ -7087,7 +7087,7 @@ msgstr "Adjunta tus apuntes, un programa de estudios o un PDF, y Zoonk creará u
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.x82HO2"
 msgid "A plan from <em>your</em> notes."
-msgstr "Un plan a partir de <em>tus</em> apuntes."
+msgstr "Un plan a partir de <em>tus apuntes.</em>"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.gl_LjS"
