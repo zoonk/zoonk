@@ -1,0 +1,28 @@
+# Evidence before a decision
+
+Reading code tells you what might be true: the cause, the saving, the limit. A decision made on that, by you or by whoever you ask, is a guess. So before you propose, choose, build or ask about a change, run the check that settles it and report what it returned.
+
+## What settles what
+
+- **A change meant to make something faster, lighter, cheaper or more reliable:** both sides measured the same way, before you recommend it ([reporting numbers](../skills/zoonk-commit/references/show-the-change.md)). To time an idea without building all of it, make the smallest variant that changes that one thing. Judge speed by what a learner waits for: a count of statements or requests is a lead, never a limit to hold in a test.
+- **A cause or a limit** ("this query is the slow part", "it can't go any lower"): a breakdown of where the time, bytes or money goes, from a trace, a profile or the provider's own records. A total shows a target was missed, not what stands in the way.
+- **How bad a case is** goes with **how often it happens:** the share of requests, learners or runs that meet it in production. A long wait few requests meet and a short one every request pays are different problems, and the share says whether either is worth the work. A share weighs a fix and never argues for removing a feature, a language or a page: until marketing starts, low use says nothing about their value.
+- **Anything else** has its own check: a bug is [reproduced](../skills/zoonk-address-issue/SKILL.md#6-verify-them), a screen is opened, model output is run on representative cases, a dependency is [probed](../skills/zoonk-capability-research/SKILL.md).
+
+What the product should be isn't settled by a number: the [principles](../../AGENTS.md#principles) and the running screen decide it.
+
+## Where to run it
+
+- **Locally, on `pnpm start`:** what our code decides, such as a page's paints, requests and bytes (`pnpm verify:pages`), a query, or a fresh process's first request.
+- **On Vercel previews:** what the platform decides, which a local server can't show because it runs the proxy and every route in one process: a cold start, a function of its own, the CDN, regions. Compare two previews that differ in the one thing: the PR's, and a variant on a temporary branch with its own draft PR, closed after the timings ([starting a preview](../skills/zoonk-pull-request/references/preview.md)). Time both the same way, and never set a local, a preview and a production number side by side as one comparison.
+- **In production, read-only:** how often and how many ([production signals](../skills/zoonk-staff-data/references/signals.md)).
+
+Previews and read-only production metrics need no approval.
+
+## When the check is blocked
+
+When the check needs what your brief rules out or what you don't have (spend, a deployment, an account), ask whoever set the limit for that check as soon as you see the gap: what it would settle, what it costs and what stays unknown without it. Honor the limit until they lift it, and keep working on the rest. Never ask them to decide what the check would have settled, and report a claim you couldn't check as unknown, with what's missing.
+
+## In a report or a question
+
+A number says where it came from (a local build, a preview, production) and how it was taken, and a slow or failing case never appears without its share. A question to the user arrives with the result that decides it and your pick: while you can still run the check, it's too early to ask.
