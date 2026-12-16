@@ -195,7 +195,7 @@ class TodaySetScreenshots {
                             {},
                             examOver = shown.examOver,
                             practice = {
-                                TodayPracticeRows(4, null, null, lessons = true) {}
+                                TodayPracticeRows(4, null, false, lessons = true) {}
                             },
                         )
                     }

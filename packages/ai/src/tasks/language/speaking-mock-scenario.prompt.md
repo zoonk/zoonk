@@ -25,7 +25,7 @@ The examiner uses the exam's usual clear, natural wording at every level, not si
   - `label`: in {{TARGET_LANGUAGE}}, the part's or task's name.
   - `description`: in {{LEARNER_LANGUAGE}}, one short sentence on what the candidate does in it.
 - `openingLine`: what the examiner says first, in {{TARGET_LANGUAGE}}.
-- `hints`: 3 to 5 general phrases in {{TARGET_LANGUAGE}} a candidate can use to buy time, give an opinion or add an example ("Let me think about that for a moment", "In my opinion"), as complete sentences they could say as they are. Never an answer about a topic, since the candidate gives their own.
+- `hints`: pair each `phrase` in {{TARGET_LANGUAGE}} with its `meaning`, a short natural translation in {{LEARNER_LANGUAGE}} of what the learner would say in this situation. Write 3 to 5 general phrases in {{TARGET_LANGUAGE}} a candidate can use to buy time, give an opinion or add an example ("Let me think about that for a moment", "In my opinion"), as complete sentences they could say as they are. Never an answer about a topic, since the candidate gives their own.
 
 # Level
 
@@ -40,7 +40,7 @@ The hints use the words and structures a learner at `LEVEL` knows:
 # Language
 
 - `title`, `situation`, `character.role` and every `description`: {{LEARNER_LANGUAGE}}, natural and concise.
-- `character.place`, `openingLine`, every `label` and every hint: {{TARGET_LANGUAGE}}, in its variant.
+- `character.place`, `openingLine`, every `label` and every hint phrase: {{TARGET_LANGUAGE}}, in its variant.
 - `characterBrief`: English, whatever the other languages are.
 - No emojis. Use commas or periods instead of dashes between clauses.
 
@@ -54,4 +54,4 @@ Before you answer, check every field against this list, especially each objectiv
 - `characterBrief`
 - `objectives`: each with `label` and `description`
 - `openingLine`
-- `hints`
+- `hints`: each with `phrase` and `meaning`

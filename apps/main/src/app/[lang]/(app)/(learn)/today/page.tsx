@@ -138,7 +138,7 @@ async function TodayFirstGoal({
               className="min-[72rem]:flex"
               lessons={places.lessons}
               lessonsHref={getMenu("lessons").url}
-              mistakes={{ ready: places.readyMistakes }}
+              mistakes={places.readyMistakes > 0 ? { ready: places.readyMistakes } : null}
               mistakesHref={getMenu("mistakes").url}
             />
           )}

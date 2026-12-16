@@ -956,7 +956,7 @@ struct PlanChallengeLabel: View {
       PhaseCheckpointMark(isLanguage: isLanguage)
     } trailing: {
       if locked && !isDone {
-        Image(systemName: "lock.fill").accessibilityLabel(CallStartFooter.lockedTitle)
+        Image(systemName: "lock.fill").accessibilityLabel(CallLock.planned.title)
       } else if isDone {
         Text("Won", tableName: "Plan", comment: "A phase challenge the learner won")
           .typeStyle(.meta)

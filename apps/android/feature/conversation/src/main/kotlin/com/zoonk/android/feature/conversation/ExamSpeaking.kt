@@ -31,9 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.feature.speaking.RoleMark
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
@@ -281,12 +280,10 @@ internal fun SpeakingCardView(
 internal fun ExamTaskIntro(
     conversation: LanguageConversation,
     task: ExamSpeakingTask,
-    start: CallIntroStart,
-    launcher: CallLauncher,
     prepStartedAt: Long?,
     onStartPrep: () -> Unit,
     onClose: () -> Unit,
-    onSubscribe: () -> Unit,
+    actions: @Composable () -> Unit,
 ) {
     val partner = task.task.role == SpeakingTask.Role.PARTNER
     val name = conversation.character.name
@@ -295,24 +292,27 @@ internal fun ExamTaskIntro(
     CallFrame(
         title = { CallTitle(examTaskTitle(task)) },
         onClose = onClose,
-        bottomBar = { CallStartActions(launcher, name, start, onSubscribe) },
+        bottomBar = actions,
         aside = { card() },
-        introNote = { CallIntroNote(start, launcher, it) },
+        barUnderAside = true,
     ) { beside ->
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Eyebrow(taskMinutes(task.task.minutes.min, task.task.minutes.max))
-                StepTitle(taskActivity(task.task.activity, task.task.name))
-                Text(task.card.summary, style = MaterialTheme.typography.bodyLarge)
+                Text(taskMinutes(task.task.minutes.min, task.task.minutes.max), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    taskActivity(task.task.activity, task.task.name),
+                    Modifier.semantics {
+                        heading()
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                )
             }
         }
-        item(key = "character") { CharacterRow(name, taskRoleNoun(partner), Modifier.callItem()) }
+        item(key = "character") { CharacterRow(name, taskRoleNoun(partner), Modifier.callItem()) { RoleMark(partner) } }
         if (task.task.prepMinutes > 0) {
             item(key = "prep") { PrepClock(task, prepStartedAt, onStartPrep, Modifier.callItem()) }
         }
-        if (!beside) {
-            item(key = "card") { Column(Modifier.callItem()) { card() } }
-        }
+        if (!beside) item(key = "card") { Column(Modifier.callItem()) { card() } }
     }
 }
 

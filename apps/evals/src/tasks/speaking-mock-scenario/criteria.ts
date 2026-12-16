@@ -22,7 +22,7 @@ export const SPEAKING_MOCK_SCENARIO_CRITERIA: Criterion[] = [
     label: "Examiner's script",
   },
   {
-    expectations: `Title, situation, role and objective descriptions are in the learner's language, natural and concise, and the situation says the mock is shorter than the real test; place, opening line, objective labels and hints are in the target language and its variant; the brief is in English. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice.`,
+    expectations: `Title, situation, role and objective descriptions are in the learner's language, natural and concise, and the situation says the mock is shorter than the real test; place, opening line, objective labels and hints are in the target language and its variant; the brief is in English. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice. Each hint's meaning translates that phrase naturally and faithfully into the learner's language.`,
     id: "languages",
     label: "Right language per field",
   },

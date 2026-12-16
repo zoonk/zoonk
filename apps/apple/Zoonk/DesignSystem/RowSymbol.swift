@@ -8,15 +8,18 @@ struct RowSymbol: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @ScaledMetric(relativeTo: .body) private var column = MarkColumnMetrics.width
-  @ScaledMetric(relativeTo: .body) private var opticalLift = 0.5
+  @Environment(\.displayScale) private var displayScale
 
   init(_ name: String) {
     self.name = name
   }
 
   var body: some View {
+    let capHeight = TypeStyle.rowTitle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
+
     symbol
-      .offset(y: -opticalLift)
+      .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
+      .offset(y: -1 / displayScale)
       .accessibilityHidden(true)
   }
 

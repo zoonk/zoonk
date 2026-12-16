@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { FactSegments } from "../../_components/task-meta";
 import { SpeechStatusIcon, useSpeechActionLabel } from "../../speech/speech-parts";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 
@@ -41,21 +41,32 @@ export function CharacterAvatar({ name, talking }: { name: string; talking: bool
 }
 
 export function CharacterRow({
+  icon,
   detail,
+  place,
   name,
   talking = false,
 }: {
   detail: string;
+  place?: string;
+  icon?: React.ReactNode;
   name: string;
   talking?: boolean;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3" data-slot="character-row">
-      <CharacterAvatar name={name} talking={talking} />
+      {icon ? (
+        <span aria-hidden="true" className={cn(CALL_MARK_CLASS, "bg-secondary")}>
+          {icon}
+        </span>
+      ) : (
+        <CharacterAvatar name={name} talking={talking} />
+      )}
       <p className="text-muted-foreground min-w-0 text-sm leading-snug">
         <span className="text-foreground font-medium">{name}</span>
-        {" · "}
-        <span>{detail}</span>
+        <span className="block text-xs">
+          <FactSegments facts={[detail, place !== detail && place]} />
+        </span>
       </p>
     </div>
   );
@@ -66,26 +77,6 @@ export function CallOffMessage({ children, title }: { children: React.ReactNode;
   return (
     <div className="flex flex-col gap-2" role="alert">
       {title && <p className="text-title">{title}</p>}
-      {children}
-    </div>
-  );
-}
-
-/** Why a call can't go on, under its screen's or its sheet's own title. */
-export function CallReason({
-  children,
-  className,
-  role,
-  title,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  role?: "alert";
-  title?: string;
-}) {
-  return (
-    <div className={cn("flex flex-col gap-1", className)} role={role}>
-      {title && <p className="font-medium">{title}</p>}
       {children}
     </div>
   );
@@ -124,18 +115,5 @@ export function SpeakButton({
       <SpeechStatusIcon idle={<Volume2Icon aria-hidden="true" />} state={speech.state} />
       <span className="sr-only">{label}</span>
     </Button>
-  );
-}
-
-export function SoundNote() {
-  const t = useExtracted();
-
-  return (
-    <p className="text-muted-foreground text-compact flex items-start gap-3 leading-snug">
-      <LineMarker className="w-4 justify-center">
-        <Volume2Icon aria-hidden="true" className="size-3.5" />
-      </LineMarker>
-      {t("Turn your sound on.")}
-    </p>
   );
 }

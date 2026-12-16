@@ -302,6 +302,7 @@ describe("language checkpoint calls", () => {
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
       challenge: "boss",
       status: "preparing",
+      topics: renting.objectives,
       unitTitle: renting.title,
     });
 
@@ -482,12 +483,19 @@ describe("a language checkpoint's challenge intro", () => {
     });
   });
 
-  it("says only the call's length and level while its call isn't written at the learner's level", async () => {
-    const { boss } = await upcomingCallFixture({ speaking: 2 });
+  it("shows the unit and what it covers before its call is written", async () => {
+    const { boss, renting } = await upcomingCallFixture({ speaking: 2 });
     const intro = await introOf(boss.id);
 
     expect(intro).toMatchObject({
-      call: { goals: null, level: "B1", minutes: 2, targetLanguage: "en", title: null },
+      call: {
+        goals: null,
+        level: "B1",
+        minutes: 2,
+        targetLanguage: "en",
+        title: renting.title,
+        topics: renting.objectives,
+      },
       passMark: null,
       questions: 0,
     });

@@ -1,7 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
-import { findCheckpointUnit } from "../../language/conversations/_utils/checkpoint-block";
+import {
+  checkpointTopics,
+  findCheckpointUnit,
+} from "../../language/conversations/_utils/checkpoint-block";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import {
   findUnitScenario,
@@ -51,6 +54,17 @@ async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | n
   };
 }
 
+function describeUnit(
+  unit: Awaited<ReturnType<typeof findCheckpointUnit>>,
+  scenario: ConversationScenario | null,
+) {
+  if (scenario) {
+    return { title: scenario.title };
+  }
+
+  return unit ? { title: unit.title, topics: checkpointTopics(unit) } : { title: null };
+}
+
 /** Read-only; returns null for challenges played with questions. */
 export async function loadChallengeCall({
   blockId,
@@ -97,6 +111,6 @@ export async function loadChallengeCall({
     level,
     minutes: checkpoint?.unitCall?.minutes ?? getCheckpointMinutes(level),
     targetLanguage,
-    title: scenario?.title ?? null,
+    ...describeUnit(unit, scenario),
   };
 }

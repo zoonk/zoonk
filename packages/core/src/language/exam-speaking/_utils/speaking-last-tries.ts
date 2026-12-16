@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { outsideRunningMock } from "../../../exams/mocks/_utils/running-mock";
 import {
   type SpeakingPaperTaskView,
   examSpeakingFeedbackSchema,
@@ -46,7 +47,13 @@ export async function loadLastTries({
   const rows = await prisma.languageConversation.findMany({
     orderBy: { endedAt: "desc" },
     select: { feedback: true, id: true, scenario: true },
-    where: { goalId: goal.id, kind: "examSpeaking", status: "completed", userId: goal.userId },
+    where: {
+      ...(await outsideRunningMock(goal.userId)),
+      goalId: goal.id,
+      kind: "examSpeaking",
+      status: "completed",
+      userId: goal.userId,
+    },
   });
 
   const tries = new Map<string, LastTry>();

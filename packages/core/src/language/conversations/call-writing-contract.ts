@@ -11,6 +11,7 @@ export type ScenarioUnit = {
 
 /** What a call needs written before it starts; `userId` comes from the capability that authorized it. */
 export type CallWriting =
+  | { kind: "personal"; draftId: string; userId: string }
   | { kind: "examTask"; goalId: string; task: string; userId: string }
   | { kind: "speakingMock"; goalId: string; userId: string }
   | { kind: "speakingPaper"; mockId: string; userId: string }
@@ -25,6 +26,8 @@ export type CallWriting =
 /** One run writes each key at a time, so a second ask joins it instead of writing it again. */
 export function getCallWritingKey(writing: CallWriting): string {
   switch (writing.kind) {
+    case "personal":
+      return `personal-call:${writing.draftId}`;
     case "examTask":
       return `exam-task:${writing.goalId}:${writing.task}`;
     case "speakingMock":

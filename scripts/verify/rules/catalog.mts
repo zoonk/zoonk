@@ -78,8 +78,9 @@ export const CATALOG_RULES = [
         text: /^(?:Break )?time left\b/iu,
       },
       {
-        reason: "How many more mind maps the learner can make today: an allowance, not study owed.",
-        text: /^(?:%\S+|\{count, plural, one \{#) left today\b/iu,
+        reason:
+          "The remaining mind map or call allowance tells learners how much they can still use.",
+        text: /^(?:\{time\} left today$|(?:%\S+|\{count, plural, one \{#) left today\b)/iu,
       },
       {
         reason:

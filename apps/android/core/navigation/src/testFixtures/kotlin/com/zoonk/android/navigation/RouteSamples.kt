@@ -67,6 +67,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.PublicMindMap("photosynthesis"),
         AppRoute.SharedMindMap("K7QF2M9XHD4P"),
         AppRoute.Pronunciation(),
+        AppRoute.Call("practice", chapterId = "chapter-1"),
         AppRoute.Conversation("conversation-1"),
         AppRoute.Conversation("conversation-1", from = "exam"),
         AppRoute.Conversation("conversation-1", mock = "mock-1"),

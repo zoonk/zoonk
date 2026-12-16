@@ -11,8 +11,7 @@ export function OpeningWaitLine({ className, wait }: { className?: string; wait:
   return (
     <span className={cn("text-muted-foreground", className)} role="status">
       {wait === "slow" && t("Opening your next step…")}
-      {wait === "verySlow" &&
-        t("This is taking longer than usual. It opens on its own, no need to tap again.")}
+      {wait === "verySlow" && t("This is taking longer than usual. It opens on its own.")}
     </span>
   );
 }

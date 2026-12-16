@@ -3,15 +3,16 @@ import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
+import {
+  type EntitlementViewer,
+  getEntitlementViewer,
+} from "../../../entitlements/_utils/entitlement-viewer";
 import { evaluateUsage } from "../../../entitlements/_utils/evaluate-usage";
-import { getUsageCounts } from "../../../entitlements/_utils/usage-counts";
+import { countUsage } from "../../../entitlements/_utils/usage-counts";
 import { type AllowanceLimit } from "../../../entitlements/contract";
 import { getAllowance } from "../../../entitlements/get-allowance";
 import { getEstimatedCostMicros } from "../../../entitlements/limits";
-import { getRequestInstant } from "../../../learner/facts/request-instant";
-import { readUsageTotals } from "../../../learner/facts/usage-totals";
-import { getSpeakingLevel, toSpeakingLevel } from "../../conversations/_utils/conversation-goal";
+import { getSpeakingLevel } from "../../conversations/_utils/conversation-goal";
 import { type SpeakingPaperView } from "../speaking-contract";
 import { type SpeakingFormat } from "../speaking-format";
 import { getSpeakingFormat } from "../speaking-formats";
@@ -27,7 +28,7 @@ function hasExamLanguage(goal: Pick<Goal, "targetLanguage">): goal is { targetLa
   return Boolean(goal.targetLanguage && EXAM_LANGUAGES.includes(goal.targetLanguage));
 }
 
-function findGoalSpeakingFormat({
+export function findGoalSpeakingFormat({
   fallbackLevel,
   goal,
 }: {
@@ -89,25 +90,6 @@ export async function loadSpeakingPaperEntry({
   return format ? { access: open ? "open" : "plusRequired", title: format.title } : null;
 }
 
-export function hasSpeakingPaper({
-  blueprintName,
-  goal,
-  speakingScore,
-}: {
-  blueprintName: string | null;
-  goal: Goal;
-  speakingScore: number | null;
-}): boolean {
-  if (goal.kind !== "language" || !hasExamLanguage(goal)) {
-    return false;
-  }
-
-  const fallbackLevel = toSpeakingLevel({ goal, score: speakingScore });
-  const examBlueprint = blueprintName ? { name: blueprintName } : null;
-
-  return findGoalSpeakingFormat({ fallbackLevel, goal: { ...goal, examBlueprint } }) !== null;
-}
-
 export async function findExamSpeakingSetup({
   goalId,
   userId,
@@ -129,18 +111,20 @@ export async function hasSpeakingAccess(): Promise<boolean> {
   return allowance?.examPrep.includesMockExams ?? false;
 }
 
-export async function findCallStartLimit(): Promise<AllowanceLimit | null> {
-  const viewer = await readEntitlementViewer();
+export async function findCallStartLimit(
+  fresh?: EntitlementViewer,
+): Promise<AllowanceLimit | null> {
+  const viewer = fresh ?? (await getEntitlementViewer());
 
   if (!viewer) {
     return null;
   }
 
-  const [totals, now] = await Promise.all([readUsageTotals(viewer.userId), getRequestInstant()]);
+  const now = new Date();
 
   const decision = evaluateUsage({
     costMicros: getEstimatedCostMicros({ generated: false, kind: "conversation" }),
-    counts: getUsageCounts(totals, "conversation"),
+    counts: await countUsage({ client: prisma, kind: "conversation", now, userId: viewer.userId }),
     generated: false,
     kind: "conversation",
     now,

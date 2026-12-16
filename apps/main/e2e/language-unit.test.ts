@@ -11,6 +11,9 @@ test.describe("Language unit page", () => {
   }) => {
     await asPersona(browser, { persona: "language" }, async ({ page, user }) => {
       await answerLiveCalls(page, "answers");
+      const calls = () => prisma.languageConversation.count({ where: { userId: user.id } });
+      const before = await calls();
+
       await page.goto("/plan");
 
       await page
@@ -20,11 +23,11 @@ test.describe("Language unit page", () => {
 
       await expect(page).toHaveURL(/\/content\/units\/[\da-f-]{36}$/u);
 
-      await page.getByRole("button", { name: "Practice a conversation" }).click();
-      const call = page.getByRole("dialog", { name: "Practice a conversation" });
-      await call.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("link", { name: "Practice a conversation" }).click();
 
-      await expect(page).toHaveURL(/\/conversation\/[\da-f-]{36}$/u);
+      await expect(page.getByRole("radio", { name: "2 min" })).toBeChecked();
+
+      await expect(calls()).resolves.toBe(before);
 
       await page.getByRole("button", { name: /^Call /u }).click();
 

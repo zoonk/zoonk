@@ -36,7 +36,7 @@ struct AppTabView: View {
         if !isStudyShown {
           // Let TabView finish writing back Today's old path before moving the place onto it.
           Task { @MainActor in
-            if !isStudyShown {
+            if !isStudyShown, router.selectedTab != .speaking {
               router.leaveStudyTab(keepingPlace: true)
             }
           }
@@ -47,7 +47,7 @@ struct AppTabView: View {
           router.leaveStudyTab(keepingPlace: false)
         }
       }
-      .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
+      .onChange(of: availablePlaces, initial: true) {
         router.sidebarTabs = $1
       }
   }
@@ -70,6 +70,14 @@ struct AppTabView: View {
         TabLabel(tab: .plan)
       }
 
+      if studyTabs.contains(.speaking), tabBarPlacement != .sidebar {
+        Tab(value: AppTab.speaking) {
+          TabRoot(tab: .speaking, tabBarPlacement: $tabBarPlacement)
+        } label: {
+          TabLabel(tab: .speaking)
+        }
+      }
+
       Tab(value: AppTab.buddy) {
         TabRoot(tab: .buddy, tabBarPlacement: $tabBarPlacement)
       } label: {
@@ -87,13 +95,14 @@ struct AppTabView: View {
 
       if isStudyShown {
         TabSection {
-          ForEach(studyTabs, id: \.self) { tab in
+          ForEach(studyTabs.filter { $0 != .speaking || tabBarPlacement == .sidebar }, id: \.self) {
+            tab in
             Tab(value: tab) {
               TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
             } label: {
               TabLabel(tab: tab)
             }
-            .badge(tab == .mistakes ? learner.summary.value?.places.readyMistakes ?? 0 : 0)
+            .badge(badge(for: tab))
           }
         } header: {
           Text("Study", tableName: "Navigation", comment: "Sidebar section with the study places")
@@ -138,6 +147,19 @@ struct AppTabView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+  }
+
+  private var availablePlaces: Set<AppTab> {
+    if isStudyShown { return Set(studyTabs + AppTab.stats) }
+    return studyTabs.contains(.speaking) ? [.speaking] : []
+  }
+
+  private func badge(for tab: AppTab) -> Text? {
+    if tab == .mistakes, let count = learner.summary.value?.places.readyMistakes, count > 0 {
+      return Text(count, format: .number)
+    }
+    guard tab == .speaking else { return nil }
+    return learner.summary.value?.places.callSecondsLeft.map { callTimeLeft(seconds: $0) }
   }
 
   private var nextBadge: Text? {
@@ -282,8 +304,6 @@ struct AppSheetView: View {
         }
       case .subscription:
         SubscriptionScreen()
-      case .practiceCall(let call):
-        TutorPracticeCallSheet(call: call)
       case .tutor(let scope, let quote):
         TutorPanel(
           scope: scope,

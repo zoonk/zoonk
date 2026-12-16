@@ -750,7 +750,7 @@ private struct MindMapSavedTab: View {
       Section {
         VStack(alignment: .leading, spacing: 32) {
           Text(
-            "Tap the bookmark on a map to keep it here.", tableName: "MindMaps",
+            "Use the bookmark on a map to keep it here.", tableName: "MindMaps",
             comment: "The Saved tab before the learner saves a map"
           )
           .typeStyle(.body)

@@ -49,6 +49,7 @@
   "conversation_call_time": "bdb53a38bfd61a598a284567a7bddfd0f67da027cbb6e0f18c5ab3c639aa2fb0",
   "conversation_calling": "8653b7b99ba7905a348911df347913f039d16caa2e94c5aa21e72ec078526e78",
   "conversation_calls_need_account": "19e8cca2dc29f97a60eb4353dd69af2e9b1b24fdd46c21da347f4c329dc79ae2",
+  "conversation_cancel": "13b0ae0affca9fcc60f6cc7d91b671ff9938045a708d009255a2ae39acacb1a9",
   "conversation_challenge_gate_line": "b1fcbdca59a232f0df6156ffcf96e424a8a77a8348295cf174a42c139a15720b",
   "conversation_challenge_gate_title": "780e6ec922491ec518fcd770182c3b513746648ff9d0e2c985708177cc482370",
   "conversation_challenge_passed": "cda489cb3315d7e50998fb908fb23cf025e82c90080e54d2f5a0081bb64fbba5",
@@ -82,7 +83,6 @@
   "conversation_estimate": "6551636ecf5ec3910cb2722fc9b79fd7a4d345e061b1d9f8fea66f2d0ddcffd0",
   "conversation_every_criterion": "170eca5eae1dfe49c4cfb46c97804cef3c4fd57190bd30c59adece3c2f0d7062",
   "conversation_exam_task_title": "7cab3d34a4bf56292b2652e559ebacd06a51b0c2053a250221e572d8c86cc6af",
-  "conversation_get_across": "9246c9b2038858a13e33d61b8b4f2e28938d119847ec2b12eaf3bb77d14c0064",
   "conversation_get_ready": "47ececdee0c6f66d0c0e4ce85166b573a8d36ce5d6b816325c772ac4f0e341b7",
   "conversation_get_ready_description": "3aff2ff8ad7b00232e25207152a09913b3fb1697fc2624040fa73bd82d794f6c",
   "conversation_getting_ready": "55b6d78fec14499db377255d2bdced0ff6d00535b1144c5997dbf0e7861400ba",
@@ -96,6 +96,8 @@
   "conversation_in_progress_title": "059bf6a34facac6a2ce2b6c8078841e77f34d1251bd2aee68e6d4bea8427f634",
   "conversation_intro_meta": "15370bd82f4f34c5aa579ebb183f3fad6a7a736ae164954ed17d6244553da589",
   "conversation_keep_talking": "39ba3655f6c032abaf321e4e43130291a08909ef496fdfc06a39045ecc956b70",
+  "conversation_leave": "1240925863dfd83400842fcd98cdc9f450eec5e8e2a6311f33607f5b8f00bcb0",
+  "conversation_left": "b2a920f3e6a884707652a871748f15bc1972506137a4b524f8d880737edbc1e3",
   "conversation_level_line": "048c368375dfc8d5f3ddbf91729e4478070635092e6b520f88368fc05799cd2d",
   "conversation_listen_then_answer": "9b2d940d22c9971a8c7329c672e617de9dd41115abfbf7e7c03b2dae50aac670",
   "conversation_listen_to": "862f02e53b19e8d83eb3041994470d225551edbd1928bbaaf7fa479ec1a330b1",
@@ -124,13 +126,13 @@
   "conversation_not_rated": "9a20237407a6f5d05a820dc6c78e036bb1d08943b2c0c011cc78fb43e246477b",
   "conversation_not_this_time": "81e4fb4b8e351c924c9d279356904ec1db5109985d581be9e4bfbaaf06981b09",
   "conversation_opens_here": "e7767a6bdc5930ec8e6794bbcfaa9aac4f387b4af1119afab75f0aa2f52e331f",
-  "conversation_opens_when_ready": "4c9973ebe07bd497d94c7c46d4ffbbc9fabfc3a2fd8311497addb6102beb8693",
   "conversation_paused": "b88777696ac806d336ad76b963436b8170bdbc2263ba10c64f5f4937da20e06f",
   "conversation_paused_title": "6125b319140e9a2349c1658db434b0654328a1b2f4a233d0ea68df7931b0775c",
   "conversation_phrase": "10b35b06a265c39fc94b34106daaabe1830984bbbb8cb3ce054b149ff8466d97",
   "conversation_phrases": "8310f1edd0e07d554bfd6592b6598ec5fbf2a2d0b94e0a83092895284d861c42",
   "conversation_practice": "8a40f9cefaceadde1d65eb6a1cec8895c92bf0b405973b38ca96a4357bd84e41",
   "conversation_practice_call": "afb565b20943cb97eb0ed5a5add256e7f2a10c04547715a5416e89415cc1bbd0",
+  "conversation_practice_topics": "a48aeec924aee42bd0221b2d76c242ac18f20ecacc462433cc2d97c69edaaf5f",
   "conversation_practice_with": "d57d8c5ba9c980d1d224e3a761b4941723bce64a53344fcadda750346efd04a6",
   "conversation_prep": "8f2a679be5e262ada12da6d6d52d99c5b7eaa220691761ecabb241b9347bde04",
   "conversation_prep_again": "051d0a6407985b26ca77ed19dc25cb8f51001d330bb12b59079cc0f0a671772c",
@@ -149,7 +151,6 @@
   "conversation_saying_goodbye": "21f1cb20305ab2abf590ecd6e767c0e9b75322b64e7c03bb38a77d7a62a3708c",
   "conversation_scroll_to_latest": "90bfb911151ee978987aaf9712a02c65be30b9e000b733e51299815595485d0e",
   "conversation_send": "2f138c8176ffaad15b0aa9f9ecc98c738d334ac1dfd2e91e9a02ec4984acb8e2",
-  "conversation_sound_note": "df76823556c3f91f48a472f40b94c25c1dbb84ac82ec65876a85689bf5c6dada",
   "conversation_star_earned": "2357b46fdbe2fbc5683a054805111795214dd4c4a189284244d897a3c1a05346",
   "conversation_star_finished": "43855952d6a98046d647dc27e356d525ceb35188320dfaaf70c8901b75b113d3",
   "conversation_star_goals_met": "be9dc913e066adb348c8861ae8ebf020c1814f97f765565b138902309f7a57f8",
@@ -165,7 +166,6 @@
   "conversation_take_your_time": "02711d9eb7dad27e5e4e72a8f26c83dcfcd1e54991b2f26f0d33d5b85bdedfb5",
   "conversation_taken_over": "41ed3612c3e2d9b8a8c9684da01a69e10ce2d86e6d7958fb9af2ce1d0f57e760",
   "conversation_talking": "4e22448f97e3c342fd0a1685b114bcf570689a4661e7d8228b029f911ed74661",
-  "conversation_time_used": "4df90ceb3eda79d58d11c7e5d910286d95a8c78f29e27809d8dbba4da689d59a",
   "conversation_tip": "a817b9edc3601bbaf830d3d9d7827c34bdcc17c9d67cd87a9643d3601b22532b",
   "conversation_to_improve": "a1f298c11370ce2a50c48065e74e875bc1f787e381089b25107230de9341088b",
   "conversation_toefl_mock": "a86776e8532976537ec777d14660679538720d5d2d27988859221b3235df0f0b",
@@ -205,8 +205,6 @@
     <string name="conversation_intro_meta">%1$s · 레벨 %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
-    <string name="conversation_get_across">전달할 내용</string>
-    <string name="conversation_sound_note">소리를 켜 주세요.</string>
     <string name="conversation_call">%1$s와(과) 대화하기</string>
     <string name="conversation_start">대화 시작하기</string>
     <string name="conversation_start_failed">대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요.</string>
@@ -322,7 +320,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_practice_with">%1$s와(과) 함께 · %2$s</string>
     <string name="conversation_call_length">대화 시간</string>
     <string name="conversation_longer_calls_gate">더 오래 대화하려면 구독이 필요해요</string>
-    <string name="conversation_opens_when_ready">대화가 준비되면 바로 열려요.</string>
     <!-- [start-button] Starts the speaking checkpoint. -->
     <string name="conversation_get_ready">시작</string>
     <string name="conversation_get_ready_description">이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요.</string>
@@ -392,7 +389,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_repetition">문장 따라 말하기</string>
     <string name="conversation_writing_task">과제를 만들고 있어요</string>
     <string name="conversation_writing_task_phase">실제 시험과 비슷한 과제 카드를 만들고 있어요</string>
-    <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">관점 주장하기</string>
     <!-- What a speaking exam task asks -->
@@ -455,4 +451,8 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_activity_talk_with_examiner">면접관과 이야기하기</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_weigh_proposals">제안들을 검토하고 토론하기</string>
+    <string name="conversation_left">남은 시간: %1$s</string>
+    <string name="conversation_leave">대화 나가기</string>
+    <string name="conversation_cancel">취소</string>
+    <string name="conversation_practice_topics">연습할 내용</string>
 </resources>

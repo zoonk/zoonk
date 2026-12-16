@@ -26,7 +26,8 @@ export function TodayPractice({
   className?: string;
   lessons: boolean;
   lessonsHref: string;
-  mistakes: Pick<MistakeAvailability, "ready">;
+  /** Null leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
+  mistakes: Pick<MistakeAvailability, "ready"> | null;
   mistakesHref: string;
   mockEntry?: React.ReactNode;
   speakingEntry?: React.ReactNode;
@@ -46,7 +47,7 @@ export function TodayPractice({
       <ListGroup>
         {mockEntry}
         {speakingEntry}
-        <MistakesRow availability={mistakes} href={mistakesHref} />
+        {mistakes && <MistakesRow availability={mistakes} href={mistakesHref} />}
         {lessons && <LessonsRow href={lessonsHref} />}
       </ListGroup>
     </PageSection>

@@ -37,14 +37,13 @@ class CheckpointCallTest {
     private val harness = ConversationHarness()
 
     private fun show() {
-        val model = CheckpointCallModel(block, harness.store)
+        val model = checkpointModel(block, harness.store)
         compose.setContent {
             ZoonkTheme {
                 CheckpointCallContent(
                     model = model,
                     exits = harness.exits,
-                    onToday = {},
-                    conversation = { id, startWith -> harness.Conversation(id, startWith) },
+                    conversation = { id, startWith, expected -> harness.Conversation(id, startWith, expected) },
                     otherwise = { Text("The duel") },
                 )
             }
@@ -53,25 +52,26 @@ class CheckpointCallTest {
 
     @Test
     fun anOpenedCheckpointCallSurvivesAnotherScreenCoveringIt() {
-        val model = CheckpointCallModel(block, harness.store)
+        val model = checkpointModel(block, harness.store)
         var shown by mutableStateOf(true)
         compose.setContent {
             if (shown) {
                 ZoonkTheme {
-                    CheckpointCallContent(model, harness.exits, {}, { _, _ -> Text("Open conversation") }, {})
+                    CheckpointCallContent(model, harness.exits, { _, _, _ -> Text("Open conversation") }, {})
                 }
             }
         }
-        compose.runOnIdle { model.start(true) }
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Open conversation").assertExists()
-        val opened = OpenedCall(harness.id, true)
-        assertEquals(opened, model.opened)
+        val opened = requireNotNull(model.opened)
+        assertEquals(harness.id, opened.conversationId)
+        assertEquals(true, opened.startWith)
         shown = false
         compose.waitForIdle()
         shown = true
         compose.waitForIdle()
-        assertEquals(opened, model.opened)
+        assertEquals(opened.copy(startWith = null), model.opened)
         compose.onNodeWithText("Open conversation").assertExists()
     }
 
@@ -80,17 +80,17 @@ class CheckpointCallTest {
         val runs = HeldRuns()
         val sessions = FakeSession(AuthenticatedSession("ana", "token", "local"))
         val store = ConversationStore(harness.api, AppCache(sessions, harness.scope), writingWaits(runs, sessions))
-        val model = CheckpointCallModel(block, store)
+        val model = checkpointModel(block, store)
         harness.api.writings += "run-1"
         var shown by mutableStateOf(true)
         compose.setContent {
             if (shown) {
                 ZoonkTheme {
-                    CheckpointCallContent(model, harness.exits, {}, { _, _ -> }, {})
+                    CheckpointCallContent(model, harness.exits, { _, _, _ -> }, {})
                 }
             }
         }
-        compose.runOnIdle { model.start(null) }
+        compose.runOnIdle { model.prepare() }
         compose.waitForIdle()
         assertEquals("run-1", model.writing.generationId.value)
         shown = false
@@ -101,22 +101,22 @@ class CheckpointCallTest {
         compose.waitForIdle()
         assertNull(model.writing.generationId.value)
         assertNull(model.opened)
-        assertEquals(1, harness.api.starts.size)
+        assertEquals(1, harness.api.preparations.size)
     }
 
     @Test
     fun aLateCheckpointGenerationAnswerCannotInstallAnotherWait() {
         val gate = CompletableDeferred<Unit>().also { harness.api.startGate = it }
         harness.api.writings += "run-1"
-        val model = CheckpointCallModel(block, harness.store)
-        compose.runOnIdle { model.start(null) }
+        val model = checkpointModel(block, harness.store)
+        compose.runOnIdle { model.prepare() }
         compose.waitForIdle()
         compose.runOnIdle { model.visit.end() }
         gate.complete(Unit)
         compose.waitForIdle()
         assertNull(model.writing.generationId.value)
         assertNull(model.opened)
-        assertEquals(CheckpointCallModel.Start.Idle, model.start)
+        assertEquals(null, model.refusal)
     }
 
     @Test
@@ -128,7 +128,13 @@ class CheckpointCallTest {
         compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
         compose.waitForIdle()
 
-        assertEquals(listOf(CallRequest.Checkpoint(block), CallRequest.Checkpoint(block)), harness.api.starts)
+        assertEquals(
+            block,
+            harness.api.preparations
+                .single()
+                .blockId,
+        )
+        assertTrue(harness.api.starts.isEmpty())
         assertEquals(listOf("run-1"), harness.runs.followed)
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertTrue("A prepared call waits for its own Start", harness.client.connects.isEmpty())

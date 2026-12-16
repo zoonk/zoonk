@@ -249,7 +249,8 @@ private fun TodayRead(
                                 app.mocks,
                                 read.today.goal.id,
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
-                                isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
+                                speaking = summary.value?.places?.speaking == true,
+                                callSecondsLeft = summary.value?.places?.callSecondsLeft,
                                 lessons = summary.value?.places?.lessons == true,
                                 readyMistakes = summary.value?.places?.readyMistakes ?: 0,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
@@ -381,7 +382,13 @@ internal fun FirstGoalPage(
             TodayPageHeader(stringResource(R.string.today_title))
             if (explanation != null) ExplanationContinue(explanation, navigate)
             if (history != null) {
-                TodayPracticeRows(history.readyMistakes.takeIf { it > 0 }, null, null, history.lessons, navigate)
+                TodayPracticeRows(
+                    history.readyMistakes.takeIf { it > 0 },
+                    null,
+                    speaking = false,
+                    lessons = history.lessons,
+                    navigate = navigate,
+                )
             }
             unfinished()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -544,7 +551,7 @@ internal fun GoalAtRestPage(
                 mocks,
                 goal.id,
                 isExam = false,
-                isLanguage = false,
+                speaking = false,
                 lessons = lessons,
                 readyMistakes = readyMistakes,
                 navigate = navigate,

@@ -17,7 +17,7 @@ describe("any-subject activities", () => {
   it("guess then reveal: a close guess shows the cited value", async () => {
     openActivity({ content: cited, template: "guessReveal" });
 
-    await expect.element(page.getByText("Drag to guess")).toBeVisible();
+    await expect.element(page.getByText("Move the slider to guess")).toBeVisible();
 
     await guessOnScale(cited.fields, 14);
     const slider = page.getByRole("slider", { name: "Your guess" });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
@@ -21,7 +21,6 @@ export function ExamScreenClient({
 }) {
   const { goalId } = exam;
   const searchParams = useSearchParams();
-  const openConversation = useOpenLanguageConversation({ from: "exam" });
 
   const actions = useMemo<ExamActions>(
     () => ({
@@ -30,17 +29,17 @@ export function ExamScreenClient({
         const outcome = await changePlanAction(goalId, [{ kind: "setTargetDate", targetDate }]);
         return outcome?.status === "applied";
       },
-      startExamTask: (task) => openConversation({ goalId, kind: "examSpeaking", task }),
-      startSpeakingMock: () => openConversation({ goalId, kind: "speakingMock" }),
     }),
-    [goalId, openConversation],
+    [goalId],
   );
 
   const hrefs: ExamHrefs = {
     back: "/plan",
+    callTask: (task) => callHref({ from: "exam", source: { goalId, kind: "examSpeaking", task } }),
     challenge: (planItemId) => `/challenge/${planItemId}`,
     examTask: (conversationId) => `/conversation/${conversationId}?from=exam`,
     mock: (blockId) => `/mock/${blockId}`,
+    speakingMock: callHref({ from: "exam", source: { goalId, kind: "speakingMock" } }),
   };
 
   const runningId = exam.runningMocks[0]?.id ?? null;

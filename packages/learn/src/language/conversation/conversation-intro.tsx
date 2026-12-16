@@ -3,77 +3,21 @@
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode } from "react";
 import { Eyebrow } from "../../_components/eyebrow";
 import { PageSectionTitle } from "../../_components/page";
+import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { useFormatDuration } from "../../_utils/time-format";
-import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame } from "../../shell/task-frame";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
-import { type CallIntroFooterState, useCallIntroFooter } from "./call-intro-footer";
+import { CallIntroFooter } from "./call-intro-footer";
+import { CallGateNote } from "./challenge-call-gate";
 import { useConversationTitle } from "./conversation-labels";
 import { CharacterRow } from "./conversation-parts";
-import { type CallAudio, type TappedCallAudio, holdCallAudio } from "./use-call-microphone";
-
-type CheckpointStartResult = "cancelled" | "changed" | "failed" | "plusRequired" | "ready";
-
-export function CheckpointCallIntro({
-  conversation,
-  onStart,
-  rereading,
-}: {
-  conversation: LanguageConversationIntro;
-  onStart: (audio: TappedCallAudio) => Promise<CheckpointStartResult>;
-  rereading: boolean;
-}) {
-  const [start, setStart] = useState<CallIntroFooterState>("idle");
-  const attempt = useRef(0);
-
-  // Activity runs this when the screen hides too, so Start is ready when it's back.
-  useEffect(
-    () => () => {
-      attempt.current += 1;
-      setStart((current) => (current === "plusRequired" ? current : "idle"));
-    },
-    [],
-  );
-
-  const run = async (opened: CallAudio) => {
-    const audio = holdCallAudio(opened);
-    const mine = attempt.current + 1;
-    attempt.current = mine;
-    setStart("starting");
-
-    const result = await onStart(audio).catch(() => "failed" as const);
-
-    if (result !== "ready") {
-      audio.release();
-    }
-
-    if (mine === attempt.current && result !== "ready") {
-      setStart(result === "cancelled" || result === "changed" ? "idle" : result);
-    }
-  };
-
-  const { footer, note } = useCallIntroFooter({
-    conversation,
-    onStart: (audio) => void run(audio),
-    start: rereading ? "starting" : start,
-  });
-
-  return (
-    <CallIntro
-      conversation={conversation}
-      exitHref="/today"
-      footer={footer}
-      menu={<TaskStudyBlockSkipMenu disabled={start === "starting"} />}
-      note={note}
-    />
-  );
-}
+import { type CallAudio } from "./use-call-microphone";
 
 export function ConversationIntro({
   conversation,
@@ -90,16 +34,28 @@ export function ConversationIntro({
 }) {
   const { examTask } = conversation;
 
-  const { footer, note } = useCallIntroFooter({
-    conversation,
-    microphoneProblem,
-    onStart,
-    start: locked ? "plusRequired" : "idle",
-  });
+  const kind =
+    conversation.planned || conversation.weeklyActivity === "conversation"
+      ? "checkpoint"
+      : conversation.kind;
+
+  const note = <CallGateNote locked={locked} kind={kind} />;
+
+  const footer = locked ? (
+    <SubscribeMainAction />
+  ) : (
+    <CallIntroFooter
+      conversation={conversation}
+      microphoneProblem={microphoneProblem}
+      onStart={onStart}
+      start="idle"
+    />
+  );
 
   return examTask ? (
     <ExamTaskIntro
       conversation={conversation}
+      cardId={conversation.id}
       examTask={examTask}
       exitHref={exitHref}
       footer={footer}
@@ -110,17 +66,19 @@ export function ConversationIntro({
   );
 }
 
-function CallIntro({
+export function CallIntro({
+  lengths,
+  note,
   conversation,
   exitHref,
   footer,
   menu,
-  note,
 }: {
   conversation: LanguageConversationIntro;
   exitHref: string;
   footer: ReactNode;
   menu?: ReactNode;
+  lengths?: ReactNode;
   note: ReactNode;
 }) {
   const t = useExtracted();
@@ -131,32 +89,31 @@ function CallIntro({
 
   return (
     <TaskFrame
-      aside={{ label: t("What to get across"), title: t("What to get across") }}
+      aside={{ label: t("Call goals"), title: t("Call goals") }}
       exitHref={exitHref}
       footer={footer}
       headerEnd={menu}
       headerTitle={eyebrow}
     >
       <header className="flex flex-col gap-2">
-        <Eyebrow className="mb-1">
-          {t("{time} · Level {level}", { level: conversation.level, time })}
-        </Eyebrow>
+        {!lengths && (
+          <Eyebrow className="mb-1">
+            {t("{time} · Level {level}", { level: conversation.level, time })}
+          </Eyebrow>
+        )}
         <h1 className="text-title text-balance">{conversation.title}</h1>
-        <p className="text-muted-foreground">{conversation.situation}</p>
       </header>
 
-      <CharacterRow
-        detail={t("{role} · {place}", { place: character.place, role: character.role })}
-        name={character.name}
-      />
+      <CharacterRow detail={character.role} place={character.place} name={character.name} />
 
+      <p>{conversation.situation}</p>
       <TaskAsideContent
         aria-labelledby="call-goals"
         className="flex w-full flex-col gap-1"
         role="region"
       >
         <PageSectionTitle className="with-aside:sr-only" id="call-goals">
-          {t("What to get across")}
+          {t("Call goals")}
         </PageSectionTitle>
         <ChecklistRows>
           {conversation.objectives.map((objective) => (
@@ -172,6 +129,7 @@ function CallIntro({
         </ChecklistRows>
       </TaskAsideContent>
 
+      {lengths}
       {note}
     </TaskFrame>
   );

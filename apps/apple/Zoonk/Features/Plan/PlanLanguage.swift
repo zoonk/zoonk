@@ -100,7 +100,6 @@ extension LanguageStanding.Level {
 
 struct LanguageLevelSheet: View {
   @Environment(\.dismiss) private var dismiss
-  @State private var callStart = CallStart()
 
   let standing: LanguageStanding
   let assessment: PlacementTestResult?
@@ -173,10 +172,9 @@ struct LanguageLevelSheet: View {
       if let mock = standing.speakingMock {
         SpeakingMockSection(
           goalId: standing.goal.id, mock: mock, paused: standing.speakingMockPaused,
-          start: callStart, pinsAction: false)
+          pinsAction: false)
       }
     }
-    .onDisappear { callStart.leave() }
     .navigationTitle(Text("Your progress", tableName: "Plan"))
     .toolbarTitleDisplayMode(.inline)
     .sheetClose { dismiss() }

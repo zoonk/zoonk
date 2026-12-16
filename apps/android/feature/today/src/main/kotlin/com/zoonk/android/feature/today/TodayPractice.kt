@@ -26,7 +26,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.api.models.LanguageTodaySpeaking
 import com.zoonk.api.models.MockOptions
 import java.util.UUID
 
@@ -37,7 +36,8 @@ internal fun TodayPractice(
     mocks: MockStore,
     goalId: UUID,
     isExam: Boolean,
-    isLanguage: Boolean,
+    speaking: Boolean,
+    callSecondsLeft: Long? = null,
     lessons: Boolean,
     readyMistakes: Long,
     mockIsNext: Boolean = false,
@@ -52,17 +52,7 @@ internal fun TodayPractice(
         } else {
             null
         }
-    val speaking =
-        if (isLanguage) {
-            store.language[goalId]
-                .collectShown()
-                .value.value
-                ?.speaking
-        } else {
-            null
-        }
-
-    TodayPracticeRows(readyMistakes, mocks, speaking, lessons, navigate)
+    TodayPracticeRows(readyMistakes, mocks, speaking, lessons, callSecondsLeft, navigate)
 }
 
 /** A null [readyMistakes] leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
@@ -70,8 +60,9 @@ internal fun TodayPractice(
 fun TodayPracticeRows(
     readyMistakes: Long?,
     mocks: MockOptions?,
-    speaking: LanguageTodaySpeaking?,
+    speaking: Boolean,
     lessons: Boolean,
+    callSecondsLeft: Long? = null,
     navigate: (AppRoute) -> Unit,
 ) {
     val mock = mocks?.takeIf { it.running != null || it.options.isNotEmpty() }
@@ -79,7 +70,7 @@ fun TodayPracticeRows(
     val rows =
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
-            if (speaking != null) add { SpeakingRow(navigate) }
+            if (speaking) add { SpeakingRow(navigate, callSecondsLeft) }
             if (readyMistakes != null) add { MistakesRow(readyMistakes.toInt(), navigate) }
             if (lessons) {
                 add {
@@ -117,8 +108,11 @@ private fun MockRow(
 }
 
 @Composable
-private fun SpeakingRow(navigate: (AppRoute) -> Unit) {
-    SpeakingPracticeRow(onOpen = { navigate(AppRoute.Speaking()) }, modifier = Modifier.bleed(LIST_ITEM_INSET))
+private fun SpeakingRow(
+    navigate: (AppRoute) -> Unit,
+    seconds: Long?,
+) {
+    SpeakingPracticeRow(seconds = seconds, onOpen = { navigate(AppRoute.Speaking()) }, modifier = Modifier.bleed(LIST_ITEM_INSET))
 }
 
 @Composable

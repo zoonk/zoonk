@@ -589,7 +589,7 @@ extension HelpLimit {
   }
 
   /// A monthly cap's line: the day its next use comes back, by the learner's clock.
-  private static func moreOn(_ day: OpeningDay, mentionSubscription: Bool)
+  static func moreOn(_ day: OpeningDay, mentionSubscription: Bool)
     -> LocalizedStringResource
   {
     switch day {

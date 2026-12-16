@@ -17,7 +17,14 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
+  routes: {
+    buddy: "/buddy",
+    journey: "/plan",
+    signUp: "/login",
+    speaking: "/speaking",
+    today: "/",
+    upgrade: "/plus",
+  },
 };
 
 const passed = () => new Date(Date.now() - 60 * 1000).toISOString();
@@ -51,6 +58,7 @@ describe("a limit whose day has come", () => {
     render(
       <LearnProvider adapters={ADAPTERS}>
         <DroppedCallScreen
+          kind="practice"
           dropped={{ reason: "limit", retry: null }}
           limit={{
             availableAt: new Date(Date.now() + 1500).toISOString(),

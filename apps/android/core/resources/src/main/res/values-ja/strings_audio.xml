@@ -8,11 +8,11 @@
   "audio_dispute_failed": "db64ce3827c63a32d0ec2a762d3cec8f6d1bfafe1978b78fe2ccca375f0e8022",
   "audio_getting_ready": "044cbc868ec019a7f5ef24f9a3ac3462ff22af9cb291516af66c3fc8d51734bd",
   "audio_here_is_what_it_says": "c6b364111f7529bf43c814d76324fe46b8c39873b48f37c5038dd3dd8042512f",
-  "audio_microphone_ask_again": "1c2a6b5003de9a6829829bf9ac0df8f33f92626b3b25ad5cd9e67109ba2a685a",
-  "audio_microphone_blocked": "6229e15bc0eb80844a5fde6960ef05db68649020efef18c959a3cd85ad258e65",
+  "audio_microphone_ask_again": "53f19b9a5d84140477940542677bd49c7772b6e3a58d2f1e1b37c72a61c17b21",
+  "audio_microphone_blocked": "27a214258883885f4e848f914e37b072972c9f7ff869264ee4d53f91b9c3c551",
   "audio_microphone_getting_ready": "b069bc8ac553ffcd014d96952f3b6fe79387d73827f38b91ed655b7214f7ebf6",
   "audio_microphone_off_title": "12154dd0d90bcd2ddcdca1783c36ccb9fcc359797693643ba2e4e29b42310db2",
-  "audio_microphone_unavailable": "f391f4f7573f0f3621cb8b701158719a6fc522b719b7c864d4239d4b95af9152",
+  "audio_microphone_unavailable": "59859038ebd107899232a961ebf81ab538c4b845ab47a96f35ec01e39dc6c031",
   "audio_missed_start": "08f23368a98a4cb514aa1f44676bf122ebb85b0fc2106bed5fce04cf0e240c2e",
   "audio_no_speech": "42f67098db0c3d76982575ba245933b209006a898962bf19eb4cea7c43a3a7a4",
   "audio_not_counted": "0016f7c61c579977dc957459605959ef9a0e4d963ddc349353e56d47cb40e92f",
@@ -53,12 +53,12 @@
     <string name="audio_speak_now">今すぐ話してください</string>
     <string name="audio_missed_start">話し始めを認識できなかった可能性があります。もう一度話してください。</string>
     <string name="audio_microphone_off_title">マイクがオフになっています</string>
-    <!-- The learner refused the microphone this time; tapping “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_ask_again">「録音」をタップして、マイクの使用を許可してください。</string>
+    <!-- The learner refused the microphone this time; pressing “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
+    <string name="audio_microphone_ask_again">「録音する」を押して、マイクを許可してください。</string>
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_blocked">設定でマイクを許可してから、「録音」をタップしてください。</string>
+    <string name="audio_microphone_blocked">設定でマイクを許可し、「録音する」を押します。</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">マイクを使用できません。マイクを確認してから、「録音」をタップしてください。</string>
+    <string name="audio_microphone_unavailable">マイクが使えません。マイクを確認してから、「録音する」を押してください。</string>
     <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">設定を開く</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->

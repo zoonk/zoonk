@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BandScale
@@ -36,7 +35,7 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.theme.GeistMono
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamSpeakingFeedback
 import com.zoonk.api.models.ExamSpeakingFeedbackCriteriaInner
 import com.zoonk.api.models.ExamSpeakingTask
@@ -51,15 +50,9 @@ internal class ResultActions(
     val onContinue: () -> Unit,
     val onClose: () -> Unit,
     /** Null where there's no other try to start (a mock's own task). */
-    val tryAgain: TryAgain?,
+    val tryAgain: (() -> Unit)?,
+    val yourCalls: (() -> Unit)? = null,
     val nextTask: (() -> Unit)?,
-)
-
-internal class TryAgain(
-    val onStart: () -> Unit,
-    val starting: Boolean,
-    val failed: Boolean,
-    val writing: ContentWritingWait?,
 )
 
 /** Main's `ExamSpeakingResult`: the estimate per official criterion, then what to work on first. */
@@ -72,7 +65,6 @@ internal fun ExamSpeakingResult(
     page: StoryOpening? = null,
 ) {
     val feedback = (conversation.result?.feedback as? LanguageConversationResultFeedback.ExamSpeakingFeedbackValue)?.value
-    val language = conversation.targetLanguage
     val graded =
         feedback
             ?.let { found ->
@@ -87,7 +79,7 @@ internal fun ExamSpeakingResult(
     val steps =
         buildList {
             if (feedback != null && graded.isNotEmpty()) {
-                add(ResultStep(null) { CriteriaStep(conversation, task, feedback) })
+                add(ResultStep(null) { CriteriaStep(task, feedback) })
                 focus?.let { (criterion, grade) ->
                     add(
                         ResultStep(null) {
@@ -108,8 +100,9 @@ internal fun ExamSpeakingResult(
         onWayOn = nextTask ?: actions.onContinue,
         ask = ask,
         retry = actions.tryAgain,
+        yourCalls = actions.yourCalls,
     ) {
-        if (graded.isNotEmpty()) {
+        if (feedback != null && graded.isNotEmpty()) {
             EveryCriterion(
                 graded.map { (criterion, grade) ->
                     CriterionDetail(
@@ -122,13 +115,11 @@ internal fun ExamSpeakingResult(
                                     standing,
                                 )
                             } ?: criterionGloss(criterion.key, criterion.name),
-                        official = criterion.name,
                         evidence = grade.evidence,
                         tip = grade.tip,
                     )
                 },
-                language,
-                task,
+                notes = { CriteriaNotes(task) },
             )
         }
     }
@@ -136,11 +127,9 @@ internal fun ExamSpeakingResult(
 
 @Composable
 private fun CriteriaStep(
-    conversation: LanguageConversation,
     task: ExamSpeakingTask,
     feedback: ExamSpeakingFeedback,
 ) {
-    val language = conversation.targetLanguage
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(examTaskTitle(task))
         StepTitle(taskActivity(task.task.activity, task.task.name))
@@ -157,8 +146,19 @@ private fun CriteriaStep(
         task.criteria.forEachIndexed { index, criterion ->
             if (index > 0) HorizontalDivider()
             val grade = feedback.criteria.firstOrNull { it.criterion == criterion.key }
-            CriterionRow(criterion, grade, level = task.level, language = language)
+            CriterionRow(criterion, grade, level = task.level)
         }
+    }
+}
+
+@Composable
+private fun CriteriaNotes(task: ExamSpeakingTask) {
+    val bands = task.criteria.map { it.levelBand }.toSet()
+    val numbered = task.criteria.all { it.display == SpeakingCriterion.Display.BAND }
+    val levelBand = bands.singleOrNull()
+
+    if (numbered && levelBand != null && task.level != ExamSpeakingTask.Level.UNKNOWN_DEFAULT_OPEN_API) {
+        CallNote(stringResource(R.string.conversation_level_line, levelBand.toString(), task.level.value), R.drawable.ic_scale)
     }
 }
 
@@ -167,24 +167,17 @@ private fun CriterionRow(
     criterion: SpeakingCriterion,
     grade: ExamSpeakingFeedbackCriteriaInner?,
     level: ExamSpeakingTask.Level,
-    language: String,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            val gloss = criterionGloss(criterion.key, criterion.name)
-            Text(gloss, style = MaterialTheme.typography.titleSmall)
-            if (!criterion.name.equals(gloss, ignoreCase = true)) {
-                Text(
-                    inLanguage(criterion.name, language),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
+        Text(
+            criterionGloss(criterion.key, criterion.name),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall,
+        )
         if (grade == null) {
             Text(
                 stringResource(R.string.conversation_not_rated),
@@ -196,7 +189,7 @@ private fun CriterionRow(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     estimateText(grade.estimate),
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = GeistMono),
+                    style = MaterialTheme.typography.titleSmall.withTabularFigures(),
                 )
                 standingText(standing, level)?.let { text ->
                     Text(
@@ -242,7 +235,6 @@ private fun NoGradeStep(
 
 internal class CriterionDetail(
     val title: String,
-    val official: String?,
     val evidence: String,
     val tip: String,
 )
@@ -252,8 +244,7 @@ internal class CriterionDetail(
 @Composable
 private fun EveryCriterion(
     details: List<CriterionDetail>,
-    language: String,
-    task: ExamSpeakingTask? = null,
+    notes: (@Composable () -> Unit)? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.conversation_every_criterion)) }
@@ -272,25 +263,12 @@ private fun EveryCriterion(
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            if (task != null && task.level != ExamSpeakingTask.Level.UNKNOWN_DEFAULT_OPEN_API &&
-                task.criteria.all { it.display == SpeakingCriterion.Display.BAND }
-            ) {
-                task.criteria.map { it.levelBand }.distinct().singleOrNull()?.let { band ->
-                    Note(stringResource(R.string.conversation_level_line, band.toString(), task.level.value))
-                }
-            }
+            notes?.invoke()
             details.forEach { detail ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(detail.title, style = MaterialTheme.typography.titleSmall)
-                    detail.official?.let {
-                        Text(
-                            inLanguage(it, language),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    Text(detail.evidence, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                    Text(detail.tip, style = MaterialTheme.typography.bodyMedium)
+                    Text(detail.evidence, style = MaterialTheme.typography.bodyMedium)
+                    Text(detail.tip, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -344,7 +322,7 @@ private val MOCK_CRITERION_NAMES =
 private fun mockCriterionName(key: String) = MOCK_CRITERION_NAMES[key]?.let { stringResource(it) } ?: key
 
 @Composable
-private fun bandRange(
+internal fun bandRange(
     low: Double,
     high: Double,
 ): String {
@@ -395,13 +373,12 @@ internal fun SpeakingMockResult(
         onWayOn = actions.onContinue,
         ask = ask,
         retry = actions.tryAgain,
+        yourCalls = actions.yourCalls,
         retryLabel = R.string.conversation_try_another_mock,
-        retryHint = R.string.speaking_mock_opens,
     ) {
         if (feedback != null && feedback.criteria.isNotEmpty()) {
             EveryCriterion(
-                feedback.criteria.map { CriterionDetail(mockCriterionName(it.criterion), null, it.evidence, it.tip) },
-                conversation.targetLanguage,
+                feedback.criteria.map { CriterionDetail(mockCriterionName(it.criterion), it.evidence, it.tip) },
             )
         }
     }
@@ -467,7 +444,7 @@ private fun MockCriteriaStep(
                 } else {
                     Text(
                         bandRange(graded.bandLow, graded.bandHigh),
-                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = GeistMono),
+                        style = MaterialTheme.typography.titleSmall.withTabularFigures(),
                     )
                 }
             }

@@ -17,9 +17,9 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
-import { CheckpointCallClient, CheckpointCallPreviewClient } from "./checkpoint-call-client";
 import { CheckpointClient } from "./checkpoint-client";
 import { CheckpointSkeleton } from "./checkpoint-skeleton";
+import { LazyCallClient } from "./lazy-call-client";
 
 type Props = PageProps<"/[lang]/checkpoint/[blockId]">;
 
@@ -56,29 +56,21 @@ async function CheckpointContent({ params, searchParams }: Props) {
     redirect({ href: `/conversation/${call.conversationId}`, locale: lang });
   }
 
-  if (call.status === "notStarted" && session) {
+  if ((call.status === "notStarted" || call.status === "preparing") && session) {
+    const page =
+      call.status === "preparing"
+        ? { intro: null, title: call.unitTitle, topics: call.topics ?? [] }
+        : { intro: call.intro, title: call.intro.title, topics: [] };
+
     return (
       <MainLearnProvider>
         <TaskStudyBlockSkip offer={skip}>
-          <CheckpointCallPreviewClient
-            blockId={blockId}
-            intro={call.intro}
+          <LazyCallClient
+            key={blockId + call.status}
+            page={page}
+            source={{ blockId, kind: "checkpoint" }}
             tutor={tutor}
             userId={session.user.id}
-          />
-        </TaskStudyBlockSkip>
-      </MainLearnProvider>
-    );
-  }
-
-  if (call.status === "preparing") {
-    return (
-      <MainLearnProvider>
-        <TaskStudyBlockSkip offer={skip}>
-          <CheckpointCallClient
-            blockId={blockId}
-            challenge={call.challenge}
-            unitTitle={call.unitTitle}
           />
         </TaskStudyBlockSkip>
       </MainLearnProvider>

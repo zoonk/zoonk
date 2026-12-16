@@ -13,7 +13,7 @@ import { useRouter } from "@/i18n/navigation";
 import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { useTutorPlanDecision } from "@/lib/learn/use-tutor-plan-decision";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
@@ -168,9 +168,7 @@ function useArrivalChoice(goalId: string): string | null {
   );
 }
 
-function useLanguageStanding(language: LanguageProgressView | null): JourneyStanding | null {
-  const openConversation = useOpenLanguageConversation();
-
+function getLanguageStanding(language: LanguageProgressView | null): JourneyStanding | null {
   if (!language) {
     return null;
   }
@@ -179,7 +177,10 @@ function useLanguageStanding(language: LanguageProgressView | null): JourneyStan
     kind: "language",
     language,
     speakingHref: "/speaking",
-    startSpeakingMock: () => openConversation({ goalId: language.goal.id, kind: "speakingMock" }),
+    speakingMockHref: callHref({
+      from: "plan",
+      source: { goalId: language.goal.id, kind: "speakingMock" },
+    }),
   };
 }
 
@@ -248,7 +249,7 @@ export function JourneyClient({
   const actions = usePlanActions(goalId);
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "plan" });
   const decide = useTutorPlanDecision(goalId);
-  const languageStanding = useLanguageStanding(language);
+  const languageStanding = getLanguageStanding(language);
   const status = useGoalStatus({ goalId, status: goalStatus });
   const arrival = useArrivalChoice(goalId);
   const outlineActions = useTopicOutlineActions(goalId);

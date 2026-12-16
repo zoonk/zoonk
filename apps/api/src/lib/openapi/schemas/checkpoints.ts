@@ -164,7 +164,8 @@ export const challengeResponseSchema = z
         title: z
           .string()
           .nullable()
-          .meta({ description: "The call's name; null until the unit's call is written" }),
+          .meta({ description: "The call name or the unit it covers, when known" }),
+        topics: z.array(z.string()).optional(),
       })
       .nullable()
       .meta({

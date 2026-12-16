@@ -38,9 +38,15 @@ struct TodayPracticeSection: View {
         TodayMockRow(options: exam.mockOptions(goalId: goalID))
       }
 
-      if language?.speaking != nil {
+      if places?.speaking == true {
         PageLink(route: .speaking) {
-          SpeakingPracticeRow()
+          ListRow(Text(AppTab.speaking.title)) {
+            RowSymbol(AppTab.speaking.systemImage)
+          } trailing: {
+            if let seconds = places?.callSecondsLeft {
+              callTimeLeft(seconds: seconds)
+            }
+          }
         }
       }
 

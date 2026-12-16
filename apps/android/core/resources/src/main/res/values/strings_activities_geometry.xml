@@ -14,7 +14,7 @@
     <string name="activities_geometry_undefined">undefined</string>
     <string name="activities_geometry_radians">%1$s rad</string>
 
-    <string name="activities_geometry_badge_drag_corner">Drag a corner</string>
+    <string name="activities_geometry_badge_drag_corner">Move a corner</string>
     <string name="activities_geometry_board_corner">Corner %1$s</string>
     <string name="activities_geometry_board_corner_value">At %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
@@ -84,7 +84,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Every atom has all its bonds.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s is selected. Pick another atom to bond them, or an element to add one bonded to it.</string>
-    <string name="activities_geometry_molecule_select_hint">Tap an atom to select it.</string>
+    <string name="activities_geometry_molecule_select_hint">Pick an atom.</string>
     <string name="activities_geometry_molecule_added">Added %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Added %1$s, bonded to %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

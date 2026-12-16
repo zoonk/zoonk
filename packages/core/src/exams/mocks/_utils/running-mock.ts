@@ -1,6 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { io } from "next/cache";
+import { cacheTag, io } from "next/cache";
+import { getLearnerModelCacheTag } from "../../../cache/tags";
+import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { type MockConditions, mockConditionsSchema } from "../mock-contract";
 import { hasStoredTimeRunOutAway } from "./owned-mock";
 
@@ -27,6 +29,13 @@ export async function findRunningMockId({
   match: RunningMockMatch;
   userId: string;
 }): Promise<string | null> {
+  await io();
+  const mocks = await runningMocks(userId, Date.now());
+  const running = mocks.find(({ conditions }) => holds({ conditions, match }));
+  return running ? (running.blockId ?? running.id) : null;
+}
+
+async function runningMocks(userId: string, now: number) {
   const mocks = await prisma.mockExam.findMany({
     select: {
       answers: { select: { answer: true } },
@@ -40,18 +49,26 @@ export async function findRunningMockId({
     where: { status: "active", userId },
   });
 
-  await io();
-  const now = Date.now();
-
-  const running = mocks.find((mock) => {
+  return mocks.flatMap((mock) => {
     const conditions = mockConditionsSchema.safeParse(mock.conditions).data;
 
-    return (
-      conditions !== undefined &&
-      !hasStoredTimeRunOutAway({ mock, now }) &&
-      holds({ conditions, match })
-    );
+    return conditions && !hasStoredTimeRunOutAway({ mock, now })
+      ? [{ blockId: mock.blockId, conditions, id: mock.id }]
+      : [];
   });
+}
 
-  return running ? (running.blockId ?? running.id) : null;
+export async function outsideRunningMock(userId: string) {
+  "use cache: private";
+  cacheTag(getLearnerModelCacheTag(userId));
+  const now = await getRequestInstant();
+  const mocks = await runningMocks(userId, now.getTime());
+
+  const sections = mocks.flatMap(({ conditions }) =>
+    conditions.sections.flatMap((section) => section.speakingSectionId ?? []),
+  );
+
+  return sections.length > 0
+    ? { OR: [{ sectionId: null }, { sectionId: { notIn: sections } }] }
+    : {};
 }

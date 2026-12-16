@@ -71,8 +71,7 @@ type SidebarMenu =
   | "mock"
   | "patterns"
   | "pricing"
-  | "score"
-  | "speaking";
+  | "score";
 
 function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

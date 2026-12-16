@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.language
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
@@ -24,8 +23,6 @@ import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.player.model.grammarTip
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
@@ -118,7 +115,7 @@ class LanguageUnitScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun partlyPlanned() {
         var leftOutDone by mutableStateOf(false)
-        val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
+        val actions = UnitActions(open = {})
         compose.setContent {
             ZoonkTheme {
                 Surface {
@@ -157,7 +154,7 @@ class LanguageUnitScreenshots {
         name: String,
         dark: Boolean = false,
     ) {
-        val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
+        val actions = UnitActions(open = {})
         val unit = languageUnit()
         val written =
             listOf("english", "chinese", "hebrew").map { grammarTip(it) }.map {
@@ -184,7 +181,7 @@ class LanguageUnitScreenshots {
         dark: Boolean = false,
         fold: Boolean = false,
     ) {
-        val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
+        val actions = UnitActions(open = {})
         compose.setContent {
             val context = LocalContext.current
             val app = remember { AppContainer.preview(context) }

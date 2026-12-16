@@ -51,7 +51,7 @@ class TodayMockReadsTest {
         rule.setContent {
             ZoonkTheme {
                 Column {
-                    TodayPractice(today, mocks, GOAL, isExam = true, isLanguage = false, lessons = false, readyMistakes = 0) {}
+                    TodayPractice(today, mocks, GOAL, isExam = true, speaking = false, lessons = false, readyMistakes = 0) {}
                     if (examPage) mocks.options[GOAL].collectShown()
                 }
             }

@@ -68,7 +68,7 @@ export const geometryProbabilityActivities = {
         { id: "c", movable: true, x: 1, y: 3 },
       ],
     },
-    prompt: "Drag a corner and watch the angles.",
+    prompt: "Move a corner and watch the angles.",
     template: "geometryBoard",
   },
   randomSimulation: {

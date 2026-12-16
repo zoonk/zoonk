@@ -3289,67 +3289,67 @@
         }
       }
     },
-    "Blank %lld: %@. Tap to remove." : {
+    "Blank %lld: %@. Remove." : {
       "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lücke %1$lld: %2$@. Zum Entfernen antippen."
+            "value" : "Lücke %1$lld: %2$@. Entfernen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Blank %1$lld: %2$@. Tap to remove."
+            "value" : "Blank %1$lld: %2$@. Remove."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espacio %1$lld: %2$@. Toca para quitar."
+            "value" : "Espacio %1$lld: %2$@. Quitar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trou %1$lld : %2$@. Appuie pour retirer le mot."
+            "value" : "Trou %1$lld : %2$@. Supprimer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spazio %1$lld: %2$@. Tocca per rimuovere."
+            "value" : "Spazio vuoto %1$lld: %2$@. Rimuovi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空欄%1$lld：%2$@。タップすると外せます。"
+            "value" : "空欄%1$lld：%2$@。削除"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld번 빈칸: %2$@. 빼려면 누르세요."
+            "value" : "빈칸 %1$lld: %2$@. 삭제."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Luka %1$lld: %2$@. Dotknij, aby usunąć."
+            "value" : "Luka %1$lld: %2$@. Usuń."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lacuna %1$lld: %2$@. Toque para remover."
+            "value" : "Lacuna %1$lld: %2$@. Remover."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld. boşluk: %2$@. Kaldırmak için dokun."
+            "value" : "Boşluk %1$lld: %2$@. Kaldır."
           }
         }
       }
@@ -4697,64 +4697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamam"
-          }
-        }
-      }
-    },
-    "Drag a corner" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zieh an einer Ecke"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra una esquina"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais glisser un sommet"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina un vertice"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "角をドラッグする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "꼭짓점 끌기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeciągnij narożnik"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste um canto"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir köşeyi sürükle"
           }
         }
       }
@@ -8230,6 +8172,64 @@
         }
       }
     },
+    "Move a corner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke verschieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve una esquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplace un coin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta un angolo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "角を動かす"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모서리 이동"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń narożnik"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mova um canto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir köşeyi taşı"
+          }
+        }
+      }
+    },
     "Move a line" : {
       "localizations" : {
         "de" : {
@@ -8517,6 +8517,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonraki adım"
+          }
+        }
+      }
+    },
+    "Next time, try…" : {
+      "comment" : "A suggestion for the skill most often missed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuch beim nächsten Mal…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La próxima vez, intenta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prochaine fois, essaie…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prossima volta, prova…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に試してみること…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음에는 이렇게 해 보세요…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następnym razem spróbuj…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da próxima vez, tente…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir dahaki sefere şunu dene…"
           }
         }
       }
@@ -9507,6 +9566,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yavaşça oynat"
+          }
+        }
+      }
+    },
+    "Position %lld: %@. Remove." : {
+      "comment" : "A word the learner can remove from the sentence, read by VoiceOver.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position %1$lld: %2$@. Entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Position %1$lld: %2$@. Remove."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición %1$lld: %2$@. Quitar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position %1$lld : %2$@. Supprimer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posizione %1$lld: %2$@. Rimuovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置%1$lld：%2$@。削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld번 위치: %2$@. 삭제."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Element %1$lld: %2$@. Usuń."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posição %1$lld: %2$@. Remover."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıra %1$lld: %2$@. Kaldır."
           }
         }
       }

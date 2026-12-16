@@ -7,6 +7,7 @@ import { useId } from "react";
 import { ListGroup } from "../../_components/list-group";
 import { PageSectionTitle } from "../../_components/page";
 import { SheetHeader } from "../../_components/sheet-header";
+import { SpeakButton } from "./conversation-parts";
 
 function usePhrasesTitle(count: number): string {
   const t = useExtracted();
@@ -30,12 +31,25 @@ export function Phrases({
       <ListGroup as="ul" aria-labelledby={titled ? titleId : undefined}>
         {conversation.hints.map((hint, index) => (
           <li
-            className="text-reading py-2.5 leading-snug"
+            className="text-reading flex items-center justify-between gap-3 py-2.5 leading-snug"
             // oxlint-disable-next-line react/no-array-index-key -- Phrases never move, and a generated list may repeat one.
             key={index}
-            lang={conversation.targetLanguage}
           >
-            <span data-slot="list-row-title">{hint}</span>
+            <span className="flex min-w-0 flex-col gap-1 wrap-anywhere">
+              <span data-slot="list-row-title" lang={conversation.targetLanguage}>
+                {hint}
+              </span>
+              {conversation.hintMeanings?.[index] && (
+                <span className="text-muted-foreground text-sm">
+                  {conversation.hintMeanings[index]}
+                </span>
+              )}
+            </span>
+            <SpeakButton
+              language={conversation.targetLanguage}
+              personal={Boolean(conversation.scenarioId)}
+              text={hint}
+            />
           </li>
         ))}
       </ListGroup>

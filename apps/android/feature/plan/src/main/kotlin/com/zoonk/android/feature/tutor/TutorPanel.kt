@@ -359,7 +359,6 @@ fun TutorConversation(
             signIn = { open(AppRoute.Login) },
             subscribe = { open(AppRoute.Subscription) },
             open = open,
-            startCall = app.conversations,
         )
     val content: @Composable (Modifier, (() -> Unit)?) -> Unit = { modifier, close ->
         Column(modifier.semantics { paneTitle = identity.name }) {

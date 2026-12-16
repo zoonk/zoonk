@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.conversation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Text
@@ -11,16 +12,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.StepPagerActions
-import com.zoonk.android.ui.components.WritingWait
-import com.zoonk.android.ui.scaffold.BarError
 
 /**
  * A step of a call's result and its [title], which the bar's main action says on the step before it. A [centered] step (the
@@ -44,30 +42,22 @@ internal fun ResultSteps(
     wayOn: String,
     onWayOn: () -> Unit,
     ask: (@Composable () -> Unit)?,
-    retry: TryAgain? = null,
+    retry: (() -> Unit)? = null,
+    yourCalls: (() -> Unit)? = null,
     @StringRes retryLabel: Int = R.string.conversation_try_again,
-    @StringRes retryHint: Int = R.string.speaking_opens_when_ready,
     options: @Composable () -> Unit = {},
 ) {
     var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
     val shown = index.coerceIn(0, steps.lastIndex)
     val earned = page?.next
     val step = steps[shown]
-    val again = retry.takeIf { shown == steps.lastIndex }
-    val writing = again?.writing
-    val generation = writing?.generationId?.collectAsStateWithLifecycle()?.value
-    val waiting = writing.takeIf { generation != null }
 
     CallFrame(
         title = { StepDots(steps.size + (page?.after ?: 0), shown) },
         onClose = onClose,
         centered = step.centered,
-        note =
-            when {
-                waiting != null -> ({ WritingWait(waiting, stringResource(retryHint)) })
-                again?.failed == true -> ({ BarError(stringResource(R.string.conversation_start_failed)) })
-                else -> null
-            },
+        wideActions = true,
+        lonePage = true,
         bottomBar = {
             StepPagerActions(
                 steps.size,
@@ -76,10 +66,11 @@ internal fun ResultSteps(
                 ask = ask,
                 nextLabel = steps.getOrNull(shown + 1)?.title,
             ) { main ->
-                if (again != null && waiting == null) {
-                    OutlinedButton(busy = again.starting, onClick = again.onStart, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
-                        Text(stringResource(retryLabel))
-                    }
+                if (yourCalls != null) {
+                    OutlinedButton(onClick = yourCalls) { Text(stringResource(R.string.speaking_your_calls)) }
+                }
+                if (retry != null) {
+                    OutlinedButton(onClick = retry) { Text(stringResource(retryLabel)) }
                 }
                 options()
                 if (earned != null) {
@@ -91,7 +82,7 @@ internal fun ResultSteps(
         },
     ) {
         item(key = "step-$shown") {
-            Column(Modifier.callItem(), content = step.content)
+            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(16.dp), content = step.content)
         }
     }
 }
