@@ -20,6 +20,7 @@ struct TestQuestionTop: Equatable {
   let answered: Int
   /// The most questions the test asks.
   let total: Int
+  var hasFixedLength = false
   /// The sizes of the test's sections in order, where it has them.
   var groups: [Int] = []
   /// What ✕ reports as the learner leaves from this question.
@@ -28,12 +29,14 @@ struct TestQuestionTop: Equatable {
   var stop: TestStop?
 
   var segments: TaskSegments {
-    TaskSegments(
+    let current = min(answered + 1, total)
+    return TaskSegments(
       segments: (0..<total).map { index in
         index < answered ? .done : index == answered ? .current : .ahead
       },
       groups: groups,
-      label: Text(TestCopy.question(min(answered + 1, total), of: total)))
+      label: hasFixedLength
+        ? questionProgressLabel(current, of: total) : Text(TestCopy.question(current, of: total)))
   }
 }
 

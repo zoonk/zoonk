@@ -87,7 +87,7 @@ struct TestOutRun: View {
     .testTop(
       .question(
         TestQuestionTop(
-          title: title, answered: given, total: total,
+          title: title, answered: given, total: total, hasFixedLength: true,
           stop: given > 0 && !ended
             ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil))
     )
