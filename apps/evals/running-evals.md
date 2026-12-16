@@ -293,7 +293,7 @@ When the seed changes a learner, lesson, fact or mistake a case points at, loadi
 
 ## Production Evidence
 
-Two commands read production through the staff CLI, so they need a platform admin's login first (`pnpm zoonk login`):
+Three commands read production through the staff CLI, so they need a platform admin's login first (`pnpm zoonk login`):
 
 - `eval:gate-rates` reports how often each lesson writer passed its quality review, how often a review was skipped, and the problems it found most, from the recorded quality decisions. It covers the last 7 days unless you pass `--from` and `--to`.
 - `sample:library` samples published shared Library lessons as eval cases marked `origin: "production"`, with the model and prompt version that wrote them, into `datasets/library-sample.json` (`--limit`, `--out`, `--seed`). Never a learner's own data.
@@ -302,6 +302,14 @@ Two commands read production through the staff CLI, so they need a platform admi
 pnpm --filter evals eval:gate-rates --from 2026-11-01
 pnpm --filter evals sample:library --limit 12
 ```
+
+`eval:exam-reading <exam id>` proves a change to how a shared exam's notice is read on that exam before it ships. It takes production's last reading of the notice (from its workflow run, so it also needs `vercel login`) and runs it through this checkout: it builds the fact claims, checks them with the real checker, assembles the blueprint and merges it over the one production stores, as the next re-read would. It prints, for the stored blueprint and each replay, the facts per area, each written task's criteria with point levels, the scale, the marking rows and the reading's problems. The reading, written grading, reading check and domain shares come from production, so a change to their prompts shows only after a real re-read.
+
+- `--runs <n>` replays it `n` times, 4 by default, since the checker rejects different correct claims each run. A replay of a long notice costs about $0.50.
+- `--run <wrun id>` replays another reading run than the one that wrote the stored blueprint.
+- `--out <file>` saves each replay's saved content, to read what changed.
+
+For the side before the change, run the same command in a checkout of `main` (`pnpm pr:prove base` prints a warm one) once the command is there.
 
 ## Grading Real Voices
 
