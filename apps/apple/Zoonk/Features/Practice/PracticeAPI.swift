@@ -152,7 +152,7 @@ struct PracticeAPI: Sendable {
   func studyBlock(token: String, sessionId: String, blockId: String) async throws
     -> QuestionBlockDetail
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getStudyBlock(path: .init(sessionId: sessionId, blockId: blockId)) {
       case .ok(let response): return try PracticeJSON.recode(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
@@ -171,7 +171,7 @@ struct PracticeAPI: Sendable {
       itemId: itemId,
       timeZone: timeZone)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createStudyAnswer(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(body))
       {
@@ -195,7 +195,7 @@ struct PracticeAPI: Sendable {
       reason: reason, stepId: stepId, timeZone: timeZone)
     let body: Components.Schemas.SayItListeningInput = try PracticeJSON.recode(request)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createStudySayItAnswer(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(body))
       {
@@ -212,7 +212,7 @@ struct PracticeAPI: Sendable {
   func finishStudyBlock(token: String, sessionId: String, blockId: String) async throws
     -> Components.Schemas.StudyBlockCompletion
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.createStudyBlockCompletion(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(.init(timeZone: timeZone)))
       {
@@ -231,7 +231,7 @@ struct PracticeAPI: Sendable {
     async throws
     -> Components.Schemas.MistakeList
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.listCurrentUserMistakes(
         query: .init(
           goalId: goalId, limit: 50, status: status, timeZone: timeZone,
@@ -245,7 +245,7 @@ struct PracticeAPI: Sendable {
   }
 
   func openMistakeLesson(token: String, mistakeId: String) async throws -> String {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.openMistakeLesson(path: .init(mistakeId: mistakeId)) {
       case .ok(let response): return try response.body.json.id
       case .unauthorized: throw APIError.unauthorized
@@ -258,7 +258,7 @@ struct PracticeAPI: Sendable {
   func mistakePractice(token: String, goalId: String?, scope: MistakePracticeScope) async throws
     -> MistakePracticeSet
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getCurrentUserMistakePractice(
         query: .init(
           blockId: scope.blockId, goalId: scope.goal(goalId), includeAllFormats: ._true,
@@ -292,7 +292,7 @@ struct PracticeAPI: Sendable {
     let body = Components.Schemas.MistakeIdeasInput(
       blockId: run.blockId, goalId: run.goalId, mockId: run.mockId, skillId: run.skillId,
       timeZone: timeZone, mistakeId: mistakeId, roundId: run.roundId)
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.acknowledgeMistakeIdeas(body: .json(body)) {
       case .noContent: return
       case .unauthorized: throw APIError.unauthorized
@@ -329,7 +329,7 @@ struct PracticeAPI: Sendable {
     token: String, mistakeId: String, request: MistakeAnswerRequest<Answer>
   ) async throws -> MistakePracticeGrade {
     let body: Components.Schemas.MistakePracticeAnswerInput = try PracticeJSON.recode(request)
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createMistakePracticeAnswer(
         path: .init(mistakeId: mistakeId), body: .json(body))
       {
@@ -355,7 +355,7 @@ struct PracticeAPI: Sendable {
       unplayableMistakeIds: run.blockId == nil || unplayableMistakeIds.isEmpty
         ? nil : unplayableMistakeIds)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.createMistakePracticeCompletion(body: .json(body)) {
       case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
@@ -366,7 +366,7 @@ struct PracticeAPI: Sendable {
   }
 
   func pattern(token: String, patternId: String) async throws -> Components.Schemas.MistakePattern {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getMistakePattern(path: .init(patternId: patternId)) {
       case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
@@ -380,7 +380,7 @@ struct PracticeAPI: Sendable {
     async throws
     -> Components.Schemas.MistakePatternPracticeResult
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.practiceMistakePattern(
         path: .init(patternId: patternId),
         body: .json(.init(answers: answers, requestId: requestId, timeZone: timeZone)))
@@ -393,7 +393,7 @@ struct PracticeAPI: Sendable {
   }
 
   func dismissPattern(token: String, patternId: String) async throws {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.dismissMistakePattern(path: .init(patternId: patternId)) {
       case .noContent: return
       case .unauthorized: throw APIError.unauthorized
@@ -409,7 +409,7 @@ struct PracticeAPI: Sendable {
   {
     let body = try PracticeJSON.recode(scope.body, as: Components.Schemas.TestOutScope.self)
 
-    return try await perform(token) { client in
+    return try await clients.perform(token: token) { client in
       switch try await client.startTestOut(path: .init(goalId: goalId), body: .json(body)) {
       case .ok(let response):
         guard case .TestOut(let sitting) = try response.body.json else { return .nothingToSkip }
@@ -434,7 +434,7 @@ struct PracticeAPI: Sendable {
   }
 
   func testOut(token: String, goalId: String, testOutId: String) async throws -> TestOutSitting {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getTestOut(path: .init(goalId: goalId, testOutId: testOutId)) {
       case .ok(let response): return try TestOutSitting(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
@@ -454,7 +454,7 @@ struct PracticeAPI: Sendable {
         answer: sent.answer, durationMs: sent.durationMs, itemId: sent.itemId, timeZone: timeZone),
       as: Components.Schemas.TestOutAnswerInput.self)
 
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.answerTestOut(
         path: .init(goalId: goalId, testOutId: testOutId), body: .json(body))
       {
@@ -469,7 +469,7 @@ struct PracticeAPI: Sendable {
   func finishTestOut(token: String, goalId: String, testOutId: String) async throws
     -> TestOutSitting
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.finishTestOut(path: .init(goalId: goalId, testOutId: testOutId)) {
       case .ok(let response): return try TestOutSitting(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
@@ -479,7 +479,7 @@ struct PracticeAPI: Sendable {
   }
 
   func undoPlanChange(token: String, goalId: String, changeId: String) async throws {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.decidePlanChange(
         path: .init(goalId: goalId, changeId: changeId),
         body: .json(.init(status: .undone, timeZone: timeZone)))
@@ -493,7 +493,7 @@ struct PracticeAPI: Sendable {
   }
 
   func challenge(token: String, planItemId: String) async throws -> Components.Schemas.Challenge {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getChallenge(
         path: .init(planItemId: planItemId), query: .init(timeZone: timeZone))
       {
@@ -506,7 +506,7 @@ struct PracticeAPI: Sendable {
   }
 
   func writeChallenge(token: String, planItemId: String) async throws -> PracticeGenerationStart {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.createChallengeGeneration(path: .init(planItemId: planItemId)) {
       case .ok(let response):
         let generation = try response.body.json
@@ -532,7 +532,7 @@ struct PracticeAPI: Sendable {
   func startChallenge(token: String, planItemId: String, afterWriting: Bool) async throws
     -> Components.Schemas.ChallengeStart
   {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.startChallenge(
         path: .init(planItemId: planItemId),
         body: .json(.init(afterWriting: afterWriting ? true : nil, timeZone: timeZone)))
@@ -554,7 +554,7 @@ struct PracticeAPI: Sendable {
   }
 
   func checkpoint(token: String, blockId: String) async throws -> CheckpointLoad {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getCheckpoint(path: .init(blockId: blockId)) {
       case .ok(let response):
         let checkpoint = try response.body.json
@@ -577,7 +577,7 @@ struct PracticeAPI: Sendable {
   }
 
   func notebookPattern(token: String, goalId: String) async throws -> NoticedPattern? {
-    try await perform(token) { client in
+    try await clients.perform(token: token) { client in
       switch try await client.getGoalMistakePattern(path: .init(goalId: goalId)) {
       case .ok(let response):
         return try response.body.json.pattern.map {
@@ -590,17 +590,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  private func perform<Output: Sendable>(
-    _ token: String, operation: @Sendable (Client) async throws -> Output
-  ) async throws -> Output {
-    do {
-      return try await operation(clients.makeClient(token: token))
-    } catch let error as PracticeAPIError {
-      throw error
-    } catch {
-      throw apiError(from: error)
-    }
-  }
 }
 
 struct PracticeChoiceAnswer: Equatable, Codable {

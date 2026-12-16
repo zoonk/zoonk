@@ -122,7 +122,7 @@ export async function getMistakePractice(
           ? {
               ...replay.lesson,
               step: showStepOptions({
-                language: replay.lesson.language,
+                lesson: replay.lesson,
                 seed: showing,
                 step: replay.lesson.step,
               }),

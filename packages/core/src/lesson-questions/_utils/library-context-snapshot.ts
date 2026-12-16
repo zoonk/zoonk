@@ -229,7 +229,7 @@ async function buildMistakeContext({
       : null;
 
   const step = showStepOptions({
-    language: replay.lesson.language,
+    lesson: replay.lesson,
     seed: getAnsweredShowing({ answer: practiced?.answer, mistake }),
     step: replay.lesson.step,
   });

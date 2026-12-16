@@ -1,23 +1,20 @@
 "use client";
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
-import {
-  type SerializedStep,
-  type WordBankOption,
-} from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
-import { type BlankState, getCompletedUserAnswers } from "./_utils/fill-blank-state";
+import { getCompletedUserAnswers } from "./_utils/fill-blank-state";
 import { getTemplateRomanization } from "./_utils/template-romanization";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
-import { FillBlankWordBank } from "./fill-blank-word-bank";
 import { QuestionText } from "./question-text";
 import { RomanizationText } from "./romanization-text";
-import { InteractiveStepLayout } from "./step-layouts";
+import { FILL_FOR_WORD_BANK_CLASS, InteractiveStepLayout } from "./step-layouts";
+import { type PlacedWord, WordBank, restoreWords } from "./word-bank";
 
 function getBlankResultState(
   index: number,
@@ -136,6 +133,7 @@ function TemplateText({
     <QuestionTitle
       className={cn("leading-10", titled && "font-normal")}
       data-arrives={arrives ? "" : undefined}
+      data-bar-anchor=""
       data-slot="word-answer"
       heading={false}
     >
@@ -188,18 +186,18 @@ export function FillBlankStep({
     });
   }, [content.romanizations, content.answers, content.template]);
 
-  const [blanks, setBlanks] = useState<BlankState>(() => {
+  const [blanks, setBlanks] = useState<(PlacedWord | null)[]>(() => {
     const filled = result?.answer ?? selectedAnswer;
 
     if (filled?.kind === "fillBlank") {
-      return filled.userAnswers;
+      return restoreWords({ options: step.fillBlankOptions, words: filled.userAnswers });
     }
 
     return Array.from({ length: blankCount }, () => null);
   });
 
   const handlePlaceWord = useCallback(
-    (option: WordBankOption) => {
+    (option: PlacedWord) => {
       const firstEmptyIndex = blanks.indexOf(null);
 
       if (firstEmptyIndex === -1) {
@@ -207,10 +205,10 @@ export function FillBlankStep({
       }
 
       const next = [...blanks];
-      next[firstEmptyIndex] = option.word;
+      next[firstEmptyIndex] = option;
       setBlanks(next);
 
-      const userAnswers = getCompletedUserAnswers(next);
+      const userAnswers = getCompletedUserAnswers(next.map((tile) => tile?.word ?? null));
 
       if (userAnswers) {
         onSelectAnswer({ kind: "fillBlank", userAnswers });
@@ -237,12 +235,12 @@ export function FillBlankStep({
   );
 
   return (
-    <InteractiveStepLayout>
+    <InteractiveStepLayout className={FILL_FOR_WORD_BANK_CLASS}>
       {content.question && <QuestionText>{content.question}</QuestionText>}
 
       <TemplateText
         answers={content.answers}
-        blanks={blanks}
+        blanks={blanks.map((tile) => tile?.word ?? null)}
         hasResult={hasResult}
         isLocked={isLocked}
         titled={Boolean(content.question)}
@@ -252,10 +250,11 @@ export function FillBlankStep({
 
       <RomanizationText>{templateRomanization}</RomanizationText>
 
-      <FillBlankWordBank
-        blanks={blanks}
+      <WordBank
+        fillsAnswer={blanks.filter((tile) => tile === null).length <= 1}
+        placed={blanks}
         disabled={isLocked}
-        onPlaceWord={handlePlaceWord}
+        onPlace={handlePlaceWord}
         options={step.fillBlankOptions}
       />
     </InteractiveStepLayout>

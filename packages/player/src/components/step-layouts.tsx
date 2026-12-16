@@ -8,7 +8,7 @@ export function PlayerContentFrame({ className, ...props }: React.ComponentProps
 }
 
 /** Below `lg` the word bank waits above the action bar, so it holds still under the thumb while the answer grows. */
-export const FILL_SCREEN_CLASS = "max-lg:has-data-[slot=word-bank]:flex-1";
+export const FILL_FOR_WORD_BANK_CLASS = "max-lg:flex-1";
 
 /** The bank sits against the bar, and the answer grows into the room above it, so the bank never moves. */
 export const WORD_BANK_AT_BOTTOM_CLASS = "max-lg:mt-auto";
@@ -18,8 +18,7 @@ export function InteractiveStepLayout({ className, ...props }: React.ComponentPr
   return (
     <PlayerContentFrame
       className={cn(
-        "flex flex-col gap-4 pt-4 pb-6 in-data-[slot=task-body]:py-0",
-        FILL_SCREEN_CLASS,
+        "flex flex-col gap-[min(1rem,16px)] pt-[min(1rem,16px)] pb-6 in-data-[slot=task-body]:py-0",
         className,
       )}
       data-slot="interactive-step-layout"

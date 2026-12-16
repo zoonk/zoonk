@@ -21,6 +21,8 @@ import {
   type PlayableTeachingStepOf,
 } from "./playable-lesson";
 
+export { getStepSampleAnswer } from "./_utils/step-sample-answer";
+
 export type GradedStepAnswer = {
   score?: number;
   answerText: string | null;

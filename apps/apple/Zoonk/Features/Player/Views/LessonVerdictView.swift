@@ -251,6 +251,7 @@ struct LessonBarVerdict: View {
   let language: String?
   var visibleAnswer: String?
   var save: VerdictSave?
+  var listenAgain = false
   var streak: Int?
   /// A wrong spoken take "I said it right" can take back.
   var dispute: SpokenTakeDispute?
@@ -294,7 +295,9 @@ struct LessonBarVerdict: View {
         VerdictBarAnswer(text: line.text, spoken: line.spoken, missing: answer.isMissing)
       }
 
-      if let unchecked = shown.uncheckedReason {
+      if listenAgain {
+        VerdictBarReason { Text(Self.listenAgainTitle) }
+      } else if let unchecked = shown.uncheckedReason {
         VerdictBarReason { Text(unchecked) }
       } else if let reason = shown.reason(language: language).reason {
         VerdictBarReason(keepsAnswer: revealed) { LessonRichText(reason) }
@@ -310,9 +313,16 @@ struct LessonBarVerdict: View {
     shown.answersOnCanvas(activityRenderers)
   }
 
+  private static var listenAgainTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Listen again", table: "Player",
+      comment: "Hint on the first miss while arranging words by ear")
+  }
+
   @MainActor
   static func announcement(
-    _ shown: ShownVerdict, language: String?, answersOnCanvas: Bool, comesBack: Bool
+    _ shown: ShownVerdict, language: String?, listenAgain: Bool = false, answersOnCanvas: Bool,
+    comesBack: Bool
   ) -> String {
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map {
       VerdictBarAnswer.spoken($0.line.spoken, missing: $0.isMissing)
@@ -329,8 +339,11 @@ struct LessonBarVerdict: View {
       [shown.firstTry, VerdictBarCount.label($0)].compactMap { $0.map { String(localized: $0) } }
         .joined(separator: " ")
     }
-    return [String(localized: shown.verdict.title), count, answer, reason, back].compactMap { $0 }
-      .joinedSentences()
+    let hint = listenAgain ? String(localized: listenAgainTitle) : nil
+    return [String(localized: shown.verdict.title), count, hint, answer, reason, back].compactMap {
+      $0
+    }
+    .joinedSentences()
   }
 }
 
