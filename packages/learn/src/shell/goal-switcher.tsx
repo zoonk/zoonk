@@ -24,6 +24,7 @@ import { DaysLeft } from "../_components/days-left";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
+import { type GoalRoom } from "./goal-room";
 import { hasNothingToSwitch } from "./goal-switch-options";
 import { type WaitingStart, useMakeRoom } from "./make-room";
 import { useGoalSwitch } from "./use-goal-switch";
@@ -136,11 +137,41 @@ function groupGoals(goals: SwitcherGoal[]) {
   };
 }
 
+function ActiveGoalsMenu({
+  goals,
+  isPending,
+  onSelect,
+}: {
+  goals: SwitcherGoal[];
+  isPending: boolean;
+  onSelect: (goalId: string) => void;
+}) {
+  const t = useExtracted("goalSwitcher");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button busy={isPending} size="lg" />}>
+        {t("Your goals")}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-72 max-w-[calc(100vw-2rem)]">
+        <DropdownMenuRadioGroup onValueChange={onSelect} value="">
+          {goals
+            .filter((goal) => goal.status === "active")
+            .map((goal) => (
+              <GoalOption goal={goal} key={goal.id} />
+            ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function GoalSwitcher({
   activeGoalId,
   activeOnly,
   explanationHref,
   exploreHref,
+  goalRoom,
   goals,
   hasAccount,
   newGoalHref,
@@ -153,13 +184,18 @@ export function GoalSwitcher({
   activeOnly?: boolean;
   explanationHref: string;
   exploreHref: string;
+  /** Null when the plan has no limit of goals at once. */
+  goalRoom: GoalRoom | null;
   goals: SwitcherGoal[];
   /** An account's locked waiting goal offers to pause a goal for it; a guest's goes to sign-up. */
   hasAccount: boolean;
   newGoalHref: string;
   /** Resolves to whether the goal is now the active one. */
   onSelect: (goalId: string) => Promise<boolean>;
-  /** Resolves to whether the waiting goal started, after pausing `pauseGoalId` for it when given. */
+  /**
+   * Resolves to whether it saved: `pauseGoalId` is paused for the waiting goal when given, and the
+   * goal starts once `goalRoom` needs no other pause.
+   */
   onStartWaiting: (start: WaitingStart) => Promise<boolean>;
   placement?: SwitcherPlacement;
   waitingGoals: WaitingGoal[];
@@ -169,7 +205,13 @@ export function GoalSwitcher({
   const { isPending, select, selectedId, startTransition } = useGoalSwitch(activeGoalId, onSelect);
   const { followed, explanations } = groupGoals(goals);
 
-  const room = useMakeRoom({ isStarting: isPending, onStartWaiting, startTransition });
+  const room = useMakeRoom({
+    isStarting: isPending,
+    onStartWaiting,
+    room: goalRoom,
+    startTransition,
+  });
+
   const MakeRoomSheet = makeRoomSheet.useModule({ enabled: room.state !== null })?.MakeRoomSheet;
   const selected = followed.find((goal) => goal.id === selectedId);
   const hasGoalOptions = followed.length > 0 || waitingGoals.length > 0;
@@ -189,22 +231,7 @@ export function GoalSwitcher({
   };
 
   if (activeOnly) {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button busy={isPending} size="lg" />}>
-          {t("Your goals")}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-72 max-w-[calc(100vw-2rem)]">
-          <DropdownMenuRadioGroup onValueChange={select} value="">
-            {followed
-              .filter((goal) => goal.status === "active")
-              .map((goal) => (
-                <GoalOption goal={goal} key={goal.id} />
-              ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
+    return <ActiveGoalsMenu goals={followed} isPending={isPending} onSelect={select} />;
   }
 
   return (
@@ -247,6 +274,7 @@ export function GoalSwitcher({
               {waitingGoals.map((goal) => (
                 <WaitingOption
                   goal={goal}
+                  goalRoom={goalRoom}
                   isStarting={isPending}
                   key={goal.id}
                   onMakeRoom={hasAccount ? () => void openMakeRoom(goal) : null}
@@ -297,6 +325,7 @@ export function GoalSwitcher({
 
       {MakeRoomSheet && (
         <MakeRoomSheet
+          goalRoom={goalRoom}
           goals={followed.filter((goal) => goal.status === "active")}
           isStarting={isPending}
           room={room}

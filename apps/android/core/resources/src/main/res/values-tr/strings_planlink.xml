@@ -3,7 +3,6 @@
 {
   "planlink_eyebrow": "093fdeb8a8273af7afec50be8572d3de4c938511ee8ede644b9516e258a1cbf8",
   "planlink_failed": "4d9ccdedeb7448a13023c3bec9cb5607b82d8b7273faa2549b5c967c7b38977c",
-  "planlink_goals_held": "33bc9ad5132579e413a3f435534f9c5ffd5d5e89d2fb8717db1aa9a73b998c34",
   "planlink_make_it_yours": "8264740d8b2c8ecf36eef53918cde7ca75033c7e7b5b677fa81a8fd9ebf22012",
   "planlink_make_room": "e905e4d82f5d665efdb74a8d91886485113006dc4a7293cf53984262106b4790",
   "planlink_phases": "bdbafcbec535856dd8ecbad08777ae62037381da7b4b3e8fbca12f044fcdd943",
@@ -33,8 +32,6 @@
     </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">Planda neler var</string>
-    <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
-    <string name="planlink_goals_held">%1$s / %2$s</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->
     <string name="planlink_this_plan">Bu plan</string>
     <!-- Opens the sheet where the learner pauses one of their goals to start this shared plan. -->

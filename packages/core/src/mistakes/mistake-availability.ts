@@ -82,7 +82,7 @@ export async function countReadyMistakes({
   goalId,
   userId,
 }: {
-  goalId: string;
+  goalId?: string;
   userId: string;
 }): Promise<number> {
   "use cache: private";
@@ -98,7 +98,7 @@ export async function countReadyMistakes({
     return 0;
   }
 
-  const mistakes = await readPracticeMistakes(userId, goalId);
+  const mistakes = await loadPracticeEligibleMistakes({ goalId, userId });
   return mistakes.length;
 }
 

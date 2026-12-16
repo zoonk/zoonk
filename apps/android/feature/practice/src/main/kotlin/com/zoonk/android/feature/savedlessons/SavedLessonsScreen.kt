@@ -133,12 +133,13 @@ internal fun SavedLessons(
     }
 }
 
+/** Without [onToggle] there's no goal to keep saves in, so the row has no bookmark. */
 @Composable
 internal fun LessonListRow(
     title: String,
     detail: String?,
     saved: Boolean,
-    onToggle: () -> Unit,
+    onToggle: (() -> Unit)?,
     onOpen: () -> Unit,
     leading: (@Composable () -> Unit)? = null,
     available: Boolean = true,
@@ -151,12 +152,13 @@ internal fun LessonListRow(
         } else {
             shown
         }
-    if (!available) {
+    if (!available || onToggle == null) {
         ListRow(
             headline = { Text(title) },
             supporting = supporting,
             leading = leading,
-            trailing = { LessonRowBookmarkSpace() },
+            onClick = onOpen.takeIf { available },
+            trailing = onToggle?.let { { LessonRowBookmarkSpace() } },
         )
         return
     }

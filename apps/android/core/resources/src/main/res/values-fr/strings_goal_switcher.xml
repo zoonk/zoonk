@@ -6,6 +6,7 @@
   "goal_switcher_failed": "c9df1724b707b744d2a15d269c279aa5cde215493f00d9116d2bf3d5fc3a4af7",
   "goal_switcher_finished": "fe5c20f46939a3d680ffe5ddd33f2365f4ec94c9c05d3b94928a2148bc87a49b",
   "goal_switcher_make_room_description": "bbdb5456f0b6204afea160b356d2cca530b7f46464331dd9ff14bf233f30a9fe",
+  "goal_switcher_make_room_several": "803d2f7e83c34bed3e10181989aa0fa983bd9557dbf6f517b3471aba1422c372",
   "goal_switcher_make_room_subscribe": "5383756864111acbb6d332be051880b081768221efbdf9c47f350b9dabe0fe98",
   "goal_switcher_make_room_title": "a8fc8faf1ed7057325242d2b27a6c146ac4080110dc408557c90678990599377",
   "goal_switcher_pause": "5b64e495a3506e6d4bac8a0002a387fe68fda9bbd698ee9abb9a67f8daefbcb5",
@@ -41,6 +42,8 @@
     <!-- The title of the sheet that lists the goals the learner can pause; %1$s is the name of the goal waiting to start. -->
     <string name="goal_switcher_make_room_title">Fais de la place pour %1$s</string>
     <string name="goal_switcher_make_room_description">Tu ne peux pas suivre plus d’objectifs en même temps. Mets-en un en pause pour commencer celui-ci.</string>
+    <!-- To a learner who studies more goals than the limit and wants to start one more. %1$s is the most goals at once, such as 3; %2$s counts how many goals to pause first, always 2 or more, and never names one goal. "Start" is to begin studying the goal, not to create it. -->
+    <string name="goal_switcher_make_room_several">Tu peux étudier jusqu’à %1$s objectifs à la fois. Mets %2$s objectifs en pause pour commencer celui-ci.</string>
     <!-- Over the Subscribe button in the sheet that asks the learner to pause a goal to start another. -->
     <string name="goal_switcher_make_room_subscribe">Ou abonne-toi pour étudier plus d’objectifs à la fois.</string>
     <!-- Button beside a goal the learner follows: it pauses that goal. -->

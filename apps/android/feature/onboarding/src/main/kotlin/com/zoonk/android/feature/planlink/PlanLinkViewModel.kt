@@ -50,7 +50,7 @@ internal class PlanLinkViewModel(
         if (pausing == null) roomOpen = false
     }
 
-    /** Pauses [goalId]; once it's paused, the page reads the allowance again and offers the plan's own start. */
+    /** The refreshed allowance decides when enough goals are paused to close the sheet. */
     fun makeRoom(
         goalId: UUID,
         pause: suspend (UUID) -> Boolean,
@@ -61,7 +61,7 @@ internal class PlanLinkViewModel(
         viewModelScope.launch {
             val paused = pause(goalId)
             pausing = null
-            if (paused) roomOpen = false else pauseFailed = true
+            pauseFailed = !paused
         }
     }
 

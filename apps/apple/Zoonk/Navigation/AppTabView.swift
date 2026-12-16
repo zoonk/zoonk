@@ -269,6 +269,8 @@ private struct TabRoot: View {
 }
 
 struct AppSheetView: View {
+  @Environment(AppRouter.self) private var router
+
   let sheet: AppSheet
 
   var body: some View {
@@ -289,10 +291,17 @@ struct AppSheetView: View {
         .closesOnNavigation()
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
+      case .makeRoomForPlan(let name):
+        SharedPlanRoomSheet(displayName: name)
       case .mindMapMaker:
         MindMapMakerSheet()
       case .signIn:
         AccountSheet(signsIn: true)
+      case .signInAfterLesson:
+        AccountSheet(signsIn: true) {
+          router.sheet = nil
+          router.showRoot(of: .today)
+        }
       case .subscription:
         SubscriptionScreen()
       case .tutor(let scope, let quote):

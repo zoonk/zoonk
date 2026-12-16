@@ -78,16 +78,21 @@ import java.util.UUID
  */
 @Composable
 internal fun CompletedLessons(
-    goalId: UUID,
+    goalId: UUID?,
     today: LocalDate,
     store: CompletedLessonsStore,
-    saves: LessonSavesViewModel,
+    saves: LessonSavesViewModel?,
     listState: LazyListState,
     header: @Composable () -> Unit,
     onContinue: () -> Unit,
     onOpen: (UUID) -> Unit,
 ) {
-    val states by saves.states.collectAsStateWithLifecycle()
+    val states =
+        saves
+            ?.states
+            ?.collectAsStateWithLifecycle()
+            ?.value
+            .orEmpty()
     var group by rememberSaveable(goalId) { mutableStateOf<String?>(null) }
     val query = CompletedLessonsQuery(goalId, group)
     val resource = store.lessons[query]
@@ -172,7 +177,7 @@ internal fun CompletedLessons(
                     )
                     lessons.forEachIndexed { index, lesson ->
                         val saved = states.isSaved(lesson.lessonId, lesson.saved)
-                        LessonRow(lesson, first = index == 0, tones, saved, onToggle = { saves.set(lesson.lessonId, !saved) }, onOpen)
+                        LessonRow(lesson, first = index == 0, tones, saved, saves, onOpen)
                     }
                 }
             }
@@ -270,7 +275,7 @@ private fun LessonRow(
     first: Boolean,
     tones: Map<String, Color>,
     saved: Boolean,
-    onToggle: () -> Unit,
+    saves: LessonSavesViewModel?,
     onOpen: (UUID) -> Unit,
 ) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
@@ -282,7 +287,7 @@ private fun LessonRow(
             detail = listOfNotNull(formatDate(day, locale, DateStyle.DayNoYear), lesson.chapterTitle).joinToString(" · "),
             spokenDetail = listOfNotNull(formatDate(day, locale, DateStyle.LongYear), lesson.chapterTitle).joinToString(", "),
             saved = saved,
-            onToggle = onToggle,
+            onToggle = saves?.let { { it.set(lesson.lessonId, !saved) } },
             onOpen = { onOpen(lesson.lessonId) },
             leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
             available = lesson.available,

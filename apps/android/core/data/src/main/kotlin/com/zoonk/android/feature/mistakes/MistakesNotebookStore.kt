@@ -26,7 +26,7 @@ enum class NotebookTab(
 }
 
 data class NotebookKey(
-    val goalId: UUID,
+    val goalId: UUID?,
     val tab: NotebookTab,
 )
 

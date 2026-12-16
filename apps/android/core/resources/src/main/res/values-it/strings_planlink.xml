@@ -3,7 +3,6 @@
 {
   "planlink_eyebrow": "cdf987ad44df289cdeadcfbe1a216c604b92dd390f7c24dca9ae611173f067d6",
   "planlink_failed": "f0365e7d34e6f48a471856bc0f53f98113bf8ad2d433d237f26d468000c8e72e",
-  "planlink_goals_held": "a86b9e80679b7365093271ff34f407a16df9b9bb45d6c6e589d9aae72461e022",
   "planlink_make_it_yours": "a9cc8a6c80f60607ece1dc9d94b3d542eaa3c65e6dc671164921506cccca6f9c",
   "planlink_make_room": "ba4154d360211876382fcd3568edbd1e31c2d435bfedbeb96581b8bde4887d28",
   "planlink_phases": "5d5677ae64667800561865916b9380f56c0b4a36178dca9b4cbc73cffae991df",
@@ -34,8 +33,6 @@
     </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">Cosa comprende</string>
-    <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
-    <string name="planlink_goals_held">%1$s su %2$s</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->
     <string name="planlink_this_plan">Questo piano</string>
     <!-- Opens the sheet where the learner pauses one of their goals to start this shared plan. -->

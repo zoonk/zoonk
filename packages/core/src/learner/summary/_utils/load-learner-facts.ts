@@ -1,10 +1,13 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, sql } from "@zoonk/db";
+import { completedLessonRuns } from "../../../completed-lessons/_utils/completed-lesson-runs";
 import { readLessonGoalIds } from "../../facts/lesson-goal-ids";
 
 export type LearnerFacts = {
   currentEnergy: number | null;
   hasCertificates: boolean;
+  /** A finished lesson under any goal or none. */
+  hasCompletedLesson: boolean;
   lastActiveAt: Date | null;
   /** The goals with a completed or a saved lesson to list. */
   lessonGoalIds: string[];
@@ -21,6 +24,7 @@ export async function loadLearnerFacts(userId: string, localDate: string): Promi
       up.total_brain_power AS "totalBrainPower",
       up.last_active_at AS "lastActiveAt",
       EXISTS (SELECT 1 FROM certificates c WHERE c.user_id = u.id) AS "hasCertificates",
+      EXISTS (${completedLessonRuns({ goalId: null, userId: sql`u.id` })}) AS "hasCompletedLesson",
       coalesce(d.lessons_completed, 0) AS "lessonsCompleted"
     FROM (SELECT ${userId}::uuid AS id) u
     LEFT JOIN daily_progress d ON d.user_id = u.id AND d.date = ${localDate}::date

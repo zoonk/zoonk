@@ -6,7 +6,12 @@ const MAX_PAGE_SIZE = 1000;
 
 export const completedLessonListInputSchema = z
   .object({
-    goalId: uuidSchema().meta({ description: "The goal whose completed lessons to list" }),
+    goalId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "Restricts completed lessons to this goal. Omit for the learner’s entire history.",
+      }),
     group: z
       .string()
       .min(1)

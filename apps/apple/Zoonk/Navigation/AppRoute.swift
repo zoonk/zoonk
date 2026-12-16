@@ -81,13 +81,12 @@ enum AppRoute: Hashable, Identifiable {
     case none
     case resolvedSession
     case account
-    case activeGoal
+    case history
     case followedGoal
 
     func isMet(by summary: LearnerSummary) -> Bool {
       switch self {
-      case .none, .resolvedSession, .account: true
-      case .activeGoal: summary.activeGoalID != nil
+      case .none, .resolvedSession, .account, .history: true
       case .followedGoal: !summary.followedGoals.isEmpty
       }
     }
@@ -113,7 +112,7 @@ enum AppRoute: Hashable, Identifiable {
     case .courseStart, .startGoal, .lesson, .planLink:
       .resolvedSession
     case .mistakes, .lessons:
-      .activeGoal
+      .history
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.

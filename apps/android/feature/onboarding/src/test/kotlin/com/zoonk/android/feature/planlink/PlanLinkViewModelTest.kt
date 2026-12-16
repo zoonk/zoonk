@@ -26,6 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 /**
  * A goal started from a shared plan opens the Plan, or says it failed, only on the visit that tapped
@@ -79,6 +80,27 @@ class PlanLinkViewModelTest {
         gate.complete(Unit)
         runCurrent()
     }
+
+    @Test
+    fun aPauseWaitsForTheNewAllowanceBeforeClosingTheSharedPlanSheet() =
+        check { vm ->
+            val first = UUID(0, 1)
+            val second = UUID(0, 2)
+            val paused = mutableListOf<UUID>()
+            val pause: suspend (UUID) -> Boolean = {
+                gate.await()
+                paused.add(it)
+            }
+            vm.openRoom()
+            vm.makeRoom(first, pause)
+            vm.makeRoom(second, pause)
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals(listOf(first), paused)
+            assertEquals(true, vm.roomOpen)
+            assertNull(vm.started.value)
+        }
 
     @Test
     fun aPlanStartedAfterTheLinkWasLeftOpensNothingOnReturn() =

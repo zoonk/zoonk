@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -79,7 +80,6 @@ import com.zoonk.android.feature.placementtest.PlacementSetup
 import com.zoonk.android.feature.placementtest.PlacementSetupEnd
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.planlink.PlanLinkRoom
 import com.zoonk.android.feature.planlink.PlanLinkScreen
 import com.zoonk.android.feature.research.SourceChangeNotice
@@ -111,7 +111,6 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -1364,7 +1363,10 @@ class OnboardingScreenshots {
                 },
                 "setup-buddy" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("buddy", "plan")) } }) },
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
-                "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
+                "plan-link-at-limit" to {
+                    val held = requireNotNull(AT_THE_LIMIT.heldGoals(activeGoals()))
+                    PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(held) { true })
+                },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
                 "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
@@ -1446,26 +1448,6 @@ class OnboardingScreenshots {
                 signedIn = true,
                 rememberAppNavigator(),
                 room = room,
-            )
-        }
-
-        private fun heldGoals(): List<LearnerSummaryGoal> {
-            val goal = learnerSummary().goals.single()
-            return listOf(
-                goal,
-                goal.copy(
-                    id = UUID.fromString("5b2d7e14-8c3a-4f6b-9d0e-1a2b3c4d5e6f"),
-                    title = "Spanish",
-                    displayName = "Spanish",
-                    kind = LearnerSummaryGoal.Kind.LANGUAGE,
-                    targetLanguage = "es",
-                ),
-                goal.copy(
-                    id = UUID.fromString("6c3e8f25-9d4b-4a7c-8e1f-2b3c4d5e6f70"),
-                    title = "SAT Math",
-                    displayName = "SAT Math",
-                    kind = LearnerSummaryGoal.Kind.EXAM,
-                ),
             )
         }
 
@@ -1678,18 +1660,6 @@ private const val ENEM_DETAILS =
 private const val EXPLAIN = """{"status":"explain","question":"How does inflation work?"}"""
 private const val INSTRUMENT = """{"status":"instrument","instrument":"guitar"}"""
 private const val UNSAFE = """{"status":"unsafe"}"""
-
-/** At the goals-at-once limit: three goals studied at once. */
-private val AT_THE_LIMIT: AllowanceResponse =
-    ApiJson.decodeFromString(
-        """
-        {"tier":"free","activeGoals":{"limit":3,"used":3},
-         "examPrep":{"includesMockExams":false},"generatedLessons":null,
-         "resets":{"day":"2026-10-29T00:00:00Z"},
-         "items":[{"kind":"goal","dailyLimit":null,"rollingLimit":3,"totalLimit":null,"usedToday":0,"usedLast30Days":1,
-           "usedTotal":1,"fairUseDailyLimit":null,"remaining":null,"availableAt":null}]}
-        """.trimIndent(),
-    )
 
 /** A free learner's new goals over the last 30 days used up, the next one nine days away. */
 private val MONTHLY_GOALS_USED: AllowanceResponse =

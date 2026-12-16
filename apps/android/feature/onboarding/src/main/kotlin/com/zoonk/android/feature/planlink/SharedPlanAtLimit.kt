@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.shell.HeldGoals
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.OutlinedButton
@@ -32,38 +33,29 @@ import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.goalSpokenName
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.api.models.LearnerSummaryGoal
 import java.util.UUID
 
 /**
  * Main's `SharedPlanAtLimit`: a learner whose goals fill every slot sees them, and this plan as the dashed one that doesn't
- * fit. Make room pauses one of them; the page then reads the allowance again and offers the plan's own start.
+ * fit. After enough pauses, the page reads the allowance again and offers the plan's own start.
  */
 internal class PlanLinkRoom(
-    val goals: List<LearnerSummaryGoal>,
+    val held: HeldGoals,
+    val refreshing: Boolean = false,
+    val onRetry: (() -> Unit)? = null,
     val pause: suspend (UUID) -> Boolean,
 )
 
 @Composable
 internal fun GoalSlots(
-    goals: List<LearnerSummaryGoal>,
+    held: HeldGoals,
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    val locale = currentLocale()
-    val held = formatNumber(goals.size.toDouble(), locale)
-
     Column(modifier.widthIn(max = SLOTS_WIDTH), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionHeader(stringResource(R.string.goal_switcher_your_goals), detail = stringResource(R.string.planlink_goals_held, held, held))
-        Text(
-            stringResource(R.string.goal_switcher_make_room_description),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SectionHeader(stringResource(R.string.goal_switcher_your_goals))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            goals.forEach { goal ->
+            held.active.forEach { goal ->
                 GoalSlot(
                     letter = goal.displayName,
                     flag = goal.languageFlag,
@@ -125,7 +117,7 @@ private fun GoalSlot(
     }
 }
 
-/** Subscribe beside Make room, which leads: pausing a goal is free. */
+/** The free way to make room leads, with Subscribe beside it. */
 @Composable
 internal fun AtLimitBar(
     onSubscribe: () -> Unit,

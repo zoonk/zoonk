@@ -160,6 +160,12 @@ struct PlanAllowance: Equatable, Sendable {
     var availableAt: Date?
 
     var isReached: Bool { limit.map { used >= $0 } ?? false }
+
+    /// How many of what's held to let go before one more fits. A guest's goals join an account's on
+    /// sign-in, so a learner can study more goals than the limit.
+    var pausesNeeded: Int { limit.map { max(0, used - $0 + 1) } ?? 0 }
+
+    var needsSeveralPauses: Bool { pausesNeeded > 1 }
   }
 
   let tier: Tier

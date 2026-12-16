@@ -38,36 +38,66 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.goalSpokenName
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LearnerSummaryGoal
 import java.util.UUID
 
-/**
- * A waiting goal the free plan has no room for: pausing one of the [active] goals starts it, in one
- * request, so a start the server refuses pauses nothing. [pausing] is the goal that request pauses,
- * and a start that [failed] is said here, since the sheet covers the window's snackbars.
- */
+internal class HeldGoals(
+    val active: List<LearnerSummaryGoal>,
+    val used: Long,
+    val limit: Long,
+) {
+    val pausesNeeded get() = used - limit + 1
+
+    /** A guest's goals join an account's on sign-in, so a learner can study more goals than the limit. */
+    val severalPauses get() = pausesNeeded > 1
+}
+
+/** Main's `MakeRoomLine`: why a new goal doesn't fit and how many goals to pause. */
+@Composable
+private fun MakeRoomLine(held: HeldGoals) {
+    val locale = currentLocale()
+    Text(
+        if (held.severalPauses) {
+            stringResource(
+                R.string.goal_switcher_make_room_several,
+                formatNumber(held.limit.toDouble(), locale),
+                formatNumber(held.pausesNeeded.toDouble(), locale),
+            )
+        } else {
+            stringResource(R.string.goal_switcher_make_room_description)
+        },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+internal fun AllowanceResponse.heldGoals(goals: List<LearnerSummaryGoal>): HeldGoals? {
+    val limit = activeGoals.limit ?: return null
+    if (tier == AllowanceResponse.Tier.GUEST || activeGoals.used < limit) return null
+    val active = goals.filter { it.kind != LearnerSummaryGoal.Kind.EXPLAIN && it.status == LearnerSummaryGoal.Status.ACTIVE }
+    return HeldGoals(active, activeGoals.used, limit)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MakeRoomSheet(
-    waitingName: String,
-    active: List<LearnerSummaryGoal>,
-    pausing: UUID?,
-    failed: Boolean,
-    onPause: (UUID) -> Unit,
-    onSubscribe: () -> Unit,
     onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
-        MakeRoomContent(waitingName, active, pausing, failed, onPause, onSubscribe, onDismiss)
+        content()
     }
 }
 
 @Composable
 internal fun MakeRoomContent(
     waitingName: String,
-    active: List<LearnerSummaryGoal>,
+    held: HeldGoals,
     pausing: UUID?,
     failed: Boolean,
     onPause: (UUID) -> Unit,
@@ -88,15 +118,11 @@ internal fun MakeRoomContent(
                 WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f).semantics { heading() })
                 CloseButton(onDismiss, Modifier.iconButtonEdge(ButtonEdge.End).offset(x = CLOSE_INK), stringResource(R.string.close_sheet))
             }
-            Text(
-                stringResource(R.string.goal_switcher_make_room_description),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            MakeRoomLine(held)
         }
 
         Column(Modifier.padding(vertical = 8.dp)) {
-            active.forEachIndexed { index, goal ->
+            held.active.forEachIndexed { index, goal ->
                 if (index > 0) ListDivider()
                 ActiveGoalRow(goal, busy = pausing == goal.id, enabled = pausing == null, onPause = { onPause(goal.id) })
             }

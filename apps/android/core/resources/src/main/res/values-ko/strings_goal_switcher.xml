@@ -6,6 +6,7 @@
   "goal_switcher_failed": "593ade12f754598b4390391ee7d88bf1893c5c08615c737b5de1222eaa0dd0f3",
   "goal_switcher_finished": "a4975bfd831f6ec0cfff927cf2daf13b807e013ecf61ac8ce1e2d3cceed1511c",
   "goal_switcher_make_room_description": "90bb6b1478009afe740877a2c1759b34b710ea766f05722bcf8c004b8ad51636",
+  "goal_switcher_make_room_several": "3e8036dc03e7831a987e9fe29429d9a884888c196a2a2c0afc6c0f9983ab0cf8",
   "goal_switcher_make_room_subscribe": "7d3c8338f8e62e721cd879500887890c16dc1f7955f12dce45f2ebf3594d6650",
   "goal_switcher_make_room_title": "010df4274e5d3e40e64d0edae0ae08190fae2b565fd931f48df0e8e03a627dc6",
   "goal_switcher_pause": "f51acec5fdea104301c50bc3927f6b3653a1eb586daf5b3b80f6855b76067b41",
@@ -41,6 +42,8 @@
     <!-- The title of the sheet that lists the goals the learner can pause; %1$s is the name of the goal waiting to start. -->
     <string name="goal_switcher_make_room_title">%1$s 목표를 위한 자리 만들기</string>
     <string name="goal_switcher_make_room_description">동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목표를 시작하려면 다른 목표 하나를 일시 중지하세요.</string>
+    <!-- To a learner who studies more goals than the limit and wants to start one more. %1$s is the most goals at once, such as 3; %2$s counts how many goals to pause first, always 2 or more, and never names one goal. "Start" is to begin studying the goal, not to create it. -->
+    <string name="goal_switcher_make_room_several">한 번에 %1$s개 목표까지 학습할 수 있어요. 이 목표를 시작하려면 목표 %2$s개를 일시 중지해 주세요.</string>
     <!-- Over the Subscribe button in the sheet that asks the learner to pause a goal to start another. -->
     <string name="goal_switcher_make_room_subscribe">또는 구독하면 목표를 더 많이 동시에 공부할 수 있어요.</string>
     <!-- Button beside a goal the learner follows: it pauses that goal. -->

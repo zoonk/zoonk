@@ -20,21 +20,10 @@ export function getPlaces({
   goal: LearnerSummaryGoal | null;
   readyMistakes: number;
 }): LearnerSummaryPlaces {
-  if (!goal || !activeGoal) {
-    return {
-      certificates: facts.hasCertificates,
-      exam: false,
-      lessons: false,
-      mindMaps: true,
-      readyMistakes: 0,
-      speaking: false,
-    };
-  }
-
   return {
     certificates: facts.hasCertificates,
-    exam: goal.kind === "exam",
-    lessons: facts.lessonGoalIds.includes(goal.id),
+    exam: goal?.kind === "exam",
+    lessons: activeGoal ? facts.lessonGoalIds.includes(activeGoal.id) : facts.hasCompletedLesson,
     mindMaps: true,
     readyMistakes,
     ...(callSecondsLeft !== undefined && { callSecondsLeft }),

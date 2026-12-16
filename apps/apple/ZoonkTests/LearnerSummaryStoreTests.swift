@@ -112,7 +112,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
       XCTAssertEqual(access(route, nil), .loadingGoal)
       XCTAssertEqual(access(route, explanation), .allowed)
       XCTAssertEqual(access(route, plan), .allowed)
-      XCTAssertEqual(access(route, noSelection), .noGoal)
+      XCTAssertEqual(access(route, noSelection), .allowed)
     }
     XCTAssertEqual(access(.exam(), explanation), .noGoal)
     XCTAssertEqual(access(.exam(), plan), .allowed)

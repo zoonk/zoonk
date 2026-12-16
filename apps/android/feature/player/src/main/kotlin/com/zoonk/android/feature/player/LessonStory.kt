@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -172,12 +171,15 @@ private fun LessonEnd(
             reveal?.let { PlanReveal(it) }
             offer?.invoke()
             if (reveal == null && ending.guest) {
-                ending.fit?.let { WhereItFits(it) }
-                Text(
-                    stringResource(R.string.player_guest_save_note),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                if (ending.fit != null) {
+                    WhereItFits(ending.fit)
+                } else {
+                    ListRow(
+                        headline = { Text(lesson.title) },
+                        leading = { DoneMark() },
+                        modifier = Modifier.bleed(LIST_ITEM_INSET),
+                    )
+                }
             }
         }
     }

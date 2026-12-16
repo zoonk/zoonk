@@ -20,6 +20,8 @@
     <!-- The title of the sheet that lists the goals the learner can pause; %1$s is the name of the goal waiting to start. -->
     <string name="goal_switcher_make_room_title">Make room for %1$s</string>
     <string name="goal_switcher_make_room_description">That’s as many goals as you can study at once. Pause one to start this one.</string>
+    <!-- To a learner who studies more goals than the limit and wants to start one more. %1$s is the most goals at once, such as 3; %2$s counts how many goals to pause first, always 2 or more, and never names one goal. "Start" is to begin studying the goal, not to create it. -->
+    <string name="goal_switcher_make_room_several">You can study up to %1$s goals at once. Pause %2$s to start this one.</string>
     <!-- Over the Subscribe button in the sheet that asks the learner to pause a goal to start another. -->
     <string name="goal_switcher_make_room_subscribe">Or subscribe to study more goals at once.</string>
     <!-- Button beside a goal the learner follows: it pauses that goal. -->

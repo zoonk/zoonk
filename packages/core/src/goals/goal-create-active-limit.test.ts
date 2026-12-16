@@ -4,11 +4,15 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { getAllowance } from "../entitlements/get-allowance";
 import { buildPath } from "../plans/path/build-path";
 import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
 import { type GoalDraft } from "./goal-contract";
+import { listCurrentUserGoalPaths } from "./list-current-user-goals";
+import { updatePathGoal } from "./update-goal";
 
 vi.mock("../plans/path/build-path", { spy: true });
 
@@ -124,6 +128,60 @@ describe("onboarding counts active goals in the write that creates one", () => {
     await expect(
       prisma.goal.count({ where: { status: "active", userId: day.user.id } }),
     ).resolves.toBe(2);
+  });
+
+  it("keeps active goals on sign-in and limits the next start and resume", async () => {
+    const [account, guest] = await Promise.all([full(), userFixture()]);
+    const moved = await goalFixture({ userId: guest.id });
+
+    await Promise.all([
+      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      learningProfileFixture({ activeGoalId: moved.id, userId: guest.id }),
+      planFixture({ goalId: moved.id }),
+    ]);
+
+    await linkGuestAccount({ account: account.user, guestUserId: guest.id });
+
+    await expect(createPathOnboardingGoals({ goals: [draft()] })).resolves.toStrictEqual(
+      FREE_LIMIT_REFUSAL,
+    );
+
+    await expect(
+      createPathOnboardingGoals({ goals: [draft()], pauseGoalId: account.goal.id }),
+    ).resolves.toStrictEqual(FREE_LIMIT_REFUSAL);
+
+    const [list, allowance] = await Promise.all([listCurrentUserGoalPaths(), getAllowance()]);
+
+    expect(allowance?.activeGoals).toStrictEqual({ limit: 3, used: 4 });
+    expect(list?.activeGoalId).toBe(moved.id);
+
+    expect(list?.goals.map((goal) => goal.id).toSorted()).toStrictEqual(
+      [account.goal, ...account.followed, moved].map((goal) => goal.id).toSorted(),
+    );
+
+    await updatePathGoal({ goalId: moved.id, input: { status: "paused" } });
+
+    await expect(
+      updatePathGoal({ goalId: moved.id, input: { status: "active" } }),
+    ).resolves.toStrictEqual({ limit: FREE_LIMIT, status: "limitReached" });
+
+    await expect(statusOf(moved.id)).resolves.toBe("paused");
+    await expect(countGoalClaims(account.user.id)).resolves.toBe(0);
+
+    const started = await createPathOnboardingGoals({
+      goals: [draft()],
+      pauseGoalId: account.goal.id,
+    });
+
+    expect(started).toMatchObject({
+      goals: [{ isActive: true, status: "active" }],
+      status: "created",
+    });
+
+    await expect(statusOf(account.goal.id)).resolves.toBe("paused");
+    await expect(statusOf(moved.id)).resolves.toBe("paused");
+    await expect(getAllowance()).resolves.toMatchObject({ activeGoals: { limit: 3, used: 3 } });
+    await expect(countGoalClaims(account.user.id)).resolves.toBe(1);
   });
 });
 

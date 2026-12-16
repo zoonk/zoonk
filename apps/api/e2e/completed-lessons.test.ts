@@ -72,6 +72,36 @@ test.describe("Completed lessons API", () => {
       pagination: { hasMore: false, nextCursor: null },
     });
 
+    const library = await libraryLessonFixture();
+
+    await learningEventFixture({
+      contentIds: { lessonId: library.id },
+      endedAt: new Date(Date.UTC(2026, 9, 22, 15)),
+      lessonKind: "library",
+      userId,
+    });
+
+    const unscoped = await readBody({
+      response: await list("limit=1"),
+      schema: completedLessonListResponseSchema,
+    });
+
+    expect(unscoped).toMatchObject({
+      data: [{ lessonId: library.id }],
+      filter: null,
+      pagination: { hasMore: true },
+    });
+
+    const rest = await readBody({
+      response: await list(`cursor=${unscoped.pagination.nextCursor}`),
+      schema: completedLessonListResponseSchema,
+    });
+
+    expect(rest).toMatchObject({
+      data: [{ lessonId: lessons[1]?.id }, { lessonId: lessons[0]?.id }],
+      pagination: { hasMore: false, nextCursor: null },
+    });
+
     const refused = await Promise.all([
       list(`goalId=${strangerGoal.id}`),
       list(`goalId=${goal.id}&cursor=not-a-cursor`),

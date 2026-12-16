@@ -74,6 +74,7 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
   const ownedByAccount = { ownerId: userId };
 
   await Promise.all([
+    // Sign-in keeps goals already started on either side. The combined count limits the next start or resume.
     transaction.goal.updateMany({ data: toAccount, where: fromGuest }),
     transaction.onboardingDraft.updateMany({ data: toAccount, where: fromGuest }),
     transaction.studySession.updateMany({ data: toAccount, where: fromGuest }),

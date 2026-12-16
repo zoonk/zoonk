@@ -16,7 +16,6 @@ sealed interface LearnerAccess {
     data object SignedIn : LearnerAccess
 
     data class Learner(
-        val hasActiveGoal: Boolean,
         val hasFollowedGoal: Boolean,
     ) : LearnerAccess
 
@@ -28,7 +27,6 @@ sealed interface LearnerAccess {
             Requirement.Viewer -> this != Unavailable
             Requirement.ResolvedSession -> this != Restoring && this != Unavailable
             Requirement.Account -> this is Learner
-            Requirement.ActiveGoal -> this is Learner && hasActiveGoal
             Requirement.FollowedGoal -> this is Learner && hasFollowedGoal
         }
     }

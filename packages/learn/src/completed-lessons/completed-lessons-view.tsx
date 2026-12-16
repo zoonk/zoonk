@@ -58,7 +58,7 @@ function MonthSection({
   hrefs: CompletedLessonsHrefs;
   lessons: readonly CompletedLesson[];
   month: string;
-  saves: LessonSaves;
+  saves: LessonSaves | null;
   tones: GroupTones;
 }) {
   const formatDate = useFormatIsoDate();
@@ -162,7 +162,7 @@ export function CompletedLessonsView({
   groupsTitle: string;
   hrefs: CompletedLessonsHrefs;
   list: CompletedList;
-  saves: LessonSaves;
+  saves: LessonSaves | null;
   tones: GroupTones;
 }) {
   const t = useExtracted();

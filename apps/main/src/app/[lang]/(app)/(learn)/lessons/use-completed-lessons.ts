@@ -14,7 +14,7 @@ export type LessonPage = {
   nextCursor: string | null;
 };
 
-type Query = { goalId: string; group: string | null };
+type Query = { goalId?: string; group: string | null };
 type List = { page: LessonPage | null; request: "idle" | "busy" | "failed" };
 
 async function readPage({
@@ -22,7 +22,7 @@ async function readPage({
   goalId,
   group,
 }: Query & { cursor: string | null }): Promise<LessonPage | null> {
-  const query = new URLSearchParams({ goalId });
+  const query = new URLSearchParams(goalId ? { goalId } : {});
 
   if (group) {
     query.set("group", group);

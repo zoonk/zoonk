@@ -1,3 +1,4 @@
+import { AuthGatePage } from "@/components/auth-gate";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getNoticedPattern } from "@zoonk/core/language/patterns/get-noticed-pattern";
@@ -8,7 +9,6 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { MistakesNotebookClient } from "./mistakes-notebook-client";
 
@@ -41,25 +41,29 @@ function readQuery(query: Awaited<Props["searchParams"]>) {
 async function MistakesBody({ searchParams }: Pick<Props, "searchParams">) {
   const [goal, query] = await Promise.all([getCurrentGoal(), searchParams]);
 
-  if (!goal) {
-    const t = await getExtracted();
-
-    return (
-      <LearnNoGoal
-        bar={<MistakesNotebookBar />}
-        description={t("The questions you got wrong, why, and practice until you get them right.")}
-        next="/mistakes"
-        title={t("Mistakes notebook")}
-      />
-    );
-  }
-
   const input = readQuery(query);
 
   const [result, language] = await Promise.all([
-    listCurrentUserMistakes({ ...input, goalId: goal.id }),
-    getNoticedPattern({ goalId: goal.id }),
+    listCurrentUserMistakes({ ...input, goalId: goal?.id }),
+    goal ? getNoticedPattern({ goalId: goal.id }) : null,
   ]);
+
+  if (result.status === "unauthorized") {
+    const t = await getExtracted();
+
+    return (
+      <>
+        <MistakesNotebookBar />
+        <AuthGatePage
+          description={t(
+            "The questions you got wrong, why, and practice until you get them right.",
+          )}
+          next="/mistakes"
+          title={t("Mistakes notebook")}
+        />
+      </>
+    );
+  }
 
   if (result.status !== "ready") {
     return <LearnNotFound />;
@@ -79,7 +83,7 @@ async function MistakesBody({ searchParams }: Pick<Props, "searchParams">) {
           practice: "/mistakes/practice",
         }}
         notebook={result}
-        pattern={language.status === "ready" ? language.pattern : null}
+        pattern={language?.status === "ready" ? language.pattern : null}
       />
     </DrawnMath>
   );

@@ -491,7 +491,6 @@ internal fun learnerAccess(
         is SessionState.SignedIn -> {
             if (summary is LoadState.Loaded) {
                 LearnerAccess.Learner(
-                    hasActiveGoal = summary.value.activeGoalId != null,
                     hasFollowedGoal = summary.value.goals.any(LearnerSummaryGoal::isFollowed),
                 )
             } else {

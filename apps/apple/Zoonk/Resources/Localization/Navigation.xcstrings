@@ -2656,6 +2656,71 @@
         }
       }
     },
+    "You can study up to %@ goals at once. Pause %@ to start this one." : {
+      "comment" : "To a learner who studies more goals than the limit and wants to start one more. The first number is the most goals at once, such as 3; the second counts how many goals to pause first, always 2 or more, and never names one goal. “Start” is to begin studying the goal, not to create it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst gleichzeitig bis zu %1$@ Ziele lernen. Pausiere %2$@ Ziele, um mit diesem Ziel anzufangen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You can study up to %1$@ goals at once. Pause %2$@ to start this one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes estudiar hasta %1$@ objetivos a la vez. Pausa %2$@ para empezar a estudiar este."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux étudier jusqu’à %1$@ objectifs à la fois. Mets %2$@ objectifs en pause pour commencer celui-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi studiare fino a %1$@ obiettivi alla volta. Metti in pausa %2$@ obiettivi per iniziare questo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度に学習できる目標は%1$@個までです。この目標の学習を始めるには、%2$@個の目標を一時停止してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 %1$@개 목표까지 학습할 수 있어요. 이 목표를 시작하려면 목표 %2$@개를 일시 중지해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz jednocześnie pracować nad maksymalnie %1$@ celami. Wstrzymaj naukę nad %2$@ celami, aby zacząć naukę nad tym celem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode estudar até %1$@ objetivos ao mesmo tempo. Pause %2$@ objetivos para começar este."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı anda en fazla %1$@ hedef üzerinde çalışabilirsin. Bunu başlatmak için %2$@ hedefi duraklat."
+          }
+        }
+      }
+    },
     "You’ve been logged out" : {
       "comment" : "Title shown instead of a page that needs an account, to someone whose session ended",
       "localizations" : {

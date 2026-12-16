@@ -12,6 +12,7 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
+  ListRowLink,
   ListRowLinkWithAction,
   ListRowTitle,
 } from "../_components/list-group";
@@ -75,7 +76,8 @@ export function LessonRow({
 }: {
   href: string;
   lesson: CompletedLesson | SavedLesson;
-  saves: LessonSaves;
+  /** Null without a goal to keep saves in. */
+  saves: LessonSaves | null;
   tones?: GroupTones;
 }) {
   const formatDate = useFormatIsoDate();
@@ -113,8 +115,16 @@ export function LessonRow({
     return (
       <div className="flex items-center gap-1">
         <ListRow className="min-w-0 flex-1 gap-3">{body}</ListRow>
-        <BookmarkSpace />
+        {saves && <BookmarkSpace />}
       </div>
+    );
+  }
+
+  if (!saves) {
+    return (
+      <ListRowLink href={href} lessonWritten>
+        {body}
+      </ListRowLink>
     );
   }
 

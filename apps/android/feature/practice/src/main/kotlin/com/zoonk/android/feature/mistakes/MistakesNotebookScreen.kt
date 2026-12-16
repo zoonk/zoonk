@@ -127,7 +127,6 @@ fun MistakesNotebookScreen(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val read = summary.value
-    val goalId = read?.activeGoalId
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -135,8 +134,10 @@ fun MistakesNotebookScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
-                goalId != null -> {
-                    Notebook(goalId, app.mistakesNotebook, navigator, read.nextChangeAt)
+                read != null -> {
+                    key(read.identity.userId, read.activeGoalId) {
+                        Notebook(read.activeGoalId, app.mistakesNotebook, navigator, read.nextChangeAt)
+                    }
                 }
 
                 summary is LoadState.Failed -> {
@@ -154,7 +155,7 @@ fun MistakesNotebookScreen(
 
 @Composable
 internal fun Notebook(
-    goalId: UUID,
+    goalId: UUID?,
     store: MistakesNotebookStore,
     navigator: AppNavigator,
     nextChangeAt: Long? = null,
@@ -299,7 +300,7 @@ private class NotebookLessonViewModel(
 
 @Composable
 private fun NotebookList(
-    goalId: UUID,
+    goalId: UUID?,
     tab: NotebookTab,
     store: MistakesNotebookStore,
     lesson: NotebookLessonViewModel,
@@ -314,7 +315,13 @@ private fun NotebookList(
 ) {
     val key = NotebookKey(goalId, tab)
     val loaded by key(key) { store.notebooks[key].collectShown() }
-    val pattern by store.patterns[goalId].collectShown()
+    val pattern =
+        goalId?.let {
+            store.patterns[it]
+                .collectShown()
+                .value.value
+                ?.pattern
+        }
     val scope = rememberCoroutineScope()
     var loadingMore by remember(key) { mutableStateOf(false) }
     var moreFailed by remember(key) { mutableStateOf(false) }
@@ -347,7 +354,7 @@ private fun NotebookList(
             list = list,
             failed = loaded is LoadState.Failed,
             tab = tab,
-            pattern = pattern.value?.pattern?.takeIf { tab == NotebookTab.Open },
+            pattern = pattern?.takeIf { tab == NotebookTab.Open },
             loadingMore = loadingMore,
             moreFailed = moreFailed,
         )

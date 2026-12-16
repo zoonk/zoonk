@@ -480,7 +480,6 @@ enum class Requirement {
     /** A session, a guest's included (main's `AuthGate`). */
     Account,
 
-    ActiveGoal,
     FollowedGoal,
 }
 
@@ -538,8 +537,6 @@ val AppRoute.requirement: Requirement
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.FollowedGoal
 
-            AppRoute.Mistakes, is AppRoute.Lessons -> Requirement.ActiveGoal
-
             is AppRoute.CourseStart, is AppRoute.Lesson, is AppRoute.PlanLink -> Requirement.Viewer
 
             is AppRoute.StartGoal, AppRoute.Login -> Requirement.ResolvedSession
@@ -552,7 +549,7 @@ val AppRoute.requirement: Requirement
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
             is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,
-            is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
+            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,

@@ -200,7 +200,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
-    activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
+    countReadyMistakes({ goalId: activeGoal?.id, userId }),
     hasCalls(activeGoal) ? readCallAvailability() : null,
   ]);
 

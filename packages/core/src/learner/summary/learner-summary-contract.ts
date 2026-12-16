@@ -81,12 +81,12 @@ type LearnerSummaryBuddy = {
 /** Learner-local YYYY-MM-DD;. */
 export type LearnerSummaryDay = { goalId: string; localDate: string };
 
-/** Mistakes become practice-ready at the next learner-local midnight, covered by nextChangeAt. */
+/** Lessons and mistakes follow the current goal, or the whole history without one. */
 export type LearnerSummaryPlaces = {
   /** Account-wide, unlike the active goal's places. */
   certificates: boolean;
   exam: boolean;
-  /** The active goal has a completed or a saved lesson to list. */
+  /** The learner has a completed lesson or a save in the selected goal. */
   lessons: boolean;
   mindMaps: boolean;
   readyMistakes: number;

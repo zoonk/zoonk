@@ -9,6 +9,7 @@ import {
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
+import { getSession } from "../users/get-session";
 import { loadSkillGroups } from "../view-models/syllabus/_utils/load-syllabus";
 import { groupCompletedLessons } from "./_utils/completed-lesson-groups";
 import { completedLessonRuns } from "./_utils/completed-lesson-runs";
@@ -37,21 +38,30 @@ export async function listCurrentUserCompletedLessons(
 ): Promise<CurrentUserCompletedLessons> {
   "use cache: private";
 
-  const owned = await getOwnedGoal(input.goalId);
+  const session = await getSession();
 
-  if (owned.status !== "ready") {
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const owned = input.goalId === undefined ? null : await getOwnedGoal(input.goalId);
+
+  if (owned && owned.status !== "ready") {
     return owned;
   }
 
+  const goal = owned?.goal ?? null;
+  const userId = session.user.id;
+
   cacheTag(
-    getUserProgressCacheTag(owned.userId),
-    getGoalsCacheTag(owned.userId),
-    getSavedLessonsCacheTag(owned.userId),
+    getUserProgressCacheTag(userId),
+    getGoalsCacheTag(userId),
+    getSavedLessonsCacheTag(userId),
   );
 
   const runs = completedLessonRuns({
-    goalId: sql`${owned.goal.id}::uuid`,
-    userId: sql`${owned.userId}::uuid`,
+    goalId: goal ? sql`${goal.id}::uuid` : null,
+    userId: sql`${userId}::uuid`,
   });
 
   const [rows, groups, savedLessonIds] = await Promise.all([
@@ -63,19 +73,23 @@ export async function listCurrentUserCompletedLessons(
         latest.title,
         chapter.title AS "chapterTitle",
         to_char(latest.local_date, 'YYYY-MM-DD') AS "finishedOn",
-        ARRAY(
+        ${
+          goal
+            ? sql`ARRAY(
           SELECT taught.skill_id::text
           FROM (
             SELECT item.skill_id, 0 AS source, item.created_at
             FROM plan_items item JOIN plans plan ON plan.id = item.plan_id
-            WHERE plan.goal_id = ${owned.goal.id}::uuid
+            WHERE plan.goal_id = ${goal.id}::uuid
               AND item.lesson_id = latest.lesson_id AND item.skill_id IS NOT NULL
             UNION ALL
             SELECT skill.skill_id, 1 AS source, skill.created_at
             FROM lesson_skills skill WHERE skill.lesson_id = latest.lesson_id
           ) taught
           ORDER BY taught.source, taught.created_at, taught.skill_id
-        ) AS "skillIds"
+        )`
+            : sql`ARRAY[]::text[]`
+        } AS "skillIds"
       FROM (
         SELECT DISTINCT ON (run.lesson_id) run.*
         FROM (${runs}) run
@@ -83,15 +97,13 @@ export async function listCurrentUserCompletedLessons(
       ) latest
       LEFT JOIN library_chapters chapter ON chapter.id = latest.home_chapter_id
       ORDER BY latest.ended_at DESC, latest.lesson_id`,
-    loadSkillGroups(owned.goal),
-    readSavedLessonIds(owned.userId),
+    goal ? loadSkillGroups(goal) : null,
+    readSavedLessonIds(userId),
   ]);
 
-  const { filter, keys } = groupCompletedLessons({
-    goalKind: owned.goal.kind,
-    groups,
-    lessons: rows,
-  });
+  const { filter, keys } = goal
+    ? groupCompletedLessons({ goalKind: goal.kind, groups, lessons: rows })
+    : { filter: null, keys: [] };
 
   const lessons = rows.map(({ chapterTitle, finishedOn, lessonId, title }, index) => ({
     chapterTitle,
@@ -112,10 +124,7 @@ export async function listCurrentUserCompletedLessons(
       ? []
       : await prisma.lesson.findMany({
           select: { id: true },
-          where: {
-            ...startableLessonWhere(owned.userId),
-            id: { in: page.map((row) => row.lessonId) },
-          },
+          where: { ...startableLessonWhere(userId), id: { in: page.map((row) => row.lessonId) } },
         });
 
   const available = new Set(startable.map((lesson) => lesson.id));
@@ -127,6 +136,6 @@ export async function listCurrentUserCompletedLessons(
       lessons: page.map((lesson) => ({ ...lesson, available: available.has(lesson.lessonId) })),
       status: "ready" as const,
     },
-    { language: getGoalContentLanguage(owned.goal), userId: owned.userId },
+    { language: getGoalContentLanguage(goal), userId },
   );
 }

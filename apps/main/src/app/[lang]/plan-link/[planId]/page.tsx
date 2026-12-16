@@ -16,6 +16,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { PhasesMeter } from "@zoonk/learn/_components/phases-meter";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
+import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -93,10 +94,14 @@ async function loadHeldGoals(signedIn: boolean) {
 
   const summary = await readLearnerSummary();
 
-  return (summary?.goals ?? []).flatMap(
-    ({ displayName, id, languageFlag, status, targetLanguage, targetRegion }) =>
-      status === "active" ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }] : [],
+  const goals = (summary?.goals ?? []).flatMap(
+    ({ displayName, id, kind, languageFlag, status, targetLanguage, targetRegion }) =>
+      status === "active" && kind !== "explain"
+        ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }]
+        : [],
   );
+
+  return { goalRoom: getGoalRoom({ active: goals.length, limit: limit.limit }), goals };
 }
 
 /** Only the subject shows in titles and previews: never the owner, their progress or answers. */
@@ -173,7 +178,12 @@ async function PlanLinkBody({ params }: Props) {
           {heldGoals && (
             <ClientMessagesProvider scope="learn">
               <MainLearnProvider>
-                <SharedPlanAtLimit goals={heldGoals} planId={planId} title={title} />
+                <SharedPlanAtLimit
+                  goalRoom={heldGoals.goalRoom}
+                  goals={heldGoals.goals}
+                  planId={planId}
+                  title={title}
+                />
               </MainLearnProvider>
             </ClientMessagesProvider>
           )}

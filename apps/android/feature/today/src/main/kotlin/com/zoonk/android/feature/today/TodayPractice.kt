@@ -55,9 +55,10 @@ internal fun TodayPractice(
     TodayPracticeRows(readyMistakes, mocks, speaking, lessons, callSecondsLeft, navigate)
 }
 
+/** A null [readyMistakes] leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
 @Composable
 fun TodayPracticeRows(
-    readyMistakes: Long,
+    readyMistakes: Long?,
     mocks: MockOptions?,
     speaking: Boolean,
     lessons: Boolean,
@@ -70,7 +71,7 @@ fun TodayPracticeRows(
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
             if (speaking) add { SpeakingRow(navigate, callSecondsLeft) }
-            add { MistakesRow(readyMistakes.toInt(), navigate) }
+            if (readyMistakes != null) add { MistakesRow(readyMistakes.toInt(), navigate) }
             if (lessons) {
                 add {
                     PracticeRow(PlaceIcon.Lessons.icon, stringResource(R.string.navigation_lessons)) {

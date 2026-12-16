@@ -7,9 +7,11 @@ enum AppSheet: Hashable, Identifiable {
   case feedback(screen: String)
   case examDateNote(label: String, text: String)
   case makeRoom(LearnerWaitingGoal)
+  case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
   case signIn
+  case signInAfterLesson
   case subscription
   /// The buddy's panel an Ask button opens, over the screen for the same reason.
   case tutor(TutorScope, quote: String?)

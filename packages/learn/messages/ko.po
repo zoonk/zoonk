@@ -12381,6 +12381,11 @@ msgid ", {variety}"
 msgstr ", {variety}"
 
 #: src/shell/goal-menu-row.tsx
+msgctxt "goalSwitcher.2JMqAA"
+msgid "Make room"
+msgstr "공간 확보하기"
+
+#: src/shell/goal-menu-row.tsx
 msgctxt "goalSwitcher.J0jAqm"
 msgid "Pause a goal to start it"
 msgstr "다른 목표를 일시 중지해야 시작할 수 있어요"
@@ -12414,15 +12419,15 @@ msgstr "새 목표"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.resWQr"
-msgid "We couldn’t start this goal. Try again."
-msgstr "이 목표를 시작하지 못했어요. 다시 시도해 보세요."
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "내 목표"
+
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.resWQr"
+msgid "We couldn’t start this goal. Try again."
+msgstr "이 목표를 시작하지 못했어요. 다시 시도해 보세요."
 
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.eclXxO"
@@ -12467,14 +12472,20 @@ msgid "Pause"
 msgstr "일시 정지"
 
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.aMAkj1"
-msgid "Make room for {goal}"
-msgstr "{goal} 목표를 위한 자리 만들기"
-
-#: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.H49ehB"
 msgid "That’s as many goals as you can study at once. Pause one to start this one."
 msgstr "동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목표를 시작하려면 다른 목표 하나를 일시 중지하세요."
+
+#. To a learner who studies more goals than the limit and wants to start one more. {limit} is the most goals at once, such as 3; {pauses} counts how many goals to pause first, always 2 or more, and never names one goal. “Start” is to begin studying the goal, not to create it.
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.XBM2LJ"
+msgid "You can study up to {limit} goals at once. Pause {pauses} to start this one."
+msgstr "한 번에 {limit}개 목표까지 학습할 수 있어요. 이 목표를 시작하려면 목표 {pauses}개를 일시 중지해 주세요."
+
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.aMAkj1"
+msgid "Make room for {goal}"
+msgstr "{goal} 목표를 위한 자리 만들기"
 
 #. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
 #: src/shell/make-room-sheet.tsx

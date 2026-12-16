@@ -302,4 +302,58 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
 
     await page.context().close();
   });
+
+  test("a learner over the limit after sign-in pauses goals in one sheet until the waiting goal starts", async ({
+    browser,
+  }) => {
+    const { draft, english, user } = await createLearnerWithWaitingGoal();
+    const brought = await goalFixture({ title: "Brought from a guest session", userId: user.id });
+    await planFixture({ goalId: brought.id });
+
+    const page = await openAs(browser, user);
+    await page.goto("/today");
+
+    const switcher = page.getByRole("button", { name: /^Learn English.*Switch goal$/u });
+    await switcher.click();
+    await page.getByRole("menuitem", { name: `${STATISTICS.subject} Make room` }).click();
+
+    const sheet = page.getByRole("dialog", { name: `Make room for ${STATISTICS.subject}` });
+
+    await expect(
+      sheet.getByText("You can study up to 3 goals at once. Pause 2 to start this one."),
+    ).toBeVisible();
+
+    await sheet.getByRole("button", { name: `Pause ${brought.title}` }).click();
+
+    await expect(
+      sheet.getByText(
+        "That’s as many goals as you can study at once. Pause one to start this one.",
+      ),
+    ).toBeVisible();
+
+    await expect(sheet.getByRole("button", { name: `Pause ${brought.title}` })).toHaveCount(0);
+
+    await sheet.getByRole("button", { name: `Pause ${ENGLISH.title}` }).click();
+
+    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
+
+    await expect(
+      prisma.goal.findMany({
+        orderBy: { createdAt: "asc" },
+        select: { status: true, title: true },
+        where: {
+          OR: [
+            { id: { in: [english.id, brought.id] } },
+            { details: { equals: draft.id, path: ["onboardingId"] } },
+          ],
+        },
+      }),
+    ).resolves.toStrictEqual([
+      { status: "paused", title: ENGLISH.title },
+      { status: "paused", title: brought.title },
+      { status: "active", title: STATISTICS.title },
+    ]);
+
+    await page.context().close();
+  });
 });

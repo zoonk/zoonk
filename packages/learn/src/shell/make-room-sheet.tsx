@@ -9,7 +9,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { PauseIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useId } from "react";
 import {
   ListGroup,
@@ -22,6 +22,7 @@ import { SheetHeader } from "../_components/sheet-header";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark } from "./goal-mark";
+import { type GoalRoom } from "./goal-room";
 import { type MakeRoom } from "./make-room";
 
 type PausableGoal = {
@@ -77,16 +78,35 @@ function PausableGoalRow({
   );
 }
 
+/** Why a new goal doesn't fit and how many goals to pause. */
+function MakeRoomLine({ room }: { room: GoalRoom | null }) {
+  const t = useExtracted("goalSwitcher");
+  const format = useFormatter();
+
+  if (!room || room.pauses === 1) {
+    return t("That’s as many goals as you can study at once. Pause one to start this one.");
+  }
+
+  return t({
+    description:
+      "To a learner who studies more goals than the limit and wants to start one more. {limit} is the most goals at once, such as 3; {pauses} counts how many goals to pause first, always 2 or more, and never names one goal. “Start” is to begin studying the goal, not to create it.",
+    message: "You can study up to {limit} goals at once. Pause {pauses} to start this one.",
+    values: { limit: format.number(room.limit), pauses: format.number(room.pauses) },
+  });
+}
+
 /**
  * The switcher's own namespace only: it also opens over public pages, which carry no other learn
  * messages.
  */
 export function MakeRoomSheet({
   goals,
+  goalRoom,
   isStarting,
   room,
 }: {
   goals: PausableGoal[];
+  goalRoom: GoalRoom | null;
   isStarting: boolean;
   room: MakeRoom;
 }) {
@@ -106,7 +126,7 @@ export function MakeRoomSheet({
         <SheetHeader>
           <DrawerTitle>{t("Make room for {goal}", { goal })}</DrawerTitle>
           <DrawerDescription>
-            {t("That’s as many goals as you can study at once. Pause one to start this one.")}
+            <MakeRoomLine room={goalRoom} />
           </DrawerDescription>
         </SheetHeader>
 

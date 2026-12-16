@@ -302,6 +302,7 @@
     "./session/use-lesson-readiness": "./src/session/use-lesson-readiness.ts",
     "./session/use-session-action": "./src/session/use-session-action.ts",
     "./shell/goal-mark": "./src/shell/goal-mark.tsx",
+    "./shell/goal-room": "./src/shell/goal-room.ts",
     "./shell/goal-switch-options": "./src/shell/goal-switch-options.ts",
     "./shell/goal-switcher": "./src/shell/goal-switcher.tsx",
     "./shell/learn-bar": "./src/shell/learn-bar.tsx",

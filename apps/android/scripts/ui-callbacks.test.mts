@@ -54,6 +54,8 @@ const REASONS: Record<string, string> = {
   "feature/account SignInViewModel.run(block)": "Private: the view model's own sign-in call.",
   "feature/exam MockRunnerViewModel.step(request)": "Private: the view model's own request.",
   "feature/onboarding FocusTestViewModel.save(action)": "Private: the view model's own save.",
+  "feature/onboarding GoalSwitcherViewModel.pause(pause)":
+    "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
   "feature/onboarding LevelTestPlanViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlacementTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":

@@ -62,7 +62,7 @@ class LearnerAccessTest {
     }
 
     @Test
-    fun historyNeedsASelectedGoalEvenWhenItIsAQuickExplanation() {
+    fun historyNeedsOnlyASessionButMocksNeedAFollowedGoal() {
         val explanation = goal(LearnerSummaryGoal.Kind.EXPLAIN)
         val plan = goal(LearnerSummaryGoal.Kind.LEARN)
         val archived = goal(LearnerSummaryGoal.Kind.LEARN, LearnerSummaryGoal.Status.ARCHIVED)
@@ -74,14 +74,19 @@ class LearnerAccessTest {
         val unselected = noGoals.copy(goals = listOf(plan.copy(isActive = false)))
         val noSelection = learnerAccess(signedIn, LoadState.Loaded(unselected))
         val empty = learnerAccess(signedIn, LoadState.Loaded(noGoals))
+        val guest = learnerAccess(signedIn.copy(isGuest = true), LoadState.Loaded(noGoals))
 
         for (route in history) {
+            assertFalse(LearnerAccess.Visitor.allows(route.requirement))
+            assertTrue(guest.allows(route.requirement))
             assertTrue(explanationAccess.allows(route.requirement))
             assertTrue(planAccess.allows(route.requirement))
-            assertFalse(noSelection.allows(route.requirement))
-            assertFalse(empty.allows(route.requirement))
+            assertTrue(noSelection.allows(route.requirement))
+            assertTrue(empty.allows(route.requirement))
         }
+        assertFalse(empty.allows(AppRoute.MockChooser.requirement))
         assertFalse(explanationAccess.allows(AppRoute.MockChooser.requirement))
+        assertTrue(noSelection.allows(AppRoute.MockChooser.requirement))
         assertTrue(planAccess.allows(AppRoute.MockChooser.requirement))
     }
 }

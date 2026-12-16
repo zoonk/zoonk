@@ -7,9 +7,7 @@ struct PlanLinkScreen: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(PlanStore.self) private var plans
   @Environment(SettingsStore.self) private var settings
-  @State private var makesRoom = false
   @State private var isStarting = false
   @State private var error: GoalError?
   @State private var goalID: String?
@@ -80,22 +78,13 @@ struct PlanLinkScreen: View {
     }
   }
 
-  /// Main's `loadHeldGoals`: a learner whose goals fill every slot, those goals, to choose one to
-  /// pause.
-  private var heldGoals: [LearnerGoal]? {
-    guard let allowance = settings.allowance.value, allowance.tier != .guest,
-      allowance.activeGoals.isReached
-    else {
-      return nil
-    }
-
-    return learner.summary.value?.followedGoals.filter { $0.status == .active }
-  }
-
   @ViewBuilder
   private func plan(_ link: Components.Schemas.PlanLink) -> some View {
-    if let heldGoals {
-      planAtLimit(link, goals: heldGoals)
+    if let allowance = settings.allowance.value, allowance.tier != .guest,
+      allowance.goalStartLimit == .activeGoals,
+      let goals = learner.summary.value?.activeFollowedGoals
+    {
+      planAtLimit(link, goals: goals)
     } else {
       planToStart(link)
     }
@@ -127,11 +116,10 @@ struct PlanLinkScreen: View {
   }
 
   /// Main's `SharedPlanAtLimit`: the learner's goals fill every slot, so they show with this plan
-  /// as the dashed one that doesn't fit. Make room pauses one, and the screen then offers the plan's
-  /// own start; Subscribe gives more slots.
-  private func planAtLimit(_ link: Components.Schemas.PlanLink, goals: [LearnerGoal])
-    -> some View
-  {
+  /// as the dashed one that doesn't fit.
+  private func planAtLimit(
+    _ link: Components.Schemas.PlanLink, goals: [LearnerGoal]
+  ) -> some View {
     let name =
       link.outline.subject?.title
       ?? String(
@@ -143,21 +131,10 @@ struct PlanLinkScreen: View {
       }
 
       Section {
-        Text(
-          "That’s as many goals as you can study at once. Pause one to start this one.",
-          tableName: "Navigation"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
         GoalSlots(goals: goals, waiting: name)
       } header: {
         SectionTitle(
-          Text("Your goals", tableName: "PlanLink", comment: "Over the goals that fill every slot")
-        ) {
-          Text(
-            "\(goals.count) of \(goals.count)", tableName: "PlanLink",
-            comment: "How many goals the learner follows of how many they can, as in “3 of 3”")
-        }
+          Text("Your goals", tableName: "PlanLink", comment: "Over the goals that fill every slot"))
       }
 
       phasesSection(link.outline)
@@ -167,24 +144,12 @@ struct PlanLinkScreen: View {
         .buttonStyle(.outline)
 
       Button {
-        makesRoom = true
+        router.present(.makeRoomForPlan(name))
       } label: {
-        Text(
-          "Make room", tableName: "PlanLink",
-          comment: "Opens the sheet that pauses a goal to make room for a shared plan")
+        makeRoomTitle
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
-    }
-    .sheet(isPresented: $makesRoom) {
-      MakeRoomSheet(displayName: name) { pausing in
-        guard case .done(.saved) = await plans.setStatus(.paused, goalId: pausing) else {
-          throw MakeRoomFailure()
-        }
-
-        makesRoom = false
-      }
-      .zoonkSheet()
     }
   }
 
@@ -300,8 +265,6 @@ struct PlanLinkScreen: View {
     }
   }
 }
-
-private struct MakeRoomFailure: Error {}
 
 private struct PlanLinkReadout: View {
   let estimatedMinutes: Int?

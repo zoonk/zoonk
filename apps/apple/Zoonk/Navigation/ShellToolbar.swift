@@ -220,6 +220,7 @@ struct GoalSwitcher: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(SettingsStore.self) private var settings
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @Environment(\.displayScale) private var displayScale
@@ -281,6 +282,10 @@ struct GoalSwitcher: View {
 
   var body: some View {
     menu
+      .loads(
+        !isGuest && summary.waitingGoals.contains(where: \.locked) ? [settings.allowance] : [],
+        refreshable: false
+      )
       .alert(failureTitle, isPresented: $showsFailure) {}
       .reportsShownFailure(.change, when: showsFailure)
   }
@@ -351,6 +356,10 @@ struct GoalSwitcher: View {
                     comment:
                       "Status under a goal in the goal switcher that a guest typed with their goals but can't start yet, read like \"Starts with Plus\" under an account's waiting goal: a short status, not a button or a command. Without an account a learner follows one goal at a time; a free account (signed up, on the free plan, not the paid plan) follows more goals at once. This counts goals followed at the same time, not new goals started per day or month. The goal comes with them when they create the account. Tapping the row opens sign-up"
                   )
+                } else if goal.locked,
+                  settings.allowance.value?.activeGoals.needsSeveralPauses == true
+                {
+                  makeRoomTitle
                 } else if goal.locked {
                   Text(
                     "Pause a goal to start it", tableName: "Navigation",

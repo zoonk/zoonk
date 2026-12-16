@@ -31,12 +31,12 @@ export function LessonsClient({
   saved,
 }: {
   first: LessonPage;
-  goalId: string;
+  goalId?: string;
   saved: SavedLesson[];
 }) {
   const query = useSearchParams();
   const completed = useCompletedLessons({ first, goalId, group: query.get("group") });
-  const save = useMemo(() => saveLessonIn(goalId), [goalId]);
+  const save = useMemo(() => (goalId ? saveLessonIn(goalId) : null), [goalId]);
 
   return (
     <LessonsScreen

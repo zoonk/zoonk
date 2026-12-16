@@ -28,7 +28,7 @@ enum LearnerAccess {
     // A restored token reads as signed in while launch validates it.
     case .restoring, .signedIn:
       guard let summary else {
-        self = requirement == .activeGoal ? .loadingGoal : .allowed
+        self = requirement == .history ? .loadingGoal : .allowed
         return
       }
 

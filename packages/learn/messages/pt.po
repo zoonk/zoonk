@@ -12381,6 +12381,11 @@ msgid ", {variety}"
 msgstr ", {variety}"
 
 #: src/shell/goal-menu-row.tsx
+msgctxt "goalSwitcher.2JMqAA"
+msgid "Make room"
+msgstr "Liberar espaço"
+
+#: src/shell/goal-menu-row.tsx
 msgctxt "goalSwitcher.J0jAqm"
 msgid "Pause a goal to start it"
 msgstr "Pause um objetivo para começar este"
@@ -12414,15 +12419,15 @@ msgstr "Novo objetivo"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.resWQr"
-msgid "We couldn’t start this goal. Try again."
-msgstr "A gente não conseguiu começar esse objetivo. Tente de novo."
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "Seus objetivos"
+
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.resWQr"
+msgid "We couldn’t start this goal. Try again."
+msgstr "A gente não conseguiu começar esse objetivo. Tente de novo."
 
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.eclXxO"
@@ -12467,14 +12472,20 @@ msgid "Pause"
 msgstr "Pausar"
 
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.aMAkj1"
-msgid "Make room for {goal}"
-msgstr "Abra espaço para {goal}"
-
-#: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.H49ehB"
 msgid "That’s as many goals as you can study at once. Pause one to start this one."
 msgstr "Esse é o máximo de objetivos que você pode estudar ao mesmo tempo. Pause um para começar este."
+
+#. To a learner who studies more goals than the limit and wants to start one more. {limit} is the most goals at once, such as 3; {pauses} counts how many goals to pause first, always 2 or more, and never names one goal. “Start” is to begin studying the goal, not to create it.
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.XBM2LJ"
+msgid "You can study up to {limit} goals at once. Pause {pauses} to start this one."
+msgstr "Você pode estudar até {limit} objetivos ao mesmo tempo. Pause {pauses} objetivos para começar este."
+
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.aMAkj1"
+msgid "Make room for {goal}"
+msgstr "Abra espaço para {goal}"
 
 #. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
 #: src/shell/make-room-sheet.tsx

@@ -2420,16 +2420,6 @@ msgid "What’s in it"
 msgstr "O que tem no plano"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "TRZ5tN"
-msgid "{held} of {total}"
-msgstr "{held} de {total}"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "H49ehB"
-msgid "That’s as many goals as you can study at once. Pause one to start this one."
-msgstr "Esse é o máximo de objetivos que você pode estudar ao mesmo tempo. Pause um para começar este."
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"
 msgid "This plan"
 msgstr "Este plano"
