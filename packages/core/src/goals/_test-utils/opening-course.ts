@@ -63,7 +63,6 @@ async function openingChapter({
   return { chapter, lessons, skill };
 }
 
-/** A published Library course whose chapters open a goal. */
 export async function openingCourseFixture({
   chapters = [{}],
   title,

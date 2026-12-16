@@ -67,7 +67,6 @@ type NewGoalRecord = GoalRecord & {
 };
 
 type GoalInsert = GoalRecord & {
-  /** The learner gave material, so its first lesson comes from there. */
   hasMaterial?: boolean;
   /** The learner reaches this goal's plan without a reveal, so none is owed. */
   planShown?: boolean;

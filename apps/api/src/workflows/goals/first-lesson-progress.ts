@@ -25,7 +25,6 @@ export async function followLesson(lessonId: string): Promise<boolean> {
   return status === "ready";
 }
 
-/** Whether the lesson can be played once its run ends. */
 export async function waitForLessonRun(run: LessonRun, lessonId: string): Promise<boolean> {
   // A lesson run that failed reports itself, and one that was cancelled was stopped on purpose.
   const result = await run.returnValue.catch((error: unknown) => {

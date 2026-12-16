@@ -189,12 +189,22 @@ test.describe("Onboarding API", () => {
     const replays = [await confirm(), ...(await Promise.all([confirm(), confirm()]))];
 
     expect(goalId).toBeDefined();
-    expect(first.generations.map((item) => item.goalId)).toStrictEqual([goalId]);
 
     replays.forEach((replay) => {
       expect(replay.goals.map((item) => item.id)).toStrictEqual([goalId]);
-      expect(replay.generations).toStrictEqual(first.generations);
     });
+
+    const readGenerationId = async () => {
+      const { generationId } = await readBody({
+        response: await guestApi.get(`/v1/goals/${goalId}/onboarding`),
+        schema: onboardingResponseSchema,
+      });
+
+      return generationId;
+    };
+
+    // The response doesn't wait for the goal's run, which starts from what creating the goal owes.
+    await expect.poll(readGenerationId).not.toBeNull();
 
     await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);
 

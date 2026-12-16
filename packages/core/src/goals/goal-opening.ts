@@ -21,7 +21,6 @@ function toOpeningLesson(lesson: Pick<Lesson, keyof typeof OPENING_LESSON>): Ope
   return { id: lesson.id, minutes: getDefaultLessonMinutes(lesson), title: lesson.title };
 }
 
-/** The lesson, skill and course an earlier run of the goal picked. */
 export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill };
 
 /** Null for an opening picked for another country or audience, whose content the goal no longer studies. */
