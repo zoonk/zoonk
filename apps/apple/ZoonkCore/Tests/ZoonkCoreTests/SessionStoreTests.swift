@@ -739,6 +739,50 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertEqual(session.state, .signedIn(account))
   }
 
+  /// Otherwise a learner who just got Plus elsewhere pays for it twice.
+  @MainActor
+  func testRefreshShowsPlusBoughtElsewhereWhileAnotherReadIsOnItsWay() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = makeSession(
+      api: api,
+      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+    await session.restore()
+
+    let earlierRead = CurrentAccountRequestGate()
+    api.currentAccountHandler = { _ in try await earlierRead.load() }
+    let earlierTask = Task { await session.reconcileSynchronizedCredential() }
+    await earlierRead.waitUntilStarted()
+
+    let subscribedAccount = makeAccount(
+      subscription: AccountSubscription(plan: "plus", provider: "google", status: "active"))
+    api.currentAccountHandler = { _ in subscribedAccount }
+    let refreshed = await session.refreshAccount()
+
+    XCTAssertEqual(refreshed, subscribedAccount)
+
+    earlierRead.resume(returning: makeAccount())
+    await earlierTask.value
+
+    XCTAssertEqual(session.account, subscribedAccount)
+  }
+
+  @MainActor
+  func testRefreshRefusedForAnOldSignInKeepsTheNewerOne() async {
+    let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = makeSession(api: api, credentialStore: credentialStore)
+    await session.restore()
+
+    api.currentAccountHandler = { _ in
+      credentialStore.token = "newer-session"
+      throw AccountAPIError.unauthorized
+    }
+    let refreshed = await session.refreshAccount()
+
+    XCTAssertNil(refreshed)
+    XCTAssertEqual(credentialStore.token, "newer-session")
+  }
+
   @MainActor
   func testAppleSubscriptionSynchronizationWinsAgainstAnEarlierCredentialRefresh() async {
     let freeAccount = makeAccount()

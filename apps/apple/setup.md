@@ -90,7 +90,7 @@ The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.stor
 
 Set `APPLE_IAP_ALLOW_XCODE_TRANSACTIONS=true` in `apps/api/.env.local` before testing an end-to-end purchase from Xcode. This opt-in is accepted only outside production, and the Xcode transaction verifier defaults to the Debug bundle identifier `com.zoonk.dev`.
 
-Production product availability, storefront prices, currencies, and localized App Store metadata remain owned by App Store Connect. The app requests the matching product IDs and lets `SubscriptionStoreView` display StoreKit's localized merchandising; never copy prices from the local configuration into SwiftUI.
+Production product availability, storefront prices, currencies, and localized App Store metadata remain owned by App Store Connect. The app loads the matching products (`PlusPlans`), shows StoreKit's localized prices on its own plan rows and buys with SwiftUI's `purchase` action, because StoreKit's `SubscriptionStoreView` takes Subscribe out of the bottom bar at accessibility text sizes; never copy prices from the local configuration into SwiftUI.
 
 The API uses [Apple's official App Store Server library](https://github.com/apple/app-store-server-library-node) to validate signed transactions and notifications. Its committed G2 and G3 root certificates are public trust anchors from [Apple PKI](https://www.apple.com/certificateauthority/), not private credentials.
 

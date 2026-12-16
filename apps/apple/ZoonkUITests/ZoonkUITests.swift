@@ -75,18 +75,14 @@ final class ZoonkUITests: XCTestCase {
     XCTAssertTrue(
       app.navigationBars["Subscription"].waitForExistence(timeout: 5),
       "Expected the free account to reach the native subscription screen")
+    let yearly = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Yearly"))
+      .firstMatch
     XCTAssertTrue(
-      app.staticTexts["Plus Monthly"].waitForExistence(timeout: 30),
-      "Expected StoreKit to load the localized monthly subscription")
+      yearly.waitForExistence(timeout: 30) && yearly.label.contains("$99.00"),
+      "Expected the yearly plan with the App Store's price")
     XCTAssertTrue(
       app.staticTexts["Subscription"].firstMatch.exists,
       "Expected the native subscription screen to show the Subscription heading")
-    XCTAssertTrue(
-      app.staticTexts["Plus"].firstMatch.exists,
-      "Expected the subscription screen to use main's Plus offer")
-    XCTAssertTrue(
-      app.staticTexts["Plus Yearly"].waitForExistence(timeout: 5),
-      "Expected StoreKit to load the localized yearly subscription")
     XCTAssertTrue(
       app.buttons["Restore Purchases"].waitForExistence(timeout: 5),
       "Expected a semantic App Store restore action")
@@ -95,7 +91,7 @@ final class ZoonkUITests: XCTestCase {
       "Expected navigation Back to be the only way out of the pushed subscription screen")
 
     let store = try XCTUnwrap(storeKitSession)
-    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Plus Yearly")).firstMatch.tap()
+    yearly.tap()
     app.buttons["Subscribe"].tap()
     let purchase = XCTNSPredicateExpectation(
       predicate: NSPredicate { _, _ in

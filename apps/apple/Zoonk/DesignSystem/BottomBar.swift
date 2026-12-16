@@ -527,13 +527,15 @@ extension View {
 }
 
 private struct ListMarginsPadding: ViewModifier {
+  @Environment(\.listRowGutter) private var rowGutter
   @Environment(\.listRowMargin) private var rowMargin
   @State private var margins: NSDirectionalEdgeInsets?
 
   func body(content: Content) -> some View {
+    // The system asks for no margin beside iPhone Duo's side bar, where rows still keep theirs.
     content
-      .padding(.leading, rowMargin ?? margins?.leading ?? 16)
-      .padding(.trailing, rowMargin ?? margins?.trailing ?? 16)
+      .padding(.leading, rowMargin ?? max(margins?.leading ?? 0, rowGutter))
+      .padding(.trailing, rowMargin ?? max(margins?.trailing ?? 0, rowGutter))
       .background {
         if rowMargin == nil {
           ListMarginsReader { margins = $0 }

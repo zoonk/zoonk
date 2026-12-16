@@ -33,26 +33,25 @@ struct StoreKitSubscriptionClient: AppStoreSubscriptionClient {
   }
 
   static func purchaseOutcome(
-    from result: Result<Product.PurchaseResult, Error>
-  ) -> AppStoreSubscriptionPurchaseOutcome {
-    switch result {
-    case .failure:
+    of purchase: () async throws -> Product.PurchaseResult
+  ) async -> AppStoreSubscriptionPurchaseOutcome {
+    guard let result = try? await purchase() else {
       return .failed
-    case .success(let purchaseResult):
-      switch purchaseResult {
-      case .pending:
-        return .pending
-      case .userCancelled:
-        return .cancelled
-      case .success(let verification):
-        guard let transaction = makeTransaction(from: verification) else {
-          return .unverified
-        }
+    }
 
-        return .purchased(transaction)
-      @unknown default:
-        return .failed
+    switch result {
+    case .pending:
+      return .pending
+    case .userCancelled:
+      return .cancelled
+    case .success(let verification):
+      guard let transaction = makeTransaction(from: verification) else {
+        return .unverified
       }
+
+      return .purchased(transaction)
+    @unknown default:
+      return .failed
     }
   }
 
