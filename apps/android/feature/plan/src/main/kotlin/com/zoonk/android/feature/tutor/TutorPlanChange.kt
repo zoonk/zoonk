@@ -76,12 +76,14 @@ internal fun TutorPlanChange(
                     color = if (replaced) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 )
-                words.why?.takeIf { deepen == null }?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                if (deepen == null) {
+                    words.why.forEach { line ->
+                        Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
 
-            if (turns.isNotEmpty()) {
+            if (proposed && turns.isNotEmpty()) {
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
                     val label = stringResource(R.string.session_block_mock_exam)
                     turns.forEachIndexed { index, turn ->

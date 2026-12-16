@@ -21,14 +21,9 @@ import java.time.LocalDate
 
 private val NEVER_APPLIED = setOf(PlanChange.Status.PROPOSED, PlanChange.Status.DECLINED, PlanChange.Status.REPLACED)
 
-/**
- * What a plan change says: [title], the question a proposal asks or what an applied change did, and at most one [why].
- * A [general] title ("Change your plan?") names no change, so a line showing it says [why] too.
- */
 data class ChangeWords(
     val title: String,
-    val why: String?,
-    val general: Boolean = false,
+    val why: List<String> = emptyList(),
 )
 
 /**
@@ -42,29 +37,24 @@ fun planChangeWords(
 ): ChangeWords {
     val first = ops.firstOrNull()
 
-    systemChangeSentence(change)?.let { return ChangeWords(it, null) }
+    systemChangeSentence(change)?.let { return ChangeWords(it) }
     if (change.source == OWN_LEVEL_SOURCE && first is PlanOp.AddSkills) {
-        return ChangeWords(stringResource(R.string.plan_change_own_level_first, topicNames(first.names)), null)
+        return ChangeWords(stringResource(R.string.plan_change_own_level_first, topicNames(first.names)))
     }
     if (change.source == FOCUS_TEST_SOURCE && first is PlanOp.FocusAreas && first.areas.isNotEmpty()) {
-        return ChangeWords(stringResource(R.string.plan_change_focus_test, joinList(first.areas)), null)
+        return ChangeWords(stringResource(R.string.plan_change_focus_test, joinList(first.areas)))
     }
 
     if (change.status !in NEVER_APPLIED) {
         val title = ops.map { operationStatement(it) }.joinSentences().ifEmpty { stringResource(R.string.plan_change_changed) }
-        return ChangeWords(title, null)
+        return ChangeWords(title)
     }
 
-    estimatedDateQuestion(ops)?.let { return ChangeWords(it, change.reason) }
-    val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it) }
-    if (own != null) return ChangeWords(own, change.reason)
-    val why =
-        change.reason ?: ops
-            .filterNot { it is PlanOp.AddMockTurns }
-            .map { operationStatement(it) }
-            .joinToString("\n")
-            .ifEmpty { null }
-    return ChangeWords(stringResource(R.string.plan_ask_change), why, general = true)
+    val reason = listOfNotNull(change.reason)
+    val question = estimatedDateQuestion(ops) ?: ops.singleOrNull()?.let { operationQuestion(it) }
+    if (question != null) return ChangeWords(question, reason)
+    val why = reason.ifEmpty { ops.filterNot { it is PlanOp.AddMockTurns }.map { operationStatement(it) } }
+    return ChangeWords(stringResource(R.string.plan_ask_change), why)
 }
 
 /** The title alone, where a change shows in one line. */
