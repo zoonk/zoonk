@@ -105,7 +105,7 @@ private struct TutorConversationView<Header: View>: View {
                   .typeStyle(.note)
                   .frame(maxWidth: .infinity, alignment: .leading)
                   .listRowEdges()
-                  .barNoteOverVerdict()
+                  .barNoteInBar()
                 }
 
                 TutorComposerBar(
@@ -315,7 +315,7 @@ private struct TutorDayLabel: View {
 
   var body: some View {
     tutorDayLabel(date)
-      .typeStyle(.label)
+      .uppercaseLabel()
       .foregroundStyle(.mutedForeground)
       .frame(maxWidth: .infinity)
       .accessibilityAddTraits(.isHeader)

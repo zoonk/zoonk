@@ -371,7 +371,7 @@ struct ChallengeStepView: View {
 
   private func panelLabel(_ text: Text) -> some View {
     text
-      .typeStyle(.label)
+      .uppercaseLabel()
       .foregroundStyle(.faint)
   }
 
@@ -503,7 +503,7 @@ struct ChallengeStepView: View {
               Text(
                 "Nicely done", tableName: "Player"
               )
-              .typeStyle(.label)
+              .uppercaseLabel()
               .foregroundStyle(.successText)
               .accessibilityAddTraits(.isHeader)
               ForEach(Array(good.enumerated()), id: \.offset) { _, note in
@@ -526,7 +526,7 @@ struct ChallengeStepView: View {
               Text(
                 "To improve", tableName: "Player"
               )
-              .typeStyle(.label)
+              .uppercaseLabel()
               .foregroundStyle(.warningText)
               .accessibilityAddTraits(.isHeader)
               ForEach(Array(improve.enumerated()), id: \.offset) { _, note in
