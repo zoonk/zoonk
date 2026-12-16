@@ -176,6 +176,19 @@ export const contentOperationSchemas = [
       description:
         "Mock exams the learner asked for on days they named. Each is the exam's whole real paper and comes first from its day until it's taken or skipped; no automatic mock, essay or test comes before it",
     }),
+  z
+    .object({
+      froms: z
+        .array(z.iso.date())
+        .min(1)
+        .max(MAX_MOCK_TURNS)
+        .meta({ description: "The days of dated mocks to take out; a started one stays" }),
+      kind: z.literal("removeMockTurns"),
+    })
+    .strict()
+    .meta({
+      description: "Takes mock exams the learner dated, and hasn't started, out of the plan",
+    }),
   z.object({ bias: z.enum(DIFFICULTY_BIASES), kind: z.literal("setDifficultyBias") }).strict(),
   z
     .object({

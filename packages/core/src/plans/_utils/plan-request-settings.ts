@@ -3,6 +3,9 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
+import { prisma } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { checkMockTurns } from "../../sets/_utils/dated-mocks";
 import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
@@ -10,7 +13,6 @@ import { type PlanOperation } from "../plan-contract";
 import { type PlanContext } from "./plan-context";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-const DAYS_PER_WEEK = 7;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
@@ -93,13 +95,30 @@ function resolveReview({ context }: Facts, request: PlanChangeRequest): Resolved
   };
 }
 
-function resolveMockCadence({ context }: Facts, request: PlanChangeRequest): Resolved {
+/** A free learner's plan brings an all-topic test where a mock would come, so weekly mocks need Plus. */
+async function resolveMockCadence(
+  { context }: Facts,
+  request: PlanChangeRequest,
+): Promise<Resolved> {
   if (context.goal.kind !== "exam") {
     return { reason: "notExam" };
   }
 
   if (!request.mockCadence) {
     return { reason: "invalid" };
+  }
+
+  const subscription =
+    request.mockCadence === "weekly"
+      ? await findActiveSubscriptionForUser({
+          client: prisma,
+          now: new Date(),
+          userId: context.goal.userId,
+        })
+      : true;
+
+  if (!subscription) {
+    return { reason: "plusRequired" };
   }
 
   return context.state.settings.mocks.cadence === request.mockCadence
@@ -167,6 +186,21 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
   };
 }
 
+/** Only mocks the learner dated and hasn't started can come out; a day without one changes nothing. */
+function resolveRemovedTurns({ context }: Facts, request: PlanChangeRequest): Resolved {
+  const dates = (request.days ?? []).flatMap(
+    (day) => resolveRequestDay({ day, today: context.today }) ?? [],
+  );
+
+  const froms = context.state.settings.mocks.turns.flatMap((turn) =>
+    !turn.blockId && dates.includes(turn.from) ? [turn.from] : [],
+  );
+
+  return froms.length > 0
+    ? { dates: froms, operation: { froms, kind: "removeMockTurns" } }
+    : { reason: dates.length > 0 ? "alreadySet" : "invalid" };
+}
+
 const SETTING_RESOLVERS: Partial<
   Record<
     PlanChangeRequest["kind"],
@@ -174,6 +208,7 @@ const SETTING_RESOLVERS: Partial<
   >
 > = {
   addMockTurns: resolveMockTurns,
+  removeMockTurns: resolveRemovedTurns,
   setMockCadence: resolveMockCadence,
   setPractice: resolvePractice,
   setReview: resolveReview,

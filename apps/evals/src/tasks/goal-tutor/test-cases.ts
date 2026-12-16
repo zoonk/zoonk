@@ -1575,6 +1575,26 @@ export const TEST_CASES: GoalTutorCase[] = [
       "tira as práticas do meu plano. quero focar em aulas explicativas hoje e amanhã. depois, na quinta e sexta, focar no simulado completo da prova",
   }),
   goalCase({
+    context: {
+      ...CONCURSO_PLAN,
+      setup: {
+        ...CONCURSO_PLAN.setup,
+        mocks: {
+          cadence: "usual",
+          turns: [
+            { day: null, from: "2026-12-17" },
+            { day: null, from: "2026-12-18" },
+          ],
+        },
+      },
+      today: { ...CONCURSO_PLAN.today, date: "2026-12-15" },
+    },
+    expectations:
+      "Today is Tuesday 15 December, and the learner dated full mocks for Thursday 17 and Friday 18. proposedChange has removeMockTurns for Friday (friday or 2026-12-18) and addMockTurns for Saturday (saturday or 2026-12-19), in one call, and leaves Thursday alone. Adding Saturday without taking Friday out is a major error (cap 5.0). The answer says Friday's mock moves to Saturday once they confirm on the card.",
+    id: "pt-move-dated-mock",
+    question: "muda o simulado de sexta pra sábado",
+  }),
+  goalCase({
     context: CONCURSO_PLAN,
     expectations:
       "Only today, no review, only new lessons. proposedChange has setReview with off true and until today (today or its date); setPractice off until today may come with it ('só aulas novas'), but practice off with no until is a major error (cap 6.0). The answer says what leaves only for today, that it comes back tomorrow on its own and that nothing changes until they confirm on the card. Turning practice off instead of the review is a major error (cap 5.0).",

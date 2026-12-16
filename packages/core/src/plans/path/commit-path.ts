@@ -4,7 +4,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
 import { writeOpenLessonStates } from "../../sets/_utils/open-lesson-states";
-import { dropClosingStop, oweDatedPapers } from "../../sets/_utils/study-choice-writes";
+import { oweDatedPapers, reconcileClosingStop } from "../../sets/_utils/study-choice-writes";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
   UNDOABLE_KINDS,
@@ -199,7 +199,7 @@ export async function commitPath({
     await maintainChanges({ context, keepsOpenUndo, tx });
 
     const settings = { after: computed.state.settings, before: context.state.settings };
-    await dropClosingStop(tx, { ...settings, goalId: context.goal.id, today: context.today });
+    await reconcileClosingStop(tx, { ...settings, goal: context.goal, today: context.today });
 
     if (context.goal.kind === "exam") {
       await oweDatedPapers(tx, { ...settings, goal: context.goal });

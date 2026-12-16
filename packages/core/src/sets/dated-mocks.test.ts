@@ -181,20 +181,27 @@ describe("mocks a learner dates through the buddy", () => {
       status: "ready",
     });
 
+    // Friday already has its own dated mock, so Thursday's gives way to it rather than doubling up.
+    await expect(readTurns(plan.id)).resolves.toMatchObject([{ day: 2, from: "2026-10-02" }]);
+
     vi.setSystemTime(FRIDAY);
     const friday = await readNext(goal.id);
+    const fridayId = friday.datedMock?.turnId ?? "";
 
-    expect(friday.datedMock?.turnId).toBe(turnId);
+    expect(fridayId).not.toBe(turnId);
+    expect(friday.nextKey).toBe(friday.datedMock?.key);
 
     await expect(
-      skipStop({ goalId: goal.id, setId: turnId, stopKey: `mock:${turnId}`, timeZone: SET_ZONE }),
+      skipStop({
+        goalId: goal.id,
+        setId: fridayId,
+        stopKey: `mock:${fridayId}`,
+        timeZone: SET_ZONE,
+      }),
     ).resolves.toMatchObject({ status: "skipped" });
 
-    const after = await readNext(goal.id);
-
-    expect(after.datedMock?.turnId).not.toBe(turnId);
-    expect(after.nextKey).toBe(after.datedMock?.key);
-    await expect(readTurns(plan.id)).resolves.toMatchObject([{ day: 2, from: "2026-10-02" }]);
+    await expect(readNext(goal.id)).resolves.toMatchObject({ datedMock: null });
+    await expect(readTurns(plan.id)).resolves.toStrictEqual([]);
   });
 
   it("refuses a full mock in the exam's last days, from the buddy or the plan screen", async () => {
@@ -343,6 +350,7 @@ describe("mocks a learner dates through the buddy", () => {
       setId: next.datedMock?.turnId ?? "",
       timeZone: SET_ZONE,
     });
+
     await expect(readTurns(plan.id)).resolves.toMatchObject([{ from: "2026-09-29" }]);
   });
 });

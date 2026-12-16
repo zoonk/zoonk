@@ -29012,6 +29012,9 @@
             "$ref": "#/components/schemas/PathPlanOperationAddMockTurns"
           },
           {
+            "$ref": "#/components/schemas/PathPlanOperationRemoveMockTurns"
+          },
+          {
             "$ref": "#/components/schemas/PathPlanOperationSetDifficultyBias"
           },
           {
@@ -38737,6 +38740,9 @@
           },
           {
             "$ref": "#/components/schemas/PathPlanOperationOutputAddMockTurns"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationOutputRemoveMockTurns"
           },
           {
             "$ref": "#/components/schemas/PathPlanOperationOutputSetDifficultyBias"
@@ -66335,6 +66341,35 @@
         "additionalProperties": false,
         "description": "Mock exams the learner asked for on days they named. Each is the exam's whole real paper and comes first from its day until it's taken or skipped; no automatic mock, essay or test comes before it"
       },
+      "PathPlanOperationRemoveMockTurns": {
+        "type": "object",
+        "properties": {
+          "froms": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "description": "The days of dated mocks to take out; a started one stays"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "removeMockTurns"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "froms",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Takes mock exams the learner dated, and hasn't started, out of the plan"
+      },
       "PathPlanOperationSetDifficultyBias": {
         "type": "object",
         "properties": {
@@ -70147,6 +70182,35 @@
         "additionalProperties": false,
         "description": "Mock exams the learner asked for on days they named. Each is the exam's whole real paper and comes first from its day until it's taken or skipped; no automatic mock, essay or test comes before it"
       },
+      "PathPlanOperationOutputRemoveMockTurns": {
+        "type": "object",
+        "properties": {
+          "froms": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "description": "The days of dated mocks to take out; a started one stays"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "removeMockTurns"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "froms",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Takes mock exams the learner dated, and hasn't started, out of the plan"
+      },
       "PathPlanOperationOutputSetDifficultyBias": {
         "type": "object",
         "properties": {
@@ -70714,6 +70778,7 @@
               "setReview",
               "setMockCadence",
               "addMockTurns",
+              "removeMockTurns",
               "setDifficultyBias",
               "setWrittenCadence",
               "setFullCourse",

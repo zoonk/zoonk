@@ -19,6 +19,7 @@ const PLAN_CHANGE_KINDS = [
   "setReview",
   "setMockCadence",
   "addMockTurns",
+  "removeMockTurns",
   "setWrittenCadence",
   "setDifficultyBias",
   "setTargetDate",
@@ -74,7 +75,9 @@ export const planChangeRequestSchema = z.object({
     .array(daySchema)
     .max(MAX_DAYS)
     .nullable()
-    .describe("addMockTurns: each day the learner named for a full mock exam, in order"),
+    .describe(
+      "addMockTurns: each day the learner named for a full mock exam, in order; removeMockTurns: the days of dated mocks to take out",
+    ),
   focus: z.enum(LANGUAGE_FOCUSES).nullable().describe("setLanguageFocus"),
   fullCourse: z
     .boolean()

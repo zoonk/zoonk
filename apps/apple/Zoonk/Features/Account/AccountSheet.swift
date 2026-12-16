@@ -610,7 +610,8 @@ private struct RemindersValue: View {
       } else {
         Text(
           "Off", tableName: "Account",
-          comment: "[setting] Study reminders are off: the value beside the Reminders row in Settings")
+          comment:
+            "[setting] Study reminders are off: the value beside the Reminders row in Settings")
       }
     }
     .typeStyle(.data)

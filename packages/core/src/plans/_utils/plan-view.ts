@@ -50,12 +50,13 @@ export async function loadChapterTitles(chapterIds: string[]): Promise<Map<strin
 }
 
 export function buildSteeringView({
-  goalKind,
   items,
+  mocksAllowed,
   settings,
   today,
 }: {
-  goalKind: PlanContext["goal"]["kind"];
+  /** An exam goal whose learner has mock exams: a free learner's plan brings a test instead. */
+  mocksAllowed: boolean;
   items: readonly Pick<PlanReadContext["items"][number], "kind" | "status">[];
   settings: PlanSettings;
   /** The learner's day, as a UTC-midnight label, for choices that hold until a day. */
@@ -67,15 +68,14 @@ export function buildSteeringView({
   return {
     difficultyBias: settings.difficultyBias,
     lessonsStudied: items.filter((item) => item.kind === "lesson" && item.status === "done").length,
-    mocks:
-      goalKind === "exam"
-        ? {
-            cadence: settings.mocks.cadence,
-            turns: settings.mocks.turns.flatMap(({ blockId, day, from }) =>
-              blockId ? [] : [{ day, from }],
-            ),
-          }
-        : null,
+    mocks: mocksAllowed
+      ? {
+          cadence: settings.mocks.cadence,
+          turns: settings.mocks.turns.flatMap(({ blockId, day, from }) =>
+            blockId ? [] : [{ day, from }],
+          ),
+        }
+      : null,
     practice: { amount, until: amount === "usual" ? null : settings.practice.until },
     review: { off: reviewOff, until: reviewOff ? settings.review.until : null },
     skippedActivities: settings.skippedActivities,

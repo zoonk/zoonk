@@ -29,17 +29,24 @@ export function isDatedMockKey(key: string): boolean {
   return key.startsWith(DATED_MOCK_PREFIX) && key.length > DATED_MOCK_PREFIX.length;
 }
 
+/** An unstarted one in the exam's last days is over: a full paper there would take rest's place. */
 function toStatus({
   block,
+  resting,
   today,
   turn,
 }: {
   block: { status: string } | undefined;
+  resting: boolean;
   today: string;
   turn: MockTurn;
 }): TurnState["status"] {
   if (turn.blockId) {
     return !block || block.status === "completed" || block.status === "skipped" ? "over" : "active";
+  }
+
+  if (resting) {
+    return "over";
   }
 
   return turn.from <= today ? "due" : "waiting";
@@ -48,10 +55,12 @@ function toStatus({
 export async function loadTurnStates({
   client = prisma,
   settings,
+  targetDate,
   today,
 }: {
   client?: Pick<TransactionClient, "studySessionBlock">;
   settings: Pick<PlanSettings, "mocks">;
+  targetDate: Date | null;
   today: Date;
 }): Promise<TurnState[]> {
   const { turns } = settings.mocks;
@@ -67,6 +76,8 @@ export async function loadTurnStates({
 
   const byId = new Map(blocks.map((block) => [block.id, block]));
   const day = toIsoDate(today);
+  const left = getDaysToExam({ targetDate, today });
+  const resting = left !== null && left <= NO_MOCK_DAYS;
 
   return turns.map((turn) => {
     const block = turn.blockId ? byId.get(turn.blockId) : undefined;
@@ -74,7 +85,7 @@ export async function loadTurnStates({
     return {
       ...turn,
       startedAt: block?.startedAt ?? null,
-      status: toStatus({ block, today: day, turn }),
+      status: toStatus({ block, resting, today: day, turn }),
     };
   });
 }

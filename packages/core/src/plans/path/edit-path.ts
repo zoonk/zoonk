@@ -25,6 +25,7 @@ import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
+import { toIsoDate } from "./plan-date";
 import { type UnchangedPath, readUnchangedPath } from "./unchanged-path";
 
 export type PathEditInput = {
@@ -51,6 +52,18 @@ async function evaluatePathEdit({
   }
 
   assertPlanTargetDates({ context, operations });
+
+  // A choice that held until a day that has passed changes nothing now: confirming it says so.
+  const expired = operations.some(
+    (operation) =>
+      (operation.kind === "setPractice" || operation.kind === "setReview") &&
+      operation.until !== null &&
+      operation.until < toIsoDate(context.today),
+  );
+
+  if (expired) {
+    return { error: "pastDate", status: "invalid" } as const;
+  }
 
   const turns = operations.flatMap((operation) =>
     operation.kind === "addMockTurns" ? operation.turns : [],

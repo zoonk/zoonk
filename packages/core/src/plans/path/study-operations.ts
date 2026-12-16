@@ -14,6 +14,7 @@ const STUDY_KINDS: ReadonlySet<PlanOperation["kind"]> = new Set([
   "setPractice",
   "setReview",
   "addMockTurns",
+  "removeMockTurns",
   "setWrittenCadence",
 ]);
 
@@ -98,6 +99,7 @@ export type StudyOperation = Extract<
       | "setPractice"
       | "setReview"
       | "addMockTurns"
+      | "removeMockTurns"
       | "setWrittenCadence";
   }
 >;
@@ -130,6 +132,15 @@ export function applyStudyOperation({
             mocks: addMockTurns({ mocks: state.settings.mocks, turns: operation.turns }),
           })
         : { error: "notExam" };
+    case "removeMockTurns":
+      return withSettings({
+        mocks: {
+          ...state.settings.mocks,
+          turns: state.settings.mocks.turns.filter(
+            (turn) => turn.blockId || !operation.froms.includes(turn.from),
+          ),
+        },
+      });
     case "setDifficultyBias":
       return withSettings({ difficultyBias: operation.bias });
     case "setWrittenCadence":

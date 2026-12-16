@@ -27,6 +27,8 @@ function toStudyLevers(operation: StudyOperation): string[] {
       return ["mockCadence"];
     case "addMockTurns":
       return operation.turns.map((turn) => `mockTurn:${turn.from}`);
+    case "removeMockTurns":
+      return operation.froms.map((from) => `mockTurn:${from}`);
     case "setDifficultyBias":
       return ["difficulty"];
     case "setWrittenCadence":

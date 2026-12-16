@@ -155,6 +155,8 @@ export function describePlanOperation(operation: PathOperation): string {
       return MOCK_CADENCE_WORDS[operation.cadence];
     case "addMockTurns":
       return `a full mock exam on ${list(operation.turns.map((turn) => turn.from))}`;
+    case "removeMockTurns":
+      return `no full mock exam on ${list(operation.froms)}`;
     case "setDifficultyBias":
       return `${operation.bias} lessons`;
     case "setWrittenCadence":

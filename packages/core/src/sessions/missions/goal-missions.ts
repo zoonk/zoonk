@@ -243,7 +243,13 @@ export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<Day
   }
 
   const activity = await loadDayActivity({ goal, localDate, picks });
-  return picks.map((pick) => ({ done: countMissionDone({ activity, pick }), pick }));
+  const counted = picks.map((pick) => ({ done: countMissionDone({ activity, pick }), pick }));
+  const owed = counted.some(({ done, pick }) => pick.kind === "weakSpot" && done < pick.total);
+
+  // A practice mission picked before the learner took practice out goes, unless it's done.
+  return owed && (await hasPracticeOff(input))
+    ? counted.filter(({ done, pick }) => pick.kind !== "weakSpot" || done >= pick.total)
+    : counted;
 }
 
 /** The picks as missions, opened from the stops in `next`. */

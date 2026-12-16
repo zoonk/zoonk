@@ -256,7 +256,9 @@ export async function loadSetFacts({
         (subscription) => subscription !== null,
       ),
     loadPrerequisites({ client, items }),
-    goal.kind === "exam" ? loadTurnStates({ client, settings, today }) : [],
+    goal.kind === "exam"
+      ? loadTurnStates({ client, settings, targetDate: goal.targetDate, today })
+      : [],
   ]);
 
   const studiedIds = new Set(studied.map((stop) => stop.setId));
