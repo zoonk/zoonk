@@ -28,7 +28,7 @@ import { MockHandInDialog } from "./mock-hand-in";
 import { useMockQuestionLabel, useMockTitle, useUnsureLabel, useWrittenPlace } from "./mock-labels";
 import { ItemClock, MovesNote } from "./mock-moves";
 import { MockPaceProvider, useMockPace } from "./mock-pace-context";
-import { MockQuestionCard, MockRecording } from "./mock-question";
+import { MockEssayCount, MockQuestionCard, MockRecording } from "./mock-question";
 import { useSectionCounts } from "./mock-section-counts";
 
 const PERCENT = 100;
@@ -77,7 +77,10 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
           </span>
           {area}
         </Eyebrow>
-        <span className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
+        {question.format === "essay" && (
+          <MockEssayCount className="min-w-0 text-end" question={question} />
+        )}
+        <span className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums empty:hidden">
           <ItemClock />
           {position && <span aria-hidden="true">{position}</span>}
         </span>

@@ -145,8 +145,24 @@ struct MockRunnerView: View {
     MovesNote(moves: run.moves)
   }
 
-  /// Main's `TaskHeaderProgress` under the bar: the share of this section answered.
+  /// Main's `TaskHeaderProgress` under the bar: the share of this section answered, and a written
+  /// answer's count, in view however long the answer grows.
   private var progress: some View {
+    VStack(spacing: 6) {
+      sectionMeter
+
+      if let question = run.question, let count = MockEssayCount.of(question, run: run) {
+        WritingLineCount(count: count, meter: false, alignment: .trailing)
+          .accessibilityHidden(true)
+      }
+    }
+    .frame(maxWidth: 720)
+    .scenePadding(.horizontal)
+    .padding(.bottom, 4)
+    .frame(maxWidth: .infinity)
+  }
+
+  private var sectionMeter: some View {
     let counts = MockSectionCounts(run: run)
 
     return Meter(
@@ -163,10 +179,6 @@ struct MockRunnerView: View {
         "Questions answered in this section", tableName: "Mock",
         comment: "VoiceOver label of the bar under a mock's clock")
     )
-    .frame(maxWidth: 720)
-    .scenePadding(.horizontal)
-    .padding(.bottom, 4)
-    .frame(maxWidth: .infinity)
   }
 
   private var actionBar: some View {
@@ -375,6 +387,23 @@ private struct MockEssayPrompt: View {
   }
 }
 
+/// A written answer's count in the mock: its lines against the limit, or its words once it has
+/// some where the question has no line limit.
+enum MockEssayCount {
+  @MainActor
+  static func of(_ question: MockQuestion, run: MockRun) -> WritingCount? {
+    guard question.format == .essay else { return nil }
+
+    var text = ""
+    if case .text(let typed) = run.answerBinding(for: question).wrappedValue { text = typed }
+
+    if let writing = question.writing { return WritingLabels.lineCount(text, writing: writing) }
+
+    let count = WritingLabels.lineCount(text, writing: nil)
+    return WordCount.count(text) > 0 ? count : nil
+  }
+}
+
 private struct MockEssayBox: View {
   let run: MockRun
   let view: MockView
@@ -392,8 +421,7 @@ private struct MockEssayBox: View {
         .typeStyle(.body.weight(.medium))
         .accessibilityHidden(true)
 
-      let count = question.writing.map { WritingLabels.lineCount(text.wrappedValue, writing: $0) }
-      let words = WordCount.count(text.wrappedValue)
+      let count = MockEssayCount.of(question, run: run)
 
       // In the list the box grows with the answer.
       FittedTextInput(
@@ -407,16 +435,6 @@ private struct MockEssayBox: View {
       }
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
 
-      if let count {
-        Text(count.words)
-          .typeStyle(.data)
-          .foregroundStyle(count.isOver ? .warningText : .mutedForeground)
-          .accessibilityHidden(true)
-      } else if words > 0 {
-        Text("\(words) words", tableName: "Essay", comment: "An answer's word count")
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-      }
     }
   }
 

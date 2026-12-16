@@ -3,18 +3,24 @@
 import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
 import { settleWithin } from "@zoonk/utils/timeout";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../_components/task-header";
-import { TaskActions, TaskAsideContent, TaskBody } from "../_components/task-layout";
+import {
+  TASK_COLUMN_CLASS,
+  TaskActions,
+  TaskAsideContent,
+  TaskBody,
+} from "../_components/task-layout";
 import { type EssayStatus, GRADING_BOUNDS, StatusLine } from "../essay/essay-status-line";
 import { StudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { TaskExitDialog } from "../shell/task-exit-dialog";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { type WritingDraftState } from "./use-writing-draft";
 import { WritingConflictDialog } from "./writing-conflict-dialog";
-import { WritingEditor } from "./writing-editor";
+import { WritingEditor, WritingLineCount } from "./writing-editor";
 import { useHeaderLabel } from "./writing-header";
 import { WritingCriteriaSection, WritingQuestionBody } from "./writing-question";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
@@ -40,6 +46,7 @@ export function WriteScreen({
   const skip = useStudyBlockSkip();
   const [status, setStatus] = useState<EssayStatus>("idle");
   const label = useHeaderLabel(essay.writing);
+  const countId = useId();
   const fits = draft.text.length <= MAX_ESSAY_CHARACTERS;
   const canSend = draft.text.trim().length > 0 && fits && status !== "pending" && !skipping;
 
@@ -159,6 +166,16 @@ export function WriteScreen({
         </>
       }
       headerTitle={<TaskHeaderTitle title={label} />}
+      progress={{
+        bar: (
+          <WritingLineCount
+            className={cn(TASK_COLUMN_CLASS, "pt-1 pb-2")}
+            id={countId}
+            text={draft.text}
+            writing={essay.writing}
+          />
+        ),
+      }}
     >
       <TaskBody className="min-h-0 pb-4">
         <TaskAsideContent className="flex flex-col gap-6 max-lg:hidden">
@@ -166,11 +183,11 @@ export function WriteScreen({
           <WritingCriteriaSection writing={essay.writing} />
         </TaskAsideContent>
         <WritingEditor
+          countId={countId}
           label={rewrite ? t("Rewrite what needs work") : t("Your answer")}
           onChange={draft.write}
           readOnly={status === "pending" || skipping}
           text={draft.text}
-          writing={essay.writing}
         />
       </TaskBody>
       <WritingConflictDialog draft={draft} />
