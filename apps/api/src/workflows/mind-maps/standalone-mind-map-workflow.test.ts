@@ -140,6 +140,32 @@ describe(mindMapRequestWorkflow, () => {
     ]);
   });
 
+  it("draws the picture again for a single wrong word, and keeps a redraw that still has one", async () => {
+    const title = `Glaciers ${randomUUID().slice(0, 8)}`;
+    const request = await topicRequest(title);
+
+    await mindMapRequestWorkflow({ learnerMapId: request.id });
+    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const slip = { ...check(false), data: { ...check(false).data, passed: true } };
+
+    vi.mocked(checkMindMapImage).mockResolvedValue(slip);
+    await standaloneMindMapWorkflow({ mindMapId: map.id });
+
+    expect(generateMindMapImage).toHaveBeenCalledTimes(2);
+
+    expect(vi.mocked(generateMindMapImage).mock.calls[1]?.[0]).toMatchObject({
+      corrections: slip.data.problems,
+    });
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: expect.any(Date),
+      imageUrl: expect.any(String),
+      status: "completed",
+    });
+  });
+
   it("keeps the outline and drops a picture whose words fail their check twice", async () => {
     const title = `Glaciers ${randomUUID().slice(0, 8)}`;
     const request = await topicRequest(title);

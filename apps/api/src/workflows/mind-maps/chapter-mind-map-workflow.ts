@@ -61,10 +61,14 @@ async function writeLessons({
   }
 }
 
+/**
+ * Any wrong or missing word earns one corrective redraw, since a learner learns a word as the
+ * picture letters it. Only a redraw with a serious problem is dropped for the outline alone.
+ */
 async function checkShownMindMap(run: MindMapRun): Promise<ChapterMindMapResult> {
   const first = await checkMindMapStep(run);
 
-  if (first.passed) {
+  if (first.problems.length === 0) {
     return { hasImage: first.imageUrl !== null };
   }
 

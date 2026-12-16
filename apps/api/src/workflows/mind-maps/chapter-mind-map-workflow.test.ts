@@ -47,6 +47,17 @@ const failedMapCheck = {
   provenance: imageProvenance,
 };
 
+const slipMapCheck = {
+  data: {
+    missing: ["nucleus"],
+    passed: true,
+    problems: ["words that aren't in the map's text: 'Nucelus'"],
+    transcript: ["Cells", "Nucelus", "Membrane"],
+    unknown: ["nucelus"],
+  },
+  provenance: imageProvenance,
+};
+
 function serveStoredPictures() {
   vi.stubGlobal(
     "fetch",
@@ -362,7 +373,7 @@ describe(chapterMindMapWorkflow, () => {
     });
   });
 
-  it("draws the picture again when its check finds a serious mistake and replaces it", async () => {
+  it("draws the picture again when its check finds mistakes and replaces it", async () => {
     const chapter = await claimedChapter();
     const shown: (string | null)[] = [];
 
@@ -390,6 +401,29 @@ describe(chapterMindMapWorkflow, () => {
     await expect(
       prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
     ).resolves.toMatchObject({ imageUrl: second, status: "completed" });
+  });
+
+  it("draws the picture again for a single wrong word, and keeps a redraw that still has one", async () => {
+    const chapter = await claimedChapter();
+    vi.mocked(checkMindMapImage).mockResolvedValue(slipMapCheck);
+
+    await expect(chapterMindMapWorkflow({ chapterId: chapter.id })).resolves.toStrictEqual({
+      hasImage: true,
+    });
+
+    expect(generateMindMapImage).toHaveBeenCalledTimes(2);
+
+    expect(vi.mocked(generateMindMapImage).mock.calls[1]?.[0]).toMatchObject({
+      corrections: slipMapCheck.data.problems,
+    });
+
+    await expect(
+      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: expect.any(Date),
+      imageUrl: expect.any(String),
+      status: "completed",
+    });
   });
 
   it("keeps only the outline when the second picture fails its check too", async () => {

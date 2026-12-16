@@ -19,11 +19,14 @@ export type StandaloneMindMapInput = {
 
 type DrawRun = Parameters<typeof checkStandaloneMindMapStep>[0];
 
-/** One corrective redraw, then the outline alone: a picture is shown only once its words passed. */
+/**
+ * One corrective redraw for any wrong or missing word, then the outline alone when the redraw has
+ * a serious problem: a picture is shown only once its words passed.
+ */
 async function checkDrawnMap(run: DrawRun): Promise<void> {
   const first = await checkStandaloneMindMapStep(run);
 
-  if (first.passed) {
+  if (first.problems.length === 0) {
     return;
   }
 

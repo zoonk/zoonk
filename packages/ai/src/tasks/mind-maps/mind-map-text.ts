@@ -8,7 +8,7 @@ import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 const MAX_MISSING_SHARE = 0.04;
 
 /**
- * Wrong words a picture may have before it's redrawn: a slip or two (a swapped letter, a word on a
+ * Wrong words a picture may have and still be shown: a slip or two (a swapped letter, a word on a
  * sketch) still reads fine, while garbled or misspelled text shows many more.
  */
 const MAX_UNKNOWN_WORDS = 2;
