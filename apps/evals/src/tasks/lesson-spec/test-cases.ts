@@ -1141,7 +1141,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       - At least two explanations come before the first check, and the checks use only levels already taught
       - One person at most, and a town only if the idea needs it
       - Right after the first explanation, one guess predicts something learners really get wrong, its question never containing its answer and never asking for a calculation the screen before just did; the guess is followed by another explanation or worked example
-      - In this lesson about a place, the screens that teach a level show a picture of it, never the same picture twice in a row
+      - In this lesson about a place, the screens that teach a level show a picture of it, changing the highlight when the level changes
 
       ${SHARED_EXPECTATIONS}
     `,

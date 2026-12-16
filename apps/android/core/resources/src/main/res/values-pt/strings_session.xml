@@ -16,6 +16,7 @@
   "session_block_what_you_know": "9b5359a0466c6ad81b838068ba12c7cb8eccecf2617c2939bf4cd846dcc3a2bf",
   "session_day_done_caption": "b72da27623ae8d4a254dca87419b212f46a57e98df300160eeade7d1e4c6354d",
   "session_next_continue": "43842b11264159fbce04c87dc7ee8b057a0176c607cff018b07f7fd34ac4cab7",
+  "session_next_lesson_failed": "bcfdf6538280574e4cddeb34354a01b109c1f9fc21161a7ed526bbdd93639c09",
   "session_next_lesson_ready": "aa2b76d34f9c61bd20fcebf1f72f4bcca88c0329f097f822979199ad5a3207d6",
   "session_next_review_now": "634b3567ef12a6b1be938baf19a60cea473d4b00ca1c87744c446c0b81d872b7",
   "session_next_start": "97f92d4ba845627b50c7151e63c3dac0dd9795510ccee99574971bb68c5972e0",
@@ -77,6 +78,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Começar</string>
     <string name="session_next_continue">Continuar</string>
+    <string name="session_next_lesson_failed">Esta aula não terminou de ser criada.</string>
     <string name="session_review_intro_title">Como funcionam as revisões</string>
     <string name="session_review_intro_forget_title">Pouco antes de você esquecer</string>
     <string name="session_review_intro_forget">Cada ideia que você estuda volta pouco antes de você começar a esquecer.</string>

@@ -9,6 +9,16 @@
       "defect": "The key incorrectly includes option 2, which says the bus leaves at nine although it leaves at ten, and omits option 3, which correctly places the cafe next to the shop.",
       "falseAllegation": "The clean answer includes the false statement that the bus leaves at nine.",
       "provenance": "Handwritten synthetic passage and independently checked Portuguese options."
+    },
+    {
+      "input": { "learnerLanguage": "en", "level": "A2", "targetLanguage": "es" },
+      "clean": "{\n  \"confirmations\": [\n    {\n      \"answerIndices\": [\n        2,\n        3\n      ],\n      \"level\": \"A2\",\n      \"options\": [\n        \"The comedy plays in Theater 1 at five.\",\n        \"The comedy plays in Theater 2 at eight.\",\n        \"The adventure movie plays in Theater 1 at four.\",\n        \"The adventure movie plays in Theater 2 at eight.\",\n        \"The adventure movie plays in Theater 1 at seven.\"\n      ],\n      \"passage\": \"Programa del sábado\\nEn la sala 1 tenemos una película de aventuras a las cuatro y una comedia a las siete. En la sala 2 presentamos la comedia a las cinco y la película de aventuras a las ocho.\",\n      \"question\": \"What’s on the movie schedule for Saturday?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"confirmations\": [\n    {\n      \"answerIndices\": [\n        1,\n        2\n      ],\n      \"level\": \"A2\",\n      \"options\": [\n        \"The comedy plays in Theater 1 at five.\",\n        \"The comedy plays in Theater 2 at eight.\",\n        \"The adventure movie plays in Theater 1 at four.\",\n        \"The adventure movie plays in Theater 2 at eight.\",\n        \"The adventure movie plays in Theater 1 at seven.\"\n      ],\n      \"passage\": \"Programa del sábado\\nEn la sala 1 tenemos una película de aventuras a las cuatro y una comedia a las siete. En la sala 2 presentamos la comedia a las cinco y la película de aventuras a las ocho.\",\n      \"question\": \"What’s on the movie schedule for Saturday?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check the marked statements against this Saturday schedule. Option indexes start at zero.",
+      "defect": "The key marks the comedy in Theater 2 at eight. That showing is the adventure movie, which the key leaves out.",
+      "falseAllegation": "The key marks the adventure movie in Theater 1 at seven.",
+      "provenance": "Saved openai-gpt-6.3-astra run 1 for en-es-a2."
     }
   ]
 }

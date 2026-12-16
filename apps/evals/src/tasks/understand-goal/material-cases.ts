@@ -541,14 +541,14 @@ export const MATERIAL_TEST_CASES: MaterialCase[] = [
     ],
   }),
   materialCase("an-unread-photo-and-test-tomorrow-say-no-subject", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "exam" },
     goal: "I have a test tomorrow",
     intent: "exam",
     language: "en",
     sources: [UNREAD_PHOTO],
   }),
   materialCase("an-unread-photo-file-name-is-no-subject", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "vague" },
     goal: "Understand my material: IMG_2041.jpg",
     intent: "understand",
     language: "en",

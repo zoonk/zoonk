@@ -45,7 +45,7 @@ function CutoffDetail({ cutoff }: { cutoff: TargetCutoff }) {
 
   const link = (chunks: React.ReactNode) => (
     <a
-      className="hover:text-foreground underline underline-offset-2"
+      className="hover:text-foreground soft-link"
       href={cutoff.source.url}
       rel="noreferrer"
       target="_blank"
@@ -87,7 +87,7 @@ export function TargetCutoffRow({
         <ListRowTitle className="tabular-nums">
           {t("Last cut-off: {score}", { score: words.score(cutoff) })}
         </ListRowTitle>
-        <ListRowDescription className="[&_a]:underline [&_a]:underline-offset-2">
+        <ListRowDescription>
           <CutoffDetail cutoff={cutoff} />
         </ListRowDescription>
         {targetScore && (

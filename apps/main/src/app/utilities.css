@@ -1,0 +1,6 @@
+@import "./theme.css";
+@import "./sources.css";
+
+@layer utilities {
+  @tailwind utilities source(none);
+}

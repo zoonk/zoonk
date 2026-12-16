@@ -5,19 +5,23 @@ import {
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { DetailAsideSection, DetailContent, DetailLayout } from "../_components/detail-page";
+import { EnterLink } from "../_components/enter-button";
 import { PageTab, PageTabs, PageTabsColumn, PageTabsGroup } from "../_components/page-tabs";
 import { getGroupTones } from "../completed-lessons/completed-lesson-row";
 import {
   type CompletedLessonsHrefs,
   CompletedLessonsView,
+  type CompletedList,
   GroupTabs,
   showView,
   useGroupsTitle,
 } from "../completed-lessons/completed-lessons-view";
+import { useLearnRoutes } from "../learn-context";
 import { SavedLessonsView } from "../saved-lessons/saved-lessons-view";
 import {
   type LessonSaves,
@@ -112,16 +116,18 @@ export function LessonsScreen({
   filter,
   group,
   hrefs,
+  list,
   save,
   saved,
   tab,
 }: {
-  /** Newest first. */
+  /** Every lesson read this visit, including ones saved in another group. */
   completed: readonly CompletedLesson[];
   filter: CompletedLessonFilter | null;
   /** The group in the page's address, which picking one changes in place. */
   group: string | null;
   hrefs: LessonsHrefs;
+  list: CompletedList;
   save: SaveLesson;
   /** Newest save first. */
   saved: readonly SavedLesson[];
@@ -129,11 +135,11 @@ export function LessonsScreen({
   tab: LessonsTab | null;
 }) {
   const t = useExtracted();
+  const { today } = useLearnRoutes();
   const saves = useLessonSaves(save);
   const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
   const savedLessons = useSavedLessons({ completed, saved, saves });
   const current = tab ?? "completed";
-  const shownGroup = filter?.groups.find((candidate) => candidate.key === group)?.key ?? null;
   const tones = getGroupTones(filter);
   const groupsBeside = current === "completed" && filter;
 
@@ -164,7 +170,7 @@ export function LessonsScreen({
           <DetailAsideSection title={groupsTitle} titleId={GROUPS_TITLE_ID}>
             <PageTabsColumn label={groupsTitle}>
               <GroupTabs
-                current={shownGroup}
+                current={group}
                 filter={filter}
                 hrefs={hrefs.completed}
                 row
@@ -180,6 +186,16 @@ export function LessonsScreen({
       // The sidebar lists the page while it's shown, even once its last save is gone.
       bar={
         <LearnPageBar back={{ href: hrefs.back }} listed="learner" root title={t("Your lessons")} />
+      }
+      bottomBar={
+        current === "completed" &&
+        completed.length === 0 && (
+          <BottomBar>
+            <BottomBarActions>
+              <EnterLink href={today}>{t("Continue learning")}</EnterLink>
+            </BottomBarActions>
+          </BottomBar>
+        )
       }
       data-slot="lessons"
       measure="list"
@@ -211,10 +227,10 @@ export function LessonsScreen({
         {current === "completed" ? (
           <CompletedLessonsView
             filter={filter}
-            group={shownGroup}
+            group={group}
             groupsTitle={groupsTitle}
             hrefs={hrefs.completed}
-            lessons={completed}
+            list={list}
             saves={saves}
             tones={tones}
           />

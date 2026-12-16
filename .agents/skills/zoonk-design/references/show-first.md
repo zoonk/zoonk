@@ -68,10 +68,6 @@ Between the title and the main action, one line at most belongs to nothing drawn
 - **Check.** Count the [free lines](#words-belong-to-something). A sentence or a line of facts under a row's title or a number counts.
 - **Usual break.** A chip, a counter and a title stacked over the content. A caveat added under a facts line to answer a finding.
 
-## When a finding asks for more
-
-A finding that a learner can't tell something is one fact back at the top of the carrier order, which [the fix order](words.md) walks, down to a sentence that takes another one out. A screen that gained a line gets the scan again: each line was asked for by someone and the pile is nobody's.
-
 ## The sketch tool
 
 `pnpm design:sketch <file.html>` takes what goes inside `<body>`: plain HTML with the classes the app's pieces use (read the piece in `packages/ui`, `packages/learn` or `packages/player` and redraw it), since it compiles the app's `globals.css`. It writes `<file>.png`, what a phone shows of the screen, and `<file>.squint.png`, the same picture blurred until its body text can't be read: a title keeps its shape. `--help` has the rest: icons, dark mode, and `--squint <picture.png>` for any screenshot. The fragment and its pictures stay outside the repository. A sketch shows structure and hierarchy; the built screen is still judged in the running app.

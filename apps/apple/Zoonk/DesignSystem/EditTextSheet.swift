@@ -84,7 +84,6 @@ private struct EditTextSheet: View {
                   comment: "Under a field in a sheet: the text edited there didn't save"))
             }
           }
-          .listRowBackground(Color.clear)
         }
       }
       .sheetListHeight($listHeight)
@@ -129,7 +128,7 @@ private struct EditTextSheet: View {
       .lineLimit(3...8)
     } else {
       FittedTextInput(text: $editing.text, limit: editing.limit) { text, selection in
-        TextField(text: text, selection: selection) {
+        LabeledTextField(text: text, selection: selection) {
           editing.label
         }
         .textInputAutocapitalization(.sentences)

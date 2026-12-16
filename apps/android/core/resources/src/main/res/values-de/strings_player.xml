@@ -36,13 +36,8 @@
   "player_challenge_no_change": "b2ade55bc71c352251db1b1942e2c5884ea0d2f8a8204564524e55f846836694",
   "player_challenge_not_written_title": "b1e29312ca0b9b91b2d216e0e8e04d18d2efa5753c3c01f5d136e7280d36cc3e",
   "player_challenge_phase_fix": "974ff49adba61a745e5dcbea2a32eddc3d0b5332c9f6aa7689809410b05142e0",
-  "player_challenge_phase_fix_line_1": "bcffdd926a106bce82c658ad36f9f26944e1a3e6fecbe5de3cb63ef37a710fea",
   "player_challenge_phase_plan": "96f9f737a7cecfe94311dc2618ee6384814fe541b1cae4470f30c0bfded03bed",
-  "player_challenge_phase_plan_line_1": "da3dac127051d168b3d13493c79b741fb4fd899d569cf28a8682fff34867e6cd",
-  "player_challenge_phase_plan_line_2": "442bd1491426edfda60bf7cacb331bd2779b49ceb94fd6850eb0b46ff602f364",
   "player_challenge_phase_write": "42c37f36d6d595df444a0bd1f9d5921f1ebd84141643e8817b3f77e5b6fd01ab",
-  "player_challenge_phase_write_line_1": "939984b56e856b0c9f50ae4ae9e9a3f83ccc3230c437dab06fae5a28298f01e9",
-  "player_challenge_phase_write_line_2": "960027e58bfa30b92a1fdea81cb6f9afd5c20ffbf3e15058a97730f1e2449efd",
   "player_challenge_practice": "540b95f6c02ef7cb3cc846af6e9376b0afb504c3c76d72462a5e27f59399312e",
   "player_challenge_ready": "2dfd0c4b458146692e73157400a354327c0a524ee90b8a537161b9f642dcd2aa",
   "player_challenge_said": "50235ee5a1a21c272cb68d6a99bbd01f221782a77852c63b254369187ffc8e1c",
@@ -73,6 +68,7 @@
   "player_explain_answer_title": "962926d22582b87f9647ba7ebbec02bba9f5fd03e28b132b10332d05753d45cc",
   "player_explain_first": "dfc8c5d117de9cf9311bf4740baf007dfcafdcb477572b15d4571a44f34f3dee",
   "player_finish": "8d29d7d263c9b12062203bd70f7aae4928aa3774188f5281005f85e507faa516",
+  "player_first_try": "265c1ec2928808a7a048b63624ec5eb6c7d1ba125de72e9628aa39f108097957",
   "player_from_the_lesson": "594187847d9bc0f3f09dc9784d2d0855dba7f84136a4377016fae55a80bcd606",
   "player_generation_done": "bb5debf46638ffbff1820e0c80356fdd121e75009b8fbce715e3b9f96472ad1b",
   "player_get_it_ready": "da504491f4261946b625e00ca839625e96f4d44013aac47a6fe885c8903d3975",
@@ -114,16 +110,9 @@
   "player_opening_map_title": "02681086b9e195ec1739aa7a1693e856b67fad85be800e21d533db5a6dacdd64",
   "player_part_of": "ccb3655a28b23d68f37be87f308668967b2307da7b3e0a245dc67533f842d883",
   "player_phase_draw": "5fec88e9aa5ac446cf850a7f6157a14b2ee4e1df4352a39c2084ae7d62229609",
-  "player_phase_draw_line_1": "871f697a4107059734e1970417c788963141e461549caa5a35c3fe9d7ca2af91",
-  "player_phase_draw_line_2": "e9ffa7e569cd9716796eefe13ee8f685b2b3d805bf2b520b806d6852f4201063",
   "player_phase_mark": "f6f862c6253c317a45f82c3d9bb96e2f46037e7ad12d06822f7a9660a2dc74ea",
-  "player_phase_mark_line_1": "0d27ba38d8a4fbbfd01e602fe3f0bb164a635b227b3480683f72e94f539031aa",
-  "player_phase_mark_line_2": "90be2453349442e797aa322064aefb8047590ce61808c0240bc24891539b2a2d",
   "player_phase_plan": "f3d0e7f5513c7940b6c1adfb2588423f8b33c1d1fd09a7cab2470696929af38d",
-  "player_phase_plan_line_1": "448be43bc8dd92d3f596ddab46ff84fac9680390b8831c8aee2d17f650402e7b",
-  "player_phase_plan_line_2": "aeae936bb84e907e6a71e3c292c65272d75f488bba0db5f337593c6b77c78ae1",
   "player_phase_write": "4dd730910be235f2519fc214304da35bcce7a679c734d6948b89be54fa9ffbf9",
-  "player_phase_write_line": "1ae36dbe8edc8b3797b0eb01b9d7c80bc026e5a3b7add94bb950fe3d967d9e8c",
   "player_previous_screen": "29bcc4e28f777e3a808430e99667a381b78e7794545b73e89ad57444eee31f89",
   "player_progress": "05bd5c417f7881189fe2c647533fae015325811f78656c77c21ccb6804af0c87",
   "player_quick_check": "1de97b3a5521b7c4d8f7d296426b7277bea8ab0c12f45fcffbda452ead81f1db",
@@ -172,12 +161,14 @@
   "player_worked_example_steps": "ccfbc5a0f9245c1e4a0cc98432ebf1f72073fe7273b8658ce6d60cb7f090d441",
   "player_write_your_answer": "2d952ed6c44667861e45aeb60056721b76dede64560cef11e9b09791c28f4472",
   "player_writing_lesson": "c00adab6aa228221b57a1fc93693b6b81c1c9ac9281d8b3f04cca3e477292a42",
-  "player_writing_note": "b3f4037d97a27531feb752a828f79927a30a9bdc1bc32e4cb8279d6bff6d3002",
+  "player_writing_note": "a29d49b399d40881322c297322bf8bcd5d6e8101b904670cdd0cc7e7a7e89798",
   "player_your_answer": "c60ee378d46fbf537214bd96561b006cac63e856e9ab325d960873e70fa0a907",
   "player_your_example": "aff5f52871894b76fcb79920327a10d5526a842147da500c86f4d9de8a740996"
 }
 -->
 <resources>
+    <!-- Beside the fraction of pairs or steps correct before any corrections. -->
+    <string name="player_first_try">Beim ersten Versuch</string>
     <string name="player_screen_options">Seitenoptionen</string>
     <string name="player_ai_note">Mit KI erstellt. Kann Fehler enthalten.</string>
     <string name="player_know_this">Das weiß ich schon</string>
@@ -288,31 +279,16 @@ Marks the learner's answer as wrong. -->
     <string name="player_start_the_lesson">Starten</string>
     <string name="player_writing_lesson">Wir erstellen deine Lektion</string>
     <string name="player_phase_plan">Wir planen die Lektion</string>
-    <string name="player_phase_plan_line_1">Wir wählen die Inhalte aus…</string>
-    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
-    <string name="player_phase_plan_line_2">Wir überlegen, wie wir das am besten erklären…</string>
     <string name="player_phase_write">Wir erstellen die Lektion</string>
-    <string name="player_phase_write_line">Wir erstellen Seite %1$d…</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. "Ideas" are the lesson map's ideas, as in "Idea 2 of 4". -->
     <string name="player_phase_mark">Wir heben die wichtigsten Ideen hervor</string>
-    <string name="player_phase_mark_line_1">Wir unterstreichen, was am wichtigsten ist…</string>
-    <!-- Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4". -->
-    <string name="player_phase_mark_line_2">Wir ordnen jede Seite der passenden Idee zu…</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">Wir zeichnen die Bilder</string>
-    <string name="player_phase_draw_line_1">Wir zeichnen, was auf jeder Seite beschrieben wird…</string>
-    <!-- Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4". -->
-    <string name="player_phase_draw_line_2">Wir zeichnen für jede Idee ein Symbol…</string>
     <string name="player_challenge_phase_plan">Wir planen die Herausforderung</string>
-    <string name="player_challenge_phase_plan_line_1">Wir wählen die Situation aus…</string>
-    <string name="player_challenge_phase_plan_line_2">Wir planen, welche Entscheidungen dich erwarten…</string>
     <string name="player_challenge_phase_write">Wir erstellen die Herausforderung</string>
-    <string name="player_challenge_phase_write_line_1">Wir erstellen für jede Entscheidung den weiteren Verlauf…</string>
-    <string name="player_challenge_phase_write_line_2">Wir prüfen alle möglichen Verläufe…</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Wir beheben die gefundenen Probleme</string>
-    <string name="player_challenge_phase_fix_line_1">Wir überarbeiten die unstimmigen Stellen…</string>
-    <string name="player_writing_note">Das dauert ein paar Minuten und läuft weiter, auch wenn du die Seite verlässt.</string>
+    <string name="player_writing_note">Es läuft weiter, auch wenn du die Seite verlässt.</string>
     <string name="player_start_note">Wir brauchen ein paar Minuten für die Vorbereitung.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Jetzt startbereit</string>

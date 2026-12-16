@@ -197,12 +197,11 @@ struct MindMapMakerBox: View {
       }
       .layoutBlock(.card)
       .keepsOffFold()
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
       MaterialBoxNotes(composer: maker.composer)
         .listRowSeparator(.hidden)
-        .listRowInsets(.top, 4)
+        .rowInsets(.top, 4)
     }
 
     if let failure = maker.failure {

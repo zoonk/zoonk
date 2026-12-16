@@ -33,6 +33,7 @@ export type TaskProvenance = {
 };
 
 export type GenerationStep = {
+  finishReason?: string;
   model: { modelId: string; provider: string };
   providerMetadata: ProviderMetadata | undefined;
   response: { modelId: string };

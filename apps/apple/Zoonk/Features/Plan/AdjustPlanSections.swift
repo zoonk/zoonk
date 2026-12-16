@@ -23,7 +23,7 @@ struct AdjustPlanSections<Language: View>: View {
           ListRow(
             Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites")
           ) {
-            Image(systemName: "square.3.layers.3d")
+            RowSymbol("square.3.layers.3d")
           } trailing: {
             Text(verbatim: planLessonCount(bases.remainingLessons()))
           }
@@ -100,16 +100,11 @@ private struct PlanActivitiesSection: View {
         ForEach(planActivities, id: \.self) { activity in
           let isOn = !skipped.contains(activity)
 
-          ToggleChip(isOn: isOn) {
+          ToggleChip(Text(planActivityName(activity)), isOn: isOn) {
             editor.run {
               await editor.change([
                 isOn ? .skipActivities([activity]) : .restoreActivities([activity])
               ])
-            }
-          } label: {
-            HStack(spacing: 4) {
-              Image(systemName: "checkmark").opacity(isOn ? 1 : 0).accessibilityHidden(true)
-              Text(planActivityName(activity))
             }
           }
         }
@@ -275,7 +270,7 @@ private struct PlanNoToolsPath: View {
         comment:
           "A link that switches the plan to learning from examples, without installing tools."
       )
-      .underline()
+      .softLink()
       .multilineTextAlignment(.leading)
     }
     .typeStyle(.body)

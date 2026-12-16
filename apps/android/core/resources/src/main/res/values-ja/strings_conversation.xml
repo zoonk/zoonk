@@ -40,7 +40,7 @@
   "conversation_below_level": "8e50533bb3c71a54b4fd33ca91905b88f2d2b9085dae8455251815a5c2252dc5",
   "conversation_better": "8bba05c96d43bf0d433e3a61cd11e59960178cfc2541b2bb5798899e9a6649bd",
   "conversation_brain_power": "6dbd5e8cfb2c7761208a890ee7a4531069bb6b468c62968e14c32d4d5976e47c",
-  "conversation_brief_note": "ddd29d653cd73c455eda1e62d33ad0084eb2fff927ab0d6fb212bde753392b4a",
+  "conversation_brief_note": "748b5c42e2656e3348d26827bfabd16ea2576710718d323868f24c4956d2cbe7",
   "conversation_by_criterion": "328b92b3be1c8a9e3f398b2b7352f839e5dc961677cd255ad09ab9e7b6be52fa",
   "conversation_call": "ec395301a49f800108b388dc033df0c1ff47f15d12a2bb71483a7e10432d758f",
   "conversation_call_again": "99bf9ede86fc31e4b591a80228065a0f1b36d6cd0152c5e29e8bc656c62296e7",
@@ -82,7 +82,6 @@
   "conversation_estimate": "3236d616c41bc88e0dd0f24a03e43bb3362c175e90dabdbd9e93e26936bb93e8",
   "conversation_every_criterion": "278912bb5b0fc1e3b861af13c468ace14f625ee9d7868a22c472d521362b25a8",
   "conversation_exam_task_title": "5370106332e81caa6a79e0e087ef93ff4fa1bc04c26b6587f7be2c7f8e46802f",
-  "conversation_focus": "43e6d830860427c489944b59888c450723b91623b22829096fb74ca6b2c0325c",
   "conversation_get_across": "8fb90d951419a1ee36605e30a12921ced83db433f3cf66d7229ec1aa4a464a01",
   "conversation_get_ready": "86935ed1ad0d3785a130a12f3e34b8fe124c6d9858f3247eb0846b34dedbed78",
   "conversation_get_ready_description": "073baa1140be4e6b3366ef519e283e3c92b2244839a39c2f28e9e97078af8a6d",
@@ -177,7 +176,8 @@
   "conversation_type_instead": "d0e1bee0fc5c34e1060bd8e8ed037ef5490049b87bcbfc7f8bbc270e68a1f0c7",
   "conversation_type_reply": "36490644e05359e55a962a1aa51da1291424d55a6f379d8a5bb20b4eca31d0b4",
   "conversation_type_reply_hint": "bc1d2c92df9c3b8e131f6904e8006f1c04036aec4488b6dc6fea6b9aeb80ac64",
-  "conversation_typed_note": "730bd85430be76978fd6484ce149be23c623d6b937a22275276431e61e2af579",
+  "conversation_typed_fluency": "51facd5dee81b6b6f5ccd8d54f94322fceaef2ed2099419a5b14d8b7eac603c3",
+  "conversation_typed_note": "77189899f31e581840f4ffdb6d6f869c467b653a5e926049d510c12529d16543",
   "conversation_unit_challenge": "889d2e79db04e14cc9c4063976204e861394852250c0a72fe1649a62f72c6f46",
   "conversation_weekly": "fc4183f6c527046f1ba4cab8247d0614d08d30affe4fd20b3d47324cced94ef5",
   "conversation_went_well": "71db40f6e7605c67c570941b296548f7352b87615ed423657dd1fe748b778e3c",
@@ -186,18 +186,10 @@
   "conversation_wrap_up_done": "ec848ca69df1d683722682480c9e5719c0fc43dc64860000ad7d0a4bb92f40e2",
   "conversation_wrap_up_time": "b3fe1ff84380b8db828ca362b93dfa2b5deef24d36fce63c41fd9ec4c02fcad3",
   "conversation_writing_call": "9ddfd7af999ed402ce72f76ff60ae67e39d5d2744c310848de312d5b065c01ca",
-  "conversation_writing_call_line_1": "087e2e1aa8d495700b3a767bee82314c3db3a672ef65ead09df7a848ca1cd476",
-  "conversation_writing_call_line_2": "c45d20fba0ef0f677b3d25f9801db176f10f7b9579e263d76658d1163b617ffb",
-  "conversation_writing_call_line_3": "3c1b2baa9e60026711d41af422ec4f68777249f0d4392b4d07bbf20592927c33",
-  "conversation_writing_call_line_4": "109329e7ae8fb2585bb2cb9fcdf845b278e96d77098c0bf01dfd0a3bc10205ad",
   "conversation_writing_call_phase": "dddb86ec2a5bf47dcbc951249920fcc4dde12411e2024331b88e7a373a955703",
   "conversation_writing_feedback": "7a7aac9a9048e3b44aaac61b159102bc1e9c49ac80af497ccf1294fcc41a1908",
   "conversation_writing_feedback_slow": "bc904efe52a940794438916bb2d43aef156cd2d6b7a5681efe7dac36ab9b99d7",
   "conversation_writing_task": "c0167286816e609e3bb3012131804776ab505faecc22597feb976f774197bf9a",
-  "conversation_writing_task_line_1": "d43967c8ea2aa87aa7b0c56a599f4390e745d498ebcb880fbe41d3bd12054e5c",
-  "conversation_writing_task_line_2": "3092479dd12518d831a202059cc41009334251fa675cbcbe653a6d76b02fc8b1",
-  "conversation_writing_task_line_3": "e0b937621ed6925f757da67c6d3a4226fd050ee0bd78f9e6a366ec4d1242a787",
-  "conversation_writing_task_line_4": "97fda9919398e1907887d92c4c131c25a1b4d0b23e1741d5f8c062bd7a6bc0ce",
   "conversation_writing_task_phase": "0452f5c7b2c67c866f4f6c4cd079fb6e2da27d5da9eb079459295b7d36832158",
   "conversation_you_said": "2ea68e03184004820d8fb006adaaaed9798b63d0eb1a2bdbca6e47140843bdc9",
   "conversation_you_said_label": "8e5c41d5a9a39ec9a072e9621bf60a5e1e68e57f43d0ede3ca5ca5d5ff354c71",
@@ -338,10 +330,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_opens_here">30秒ほどかかります。</string>
     <string name="conversation_writing_call">会話練習の内容を作成しています</string>
     <string name="conversation_writing_call_phase">レベルに合った会話を作成しています</string>
-    <string name="conversation_writing_call_line_1">会話の相手を選んでいます…</string>
-    <string name="conversation_writing_call_line_2">相手の最初のセリフを作成しています…</string>
-    <string name="conversation_writing_call_line_3">伝える内容を選んでいます…</string>
-    <string name="conversation_writing_call_line_4">役立つフレーズを追加しています…</string>
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s・タスク%2$s／%3$s</string>
@@ -380,9 +368,9 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">%1$sに近い</string>
     <string name="conversation_below_level">%1$s未満</string>
     <string name="conversation_level_line">この評価基準では、%1$sは%2$sレベルに相当します。</string>
-    <string name="conversation_typed_note">文字で返答したため、この推定スコアには発音や話し方の評価は含まれていません。</string>
-    <string name="conversation_brief_note">話した内容が少ないため、スコアは大まかな推定です。</string>
-    <string name="conversation_focus">重点項目</string>
+    <string name="conversation_typed_fluency">すべての回答を文字で入力したため、流暢さは採点しませんでした。</string>
+    <string name="conversation_typed_note">すべての回答を文字で入力したため、発音は採点していません。</string>
+    <string name="conversation_brief_note">回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。</string>
     <string name="conversation_not_rated">評価なし</string>
     <string name="conversation_estimate">推定スコアです。公式のスコアではありません。</string>
     <string name="conversation_work_on_first">まず取り組むこと</string>
@@ -404,10 +392,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_repetition">文の復唱</string>
     <string name="conversation_writing_task">タスクを作成しています</string>
     <string name="conversation_writing_task_phase">本番に近いタスクカードを作成しています</string>
-    <string name="conversation_writing_task_line_1">新しいトピックを選んでいます…</string>
-    <string name="conversation_writing_task_line_2">カードの指示文を作成しています…</string>
-    <string name="conversation_writing_task_line_3">試験官が話す内容を準備しています…</string>
-    <string name="conversation_writing_task_line_4">役立つフレーズを追加しています…</string>
     <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">自分の意見を主張する</string>

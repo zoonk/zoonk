@@ -156,7 +156,7 @@ test.describe("Mistake practice API", () => {
         schema: mistakeListResponseSchema,
       });
 
-      expect(notebook.availability).toStrictEqual({ ready: 2 });
+      expect(notebook.availability).toStrictEqual({ ready: 2, resume: false });
       expect(notebook.data.find((entry) => entry.id === today.id)?.practiceAvailable).toBe(true);
 
       const foreignBlock = await stranger.api.get(blockPath);
@@ -463,6 +463,44 @@ test.describe("Mistake practice API", () => {
     });
 
     expect(retry).toStrictEqual(feedback);
+
+    await api.dispose();
+  });
+
+  test("remembers a lesson recap after Continue, even before the first answer", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "mistake-recap" });
+    const { goal, mistake } = await createMistakeGoal({ cause: "gap", userId });
+    const path = `/v1/me/mistake-practice?goalId=${goal.id}&includeAllFormats=true`;
+
+    const initial = await readBody({
+      response: await api.get(path),
+      schema: mistakePracticeResponseSchema,
+    });
+
+    expect(initial.practice[0]?.ideasFirst).toBe(true);
+
+    const ack = await api.post("/v1/me/mistake-practice/ideas", {
+      data: { goalId: goal.id, mistakeId: mistake.id, roundId: initial.roundId },
+    });
+
+    expect(ack.status()).toBe(204);
+
+    const resumed = await readBody({
+      response: await api.get(path),
+      schema: mistakePracticeResponseSchema,
+    });
+
+    expect(resumed).toMatchObject({
+      practice: [
+        {
+          drill: { lesson: { ideas: ["A discount comes off the price."] } },
+          ideasFirst: false,
+          mistakeId: mistake.id,
+        },
+      ],
+      progress: [],
+      roundId: initial.roundId,
+    });
 
     await api.dispose();
   });

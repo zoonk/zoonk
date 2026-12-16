@@ -18,7 +18,8 @@ class EditorRun(
     stale: Boolean = false,
     shownCode: String? = null,
 ) {
-    private var shownCode = shownCode
+    var shownCode = shownCode
+        private set
 
     var isRunning by mutableStateOf(false)
         private set
