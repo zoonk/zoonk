@@ -7,7 +7,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { buildImageReuseKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
 import { resolvePicture } from "../resolve-picture";
-import { BLANK_FRAME, drawImage } from "./draw-image";
+import { drawImage } from "./draw-image";
 import { canStorePicture } from "./picture-store";
 import { saveImageAsset } from "./save-image-asset";
 
@@ -135,11 +135,11 @@ export async function renderLibraryImage({
   alt,
   category,
   plan: { analytics, canvas, labelLanguage, language, ownerId, prompt, reuseKey, scene },
-  correctBlank,
+  corrections,
 }: Pick<LibraryImageRequest, "alt" | "category"> & {
   plan: NonNullable<Awaited<ReturnType<typeof prepareLibraryImage>>>;
-  correctBlank: boolean;
-}): Promise<LibraryPicture | "blank" | null> {
+  corrections: readonly string[];
+}): Promise<LibraryPicture | { flaw: string } | null> {
   const existing = await prisma.mediaAsset.findUnique({
     select: { id: true },
     where: { reuseKey },
@@ -151,18 +151,10 @@ export async function renderLibraryImage({
 
   const palette = getImagePalette(category);
 
-  const drawn = await drawImage({
-    analytics,
-    attempts: 1,
-    canvas,
-    language,
-    palette,
-    scene,
-    ...(correctBlank && { corrections: [BLANK_FRAME] }),
-  });
+  const drawn = await drawImage({ alt, analytics, canvas, corrections, language, palette, scene });
 
-  if (!drawn) {
-    return "blank";
+  if ("flaw" in drawn) {
+    return drawn;
   }
 
   const { data: saved, error } = await safeAsync(() =>

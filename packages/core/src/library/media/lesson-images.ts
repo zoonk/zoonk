@@ -12,12 +12,7 @@ import {
   getStepImageRequest,
 } from "./_utils/step-image-request";
 
-/** `heldForCheck`: the picture isn't shown yet, since its question is answered from it. */
-type PictureOutcome = {
-  status: "generated" | "reused";
-  mediaAssetId: string;
-  heldForCheck?: boolean;
-};
+type PictureOutcome = { status: "generated" | "reused"; mediaAssetId: string };
 
 export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 
@@ -158,13 +153,20 @@ export async function planStepImage({
       screenText: request.screenText,
       textAllowed: lesson.targetLanguage === null,
     },
-    numbered: Boolean(request.parts),
     step,
   };
 }
 
+async function isPictureKept(picture: LibraryPicture): Promise<boolean> {
+  return (await prisma.mediaAsset.count({ where: { id: picture.assetId } })) > 0;
+}
+
+/**
+ * Shows a picture once its check has ended, so no learner sees one it rejects: the check kept it,
+ * replaced it with a redraw, or took it out of use, which leaves the step's screens without one.
+ */
 export async function finishStepImage({
-  plan: { step, numbered },
+  plan: { step },
   picture,
 }: {
   plan: NonNullable<Awaited<ReturnType<typeof planStepImage>>>;
@@ -174,11 +176,11 @@ export async function finishStepImage({
     return { status: "failed" };
   }
 
-  if (numbered) {
-    return { ...toOutcome(picture), heldForCheck: true };
-  }
-
-  const { error } = await safeAsync(() => linkStepImage({ mediaAssetId: picture.assetId, step }));
+  const { error } = await safeAsync(async () =>
+    (await isPictureKept(picture))
+      ? linkStepImage({ mediaAssetId: picture.assetId, step })
+      : updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step }),
+  );
 
   if (error) {
     reportFailure("Lesson picture could not be saved", { error, key: "linkStep" });
@@ -186,31 +188,6 @@ export async function finishStepImage({
   }
 
   return toOutcome(picture);
-}
-
-/**
- * Internal workflow bridge: shows a numbered picture held for its check, which kept it or replaced
- * it with a redraw. One its check took out of use leaves the step's screens without a picture.
- */
-export async function showCheckedStepImage({
-  mediaAssetId,
-  stepId,
-}: {
-  mediaAssetId: string;
-  stepId: string;
-}): Promise<void> {
-  const [step, asset] = await Promise.all([
-    findStepForImage(stepId),
-    prisma.mediaAsset.findUnique({ select: { id: true }, where: { id: mediaAssetId } }),
-  ]);
-
-  if (!step) {
-    return;
-  }
-
-  await (asset
-    ? linkStepImage({ mediaAssetId, step })
-    : updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step }));
 }
 
 export type OptionPictureTarget = { optionId: string; stepId: string };
@@ -292,11 +269,13 @@ export async function finishStepOptionPicture({
     return { status: "failed" };
   }
 
-  const { error } = await safeAsync(() =>
-    prisma.stepOptionPicture.createMany({
-      data: { mediaAssetId: picture.assetId, optionId, stepId },
-      skipDuplicates: true,
-    }),
+  const { error } = await safeAsync(async () =>
+    (await isPictureKept(picture))
+      ? prisma.stepOptionPicture.createMany({
+          data: { mediaAssetId: picture.assetId, optionId, stepId },
+          skipDuplicates: true,
+        })
+      : prisma.step.updateMany({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } }),
   );
 
   if (error) {

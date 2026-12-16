@@ -45,7 +45,7 @@ export async function drawFixPicture({
   const palette = getImagePalette(need.category);
 
   const drawn = await drawImage({
-    attempts: 1,
+    alt: need.alt,
     canvas: "landscape",
     corrections: findings,
     language: need.language,
@@ -53,8 +53,8 @@ export async function drawFixPicture({
     scene,
   });
 
-  if (!drawn) {
-    throw new Error("The proposed picture was a blank frame.");
+  if ("flaw" in drawn) {
+    throw new Error(`The proposed picture can't be used: ${drawn.flaw}`);
   }
 
   return {

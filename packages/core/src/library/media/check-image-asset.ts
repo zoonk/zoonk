@@ -152,7 +152,7 @@ export async function planImageAssetAgain({
   return { ...data, labels: asset.scene.labels };
 }
 
-/** Throws on a blank frame, so the step drawing it retries. The redraw is stored, not yet shown. */
+/** Throws on a drawing that can't be used, so the step drawing it retries. The redraw is stored, not yet shown. */
 export async function redrawImageAsset({
   analytics,
   assetId,
@@ -167,8 +167,8 @@ export async function redrawImageAsset({
   const asset = await readAsset(assetId);
 
   const drawn = await drawImage({
+    alt: asset.alt,
     analytics,
-    attempts: 1,
     canvas: getAssetCanvas(asset),
     corrections: findings,
     language: getAssetLanguage(asset),
@@ -176,8 +176,8 @@ export async function redrawImageAsset({
     scene,
   });
 
-  if (!drawn) {
-    throw new Error(`The redraw of picture ${assetId} was a blank frame.`);
+  if ("flaw" in drawn) {
+    throw new Error(`The redraw of picture ${assetId} can't be used: ${drawn.flaw}`);
   }
 
   const file = await uploadImageFile({ image: drawn.image, ownerId: asset.ownerId });

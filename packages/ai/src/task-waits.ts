@@ -73,6 +73,7 @@ export const TASK_WAITS = {
   "language-sentence-orders": "soon",
   "lesson-activities": "soon",
   "lesson-activity-plan": "soon",
+  "lesson-diagram": "soon",
   "lesson-fix": "learner",
   "lesson-image": "soon",
   "lesson-laws": "soon",

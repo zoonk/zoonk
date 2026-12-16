@@ -17,12 +17,12 @@ export async function resolvePicture(
 
   const request = { alt: input.alt, category: input.category, plan };
 
-  const picture = await render({ ...request, correctBlank: false });
+  const picture = await render({ ...request, corrections: [] });
 
-  if (picture !== "blank") {
+  if (!picture || !("flaw" in picture)) {
     return picture;
   }
 
-  const corrected = await render({ ...request, correctBlank: true });
-  return corrected === "blank" ? null : corrected;
+  const corrected = await render({ ...request, corrections: [picture.flaw] });
+  return corrected && "flaw" in corrected ? null : corrected;
 }

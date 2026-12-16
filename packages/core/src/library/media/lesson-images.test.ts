@@ -4,6 +4,7 @@ import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 // oxlint-disable-next-line zoonk/no-current-prompt-version -- Asserts the label a new picture gets.
 import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
+import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -25,9 +26,11 @@ import {
   TEST_IMAGE_WIDTH,
   drawBlankImage,
   drawTestImage,
+  mockDiagrams,
   mockDrawnImages,
   mockImageScene,
   resetImageModels,
+  testDiagram,
   testScene,
 } from "./_test-utils/image-mocks";
 import { listLessonImageSteps, listLessonOptionPictures } from "./lesson-images";
@@ -355,6 +358,35 @@ describe(createStepImage, () => {
     });
   });
 
+  it("draws a diagram from its calculation, and again with the reason when it can't be used", async () => {
+    const lesson = await libraryLessonFixture();
+    const step = await libraryStepFixture({ content: explanation(), lessonId: lesson.id });
+
+    mockImageScene(
+      testScene({
+        focalObject: `a ${randomUUID()} number line`,
+        kind: "diagram",
+        labels: [{ target: "under the point", text: "−3" }],
+      }),
+    );
+
+    const drawSpy = mockDiagrams([testDiagram({ labels: [] }), testDiagram()]);
+
+    await expect(createStepImage({ stepId: step.id })).resolves.toMatchObject({
+      status: "generated",
+    });
+
+    expect(generateLessonImage).not.toHaveBeenCalled();
+
+    expect(drawSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ alt: image.alt, corrections: ['its labels leave out "−3"'] }),
+    );
+
+    await expect(
+      prisma.step.findUniqueOrThrow({ include: { mediaAsset: true }, where: { id: step.id } }),
+    ).resolves.toMatchObject({ mediaAsset: { height: 1024, language: "en", width: 1536 } });
+  });
+
   it("draws a blank frame once more and ships the screen without a picture after two", async () => {
     const lesson = await libraryLessonFixture();
 
@@ -568,7 +600,7 @@ describe("pictures questions are asked about", () => {
     ).resolves.toStrictEqual({ status: "none" });
   });
 
-  it("numbers a question's picture from its parts, in order, draws no words and holds it for its check", async () => {
+  it("numbers a question's picture from its parts, in order, and draws no words", async () => {
     const lesson = await libraryLessonFixture();
 
     const step = await libraryStepFixture({
@@ -588,7 +620,7 @@ describe("pictures questions are asked about", () => {
 
     const outcome = await createStepImage({ stepId: step.id });
 
-    expect(outcome).toMatchObject({ heldForCheck: true, status: "generated" });
+    expect(outcome).toMatchObject({ status: "generated" });
 
     expect(sceneSpy).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -596,11 +628,6 @@ describe("pictures questions are asked about", () => {
         textAllowed: false,
       }),
     );
-
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      mediaAssetId: null,
-      pictureAvailableAt: null,
-    });
 
     const asset = await prisma.mediaAsset.findUniqueOrThrow({
       where: { id: "mediaAssetId" in outcome ? outcome.mediaAssetId : "" },
