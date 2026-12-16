@@ -208,6 +208,27 @@ describe(lessonImagesWorkflow, () => {
     expect(checkLessonImage).toHaveBeenCalledTimes(2);
   });
 
+  it("never shows a picture whose check couldn't run, and shows it once the lesson's next run checks it", async () => {
+    const lesson = await libraryLessonFixture();
+    await markedScreens({ lessonId: lesson.id, prompts: [`lantern ${randomUUID()}`] });
+    vi.mocked(checkLessonImage).mockRejectedValue(new Error("Every checker is down"));
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
+      failed: 1,
+    });
+
+    await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
+
+    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
+    await lessonImagesWorkflow({ lessonId: lesson.id });
+
+    expect(generateLessonImage).toHaveBeenCalledOnce();
+
+    await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([
+      { mediaAssetId: expect.any(String) },
+    ]);
+  });
+
   it("leaves a numbered question without its picture when the redraw fails too, and draws it no more", async () => {
     const lesson = await libraryLessonFixture();
     const step = await numberedScreen({ lessonId: lesson.id });
@@ -332,6 +353,7 @@ describe(lessonImagesWorkflow, () => {
       mediaAssetFixture({
         prompt: describeImageScene(reusedScene),
         reuseKey: buildImageReuseKey({
+          alt: `A drawing of a ${reusedPrompt}`,
           canvas: "landscape",
           language: null,
           prompt: describeImageScene(reusedScene),

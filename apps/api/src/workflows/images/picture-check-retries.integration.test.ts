@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
+import { waitForSleep } from "@workflow/vitest";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
@@ -9,7 +10,7 @@ import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { start } from "workflow/api";
+import { getRun, start } from "workflow/api";
 import {
   BLANK_IMAGE,
   TEST_IMAGE,
@@ -195,7 +196,7 @@ describe("picture check durability", () => {
     },
   );
 
-  it("checks a picture once when a second run starts checking it while the first still is", async () => {
+  it("checks a picture once when a second run asks while the first still is, and the second waits for it", async () => {
     const asset = await mediaAssetFixture({
       checkOwedAt: new Date(),
       scene: sceneFor(`a skin section ${randomUUID()}`),
@@ -216,11 +217,15 @@ describe("picture check durability", () => {
     await checking.promise;
     const second = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
-    await expect(second.returnValue).resolves.toStrictEqual({ passed: 0, removed: 0, replaced: 0 });
+    const sleepId = await waitForSleep(second);
 
     release.resolve(null);
 
     await expect(first.returnValue).resolves.toStrictEqual({ passed: 1, removed: 0, replaced: 0 });
+
+    await getRun(second.runId).wakeUp({ correlationIds: [sleepId] });
+
+    await expect(second.returnValue).resolves.toStrictEqual({ passed: 0, removed: 0, replaced: 0 });
     expect(checkLessonImage).toHaveBeenCalledOnce();
   });
 

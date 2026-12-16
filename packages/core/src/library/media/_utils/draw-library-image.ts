@@ -115,7 +115,7 @@ export async function prepareLibraryImage({
     ownerId,
     prompt,
     reuseKey: scopeIdentityKey({
-      key: buildImageReuseKey({ canvas, language: labelLanguage, prompt }),
+      key: buildImageReuseKey({ alt: alt ?? null, canvas, language: labelLanguage, prompt }),
       ownerId,
     }),
     scene,

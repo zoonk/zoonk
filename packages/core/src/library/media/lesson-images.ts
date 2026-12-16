@@ -157,13 +157,26 @@ export async function planStepImage({
   };
 }
 
-async function isPictureKept(picture: LibraryPicture): Promise<boolean> {
-  return (await prisma.mediaAsset.count({ where: { id: picture.assetId } })) > 0;
+type PictureState = "checked" | "removed" | "unchecked";
+
+/** A check ends by clearing what the picture owes; one that rejects it for good deletes it. */
+async function getPictureState(picture: LibraryPicture): Promise<PictureState> {
+  const asset = await prisma.mediaAsset.findUnique({
+    select: { checkOwedAt: true },
+    where: { id: picture.assetId },
+  });
+
+  if (!asset) {
+    return "removed";
+  }
+
+  return asset.checkOwedAt ? "unchecked" : "checked";
 }
 
 /**
- * Shows a picture once its check has ended, so no learner sees one it rejects: the check kept it,
- * replaced it with a redraw, or took it out of use, which leaves the step's screens without one.
+ * Shows a picture only once it passed its check, so no learner sees one it rejects. One taken out
+ * of use leaves the step's screens without a picture; one whose check couldn't end is left for the
+ * lesson's next run.
  */
 export async function finishStepImage({
   plan: { step },
@@ -176,18 +189,25 @@ export async function finishStepImage({
     return { status: "failed" };
   }
 
-  const { error } = await safeAsync(async () =>
-    (await isPictureKept(picture))
-      ? linkStepImage({ mediaAssetId: picture.assetId, step })
-      : updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step }),
-  );
+  const { data: state, error } = await safeAsync(async () => {
+    const found = await getPictureState(picture);
+
+    if (found === "checked") {
+      await linkStepImage({ mediaAssetId: picture.assetId, step });
+    }
+
+    if (found === "removed") {
+      await updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step });
+    }
+
+    return found;
+  });
 
   if (error) {
     reportFailure("Lesson picture could not be saved", { error, key: "linkStep" });
-    return { status: "failed" };
   }
 
-  return toOutcome(picture);
+  return error || state === "unchecked" ? { status: "failed" } : toOutcome(picture);
 }
 
 export type OptionPictureTarget = { optionId: string; stepId: string };
@@ -269,17 +289,28 @@ export async function finishStepOptionPicture({
     return { status: "failed" };
   }
 
-  const { error } = await safeAsync(async () =>
-    (await isPictureKept(picture))
-      ? prisma.stepOptionPicture.createMany({
-          data: { mediaAssetId: picture.assetId, optionId, stepId },
-          skipDuplicates: true,
-        })
-      : prisma.step.updateMany({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } }),
-  );
+  const { data: state, error } = await safeAsync(async () => {
+    const found = await getPictureState(picture);
+
+    if (found === "checked") {
+      await prisma.stepOptionPicture.createMany({
+        data: { mediaAssetId: picture.assetId, optionId, stepId },
+        skipDuplicates: true,
+      });
+    }
+
+    if (found === "removed") {
+      await prisma.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
+    }
+
+    return found;
+  });
 
   if (error) {
     reportFailure("Lesson picture could not be saved", { error, key: "linkOption" });
+  }
+
+  if (error || state === "unchecked") {
     return { status: "failed" };
   }
 

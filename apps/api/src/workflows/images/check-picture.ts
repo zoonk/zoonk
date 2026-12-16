@@ -4,7 +4,7 @@ import {
   findOwedMediaCheckStep,
   recordFailedMediaCheckStep,
 } from "../_shared/media-check-steps";
-import { claimRunToken } from "../_shared/run-token";
+import { acquireRunToken } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   type PictureAnalytics,
@@ -91,13 +91,14 @@ async function checkOwedPicture({
 
 /**
  * Every run checking a picture holds its token, since two checks at once could each remove the
- * redraw the other just showed.
+ * redraw the other just showed. A second run waits, so a lesson that asked for the same picture
+ * shows it once the first check ends.
  */
 export async function checkPicture(input: {
   analytics?: PictureAnalytics;
   assetId: string;
 }): Promise<PictureCheckStatus> {
-  using claim = await claimRunToken(`picture-check:${input.assetId}`);
+  using claim = await acquireRunToken(`picture-check:${input.assetId}`);
 
   const owed = claim.conflict
     ? null

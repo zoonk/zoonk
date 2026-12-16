@@ -189,11 +189,17 @@ describe(buildSourceIdentityKey, () => {
 
 describe(buildImageReuseKey, () => {
   it("tells apart scenes that differ only in a sign, and each canvas and label language", () => {
-    const scene = { canvas: "landscape" as const, language: null, prompt: "A dot labeled (1, 1)" };
+    const scene = {
+      alt: "A dot at (1, 1)",
+      canvas: "landscape" as const,
+      language: null,
+      prompt: "A dot labeled (1, 1)",
+    };
 
     const key = buildImageReuseKey(scene);
 
     expect(buildImageReuseKey({ ...scene, prompt: "A dot labeled (−1, 1)" })).not.toBe(key);
+    expect(buildImageReuseKey({ ...scene, alt: "A dot at (1, 2)" })).not.toBe(key);
     expect(key).toMatch(/^image:any:/u);
     expect(buildImageReuseKey({ ...scene, language: "pt" })).not.toBe(key);
     expect(buildImageReuseKey({ ...scene, canvas: "square" })).toMatch(/^image:square:any:/u);

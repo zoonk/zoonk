@@ -65,6 +65,7 @@ async function scienceLesson(attrs?: Parameters<typeof libraryLessonFixture>[0])
 
 function stepKey(scene: ReturnType<typeof testScene>) {
   return buildImageReuseKey({
+    alt: image.alt,
     canvas: "landscape",
     language: scene.labels.length > 0 ? "en" : null,
     prompt: describeImageScene(scene),
@@ -169,7 +170,7 @@ describe(createStepImage, () => {
     expect(draw).toHaveBeenCalledOnce();
   });
 
-  it("draws and stores a new picture in the subject's palette, showing it before its model check", async () => {
+  it("draws and stores a new picture in the subject's palette", async () => {
     const lesson = await scienceLesson();
     const step = await libraryStepFixture({ content: explanation(), lessonId: lesson.id });
 

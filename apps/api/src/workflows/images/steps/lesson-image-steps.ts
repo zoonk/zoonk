@@ -30,7 +30,7 @@ async function finishStepImageStep(input: Parameters<typeof finishStepImage>[0])
   return finishStepImage(input);
 }
 
-/** A check that can't run leaves its picture usable, and the daily sweep checks it again. */
+/** A picture whose check can't run isn't shown: the daily sweep checks it again for the lesson's next run. */
 async function drawCheckedPicture(input: Parameters<typeof drawPicture>[0]) {
   const picture = await drawPicture(input);
 

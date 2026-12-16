@@ -237,7 +237,7 @@ describe(replaceImageAsset, () => {
     const [asset, lesson] = await Promise.all([
       mediaAssetFixture({
         prompt,
-        reuseKey: buildImageReuseKey({ canvas: "landscape", language: null, prompt }),
+        reuseKey: buildImageReuseKey({ alt: null, canvas: "landscape", language: null, prompt }),
         scene: original,
       }),
       libraryLessonFixture(),

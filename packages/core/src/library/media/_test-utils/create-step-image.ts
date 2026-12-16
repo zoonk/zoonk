@@ -1,4 +1,5 @@
-import { drawLibraryImage } from "../_utils/draw-library-image";
+import { prisma } from "@zoonk/db";
+import { type LibraryImageRequest, drawLibraryImage } from "../_utils/draw-library-image";
 import {
   type StepImageOutcome,
   finishStepImage,
@@ -7,13 +8,24 @@ import {
   planStepOptionPicture,
 } from "../lesson-images";
 
+/** A drawing whose check passed, as the workflow hands it over. */
+async function drawChecked(input: LibraryImageRequest) {
+  const picture = await drawLibraryImage(input);
+
+  if (picture) {
+    await prisma.mediaAsset.update({ data: { checkOwedAt: null }, where: { id: picture.assetId } });
+  }
+
+  return picture;
+}
+
 export async function createStepImage(
   input: Parameters<typeof planStepImage>[0],
 ): Promise<StepImageOutcome> {
   const plan = await planStepImage(input);
 
   return plan
-    ? finishStepImage({ picture: await drawLibraryImage(plan.input), plan })
+    ? finishStepImage({ picture: await drawChecked(plan.input), plan })
     : { status: "none" };
 }
 
@@ -23,6 +35,6 @@ export async function createStepOptionPicture(
   const plan = await planStepOptionPicture(input);
 
   return plan
-    ? finishStepOptionPicture({ picture: await drawLibraryImage(plan.input), plan })
+    ? finishStepOptionPicture({ picture: await drawChecked(plan.input), plan })
     : { status: "none" };
 }

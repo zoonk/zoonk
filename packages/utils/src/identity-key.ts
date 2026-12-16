@@ -141,7 +141,8 @@ export function buildSourceIdentityKey({
 }
 
 /**
- * The scene is hashed as written, since "(−1, 1)" and "(1, 1)" are different pictures. The style
+ * The scene and its alt are hashed as written, since "(−1, 1)" and "(1, 1)" are different pictures
+ * and a diagram is calculated from both. The style
  * isn't part of the key: a style change draws new scenes only, and redrawing stored pictures is a
  * person's call.
  */
@@ -149,14 +150,16 @@ export function buildImageReuseKey({
   canvas,
   language,
   prompt,
+  alt,
 }: {
+  alt: string | null;
   canvas: "landscape" | "square";
   language: string | null;
   prompt: string;
 }): string {
   const shape = canvas === "square" ? "square:" : "";
 
-  return `image:${shape}${language ?? "any"}:${hashText(prompt)}`;
+  return `image:${shape}${language ?? "any"}:${hashText(JSON.stringify([prompt, alt]))}`;
 }
 
 /** An exact match never crosses owners, and public search can exclude private keys. */
