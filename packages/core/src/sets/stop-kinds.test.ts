@@ -7,6 +7,7 @@ import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
 import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
+import { changeGoalPath } from "../plans/change-goal-plan";
 import { catchUpMockReplan } from "../plans/replan-after-mock";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
@@ -516,6 +517,53 @@ describe("a long task between two sets", () => {
       fullLength: true,
       sections: [{ minutes: 30, name: "Math", questions: 18 }],
     });
+  });
+
+  it("starts a mock the learner dated beside their set, and leaves the set as it was once it's done", async () => {
+    setClock();
+    const { goal } = await examGoalFixture({ plus: true, sets: 1 });
+    const before = await readNext(goal.id);
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: {
+          operations: [{ kind: "addMockTurns", turns: [{ day: null, from: "2026-09-30" }] }],
+          timeZone: SET_ZONE,
+        },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    const dated = await readNext(goal.id);
+    const turn = dated.datedMock;
+
+    if (!turn) {
+      throw new Error("Expected the dated mock beside the set");
+    }
+
+    expect(dated).toMatchObject({ nextKey: turn.key, set: { id: before.set.id } });
+    expect(turn).toMatchObject({ fullPaper: true, kind: "mock", status: "todo" });
+
+    const { opening, stop } = await startedStop({
+      goalId: goal.id,
+      setId: turn.turnId,
+      stopKey: turn.key,
+    });
+
+    const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
+
+    expect(opening).toMatchObject({ blockId: mock.blockId, kind: "mock" });
+    expect(stop).toMatchObject({ key: turn.key, status: "active" });
+    expect(mock.conditions).toMatchObject({ fullLength: true, purpose: "planned" });
+
+    await expect(
+      finishAndSettle({ blockId: mock.blockId ?? "", input: { timeZone: SET_ZONE } }),
+    ).resolves.toMatchObject({ status: "finished" });
+
+    const after = await readNext(goal.id);
+
+    expect(after.datedMock).toBeNull();
+    expect(after.set).toMatchObject({ id: before.set.id, kind: "lessons" });
   });
 
   it("moves on to the next lessons once the mock is finished, and has the path follow its result", async () => {
