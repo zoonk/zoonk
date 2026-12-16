@@ -14,23 +14,40 @@ import { type ContentFixMediaNeed } from "../media-schema";
 
 type PictureNeed = Extract<ContentFixMediaNeed, { kind: "picture" }>;
 
-export function planFixPicture(need: PictureNeed): Promise<ImageScene> {
+/** `findings` is what the check found wrong in the picture drawn before for this need. */
+export function planFixPicture({
+  findings,
+  need,
+}: {
+  findings: readonly string[];
+  need: PictureNeed;
+}): Promise<ImageScene> {
   return planLibraryImageScene({
     alt: need.alt,
     context: need.context,
+    findings,
     language: need.language,
     numberedParts: need.numberedParts,
     request: need.request,
-    textAllowed: false,
+    textAllowed: need.textAllowed,
   });
 }
 
-export async function drawFixPicture({ need, scene }: { need: PictureNeed; scene: ImageScene }) {
+export async function drawFixPicture({
+  findings,
+  need,
+  scene,
+}: {
+  findings: readonly string[];
+  need: PictureNeed;
+  scene: ImageScene;
+}) {
   const palette = getImagePalette(need.category);
 
   const drawn = await drawImage({
     attempts: 1,
     canvas: "landscape",
+    corrections: findings,
     language: need.language,
     palette,
     scene,
@@ -55,16 +72,14 @@ export async function checkFixPicture({
   drawn: Awaited<ReturnType<typeof drawFixPicture>>;
   need: PictureNeed;
   scene: ImageScene;
-}): Promise<boolean> {
-  const review = await reviewImage({
+}) {
+  return reviewImage({
     alt: need.alt ?? need.request,
     image: await readStoredFile({ url: drawn.file.url }),
     language: need.language,
     scene,
     serviceTier: chooseServiceTier({ wait: "later" }),
   });
-
-  return review.usable;
 }
 
 export async function storeFixPicture({
@@ -79,11 +94,12 @@ export async function storeFixPicture({
   scene: ImageScene;
 }) {
   const key = createHash("sha256").update(need.key).digest("hex");
+  const hasWords = !need.numberedParts?.length && scene.labels.length > 0;
 
   const { row } = await saveCheckedImageAsset({
     ...drawn,
     alt: need.alt ?? need.request,
-    language: null,
+    language: hasWords ? need.language : null,
     ownerId: null,
     prompt: describeImageScene(scene),
     reuseKey: `image:fix:${fixId}:${key}`,

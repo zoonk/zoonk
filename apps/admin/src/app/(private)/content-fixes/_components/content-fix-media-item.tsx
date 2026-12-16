@@ -51,7 +51,7 @@ export function ReviewClip({
 
 /** A new screen's picture: drawn at proposal time, so the reviewer sees it before approving. */
 function ScreenPicture({ item }: { item: MediaItem }) {
-  const { need, result } = item;
+  const { need, problems, result } = item;
   const request = need.kind === "picture" ? need.request : null;
 
   return (
@@ -77,6 +77,7 @@ function ScreenPicture({ item }: { item: MediaItem }) {
           )}
         </div>
       )}
+      {problems && problems.length > 0 && <p className="text-xs">Problem: {problems.join(" ")}</p>}
       {request && <p className="text-muted-foreground text-xs">Picture asked for: {request}</p>}
     </div>
   );
