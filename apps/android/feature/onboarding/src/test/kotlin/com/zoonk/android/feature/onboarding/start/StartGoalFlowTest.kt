@@ -60,7 +60,7 @@ import com.zoonk.android.feature.onboarding.failedDraft
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.android.feature.onboarding.readingDraft
 import com.zoonk.android.feature.onboarding.understoodDraft
-import com.zoonk.android.feature.research.uploadAllowance
+import com.zoonk.android.feature.onboarding.uploadAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator

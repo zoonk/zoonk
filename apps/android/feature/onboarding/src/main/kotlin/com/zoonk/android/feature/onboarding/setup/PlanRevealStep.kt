@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,7 +32,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyExpression
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.ListRow
@@ -156,8 +154,6 @@ internal fun ColumnScope.PlanBuilding(
         }
     }
 }
-
-internal val LocalSetupBuddy = staticCompositionLocalOf<BuddyLook?> { null }
 
 /** Main's `BuddyArt` over an onboarding title: thinking over a build that stopped, cheering over a plan that's ready. */
 @Composable
