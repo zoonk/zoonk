@@ -2753,11 +2753,6 @@ msgid "{count} of {total} events placed"
 msgstr "사건 {count}/{total}개 배치 완료"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "JFtIaa"
-msgid "Choose the event to place it in the middle of the timeline, or hold and drag it."
-msgstr "타임라인 한가운데에 놓을 이벤트를 선택하거나, 길게 눌러 끌어 옮기세요."
-
-#: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"
 msgid "Place {event} on the timeline"
 msgstr "연표에 {event} 배치하기"

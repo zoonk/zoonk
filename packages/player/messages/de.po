@@ -2753,11 +2753,6 @@ msgid "{count} of {total} events placed"
 msgstr "{count} von {total} Ereignissen platziert"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "JFtIaa"
-msgid "Choose the event to place it in the middle of the timeline, or hold and drag it."
-msgstr "Wähle ein Ereignis aus und setze es in die Mitte der Zeitleiste, oder halte es gedrückt und zieh es."
-
-#: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"
 msgid "Place {event} on the timeline"
 msgstr "{event} auf dem Zeitstrahl platzieren"
