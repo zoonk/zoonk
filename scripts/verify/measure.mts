@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+} from "@playwright/test";
 import { type Capture } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
 import { WEB_TABLE } from "./alignment-table.mts";
@@ -106,8 +111,8 @@ export function slug(path: string): string {
 }
 
 /**
- * An unmeasured load first, so the measured one's server CPU is the page's steady cost rather than
- * the first request's compiling and cache filling.
+ * An unmeasured load first, so the measured ones time the page's steady cost rather than the first
+ * request's compiling and cache filling.
  */
 export async function warmUp(target: Target, path: string) {
   const context = await target.browser.newContext({ storageState: target.storageState });
@@ -119,6 +124,34 @@ export async function warmUp(target: Target, path: string) {
   } finally {
     await context.close();
   }
+}
+
+type ServerLoad = { context: BrowserContext; serverPid: number; url: string };
+
+async function serverCpuOfLoad({ context, serverPid, url }: ServerLoad): Promise<number | null> {
+  const tab = await context.newPage();
+
+  try {
+    const before = readCpuMs(serverPid);
+    await tab.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
+    await tab.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+    const after = readCpuMs(serverPid);
+    return before === null || after === null ? null : after - before;
+  } finally {
+    await tab.close();
+  }
+}
+
+/**
+ * The server's work for the page: its document, data and prefetches. Another tab of the measured
+ * browser already holds the static files, which a CDN serves in production, and the time zone
+ * cookie, whose first write reloads a dated page. Node collects its garbage in some loads and not
+ * in others, so the lower of two loads is the page's own.
+ */
+async function measureServerCpu(load: ServerLoad): Promise<number | null> {
+  const first = await serverCpuOfLoad(load);
+  const second = await serverCpuOfLoad(load);
+  return first === null || second === null ? null : Math.min(first, second);
 }
 
 async function readLoadedPage(page: Page, traffic: Traffic) {
@@ -176,14 +209,12 @@ export async function measureLoad(
   const screencast = await recordScreencast(cdp);
 
   try {
-    const cpuBefore = target.serverPid ? readCpuMs(target.serverPid) : null;
     const workBefore = await readMainThreadMs(cdp);
     const from = Date.now();
     const url = new URL(path, target.baseUrl).toString();
     const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
     await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     const settled = await waitForQuiet(page, traffic);
-    const cpuAfter = target.serverPid ? readCpuMs(target.serverPid) : null;
     const window = { from, to: Date.now() };
     const mainThreadMs = (await readMainThreadMs(cdp)) - workBefore;
     await screencast.stop();
@@ -205,6 +236,10 @@ export async function measureLoad(
     });
 
     const appearances = await checkSchemes(page, { name, schemes });
+
+    const serverCpuMs = target.serverPid
+      ? await measureServerCpu({ context, serverPid: target.serverPid, url })
+      : null;
 
     const {
       alignment,
@@ -229,7 +264,7 @@ export async function measureLoad(
       regularContrast: appearances.regularContrast,
       requests: traffic.requests,
       rscBytes: inlineRscCharacters((await response?.text().catch(() => "")) ?? ""),
-      serverCpuMs: cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore,
+      serverCpuMs,
       settled,
       ttfbMs: responseStart >= 0 ? responseStart : null,
     };
