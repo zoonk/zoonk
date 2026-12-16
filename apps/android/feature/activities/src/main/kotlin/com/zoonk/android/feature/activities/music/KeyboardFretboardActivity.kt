@@ -42,7 +42,6 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -167,7 +166,6 @@ private fun PianoBoard(
     }
 
     PianoKeyboard(
-        modifier = Modifier.bleed(16.dp),
         label = pianoLabel(props.isChecked, pressed.map(board.spell), labels),
         marks = marks,
         nameOf = { labels.display(board.spell(it)) },

@@ -118,7 +118,7 @@ internal fun MapLabels(
             rotate(label.angle.toFloat(), pivot = center) {
                 withTransform({ scale(spot.scale.toFloat(), spot.scale.toFloat(), pivot = center) }) {
                     drawText(text, colors.surface, topLeft, drawStyle = halo)
-                    drawText(text, if (label.kind == LabelKind.Street) colors.onSurface else regionLabel, topLeft, drawStyle = Fill)
+                    drawText(text, if (label.kind == LabelKind.Street) colors.onSurfaceVariant else regionLabel, topLeft, drawStyle = Fill)
                 }
             }
         }

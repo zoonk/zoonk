@@ -87,8 +87,14 @@ fun PianoKeyboard(
     val openingMarks = remember { marks.keys }
     val density = LocalDensity.current
     val height = with(density) { KEYBOARD_HEIGHT.toDp() }
-    // As on main, a pressable black key is never narrower than its mark, however large the text.
-    val narrowest = max(MIN_TARGET, with(density) { NOTE_MARK_SIZE.toDp() } / BLACK_KEY_SHARE)
+    // At the usual text size seven keys fit a 360dp phone and a black key's mark shrinks a little to fit it, as on main.
+    // Android grows the mark less than its name, so with larger text a black key keeps room for the whole mark.
+    val narrowest =
+        if (density.fontScale > 1f) {
+            max(MIN_TARGET, (with(density) { NOTE_MARK_SIZE.toDp() } + MARK_INSET) / BLACK_KEY_SHARE)
+        } else {
+            MIN_TARGET
+        }
     val roving = rememberRovingFocus(keys.size)
     val colors = pianoColors(MaterialTheme.colorScheme)
 
@@ -147,7 +153,7 @@ fun PianoKeyboard(
     }
 }
 
-/** A black key drawn narrower than a 48dp target still takes taps across 48dp, centered on it, over the white keys beside it. */
+/** A black key drawn narrower than a 42dp target still takes taps across 42dp, centered on it, over the white keys beside it. */
 @Composable
 private fun Key(
     key: PianoKey,
@@ -187,7 +193,7 @@ private fun Key(
 
     Box(modifier.fillMaxHeight(if (key.isBlack) BLACK_KEY_HEIGHT else 1f).then(press), contentAlignment = Alignment.TopCenter) {
         Box(surface)
-        // Outside the key's clip, so a mark wider than a picture's narrow key spills over its neighbors whole, as main's does.
+        // Outside the key's clip, so the mark's ring shows whole; the mark itself shrinks to fit its key, as main's does.
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = if (key.isBlack) 6.dp else 8.dp).clearAndSetSemantics {}) {
             when {
                 mark != null -> {
@@ -198,12 +204,23 @@ private fun Key(
                         Modifier
                             .wrapContentWidth(unbounded = true)
                             .drawBehind { drawCircle(ring, size.minDimension / 2 + MARK_RING.toPx()) },
+                        maxSize = drawnWidth - MARK_INSET,
                     )
                 }
 
                 // In a mark's box, so the name stays where it is when a check marks its key.
                 key.midi % MusicNotes.OCTAVE == 0 -> {
-                    Box(Modifier.size(with(LocalDensity.current) { NOTE_MARK_SIZE.toDp() }), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.size(
+                            min(
+                                with(LocalDensity.current) {
+                                    NOTE_MARK_SIZE.toDp()
+                                },
+                                drawnWidth - MARK_INSET,
+                            ),
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Text(
                             name,
                             color = colors.label,
@@ -248,5 +265,7 @@ private const val BLACK_KEY_SHARE = 0.62f
 private const val BLACK_KEY_HEIGHT = 0.6f
 private val KEYBOARD_HEIGHT = 144.sp
 private val MARK_RING = 2.dp
+private val MARK_INSET = 4.dp
 
-private val MIN_TARGET: Dp = 48.dp
+// Main's tap width.
+private val MIN_TARGET: Dp = 42.dp

@@ -9,9 +9,10 @@ import { NoteMark, type NoteMarkKind } from "./note-mark";
 const OCTAVE = 12;
 const PERCENT = 100;
 const BLACK_KEY_SHARE = 0.62;
-// A key keeps room for its note's mark, which grows with the text size.
-const NARROWEST_WHITE_KEY_REM = 2.25;
-const TAP_WIDTH = 44;
+// A white key is one and a half marks wide, so a black key's mark stays readable as the text grows.
+const NARROWEST_WHITE_KEY_REM = 2.625;
+// Seven keys fit the card on a 360 px phone. A black key takes taps this wide too (`before:min-w-[42px]`).
+const TAP_WIDTH = 42;
 // A note's mark, ring included, fits inside its key, and an unmarked key's letter sits where its mark would.
 const MARK_BOX_CLASS = "size-[min(--spacing(7),calc(100cqw-4px))]";
 
@@ -70,7 +71,7 @@ export function PianoKeyboard({
   const isInteractive = Boolean(onPress);
 
   return (
-    <SidewaysScroll className={cn("-mx-4", className)} label={label}>
+    <SidewaysScroll className={className} label={label}>
       <div
         aria-hidden={isInteractive ? undefined : true}
         className="relative flex h-36 w-full touch-manipulation select-none"
@@ -106,7 +107,7 @@ export function PianoKeyboard({
                   "active:bg-neutral-100 motion-safe:transition-colors",
                 isInteractive &&
                   key.isBlack &&
-                  "hit-area before:min-w-[44px] active:bg-neutral-700 motion-safe:transition-colors",
+                  "hit-area before:min-w-[42px] active:bg-neutral-700 motion-safe:transition-colors",
               )}
               data-slot="piano-key"
               style={keyPosition(key, whiteCount)}

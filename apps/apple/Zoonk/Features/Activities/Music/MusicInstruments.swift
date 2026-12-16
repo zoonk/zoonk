@@ -53,15 +53,19 @@ struct NoteMark: View {
 
   let kind: NoteMarkKind
   let label: String
+  /// A key narrower than the mark shrinks it, as main's does, so it stays inside its key.
+  var maxSize: CGFloat = .infinity
 
   var body: some View {
+    let side = min(size, maxSize)
+
     Text(label)
       .typeStyle(.small.weight(.semibold).monospaced())
       .minimumScaleFactor(0.6)
       .lineLimit(1)
       .foregroundStyle(textColor)
       .padding(2)
-      .frame(width: size, height: size)
+      .frame(width: side, height: side)
       .background(fill, in: .circle)
       .overlay {
         if let border {
@@ -134,8 +138,11 @@ struct PianoKeyboard: View {
   /// Pressing a key toggles it; without it the keyboard only shows notes.
   var onPress: ((Int) -> Void)?
 
-  @ScaledMetric(relativeTo: .caption2) private var markSize = 28.0
-  private static let minimumTarget = 44.0
+  /// Main's narrowest white key, one and a half marks wide, so a black key's mark stays readable
+  /// as the text grows.
+  @ScaledMetric(relativeTo: .caption2) private var narrowestKey = 42.0
+  /// Main's tap width, so seven keys fit the card on a 360-point phone.
+  private static let minimumTarget = 42.0
   private static let blackKeyShare: CGFloat = 0.62
 
   private var midis: [Int] { Array(from...to) }
@@ -143,7 +150,7 @@ struct PianoKeyboard: View {
 
   var body: some View {
     let keyboardHeight = min(height, 220)
-    let narrowestWhiteKey = max(Self.minimumTarget, markSize / Self.blackKeyShare)
+    let narrowestWhiteKey = max(Self.minimumTarget, narrowestKey)
 
     Group {
       if onPress != nil {
@@ -172,7 +179,6 @@ struct PianoKeyboard: View {
     } action: {
       width = $0
     }
-    .padding(.horizontal, -16)
   }
 
   private func keys(width: CGFloat, height: CGFloat) -> some View {
@@ -181,7 +187,7 @@ struct PianoKeyboard: View {
     return ZStack(alignment: .topLeading) {
       HStack(spacing: 0) {
         ForEach(whiteKeys, id: \.self) { midi in
-          key(midi, isBlack: false)
+          key(midi, isBlack: false, markRoom: whiteWidth)
             .frame(width: whiteWidth)
         }
       }
@@ -192,7 +198,7 @@ struct PianoKeyboard: View {
 
         let target = onPress == nil ? blackWidth : max(Self.minimumTarget, blackWidth)
 
-        key(midi, isBlack: true, drawnWidth: blackWidth)
+        key(midi, isBlack: true, markRoom: blackWidth, drawnWidth: blackWidth)
           .frame(width: target, height: height * 0.6)
           .offset(x: CGFloat(whitesBefore) * whiteWidth - target / 2)
       }
@@ -201,7 +207,9 @@ struct PianoKeyboard: View {
   }
 
   @ViewBuilder
-  private func key(_ midi: Int, isBlack: Bool, drawnWidth: CGFloat? = nil) -> some View {
+  private func key(
+    _ midi: Int, isBlack: Bool, markRoom: CGFloat, drawnWidth: CGFloat? = nil
+  ) -> some View {
     let mark = marks[midi]
     let shape = UnevenRoundedRectangle(
       bottomLeadingRadius: isBlack ? 8 : 12, bottomTrailingRadius: isBlack ? 8 : 12,
@@ -215,7 +223,7 @@ struct PianoKeyboard: View {
         Spacer(minLength: 0)
 
         if let mark {
-          NoteMark(kind: mark, label: nameOf(midi))
+          NoteMark(kind: mark, label: nameOf(midi), maxSize: markRoom - 4)
         } else if midi % MusicNotes.octave == 0 {
           Text(nameOf(midi))
             .typeStyle(.meta.weight(.medium))

@@ -177,7 +177,7 @@ describe("lesson drawings with classic scrollbars", () => {
         key.scrollIntoView({ block: "center", inline: "center" });
         const { left, width: keyWidth, bottom } = key.getBoundingClientRect();
 
-        for (const offset of [-21, 21]) {
+        for (const offset of [-20, 20]) {
           const hit = document.elementFromPoint(left + keyWidth / 2 + offset, bottom - 12);
 
           expect(hit?.closest("button")).toBe(key);

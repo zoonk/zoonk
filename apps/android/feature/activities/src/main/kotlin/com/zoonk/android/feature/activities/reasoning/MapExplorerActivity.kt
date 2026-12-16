@@ -325,7 +325,7 @@ private fun MapDrawing(
             sea = sea,
             over = { zoom ->
                 val street = Stroke(STREET_WIDTH.toPx() / zoom, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                map.streets.forEach { drawPath(it, colors.onSurfaceVariant, style = street) }
+                map.streets.forEach { drawPath(it, colors.surface, style = street) }
             },
         )
 
@@ -536,7 +536,7 @@ private const val MAX_MAP_HEIGHT = 440.0
 private const val PIN_SPACING = 48.0
 private const val RING_ALPHA = 0.3f
 
-private val STREET_WIDTH = 2.dp
+private val STREET_WIDTH = 9.dp
 private val TRUE_SPOT = 3.5.dp
 private val RING = 4.dp
 private val PIN_SHADOW = 4.dp

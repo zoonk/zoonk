@@ -281,8 +281,8 @@ private struct MapShapes: View {
 
       for street in map.streets {
         context.stroke(
-          path(street.path), with: .color(.mutedForeground),
-          style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+          path(street.path), with: .color(Color(.systemBackground)),
+          style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
       }
 
       for inset in map.insets {
@@ -386,7 +386,7 @@ private struct MapLabels: View {
 
         labelContext.draw(
           text.foregroundStyle(
-            label.kind == .street ? Color(.foreground) : Color(.foreground).opacity(0.75)),
+            label.kind == .street ? Color.mutedForeground : Color(.foreground).opacity(0.75)),
           at: .zero)
       }
 

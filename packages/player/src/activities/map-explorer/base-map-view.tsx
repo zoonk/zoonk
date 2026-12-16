@@ -20,7 +20,7 @@ const REGION_CLASS: Record<BaseMapRegionTone, string> = {
 };
 
 const LABEL_HALO = 3;
-const STREET_WIDTH = 2;
+const STREET_WIDTH = 9;
 const TRUE_SPOT_RADIUS = 3.5;
 
 export type MapPin = {
@@ -58,7 +58,7 @@ function ExplorerShapes({ drawing, labelSpots }: Pick<MapDrawingProps, "drawing"
       insetClassName="stroke-viz-grid"
       seaClassName="fill-viz-secondary-soft"
     >
-      <g className="stroke-muted-foreground fill-none" strokeLinecap="round">
+      <g className="stroke-background fill-none" strokeLinecap="round">
         {drawing.streets.map((street) => (
           <path
             d={street.path}
@@ -95,7 +95,7 @@ function MapLabels({
             className={cn(
               "stroke-background",
               label.kind === "street"
-                ? "fill-foreground font-medium"
+                ? "fill-muted-foreground font-medium"
                 : "fill-foreground/75 font-semibold",
             )}
             style={{
