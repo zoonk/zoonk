@@ -34,6 +34,7 @@ struct TodayGoalView: View {
   @State private var examChoiceDraft: [String] = []
   @State private var answeredUpload: AnsweredUpload?
   @State private var uploadDismissal = VisitRequest<Bool>()
+  @State private var isUploadOpen = false
   /// Today stops carrying an insight once it's answered, so its card keeps it to show the answer.
   @State private var answeredInsight: MemoryInsight?
   @State private var answeredInsightIDs: Set<String> = []
@@ -65,6 +66,16 @@ struct TodayGoalView: View {
       .bottomBar(note: isBeside ? nil : barNote) {
         if !isBeside { actions }
       }
+    }
+    .sheet(isPresented: $isUploadOpen) {
+      if let uploadRequest {
+        TodayUploadRequestSheet(
+          request: uploadRequest, answer: answeredUpload, composer: uploadComposer,
+          dismissal: uploadDismissal, onAnswered: { answerUpload(uploadRequest, with: $0) })
+      }
+    }
+    .onChange(of: asksForUpload) {
+      if !asksForUpload { isUploadOpen = false }
     }
     .onAppear(perform: startVisit)
     .onChange(of: isCovered) {
@@ -248,6 +259,20 @@ struct TodayGoalView: View {
     (shownNotice ?? view.notice) == .rebuild && view.rebuild != nil
   }
 
+  private var uploadRequest: TodayView.UploadRequest? {
+    answeredUpload?.request ?? view.uploadRequest
+  }
+
+  private var asksForUpload: Bool {
+    (shownNotice ?? view.notice) == .uploadRequest && uploadRequest != nil
+      && uploadDismissal.outcome != true && answeredUpload?.isUnreadable != false
+  }
+
+  private func answerUpload(_ request: TodayView.UploadRequest, with source: AttachedSource) {
+    holdShownNotice()
+    answeredUpload = AnsweredUpload(request: request, source: source)
+  }
+
   @ViewBuilder
   private var notice: some View {
     switch shownNotice ?? view.notice {
@@ -285,13 +310,14 @@ struct TodayGoalView: View {
         goalID: view.goal.id, offer: view.focusTest, dismissal: focusTestDismissal,
         onAnswer: holdShownNotice)
     case .uploadRequest:
-      if let request = answeredUpload?.request ?? view.uploadRequest {
+      if let uploadRequest {
         TodayUploadRequestSection(
-          request: request, answer: answeredUpload, composer: uploadComposer,
+          request: uploadRequest, answer: answeredUpload, composer: uploadComposer,
           dismissal: uploadDismissal
-        ) { source in
-          holdShownNotice()
-          answeredUpload = AnsweredUpload(request: request, source: source)
+        ) {
+          isUploadOpen = true
+        } onAnswered: { source in
+          answerUpload(uploadRequest, with: source)
         } onRead: { status in
           answeredUpload?.source.readStatus = status
         }
