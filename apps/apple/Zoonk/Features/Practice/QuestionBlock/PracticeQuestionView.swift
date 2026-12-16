@@ -261,15 +261,13 @@ enum PracticeVerdict: Equatable {
 struct WorkedStepsView: View {
   let steps: [String]
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         let result = index == steps.count - 1
         HStack(alignment: .firstTextBaseline, spacing: 4) {
           if result { Text(verbatim: "✓").accessibilityHidden(true) }
-          Text(LessonRichText.typeset(step), legibility: legibilityWeight)
+          LessonRichText(step)
         }
         .typeStyle(.meta.monospacedDigit())
         .foregroundStyle(result ? Color.successText : .mutedForeground)

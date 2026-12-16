@@ -9,6 +9,7 @@ func horizontalScrollFade(for width: CGFloat) -> CGFloat { min(64, width / 4) }
 struct HorizontalScroll<Content: View>: View {
   var keyboardScroll = false
   var leadingInset: CGFloat = 0
+  var alignment: Alignment = .leading
   @ViewBuilder let content: Content
 
   @State private var visibleWidth: CGFloat = 0
@@ -27,7 +28,7 @@ struct HorizontalScroll<Content: View>: View {
   var body: some View {
     ScrollView(.horizontal) {
       content
-        .frame(minWidth: visibleWidth, alignment: .leading)
+        .frame(minWidth: visibleWidth, alignment: alignment)
     }
     .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     .scrollPosition($position)

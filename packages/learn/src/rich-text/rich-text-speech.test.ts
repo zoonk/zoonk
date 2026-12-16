@@ -1,26 +1,53 @@
 import { describe, expect, it } from "vitest";
+import { speakMath } from "./math-speech";
 import { type MathWords } from "./math-words";
+import cases from "./native-math-fixtures.json";
 import { speakRichBlocks, speakRichInline } from "./rich-text-speech";
 
 const words: MathWords = {
+  above: ({ base, value }) => `${value} above ${base}`,
+  actuarial: (value) => `${value} with a top and right rule`,
+  arrow: "right arrow",
   bar: (base) => `${base} bar`,
+  because: "because",
+  below: ({ base, value }) => `${value} below ${base}`,
+  both: "and",
+  boxed: (value) => `${value} in a box`,
+  cancelled: (value) => `${value} crossed out`,
+  ceiling: "ceiling of",
+  choose: ({ base, value }) => `${value} choose ${base}`,
   cubeRoot: (radicand) => `cube root of ${radicand}`,
   cubed: "cubed",
   dot: (base) => `${base} dot`,
+  either: "or",
+  floor: "floor of",
   fraction: ({ denominator, numerator }) => `${numerator} over ${denominator}`,
   hat: (base) => `${base} hat`,
+  modulo: "modulo",
   nthRoot: ({ index, radicand }) => `${index}th root of ${radicand}`,
+  overbrace: (value) => `brace above ${value}`,
   power: (exponent) => `to the power of ${exponent}`,
   root: (radicand) => `square root of ${radicand}`,
   squared: "squared",
   subscript: (index) => `sub ${index}`,
+  therefore: "therefore",
   tilde: (base) => `${base} tilde`,
+  underbrace: (value) => `brace below ${value}`,
+  underlined: (value) => `${value} underlined`,
+  unknown: "unknown symbol",
   vector: (base) => `vector ${base}`,
+  xor: "exclusive or",
 };
 
 function speak(text: string) {
   return speakRichInline({ text, words });
 }
+
+describe(speakMath, () => {
+  it.each(cases)("reads $latex like the native players", ({ latex, spoken }) => {
+    expect(speakMath({ latex, words })).toBe(spoken);
+  });
+});
 
 describe(speakRichInline, () => {
   it("reads lesson sentences with math the way the learner sees them", () => {
@@ -123,7 +150,7 @@ describe(speakRichInline, () => {
       "toString + x to the power of constructor",
     );
 
-    expect(speak(String.raw`$\constructor$`)).toBe("constructor");
+    expect(speak(String.raw`$\constructor$`)).toBe("unknown symbol");
   });
 
   it("reads a very long formula without running out of stack", () => {

@@ -79,6 +79,7 @@ fun LinkText(
     style: TextStyle = LocalTextStyle.current,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
     maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
     overflow: TextOverflow = TextOverflow.Clip,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
@@ -102,6 +103,7 @@ fun LinkText(
         style = style,
         inlineContent = inlineContent,
         maxLines = maxLines,
+        softWrap = softWrap,
         overflow = overflow,
         onTextLayout = {
             if (links.isNotEmpty()) layout = it
