@@ -12419,15 +12419,15 @@ msgstr "Novo objetivo"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.resWQr"
-msgid "We couldn’t start this goal. Try again."
-msgstr "A gente não conseguiu começar esse objetivo. Tente de novo."
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "Seus objetivos"
+
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.resWQr"
+msgid "We couldn’t start this goal. Try again."
+msgstr "A gente não conseguiu começar esse objetivo. Tente de novo."
 
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.eclXxO"
