@@ -26,7 +26,7 @@ export function useUndoChange({
   const editor = useReportEditorChange();
   const [isPending, startTransition] = useTransition();
   const t = useExtracted();
-  const undoFailed = useChangeSaveFailed(t("Couldn't undo. Try again."));
+  const undoFailed = useChangeSaveFailed(t("Couldn’t undo. Try again."));
   const isMounted = useStillMounted();
   const request = useSharedRequest("undo", isPending);
   const [refusedId, setRefusedId] = useSharedState<string | null>("undoRefused", null);

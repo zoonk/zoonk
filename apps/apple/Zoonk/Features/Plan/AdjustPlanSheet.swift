@@ -112,7 +112,7 @@ struct AdjustPlanSheet: View {
         Text(
           editor.undoRefused
             ? UndoRefusedLine.message
-            : LocalizedStringResource("Couldn't undo. Try again.", table: "Settings")),
+            : LocalizedStringResource("Couldn’t undo. Try again.", table: "Settings")),
         isPresented: $showsUndoNotice
       ) {}
       .reportsShownFailure(.change, when: showsUndoNotice && !editor.undoRefused)
@@ -279,7 +279,7 @@ struct PlanEditorLatestSection: View {
     case .invalid(let sentence):
       sentence
         ?? String(
-          localized: "That change doesn't fit your plan.", table: "Plan",
+          localized: "That change doesn’t fit your plan.", table: "Plan",
           comment: "Says the API refused a plan change")
     case .applied:
       nil

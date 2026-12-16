@@ -36,13 +36,13 @@ export async function getSolutionNames(locale?: string): Promise<Record<Solution
       }),
     },
     "language-learning": {
-      line: t("The language for the situations you'll be in"),
+      line: t("The language for the situations you’ll be in"),
       name: t("Language learning"),
     },
     "learn-anything": {
       line: t({
         description: "The one line under Any subject in menus and cards: what a visitor gets.",
-        message: "A course on anything you're curious about",
+        message: "A course on anything you’re curious about",
       }),
       name: t({
         description: "A page for people learning any subject out of curiosity.",
@@ -109,7 +109,7 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       name: t("Mistake review"),
     },
     "mock-exams": {
-      line: t("The real exam's sections and clock"),
+      line: t("The real exam’s sections and clock"),
       name: t({
         description:
           "The page's name, as people search for it: full practice exams timed like the real one.",
@@ -120,7 +120,7 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t({
         description:
           "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-        message: "Ask about the question you're on",
+        message: "Ask about the question you’re on",
       }),
       name: t({
         description:
@@ -148,7 +148,7 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
     "study-plan": { line: t("The next few lessons, always ready"), name: t("Study plan") },
     "study-reminders": { line: t("An email at the time you pick"), name: t("Study reminders") },
     "writing-feedback": {
-      line: t("Your essay scored by the exam's own criteria"),
+      line: t("Your essay scored by the exam’s own criteria"),
       name: t("Writing feedback"),
     },
     "your-own-material": {

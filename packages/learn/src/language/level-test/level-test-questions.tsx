@@ -79,7 +79,7 @@ function useListeningOuts(): Record<ListeningOut, string> {
     notUnderstood: t({
       description:
         "Button on a listening question, after the learner played the message: they heard it and didn't understand it.",
-      message: "I didn't understand",
+      message: "I didn’t understand",
     }),
     skip: t("Skip"),
   };

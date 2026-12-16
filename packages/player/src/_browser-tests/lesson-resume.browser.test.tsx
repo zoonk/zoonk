@@ -472,7 +472,7 @@ describe("coming back to a lesson", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect
-      .element(page.getByText("That didn't go through. Your answers are kept."))
+      .element(page.getByText("That didn’t go through. Your answers are kept."))
       .toBeVisible();
 
     await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
@@ -509,7 +509,7 @@ describe("coming back to a lesson", () => {
     firstSave.reject(new TypeError("Failed to fetch"));
 
     await expect
-      .element(page.getByRole("heading", { name: "Your lesson isn't saved yet" }))
+      .element(page.getByRole("heading", { name: "Your lesson isn’t saved yet" }))
       .toBeVisible();
 
     await expect
@@ -566,7 +566,7 @@ describe("coming back to a lesson", () => {
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
       await expect
-        .element(page.getByText("That didn't go through. Your answers are kept."))
+        .element(page.getByText("That didn’t go through. Your answers are kept."))
         .not.toBeInTheDocument();
 
       expect(checkStep).toHaveBeenCalledOnce();

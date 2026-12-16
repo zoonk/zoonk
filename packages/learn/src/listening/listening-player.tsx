@@ -40,7 +40,7 @@ function usePlaysNote({
   }
 
   if (played >= plays) {
-    return t("You've used every play. Answer from what you heard.");
+    return t("You’ve used every play. Answer from what you heard.");
   }
 
   if (played > 0) {
@@ -216,8 +216,8 @@ export function ListeningPlayer({
 
       <p aria-live="polite" className="text-muted-foreground text-sm">
         {status === "failed" &&
-          t("The recording didn't load. Check your connection and try again.")}
-        {status === "playing" && !isReview && t("Playing. It doesn't pause, like in the exam.")}
+          t("The recording didn’t load. Check your connection and try again.")}
+        {status === "playing" && !isReview && t("Playing. It doesn’t pause, like in the exam.")}
         {status !== "failed" && (status !== "playing" || isReview) && note}
       </p>
     </section>

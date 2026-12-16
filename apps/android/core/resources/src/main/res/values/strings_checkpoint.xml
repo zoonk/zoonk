@@ -3,7 +3,7 @@
     <string name="checkpoint_trickster">The Trickster</string>
     <string name="checkpoint_weekly">Challenge</string>
     <string name="checkpoint_every_answered">Every question is answered.</string>
-    <string name="checkpoint_shield">The Trickster\'s shield</string>
+    <string name="checkpoint_shield">The Trickster’s shield</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
     <plurals name="checkpoint_shield_value">
         <item quantity="one">%1$d of %2$d broken</item>
@@ -24,7 +24,7 @@
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
     <string name="checkpoint_removed_title">The questions were removed</string>
-    <string name="checkpoint_removed_detail">You hadn\'t answered any yet, so this challenge isn\'t scored. Nothing is lost.</string>
+    <string name="checkpoint_removed_detail">You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost.</string>
     <string name="checkpoint_weekly_done">Challenge done</string>
     <string name="checkpoint_beat">You beat the Trickster!</string>
     <string name="checkpoint_not_this_time">Not this time</string>

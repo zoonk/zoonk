@@ -45,7 +45,7 @@ struct TricksterShieldPlates: View {
     .accessibilityElement()
     .accessibilityLabel(
       Text(
-        "The Trickster's shield", tableName: "Practice",
+        "The Trickster’s shield", tableName: "Practice",
         comment: "Name of the meter of plates in a quiz duel: one breaks for each right answer")
     )
     .accessibilityValue(

@@ -61,7 +61,7 @@ test.describe("Written exam practice", () => {
         await other.getByRole("button", { name: "Grade answer" }).click();
 
         await expect(
-          other.getByText(/That didn't go through\. Your text is still here\./u),
+          other.getByText(/That didn’t go through\. Your text is still here\./u),
         ).toBeVisible();
 
         await expect(other.getByLabel("Your answer")).toHaveValue(DRAFT);

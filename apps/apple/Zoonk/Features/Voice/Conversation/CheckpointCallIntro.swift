@@ -119,7 +119,7 @@ struct CheckpointCallIntro: View {
   private var startFailure: LocalizedStringResource? {
     didFail
       ? LocalizedStringResource(
-        "The call didn't start. Try again in a moment.", table: "Voice")
+        "The call didn’t start. Try again in a moment.", table: "Voice")
       : nil
   }
 

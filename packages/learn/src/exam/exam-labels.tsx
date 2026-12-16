@@ -21,7 +21,7 @@ export function useExamChecklistLabel() {
       case "examTime":
         return t("When the gates close and the exam starts");
       case "sleep":
-        return t("A good night's sleep");
+        return t("A good night’s sleep");
       case "materials":
         return t("What your teacher lets you bring, like a pen or a calculator");
       default:
