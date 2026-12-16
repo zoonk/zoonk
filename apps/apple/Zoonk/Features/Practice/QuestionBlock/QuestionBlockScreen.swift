@@ -198,8 +198,8 @@ struct QuestionBlockView: View {
         }
       }
     } else if let question = run.question {
-      if run.detail.isNetScored(question) {
-        NetScoreLine(tally: run.state.netTally)
+      if let tally = run.state.netTally(in: run.detail) {
+        NetScoreLine(tally: tally)
       }
 
       if let drill = run.drill, run.drillStage == .idea, let lesson = drill.lesson {
@@ -283,13 +283,11 @@ struct QuestionBlockView: View {
     case .alreadyAnswered:
       return Self.alreadyAnswered
     case .feedback:
-      guard let question = run.question, let checked = checked(phase) else {
+      guard let checked = checked(phase) else {
         return nil
       }
 
-      let tally: String? =
-        run.detail.isNetScored(question)
-        ? (run.state.netTally.line + [run.state.netTally.spokenScore]).joinedFacts() : nil
+      let tally = run.state.netTally(in: run.detail)?.facts.map(\.text).joinedFacts()
 
       return [checked.announcement, tally].compactMap(\.self).joined(separator: "\n")
     default:
@@ -422,28 +420,38 @@ struct QuestionBlockView: View {
 }
 
 extension NetTally {
-  fileprivate var spokenScore: String {
-    let label = String(localized: "Score after wrong answers cancel right ones", table: "Practice")
-    return "\(label): \(net.formatted(.number.locale(.appLanguage)))"
-  }
+  fileprivate var facts: [FactSegments.Fact] {
+    var facts: [FactSegments.Fact] = []
+    if let scope {
+      let yes = String(localized: TrueFalseWords.label(isTrue: true, labels: scope))
+      let no = String(localized: TrueFalseWords.label(isTrue: false, labels: scope))
+      facts.append(.init(text: "\(yes)/\(no)"))
+    }
 
-  fileprivate var line: [String] {
-    [
-      right == 0
-        ? String(
-          localized: "0 right", table: "Practice",
-          comment: "A net-scored block with no right answers yet.")
-        : String(
-          localized: "\(right) right", table: "Practice",
-          locale: .appLanguage, comment: "A net-scored block's right answers so far."),
-      wrong == 0
-        ? String(
-          localized: "0 wrong", table: "Practice",
-          comment: "A net-scored block with no wrong answers yet.")
-        : String(
-          localized: "\(wrong) wrong", table: "Practice",
-          locale: .appLanguage, comment: "A net-scored block's wrong answers so far."),
-
+    return facts + [
+      .init(
+        text:
+          right == 0
+          ? String(
+            localized: "0 right", table: "Practice",
+            comment: "A net-scored block with no right answers yet.")
+          : String(
+            localized: "\(right) right", table: "Practice",
+            locale: .appLanguage, comment: "A net-scored block's right answers so far.")),
+      .init(
+        text:
+          wrong == 0
+          ? String(
+            localized: "0 wrong", table: "Practice",
+            comment: "A net-scored block with no wrong answers yet.")
+          : String(
+            localized: "\(wrong) wrong", table: "Practice",
+            locale: .appLanguage, comment: "A net-scored block's wrong answers so far.")),
+      .init(
+        text: String(
+          localized: "net \(net.formatted(.number.locale(.appLanguage)))", table: "Practice",
+          comment: "Right answers minus wrong answers in a net-scored block."),
+        color: Color(.foreground)),
     ]
   }
 }
@@ -453,23 +461,15 @@ private struct NetScoreLine: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      LabeledContent {
-        Text(tally.net, format: .number)
-          .typeStyle(.data)
-      } label: {
-        Text("Score after wrong answers cancel right ones", tableName: "Practice")
-      }
-
-      FactSegments(tally.line)
+      FactSegments(facts: tally.facts)
         .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
 
-      Text(
-        "A wrong answer cancels a right one. Not sure? Leave it blank.", tableName: "Practice"
-      )
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
+      if tally.first {
+        Text("A wrong answer cancels a right one", tableName: "Exam", comment: "Net scoring")
+          .typeStyle(.meta)
+      }
     }
+    .foregroundStyle(.mutedForeground)
     .accessibilityElement(children: .combine)
   }
 }
