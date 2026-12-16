@@ -3334,6 +3334,7 @@ msgid "First try"
 msgstr "Al primo tentativo"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "Questa domanda torna alla fine della lezione"
@@ -3385,6 +3386,11 @@ msgstr "Aiuto per questa schermata"
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "Riattiva"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "bG3ACS"
+msgid "An answer wasn’t saved."
+msgstr "Una risposta non è stata salvata."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
@@ -3627,6 +3633,11 @@ msgstr "Consenti l’accesso al microfono dalle impostazioni del browser, poi to
 msgctxt "7bAGHZ"
 msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "Non possiamo usare il tuo microfono. Controllalo, poi tocca Registra."
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Riprova a inviare"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

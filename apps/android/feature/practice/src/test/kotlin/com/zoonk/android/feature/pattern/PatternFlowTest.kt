@@ -60,7 +60,7 @@ class PatternFlowTest {
         answer("salita")
         rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
 
-        rule.onNodeWithText(appString(R.string.practice_save_error)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_not_saved)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
 
         rule.onNodeWithText(appString(R.string.pattern_got_it)).assertIsDisplayed()

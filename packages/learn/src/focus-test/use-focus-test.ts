@@ -11,8 +11,11 @@ import { answerOrRead } from "../placement-test/placement-test-phase";
 import { type TestPressed } from "../placement-test/test-offer";
 import { type TestAnalytics } from "../placement-test/use-test-analytics";
 import { useTestVisit } from "../placement-test/use-test-visit";
+import { dropSubmission, keepSubmission } from "./focus-submission";
 import { type FocusTestActions } from "./focus-test-actions";
 import { type FocusTestPhase, type QuestionPhase, toFocusTestPhase } from "./focus-test-phase";
+
+type SaveResult = boolean | typeof LEFT;
 
 const FAILED: PlacementOutcome = { status: "failed" };
 
@@ -92,6 +95,21 @@ async function finishFocusTest({
   return open?.id === sitting?.id && open?.answered === sitting?.answered ? null : current;
 }
 
+function submitAnswer(
+  actions: FocusTestActions,
+  from: QuestionPhase,
+  choice: PlacementAnswer,
+  durationMs: number,
+) {
+  keepSubmission(from, { answer: choice, durationMs });
+
+  return answerOrRead({
+    answer: actions.answer,
+    input: { answer: choice, attemptId: from.sitting.id, durationMs, itemId: from.question.itemId },
+    read: actions.get,
+  });
+}
+
 export function useFocusTest({
   actions,
   analytics,
@@ -125,22 +143,23 @@ export function useFocusTest({
   });
 
   /** Closing applies the answers; a test that still has none is only skipped, and the host moves on. */
-  const close = async (sitting?: FocusTestSitting): Promise<boolean> => {
+  const close = async (sitting?: FocusTestSitting): Promise<SaveResult> => {
     const next = await finishFocusTest({ actions, sitting });
+
+    if (next === LEFT || next === null) {
+      return next ?? false;
+    }
 
     if (next === "leave") {
       return leave();
     }
 
-    if (next && next !== LEFT) {
-      startTransition(() => setPhase(next));
-    }
-
-    return next !== null;
+    startTransition(() => setPhase(next));
+    return true;
   };
 
   /** A sitting that's over closes in the same save; if that fails, its screen holds the retry. */
-  const show = async (outcome: PlacementOutcome, fromId?: string): Promise<boolean> => {
+  const show = async (outcome: PlacementOutcome, fromId?: string): Promise<SaveResult> => {
     const next = toFocusTestPhase({ opening: false, outcome });
 
     if (next.kind !== "ended" || (fromId && next.sitting.id !== fromId)) {
@@ -157,12 +176,12 @@ export function useFocusTest({
     return closed;
   };
 
-  const start = async (): Promise<boolean> => {
+  const start = async (): Promise<SaveResult> => {
     analytics.markStarted();
     const outcome = await untilNavigation(actions.start().catch(() => FAILED));
 
     if (outcome === LEFT) {
-      return true;
+      return LEFT;
     }
 
     return outcome.status !== "failed" && show(outcome);
@@ -193,16 +212,7 @@ export function useFocusTest({
 
   const answer = (from: QuestionPhase) => (choice: PlacementAnswer, durationMs: number) =>
     run(async () => {
-      const outcome = await answerOrRead({
-        answer: actions.answer,
-        input: {
-          answer: choice,
-          attemptId: from.sitting.id,
-          durationMs,
-          itemId: from.question.itemId,
-        },
-        read: actions.get,
-      });
+      const outcome = await submitAnswer(actions, from, choice, durationMs);
 
       if (outcome === LEFT) {
         return;
@@ -213,12 +223,22 @@ export function useFocusTest({
         return;
       }
 
-      setFailed(!(await show(outcome, from.sitting.id).catch(() => false)));
+      dropSubmission(from);
+
+      if (!(await show(outcome, from.sitting.id).catch(() => false))) {
+        setFailed(true);
+      }
     });
 
   const stop = (from: QuestionPhase) =>
     run(async () => {
-      if (!(await close(from.sitting).catch(() => false))) {
+      keepSubmission(from, { stop: from.sitting.answered });
+
+      const closed = await close(from.sitting).catch(() => false);
+
+      if (closed === true) {
+        dropSubmission(from);
+      } else if (closed === false) {
         setPhase((current) => countFailure({ current, from }));
       }
     });

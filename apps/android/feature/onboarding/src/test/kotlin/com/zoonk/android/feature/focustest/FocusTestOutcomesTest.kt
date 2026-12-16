@@ -247,6 +247,9 @@ class FocusTestOutcomesTest {
             recreateWhile { vm.answer(question, picked, durationMs = 1_000) }
 
             assertEquals(1, vm.saveFailures)
+            assertEquals(picked, vm.held(question)?.answer)
+            assertEquals(1_000L, vm.held(question)?.durationMs)
+            assertEquals(null, vm.held(question.copy(sitting = question.sitting.copy(id = "next"))))
         }
 
     @Test
@@ -264,7 +267,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aStopThatFailsAfterTheTestWasLeftSaysNothingOnReturn() =
         check(fails = true) { vm ->
-            leaveWhile(vm) { vm.stop(vm.question().sitting) }
+            leaveWhile(vm) { vm.stop(vm.question()) }
 
             assertEquals(0, vm.saveFailures)
         }
@@ -272,7 +275,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aStopThatFailsWhileTheTestIsRecreatedSaysSoOnItsQuestion() =
         check(fails = true) { vm ->
-            recreateWhile { vm.stop(vm.question().sitting) }
+            recreateWhile { vm.stop(vm.question()) }
 
             assertEquals(1, vm.saveFailures)
         }

@@ -201,7 +201,8 @@ private struct HookStepView: View {
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
-        isChecked: context.result != nil,
+        isChecked: context.result?.checked == true,
+        pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
         isGuess: true
       ) { context.select(.hookGuess(optionId: $0)) }
@@ -369,7 +370,8 @@ private struct CheckStepView: View {
             picture: step.optionPictures[$0.id])
         },
         selectedId: context.answer.flatMap { if case .check(let id) = $0 { id } else { nil } },
-        isChecked: context.result != nil,
+        isChecked: context.result?.checked == true,
+        pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
         picturesPending: step.imagePending
       ) { context.select(.check(optionId: $0)) }

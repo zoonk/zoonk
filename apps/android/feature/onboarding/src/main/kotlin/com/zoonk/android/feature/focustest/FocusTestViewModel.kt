@@ -25,11 +25,28 @@ import com.zoonk.api.models.FocusTestSitting
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlanChange
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.util.UUID
 
 /** The button a save started from, which shows it's busy while the other waits. */
 internal enum class Pressed { Main, Other }
+
+@Serializable
+internal data class FocusSubmission(
+    val answer: Answer?,
+    val durationMs: Long,
+    val answered: Long,
+)
+
+private data class FailedSubmission(
+    val key: String,
+    val sent: FocusSubmission,
+    val count: Int,
+)
+
+private val FocusTestPhase.Question.draftKey get() = "focus.unsent.${sitting.id}.${item.itemId}"
 
 /** The learner's answer to the checkpoint's proposed focus, and the change as it now stands. */
 internal data class ProposalAnswer(
@@ -65,7 +82,7 @@ internal class FocusTestViewModel(
 
     /** The button whose save failed on this visit. */
     private val failure = visit.outcome<Pressed>()
-    private val saveFailure = visit.outcome<Int>()
+    private val saveFailure = visit.outcome<FailedSubmission>()
     private val askedStart = AskedStart(visit)
 
     private var savedEntered by handle.saved { false }
@@ -89,7 +106,32 @@ internal class FocusTestViewModel(
         private set
 
     /** Answers or a stop that didn't save on this visit, said on the question they came from. */
-    val saveFailures get() = saveFailure.value ?: 0
+    val saveFailures get() = saveFailure.value?.count ?: 0
+
+    fun held(question: FocusTestPhase.Question) = saveFailure.value?.takeIf { it.key == question.draftKey }?.sent
+
+    suspend fun restore(question: FocusTestPhase.Question) {
+        val asked = visit.number
+        if (busy || held(question) != null) return
+        val sent = store.openDraft(question.draftKey, FocusSubmission.serializer())?.value?.first() ?: return
+        if (!busy && sent.answered == question.sitting.answered) {
+            saveFailure.send(asked, FailedSubmission(question.draftKey, sent, 1))
+        }
+    }
+
+    fun retry(question: FocusTestPhase.Question) {
+        val sent = held(question) ?: return
+        if (sent.answer == null) stop(question) else answer(question, sent.answer, sent.durationMs)
+    }
+
+    private fun failed(
+        asked: Int,
+        question: FocusTestPhase.Question,
+        sent: FocusSubmission,
+    ) {
+        val previous = if (held(question) == null) 0 else saveFailures
+        saveFailure.send(asked, FailedSubmission(question.draftKey, sent, previous + 1))
+    }
 
     /** The proposal accepted after its numbers moved, as it now stands: the result asks again with today's. */
     var repricedProposal by mutableStateOf<PlanChange?>(null)
@@ -164,9 +206,13 @@ internal class FocusTestViewModel(
         failure.clear()
         val asked = visit.number
         viewModelScope.launch {
+            val draft = store.openDraft(question.draftKey, FocusSubmission.serializer())
+            val submission = FocusSubmission(answer, durationMs, question.sitting.answered)
+            draft?.save(submission)
             val attemptId = UUID.fromString(question.sitting.id)
             when (val sent = store.answerPlacement(goalId, question.item.itemId, tap, durationMs, attemptId)) {
                 is WriteOutcome.Done -> {
+                    draft?.replace(submission, null)
                     saveFailure.clear()
                     // A sitting that's over closes in the same save; if that fails, its screen holds the retry.
                     val ended = sent.value.placement.sittingOver()
@@ -186,8 +232,9 @@ internal class FocusTestViewModel(
                     if (current == null ||
                         (current.focusTest?.sitting?.id == question.sitting.id && current.next?.item()?.itemId == question.item.itemId)
                     ) {
-                        saveFailure.send(asked, saveFailures + 1)
+                        failed(asked, question, submission)
                     } else {
+                        draft?.replace(submission, null)
                         saveFailure.clear()
                     }
                 }
@@ -197,12 +244,20 @@ internal class FocusTestViewModel(
     }
 
     /** "Stop and use my answers": closes the sitting with what it has. */
-    fun stop(sitting: FocusTestSitting) {
+    fun stop(question: FocusTestPhase.Question) {
         if (busy) return
         answering = true
         val asked = visit.number
         viewModelScope.launch {
-            if (!close(asked, sitting)) saveFailure.send(asked, saveFailures + 1) else saveFailure.clear()
+            val draft = store.openDraft(question.draftKey, FocusSubmission.serializer())
+            val submission = FocusSubmission(null, 0, question.sitting.answered)
+            draft?.save(submission)
+            if (!close(asked, question.sitting)) {
+                failed(asked, question, submission)
+            } else {
+                draft?.replace(submission, null)
+                saveFailure.clear()
+            }
             answering = false
         }
     }

@@ -103,6 +103,13 @@ msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Terminé"
 
+#. Verdict when the learner's answer wasn't checked this time.
+#: src/_components/check-note.tsx
+#: src/_components/verdict-bar.tsx
+msgctxt "yRGkJi"
+msgid "Not checked this time"
+msgstr "Pas de vérification cette fois"
+
 #: src/_components/check-note.tsx
 msgctxt "fpDW_C"
 msgid "We couldn’t check your answer this time. Try again."
@@ -914,14 +921,20 @@ msgid "Report a problem"
 msgstr "Signaler un problème"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "Connexion perdue"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "Ça ne marche toujours pas. Tu peux revenir plus tard."
 
 #: src/_components/save-error.tsx
-msgctxt "yLJ-in"
-msgid "That didn’t go through. Your answers are kept."
-msgstr "Ça n’a pas marché. Tes réponses sont conservées."
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "Pas encore enregistré"
 
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
@@ -1344,12 +1357,6 @@ msgstr "Voici une bonne réponse"
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
 msgstr "Bonne réponse, attention à l’orthographe"
-
-#. Verdict when the learner's answer wasn't checked this time.
-#: src/_components/verdict-bar.tsx
-msgctxt "yRGkJi"
-msgid "Not checked this time"
-msgstr "Pas de vérification cette fois"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "GVY4V5"
@@ -4447,11 +4454,6 @@ msgstr "Se reconnecter"
 msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "Nous ne recevons plus de nouvelles. La préparation est peut-être toujours en cours."
-
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "Connexion perdue"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"

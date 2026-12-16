@@ -103,6 +103,13 @@ msgctxt "studyItemDone"
 msgid "Done"
 msgstr "完了"
 
+#. Verdict when the learner's answer wasn't checked this time.
+#: src/_components/check-note.tsx
+#: src/_components/verdict-bar.tsx
+msgctxt "yRGkJi"
+msgid "Not checked this time"
+msgstr "今回は答え合わせをしていません"
+
 #: src/_components/check-note.tsx
 msgctxt "fpDW_C"
 msgid "We couldn’t check your answer this time. Try again."
@@ -914,14 +921,20 @@ msgid "Report a problem"
 msgstr "問題を報告する"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "接続が切れました"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "今回も送信できませんでした。時間をおいて、また戻ってきてください。"
 
 #: src/_components/save-error.tsx
-msgctxt "yLJ-in"
-msgid "That didn’t go through. Your answers are kept."
-msgstr "送信できませんでした。回答はそのまま残っています。"
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "まだ保存されていません"
 
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
@@ -1344,12 +1357,6 @@ msgstr "回答例はこちらです"
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
 msgstr "正解です。つづりを確認しましょう"
-
-#. Verdict when the learner's answer wasn't checked this time.
-#: src/_components/verdict-bar.tsx
-msgctxt "yRGkJi"
-msgid "Not checked this time"
-msgstr "今回は答え合わせをしていません"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "GVY4V5"
@@ -4447,11 +4454,6 @@ msgstr "再接続する"
 msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "進捗状況が届かなくなりました。準備は続いているかもしれません。"
-
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "接続が切れました"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"

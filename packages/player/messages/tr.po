@@ -3334,6 +3334,7 @@ msgid "First try"
 msgstr "İlk deneme"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "Bu soru dersin sonunda tekrar karşına çıkacak"
@@ -3385,6 +3386,11 @@ msgstr "Bu ekranla ilgili yardım"
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "Yeniden aç"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "bG3ACS"
+msgid "An answer wasn’t saved."
+msgstr "Bir cevap kaydedilmedi."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
@@ -3627,6 +3633,11 @@ msgstr "Tarayıcı ayarlarından mikrofona izin ver, sonra Kaydet’e dokun."
 msgctxt "7bAGHZ"
 msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun."
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Tekrar göndermeyi dene"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

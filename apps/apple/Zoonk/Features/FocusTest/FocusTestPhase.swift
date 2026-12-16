@@ -99,3 +99,46 @@ enum FocusTestPhase: Equatable {
     return focusTest.offer == nil ? nil : .invitation(focusTest)
   }
 }
+
+struct FocusSubmission: Codable, Equatable {
+  let answer: PracticeAnswer?
+  let durationMs: Int
+  private let key: String
+  private let answered: Int
+
+  init(_ asked: FocusTestQuestion, answer: PracticeAnswer? = nil, durationMs: Int = 0) {
+    self.answer = answer
+    self.durationMs = durationMs
+    key = Self.key(asked)
+    answered = asked.sitting.answered
+  }
+
+  private static func key(_ asked: FocusTestQuestion) -> String {
+    "focus.unsent.\(asked.sitting.id).\(asked.question.itemId)"
+  }
+
+  func belongs(to asked: FocusTestQuestion) -> Bool {
+    key == Self.key(asked) && (answer != nil || answered == asked.sitting.answered)
+  }
+
+  private static func read(_ key: String) -> Self? {
+    UserDefaults.standard.data(forKey: key).flatMap {
+      try? JSONDecoder().decode(Self.self, from: $0)
+    }
+  }
+
+  static func restore(_ asked: FocusTestQuestion) -> Self? {
+    guard let saved = read(key(asked)), saved.belongs(to: asked) else { return nil }
+    return saved
+  }
+
+  func keep() {
+    if let data = try? JSONEncoder().encode(self) {
+      UserDefaults.standard.set(data, forKey: key)
+    }
+  }
+
+  func drop() {
+    if Self.read(key) == self { UserDefaults.standard.removeObject(forKey: key) }
+  }
+}

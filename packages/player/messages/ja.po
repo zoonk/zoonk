@@ -3334,6 +3334,7 @@ msgid "First try"
 msgstr "初回"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "この問題はレッスンの最後にもう一度出てきます"
@@ -3385,6 +3386,11 @@ msgstr "この画面のヘルプ"
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "再開する"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "bG3ACS"
+msgid "An answer wasn’t saved."
+msgstr "答えを保存できませんでした。"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
@@ -3627,6 +3633,11 @@ msgstr "ブラウザの設定でマイクの使用を許可してから、「録
 msgctxt "7bAGHZ"
 msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "マイクを使用できません。マイクを確認してから、「録音」をタップしてください。"
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "もう一度送信する"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"
