@@ -138,9 +138,9 @@ async function loadSize({
   facts,
   goal,
   now,
-  readMockPaper,
+  readBlueprint,
   set,
-}: Pick<NextContext, "facts" | "goal" | "now" | "readMockPaper"> & {
+}: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & {
   blocks: Promise<Map<string, StopBlock>>;
   set: ShownSet;
 }): Promise<StopContext["size"]> {
@@ -152,9 +152,9 @@ async function loadSize({
       (block && readBlockPayload(block).checkpoint?.mockIdentity)?.day ??
       deferredDay({ facts, number: set.number });
 
-    const { identity, minutes, number, questions, requested, summary, title } = await (readMockPaper
-      ? readMockPaper(day)
-      : loadMockPaper({ day, goal }));
+    const { identity, minutes, number, questions, requested, summary, title } = await loadMockPaper(
+      { day, goal, known: { blueprint: readBlueprint?.(), picks: facts.settings } },
+    );
 
     return {
       minutes,
@@ -172,7 +172,7 @@ async function loadSize({
 
   if (set.kind === "test") {
     const tests = facts.sets.filter((past) => past.kind === "test" && past.finishedAt).length;
-    const test = await buildTopicTest({ facts, goal, now });
+    const test = await buildTopicTest({ facts, goal, now, readBlueprint });
 
     return {
       minutes: test?.estimatedMinutes ?? null,
@@ -182,7 +182,7 @@ async function loadSize({
   }
 
   if (set.kind === "essay") {
-    const task = await loadEssayTask({ facts, goal });
+    const task = await loadEssayTask({ facts, goal, readBlueprint });
     return { minutes: task?.minutes ?? null, number: null, questions: null };
   }
 
@@ -195,7 +195,7 @@ export async function toStopViews({
   facts,
   goal,
   now,
-  readMockPaper,
+  readBlueprint,
   set,
 }: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
   const loaded = loadStopBlocks({ client, goal, set });
@@ -203,7 +203,7 @@ export async function toStopViews({
   const [lessons, blocks, size, holds] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
     loaded,
-    loadSize({ blocks: loaded, facts, goal, now, readMockPaper, set }),
+    loadSize({ blocks: loaded, facts, goal, now, readBlueprint, set }),
     loadLessonHolds({
       client,
       goal,

@@ -3,7 +3,8 @@ import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal
 import { Link } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getMenu } from "@/lib/menu";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
+import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { ResumeGoalBar } from "@zoonk/learn/journey/resume-goal-bar";
@@ -17,12 +18,9 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { FlagIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { loadTodayPractice } from "./today-view";
 
 export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
-  const t = await getExtracted();
-  const list = await listCurrentUserGoalPaths();
-  const goal = list?.goals.find((item) => item.id === list.activeGoalId);
+  const [t, goal] = await Promise.all([getExtracted(), getCurrentGoal()]);
 
   if (goal?.status === "completed") {
     return (
@@ -44,7 +42,7 @@ export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
 
   const [buddy, practice] = await Promise.all([
     getLearnerBuddy(),
-    goal?.status === "paused" ? loadTodayPractice(goal.id) : null,
+    goal?.status === "paused" ? getActiveGoalPractice(goal.id) : null,
   ]);
 
   return (

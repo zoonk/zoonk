@@ -46,7 +46,7 @@ export async function loadMockPaper({
 }: {
   day?: number | null;
   goal: Goal;
-  known?: { blueprint: Promise<LearnerExamBlueprint | null>; picks: ExamPicks };
+  known?: { blueprint?: Promise<LearnerExamBlueprint | null>; picks: ExamPicks };
 }) {
   const [facts, finished] = await Promise.all([
     loadExamFacts(goal, known),
