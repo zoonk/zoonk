@@ -6,6 +6,7 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 
 - A question in a list of common questions (an FAQ) is the reader asking about themselves: word it in the first person, the way your language's other FAQ questions ask (“Can I trust lessons made by AI?”, “What do I get if I subscribe?”), never as a question put to the reader. A language that asks these without a subject keeps doing so.
 - A button's or link's label is as short as the English and says nothing the English doesn't: no added subject, possessive or detail, and no verb when the English has none (“New goal” stays a noun). The language's form for buttons applies to the verb the English has.
+- Keep “choose”, “pick” and “press” usable with a keyboard, mouse or touch. Avoid translating them as “tap” or “click”. When the instruction names a button, match its translated label.
 - Use “…” for ellipses. Avoid em dashes.
 - Put a no-break space before every “·”, the English one or one you add, so the dot never starts a line or sits alone on one. A language that writes its separator without spaces, such as Japanese “・”, needs none.
 

@@ -567,7 +567,7 @@ private struct FillBlankView: View {
             comment:
               "The numbered gap in a fill-in-the-blank sentence, read by screen readers.")
           : Text(
-            "Blank \(index + 1): \(word). Tap to remove.", tableName: "Player",
+            "Blank \(index + 1): \(word). Remove.", tableName: "Player",
             comment:
               "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it."
           )
@@ -734,6 +734,7 @@ struct ArrangeWordsView: View {
             CheckedWord(word: word, isRight: marks[position])
           }
           .buttonStyle(.plain)
+          .accessibilityLabel(placedWord(word, at: position), isEnabled: !context.isLocked)
           .accessibilityFocused($focus, equals: .placed(position))
         } else {
           Button {
@@ -744,6 +745,7 @@ struct ArrangeWordsView: View {
           .buttonStyle(.outline)
           .tint(.primary)
           .disabled(context.isLocked)
+          .accessibilityLabel(placedWord(word, at: position), isEnabled: !context.isLocked)
           .accessibilityFocused($focus, equals: .placed(position))
         }
       }
@@ -768,6 +770,12 @@ struct ArrangeWordsView: View {
         .accessibilityFocused($focus, equals: .tile(index))
       }
     }
+  }
+
+  private func placedWord(_ word: String, at position: Int) -> Text {
+    Text(
+      "Position \(position + 1): \(word). Remove.", tableName: "Player",
+      comment: "A word the learner can remove from the sentence, read by VoiceOver.")
   }
 
   /// The removed word's button goes away, so VoiceOver moves to the next placed word, else the

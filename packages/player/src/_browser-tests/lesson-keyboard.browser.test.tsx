@@ -81,7 +81,7 @@ function bankWord(index: number) {
 function placedWord(position: number, word: string) {
   return page
     .getByRole("group", { name: "Your answer" })
-    .getByRole("button", { exact: true, name: `Position ${position}: ${word}. Tap to remove.` });
+    .getByRole("button", { exact: true, name: `Position ${position}: ${word}. Remove.` });
 }
 
 function pressWithScreenReader(target: Locator) {
@@ -603,7 +603,7 @@ describe("lesson by keyboard", () => {
 
       await expect.element(check).toHaveFocus();
 
-      await pressEnterOn(page.getByRole("button", { name: "Blank 1: orbit. Tap to remove." }));
+      await pressEnterOn(page.getByRole("button", { name: "Blank 1: orbit. Remove." }));
 
       await expect.element(bankTile("orbit")).toHaveFocus();
     });

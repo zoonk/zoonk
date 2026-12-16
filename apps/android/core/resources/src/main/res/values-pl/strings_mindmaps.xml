@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "3b6230a55bebf0d27d933a98b18a2042a4c1240c1fb24faf4f152f57e46d0406",
   "mindmaps_save_named": "9ecaa39034c751d7977bfe69b6dd9207e05365f2eb46c1193858c754718d258d",
   "mindmaps_saved": "0b1651086bee40a6c62d45612f314495430124043b40184601d3c32b93ea69c0",
-  "mindmaps_saved_empty": "3994a3a7522678e66d0139093ee554ec73ad84d5699cc904a23d2d4867063be9",
+  "mindmaps_saved_empty": "539dcdb95a6b4cbb7361223cbebb0509dc982d25108d702469e0833dda11d013",
   "mindmaps_saved_named": "93f25ad688a5b816448f4593fe7192bb98391fd7924ea5a96071925b8ebf85ca",
   "mindmaps_saved_state": "7180933fee43376ccf22d2180055a4e1039445af3fb989a1edb6c00f560a4628",
   "mindmaps_share": "831544d460e6fcb6716f7c4cf011e24ab1009daada2daea15e4873308c91c2b7",
@@ -237,7 +237,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Pokaż wszystkie %1$s</string>
     <string name="mindmaps_lessons_empty">Nie ma jeszcze map myśli z lekcji. Każda lekcja kończy się taką mapą.</string>
-    <string name="mindmaps_saved_empty">Aby zapisać tu mapę, stuknij na niej ikonę zakładki.</string>
+    <string name="mindmaps_saved_empty">Użyj zakładki na mapie, aby zachować ją tutaj.</string>
     <string name="mindmaps_no_longer_available">Już niedostępne</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Usuń</string>

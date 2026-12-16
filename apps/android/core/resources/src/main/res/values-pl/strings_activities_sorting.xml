@@ -9,8 +9,7 @@
   "activities_sorting_cause_picked": "ac9ed1beba66de429a4d6beb927f97e786b8c9d4b790d97c0d12df3dc349e420",
   "activities_sorting_causes_and_effects": "dd2af3dd13332cccdea58b83b51ab2d3dca9c4be6cc89881160ed1304dd16d04",
   "activities_sorting_checked_group": "fdef4dda1983a2e343b4ed46c4ccc4e5bfc2f2da5bdae1fed1b2dc0b8f8de1ca",
-  "activities_sorting_drag_onto_timeline": "c4c9da6be8f91e850f19333f177e382de40f00acfff5b24d38842c506a303d23",
-  "activities_sorting_drag_steps": "55948fa8065d63f51485e0918cab7d2b2e97e9c3d789f24e693434562130a925",
+  "activities_sorting_drag_steps": "51344a506218e9a2ee1ecd6a7828d7c885e7593ad4fd1e4b23bd9688f239dde1",
   "activities_sorting_events_placed": "2dc2639019569ab2aa57b85233170b4d40e6d3ca56b36daf4bf492ed946aa225",
   "activities_sorting_every_spot_named": "4bbebd5652bbd37de635a3336a88d5b9a8081feea7b93ab420ea1ee6d018df91",
   "activities_sorting_gap_between": "47bf86cfeee97e8cebeb5febb3883e18ac995144ed210e15df64ef7876e42bdb",
@@ -49,7 +48,7 @@
   "activities_sorting_step_where_you_had_it": "7a7973b34894e124f33aab11d1348f8b10e5b596ce84c741ea884f351084cd2f",
   "activities_sorting_step_you_had_it_at": "99e19bf6fd864db1f1c77825fbf842c71671528649111d6b500888230a9a613c",
   "activities_sorting_steps_in_your_order": "e08956625b880696afd2fa1a09f0ac788595e201caf628cccd4b635ab49dd534",
-  "activities_sorting_tap_a_name": "e9622e15a1cb680b114bd025898bc6bf83734b733a12a21ab7204200e19e81e3",
+  "activities_sorting_tap_a_name": "70873da8277540953c82e0bf1cb83b3199c0a1d66fa120fd237cd6587df5175b",
   "activities_sorting_time_between": "482bd381023941e4b6f1e5f9ac67bcdfd0b763069c6ce84a505d0078574c2579",
   "activities_sorting_timeline_from": "5107ea0d6239f962812e6b37e3ed0135e24c0ed52e9671695bed46e30380ab4e",
   "activities_sorting_took_back": "037e20baeeb51df34d661070528f9871c3f81ce5e79a951d006a977241e67bdf",
@@ -106,7 +105,7 @@
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">Element „%1$s” należy do grupy: %2$s.</string>
     <string name="activities_sorting_steps_in_your_order">Kroki w twojej kolejności</string>
-    <string name="activities_sorting_drag_steps">Przytrzymaj i przeciągnij kroki, aby je uporządkować.</string>
+    <string name="activities_sorting_drag_steps">Ułóż kroki we właściwej kolejności.</string>
     <string name="activities_sorting_right_order">Poprawna kolejność</string>
     <string name="activities_sorting_you_had_it_at">U ciebie na miejscu %1$d</string>
     <string name="activities_sorting_step_where_you_had_it">Krok %1$d, według twojej kolejności:</string>
@@ -151,7 +150,6 @@
         <item quantity="other">Umieszczono %1$d wydarzenia spośród %2$d</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">Umieść na osi czasu: %1$s</string>
-    <string name="activities_sorting_drag_onto_timeline">Dotknij, aby umieścić, lub przytrzymaj i przeciągnij na oś czasu.</string>
     <string name="activities_sorting_show_real_dates">Pokaż rzeczywiste daty</string>
     <string name="activities_sorting_time_between">Czas między datami</string>
     <!-- An exact gap in years, like "66 years". -->
@@ -173,8 +171,8 @@
     <string name="activities_sorting_timeline_from">Oś czasu od %1$s do %2$s.</string>
     <string name="activities_sorting_name_on_spot">%1$s w miejscu %2$s.</string>
     <string name="activities_sorting_name_taken_off">Usunięto: %1$s.</string>
-    <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">Dotknij nazwy dla miejsca %1$d lub przytrzymaj ją i przeciągnij na dowolne miejsce.</string>
+    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
+    <string name="activities_sorting_tap_a_name">Wybierz nazwę dla miejsca %1$d albo przytrzymaj ją i przeciągnij na dowolne miejsce.</string>
     <string name="activities_sorting_every_spot_named">Każde miejsce ma nazwę. Wybierz miejsce, aby ją zmienić.</string>
     <string name="activities_sorting_names">Nazwy</string>
     <string name="activities_sorting_names_left_over">Pozostałe nazwy</string>

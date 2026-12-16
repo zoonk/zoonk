@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_drag_corner": "17dda8c3829d715d8da0bc8be71835ce529a72600ac2524d249a1032d98de9b0",
+  "activities_geometry_badge_drag_corner": "f8dd94282b01f0ed1bdc51ad832f5b559d159ddc154a659498ef204c67d81acb",
   "activities_geometry_badge_move_curve": "d73c34ffb9571e09dcdd0acf031ae1f93a2e3cc6eb8977de29af0c267b5977ab",
   "activities_geometry_badge_turn_it": "30bb6c57d7f8bfd8e64ac86bbbaf63d146249fb01cd719468dc8a15b8188e7ed",
   "activities_geometry_board_angles": "3982d9cdba603089997ac8ad3998b6458ce78d2df9e8e2bd9962fa7f967b5762",
@@ -76,7 +76,7 @@
   "activities_geometry_molecule_remove": "320f2d066f481a7d3be3cc924442bd8608ee084683d7635f83c73e506776f27f",
   "activities_geometry_molecule_remove_selected": "6602e4573f230134711ccc5bafbae1c1ce07a9ce6d4ea2d548e1f8dc13561e0a",
   "activities_geometry_molecule_removed": "bd1a12baf1d862ad85bfa7a1620157e6c00185a995215a770d2a38605089b2b8",
-  "activities_geometry_molecule_select_hint": "064a0156f090115a9f5b43030935f6ae09d406909ab46cc787277549f2522eba",
+  "activities_geometry_molecule_select_hint": "57ad463dc376e2a0d1b2e34d970d823df646bd48150345eee4f69ce1941e9900",
   "activities_geometry_molecule_selected": "43b8af6a7260f5ff874a22d9b718a686a721a2ae499e94a7b8644d893395acc3",
   "activities_geometry_molecule_selected_hint": "bf3feffb0c0eed20bc4d7a8daf42d2acf719655f353003d3b551e29aa2efe334",
   "activities_geometry_molecule_single_bond": "37b2bd9acafdec09594364ff80527c439664e31e3d5239affa33c1b5f4acad07",
@@ -109,7 +109,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">tanımsız</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Bir köşeyi sürükle</string>
+    <string name="activities_geometry_badge_drag_corner">Bir köşeyi taşı</string>
     <string name="activities_geometry_board_corner">%1$s köşesi</string>
     <string name="activities_geometry_board_corner_value">%1$s, %2$s noktasında. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
@@ -178,7 +178,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Her atomun tüm bağları tamam.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç.</string>
-    <string name="activities_geometry_molecule_select_hint">Seçmek için bir atoma dokun.</string>
+    <string name="activities_geometry_molecule_select_hint">Bir atom seç.</string>
     <string name="activities_geometry_molecule_added">%1$s eklendi.</string>
     <string name="activities_geometry_molecule_added_bonded">%1$s eklendi ve %2$s atomuna bağlandı.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

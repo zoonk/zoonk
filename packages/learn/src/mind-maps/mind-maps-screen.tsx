@@ -151,7 +151,7 @@ function SavedTab({ hrefs, library }: TabProps) {
   if (rows.length === 0) {
     return (
       <div className="flex flex-col gap-8">
-        <EmptyTab>{t("Tap the bookmark on a map to keep it here.")}</EmptyTab>
+        <EmptyTab>{t("Use the bookmark on a map to keep it here.")}</EmptyTab>
         <BookmarkHint kind="map" />
       </div>
     );

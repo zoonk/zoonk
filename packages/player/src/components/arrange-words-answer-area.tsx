@@ -65,7 +65,7 @@ export function PlacedWordTile({
       return t("{item}. {result}.", { item: label, result });
     }
 
-    return t("Position {position}: {item}. Tap to remove.", {
+    return t("Position {position}: {item}. Remove.", {
       item: label,
       position: String(position + 1),
     });

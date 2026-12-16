@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "6384ba5dca3461f7831baf542af819aeae84a2a21923c3bf0b52de88dff3e99f",
   "mindmaps_save_named": "f56183b17f95b26d6f3588f32601497321ceb6606394580082779e802cfb276a",
   "mindmaps_saved": "3f2087db0d86094b81688e8803cec93d627fe3d470f10fa9a98f730ebd3014ec",
-  "mindmaps_saved_empty": "51f97280ab1308fcfc155ace3cf26c55ca3d2a364c4a259aba475cf5fbb6a2e4",
+  "mindmaps_saved_empty": "6986e6bfd6574eeadb122b55f1f4d951d039e607ad878dc0f01125821bd7901a",
   "mindmaps_saved_named": "cd7b7051c71789f85e9a2395b313c71f4890e0df3aff18d838645b88702d8a53",
   "mindmaps_saved_state": "c3acaadec4d094f61f1f228e53774f8d4ce2767a72af44c7de0ce819643f5b32",
   "mindmaps_share": "8d88eb7ae4c70700ccc3c38aa8cf098ccee784d73ad735c7ebd9c4628221ed32",
@@ -225,7 +225,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Alle %1$s anzeigen</string>
     <string name="mindmaps_lessons_empty">Noch keine Mindmaps zu Lektionen. Jede Lektion endet mit einer.</string>
-    <string name="mindmaps_saved_empty">Tippe auf das Lesezeichen einer Mindmap, um sie hier zu speichern.</string>
+    <string name="mindmaps_saved_empty">Speichere eine Mindmap hier mit dem Lesezeichen.</string>
     <string name="mindmaps_no_longer_available">Nicht mehr verfügbar</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Entfernen</string>

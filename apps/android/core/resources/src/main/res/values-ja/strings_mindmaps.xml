@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "d6dfed8c27fd4f1e1c0fdb77f9ce40a50d28bbf62d10090c26646580ff1e86a5",
   "mindmaps_save_named": "33e73ff6a32df00a76f5ad90344faa288bc4226aeb0d1da5ea539e9c6f88ceda",
   "mindmaps_saved": "94bb487abd006eede8dd8525985e40e6dbbc107fff9cd735212b9518a87a839b",
-  "mindmaps_saved_empty": "e69d6bae5c5922c929ed3e717931f60f57464ed9eec335d5781d3d22b8845689",
+  "mindmaps_saved_empty": "00a41e5796a9cba84058d80d2959d10bc88615a03d43a838d52d9042503b9e22",
   "mindmaps_saved_named": "ebd0899466cd4b8e2a022191827a906c8ddd40ac21505190fcc57c08a56dcc08",
   "mindmaps_saved_state": "14114ba00a4ed1dd4df7b36bc471030e326a777a615e171ef6c7907c235e45c1",
   "mindmaps_share": "33175ef1daeda6981b7f6c2205954b432416784c90617687adf61dacb4d95ea2",
@@ -219,7 +219,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">全%1$s件を表示する</string>
     <string name="mindmaps_lessons_empty">レッスンのマインドマップはまだありません。各レッスンの最後に表示されます。</string>
-    <string name="mindmaps_saved_empty">マップのブックマークをタップすると、ここに保存できます。</string>
+    <string name="mindmaps_saved_empty">マップのブックマークを使うと、ここに保存できます。</string>
     <string name="mindmaps_no_longer_available">利用できなくなりました</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">保存を解除する</string>
