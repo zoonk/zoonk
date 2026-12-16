@@ -918,6 +918,31 @@
 }
 
 /*
+ * On Pricing a reader with a session has already started, so "Subscribe" is their filled action
+ * and the goal box's button is outlined. The session hint is set before the first paint.
+ */
+.st-pricing:where([data-signed-in] *) .st-bar-go {
+  --button-variant: outline;
+  border-color: color-mix(in oklch, var(--st-ink) 13%, transparent);
+  background: transparent;
+  color: var(--st-ink);
+  box-shadow: none;
+
+  &:hover {
+    background: color-mix(in oklch, var(--st-ink) 6%, transparent);
+  }
+
+  & [data-slot="shortcut-kbd"] {
+    background: color-mix(in oklch, var(--st-ink) 8%, transparent);
+    color: var(--st-ink);
+  }
+
+  @media (prefers-contrast: more) {
+    border-color: var(--st-ink);
+  }
+}
+
+/*
  * A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. Under
  * 64rem the page's column stops at 640px, so a tablet's bar stacks like a phone's.
  */
