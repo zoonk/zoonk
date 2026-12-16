@@ -50,6 +50,7 @@ import com.zoonk.android.feature.onboarding.goalLimitGateWords
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.LevelChoiceList
+import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.onboarding.start.CreateAccountButton
@@ -63,7 +64,9 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
@@ -83,6 +86,11 @@ fun CourseStartScreen(
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val summary by app.learnerSummary.summary.collectShown()
     val retryScope = rememberCoroutineScope()
+    if (!session.isResolved) {
+        app.catalog.course[route.courseId].collectShown()
+        PageScaffold(onBack = navigator::back) { padding -> PageLoading(Modifier.padding(padding)) }
+        return
+    }
     if (session is SessionState.SignedIn && summary.value == null) {
         when (summary) {
             is LoadState.Failed -> LoadFailedMessage(onRetry = { retryScope.launch { app.learnerSummary.summary.refresh() } })
@@ -107,7 +115,7 @@ fun CourseStartScreen(
     )
 }
 
-/** Opening it creates nothing: only Build my plan starts the course, and a course a goal already follows opens that goal. */
+/** Opening it creates nothing: only submitting starts the course, and a course a goal already follows opens that goal. */
 @Composable
 internal fun CourseStartScreen(
     route: AppRoute.CourseStart,
@@ -143,6 +151,7 @@ internal fun CourseStartScreen(
     }
 
     PageScaffold(
+        columnWidth = SETUP_COLUMN_WIDTH,
         onBack = navigator::back,
         actions = {
             if (!signedIn) TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
@@ -205,7 +214,7 @@ private fun CourseStartForm(
     val course = detail.course
     val chapter = detail.chapters.find { it.id.toString() == chapterId && it.lessonCount > 0 }
     val planned = chapter?.let { detail.chapters.drop(detail.chapters.indexOf(it)) } ?: detail.chapters
-    // A cap whose day came while the page is open gives the choices and Build my plan back; the server decides again.
+    // A cap whose day came while the page is open gives the choices and Continue back; the server decides again.
     val limit =
         ((vm.failure as? CourseStartFailure.Limit)?.reason ?: upFront.takeIf { vm.failure == null })
             ?.takeUnless { GoalError.Limit(it).lifted() }
@@ -218,7 +227,11 @@ private fun CourseStartForm(
         CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked })
 
         if (!blocked) {
-            if (chapter != null) PlanPreview(planned) else LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick)
+            if (chapter != null) {
+                PlanPreview(planned)
+            } else {
+                LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
+            }
         }
 
         // The heading says why; the bar holds only the way on (main's `CourseStartBlockedAction`).
@@ -249,22 +262,24 @@ private fun CourseStartForm(
             }
             if (!blocked) {
                 val starting = stringResource(R.string.onboarding_course_starting)
-                Button(
-                    busy = vm.isStarting,
-                    onClick = start,
-                    modifier =
-                        Modifier.fillMaxWidth().semantics {
-                            liveRegion = LiveRegionMode.Polite
-                            if (vm.isStarting) stateDescription = starting
-                        },
-                    enabled = chapter != null || vm.level != null,
-                ) { Text(stringResource(R.string.onboarding_course_build)) }
+                TaskActions { main ->
+                    Button(
+                        busy = vm.isStarting,
+                        onClick = start,
+                        modifier =
+                            main.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                                if (vm.isStarting) stateDescription = starting
+                            },
+                        enabled = chapter != null || vm.level != null,
+                    ) { Text(stringResource(R.string.onboarding_continue)) }
+                }
                 if (!signedIn && vm.failure == null) {
                     Text(
                         stringResource(R.string.onboarding_course_start_free),
                         modifier = Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                        textAlign = if (isWideBar()) TextAlign.End else TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

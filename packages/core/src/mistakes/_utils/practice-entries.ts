@@ -10,20 +10,27 @@ import { mockMistakeWhere } from "./mock-practice";
 import { openVisibleMistakeWhere } from "./visible-mistake";
 
 export async function loadPracticeEntries({
+  mistakeIds,
   includeAllFormats,
   mockId,
   skillIds,
   userId,
 }: {
+  mistakeIds?: string[];
   includeAllFormats?: boolean;
   mockId?: string;
   skillIds: string[] | null;
   userId: string;
 }) {
+  if (mistakeIds?.length === 0) {
+    return [];
+  }
+
   const mistakes = await prisma.mistake.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     where: {
       ...openVisibleMistakeWhere,
+      ...(mistakeIds && { id: { in: mistakeIds } }),
       ...(mockId && (await mockMistakeWhere({ mockId, userId }))),
       ...(skillIds && { skillId: { in: skillIds } }),
       userId,

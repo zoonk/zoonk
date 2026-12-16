@@ -2,15 +2,11 @@ package com.zoonk.android.feature.mindmaps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,7 +16,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -65,8 +60,10 @@ import com.zoonk.android.ui.components.fitSide
 import com.zoonk.android.ui.components.panZoom
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
+import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.models.ChapterMindMap
 import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.MindMapImage
@@ -194,71 +191,51 @@ internal fun MindMapViewer(
     var asText by rememberSaveable { mutableStateOf(false) }
     val image = map.image
 
-    BoxWithConstraints {
-        val outlineBeside = image != null && maxWidth >= OUTLINE_BESIDE_FROM
-        val textOnly = asText && !outlineBeside
-
-        TaskScaffold(
-            onClose = onClose,
-            modifier = Modifier.onKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.Escape && true.also { onClose() } },
-            title = { LessonTitle(map.title) },
-            actions = {
-                if (image != null && !outlineBeside) AsTextToggle(asText, onToggle = { asText = !asText })
-                if (onBookmark != null) MapBookmark(map.saved, onBookmark)
-                if (onSave != null) {
-                    IconButton(onClick = onSave) {
-                        Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.mindmaps_download))
-                    }
+    TaskScaffold(
+        onClose = onClose,
+        modifier = Modifier.onKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.Escape && true.also { onClose() } },
+        title = { LessonTitle(map.title) },
+        aside = image?.let { TaskAside { MindMapOutlineText(map.outline) } },
+        actions = {
+            if (image != null && !taskAsideBeside()) AsTextToggle(asText, onToggle = { asText = !asText })
+            if (onBookmark != null) MapBookmark(map.saved, onBookmark)
+            if (onSave != null) {
+                IconButton(onClick = onSave) {
+                    Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.mindmaps_download))
                 }
-            },
-        ) { padding ->
-            KeyFocus()
-            if (image == null || textOnly) {
-                OutlineOnly(map, noted = image == null && !map.drawing, Modifier.fillMaxSize().padding(padding))
-            } else {
-                Row(Modifier.fillMaxSize().padding(padding)) {
-                    Column(Modifier.weight(1f).fillMaxHeight()) {
-                        ZoomFrame(
-                            map = map,
-                            image = image,
-                            outlineShown = outlineBeside,
-                            view = { view },
-                            onView = { view = it },
-                            frame = { frame },
-                            onFrame = { frame = it },
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                        )
-                        BeforeFold { beforeFold ->
-                            ZoomControls(
-                                scale = view.scale,
-                                canFit = !view.isFitted,
-                                onZoomOut = { view = view.zoomedOut(frame) },
-                                onFit = { view = PanZoom.FIT },
-                                onZoomIn = { view = view.zoomedIn(frame) },
-                                modifier = beforeFold,
-                            )
-                        }
-                    }
-
-                    if (outlineBeside) {
-                        VerticalDivider()
-                        MindMapOutlineText(
-                            outline = map.outline,
-                            modifier =
-                                Modifier
-                                    .width(OUTLINE_WIDTH)
-                                    .fillMaxHeight()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(24.dp),
-                        )
-                    }
+            }
+        },
+    ) { padding ->
+        KeyFocus()
+        if (image == null || (asText && !taskAsideBeside())) {
+            OutlineOnly(map, noted = image == null && !map.drawing, Modifier.fillMaxSize().padding(padding))
+        } else {
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                ZoomFrame(
+                    map = map,
+                    image = image,
+                    outlineShown = taskAsideBeside(),
+                    view = { view },
+                    onView = { view = it },
+                    frame = { frame },
+                    onFrame = { frame = it },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+                BeforeFold { beforeFold ->
+                    ZoomControls(
+                        scale = view.scale,
+                        canFit = !view.isFitted,
+                        onZoomOut = { view = view.zoomedOut(frame) },
+                        onFit = { view = PanZoom.FIT },
+                        onZoomIn = { view = view.zoomedIn(frame) },
+                        modifier = beforeFold,
+                    )
                 }
             }
         }
     }
 }
 
-/** Main's "As text" switch, an icon that stays filled while the words show, so the bar keeps its room for the title. */
 @Composable
 private fun AsTextToggle(
     asText: Boolean,
@@ -286,18 +263,20 @@ private fun OutlineOnly(
 ) {
     Box(modifier.verticalScroll(rememberScrollState())) {
         BeforeFold { beforeFold ->
-            Column(
-                beforeFold.widthIn(max = DETAIL_PAGE_WIDTH).padding(pagePadding()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                if (noted) {
-                    Text(
-                        stringResource(R.string.mindmaps_as_text_note),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+            Box(beforeFold.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Column(
+                    Modifier.widthIn(max = DETAIL_PAGE_WIDTH).padding(pagePadding()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    if (noted) {
+                        Text(
+                            stringResource(R.string.mindmaps_as_text_note),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    MindMapOutlineText(map.outline)
                 }
-                MindMapOutlineText(map.outline)
             }
         }
     }
@@ -346,7 +325,3 @@ private fun ZoomFrame(
         }
     }
 }
-
-/** Main's aside from 72rem, as wide as the app's asides. */
-private val OUTLINE_BESIDE_FROM = 840.dp
-private val OUTLINE_WIDTH = 320.dp

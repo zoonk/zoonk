@@ -70,7 +70,7 @@ export function PlanTopEnd() {
 
 /** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
 export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
-  const { plan } = usePlanScreen();
+  const { goal, plan } = usePlanScreen();
 
   if (standing?.kind === "preparation" && standing.forExam) {
     return (
@@ -78,6 +78,10 @@ export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
         <MeterFill className="bg-success" share={standing.preparation.value} />
       </Meter>
     );
+  }
+
+  if (goal.kind === "exam") {
+    return null;
   }
 
   const parts = getPhaseParts(listWalkedPhases(plan.phases));

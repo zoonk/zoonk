@@ -7,7 +7,7 @@ import {
   renderHelpLink,
 } from "@/components/public/public-disclosure";
 import { QuestionsHeading } from "@/components/public/questions-heading";
-import { Link } from "@/i18n/navigation";
+import { LegalLink } from "@/i18n/navigation";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
@@ -21,9 +21,9 @@ const PLUS_QUESTIONS_ID = "plus-questions";
 
 function renderFairUseLink(chunks: ReactNode) {
   return (
-    <Link className={DISCLOSURE_LINK_CLASS} href="/terms#fair-use">
+    <LegalLink className={DISCLOSURE_LINK_CLASS} href="/terms#fair-use">
       {chunks}
-    </Link>
+    </LegalLink>
   );
 }
 

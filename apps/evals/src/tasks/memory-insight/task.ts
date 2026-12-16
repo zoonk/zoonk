@@ -103,7 +103,7 @@ export const memoryInsightTask: Task<
     first: "cost",
     reads: "A learner reads their daily insight",
     reason: "One short call per active learner per day, so the cheapest capable model",
-    waits: "Prepared ahead in a workflow, before a learner needs it",
+    waits: "The daily follow-up runs after study and Today shows the tip when ready",
   },
   score: scoreMemoryInsight,
   testCases: TEST_CASES,

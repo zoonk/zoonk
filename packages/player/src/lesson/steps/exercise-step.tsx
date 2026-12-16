@@ -142,7 +142,7 @@ export function ExerciseStepView({
         />
       );
     case "matchColumns":
-      return <MatchColumnsStep {...shared} />;
+      return <MatchColumnsStep {...shared} revealed={Boolean(result && !answer)} />;
     case "multipleChoice":
       return <MultipleChoiceStep {...shared} result={stepResult} />;
     case "reading":

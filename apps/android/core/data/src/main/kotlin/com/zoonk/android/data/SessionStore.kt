@@ -62,6 +62,8 @@ data class StoredSession(
 )
 
 sealed interface SessionState {
+    val isResolved: Boolean get() = this is SignedIn || this is SignedOut
+
     data object Restoring : SessionState
 
     /** [sessionEnded] when the API refused the session rather than the learner signing out. */
@@ -154,6 +156,7 @@ class SessionStore(
         asGuest: Boolean = false,
         obtain: suspend (current: AuthenticatedSession?) -> String,
     ): SignInResult {
+        if (asGuest && state.value !is SessionState.SignedOut) return SignInResult.Obsolete
         val started = current
         val wasGuest = isGuest
         val token: String

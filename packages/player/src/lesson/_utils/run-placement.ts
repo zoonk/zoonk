@@ -1,3 +1,5 @@
+import { mergeLessonPlaces } from "@zoonk/core/lesson-player/lesson-place";
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import {
   type LessonPlayerAction,
@@ -15,7 +17,6 @@ import {
   requeueRetries,
   resumeLesson,
 } from "./lesson-resume";
-import { pickKeys } from "./records";
 import { restorePicturedSteps } from "./restore-pictured-steps";
 import { undoSkip } from "./today-skips";
 
@@ -31,15 +32,11 @@ function isSameProgress(a: Record<string, boolean>, b: Record<string, boolean>):
   );
 }
 
-/** A guess is never sent, so only this page knows it. */
-function getGuessIds(state: LessonPlayerState): string[] {
-  return Object.keys(state.results).filter((id) => {
-    const step = state.steps[id];
-    return step !== undefined && !isAnswerableStep(step);
-  });
-}
-
-function resumeFrom(state: LessonPlayerState, answers: LessonRunAnswers): LessonPlayerState {
+function resumeFrom(
+  state: LessonPlayerState,
+  answers: LessonRunAnswers,
+  place?: LessonPlace,
+): LessonPlayerState {
   const fresh = createInitialState({
     hasMap: state.hasMap,
     id: state.lessonId,
@@ -53,29 +50,27 @@ function resumeFrom(state: LessonPlayerState, answers: LessonRunAnswers): Lesson
     unavailableStepIds: state.unavailableStepIds,
   };
 
+  const skipped = skippedWritingStepIds.filter((id) => !state.results[id]);
+
   const available = {
     ...fresh,
-    queue: fresh.queue.filter(
-      (id) => ![...unavailableStepIds, ...skippedWritingStepIds].includes(id),
-    ),
+    queue: fresh.queue.filter((id) => ![...unavailableStepIds, ...skipped].includes(id)),
   };
 
   if (available.queue.length === 0) {
     return state;
   }
 
-  const resumedLesson = resumeLesson(available, answers);
-  const guessIds = getGuessIds(state);
+  const resumedLesson = resumeLesson(available, answers, place);
 
   const resumed = {
     ...resumedLesson,
     actedOn: state.actedOn,
-    answers: { ...pickKeys(state.answers, guessIds), ...resumedLesson.answers },
     engaged: state.engaged,
-    results: { ...pickKeys(state.results, guessIds), ...resumedLesson.results },
+    localPlace: state.localPlace,
     rounds: state.rounds,
     run: state.run,
-    skippedWritingStepIds,
+    skippedWritingStepIds: [...skipped, ...resumedLesson.skippedWritingStepIds],
     unavailableStepIds,
     unsavedAnswers: state.unsavedAnswers,
   };
@@ -139,11 +134,15 @@ export function startRun(
   );
 
   if (state.engaged) {
-    return mergeUntouched(started, answers);
+    return mergeUntouched(started, answers, action.place);
   }
 
-  if (!isSameProgress(state.firstVerdicts, getRunVerdicts(answers))) {
-    return resumeFrom(started, answers);
+  if (
+    action.place ||
+    state.resumedPlace ||
+    !isSameProgress(state.firstVerdicts, getRunVerdicts(answers))
+  ) {
+    return resumeFrom(started, answers, action.place);
   }
 
   return placeRetries(refreshAnswers(started, answers), answers);
@@ -170,7 +169,22 @@ export function placeUnsent(
   state: LessonPlayerState,
   action: Extract<LessonPlayerAction, { type: "unsentPlaced" }>,
 ): LessonPlayerState {
-  return state.engaged ? mergeUntouched(state, action.answers) : resumeFrom(state, action.answers);
+  if (action.recovered) {
+    if (state.engaged || state.run.status !== "idle") {
+      return state;
+    }
+
+    const place = mergeLessonPlaces({
+      places: state.resumedPlace ? [state.resumedPlace, ...action.recovered] : action.recovered,
+      stepIds: Object.keys(state.steps),
+    });
+
+    return resumeFrom(state, action.answers, place);
+  }
+
+  return state.engaged
+    ? mergeUntouched(state, action.answers, state.resumedPlace)
+    : resumeFrom(state, action.answers, state.resumedPlace);
 }
 
 function getMissing({
@@ -186,7 +200,13 @@ function getMissing({
 
   const ids = [...new Set(state.queue)].filter((id) => {
     const step = state.steps[id];
-    return step !== undefined && isAnswerableStep(step) && !answered.has(id);
+
+    return (
+      step !== undefined &&
+      isAnswerableStep(step) &&
+      !answered.has(id) &&
+      !state.skippedWritingStepIds.includes(id)
+    );
   });
 
   return Object.fromEntries(
@@ -217,7 +237,14 @@ export function resyncRun(
     (picture) => !optionalStepIds.includes(picture.stepId),
   );
 
-  const resumed = resumeFrom(restorePicturedSteps(available, pictures), action.answers);
+  const place = mergeLessonPlaces({
+    places: [action.place, state.resumedPlace, state.localPlace].filter(
+      (item) => item !== undefined,
+    ),
+    stepIds: Object.keys(state.steps),
+  });
+
+  const resumed = resumeFrom(restorePicturedSteps(available, pictures), action.answers, place);
 
   const missing = getMissing({
     answers: action.answers,

@@ -7,6 +7,7 @@
   "plan_activity_vocabulary": "8e4a077e08d8dda44c6c885bbc22532ba74808a8c2e47516d37c10d19ee58cae",
   "plan_activity_writing": "70699d3daf953bc097de57cdd092ddccdafb3f8198a137866e02e624e10ce2b3",
   "plan_add_exam_date": "32d11fe7ff1c24323651f8acba55842a71a71974f8975b5ae3b6d0a1acb9bff1",
+  "plan_add_lessons": "e39e97c5f8c6760a8081626c800f21bf667f4538260bd84b1678ea7ef992959e",
   "plan_adjust_plan": "251660f8478effe4e162b66110059589f901df4271dba96e3201e069cfb1ab07",
   "plan_all_prerequisites": "fd24fd7540b508a52e6c2a4a2bbe95c73da561facd783dc21b6ba87e444c4bcd",
   "plan_apply": "64522ad1d5bbf733a592f9c9923a90be51fbce9a0915188d7a5ae7dc5d9531d9",
@@ -52,7 +53,6 @@
   "plan_base_skip": "b4c071fa5e8fa7002af3d1edad4aa6afbab83b610d546e55efb148ed4c7273b1",
   "plan_base_studied": "e2595266e8c80f6a8ab97f2bb6f232e0525c8ebeeb4460a591ac496bda4adba7",
   "plan_base_studied_name": "10f5aee5080db47005dfeb341bcc9ed7276c7cf2ba9bfea459eeca651efbe7bb",
-  "plan_building_description": "6d72fb449de9337a5c9d2b75eac451ff406174df7c418128bae366152b2ea9a0",
   "plan_building_eyebrow": "98102beaca7cf7f734c5b73ef5b2841989f834d2377f040ef3f0f9bc90c2fee5",
   "plan_cadence_final_weeks": "2f0a1504e488c8da4ca832c00268350ed2975c6134f4df25dae1cd3250e37df8",
   "plan_cadence_lessons": "758cc464dbb19f5a287f9b6fc28e23a32b7936abc75abfe4004b9e723e1f05e5",
@@ -61,6 +61,7 @@
   "plan_challenge_won": "4919493b722f9a29fe37b8a7dc48eeb22642cc6fabc962b32419261621d719a8",
   "plan_change_activities_back": "7e45aab44a26813d6ecf486d39cf7971e7b935fda2cf8a3a291e89b180bfbe88",
   "plan_change_activities_left_out": "3dc37c2ac2b49819fd74b43a229517ae8a4b35a82145379961655e648de2d27b",
+  "plan_change_after_official_date": "0c8f1c7bd1ff5028d4243baaa486c18b4e4692006ae26b676f888e0741d4f89e",
   "plan_change_aim": "6c9c07516fca9f92ed7d46b784b54a4e9942fb9d1b8cc01060f32c855a20c20a",
   "plan_change_area_from_basics": "1b42b07170b6746ef2ee6bd8d4b0f28cbba71206095358cc758b818fc5dac927",
   "plan_change_area_left_out": "78e0375d65ae68ce1a0113242d4a932495f9ce9f6876ae666d0612f740a4223e",
@@ -139,6 +140,9 @@
   "plan_effect_lessons_added": "29ce07bd18b69aeda4172af6fe2114d76a69b546326eaa16ea9c973113fd2188",
   "plan_effect_lessons_removed": "c40d0fa8a3fded1fb27ea8fa421e703c6379343fa2ca8399ec3942e6b92edea6",
   "plan_effect_numbers_different": "b113256f9633db3be7e63f6d5785dba9a8e35d534698818124ec5952c9f7a0ef",
+  "plan_end_of_chapter": "cc86d3eb354d99bd622b19c0a8f5fcb49a39acc8bbbc6cd8ac280a09ca9b83c2",
+  "plan_end_of_plan": "1d1f30e090fe7c971c15427dfc9e8759aa85feabe6246e6dc23f625dda80bf30",
+  "plan_end_of_unit": "bf46d94b2a3d7e825cd33f85dd5b21604ce28642abf1d4d6ae95e611dbea9106",
   "plan_estimate_based_on": "b27935ff8e4ea2f3addebc90458090130c68b80be40876733af283270b5f3a80",
   "plan_estimate_based_on_last": "350dceddbcfa44bf83d870c49efd0aef3fc569acd27cccc79909924479b35573",
   "plan_estimate_based_on_reviews": "24c0dac88528b99b4816c9a8cf4eb7f96c41f7060246f0404203d802a3039431",
@@ -151,6 +155,7 @@
   "plan_exam_date_not_set": "7749abc3714808275522277fe8711c322d10c50858219ce1efb7543d6762532d",
   "plan_exam_day_about": "dcb5a8bf0c5fe2970878a36bd96ab21e7672e9c0c7e3b8b2737c585b20adf84e",
   "plan_exam_day_on": "5b9862e85a1701add4f748b8a9290ac5b18f029b472e5804eff62f286d1c70fc",
+  "plan_exam_replace_subject": "a6836003bf5ee0edc3fd81ba044bb2094c84b03f7679da80f73d155e5a8898df",
   "plan_extra_offer_title": "5fe2e1d3677fe828569bd99222729f282918155f7f0ba7120d69eb73fb879065",
   "plan_far_explain": "5e76669301e449848e13cd6360aafa800ea20c0b19c09b9298761af8d4904a94",
   "plan_far_lessons": "d717e096ca3615a2ab517fc167af2f1e0aaa0978afd8354a62e86b052206a3ed",
@@ -178,6 +183,7 @@
   "plan_keep_studying": "32260f5cb903766c4a408e7616dfb96099799ffffd1116f0929b32d359996a23",
   "plan_lesson_count": "4e89c8a4fde36ca0333b9d75b8cf17ee83024ff248f9819e3cd3e1950e7644f7",
   "plan_lessons": "a3dea9772a49b7321133098db86caebe5e3e7e915c264727e296fdde3fb04712",
+  "plan_lessons_added": "4e719ed9eda04c687ef8e7d279da9d271880f011c36d95f90cd845b165715523",
   "plan_lessons_done_of": "bb42f59dd67f83b8cc046a194e51de243a6124bf8158ea6b9c25f969bdd7feb3",
   "plan_lessons_of": "fa1d195197bdbb6a6b83b8e830f30e9560c2dffa0231440429284c44fe601864",
   "plan_lessons_on_the_way": "3fe1d023cee12df55827a7c728f5ef37ee023d15abcc265fbde292905f9e9998",
@@ -283,9 +289,6 @@
   "plan_tool_updates_when_ready": "47ef0c742cb5606db8ff9f28c479220251a4a3a6cdef9b0645aa0993015b2cdc",
   "plan_tool_wont_use": "9f62916097b69722031cdce0b730a6c628fcc298d94d3794776381a570e11bb0",
   "plan_tool_writing_setup": "9b7c4774b65243b94e671b0b1d0e1375b432303414e24e5a0101b60df762e67c",
-  "plan_tool_writing_setup_line_1": "65b336b02bb8f8d72cd611016ac1da00bf2567db0f8206653eebb39ae15e5537",
-  "plan_tool_writing_setup_line_2": "54e6c0c59282b25d5700f5a6b14a082fc0860ddf13ad5194810511c177d70a39",
-  "plan_tool_writing_setup_line_3": "e7048f0118f013190ed4df185503a48d232e7e8db34af40271fb59199cbf0839",
   "plan_tool_writing_setup_phase": "a2e60d8dcc1a182950d2cbd7a3d49bfcdd12d00acf47a918fda93c51735a191c",
   "plan_tools_none": "28f77971580c0b5b144c5de4e4c49327f87e6a0d281a27f400b637406e09f2f8",
   "plan_topics_studied": "d0b6de29c571501c550a8b659ecf851db9119232c9724bc679d272c6376e3d8a",
@@ -344,7 +347,6 @@
     <string name="plan_setup_left_description">Rispondi alle domande e pianificheremo le tue lezioni fino a quando raggiungerai il tuo obiettivo.</string>
     <string name="plan_continue">Continua</string>
     <string name="plan_building_eyebrow">%1$s · Stiamo preparando il tuo piano</string>
-    <string name="plan_building_description">Di solito ci vuole un minuto o due. Il tuo piano si aprirà qui appena sarà pronto.</string>
     <string name="plan_options">Opzioni del piano</string>
     <string name="plan_adjust_plan">Adatta il piano</string>
     <string name="plan_about_exam">Informazioni sull’esame</string>
@@ -632,6 +634,8 @@
     <string name="plan_exam_choice_question">%1$s: quale scegli?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: quali scegli?</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">Quale materia vuoi scegliere al posto di «%1$s»?</string>
     <string name="plan_exam_choice_not_set">Non specificato</string>
     <string name="plan_prerequisites">Prerequisiti</string>
     <string name="plan_prerequisites_description">Su cosa si basano i tuoi argomenti. Scegli quanto studiare.</string>
@@ -677,9 +681,6 @@
     <string name="plan_tool_updates_when_ready">Il tuo piano si aggiornerà appena la lezione sarà pronta.</string>
     <string name="plan_tool_writing_setup">Stiamo aggiungendo una lezione di configurazione</string>
     <string name="plan_tool_writing_setup_phase">Stiamo preparando la guida alla configurazione per il tuo dispositivo</string>
-    <string name="plan_tool_writing_setup_line_1">Stiamo controllando cosa serve per usare lo strumento…</string>
-    <string name="plan_tool_writing_setup_line_2">Stiamo preparando i passaggi per installarlo…</string>
-    <string name="plan_tool_writing_setup_line_3">Stiamo aggiungendo un controllo rapido per vedere se funziona…</string>
     <string name="plan_tool_device">Il tuo dispositivo</string>
     <string name="plan_what_you_practice">Su cosa ti eserciti</string>
     <string name="plan_when_to_practice_writing">Quando esercitarsi nella scrittura</string>
@@ -781,6 +782,7 @@
     <string name="plan_audience_general_detail">Le lezioni spiegano i termini del settore man mano che compaiono</string>
     <string name="plan_ask_remove_extras">Vuoi togliere la strategia d’esame dal tuo piano?</string>
     <string name="plan_ask_change">Vuoi modificare il tuo piano?</string>
+    <string name="plan_change_after_official_date">È dopo la data ufficiale dell’esame, %1$s.</string>
     <string name="plan_change_official_date">La data ufficiale dell’esame è il %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Non è nel tuo piano · hai tolto questa materia</string>
@@ -839,4 +841,9 @@
     </plurals>
     <!-- Beside a written part's points estimate: the least points it asks for, like "Minimum: 600". -->
     <string name="plan_written_minimum">Minimo: %1$s</string>
+    <string name="plan_add_lessons">Aggiungi al piano</string>
+    <string name="plan_end_of_chapter">Alla fine di questo capitolo</string>
+    <string name="plan_end_of_unit">Alla fine di questa unità</string>
+    <string name="plan_end_of_plan">Alla fine del tuo piano</string>
+    <string name="plan_lessons_added">Nel tuo piano</string>
 </resources>

@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -267,25 +267,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -438,7 +438,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Znasz już coś z tego?"
+            "value" : "Znasz już coś z tego?"
           }
         },
         "pt" : {
@@ -1142,7 +1142,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
+            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
           }
         },
         "pt" : {
@@ -1201,7 +1201,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -1437,7 +1437,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nie w tym teście"
+            "value" : "nie w tym teście"
           }
         },
         "pt" : {
@@ -1673,7 +1673,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
+            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
           }
         },
         "pt" : {
@@ -2098,6 +2098,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odak testini çöz"
+          }
+        }
+      }
+    },
+    "The suggested focus stayed the same." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Schwerpunkt ist gleich geblieben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enfoque sugerido no cambió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les priorités suggérées n’ont pas changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli argomenti consigliati sono rimasti gli stessi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提案された重点分野は変わりませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추천 집중 영역은 그대로예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerowane priorytety pozostały bez zmian."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O foco sugerido continuou igual."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önerilen odak aynı kaldı."
           }
         }
       }
@@ -2826,6 +2884,64 @@
         }
       }
     },
+    "Your answers changed the suggested focus." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Antworten haben den vorgeschlagenen Schwerpunkt geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus respuestas cambiaron el enfoque sugerido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes réponses ont modifié les priorités suggérées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue risposte hanno cambiato gli argomenti consigliati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答によって、提案された重点分野が変わりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변에 따라 추천 집중 영역이 바뀌었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje odpowiedzi zmieniły sugerowane priorytety."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas respostas mudaram o foco sugerido."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevapların önerilen odağı değiştirdi."
+          }
+        }
+      }
+    },
     "Your choice" : {
       "comment" : "Beside “Your plan's focus”: the focus is one the learner picked.",
       "localizations" : {
@@ -3008,19 +3124,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
                 }
               }
             }
@@ -3358,19 +3474,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
                 }
               }
             }

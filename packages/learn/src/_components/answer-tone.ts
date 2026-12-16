@@ -6,6 +6,12 @@ export type AnswerOptionResult = "guess" | "right" | "wrong";
 const FORCED_OUTLINE =
   "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid";
 
+/** An inset line keeps the row in place. A missed answer is right but the learner didn't give it. */
+export const ANSWER_LINE = {
+  missed: "outline-success border-transparent outline-2 -outline-offset-2 outline-dashed",
+  right: "border-success ring-success ring-1 ring-inset",
+} as const;
+
 export const ANSWER_TONE = {
   guess: `ring-foreground/40 ring-[1.5px] ring-inset ${FORCED_OUTLINE}`,
   idle: "ring-input ring-1 ring-inset",
@@ -15,14 +21,6 @@ export const ANSWER_TONE = {
 } as const;
 
 export const ANSWER_HELD_TONE = `data-held:bg-selected-tint data-held:ring-transparent contrast-more:data-held:ring-input forced-colors:data-held:outline-2 forced-colors:data-held:-outline-offset-2 forced-colors:data-held:outline-solid data-[held=unchecked]:bg-transparent! data-[held=unchecked]:ring-input! forced-colors:data-[held=unchecked]:outline-none!`;
-
-export const ANSWER_TAG_TONE: Record<AnswerOptionResult, string> = {
-  guess: "text-muted-foreground",
-  right: "text-success-text",
-  wrong: "text-destructive-text",
-};
-
-export const ANSWER_TAG_CLASS = "min-w-0 text-2xs leading-snug font-medium";
 
 /** An answer's box without a text size, for a piece that takes the size of where it sits. */
 export const ANSWER_BOX_CLASS =

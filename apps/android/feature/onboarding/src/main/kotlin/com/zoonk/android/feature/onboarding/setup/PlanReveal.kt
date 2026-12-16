@@ -1,11 +1,9 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -68,14 +65,16 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
+import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.scaffold.barNoteAlignment
+import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.PathGoal
@@ -246,6 +245,7 @@ internal fun rememberRevealShown(
     val resource = stops?.next?.get(goal.id)
     val nextState = resource?.collectShown()?.value ?: LoadState.Empty
     val first = firstSet(nextState.value)
+    val reading = nextState == LoadState.Idle || nextState == LoadState.Loading
     val preparing = nextState.value is GoalNextView.Preparing
     // The first set is being chosen, or its first lesson written: read again until it's there.
     rememberPoll(active = resource != null && (preparing || first?.stop?.writing == true)) { resource?.refreshed() == true }
@@ -256,8 +256,8 @@ internal fun rememberRevealShown(
         syllabus = syllabus.value,
         syllabusRead = syllabus != LoadState.Idle && syllabus != LoadState.Loading,
         first = first,
-        preparing = preparing,
-        starting = reveal.starting || nextState == LoadState.Idle || nextState == LoadState.Loading,
+        preparing = reading || preparing,
+        starting = reveal.starting || reading,
         failure = reveal.failed,
         isGuest = isGuest,
         onStart = { reveal.start(goal.id.toString(), first?.let { it.next.ref(goal.id, it.stop) }) },
@@ -304,11 +304,11 @@ internal fun ColumnScope.RevealContent(
     goalName: String?,
 ) {
     val first = shown.first
-    Column {
-        if (first != null || shown.preparing) {
-            Box(Modifier.fillMaxWidth().height(LINE_HEIGHT), contentAlignment = Alignment.CenterStart) {
-                if (first != null) FirstSetLine(first) else PreparingLine()
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        if (first != null) {
+            FirstSetLine(first)
+        } else if (shown.preparing) {
+            PreparingLine()
         }
         StepHeading(
             stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.warm_up_plan_ready),
@@ -402,38 +402,50 @@ private fun pathCount(shown: RevealShown): String? {
     return chapters.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.onboarding_course_chapters, it, it) }
 }
 
-private val LINE_HEIGHT = 160.dp
-
 /** The action says where it leads: the first stop, or on into a set already started. */
 @Composable
 private fun startLabel(shown: RevealShown): String =
     stringResource(
-        if (shown.first == null ||
-            shown.first.stop.status != StopStatus.Active
-        ) {
+        if (shown.first != null && shown.first.stop.status != StopStatus.Active) {
             R.string.onboarding_reveal_start
         } else {
             R.string.onboarding_continue
         },
     )
 
-/** One action, full width; a guest's save note under it. */
 @Composable
 internal fun RevealBar(shown: RevealShown) {
     Button(busy = shown.starting, onClick = shown.onStart, modifier = Modifier.fillMaxWidth()) { Text(startLabel(shown)) }
-    if (shown.isGuest) {
-        Text(
-            stringResource(R.string.onboarding_reveal_save_note),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        TextButton(onClick = shown.onCreateAccount) { Text(stringResource(R.string.onboarding_create_account)) }
-    }
 }
+
+internal fun RevealShown.barNote(): (@Composable () -> Unit)? =
+    when {
+        failure != null -> {
+            { RevealFailureLine(failure) }
+        }
+
+        isGuest -> {
+            {
+                Column(horizontalAlignment = barNoteAlignment()) {
+                    Text(
+                        stringResource(R.string.onboarding_reveal_save_note),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = barNoteTextAlign(),
+                    )
+                    LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
+                }
+            }
+        }
+
+        else -> {
+            null
+        }
+    }
 
 /** Whether the plan didn't save or its first stop didn't open, over the bar. */
 @Composable
-internal fun RevealFailureLine(failure: RevealFailure) {
+private fun RevealFailureLine(failure: RevealFailure) {
     Text(
         stringResource(if (failure == RevealFailure.Save) R.string.onboarding_save_failed else R.string.today_step_open_failed),
         color = MaterialTheme.colorScheme.error,
@@ -508,7 +520,7 @@ fun TodayPlanReveal(
     val shown = rememberRevealShown(plan, goal, plans, stops, reveal, isGuest, navigator)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(
-            shown.failure?.let { { RevealFailureLine(it) } },
+            shown.barNote(),
             { RevealBar(shown) },
             { RevealPathPane(shown) },
         ) { beside -> RevealContent(shown, pathInline = !beside, goalName = null) }

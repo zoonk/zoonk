@@ -29,9 +29,11 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
-import com.zoonk.api.models.FocusTestFocusRow
 import com.zoonk.api.models.FocusTestSubject
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
@@ -65,7 +67,7 @@ internal fun ColumnScope.FocusTestCheckpoint(
     val focus = checkpoint.focus?.takeIf { it.rows.isNotEmpty() }
     val proposal = focus?.waitingProposal(plan)
     if (plan != null && focus != null && proposal != null) {
-        FocusProposal(focus.rows, test.subjects, proposal, plan)
+        FocusProposal(focus, test.subjects, proposal, plan)
         return
     }
 
@@ -75,7 +77,7 @@ internal fun ColumnScope.FocusTestCheckpoint(
         TestHeader(title = resultTitle(focus, lessons), description = answer?.let { outcomeLine(it) }, announced = answer != null)
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
-            FocusSubjects(focus.rows, test.subjects)
+            FocusComparison(focus, test.subjects, applied = answer?.status == PathPlanChangeDecisionInput.Status.APPLIED)
             if (lessons > 0) Note(pluralStringResource(R.plurals.focustest_also_skips, lessons, lessons))
         }
         OtherSubjects(focus?.rows?.map { it.subject.key }.orEmpty(), test.subjects)
@@ -154,18 +156,43 @@ private fun planChip(focus: FocusTestFocus): String? =
         }
     }
 
+@Composable
+private fun ColumnScope.FocusComparison(
+    focus: FocusTestFocus,
+    subjects: List<FocusTestSubject>,
+    applied: Boolean = false,
+) {
+    focus.suggestionChanged?.let { changed ->
+        Note(stringResource(if (changed) R.string.focustest_changed else R.string.focustest_confirmed))
+    }
+    FocusSubjects(focus.rows, subjects)
+    if (!applied && !focus.currentSubjects.isNullOrEmpty()) {
+        Note(stringResource(R.string.focustest_plan_focus))
+        Text(formatList(focus.currentSubjects.orEmpty(), currentLocale()))
+    }
+}
+
 /** The test asking before it changes a plan the learner already has; the diff says what "Update my plan" does. */
 @Composable
 private fun ColumnScope.FocusProposal(
-    rows: List<FocusTestFocusRow>,
+    focus: FocusTestFocus,
     subjects: List<FocusTestSubject>,
     proposal: PlanChange,
     plan: PlanControls,
 ) {
     val pending = plan.deciding != null
     SetupContent {
-        TestHeader(stringResource(R.string.focustest_proposal_title), stringResource(R.string.focustest_proposal_picked))
-        FocusSubjects(rows, subjects)
+        TestHeader(
+            stringResource(R.string.focustest_proposal_title),
+            if (focus.suggestionChanged ==
+                null
+            ) {
+                stringResource(R.string.focustest_proposal_picked)
+            } else {
+                null
+            },
+        )
+        FocusComparison(focus, subjects)
         PlanEffectDiff(proposal.effect, repriced = plan.repriced != null)
         OnboardingActions {
             FinishFailed(plan.failed)
@@ -234,7 +261,7 @@ private fun PlanRows(
         focusRow?.let {
             SheetRow(
                 R.drawable.ic_target,
-                stringResource(R.string.focustest_plan_focus),
+                stringResource(if (it.currentSubjects.isNullOrEmpty()) R.string.focustest_plan_focus else R.string.focustest_change_focus),
                 trailing = planChip(it)?.let { chip -> { Eyebrow(chip) } },
             ) {
                 planLine(it.state)?.let { line -> Note(line) }
@@ -249,8 +276,12 @@ private fun PlanRows(
             SheetRow(
                 R.drawable.ic_playlist_add,
                 stringResource(R.string.focustest_more_questions),
-                trailing = count?.let { { Text(it.toString()) } },
+                trailing =
+                    test.offer?.let { offer ->
+                        { Text(stringResource(R.string.placementtest_about, formatMinutes(offer.minutes.toInt(), currentLocale()))) }
+                    },
             ) {
+                count?.toInt()?.let { Note(pluralStringResource(R.plurals.placementtest_up_to_questions, it, it)) }
                 OutlinedButton(
                     busy = pressed == Pressed.Other,
                     onClick = onContinueTest,

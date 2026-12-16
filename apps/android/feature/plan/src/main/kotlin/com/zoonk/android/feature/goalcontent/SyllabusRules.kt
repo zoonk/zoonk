@@ -48,6 +48,7 @@ internal data class SubjectGroup(
 internal fun groupSubjects(
     subjects: List<PathSyllabusSubject>,
     modules: Boolean,
+    pending: List<String> = emptyList(),
 ): List<SubjectGroup> {
     fun key(subject: PathSyllabusSubject) =
         when {
@@ -56,8 +57,7 @@ internal fun groupSubjects(
             else -> subject.group.orEmpty()
         }
 
-    return subjects
-        .map(::key)
+    return (subjects.map(::key) + pending)
         .distinct()
         .sortedBy {
             when {

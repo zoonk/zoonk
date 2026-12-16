@@ -8,20 +8,20 @@ export function SessionFrame({
   aside,
   children,
 }: {
-  aside: TaskFrameAside;
+  aside: TaskFrameAside | null;
   children: React.ReactNode;
 }) {
-  const root = getTaskAsideRootProps({ width: aside.width });
+  const root = aside && getTaskAsideRootProps({ width: aside.width });
 
   return (
     <div
-      className={cn("flex flex-1 flex-col", root.className)}
-      data-aside={root["data-aside"]}
+      className={cn("flex flex-1 flex-col", root?.className)}
+      data-aside={root?.["data-aside"]}
       data-slot="session-frame"
     >
       {children}
 
-      <TaskFrameAsidePanel aside={aside} />
+      {aside && <TaskFrameAsidePanel aside={aside} />}
     </div>
   );
 }

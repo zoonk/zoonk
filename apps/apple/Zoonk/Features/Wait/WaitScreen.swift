@@ -225,7 +225,6 @@ struct WaitHeading: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
     } else {
       StepHeader(title: title, description: description, buddy: buddy)
@@ -250,7 +249,6 @@ private struct WaitQuizPlaceholder: View {
       }
       .redacted(reason: .placeholder)
       .accessibilityHidden(true)
-      .listRowBackground(Color.clear)
     }
   }
 }
@@ -437,7 +435,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
 
     content
       .barNote(note, inBar: band != nil) {
-        $0.barNoteLines(isWide: false).keepsOffFold().scenePadding(.horizontal)
+        $0.barNoteLines(isWide: false).listMarginsPadding().pageColumnFrame()
       }
       .safeAreaBar(edge: .bottom) {
         if !bar.isEmpty || band != nil {
@@ -453,24 +451,19 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
               bar
             }
           }
-          .keepsOffFold()
-          .scenePadding(.horizontal)
+          .listMarginsPadding()
+          .pageColumnFrame()
           .padding(.top, band == nil ? 10 : 16)
           .padding(.bottom, 10)
           .barHalfWindowCap()
-          .background {
-            if let band {
-              Color.clear.barBackdrop(tone: band.tone)
-            } else if note != nil {
-              Color.clear.barBackdrop(hairline: false)
-            }
-          }
+          .barBackdrop(hairline: note == nil, tone: band?.tone)
           .bandArrival(band)
         }
       }
       // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
-      .scrollEdgeEffectHidden(note != nil && !isInSheet, for: .bottom)
+      .scrollEdgeEffectHidden(band != nil || (note != nil && !isInSheet), for: .bottom)
+      .lonePage()
   }
 }
 
