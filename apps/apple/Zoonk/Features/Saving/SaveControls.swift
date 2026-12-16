@@ -114,7 +114,6 @@ extension View {
 }
 
 private struct SaveVisitOwner<Target: Saveable>: ViewModifier {
-  @Environment(\.isCoveredByTask) private var isCovered
   @State private var visit = SaveVisit<Target>()
 
   let message: (Saves<Target>.Failure) -> Text
@@ -135,13 +134,6 @@ private struct SaveVisitOwner<Target: Saveable>: ViewModifier {
           })
       ) {}
       .reportsShownFailure(.change, when: message != nil)
-      .onChange(of: isCovered) {
-        if isCovered {
-          visit.leave()
-        }
-      }
-      .onDisappear {
-        visit.leave()
-      }
+      .onVisitEnd { visit.leave() }
   }
 }

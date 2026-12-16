@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.checkpoint
 
+import androidx.lifecycle.ViewModelStore
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -170,11 +171,13 @@ class CheckpointViewModelTest {
         }
 
     @Test
-    fun leavingWhileTheDuelFinishesWaitsForTheSave() =
+    fun leavingWhileTheDuelFinishesClosesAtOnceAndStillSendsTheSave() =
         runTest(dispatcher) {
             val saved = CompletableDeferred<Unit>()
+            var received = false
             finish = {
                 saved.await()
+                received = true
                 throw ApiException(ApiError.Network)
             }
             val viewModel = started()
@@ -188,10 +191,11 @@ class CheckpointViewModelTest {
             runCurrent()
             viewModel.close()
             runCurrent()
-            assertEquals(false, viewModel.closed.value)
+            assertEquals(true, viewModel.closed.value)
+            ViewModelStore().apply { put("block", viewModel) }.clear()
 
             saved.complete(Unit)
             advanceUntilIdle()
-            assertEquals(true, viewModel.closed.value)
+            assertEquals(true, received)
         }
 }

@@ -498,7 +498,12 @@ private struct UnderstoodCard: View {
         return true
       }
       try await onboarding.revise(draftID: draft.id, field: field, goal: goal, value: value)
-      editing = nil
+
+      // The learner may be fixing another row by now, whose editor stays open.
+      if editing == FieldEdit(goal: goal, field: field) {
+        editing = nil
+      }
+
       return true
     } catch is CancellationError {
       return true

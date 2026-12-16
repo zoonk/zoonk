@@ -68,10 +68,7 @@ struct TodayGoalView: View {
     }
     .onAppear(perform: startVisit)
     .onChange(of: isCovered) {
-      if isCovered {
-        tapTask.leave()
-        rebuildRetry.leave()
-      } else {
+      if !isCovered {
         startVisit()
       }
     }
@@ -127,7 +124,7 @@ struct TodayGoalView: View {
     .onChange(of: view.rebuild != .failed && rebuildRetry.outcome != nil) { _, acknowledged in
       if acknowledged { rebuildRetry.outcome = nil }
     }
-    .onDisappear {
+    .onVisitEnd {
       tapTask.leave()
       examOver.leave()
       examChoice?.cancel()
@@ -135,8 +132,9 @@ struct TodayGoalView: View {
       rebuildRetry.leave()
       insightAnswer.leave()
       uploadDismissal.leave()
-      uploadComposer.leave()
     }
+    // Files on their way keep going under a lesson.
+    .onDisappear { uploadComposer.leave() }
   }
 
   private var header: some View {

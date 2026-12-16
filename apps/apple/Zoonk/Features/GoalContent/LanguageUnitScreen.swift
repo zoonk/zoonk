@@ -215,7 +215,7 @@ struct LanguageUnitContent: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .onDisappear {
+    .onVisitEnd {
       changingLessons.leave()
       practicing.leave()
     }

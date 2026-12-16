@@ -83,7 +83,7 @@ struct MistakesScreen: View {
     )
     .modifier(LoadsPattern(pattern: pattern))
     .environment(lesson)
-    .onDisappear { lesson.leave() }
+    .onVisitEnd { lesson.leave() }
   }
 
   private var title: LocalizedStringResource {

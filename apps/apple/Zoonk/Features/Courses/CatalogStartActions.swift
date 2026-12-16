@@ -165,7 +165,7 @@ private struct CatalogGoalSwitchOwner: ViewModifier {
         isPresented: Bindable(goalSwitch).failed
       ) {}
       .reportsShownFailure(.change, when: goalSwitch.failed)
-      .onDisappear { goalSwitch.leave() }
+      .onVisitEnd { goalSwitch.leave() }
   }
 }
 

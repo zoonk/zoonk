@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.practice
 
+import androidx.lifecycle.ViewModelStore
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -342,11 +343,13 @@ class QuestionBlockViewModelTest {
         }
 
     @Test
-    fun leavingWhileTheBlockFinishesWaitsForTheSave() =
+    fun leavingWhileTheBlockFinishesClosesAtOnceAndStillSendsTheSave() =
         runTest(dispatcher) {
             val saved = CompletableDeferred<Unit>()
+            var received = false
             finish = {
                 saved.await()
+                received = true
                 throw ApiException(ApiError.Network)
             }
             val viewModel = viewModel()
@@ -361,11 +364,12 @@ class QuestionBlockViewModelTest {
             runCurrent()
             viewModel.close()
             runCurrent()
-            assertEquals(false, viewModel.closed.value)
+            assertEquals(true, viewModel.closed.value)
+            ViewModelStore().apply { put("block", viewModel) }.clear()
 
             saved.complete(Unit)
             advanceUntilIdle()
-            assertTrue(viewModel.closed.value)
+            assertEquals(true, received)
         }
 
     @Test

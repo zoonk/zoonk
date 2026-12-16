@@ -156,7 +156,7 @@ private struct MockChooser: View {
     .clearsRefusal {
       if case .refused = status { status = .choosing }
     }
-    .onDisappear {
+    .onVisitEnd {
       starting.leave()
     }
   }

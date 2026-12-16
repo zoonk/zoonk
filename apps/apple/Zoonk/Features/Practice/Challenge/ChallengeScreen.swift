@@ -83,7 +83,14 @@ struct ChallengeScreen: View {
         ChallengeTopicsSheet(title: topicsTitle, topics: challenge.topics) { showsTopics = false }
       }
     }
-    .clearsRefusal { writeLimit = nil }
+    .clearsRefusal {
+      writeLimit = nil
+
+      // Plus opens it, so the intro is read again once the learner has it.
+      if case .loaded(let challenge) = load, isLocked(challenge) {
+        run { await read() }
+      }
+    }
     // Writing the questions shows its own wait, and the start after it is timed afresh.
     .task(id: isStarting && !isWriting) {
       isStartSlow = false

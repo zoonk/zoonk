@@ -103,7 +103,7 @@ class ExplainViewModel(
     private suspend fun writeAgain(): String {
         val session = owner
         val result =
-            cache.mutate(shows = ShownFailure.PreparationNotStarted) { current ->
+            cache.request(shows = ShownFailure.PreparationNotStarted) { current ->
                 if (current ==
                     session
                 ) {

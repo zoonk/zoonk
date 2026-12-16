@@ -117,21 +117,22 @@ class GoalContentStore(
     suspend fun changeLessons(
         key: ChapterKey,
         quote: String,
-    ): MutationResult<Unit> {
-        val domains = PlanStore.WRITE_DOMAINS
-        val result =
-            cache.mutate(invalidating = domains, explained = { it.code == "PLAN_CHANGE_CONFLICT" }) {
-                api.changeLessons(it, key, quote)
-            }
-        if (result is MutationResult.Failed) cache.invalidate(domains)
-        return result
-    }
+    ): MutationResult<Unit> =
+        cache.save {
+            val domains = PlanStore.WRITE_DOMAINS
+            val result =
+                cache.mutate(invalidating = domains, explained = { it.code == "PLAN_CHANGE_CONFLICT" }) {
+                    api.changeLessons(it, key, quote)
+                }
+            if (result is MutationResult.Failed) cache.invalidate(domains)
+            result
+        }
 
     /** Extra practice on a chapter, opened where its block plays; null when the session changed meanwhile. */
     suspend fun practice(key: ChapterKey): PracticeOutcome? =
         when (
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.UserProgress), explained = { it.code == NOTHING_TO_PRACTICE }) { session ->
+                cache.request(invalidating = setOf(DataDomain.UserProgress), explained = { it.code == NOTHING_TO_PRACTICE }) { session ->
                     api.practiceArea(session, key.goalId, AreaPracticeInput(areaId = key.chapterId.toString(), timeZone = timeZone().id))
                 }
         ) {

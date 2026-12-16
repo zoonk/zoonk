@@ -1,10 +1,13 @@
 import SwiftUI
 
+/// What the learner answered on the buddy's cards: a plan change by its id, a setting to apply by its
+/// turn's. The conversation holds it above its turns, since a lazy row leaves as the learner scrolls.
 @MainActor
 @Observable
 final class TutorPlanDecisions {
   enum Outcome: Equatable {
     case saved(PlanChangeDecision)
+    case applied
     case failed
   }
 
@@ -16,16 +19,25 @@ final class TutorPlanDecisions {
     _ decision: PlanChangeDecision, id: String,
     save: @escaping @MainActor (PlanChangeDecision) async -> MutationResult<Void>
   ) {
-    guard requests[id]?.isRunning != true else { return }
-    let request = VisitRequest<Outcome>()
-    requests[id] = request
-    request.run {
+    run(id) {
       switch await save(decision) {
       case .done: .saved(decision)
       case .failed: .failed
       case .obsolete: nil
       }
     }
+  }
+
+  /// `save` is false when it didn't save.
+  func apply(turnID: String, save: @escaping @MainActor () async -> Bool) {
+    run(turnID) { await save() ? .applied : .failed }
+  }
+
+  private func run(_ id: String, _ work: @escaping @MainActor () async -> Outcome?) {
+    guard requests[id]?.isRunning != true else { return }
+    let request = VisitRequest<Outcome>()
+    requests[id] = request
+    request.run(work)
   }
 
   func leave() {

@@ -220,7 +220,7 @@ private struct BuddyContent: View {
         react(.smile)
       }
     }
-    .onDisappear {
+    .onVisitEnd {
       saving.leave()
       deletion.leave()
       deleteID = nil

@@ -76,7 +76,7 @@ struct SearchScreen: View {
       }
     ) {}
     .reportsShownFailure(.change, when: continuing.outcome == .failed)
-    .onDisappear {
+    .onVisitEnd {
       goalSwitch.leave()
       continuing.leave()
     }

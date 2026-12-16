@@ -168,7 +168,7 @@ private struct SubjectContent: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .onDisappear {
+    .onVisitEnd {
       restoring.leave()
       cadenceChange.leave()
     }

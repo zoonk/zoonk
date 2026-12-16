@@ -61,7 +61,7 @@ private struct MindMapsPage: View {
     .task(id: own.list.value?.mindMaps.contains { $0.status.isOnItsWay } == true) {
       await own.followList()
     }
-    .onDisappear { maker.leave() }
+    .onVisitEnd { maker.leave() }
   }
 
   private var title: LocalizedStringResource {
