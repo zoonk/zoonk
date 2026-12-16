@@ -158,7 +158,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     },
     "notice": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
@@ -271,7 +272,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     },
     "notice": null,
     "progress": { "lessons": { "done": 0, "total": 48 }, "measure": "lessons", "value": 0.0 },
@@ -353,7 +355,8 @@
         "title": null
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Internal control" }
+      "following": { "lessons": 3, "title": "Internal control" },
+      "datedMock": null
     },
     "notice": null,
     "progress": { "measure": "preparation", "value": 0.18, "weekGain": 0.02 },
@@ -390,7 +393,7 @@
     "insight": null,
     "lessonStatus": {},
     "missions": [],
-    "next": { "status": "preparing", "writing": false },
+    "next": { "status": "preparing", "writing": false, "datedMock": null },
     "notice": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
@@ -440,7 +443,8 @@
         "startedGoalId": null,
         "title": "Living on dividends"
       },
-      "status": "finished"
+      "status": "finished",
+      "datedMock": null
     },
     "notice": null,
     "progress": { "lessons": { "done": 48, "total": 48 }, "measure": "lessons", "value": 1.0 },
