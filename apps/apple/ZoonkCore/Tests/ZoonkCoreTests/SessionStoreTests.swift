@@ -756,12 +756,31 @@ final class SessionStoreTests: XCTestCase {
     let subscribedAccount = makeAccount(
       subscription: AccountSubscription(plan: "plus", provider: "google", status: "active"))
     api.currentAccountHandler = { _ in subscribedAccount }
-    await session.refreshAccount()
+    let refreshed = await session.refreshAccount()
+
+    XCTAssertEqual(refreshed, subscribedAccount)
+
+    earlierRead.resume(returning: makeAccount())
+    await earlierTask.value
 
     XCTAssertEqual(session.account, subscribedAccount)
+  }
 
-    earlierRead.resume(returning: subscribedAccount)
-    await earlierTask.value
+  @MainActor
+  func testRefreshRefusedForAnOldSignInKeepsTheNewerOne() async {
+    let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = makeSession(api: api, credentialStore: credentialStore)
+    await session.restore()
+
+    api.currentAccountHandler = { _ in
+      credentialStore.token = "newer-session"
+      throw AccountAPIError.unauthorized
+    }
+    let refreshed = await session.refreshAccount()
+
+    XCTAssertNil(refreshed)
+    XCTAssertEqual(credentialStore.token, "newer-session")
   }
 
   @MainActor

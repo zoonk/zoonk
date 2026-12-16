@@ -206,10 +206,10 @@ struct SubscriptionView: View {
   private func buy(
     _ plan: Product, for buyer: String
   ) async -> AppStoreSubscriptionPurchaseOutcome {
-    await session.refreshAccount()
+    let account = await session.refreshAccount()
     await learner.summary.load()
 
-    guard let account = session.account, account.user.id == buyer,
+    guard let account, account.user.id == buyer,
       let appAccountToken = UUID(uuidString: buyer),
       let isGuest = learner.summary.value?.identity.isAnonymous
     else {

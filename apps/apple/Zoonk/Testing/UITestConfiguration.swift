@@ -40,8 +40,7 @@
       return UITestConfiguration(
         dependencies: AppDependencies(
           clients: clients,
-          session: SessionStore.preview(
-            account: try fixtures.decode(CurrentAccount.self, "ZOONK_UI_TEST_ACCOUNT")),
+          session: try session(from: fixtures),
           imageLoader: .live(),
           subscriptionStore: .live(),
           buddyAPI: buddyStatus.map(UITestBuddyAPI.init),
@@ -53,6 +52,16 @@
           },
           progressAPI: try progressAPI(from: fixtures, clients: clients),
           tutorAPI: buddyStatus.map { _ in UITestTutorAPI() }))
+    }
+
+    private static func session(from fixtures: UITestFixtures) throws -> SessionStore {
+      guard let account = try fixtures.decode(CurrentAccount.self, "ZOONK_UI_TEST_ACCOUNT") else {
+        return .preview()
+      }
+
+      return .restored(
+        account: account, api: UITestAccountAPI(account: account),
+        googleAuthentication: GoogleAuthenticationClient())
     }
 
     private static func progressAPI(
@@ -111,6 +120,70 @@
     let level: LevelProgress?
     let patterns: ScorePatterns?
     let score: ScoreProgress?
+  }
+
+  /// Reads the fixture's account, as a purchase does first; every write fails.
+  private struct UITestAccountAPI: AccountAPIClient {
+    let account: CurrentAccount
+
+    func getCurrentAccount(token: String) async throws -> CurrentAccount {
+      account
+    }
+
+    func deleteAccount(
+      token: String, appleCredentials: AppleSignInCredentials?,
+      emailCredentials: EmailReauthenticationCredentials?
+    ) async throws -> AccountDeletionResponse {
+      throw AccountAPIError.network
+    }
+
+    func sendEmailCode(email: String) async throws {
+      throw AccountAPIError.network
+    }
+
+    func signInWithApple(
+      _ credentials: AppleSignInCredentials, guestToken: String?
+    ) async throws -> String {
+      throw AccountAPIError.network
+    }
+
+    func signInWithEmailCode(
+      email: String, code: String, guestToken: String?
+    ) async throws -> String {
+      throw AccountAPIError.network
+    }
+
+    func signInAsGuest() async throws -> String {
+      throw AccountAPIError.network
+    }
+
+    func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
+      throw AccountAPIError.network
+    }
+
+    func signOut(token: String) async throws {
+      throw AccountAPIError.network
+    }
+
+    func synchronizeAppleSubscription(
+      token: String, signedTransaction: String
+    ) async throws -> AppleSubscriptionSynchronization {
+      throw AccountAPIError.network
+    }
+
+    func updateProfile(
+      token: String, name: String?, username: String?
+    ) async throws -> CurrentAccount {
+      throw AccountAPIError.network
+    }
+
+    func getUsernameSuggestion(token: String) async throws -> String? {
+      nil
+    }
+
+    func isUsernameAvailable(_ username: String) async throws -> Bool {
+      true
+    }
   }
 
   private struct UITestLearnerSummaryAPI: LearnerSummaryAPIClient {
