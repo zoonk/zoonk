@@ -3,15 +3,9 @@ import { randomUUID } from "node:crypto";
 import { type MediaAsset, prisma } from "@zoonk/db";
 import { type SafeReturn } from "@zoonk/utils/error";
 import { getOtherScript, inReadingScript } from "@zoonk/utils/reading-script";
-import { claimAssist } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import { getSession } from "../users/get-session";
-import {
-  findSpeechClip,
-  getPendingSpeechClip,
-  toSpeechClip,
-  voiceSpeechClip,
-} from "./_utils/speech-clips";
+import { findSpeechClip, toSpeechClip, voiceSpeechClip } from "./_utils/speech-clips";
 import {
   NEW_SPEECH_CLIP_MAX_CHARACTERS,
   type SpeechClip,
@@ -28,7 +22,13 @@ type RequestSpeechClipResult =
   | RefusedUsage
   | { clip: SpeechClip; status: "ready" };
 
-function toResult(voiced: SafeReturn<MediaAsset>): RequestSpeechClipResult {
+function toResult(
+  voiced: SafeReturn<MediaAsset> | RefusedUsage | { status: "unauthorized" },
+): RequestSpeechClipResult {
+  if ("status" in voiced) {
+    return voiced;
+  }
+
   return voiced.error
     ? { error: voiced.error, status: "failed" }
     : { clip: toSpeechClip(voiced.data), status: "ready" };
@@ -79,23 +79,11 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
     return { clip: toSpeechClip(stored), status: "ready" };
   }
 
-  const pending = getPendingSpeechClip(reuseKey);
-
-  if (pending) {
-    return toResult(await pending);
-  }
-
   if (
     parsed.data.text.length > NEW_SPEECH_CLIP_MAX_CHARACTERS ||
     (!ownerId && (await isListeningPassage({ language, text })))
   ) {
     return { status: "invalid" };
-  }
-
-  const usage = await claimAssist();
-
-  if (usage.status !== "allowed") {
-    return usage;
   }
 
   const created = await voiceSpeechClip({

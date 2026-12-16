@@ -61,34 +61,48 @@ function getLatest(dates: readonly (Date | null)[]): Date | null {
 }
 
 export async function loadUsageTotals({
+  includeReservations = true,
   client,
   now,
   userId,
 }: {
+  includeReservations?: boolean;
   client: TransactionClient;
   now: Date;
   userId: string;
 }): Promise<UsageTotals> {
   const starts = getUsagePeriodStarts(now);
 
-  const [allTime, rolling, today, activeGoals, connections] = await Promise.all([
+  const active = {
+    OR: includeReservations
+      ? [{ expiresAt: null }, { expiresAt: { gt: now } }]
+      : [{ expiresAt: null }],
+    releasedAt: null,
+    userId,
+  };
+
+  const [allTime, rolling, today, activeGoals, connections, spend] = await Promise.all([
     client.usageRecord.groupBy({
       _count: { id: true },
       _max: { createdAt: true },
       by: ["kind", "generated"],
-      where: { userId },
+      where: active,
     }),
-    loadRollingUsage({ client, now, userId }),
+    loadRollingUsage({ client, includeReservations, now, userId }),
     client.usageRecord.groupBy({
       _count: { id: true },
-      _sum: { costMicros: true, seconds: true },
+      _sum: { seconds: true },
       by: ["kind"],
-      where: { createdAt: { gte: starts.day }, userId },
+      where: { ...active, createdAt: { gte: starts.day } },
     }),
     countActiveGoals({ db: client, userId }),
     client.liveCallConnection.findMany({
       orderBy: { createdAt: "desc" },
       where: { createdAt: { gt: starts.rolling30Days }, userId },
+    }),
+    client.usageRecord.aggregate({
+      _sum: { costMicros: true },
+      where: { createdAt: { gte: starts.day }, userId },
     }),
   ]);
 
@@ -133,7 +147,7 @@ export async function loadUsageTotals({
       latestPrepared: (rolling.get("lessonPreparation")?.claims ?? []).map((row) => row.at),
       prepared: rolling.get("lessonPreparation")?.count ?? 0,
     },
-    spentTodayMicros: today.reduce((sum, group) => sum + (group._sum.costMicros ?? 0), 0),
+    spentTodayMicros: spend._sum.costMicros ?? 0,
   };
 }
 

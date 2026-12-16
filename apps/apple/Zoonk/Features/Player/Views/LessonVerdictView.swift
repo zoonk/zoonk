@@ -74,10 +74,7 @@ extension ShownVerdict {
     if case .language(let exercise, _) = step.content, exercise.kind == .fillBlank,
       case .fillBlank(let answers) = answer
     {
-      let segments = (exercise.content.template ?? "").components(separatedBy: "[BLANK]")
-      return segments.enumerated().map { index, segment in
-        segment + (answers.indices.contains(index) ? answers[index] : "")
-      }.joined()
+      return LessonGrading.fillBlankSentence(exercise.content.template ?? "", answers: answers)
     }
 
     return result?.answerText

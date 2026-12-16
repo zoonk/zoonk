@@ -10,10 +10,6 @@ export function isLessonQuestionAnswerInProgress(question: LessonQuestionResourc
   return question.status === "pending" || question.status === "running";
 }
 
-export function doesLessonQuestionBlockNewQuestion(question: LessonQuestionResource) {
-  return question.status !== "completed";
-}
-
 export function hasOtherAnswerInProgress({
   questionId,
   questions,
@@ -41,7 +37,7 @@ export function getComposerAvailability({
     state.activeQuestionId !== null ||
     state.creating !== null ||
     state.isRefreshing ||
-    state.questions.some(doesLessonQuestionBlockNewQuestion);
+    state.questions.some(isLessonQuestionAnswerInProgress);
 
   const createNavigationError =
     state.error === "create" &&

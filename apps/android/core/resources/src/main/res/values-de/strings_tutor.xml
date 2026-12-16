@@ -134,7 +134,7 @@
   "tutor_suggest_call_next": "6582120f2626e408d66eea251f9f4e076da2d22acfed7458e6340d7888439679",
   "tutor_suggest_call_word": "64d76e443469f22160a517a070afc663b0e3fb103d656656bc3db3c55ea39ad2",
   "tutor_suggest_chapter": "eec3628ff04cf83e4870b783d95d58d9746c3b4538dd899539f3a1a94478ba68",
-  "tutor_suggest_deeper": "5c7e722f2edb64ca0dabda7de05da62361cc41d108d622e34ae50b4b9729588d",
+  "tutor_suggest_deeper": "5663137ad0b2ef5d56d96ab6d846401fb72196648dd76b97e3bfe67db4e62d46",
   "tutor_suggest_estimate": "85efd365745fa42a66653803048d17691fe84d3830c8037fa64c608a515be787",
   "tutor_suggest_example": "22c1c9ca104495166db8d5764f7741bf2cd29e78f97d7f5e838d5544f4311345",
   "tutor_suggest_item_asking": "d01e19b8001bb232fef5d4fd56cc9ef7be96f1c30dcbfd890b8ed2e03eb7dea4",
@@ -245,7 +245,7 @@
     <string name="tutor_suggest_call_approach">Wie könnte ich in dieser Situation vorgehen?</string>
     <string name="tutor_suggest_estimate">Warum habe ich diese Einschätzung bekommen?</string>
     <string name="tutor_suggest_simpler">Erklär es einfacher</string>
-    <string name="tutor_suggest_deeper">Ich möchte tiefer einsteigen</string>
+    <string name="tutor_suggest_deeper">Erklär es genauer</string>
     <string name="tutor_suggest_example">Gib mir ein weiteres Beispiel</string>
     <string name="tutor_suggest_why">Warum lerne ich das?</string>
     <string name="tutor_link_title">Diesen Link öffnen?</string>

@@ -153,15 +153,16 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const previous = runner.view.current?.questions[runner.position - 1];
 
+  const media = question.set && !question.set.listening && (
+    <ItemSetStimulus continued={previous?.set?.id === question.set.id} set={question.set} />
+  );
+
   return (
     <div className="flex flex-col gap-4" data-slot="mock-question">
-      {question.set && !question.set.listening && (
-        <ItemSetStimulus continued={previous?.set?.id === question.set.id} set={question.set} />
-      )}
-
       {question.writing ? (
         // A written question reads as on its practice screen, so its field stays in reach.
         <>
+          {media}
           <QuestionTitle>{question.writing.title}</QuestionTitle>
           <WritingQuestionBody
             className="pb-4"
@@ -171,12 +172,13 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
               writing: question.writing,
             }}
           />
+          <MockAnswerInput question={question} />
         </>
       ) : (
-        <QuestionLead question={question} withTitle={question.format !== "trueFalse"} />
+        <QuestionLead question={question} withTitle={question.format !== "trueFalse"} media={media}>
+          <MockAnswerInput question={question} />
+        </QuestionLead>
       )}
-
-      <MockAnswerInput question={question} />
     </div>
   );
 }

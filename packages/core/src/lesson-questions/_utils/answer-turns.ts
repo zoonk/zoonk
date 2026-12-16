@@ -1,7 +1,7 @@
 import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
-import { abandonedPlanRequestWhere } from "../answer-status";
+import { type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { blockingQuestionWhere } from "../answer-status";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
 import { lessonQuestionResourceOmit } from "./question-resource";
@@ -69,39 +69,18 @@ export async function hasBlockingQuestion({
   transaction,
 }: {
   now: Date;
-  question: {
-    contextSnapshot: unknown;
-    createdAt: Date;
-    id: string;
-    libraryStepId: string | null;
-    threadId: string;
-  };
+  question: LessonQuestion;
   transaction: TransactionClient;
 }) {
-  const [earlierUnfinishedQuestion, otherRunningQuestion] = await Promise.all([
-    transaction.lessonQuestion.findFirst({
-      omit: lessonQuestionResourceOmit,
-      where: {
-        NOT: abandonedPlanRequestWhere(now),
-        OR: [
-          { createdAt: { lt: question.createdAt } },
-          { createdAt: question.createdAt, id: { lt: question.id } },
-        ],
-        status: { not: "completed" },
-        ...sameStepWhere(question),
-        threadId: question.threadId,
-      },
-    }),
-    transaction.lessonQuestion.findFirst({
-      omit: lessonQuestionResourceOmit,
-      where: {
-        id: { not: question.id },
-        status: "running",
-        ...sameStepWhere(question),
-        threadId: question.threadId,
-      },
-    }),
-  ]);
+  const other = await transaction.lessonQuestion.findFirst({
+    select: { id: true },
+    where: {
+      ...sameStepWhere(question),
+      ...blockingQuestionWhere({ now, question }),
+      id: { not: question.id },
+      threadId: question.threadId,
+    },
+  });
 
-  return Boolean(earlierUnfinishedQuestion || otherRunningQuestion);
+  return Boolean(other);
 }

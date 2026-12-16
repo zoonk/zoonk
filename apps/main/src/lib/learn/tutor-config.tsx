@@ -7,6 +7,7 @@ import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import { getWorkflowAuthHeaders } from "@/lib/workflow/auth-headers";
 import { MemoryUpdated } from "@zoonk/learn/memory/memory-updated";
 import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
+import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { useMemo } from "react";
 import { type MainTutorCards } from "./use-tutor-cards";
 
@@ -19,24 +20,25 @@ const renderMemoryUpdate: NonNullable<TutorNavigation["renderMemoryUpdate"]> = (
 /** Visitors and guests see the sign-up prompt: the tutor isn't part of a guest's allowance. */
 export function useTutorConfig({
   appLinks,
-  asksWhy = false,
+  asksWhy,
   buddy,
   canAsk,
   cards = null,
-  suggestions,
+  lessonWords,
+  suggestions = lessonWords?.suggestions,
 }: {
   appLinks?: TutorNavigation["appLinks"];
   asksWhy?: boolean;
   buddy: LessonTutorConfig["buddy"];
   canAsk: boolean;
   cards?: MainTutorCards | null;
+  lessonWords?: LessonTutorWords;
   suggestions?: LessonTutorConfig["suggestions"];
 }): LessonTutorConfig {
   const loginHref = useSignUpHref();
 
   return useMemo(
     () => ({
-      asksWhy,
       buddy,
       canAsk,
       connection: {
@@ -53,8 +55,12 @@ export function useTutorConfig({
         renderMemoryUpdate,
         subscriptionHref: "/subscription",
       },
+      prompts: lessonWords && {
+        walkThrough: lessonWords.walkThrough,
+        why: asksWhy ? lessonWords.why : undefined,
+      },
       suggestions,
     }),
-    [appLinks, asksWhy, buddy, canAsk, cards, loginHref, suggestions],
+    [appLinks, asksWhy, buddy, canAsk, cards, lessonWords, loginHref, suggestions],
   );
 }

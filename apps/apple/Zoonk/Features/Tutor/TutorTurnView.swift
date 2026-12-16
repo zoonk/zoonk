@@ -12,6 +12,19 @@ struct TutorTurnView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       question
+
+      HStack(alignment: .top, spacing: 12) {
+        if !isPage { TutorAvatar() }
+        response
+          .padding(.top, isPage ? 0 : 4)
+      }
+    }
+    .announcesStatus(finished)
+    .announcesStatus(remembered)
+  }
+
+  private var response: some View {
+    VStack(alignment: .leading, spacing: 12) {
       answer
 
       // A card comes with the words that say it, never alone under "Thinking…".
@@ -33,8 +46,6 @@ struct TutorTurnView: View {
         TutorMemoryUpdate(changes: changes, turnID: turn.id, conversation: conversation)
       }
     }
-    .announcesStatus(finished)
-    .announcesStatus(remembered)
   }
 
   /// Main's conversation log reads an answer once it's written, never word by word.
@@ -100,7 +111,7 @@ struct TutorTurnView: View {
           "Get answer", tableName: "Tutor")
       }
       .buttonStyle(.outline)
-      .disabled(conversation.answeringID != nil)
+      .disabled(!conversation.canRetry(turn.id))
     case .failed:
       // Once a limit's day has come, asking for the answer again is the way on.
       OpeningClock(availableAt: failure?.liftsAt) { now in
@@ -122,7 +133,7 @@ struct TutorTurnView: View {
               TutorRemedyButton(failure: .failed) {
                 Task { await conversation.retryAnswer(turn.id) }
               }
-              .disabled(conversation.answeringID != nil)
+              .disabled(!conversation.canRetry(turn.id))
             }
           } else {
             if failure != nil {
@@ -138,7 +149,7 @@ struct TutorTurnView: View {
             TutorRemedyButton(failure: failure ?? .failed) {
               Task { await conversation.retryAnswer(turn.id) }
             }
-            .disabled(conversation.answeringID != nil)
+            .disabled(!conversation.canRetry(turn.id))
           }
         }
       }

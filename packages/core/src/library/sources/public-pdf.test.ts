@@ -12,7 +12,7 @@ import { loadSourceDocuments } from "./load-source-documents";
 import { refreshOlderExamPdfs } from "./refresh-older-exam-pdfs";
 import { registerSourceUpload } from "./register-upload";
 import { shareSourceUpload } from "./share-upload";
-import { PDF_CONTENT_TYPE } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { getOwedSourceChange } from "./unnoticed-changes";
 import { readUploadedBlob } from "./upload-blob";
 import { refreshWebSource, storeWebSource } from "./web-sources";

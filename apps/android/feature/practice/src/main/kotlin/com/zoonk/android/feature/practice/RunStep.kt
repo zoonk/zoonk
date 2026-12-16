@@ -79,11 +79,11 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.QuestionVerdict
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
@@ -132,6 +132,7 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
+import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.taskAsideBeside
@@ -177,16 +178,18 @@ internal fun RunFrame(
     mainAction: (() -> Unit)?,
     report: FeedbackTarget?,
     progress: @Composable (asideShown: Boolean) -> Unit,
-    actions: (@Composable (asideShown: Boolean) -> Unit)?,
+    actions: (@Composable () -> Unit)?,
     closeLabel: String? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     asideTitle: String? = null,
+    asideMenuItem: (@Composable (close: () -> Unit) -> Unit)? = null,
     note: (@Composable () -> Unit)? = null,
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
     singlePage: Boolean = false,
     spokenTitle: Boolean = false,
     duel: Boolean = false,
+    hasPassage: Boolean = question?.hasPassage == true,
     help: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
@@ -214,7 +217,7 @@ internal fun RunFrame(
     val skip = LocalStudyBlockSkip.current
     val pickSound = rememberAnswerSounds(verdict?.isCorrect, place, duel)
 
-    SpreadScreen(singlePage = singlePage) {
+    SpreadScreen(singlePage = singlePage, hasPassage = hasPassage) {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
 
@@ -230,13 +233,27 @@ internal fun RunFrame(
                         }
                     },
                 title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
-                actions = { TaskBlockMenu(skip, other = feedback?.let { sheet -> { close -> ReportProblemItem(sheet, close) } }) },
+                actions = {
+                    val item = if (asideShown(hasAside, fold)) null else asideMenuItem
+                    TaskBlockMenu(
+                        skip,
+                        other =
+                            if (item == null && feedback == null) {
+                                null
+                            } else {
+                                { close ->
+                                    item?.invoke(close)
+                                    feedback?.let { ReportProblemItem(it, close) }
+                                }
+                            },
+                    )
+                },
                 closeLabel = closeLabel,
                 bottomBar =
                     actions?.let {
                         {
                             TaskActionBar {
-                                CompositionLocalProvider(LocalTaskBarKeys provides barKeys) { it(asideShown(hasAside, fold)) }
+                                CompositionLocalProvider(LocalTaskBarKeys provides barKeys, content = it)
                             }
                         }
                     },
@@ -264,7 +281,7 @@ internal fun RunFrame(
                     LocalAnswerPick provides pickSound,
                 ) {
                     Column(Modifier.padding(padding).fillMaxSize()) {
-                        Box(if (fold == null) Modifier else Modifier.width(fold.start)) { progress(shown) }
+                        Box(if (fold == null || passageBeside()) Modifier else Modifier.width(fold.start)) { progress(shown) }
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                             // The turn's page is the one column's place, so its unsent work stays as the book opens or closes.
                             val turnPage =
@@ -398,8 +415,6 @@ internal fun RunQuestion(
 
         ItemSupport(question)
     }
-
-    if (part.showsScreen && question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question, graded = checked != null)
 
     QuestionAnswer(
         question = question,

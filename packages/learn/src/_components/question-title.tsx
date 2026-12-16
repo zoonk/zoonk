@@ -1,6 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
 import { ItemStem, ItemSupport } from "../questions/item-text";
+import { QuestionPages } from "./question-pages";
 
 const QUESTION_TITLE_CLASS =
   "text-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
@@ -55,28 +56,54 @@ export function QuestionTitle({
 }
 
 export function QuestionLead({
+  children,
   graded = false,
+  media,
   question,
+  tabIndex,
   withTitle = true,
 }: {
+  children: React.ReactNode;
   graded?: boolean;
+  media?: React.ReactNode;
   question: Pick<React.ComponentProps<typeof ItemSupport>, "context" | "image" | "visual"> & {
-    entry: { locale?: string } | null;
+    entry?: { locale?: string } | null;
+    itemId: string;
     question: string;
+    set?: { listening?: unknown; text?: string | null } | null;
   };
+  tabIndex?: number;
   withTitle?: boolean;
 }) {
   const locale = question.entry?.locale;
 
-  return (
+  const passage =
+    question.context?.trim() || (!question.set?.listening && question.set?.text?.trim());
+
+  const support = (
     <>
+      {media}
       <ItemSupport
         context={question.context}
         image={question.image}
         locale={locale}
         visual={question.visual}
       />
-      {withTitle && <QuestionTitle locale={locale} muted={graded} text={question.question} />}
     </>
+  );
+
+  return (
+    <QuestionPages support={passage && support} readingKey={question.itemId}>
+      {!passage && support}
+      {withTitle && (
+        <QuestionTitle
+          locale={locale}
+          muted={graded}
+          tabIndex={tabIndex}
+          text={question.question}
+        />
+      )}
+      {children}
+    </QuestionPages>
   );
 }

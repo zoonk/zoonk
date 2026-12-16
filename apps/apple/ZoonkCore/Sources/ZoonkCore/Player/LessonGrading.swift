@@ -262,6 +262,7 @@ public enum LessonGrading {
         feedback: nil)
     case (.fillBlank, .fillBlank(let userAnswers)):
       let answers = exercise.content.answers ?? []
+      let template = exercise.content.template ?? ""
       let isCorrect =
         answers.count == userAnswers.count
         && zip(answers, userAnswers).allSatisfy {
@@ -270,8 +271,8 @@ public enum LessonGrading {
 
       return LocalGrade(
         isCorrect: isCorrect,
-        answerText: userAnswers.joined(separator: ", "),
-        correctAnswer: fillBlankSentence(exercise.content.template ?? "", answers: answers),
+        answerText: fillBlankSentence(template, answers: userAnswers),
+        correctAnswer: fillBlankSentence(template, answers: answers),
         feedback: exercise.content.feedback)
     case (.reading, .reading(let words)), (.listening, .listening(let words)):
       guard let sentence = exercise.sentence, let expected = arrangedWords(exercise) else {

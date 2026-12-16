@@ -38,7 +38,7 @@ import {
   findTutorThread,
   getSubjectThreadColumn,
 } from "./_utils/tutor-subject";
-import { abandonedPlanRequestWhere } from "./answer-status";
+import { blockingQuestionWhere } from "./answer-status";
 import {
   type CreateLessonQuestionInput,
   type LessonScreenSuggestion,
@@ -177,9 +177,8 @@ async function persistLessonQuestion({
       omit: lessonQuestionResourceOmit,
       where: {
         ...mistakeQuestionWhere(mistakeId),
-        NOT: abandonedPlanRequestWhere(askedAt),
+        ...blockingQuestionWhere({ now: askedAt }),
         libraryStepId: stepId,
-        status: { not: "completed" },
         threadId: thread.id,
       },
     });

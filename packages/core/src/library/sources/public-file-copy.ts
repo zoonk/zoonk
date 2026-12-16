@@ -6,7 +6,7 @@ import {
   IMAGE_CONTENT_TYPES,
   PDF_CONTENT_TYPE,
   PPTX_CONTENT_TYPE,
-} from "./source-contract";
+} from "./source-limits";
 import { readUploadedBlob } from "./upload-blob";
 
 export const NATIVE_FILE_TYPES = new Set<string>([PDF_CONTENT_TYPE, ...IMAGE_CONTENT_TYPES]);

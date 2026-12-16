@@ -5,6 +5,28 @@ import XCTest
 @testable import Zoonk
 
 final class AccountAPITests: XCTestCase {
+  func testUnusableEmailCodesDoNotAskForAnotherAttempt() async {
+    for (reason, expected) in [
+      ("EMAIL_SIGN_IN_CODE_EXPIRED", AccountAPIError.expiredCode),
+      ("EMAIL_SIGN_IN_CODE_LOCKED", .lockedCode),
+      ("EMAIL_SIGN_IN_CODE_INVALID", .invalidCode),
+    ] {
+      let api = AccountAPI(
+        clients: APIClientFactory(
+          baseURL: URL(string: "https://api.zoonk.test")!,
+          transport: EmailPolicyTransport(code: reason)))
+      do {
+        _ = try await api.signInWithEmailCode(
+          email: "ana@zoonk.test", code: "123456", guestToken: nil)
+        XCTFail("Expected the code to be refused")
+      } catch let error as AccountAPIError {
+        XCTAssertEqual(error, expected)
+      } catch {
+        XCTFail("Unexpected error: \(error)")
+      }
+    }
+  }
+
   func testDisposableEmailRejectionRemainsDistinctWhenRequestingCode() async {
     let api = AccountAPI(
       clients: APIClientFactory(

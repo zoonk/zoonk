@@ -5,7 +5,7 @@ import { getBuddyConversationsCacheTag, getGoalsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { lockLessonQuestionThread } from "./_utils/thread-lock";
-import { abandonedAnswerWhere, abandonedPlanRequestWhere } from "./answer-status";
+import { blockingQuestionWhere } from "./answer-status";
 
 type DeleteOutcome = { status: "conflict" | "deleted" | "notFound" };
 
@@ -45,15 +45,9 @@ export async function deleteBuddyConversation({
 
     await lockLessonQuestionThread({ threadId: thread.id, transaction });
 
-    const now = new Date();
-
     const answering = await transaction.lessonQuestion.findFirst({
       select: { id: true },
-      where: {
-        NOT: [abandonedAnswerWhere(now), abandonedPlanRequestWhere(now)],
-        status: { in: ["pending", "running"] },
-        threadId: thread.id,
-      },
+      where: { ...blockingQuestionWhere({ now: new Date() }), threadId: thread.id },
     });
 
     if (answering) {

@@ -34,7 +34,7 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
 
   /// Changes whenever the shown value is replaced or dropped, so work that started from one value,
   /// such as loading its next page, can tell it's gone.
-  @ObservationIgnored public private(set) var revision = 0
+  public private(set) var revision = 0
 
   @ObservationIgnored private let fetch: Fetch
   @ObservationIgnored private let isEmpty: (Value) -> Bool

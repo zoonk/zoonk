@@ -1,6 +1,7 @@
 "use client";
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { fillBlankSentence } from "@zoonk/core/player/contracts/check-answer";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Fragment, useEffect, useState } from "react";
@@ -162,11 +163,7 @@ const SENTENCE_KINDS = new Set<PlayableLibraryStep["kind"]>([
 function getWrittenAnswer({ answer, result, step }: ShownVerdict): string | null {
   if (step.kind === "fillBlank" && answer?.kind === "fillBlank") {
     const { template } = parseStepContent("fillBlank", step.exercise.content);
-
-    return template
-      .split("[BLANK]")
-      .map((segment, index) => `${segment}${answer.userAnswers[index] ?? ""}`)
-      .join("");
+    return fillBlankSentence(template, answer.userAnswers);
   }
 
   return result.answerText;

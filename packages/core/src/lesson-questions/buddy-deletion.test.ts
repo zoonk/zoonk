@@ -57,6 +57,10 @@ describe("deleting a Buddy conversation", () => {
     }
 
     await expect(
+      claimLessonQuestionAnswer({ questionId: first.question.id }),
+    ).resolves.toMatchObject({ status: "conflict" });
+
+    await expect(
       claimLessonQuestionAnswer({ questionId: next.question.id }),
     ).resolves.toMatchObject({ status: "ready" });
 

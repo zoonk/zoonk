@@ -1,9 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type MindMapLaunch } from "../request-chapter-mind-map";
 import { chapterMapClaims } from "./bulk-chapters";
 import { type MindMapRow, getMindMapStatus } from "./mind-map-view";
@@ -88,8 +90,20 @@ export async function admitChapterMap(
     return { admission: { runId: row.runId, status: "joined" }, ledger };
   }
 
+  const joined = await lockLessonWriters(transaction, lessonIds, ledger.viewer.userId);
+  const states = await getLessonGenerationStates(lessonIds, transaction);
+
+  const needed = lessonIds.filter((id) => {
+    const state = states.get(id);
+    return state && state.status !== "ready" && !(state.status === "failed" && state.setAside);
+  });
+
   const claim = await claimBundleInWrite({
-    claims: chapterMapClaims({ chapterId, lessonIds }),
+    claims: chapterMapClaims({ chapterId, lessonIds: needed }).map((item) =>
+      item.kind === "lessonStart" && joined.has(item.targetId)
+        ? { ...item, generated: false }
+        : item,
+    ),
     ledger,
     transaction,
   });
