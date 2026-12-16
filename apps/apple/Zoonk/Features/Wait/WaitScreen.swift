@@ -442,7 +442,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
           VStack(spacing: 16) {
             if let band {
               if let note {
-                note.barNoteLines(isWide: false).barNoteOverVerdict()
+                note.barNoteLines(isWide: false).barNoteInBar()
               }
               BarBandView(band: band)
             }

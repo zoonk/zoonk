@@ -180,12 +180,22 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   @Environment(\.isWideBar) private var isWide
   @Environment(\.isTaskScreen) private var isTask
   @State private var columns: [ColumnMargins] = []
+  @State private var hasMoreBelow = false
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
 
+  /// A sheet can be exactly as tall as its words, so a note drawn over them would have no free
+  /// room to sit in: it takes its own in the bar, and the sheet grows by it.
+  private var noteIsInBar: Bool { band != nil || isInSheet }
+
+  /// A sheet's bar stands on the sheet's own surface with no line, as main's sheet footer does,
+  /// until something scrolls under it: the line then says there's more. The bar draws it itself,
+  /// since iOS draws no scroll edge in some sheets.
+  private var hasHairline: Bool { !isInSheet || hasMoreBelow }
+
   func body(content: Content) -> some View {
     content
-      .barNote(note, inBar: band != nil) {
+      .barNote(note, inBar: noteIsInBar) {
         $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
@@ -194,11 +204,16 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
           // A bar whose buttons all hide takes no room unless it has a note.
           if !buttons.isEmpty || note != nil {
             VStack(spacing: 0) {
-              if band != nil, let note {
+              if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)
                   .barColumn(column, isTask: isTask)
-                  .barNoteOverVerdict()
-                  .barNoteBackdrop(overVerdict: true)
+                  .barNoteInBar()
+                  .barNoteBackdrop(overVerdict: band != nil, hairline: hasHairline)
+                  .background {
+                    GeometryReader { room in
+                      Color.clear.preference(key: BarNoteRoomKey.self, value: room.size.height)
+                    }
+                  }
               }
 
               bar
@@ -207,10 +222,10 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         }
         .bandArrival(band)
       }
-      // A soft edge would fade the page above the bar's hairline, over the backing it ends at. A
-      // sheet's bar has neither, so its edge shows only while something scrolls under it.
-      .scrollEdgeEffectStyle(isInSheet ? .soft : .hard, for: .bottom)
-      .scrollEdgeEffectHidden(band != nil || (note != nil && !isInSheet), for: .bottom)
+      // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
+      .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .scrollEdgeEffectHidden(noteIsInBar || note != nil, for: .bottom)
+      .modifier(MoreBelow(isRead: isInSheet) { hasMoreBelow = $0 })
   }
 
   private var bar: some View {
@@ -234,20 +249,51 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .scenePadding(.vertical)
     }
     .keepsOffFold()
-    .barBackdrop(hairline: note == nil, tone: band?.tone)
+    .barBackdrop(hairline: note == nil && hasHairline, tone: band?.tone)
+  }
+}
+
+/// Whether more of the page waits under its bar. Read only where the answer shows: a page outside a
+/// sheet can hold two lists under one bar, which this can't read.
+private struct MoreBelow: ViewModifier {
+  let isRead: Bool
+  let report: (Bool) -> Void
+
+  func body(content: Content) -> some View {
+    if isRead {
+      content.onScrollGeometryChange(for: Bool.self) { scroll in
+        // A list's container counts the room under the bar and a scroll view's doesn't; what's
+        // visible counts it in both.
+        scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
+      } action: { _, hasMore in
+        report(hasMore)
+      }
+    } else {
+      content
+    }
+  }
+}
+
+/// How much height a note the bar draws itself adds to it, for a sheet as tall as its words to grow
+/// by.
+struct BarNoteRoomKey: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = max(value, nextValue())
   }
 }
 
 extension View {
-  /// A bar note the bar draws over a verdict's band takes at most a quarter of the window and
-  /// scrolls under a fade past it, so at the largest text the band under it keeps room for its
-  /// verdict's line and the action the note may name.
-  func barNoteOverVerdict() -> some View {
-    modifier(BarNoteOverVerdict())
+  /// A note the bar draws itself, over a verdict's band or in a sheet, takes at most a quarter of the
+  /// window and scrolls under a fade past it, so at the largest text a band under it keeps room for
+  /// its verdict's line and the action the note may name.
+  func barNoteInBar() -> some View {
+    modifier(BarNoteInBar())
   }
 }
 
-private struct BarNoteOverVerdict: ViewModifier {
+private struct BarNoteInBar: ViewModifier {
   @Environment(\.windowHeight) private var windowHeight
 
   func body(content: Content) -> some View {
@@ -275,40 +321,33 @@ extension View {
   /// A bar note's own room and backing, under the hairline that moves above it: one distance from
   /// the note to the buttons on every bar. Over a verdict, the same room under it as above, before
   /// the verdict's line.
-  func barNoteBackdrop(overVerdict: Bool = false) -> some View {
+  func barNoteBackdrop(overVerdict: Bool = false, hairline: Bool = true) -> some View {
     padding(.top, 12)
       .padding(.bottom, overVerdict ? 12 : 4)
       .background {
-        BarFill(hairline: true)
+        BarFill(hairline: hairline)
       }
   }
 }
 
-/// A bar's backing and its hairline. In a sheet the bar stands on the sheet's own surface, as
-/// main's sheet footer does, and the scroll edge marks content scrolling under it.
+/// A bar's backing and its hairline.
 private struct BarFill: View {
   var hairline: Bool
   var tone: VerdictTone?
 
-  @Environment(\.isInSheet) private var isInSheet
-
   var body: some View {
-    if isInSheet, tone == nil {
-      Color.clear
-    } else {
-      Color(.background)
-        .overlay {
-          if let tone { tone.tint }
+    Color(.background)
+      .overlay {
+        if let tone { tone.tint }
+      }
+      .overlay(alignment: .top) {
+        if let tone {
+          Rectangle().fill(tone.line).frame(height: 3)
+        } else if hairline {
+          Divider()
         }
-        .overlay(alignment: .top) {
-          if let tone {
-            Rectangle().fill(tone.line).frame(height: 3)
-          } else if hairline {
-            Divider()
-          }
-        }
-        .ignoresSafeArea(.container, edges: .horizontal)
-    }
+      }
+      .ignoresSafeArea(.container, edges: .horizontal)
   }
 }
 

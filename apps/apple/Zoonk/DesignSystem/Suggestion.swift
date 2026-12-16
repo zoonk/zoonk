@@ -475,14 +475,18 @@ struct SuggestionSheet<Content: View>: View {
     }
     // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
     // plan's suggestion loads, the sheet opens at half the screen.
-    .presentationDetents(size.height.map { [.height($0 - homeIndicator)] } ?? [.medium, .large])
+    .presentationDetents(
+      size.height.map { [.height($0 + size.noteRoom - homeIndicator)] } ?? [.medium, .large]
+    )
     .closesOnNavigation()
   }
 }
 
 /// How tall a suggestion sheet's body is, so the sheet takes that height.
 @Observable final class SuggestionSheetSize {
+  /// Without the bar's note, which comes and goes over a body that keeps its opening height.
   var height: CGFloat?
+  var noteRoom: CGFloat = 0
 }
 
 /// A suggestion's sheet: its words scroll and its answers are the sheet's bottom bar, stacked on a
@@ -497,6 +501,9 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
   @Environment(SuggestionSheetSize.self) private var size: SuggestionSheetSize?
 
   var body: some View {
+    let noteRoom = size?.noteRoom ?? 0
+    let isNoteMeasured = (note != nil) == (noteRoom > 0)
+
     ScrollView {
       VStack(alignment: .leading, spacing: 8) {
         content
@@ -509,18 +516,21 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
     .onScrollGeometryChange(for: CGFloat?.self) { geometry in
-      if !tracksHeight && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
+      if !isNoteMeasured
+        || !tracksHeight
+          && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
       {
         return nil
       }
       return geometry.contentSize.height + geometry.contentInsets.top
-        + geometry.contentInsets.bottom
+        + geometry.contentInsets.bottom - noteRoom
     } action: { _, height in
       if let height, tracksHeight || size?.height == nil { size?.height = height }
     }
     .bottomBar(note: note) {
       actions
     }
+    .onPreferenceChange(BarNoteRoomKey.self) { size?.noteRoom = $0 }
   }
 }
 
