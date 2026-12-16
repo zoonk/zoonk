@@ -3,6 +3,7 @@
 import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
 import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { countWritingLines } from "@zoonk/core/exams/essays/writing-lines";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { countWords } from "@zoonk/utils/string";
@@ -10,13 +11,24 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useId } from "react";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 
-/** "about 23 of 30 lines": the count stays in view under the field, and what's past the limit says so. */
+const COUNT_CLASS = "font-mono text-xs tabular-nums";
+
+/**
+ * "about 23 of 30 lines" under a meter that fills as the answer grows, warning once it's past the
+ * limit; the words written where the question has no line limit. Kept in view while the answer is
+ * written, since it says how much is left. `meter={false}` leaves the meter to a header that
+ * already draws the task's own.
+ */
 export function WritingLineCount({
+  className,
   id,
+  meter = true,
   text,
   writing,
 }: {
+  className?: string;
   id: string;
+  meter?: boolean;
   text: string;
   writing: WritingPrompt;
 }) {
@@ -24,7 +36,7 @@ export function WritingLineCount({
 
   if (writing.lines === null) {
     return (
-      <p className="text-muted-foreground font-mono text-xs tabular-nums" id={id}>
+      <p className={cn(COUNT_CLASS, "text-muted-foreground", className)} id={id}>
         {t("{count, plural, one {# word} other {# words}}", { count: countWords(text) })}
       </p>
     );
@@ -37,11 +49,12 @@ export function WritingLineCount({
     text,
   });
 
-  const over = estimatedLines > writing.lines;
-  const values = { lines: String(writing.lines), used: String(estimatedLines) };
+  const used = text.trim() ? estimatedLines : 0;
+  const over = used > writing.lines;
+  const values = { lines: String(writing.lines), used: String(used) };
 
   const countLine = () => {
-    if (!text.trim()) {
+    if (used === 0) {
       return t("0 of {lines} lines", { lines: values.lines });
     }
 
@@ -64,17 +77,31 @@ export function WritingLineCount({
       : t("about {used} of {lines} lines", values);
   };
 
-  return (
+  const count = (
     <p
       aria-live="polite"
       className={cn(
-        "font-mono text-xs tabular-nums",
+        COUNT_CLASS,
         over ? "text-warning-text" : "text-muted-foreground",
+        !meter && className,
       )}
       id={id}
     >
       {countLine()}
     </p>
+  );
+
+  if (!meter) {
+    return count;
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)} data-slot="writing-line-count">
+      <Meter className="h-1">
+        <MeterFill className={over ? "bg-warning" : "bg-success"} share={used / writing.lines} />
+      </Meter>
+      {count}
+    </div>
   );
 }
 
@@ -98,21 +125,21 @@ function TooLong({ text }: { text: string }) {
 }
 
 /**
- * The field fills the screen; the count of lines graders would read stays under it. It takes no
- * more than the server saves and grades, and no edits while `readOnly`.
+ * The field fills the screen, described by its count (`countId`), which the screen keeps in view.
+ * It takes no more than the server saves and grades, and no edits while `readOnly`.
  */
 export function WritingEditor({
+  countId,
   label,
   onChange,
   readOnly = false,
   text,
-  writing,
 }: {
+  countId: string;
   label: string;
   onChange: (text: string) => void;
   readOnly?: boolean;
   text: string;
-  writing: WritingPrompt;
 }) {
   const id = useId();
 
@@ -123,7 +150,7 @@ export function WritingEditor({
       </label>
       <div className="min-h-0 flex-1">
         <Textarea
-          aria-describedby={`${id}-count`}
+          aria-describedby={countId}
           className={cn(
             ESSAY_FIELD_CLASS,
             "whole-lines field-sizing-fixed h-full min-h-0 [--field-borders:2px] [--field-padding:0.75rem]",
@@ -136,7 +163,6 @@ export function WritingEditor({
           value={text}
         />
       </div>
-      <WritingLineCount id={`${id}-count`} text={text} writing={writing} />
       <TooLong text={text} />
     </section>
   );
