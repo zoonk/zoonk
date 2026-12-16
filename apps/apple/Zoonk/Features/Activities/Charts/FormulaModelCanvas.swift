@@ -91,7 +91,7 @@ struct FormulaModelCanvas: View {
       chart(view)
 
       if let baseline = view.baseline {
-        legend(baseline.kind)
+        legend(baseline.kind, activeLabels: view.activeLabels)
       }
 
       ForEach(fields.variables, id: \.name) { variable in
@@ -109,7 +109,12 @@ struct FormulaModelCanvas: View {
     ) {
       ForEach(readouts) { item in
         VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+          HStack(spacing: 6) {
+            if item.isPrimary && readouts.count > 1 {
+              Capsule().fill(.vizAccent).frame(width: 16, height: 3)
+            }
+            Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
           ChartsReadout(text: item.value, style: item.isPrimary ? .vizAccent : .primary)
           if let note = item.note {
             Text(verbatim: note).typeStyle(.meta.monospacedDigit()).foregroundStyle(
@@ -259,14 +264,12 @@ struct FormulaModelCanvas: View {
     )
   }
 
-  private func legend(_ kind: FormulaModelView.BaselineKind) -> some View {
-    HStack(spacing: 16) {
+  private func legend(_ kind: FormulaModelView.BaselineKind, activeLabels: [String]) -> some View {
+    FlowLayout(spacing: 16, rowSpacing: 4) {
       HStack(spacing: 6) {
         Capsule().fill(.vizAccent).frame(width: 16, height: 3)
         kind == .whatIf
-          ? Text(
-            "With the what-ifs", tableName: "ActivitiesCharts", comment: "Legend of the solid curve"
-          )
+          ? Text(verbatim: activeLabels.formatted(.list(type: .and)))
           : Text("Now", tableName: "ActivitiesCharts")
       }
       HStack(spacing: 6) {
@@ -288,14 +291,18 @@ struct FormulaModelCanvas: View {
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
   {
     let value = sliders[variable.name] ?? variable.initial
+    let baseline = view.readoutBaseline?.values[variable.name] ?? value
+    let start = ActivityNumberFormat.format(baseline, unit: variable.unit)
+    let current = ActivityNumberFormat.format(value, unit: variable.unit)
+    let reading = start == current ? current : "\(start) → \(current)"
     let output =
       view.chartedNow.map { ActivityNumberFormat.format($0, unit: view.charted.unit) } ?? ""
 
     return VStack(alignment: .leading, spacing: 4) {
-      HStack(alignment: .firstTextBaseline) {
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
         Text(verbatim: variable.label).typeStyle(.body)
-        Spacer()
-        Text(verbatim: ActivityNumberFormat.format(value, unit: variable.unit))
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Text(verbatim: reading)
           .typeStyle(.body.weight(.semibold).monospacedDigit())
       }
       .accessibilityHidden(true)
@@ -318,7 +325,7 @@ struct FormulaModelCanvas: View {
       .disabled(isChecked)
       .accessibilityValue(
         Text(
-          "\(ActivityNumberFormat.format(value, unit: variable.unit)). \(view.charted.label): \(output)",
+          "\(reading). \(view.charted.label): \(output)",
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"))
 
@@ -356,7 +363,7 @@ struct FormulaModelCanvas: View {
           ? String(
             localized: "No what ifs switched on.", table: "ActivitiesCharts")
           : String(
-            localized: "What ifs switched on: \(view.activeLabels.joined(separator: ", ")).",
+            localized: "What ifs switched on: \(view.activeLabels.formatted(.list(type: .and))).",
             table: "ActivitiesCharts"))
     }
 

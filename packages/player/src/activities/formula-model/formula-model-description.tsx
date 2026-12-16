@@ -14,7 +14,7 @@ export function FormulaModelDescription({
 }: {
   axis: string;
   compared: { x: string; y: string } | null;
-  events: readonly string[] | null;
+  events: string | null;
   output: string;
   readouts: Parameters<ReturnType<typeof useReadoutSentences>>[0];
 }) {
@@ -28,7 +28,7 @@ export function FormulaModelDescription({
     }
 
     return events.length > 0
-      ? t("What ifs switched on: {events}.", { events: events.join(", ") })
+      ? t("What ifs switched on: {events}.", { events })
       : t("No what ifs switched on.");
   }
 
