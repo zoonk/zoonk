@@ -48,6 +48,8 @@
     "./catalog/course-plan-example-contract": "./src/catalog/course-plan-example-contract.ts",
     "./catalog/lesson": "./src/catalog/lesson.ts",
     "./catalog/progress": "./src/catalog/progress.ts",
+    "./catalog/sample-lesson-contract": "./src/catalog/sample-lesson-contract.ts",
+    "./catalog/sample-lessons": "./src/catalog/sample-lessons.ts",
     "./catalog/search-catalog": "./src/catalog/search-catalog.ts",
     "./catalog/try-lesson": "./src/catalog/try-lesson.ts",
     "./certificates/certificate-contract": "./src/certificates/certificate-contract.ts",
