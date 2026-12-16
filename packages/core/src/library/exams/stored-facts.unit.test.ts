@@ -84,7 +84,100 @@ const WRITING: Mock["sections"][number] = {
   ],
 };
 
+type Task = NonNullable<Mock["sections"][number]["tasks"]>[number];
+type Sheet = NonNullable<Task["grading"]>;
+
+function sheet(awards?: number[]): Sheet {
+  return {
+    criteria: [
+      {
+        citation: CITATION,
+        id: "solution",
+        points: 3,
+        text: "Solution",
+        ...(awards && {
+          awards: awards.map((points) => ({ citation: CITATION, points, text: `${points} marks` })),
+        }),
+      },
+    ],
+    language: null,
+    rounding: null,
+    zeroing: [],
+  };
+}
+
+function writtenTask(id: string, task: Partial<Task> = {}): Task {
+  return { count: 1, description: `Task ${id}`, officialIdentifier: id, ...task };
+}
+
+const PAPER: Mock["sections"] = [
+  { day: 1, kind: "objective", minutes: 235, name: "Paper", questions: 20, tasks: [] },
+  {
+    day: 1,
+    kind: "written",
+    minutes: 235,
+    name: "Paper",
+    questions: null,
+    tasks: [
+      writtenTask("21", { grading: sheet(), key: "written-21", points: 3 }),
+      writtenTask("23", { grading: sheet([0, 1, 2]), key: "written-23", points: 2 }),
+      writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
+    ],
+  },
+];
+
 describe(keepStoredFacts, () => {
+  it("fills what a re-read of the same notice missed part by part and task by task, keeping what it confirmed", () => {
+    const scale = {
+      fromPercent: null,
+      max: 100,
+      min: 0,
+      name: "100-point scale",
+      passScore: null,
+      step: null,
+    };
+
+    const conditions = mock(PAPER);
+    const stored = content({ conditions });
+
+    const read = content({
+      conditions: {
+        ...conditions,
+        scoring: { ...conditions.scoring, scale },
+        sections: [
+          { ...PAPER[0]!, minutes: null },
+          {
+            ...PAPER[1]!,
+            tasks: [
+              writtenTask("21", { grading: sheet([0, 1, 2, 3]) }),
+              writtenTask("23", { grading: sheet() }),
+            ],
+          },
+        ],
+      },
+    });
+
+    const kept = keepStoredFacts({ isCited: () => true, read, stored }).structure.mock;
+
+    expect(kept?.scoring.scale).toStrictEqual(scale);
+    expect(kept?.sections[0]).toStrictEqual(PAPER[0]);
+
+    expect(kept?.sections[1]?.tasks).toStrictEqual([
+      writtenTask("21", { grading: sheet([0, 1, 2, 3]), key: "written-21", points: 3 }),
+      writtenTask("23", { grading: sheet([0, 1, 2]), key: "written-23", points: 2 }),
+      writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
+    ]);
+  });
+
+  it("keeps a re-read's own values where both readings of the same notice state one", () => {
+    const stored = content({ conditions: mock(PAPER) });
+    const read = content({ conditions: mock([{ ...PAPER[0]!, minutes: 240 }, PAPER[1]!]) });
+
+    expect(
+      keepStoredFacts({ isCited: () => true, read, stored }).structure.mock?.sections[0]?.minutes,
+    ).toBe(240);
+  });
+
   it("keeps the stored mock whole when a re-read of the same notice confirmed less of it", () => {
     const stored = content({ conditions: mock([LISTENING, WRITING]) });
 
@@ -119,7 +212,7 @@ describe(keepStoredFacts, () => {
       conditions: { ...conditions, scoring: { ...conditions.scoring, relative: true, scale } },
     });
 
-    expect(keepStoredFacts({ isCited: () => false, read, stored }).structure.mock).toBe(
+    expect(keepStoredFacts({ isCited: () => false, read, stored }).structure.mock).toStrictEqual(
       read.structure.mock,
     );
   });
