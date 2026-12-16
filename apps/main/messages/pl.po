@@ -508,9 +508,15 @@ msgid "Courses"
 msgstr "Kursy"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "qBma4l"
-msgid "Account level {level}"
-msgstr "Poziom konta {level}"
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, poziom {level}"
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Poziom {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -719,11 +725,6 @@ msgstr "Twój plan jest gotowy"
 msgctxt "Bk6B6r"
 msgid "Almost there"
 msgstr "Już prawie"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "ni-x13"
-msgid "Your answers are saved."
-msgstr "Zapisano twoje odpowiedzi."
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
@@ -1541,19 +1542,12 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "{percentage} dzisiaj"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "frhPcD"
-msgid "Right answers charge your buddy’s battery."
-msgstr "Poprawne odpowiedzi ładują baterię twojego kumpla."
-
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 msgctxt "hxaZeg"
 msgid "Your Energy now and over the past 30 days."
 msgstr "Twoja Energia teraz i w ciągu ostatnich 30 dni."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Biały} yellow {Żółty} orange {Pomarańczowy} green {Zielony} blue {Niebieski} purple {Fioletowy} brown {Brązowy} red {Czerwony} gray {Szary} black {Czarny} other {Pas}}"
@@ -1573,11 +1567,6 @@ msgstr "Do zdobycia"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Wszystkie pasy zdobyte"
-
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "OSxrJu"
-msgid "Next level {level}"
-msgstr "Następny poziom {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1735,11 +1724,6 @@ msgstr "{correct} z {total} poprawnych odpowiedzi w ciągu ostatnich {days} dn
 msgctxt "XkGvpG"
 msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Twój pas, Energia, dni nauki, poprawne odpowiedzi i pory, w których najlepiej ci idzie."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Poziom {level}"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"

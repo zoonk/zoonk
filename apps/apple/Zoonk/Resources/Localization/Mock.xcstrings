@@ -1565,7 +1565,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "A topic's right answers\nQuestion place",
+      "comment" : "A topic's right answers\nAnswered questions of a section's total\nQuestion place",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11020,6 +11020,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şimdi başla"
+          }
+        }
+      }
+    },
+    "Start task %lld" : {
+      "comment" : "Spoken name of a speaking task's Start button, such as “Start task 2”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe %lld starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar la tarea %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer la tâche %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia il compito %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスク%lldを始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld번 과제 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij zadanie %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar tarefa %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. bölüme başla"
           }
         }
       }

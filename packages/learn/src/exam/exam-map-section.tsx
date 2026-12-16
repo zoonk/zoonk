@@ -21,6 +21,7 @@ import {
   PageSectionTitle,
 } from "../_components/page";
 import { FactSegments } from "../_components/task-meta";
+import { useFormatShare } from "../_utils/percent";
 import { FrequencyChip, setsApart } from "../syllabus/frequency-chip";
 import { groupSubjects } from "../syllabus/group-subjects";
 import { QuestionsSourceNote } from "../syllabus/syllabus-notes";
@@ -54,8 +55,29 @@ function TopicRow({ showFrequency, topic }: { showFrequency: boolean; topic: Top
   );
 }
 
-function SubjectScore({ subject }: { subject: Subject }) {
-  const score = useSubjectScore()(subject, subject.group);
+function useSubjectWeight() {
+  const t = useExtracted();
+  const questionCount = useExamQuestionCount();
+  const formatShare = useFormatShare();
+
+  return (subject: Subject): string => {
+    if (subject.questions !== null) {
+      return questionCount(subject.questions);
+    }
+
+    if (subject.share) {
+      return t("{share} of the exam", { share: formatShare(subject.share) });
+    }
+
+    return "";
+  };
+}
+
+function SubjectRequirement({ subject }: { subject: Subject }) {
+  const score = useSubjectScore()(
+    { qualifyingParts: subject.qualifyingParts, share: null },
+    subject.group,
+  );
 
   return score.length > 0 ? (
     <ListRowDescription>
@@ -74,10 +96,8 @@ function SubjectRow({
   subject: Subject;
 }) {
   const t = useExtracted();
-
-  const questionCount = useExamQuestionCount();
+  const weight = useSubjectWeight()(subject);
   const showTopicFrequency = setsApart(subject.topics);
-  const count = subject.questions === null ? null : questionCount(subject.questions);
 
   return (
     <li>
@@ -91,11 +111,11 @@ function SubjectRow({
           <ListRowBody>
             <ListRowContent>
               <ListRowTitle>{subject.name}</ListRowTitle>
-              <SubjectScore subject={subject} />
+              <SubjectRequirement subject={subject} />
             </ListRowContent>
             <ListRowTrailing>
               {showFrequency && <FrequencyChip frequency={subject.frequency} />}
-              {count && <span className="font-mono text-xs">{count}</span>}
+              {weight && <span className="font-mono text-xs">{weight}</span>}
             </ListRowTrailing>
           </ListRowBody>
           <FoldChevron />

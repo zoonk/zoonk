@@ -97,14 +97,8 @@ internal fun MockSpeaking(
     ) {
         StepHeader {
             StepTitle(section?.name ?: speaking?.paper ?: stringResource(R.string.mock_speaking))
-            if (speaking != null || writing == null) {
-                StepDetail(
-                    when {
-                        speaking == null || left > 0 -> stringResource(R.string.mock_speaking_intro)
-                        else -> stringResource(R.string.mock_speaking_all_done)
-                    },
-                )
-            }
+            if (speaking == null && writing == null) StepDetail(stringResource(R.string.mock_speaking_intro))
+            if (speaking != null && left == 0) StepDetail(stringResource(R.string.mock_speaking_all_done))
         }
         if (speaking == null &&
             writing != null

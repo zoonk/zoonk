@@ -599,7 +599,7 @@ struct MindMapPictureButton: View {
     let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     Button(action: open) {
-      VStack(spacing: 8) {
+      VStack(alignment: .trailing, spacing: 8) {
         Group {
           if pending {
             MediaPendingFill()
@@ -612,13 +612,10 @@ struct MindMapPictureButton: View {
         .overlay(shape.strokeBorder(.border))
 
         if !pending {
-          HStack(spacing: 6) {
-            Image(systemName: "arrow.down.left.and.arrow.up.right")
-            Text("Open", tableName: "MindMaps")
-          }
-          .typeStyle(.note.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-          .accessibilityHidden(true)
+          Image(systemName: "arrow.down.left.and.arrow.up.right")
+            .typeStyle(.note.weight(.medium))
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
         }
       }
       .frame(maxWidth: 560)

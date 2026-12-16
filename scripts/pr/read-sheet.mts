@@ -29,6 +29,7 @@ const MAX_SIDE = 1568;
 const OVERLAP = 96;
 
 const SHOW_FIRST = ".agents/skills/zoonk-design/references/show-first.md";
+const WORDS = ".agents/skills/zoonk-design/references/words.md";
 
 type Span = { size: number; start: number };
 
@@ -256,13 +257,15 @@ async function writeReadingSheet({ inputs, sheet }: { inputs: string[]; sheet: s
     "",
     "## Then sort each finding",
     "",
-    "Only now open the before pictures. For each finding, say whether the before picture shows it too, and whether it stops or misleads a learner: wrong or missing information, an action they can't find or use, text cut so the meaning is lost. On a screen the change drew new, no finding is the before's.",
+    "Only now open the before pictures. For each finding, say whether the before picture shows it too, and whether it stops or misleads a learner: wrong or missing information, an action they can't find or use, text cut so the meaning is lost. A mark or a number with no word beside it isn't missing information: a learner taps it, and a still can't show that. On a screen the change drew new, no finding is the before's.",
     "",
     ...sortLines(pictures, link),
     "",
+    `Then list every word the change added to the interface: a name beside a mark, a noun or a unit on a number, a label made longer, a line under a title or a row. Content, a value that differs between the two learners and what only moved into view aren't added words. For each, say what a learner would do wrong without it. "Nothing" makes it a finding, and its fix is to take the word off the screen (\`${WORDS}\`).`,
+    "",
     "## Report",
     "",
-    "For each phone picture, your scan answer: what the eye lands on first, second and third, and each free line's words. Then any picture no learner would get, and why. Then each finding: the picture, what is off, the rule it breaks (V1 to V3, a craft rule, or none), whether the before shows it, and whether it misleads a learner. A retake you were asked to check: say whether each earlier finding is gone, and whether anything else got worse.",
+    "For each phone picture, your scan answer: what the eye lands on first, second and third, and each free line's words. Then any picture no learner would get, and why. Then each finding: the picture, what is off, the rule it breaks (V1 to V3, a craft rule, or none), whether the before shows it, and whether it misleads a learner. Then the words the change added, each with your answer. A retake you were asked to check: say whether each earlier finding is gone, and whether anything else got worse.",
     "",
   ].join("\n");
 

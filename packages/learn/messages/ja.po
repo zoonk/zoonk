@@ -748,6 +748,7 @@ msgstr "{count, plural, other {+#レッスン}}"
 #: src/plan/plan-change-applied.tsx
 #: src/plan/plan-editor-change.tsx
 #: src/plan/plan-suggestion-context.tsx
+#: src/plan/tested-out-change-card.tsx
 #: src/questions/undo-button.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "JkS37H"
@@ -1268,7 +1269,9 @@ msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
 
+#. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
+#: src/session/story/story-bar.tsx
 msgctxt "FgydNe"
 msgid "View"
 msgstr "見る"
@@ -1429,7 +1432,6 @@ msgid "{count} right in a row"
 msgstr "{count}問連続正解"
 
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/mistakes-tally.tsx
 #: src/mistakes/practice-step.tsx
 #: src/session/story/story-done.tsx
 msgctxt "_GkpAM"
@@ -1437,9 +1439,7 @@ msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
 msgstr "{count, plural, other {#件のミスを修正}}"
 
 #. [mistake-status] One word at a verdict's end: this mistake is fixed.
-#. [mistake-status] A mistake the learner fixed in practice.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/mistake-entry.tsx
 msgctxt "jzcSPW"
 msgid "Fixed"
 msgstr "克服済み"
@@ -2557,11 +2557,6 @@ msgid "Finish a level or plan"
 msgstr "レベルまたは学習計画を完了する"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "ZPvbVx"
-msgid "Lessons you test out of don’t count as studied."
-msgstr "テストでスキップしたレッスンは、学習したレッスンに含まれません。"
-
-#: src/certificates/certificates-screen.tsx
 msgctxt "dg8665"
 msgid "Study at least half the lessons"
 msgstr "レッスンの半分以上を学習する"
@@ -2624,9 +2619,9 @@ msgid "{count, plural, one {# goal} other {# goals}}"
 msgstr "{count, plural, other {#個の目標}}"
 
 #: src/challenge/challenge-call-intro.tsx
-msgctxt "OyjFg8"
-msgid "{count, plural, one {# goal to win} other {# goals to win}}"
-msgstr "{count, plural, other {勝利に必要な#個の目標}}"
+msgctxt "u4uS38"
+msgid "{count} to win"
+msgstr "目標を{count}個達成で勝利"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2730,7 +2725,6 @@ msgid "You beat the Trickster!"
 msgstr "トリックスターに勝ちました！"
 
 #: src/challenge/duel-intro.tsx
-#: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
@@ -2818,6 +2812,14 @@ msgstr "問題が削除されました"
 msgctxt "MDDZsQ"
 msgid "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost."
 msgstr "まだどの問題にも答えていなかったため、このチャレンジは採点されません。これまでの成果は失われません。"
+
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/collection/collection-labels.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/session/use-block-copy.ts
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "トリックスター"
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
@@ -3052,13 +3054,6 @@ msgstr "マインドマップを開く"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "間違えたところの練習"
-
-#: src/collection/collection-labels.tsx
-#: src/journey/journey-phase-events.tsx
-#: src/session/use-block-copy.ts
-msgctxt "2yz8Wb"
-msgid "The Trickster"
-msgstr "トリックスター"
 
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx
@@ -3314,7 +3309,6 @@ msgstr "{count, plural, =1 {学習計画のレッスンごとに練習し、草�
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "開く"
@@ -3768,6 +3762,11 @@ msgstr "{date}ごろ"
 msgctxt "lIEwYT"
 msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, other {#回}}"
+
+#: src/exam/exam-map-section.tsx
+msgctxt "tLzh0I"
+msgid "{share} of the exam"
+msgstr "試験全体の{share}"
 
 #: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
@@ -4362,16 +4361,6 @@ msgid "{right} of {total}"
 msgstr "{right}/{total}"
 
 #: src/focus-test/focus-test-subjects.tsx
-msgctxt "zty9hi"
-msgid "Your answers changed the suggested focus."
-msgstr "回答によって、提案された重点分野が変わりました。"
-
-#: src/focus-test/focus-test-subjects.tsx
-msgctxt "VCWjXc"
-msgid "The suggested focus stayed the same."
-msgstr "提案された重点分野は変わりませんでした。"
-
-#: src/focus-test/focus-test-subjects.tsx
 msgctxt "_y7g74"
 msgid "Other subjects"
 msgstr "その他の科目"
@@ -4951,14 +4940,6 @@ msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "テストを続ける"
 
-#: src/journey/journey-planless.tsx
-#: src/mock/mock-screen.tsx
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
-msgctxt "ni-x13"
-msgid "Your answers are saved."
-msgstr "回答は保存されています。"
-
 #: src/journey/journey-screen.tsx
 #: src/journey/plan-summary.tsx
 msgctxt "wRaHK-"
@@ -5206,11 +5187,6 @@ msgstr "{count, plural, =1 {直近の短時間模試から} other {直近の短�
 msgctxt "Xxtutz"
 msgid "From shorter mock exams"
 msgstr "短縮版の模試から"
-
-#: src/journey/preparation/written-projection.tsx
-msgctxt "-2rMAh"
-msgid "Full mock exam needed for a combined score"
-msgstr "総合スコアを出すには、模試を最後まで受ける必要があります"
 
 #: src/journey/preparation/written-projection.tsx
 msgctxt "GLXLkB"
@@ -6344,9 +6320,9 @@ msgid "You typed all your answers, so we didn’t score fluency."
 msgstr "すべての回答を文字で入力したため、流暢さは採点しませんでした。"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "ACclLH"
-msgid "Your answers were short, so this is a rough estimate, not an official score."
-msgstr "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
+msgctxt "MJGv66"
+msgid "You didn’t say much, so this estimate is rough."
+msgstr "話した内容が少ないため、スコアは大まかな推定です。"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -7904,6 +7880,12 @@ msgctxt "DWCSOn"
 msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
 msgstr "{count, plural, =0 {練習できる問題は#問です} other {練習できる問題は#問です}}"
 
+#. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
+#: src/mistakes/mistakes-tally.tsx
+msgctxt "xTxSxo"
+msgid "{count, plural, one {# fixed} other {# fixed}}"
+msgstr "{count, plural, other {#件克服済み}}"
+
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 #: src/mistakes/mistakes-tally.tsx
 msgctxt "yod7QT"
@@ -8837,6 +8819,13 @@ msgid "Mock exam handed in"
 msgstr "模試を提出しました"
 
 #: src/mock/mock-screen.tsx
+#: src/onboarding/steps/plan-building.tsx
+#: src/onboarding/steps/plan-start-notice.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "回答は保存されています。"
+
+#: src/mock/mock-screen.tsx
 msgctxt "J4nOaT"
 msgid "Checking your answers"
 msgstr "答え合わせをしています…"
@@ -8858,9 +8847,9 @@ msgid "Task {number, number} · {time}"
 msgstr "タスク{number, number}・{time}"
 
 #: src/mock/mock-speaking.tsx
-msgctxt "VBXPHn"
-msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
-msgstr "各タスクでは、本番と同じように、試験官役のAIとリアルタイムで会話します。"
+msgctxt "oSNheC"
+msgid "Start task {number, number}"
+msgstr "タスク{number, number}を始める"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"
@@ -8881,6 +8870,11 @@ msgstr "すべてのタスクが終わりました。提出すると、この模
 msgctxt "05UeLH"
 msgid "Your speaking paper opens as soon as it’s ready."
 msgstr "準備ができ次第、スピーキングのパートが自動で開きます。"
+
+#: src/mock/mock-speaking.tsx
+msgctxt "VBXPHn"
+msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
+msgstr "各タスクでは、本番と同じように、試験官役のAIとリアルタイムで会話します。"
 
 #: src/mock/mock-summary-row.tsx
 msgctxt "TyZybQ"
@@ -10671,12 +10665,6 @@ msgctxt "cTvbeT"
 msgid "Plan updated"
 msgstr "学習計画を更新しました"
 
-#: src/plan/tested-out-change-card.tsx
-#: src/questions/undo-button.tsx
-msgctxt "Rr9Oxk"
-msgid "Restore lessons"
-msgstr "レッスンを復元"
-
 #. In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.
 #: src/plan/undo-refused-note.tsx
 msgctxt "I19jB-"
@@ -12452,10 +12440,11 @@ msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "検索"
 
+#. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
-msgctxt "qBma4l"
-msgid "Account level {level}"
-msgstr "アカウントレベル{level}"
+msgctxt "xjYKLD"
+msgid "{belt}, Level {level}"
+msgstr "{belt}、レベル{level}"
 
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.tFFMkF"

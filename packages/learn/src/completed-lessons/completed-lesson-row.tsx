@@ -96,7 +96,12 @@ export function LessonRow({
         {(finished || lesson.chapterTitle) && (
           <ListRowDescription>
             {finished && (
-              <time dateTime={finished}>{formatDate(finished, "row", { year: "always" })}</time>
+              <time dateTime={finished}>
+                <span aria-hidden="true">{formatDate(finished, "row", { year: "never" })}</span>
+                <span className="sr-only">
+                  {formatDate(finished, "sentence", { year: "always" })}
+                </span>
+              </time>
             )}
             {finished && lesson.chapterTitle && " · "}
             {lesson.chapterTitle}

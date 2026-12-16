@@ -280,10 +280,12 @@ private fun LessonRow(
 ) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         if (!first) ListDivider()
-        val date = formatDate(lesson.finishedOn.toJavaLocalDate(), currentLocale(), DateStyle.Short)
+        val day = lesson.finishedOn.toJavaLocalDate()
+        val locale = currentLocale()
         LessonListRow(
             title = lesson.title,
-            detail = listOfNotNull(date, lesson.chapterTitle).joinToString(" · "),
+            detail = listOfNotNull(formatDate(day, locale, DateStyle.DayNoYear), lesson.chapterTitle).joinToString(" · "),
+            spokenDetail = listOfNotNull(formatDate(day, locale, DateStyle.LongYear), lesson.chapterTitle).joinToString(", "),
             saved = saved,
             onToggle = saves?.let { { it.set(lesson.lessonId, !saved) } },
             onOpen = { onOpen(lesson.lessonId) },

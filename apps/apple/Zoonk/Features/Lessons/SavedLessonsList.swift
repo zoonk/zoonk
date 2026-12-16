@@ -176,12 +176,16 @@ struct LessonRowLabel: View {
     VStack(alignment: .leading, spacing: 2) {
       Text(title)
         .foregroundStyle(.primary)
-      let date = finishedOn.map { PlanDate.format($0, .row, today: $0, year: .always) }
+      let date = finishedOn.map { PlanDate.format($0, .row, today: $0, year: .never) }
       let detail = [date, chapter].compactMap { $0 }.joined(separator: " · ")
       if !detail.isEmpty {
         Text(detail)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
+          .accessibilityLabel(
+            Text(
+              verbatim: [finishedOn.map { PlanDate.longText($0) }, chapter].compactMap { $0 }
+                .joinedFacts()))
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

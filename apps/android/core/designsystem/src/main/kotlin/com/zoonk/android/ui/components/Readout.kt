@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +35,17 @@ fun Readout(
     textAlign: TextAlign? = null,
 ) {
     Text(text = readout(text, unitStyle(style)), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
+}
+
+/** Main's `ShareReadout`: a share over its meter, the number alone, with what it measures ([said]) for TalkBack. */
+@Composable
+fun ShareReadout(
+    share: String,
+    said: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.displayMedium,
+) {
+    Readout(share, modifier.clearAndSetSemantics { contentDescription = said }, style)
 }
 
 /** A readout whose big part is [strong] where [text] holds it ("2 of 20 left", "more on Dec 31"), the rest its words. */

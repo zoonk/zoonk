@@ -61,7 +61,6 @@
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Take the test again</string>
     <string name="placementtest_skip_level">Take a test to skip %1$s</string>
-    <string name="placementtest_restore">Restore lessons</string>
     <string name="placementtest_result_ready">Your test result is ready</string>
     <string name="placementtest_resume">Continue your test</string>
     <string name="placementtest_start_level">Start at %1$s</string>

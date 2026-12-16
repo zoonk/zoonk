@@ -502,11 +502,12 @@ private struct SettingsHubView: View {
             RowSymbol("brain")
           } trailing: {
             if let count = settings.memory.value?.facts.count, count > 0 {
-              Text(
-                "\(count) saved", tableName: "AboutYou",
-                comment: "Settings row value: how many memories are saved"
-              )
-              .typeStyle(.data)
+              Text(count, format: .number.locale(.appLanguage))
+                .typeStyle(.data)
+                .accessibilityLabel(
+                  Text(
+                    "\(count) saved", tableName: "AboutYou",
+                    comment: "Settings row value: how many memories are saved"))
             }
           }
         }
@@ -617,11 +618,9 @@ private struct RemindersValue: View {
   }
 }
 
-/// How many of the About you questions have an answer, as a ring and "4 of 11".
+/// How many of the About you questions have an answer, such as "4 of 11".
 private struct AboutYouValue: View {
   let profile: ProfileQuestions
-
-  @ScaledMetric(relativeTo: .body) private var ring = 16.0
 
   var body: some View {
     let listed = ProfileQuestion.aboutYouOrder.compactMap { question in
@@ -630,18 +629,12 @@ private struct AboutYouValue: View {
     let answered = listed.count { $0.status == .answered }
 
     if !listed.isEmpty {
-      HStack(spacing: 8) {
-        GoalRing(share: Double(answered) / Double(listed.count), size: ring) {
-          EmptyView()
-        }
-
-        Text(
-          "\(answered) of \(listed.count)", tableName: "Account",
-          comment:
-            "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”."
-        )
-        .typeStyle(.data)
-      }
+      Text(
+        "\(answered) of \(listed.count)", tableName: "Account",
+        comment:
+          "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”."
+      )
+      .typeStyle(.data)
     }
   }
 }

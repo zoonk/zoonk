@@ -11,14 +11,14 @@ struct ShellToolbar: ViewModifier {
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
-  /// chevron (34), the gap the bar leaves before its next item (12), the belt and level, the spacer (20) and
+  /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
-  /// compact label reserves room for the belt's color below the number.
-  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 320
-  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 248
+  /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
+  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
+  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
   private let tabsInBar: CGFloat = 470
   private let besideNameByTabs: CGFloat = 60
-  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 260
+  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
   let isShown: Bool
@@ -61,8 +61,8 @@ struct ShellToolbar: ViewModifier {
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
   }
 
-  /// Keep "Account level" when accessibility sizes or the page's own options can push the belt
-  /// into overflow, including beside the iPad tabs.
+  /// The level keeps its word where accessibility sizes or the page's own options can push it
+  /// into the overflow menu, which lists it by its text, including beside the iPad tabs.
   private var isLevelInWords: Bool {
     if hasScreenOptions || isStacked { return true }
 
@@ -149,8 +149,6 @@ private struct LevelButton: View {
 
   var body: some View {
     let belt = level.belt
-    let accountLevel = LocalizedStringResource(
-      "Account level \(level.level)", table: "Navigation", locale: .appLanguage)
 
     Button {
       router.open(.statistics())
@@ -159,8 +157,11 @@ private struct LevelButton: View {
     }
     .accessibilityLabel(
       Text(
-        verbatim: [String(localized: belt.localizedTitle), String(localized: accountLevel)].joined(
-          separator: ", "))
+        "\(String(localized: belt.localizedTitle)), Level \(level.level.formatted(.number.locale(.appLanguage)))",
+        tableName: "Progress",
+        comment:
+          "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
+      )
     )
     .accessibilityHint(Text(AppTab.statistics.title))
   }
@@ -203,19 +204,13 @@ private struct LevelLabel: View {
       Belt(belt: belt)
         .frame(width: 22)
 
-      // A text-only toolbar button takes just the first Text.
-      VStack(alignment: .leading, spacing: 0) {
-        if inWords {
-          Text(
-            "Account level \(level)", tableName: "Navigation",
-            comment: "Beside the belt in the top bar: this level is shared across goals.")
-        } else {
-          Text(verbatim: level.formatted(.number.locale(.appLanguage)))
-        }
-        Text(belt.shortTitle).font(.caption2)
+      if inWords {
+        Text(
+          "Level \(level)", tableName: "Navigation",
+          comment: "Beside the belt's dot in a wide top bar: the learner's level")
+      } else {
+        Text(verbatim: level.formatted(.number.locale(.appLanguage)))
       }
-      .font(.caption.weight(.medium))
-      .lineLimit(1)
     }
   }
 }

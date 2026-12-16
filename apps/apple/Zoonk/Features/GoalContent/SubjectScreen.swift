@@ -635,8 +635,7 @@ private struct FarTopicSheets: ViewModifier {
   }
 }
 
-/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% study progress", or "40%
-/// done" where nothing is tested), what it rests on at the line's end ("11 of 15 right"), and the
+/// Main's `SubjectReadouts`: how far into the subject as the headline ("36%"), what it rests on at the line's end ("11 of 15 right"), and the
 /// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
 /// tests it; any other subject out of it has nothing to show.
 private struct SubjectReadouts: View {
@@ -648,7 +647,7 @@ private struct SubjectReadouts: View {
     if subject.preparation != nil || subject.notPlannedReason == nil {
       VStack(alignment: .leading, spacing: 12) {
         AccessibilityStack(alignment: .lastTextBaseline, spacing: 12, stackedSpacing: 4) {
-          FigureLine(headline)
+          FigureLine(share: share, said: said)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -683,17 +682,21 @@ private struct SubjectReadouts: View {
     return (subject.coverage.studied, subject.coverage.known)
   }
 
-  private var headline: AttributedString {
-    guard let preparation = subject.preparation else {
+  private var share: String {
+    subject.preparation.map {
+      $0.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+    } ?? goalProgressPercent(coverage.studied)
+  }
+
+  private var said: AttributedString {
+    guard subject.preparation != nil else {
       return AttributedString(
-        localized: "**\(goalProgressPercent(coverage.studied))** done", table: "Plan",
+        localized: "**\(share)** done", table: "Plan",
         comment: "How much of the plan is done, its share drawn large, like \"3% done\"")
     }
 
-    let percent = preparation.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
-
     return AttributedString(
-      localized: "**\(percent)** study progress", table: "Plan",
+      localized: "**\(share)** study progress", table: "Plan",
       comment:
         "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
     )

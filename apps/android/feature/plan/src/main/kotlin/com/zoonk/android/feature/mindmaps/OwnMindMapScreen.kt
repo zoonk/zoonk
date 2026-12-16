@@ -618,7 +618,7 @@ internal fun PictureSlot(
             Modifier
                 .fillMaxWidth()
                 .then(if (onZoom != null) Modifier.clickable(onClickLabel = zoomLabel, onClick = onZoom) else Modifier),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
@@ -640,15 +640,12 @@ internal fun PictureSlot(
             }
         }
         if (image != null && onZoom != null) {
-            Row(
-                modifier = Modifier.clearAndSetSemantics {},
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val color = MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(painterResource(R.drawable.ic_open_in_full), contentDescription = null, Modifier.size(16.dp), tint = color)
-                Text(stringResource(R.string.mindmaps_open), color = color, style = MaterialTheme.typography.labelLarge)
-            }
+            Icon(
+                painterResource(R.drawable.ic_open_in_full),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

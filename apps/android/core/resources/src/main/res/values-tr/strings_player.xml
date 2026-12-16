@@ -37,7 +37,6 @@
   "player_challenge_much_lower": "bb2f500d019e7da6ab6d1397d398ef7f790e924e999da38eae12339470cf3849",
   "player_challenge_no_change": "6b7de7856fe635227e4a437f39b93bd68375dff39412591f2325a76ceadf9309",
   "player_challenge_not_written_title": "71f614e7b200babeb073c0009a15adf32bc9d8ddfdba31a3aa1ecff46bdca0c8",
-  "player_challenge_out_of_100": "782c85863eff798dae006fb4ae7cf4eda75874a08aa00bac99fcb360edb5253a",
   "player_challenge_phase_fix": "8778968d6ece116dadf033b7b78e1ea09ab0832c329dfbfb1f103f48b5ecbc20",
   "player_challenge_phase_plan": "b6b2f35a4d11c49aac7ae39a57b862606c6768ef6e6dc3ebd8243e65696de5f8",
   "player_challenge_phase_write": "5275fc0353c2ffa340939d67de5b52044181d00b3bcc55e3aa4e9da332b5c419",
@@ -326,7 +325,6 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Başlangıç değerleri</string>
     <string name="player_challenge_team">Ekibin</string>
-    <string name="player_challenge_out_of_100">/ 100</string>
     <string name="player_challenge_higher_is_better">yüksek olması daha iyi</string>
     <string name="player_challenge_lower_is_better">düşük olması daha iyi</string>
     <string name="player_challenge_meters">Durumun gidişatı</string>

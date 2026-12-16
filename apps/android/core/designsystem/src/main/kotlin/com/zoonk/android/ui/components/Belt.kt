@@ -3,7 +3,6 @@ package com.zoonk.android.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
@@ -132,7 +131,8 @@ fun BeltMark(
 }
 
 /**
- * The compact label shows only the belt color and number. TalkBack also names the account level.
+ * Read as "Yellow belt, Level 3"; the button around it says where it goes (`onClickLabel`). [inWords] says "Level 3"
+ * beside the belt where there's room for it, as main's sidebar does; a phone's bar keeps the number.
  */
 @Composable
 fun BeltLevel(
@@ -143,8 +143,7 @@ fun BeltLevel(
 ) {
     val name = stringResource(belt.label)
     val number = formatNumber(level.toDouble(), currentLocale())
-    val accountLevel = stringResource(R.string.account_level, number)
-    val description = "$name, $accountLevel"
+    val description = stringResource(R.string.belt_level_description, name, number)
 
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
@@ -152,14 +151,11 @@ fun BeltLevel(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BeltMark(belt, Modifier.width(22.dp))
-        Column {
-            Text(stringResource(belt.shortLabel), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-            Text(
-                text = if (inWords) accountLevel else number,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
-        }
+        Text(
+            text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge.withTabularFigures(),
+        )
     }
 }
 

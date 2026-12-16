@@ -251,7 +251,6 @@
   "plan_share": "db08e59f3750b51385a69fc47579e37ee7b606027b5f5b7d69cacb87f275e924",
   "plan_sheet_done": "37dc0e6ad35fa0147c1493d2a500d97cadd345c7424d977adf9370298cdfb286",
   "plan_short_mocks": "683391dab16d1b50665b2175ebb20c7d8305406ea5d1981c62dc545605c40e84",
-  "plan_short_mocks_combined": "279608e20b3406eeccd2c22c99d1ebdb267a134589d5f58d5f0f16d08839a655",
   "plan_short_mocks_count": "d0e4ce6046540ca82262098dea030ae54e97751637acaae131855aa3c87047e2",
   "plan_show_fewer_chapters": "cde0cce702cb6088073a5e2b027c7996f5e3f81467c459247781f66e28d2e129",
   "plan_show_fewer_units": "7c6f6848eecddb306c5beb6e7ac2decedab92842a2ac2aeffcb76eef9e77be2c",
@@ -374,7 +373,6 @@
         <item quantity="one">Son kısa deneme sınavından</item>
         <item quantity="other">Son %d kısa deneme sınavından</item>
     </plurals>
-    <string name="plan_short_mocks_combined">Birleşik puan için tam deneme sınavı gerekli</string>
     <string name="plan_full_mocks">Tam deneme sınavlarından</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s tamamlandı</string>

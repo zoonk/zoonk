@@ -158,6 +158,7 @@ function ConversationBody({
             controller={controller}
             label={composerLabel}
             placeholder={placeholder}
+            variant="page"
           />
         ) : (
           <SignUpPrompt />

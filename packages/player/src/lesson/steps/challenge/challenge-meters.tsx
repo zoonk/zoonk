@@ -128,7 +128,7 @@ export function ChallengeMeters({
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="text-foreground">{fill(meter.label)}</span>
             <span className="flex items-baseline gap-2 tabular-nums">
-              {format(meter.value)} <span className="text-muted-foreground">{t("out of 100")}</span>
+              {format(meter.value)}
               {hasMoved && <MeterChange meter={meter} />}
             </span>
           </div>
@@ -146,9 +146,9 @@ export function ChallengeMeters({
               share={meter.value / METER_MAX}
             />
           </Meter>
-          <p className="text-muted-foreground text-xs">
+          <span className="sr-only">
             {meter.goodWhen === "high" ? t("higher is better") : t("lower is better")}
-          </p>
+          </span>
         </div>
       ))}
     </section>

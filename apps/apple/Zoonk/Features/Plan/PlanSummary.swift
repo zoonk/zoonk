@@ -49,15 +49,13 @@ struct PlanSummary: View {
       Button {
         context.show(.standing)
       } label: {
-        VStack(alignment: .leading, spacing: 8) {
-          standing
-          lessonsDone?.font(.subheadline).foregroundStyle(.mutedForeground)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        standing
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.plain)
       .accessibilityElement(children: .combine)
+      .accessibilityValue(lessonsDone ?? Text(verbatim: ""))
     }
   }
 
@@ -84,7 +82,8 @@ struct PlanSummary: View {
 
       return AnyView(
         FigureLine(
-          AttributedString(
+          share: percent,
+          said: AttributedString(
             localized: "**\(percent)** study progress", table: "Plan",
             comment:
               "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
@@ -96,10 +95,13 @@ struct PlanSummary: View {
 
       return AnyView(LessonLevelValue(standing: language))
     case .learn:
+      let percent = goalProgressPercent(context.plan.numbers.share)
+
       return AnyView(
         FigureLine(
-          AttributedString(
-            localized: "**\(goalProgressPercent(context.plan.numbers.share))** done",
+          share: percent,
+          said: AttributedString(
+            localized: "**\(percent)** done",
             table: "Plan",
             comment: "How much of the plan is done, its share drawn large, like \"3% done\"")))
     case .explain:

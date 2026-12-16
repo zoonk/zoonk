@@ -11,7 +11,7 @@ export function useChallengeName(
   checkpoint: Pick<CheckpointView, "kind" | "weeklyActivity">,
 ): string {
   const t = useExtracted();
-  return isTricksterDuel(checkpoint) ? t("Beat the Trickster") : t("Challenge");
+  return isTricksterDuel(checkpoint) ? t("The Trickster") : t("Challenge");
 }
 
 export function useDuelDecisionLabel() {

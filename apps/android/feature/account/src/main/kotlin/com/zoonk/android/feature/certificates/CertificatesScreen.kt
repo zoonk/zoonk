@@ -181,7 +181,6 @@ private fun Empty() {
             ListRow(
                 headline = { Text(stringResource(R.string.certificates_study)) },
                 leading = { MarkIcon(R.drawable.ic_contrast) },
-                supporting = { Text(stringResource(R.string.certificates_tested_out)) },
             )
             ListDivider()
             ListRow(

@@ -251,7 +251,6 @@
   "plan_share": "c72e535b371ebfe0e1a16910aee686abd92663e5748b7b7891d6c3f1f0926330",
   "plan_sheet_done": "972b4c5f85b3fa07a7196bb161ca22fd11152523d6c5bb24de39d7a3b05ca653",
   "plan_short_mocks": "0cbb1a33762d69d12f874adade7c6992aaefa2e8e32c4c85b3c83c96115d6be1",
-  "plan_short_mocks_combined": "a6ff00084155f21ebe329ddae8b2b9f26605f44411148c904f0f8c8b14b3b284",
   "plan_short_mocks_count": "7d61a6c484684fb0b85cd4c62cada444ec56bd1ca75349aa7c33aeba32a28096",
   "plan_show_fewer_chapters": "af400bad352410461e4a6896028982702492f7930676e2db6f6d5d163c907a7f",
   "plan_show_fewer_units": "1547f5479de09640c3b7f859a8171c42249cee659dbb84cba146fc56c8d57fe2",
@@ -382,7 +381,6 @@
         <item quantity="many">Z ostatnich %d krótszych egzaminów próbnych</item>
         <item quantity="other">Z ostatnich %d krótszych egzaminów próbnych</item>
     </plurals>
-    <string name="plan_short_mocks_combined">Do łącznego wyniku potrzebny jest pełny egzamin próbny</string>
     <string name="plan_full_mocks">Na podstawie pełnych egzaminów próbnych</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s ukończone</string>

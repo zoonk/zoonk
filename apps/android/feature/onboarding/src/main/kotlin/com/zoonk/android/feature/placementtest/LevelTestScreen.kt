@@ -1,15 +1,6 @@
 package com.zoonk.android.feature.placementtest
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -19,11 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
@@ -37,7 +24,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.setup.InterfaceOffer
-import com.zoonk.android.feature.onboarding.setup.LevelRow
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
@@ -45,21 +31,19 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.onboarding.setup.savedResult
-import com.zoonk.android.feature.plan.CEFR_LEVELS
-import com.zoonk.android.feature.plan.RANGE_SKILLS
+import com.zoonk.android.feature.plan.LevelRanges
+import com.zoonk.android.feature.plan.levelLabel
 import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.LevelRangeBar
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanPlacementTest
 import kotlinx.coroutines.launch
@@ -307,10 +291,11 @@ internal fun ColumnScope.LevelResult(
     TestOutcome(
         title =
             if (start != null) {
-                stringResource(R.string.placementtest_start_level, levelLabel(start))
+                stringResource(R.string.placementtest_start_level, start)
             } else {
                 stringResource(R.string.placementtest_your_level, languageName(targetLanguage, currentLocale()))
             },
+        spokenTitle = start?.let { stringResource(R.string.placementtest_start_level, levelLabel(it)) },
         lead = null,
         action = action,
         onAction = onAction,
@@ -320,11 +305,16 @@ internal fun ColumnScope.LevelResult(
         undo = undo,
     ) {
         val skipped = if (undo?.restoredLessons == null) lessons else 0
+        val startingSkill =
+            result.result
+                ?.startingSkill
+                ?.value
+                ?.takeIf { undo?.restoredLessons == null }
         SkippedCaption(skipped) {
             LevelRanges(
-                startLevel = start,
                 ranges = ranges,
-                startingSkill = if (undo?.restoredLessons == null) result.result?.startingSkill?.value else null,
+                start = if (startingSkill != null && start != null) startingSkill to start else null,
+                captioned = skipped > 0,
             )
         }
         result.result
@@ -348,79 +338,5 @@ internal fun ColumnScope.LevelResult(
             )
         }
         appLanguage?.let { InterfaceOffer(it) }
-    }
-}
-
-@Composable
-private fun levelLabel(code: String): String {
-    val name =
-        when (code) {
-            "A1" -> R.string.catalog_level_beginner
-            "A2" -> R.string.placementtest_elementary
-            "B1" -> R.string.catalog_level_intermediate
-            "B2" -> R.string.placementtest_upper_intermediate
-            "C1" -> R.string.catalog_level_advanced
-            "C2" -> R.string.placementtest_proficient
-            else -> return code
-        }
-    return "$code (${stringResource(name)})"
-}
-
-@Composable
-private fun LevelRanges(
-    startLevel: String?,
-    startingSkill: String?,
-    ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
-) {
-    RANGE_SKILLS.forEach { (key, skill) ->
-        val range = ranges[key]
-        val label =
-            when {
-                range == null -> stringResource(R.string.placementtest_not_tested)
-                range.low.value == range.high.value -> levelLabel(range.low.value)
-                else -> stringResource(R.string.placementtest_range, levelLabel(range.low.value), levelLabel(range.high.value))
-            }
-        val setsStart = key == startingSkill && range != null
-        val description =
-            if (setsStart) {
-                stringResource(if (key == "reading") R.string.placementtest_reading_start else R.string.placementtest_listening_start)
-            } else {
-                null
-            }
-        LevelRow(stringResource(skill), label, range == null, description) {
-            if (range != null) RangeMeter(range, if (setsStart) startLevel else null)
-        }
-    }
-}
-
-@Composable
-private fun RangeMeter(
-    range: LanguageLevelTestResultResultRangesValue,
-    start: String?,
-) {
-    Box(contentAlignment = Alignment.Center) {
-        LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value))
-        if (start != null) {
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                CEFR_LEVELS.forEach { band ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        if (band == start) {
-                            Text(
-                                band,
-                                modifier =
-                                    Modifier
-                                        .background(
-                                            MaterialTheme.colorScheme.onSurface,
-                                            CircleShape,
-                                        ).padding(horizontal = 6.dp, vertical = 2.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }

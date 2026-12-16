@@ -113,17 +113,13 @@ extension ShownVerdict {
     let label = LocalizedStringResource(
       "First try", table: "Player",
       comment: "Label beside the fraction of pairs or steps correct before any corrections.")
-    if case .matchColumns = answer { return label }
     guard case .activity(let content) = step.content else { return nil }
     return [ActivityRenderer.matchPairs.template, ActivityRenderer.stepSolver.template]
       .contains(content.template) ? label : nil
   }
 
   var count: VerdictCount? {
-    guard !fixing, let result, result.checked else { return nil }
-    if result.isCorrect, case .matchColumns(let pairs, 1) = answer {
-      return (pairs.count - 1, pairs.count)
-    }
+    guard !fixing, let result, result.checked, !result.isCorrect else { return nil }
     if case .activity(let content) = step.content, case .activity(let answer) = answer {
       if content.template == ActivityRenderer.matchPairs.template {
         return MatchPairs.firstTryCount(content, answer: answer)
@@ -137,7 +133,7 @@ extension ShownVerdict {
         return total > 1 && right < total ? (right, total) : nil
       }
     }
-    if !result.isCorrect, case .activity(let content) = step.content,
+    if case .activity(let content) = step.content,
       content.template == ActivityRenderer.timeline.template,
       case .activity(let answer) = answer, answer.kind == "timeline" || answer.kind == "order",
       let fields = try? content.fields(as: TimelineFields.self)
@@ -145,7 +141,7 @@ extension ShownVerdict {
       let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
       return (events.filter { $0.isRight == true }.count, events.count)
     }
-    guard !result.isCorrect, let points = result.keyPoints else { return nil }
+    guard let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
     return points.count > 1 && right < points.count ? (right, points.count) : nil
   }
@@ -271,7 +267,7 @@ struct LessonBarVerdict: View {
     return VerdictBar(tone: verdict.tone) {
       VerdictBarHeader(Text(verdict.title)) {
         if let count {
-          VerdictBarCount(right: count.right, total: count.total, prefix: shown.firstTry)
+          VerdictBarCount(right: count.right, total: count.total, spokenPrefix: shown.firstTry)
         }
 
         if let save {

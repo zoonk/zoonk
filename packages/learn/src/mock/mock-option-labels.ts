@@ -81,12 +81,15 @@ export function useOptionSubjects() {
     const areas = format.list(option.areas, { type: "conjunction" });
 
     const written = option.written.flatMap((name) => {
+      if (option.kind !== "written") {
+        return name;
+      }
+
       const section = option.sections?.find(
         (part) => part.kind === "written" && part.name === name,
       );
 
-      const facts = writtenTaskFacts(section?.tasks);
-      return option.kind === "written" ? facts : [name, ...facts];
+      return writtenTaskFacts(section?.tasks);
     });
 
     return [areas, ...written].filter(Boolean).join(" · ") || undefined;

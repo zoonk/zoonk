@@ -704,7 +704,6 @@ internal fun SetupLeft(
             buddy = buddy,
             expression = if (reveal) BuddyExpression.Cheer else null,
         )
-        if (left == OnboardingLeft.Test) Text(stringResource(R.string.onboarding_answers_saved))
         if (left == OnboardingLeft.Questions) {
             Text(
                 pluralStringResource(R.plurals.today_questions_left, questions, questions),
