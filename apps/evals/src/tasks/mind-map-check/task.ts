@@ -83,7 +83,12 @@ function readPerfectly({
   );
 
   const extras = errors.filter((error) => !error.right).map((error) => error.shown);
-  return compareMindMapText({ expected, transcript: [...lines, ...extras] });
+
+  return compareMindMapText({
+    expected,
+    language: input.language,
+    transcript: [...lines, ...extras],
+  });
 }
 
 function toLabel(passed: boolean): string {
