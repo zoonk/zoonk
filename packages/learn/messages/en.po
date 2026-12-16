@@ -103,6 +103,13 @@ msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Done"
 
+#. Verdict when the learner's answer wasn't checked this time.
+#: src/_components/check-note.tsx
+#: src/_components/verdict-bar.tsx
+msgctxt "yRGkJi"
+msgid "Not checked this time"
+msgstr "Not checked this time"
+
 #: src/_components/check-note.tsx
 msgctxt "fpDW_C"
 msgid "We couldn’t check your answer this time. Try again."
@@ -914,14 +921,20 @@ msgid "Report a problem"
 msgstr "Report a problem"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "Connection lost"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "Still not going through. You can come back later."
 
 #: src/_components/save-error.tsx
-msgctxt "yLJ-in"
-msgid "That didn’t go through. Your answers are kept."
-msgstr "That didn’t go through. Your answers are kept."
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "Not saved yet"
 
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
@@ -1344,12 +1357,6 @@ msgstr "Here’s a good answer"
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
 msgstr "Right, watch the spelling"
-
-#. Verdict when the learner's answer wasn't checked this time.
-#: src/_components/verdict-bar.tsx
-msgctxt "yRGkJi"
-msgid "Not checked this time"
-msgstr "Not checked this time"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "GVY4V5"
@@ -4455,11 +4462,6 @@ msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "We stopped getting updates. It may still be working."
 
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "Connection lost"
-
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"
 msgid "in progress"
@@ -4954,12 +4956,6 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "{percent} done"
 
-#: src/journey/plan-summary.tsx
-#: src/language/level-test/level-test-parts.tsx
-msgctxt "yaK5-i"
-msgid "Not tested yet"
-msgstr "Not tested yet"
-
 #. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
@@ -5183,13 +5179,6 @@ msgstr "That’s as many goals as you can study at once. Pause another goal to r
 msgctxt "3y9DGg"
 msgid "Resume"
 msgstr "Resume"
-
-#: src/journey/standing-sheet.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zSuk_8"
-msgid "Your {language} level"
-msgstr "Your {language} level"
 
 #: src/journey/standing-sheet.tsx
 #: src/mock/mock-result-plan.tsx
@@ -6501,6 +6490,11 @@ msgctxt "f6VAT_"
 msgid "Your listening answers set the starting level."
 msgstr "Your listening answers set the starting level."
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "yaK5-i"
+msgid "Not tested yet"
+msgstr "Not tested yet"
+
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
 msgctxt "rO0aqI"
@@ -6522,6 +6516,11 @@ msgstr "Use the app in {language}"
 msgctxt "1JUjrI"
 msgid "Start at {level}"
 msgstr "Start at {level}"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "zSuk_8"
+msgid "Your {language} level"
+msgstr "Your {language} level"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "8Wn8kL"
@@ -6619,16 +6618,23 @@ msgid "Your recent mistakes were typos, not a rule you’re missing. There’s n
 msgstr "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice."
 
 #: src/language/progress/can-do-list.tsx
-#: src/language/unit/unit-sections.tsx
-msgctxt "ckVYxx"
-msgid "I can already…"
-msgstr "I can already…"
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Skills"
+
+#. [stat-placeholder] A stat without a value yet
+#: src/language/progress/level-value.tsx
+msgctxt "lessonLevelPending"
+msgid "Not yet"
+msgstr "Not yet"
 
 #: src/language/progress/level-value.tsx
-msgctxt "slNkkm"
-msgid "goal"
-msgstr "goal"
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "oEQjpO"
+msgid "Lesson level"
+msgstr "Lesson level"
 
+#: src/language/progress/level-value.tsx
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "jnRTbQ"
 msgid "Goal {level}"
@@ -6655,26 +6661,6 @@ msgid "Estimated writing level: {level}"
 msgstr "Estimated writing level: {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "-OF3zL"
-msgid "Listening went up to {level}"
-msgstr "Listening went up to {level}"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "msgwoN"
-msgid "Reading went up to {level}"
-msgstr "Reading went up to {level}"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "rkXFzw"
-msgid "Speaking went up to {level}"
-msgstr "Speaking went up to {level}"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "NRJ7bO"
-msgid "Writing went up to {level}"
-msgstr "Writing went up to {level}"
-
-#: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
 msgstr "up since you started"
@@ -6684,11 +6670,10 @@ msgctxt "-OMMIa"
 msgid "down since you started"
 msgstr "down since you started"
 
-#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "4DuYAS"
-msgid "{skills} went up"
-msgstr "{skills} went up"
+msgctxt "JinbRe"
+msgid "Practice estimates"
+msgstr "Practice estimates"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "gShZPM"
@@ -6872,6 +6857,11 @@ msgstr "Words"
 msgctxt "-o0CFi"
 msgid "All mistakes"
 msgstr "All mistakes"
+
+#: src/language/unit/unit-sections.tsx
+msgctxt "ckVYxx"
+msgid "I can already…"
+msgstr "I can already…"
 
 #: src/language/unit/unit-sections.tsx
 msgctxt "P_b2Sz"
@@ -11665,19 +11655,14 @@ msgid "{document, select, notice {Upload the official notice so your plan follow
 msgstr "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "8pj3uE"
-msgid "We couldn’t confirm the exam’s details"
-msgstr "We couldn’t confirm the exam’s details"
+msgctxt "khuHJj"
+msgid "We couldn’t confirm your exam’s details"
+msgstr "We couldn’t confirm your exam’s details"
 
 #: src/research/upload-request-card.tsx
 msgctxt "9B7Sl5"
 msgid "{document, select, notice {We couldn’t find the official notice} other {We couldn’t find the official guide}}"
 msgstr "{document, select, notice {We couldn’t find the official notice} other {We couldn’t find the official guide}}"
-
-#: src/research/upload-request-card.tsx
-msgctxt "CDfuUW"
-msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
-msgstr "Thanks. We’re reading it now, and your plan will update in a few minutes."
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

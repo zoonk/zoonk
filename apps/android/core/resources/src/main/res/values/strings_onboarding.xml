@@ -243,8 +243,6 @@
     <string name="onboarding_language_test_play_again">Play the message again</string>
     <string name="onboarding_language_test_reading">Reading</string>
     <string name="onboarding_language_test_listening">Listening</string>
-    <string name="onboarding_language_test_speaking">Speaking</string>
-    <string name="onboarding_language_test_writing">Writing</string>
 
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Building your plan</string>

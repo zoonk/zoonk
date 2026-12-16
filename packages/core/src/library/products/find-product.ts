@@ -1,7 +1,8 @@
 import "server-only";
 import { type ProductRelease, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { toNameKey, toRegistrableDomain, toVersionKey, whereProductNamed } from "./product-keys";
+import { toNameKey, toVersionKey, whereProductNamed } from "./product-keys";
+import { toRegistrableDomain } from "./registrable-domain";
 
 const FRESH_RELEASES_DAYS = 7;
 

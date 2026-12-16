@@ -11,6 +11,7 @@ struct PlayableLesson: Hashable, Sendable {
   let steps: [LessonStep]
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
+  var guestRuns: [String: String] = [:]
   var resume: [LessonRunAnswer] = []
   var place: LessonPlace?
   var saved: Bool? = nil
@@ -138,6 +139,9 @@ struct LessonPlayerAPI: Sendable {
             chapterID: lesson.chapter?.id, steps: lesson.steps,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
+            guestRuns: Dictionary(
+              (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
+              uniquingKeysWith: { first, _ in first }),
             resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
             saved: ready.saved,
             scripts: ReadingScripts(

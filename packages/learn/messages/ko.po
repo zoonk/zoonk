@@ -103,6 +103,13 @@ msgctxt "studyItemDone"
 msgid "Done"
 msgstr "완료"
 
+#. Verdict when the learner's answer wasn't checked this time.
+#: src/_components/check-note.tsx
+#: src/_components/verdict-bar.tsx
+msgctxt "yRGkJi"
+msgid "Not checked this time"
+msgstr "이번에는 답을 확인하지 않았어요"
+
 #: src/_components/check-note.tsx
 msgctxt "fpDW_C"
 msgid "We couldn’t check your answer this time. Try again."
@@ -914,14 +921,20 @@ msgid "Report a problem"
 msgstr "문제 신고"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "연결이 끊겼어요"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "이번에도 전송하지 못했어요. 나중에 다시 와도 돼요."
 
 #: src/_components/save-error.tsx
-msgctxt "yLJ-in"
-msgid "That didn’t go through. Your answers are kept."
-msgstr "전송하지 못했어요. 답은 그대로 남아 있어요."
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "아직 저장되지 않음"
 
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
@@ -1344,12 +1357,6 @@ msgstr "이렇게 답하면 좋아요"
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
 msgstr "정답이에요, 철자만 확인해 보세요"
-
-#. Verdict when the learner's answer wasn't checked this time.
-#: src/_components/verdict-bar.tsx
-msgctxt "yRGkJi"
-msgid "Not checked this time"
-msgstr "이번에는 답을 확인하지 않았어요"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "GVY4V5"
@@ -4455,11 +4462,6 @@ msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "진행 상황을 더 이상 확인할 수 없어요. 작업은 계속 진행 중일 수 있어요."
 
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "연결이 끊겼어요"
-
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"
 msgid "in progress"
@@ -4954,12 +4956,6 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "완료 {percent}"
 
-#: src/journey/plan-summary.tsx
-#: src/language/level-test/level-test-parts.tsx
-msgctxt "yaK5-i"
-msgid "Not tested yet"
-msgstr "아직 테스트 전"
-
 #. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
@@ -5183,13 +5179,6 @@ msgstr "동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목�
 msgctxt "3y9DGg"
 msgid "Resume"
 msgstr "이어가기"
-
-#: src/journey/standing-sheet.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zSuk_8"
-msgid "Your {language} level"
-msgstr "내 {language} 레벨"
 
 #: src/journey/standing-sheet.tsx
 #: src/mock/mock-result-plan.tsx
@@ -6501,6 +6490,11 @@ msgctxt "f6VAT_"
 msgid "Your listening answers set the starting level."
 msgstr "듣기 답변으로 시작 레벨을 정했어요."
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "yaK5-i"
+msgid "Not tested yet"
+msgstr "아직 테스트 전"
+
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
 msgctxt "rO0aqI"
@@ -6522,6 +6516,11 @@ msgstr "앱 언어를 {language}(으)로 바꾸기"
 msgctxt "1JUjrI"
 msgid "Start at {level}"
 msgstr "{level}부터 시작"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "zSuk_8"
+msgid "Your {language} level"
+msgstr "내 {language} 레벨"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "8Wn8kL"
@@ -6619,16 +6618,23 @@ msgid "Your recent mistakes were typos, not a rule you’re missing. There’s n
 msgstr "최근 실수는 규칙을 몰라서가 아니라 오타 때문이었어요. 따로 연습할 내용은 없어요."
 
 #: src/language/progress/can-do-list.tsx
-#: src/language/unit/unit-sections.tsx
-msgctxt "ckVYxx"
-msgid "I can already…"
-msgstr "이제 할 수 있어요…"
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "스킬"
+
+#. [stat-placeholder] A stat without a value yet
+#: src/language/progress/level-value.tsx
+msgctxt "lessonLevelPending"
+msgid "Not yet"
+msgstr "아직 없음"
 
 #: src/language/progress/level-value.tsx
-msgctxt "slNkkm"
-msgid "goal"
-msgstr "목표"
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "oEQjpO"
+msgid "Lesson level"
+msgstr "레슨 레벨"
 
+#: src/language/progress/level-value.tsx
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "jnRTbQ"
 msgid "Goal {level}"
@@ -6655,26 +6661,6 @@ msgid "Estimated writing level: {level}"
 msgstr "쓰기 수준 추정치: {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "-OF3zL"
-msgid "Listening went up to {level}"
-msgstr "듣기 레벨이 {level}까지 올랐어요"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "msgwoN"
-msgid "Reading went up to {level}"
-msgstr "읽기 레벨이 {level}까지 올랐어요"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "rkXFzw"
-msgid "Speaking went up to {level}"
-msgstr "말하기 레벨이 {level}까지 올랐어요"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "NRJ7bO"
-msgid "Writing went up to {level}"
-msgstr "쓰기 레벨이 {level}까지 올랐어요"
-
-#: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
 msgstr "시작한 뒤로 상승"
@@ -6684,11 +6670,10 @@ msgctxt "-OMMIa"
 msgid "down since you started"
 msgstr "시작한 뒤로 하락"
 
-#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "4DuYAS"
-msgid "{skills} went up"
-msgstr "{skills} 레벨이 올랐어요"
+msgctxt "JinbRe"
+msgid "Practice estimates"
+msgstr "연습 수준 추정치"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "gShZPM"
@@ -6872,6 +6857,11 @@ msgstr "어휘"
 msgctxt "-o0CFi"
 msgid "All mistakes"
 msgstr "모든 실수"
+
+#: src/language/unit/unit-sections.tsx
+msgctxt "ckVYxx"
+msgid "I can already…"
+msgstr "이제 할 수 있어요…"
 
 #: src/language/unit/unit-sections.tsx
 msgctxt "P_b2Sz"
@@ -11665,19 +11655,14 @@ msgid "{document, select, notice {Upload the official notice so your plan follow
 msgstr "{document, select, notice {실제 시험에 맞춰 계획을 세울 수 있도록 공식 공고를 올려 주세요.} other {실제 시험에 맞춰 계획을 세울 수 있도록 공식 안내서를 올려 주세요.}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "8pj3uE"
-msgid "We couldn’t confirm the exam’s details"
-msgstr "시험 세부 정보를 확인하지 못했어요"
+msgctxt "khuHJj"
+msgid "We couldn’t confirm your exam’s details"
+msgstr "시험 정보를 확인할 수 없었어요"
 
 #: src/research/upload-request-card.tsx
 msgctxt "9B7Sl5"
 msgid "{document, select, notice {We couldn’t find the official notice} other {We couldn’t find the official guide}}"
 msgstr "{document, select, notice {공식 공고를 찾지 못했어요} other {공식 안내서를 찾지 못했어요}}"
-
-#: src/research/upload-request-card.tsx
-msgctxt "CDfuUW"
-msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
-msgstr "고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요."
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

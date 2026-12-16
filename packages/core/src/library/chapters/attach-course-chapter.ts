@@ -7,7 +7,8 @@ import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write
 
 /**
  * Placing a chapter already in the band keeps its place, since learners' plans follow the band's
- * order; one in another band moves. Retries do not add a second placement.
+ * order; one in another band moves. Retries do not add a second placement. `skillIds` are goal
+ * skills the chapter teaches, tagged in the same write.
  */
 export async function attachChapterToCourse({
   area,
@@ -15,12 +16,14 @@ export async function attachChapterToCourse({
   courseId,
   level,
   position,
+  skillIds = [],
 }: {
   area?: string | null;
   chapterId: string;
   courseId: string;
   level: CourseLevel;
   position: number;
+  skillIds?: readonly string[];
 }): Promise<CourseChapter & { kept: boolean }> {
   const [chapter, course] = await Promise.all([
     prisma.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
@@ -33,7 +36,7 @@ export async function attachChapterToCourse({
   });
 
   const placement = await writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { chapterIds: [chapterId], courseIds: [courseId] });
+    await lockPlanSourceWrite(tx, { chapterIds: [chapterId], courseIds: [courseId], skillIds });
 
     const placed = await tx.courseChapter.findUnique({
       select: { level: true, position: true },
@@ -48,6 +51,11 @@ export async function attachChapterToCourse({
       courseId,
       level,
       position: kept ? placed.position : position,
+    });
+
+    await tx.chapterSkill.createMany({
+      data: skillIds.map((skillId) => ({ chapterId, skillId })),
+      skipDuplicates: true,
     });
 
     return { ...attached, kept };

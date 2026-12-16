@@ -103,6 +103,13 @@ msgctxt "studyItemDone"
 msgid "Done"
 msgstr "完了"
 
+#. Verdict when the learner's answer wasn't checked this time.
+#: src/_components/check-note.tsx
+#: src/_components/verdict-bar.tsx
+msgctxt "yRGkJi"
+msgid "Not checked this time"
+msgstr "今回は答え合わせをしていません"
+
 #: src/_components/check-note.tsx
 msgctxt "fpDW_C"
 msgid "We couldn’t check your answer this time. Try again."
@@ -914,14 +921,20 @@ msgid "Report a problem"
 msgstr "問題を報告する"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "接続が切れました"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "今回も送信できませんでした。時間をおいて、また戻ってきてください。"
 
 #: src/_components/save-error.tsx
-msgctxt "yLJ-in"
-msgid "That didn’t go through. Your answers are kept."
-msgstr "送信できませんでした。回答はそのまま残っています。"
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "まだ保存されていません"
 
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
@@ -1344,12 +1357,6 @@ msgstr "回答例はこちらです"
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
 msgstr "正解です。つづりを確認しましょう"
-
-#. Verdict when the learner's answer wasn't checked this time.
-#: src/_components/verdict-bar.tsx
-msgctxt "yRGkJi"
-msgid "Not checked this time"
-msgstr "今回は答え合わせをしていません"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "GVY4V5"
@@ -4455,11 +4462,6 @@ msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "進捗状況が届かなくなりました。準備は続いているかもしれません。"
 
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "接続が切れました"
-
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"
 msgid "in progress"
@@ -4954,12 +4956,6 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "完了：{percent}"
 
-#: src/journey/plan-summary.tsx
-#: src/language/level-test/level-test-parts.tsx
-msgctxt "yaK5-i"
-msgid "Not tested yet"
-msgstr "未受験"
-
 #. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
@@ -5183,13 +5179,6 @@ msgstr "同時に進められる目標の数が上限に達しています。こ
 msgctxt "3y9DGg"
 msgid "Resume"
 msgstr "再開する"
-
-#: src/journey/standing-sheet.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zSuk_8"
-msgid "Your {language} level"
-msgstr "{language}のレベル"
 
 #: src/journey/standing-sheet.tsx
 #: src/mock/mock-result-plan.tsx
@@ -6501,6 +6490,11 @@ msgctxt "f6VAT_"
 msgid "Your listening answers set the starting level."
 msgstr "リスニングの回答をもとに開始レベルが決まりました。"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "yaK5-i"
+msgid "Not tested yet"
+msgstr "未受験"
+
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
 msgctxt "rO0aqI"
@@ -6522,6 +6516,11 @@ msgstr "アプリを{language}で使う"
 msgctxt "1JUjrI"
 msgid "Start at {level}"
 msgstr "{level}から始める"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "zSuk_8"
+msgid "Your {language} level"
+msgstr "{language}のレベル"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "8Wn8kL"
@@ -6619,16 +6618,23 @@ msgid "Your recent mistakes were typos, not a rule you’re missing. There’s n
 msgstr "最近の間違いは入力ミスで、ルールの理解不足ではありません。練習が必要な項目はありません。"
 
 #: src/language/progress/can-do-list.tsx
-#: src/language/unit/unit-sections.tsx
-msgctxt "ckVYxx"
-msgid "I can already…"
-msgstr "できるようになったこと…"
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "スキル"
+
+#. [stat-placeholder] A stat without a value yet
+#: src/language/progress/level-value.tsx
+msgctxt "lessonLevelPending"
+msgid "Not yet"
+msgstr "まだありません"
 
 #: src/language/progress/level-value.tsx
-msgctxt "slNkkm"
-msgid "goal"
-msgstr "目標"
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "oEQjpO"
+msgid "Lesson level"
+msgstr "レッスンレベル"
 
+#: src/language/progress/level-value.tsx
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "jnRTbQ"
 msgid "Goal {level}"
@@ -6655,26 +6661,6 @@ msgid "Estimated writing level: {level}"
 msgstr "ライティングの推定レベル：{level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "-OF3zL"
-msgid "Listening went up to {level}"
-msgstr "リスニングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "msgwoN"
-msgid "Reading went up to {level}"
-msgstr "リーディングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "rkXFzw"
-msgid "Speaking went up to {level}"
-msgstr "スピーキングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "NRJ7bO"
-msgid "Writing went up to {level}"
-msgstr "ライティングのレベルが{level}に上がりました"
-
-#: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
 msgstr "開始時より上がっています"
@@ -6684,11 +6670,10 @@ msgctxt "-OMMIa"
 msgid "down since you started"
 msgstr "開始時より下がっています"
 
-#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "4DuYAS"
-msgid "{skills} went up"
-msgstr "{skills}のレベルが上がりました"
+msgctxt "JinbRe"
+msgid "Practice estimates"
+msgstr "練習用の推定レベル"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "gShZPM"
@@ -6872,6 +6857,11 @@ msgstr "語彙"
 msgctxt "-o0CFi"
 msgid "All mistakes"
 msgstr "すべての間違い"
+
+#: src/language/unit/unit-sections.tsx
+msgctxt "ckVYxx"
+msgid "I can already…"
+msgstr "できるようになったこと…"
 
 #: src/language/unit/unit-sections.tsx
 msgctxt "P_b2Sz"
@@ -11665,19 +11655,14 @@ msgid "{document, select, notice {Upload the official notice so your plan follow
 msgstr "{document, select, notice {実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。} other {実際の試験に沿った学習計画にするために、公式ガイドをアップロードしてください。}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "8pj3uE"
-msgid "We couldn’t confirm the exam’s details"
+msgctxt "khuHJj"
+msgid "We couldn’t confirm your exam’s details"
 msgstr "試験の詳細を確認できませんでした"
 
 #: src/research/upload-request-card.tsx
 msgctxt "9B7Sl5"
 msgid "{document, select, notice {We couldn’t find the official notice} other {We couldn’t find the official guide}}"
 msgstr "{document, select, notice {公式の要項が見つかりませんでした} other {公式ガイドが見つかりませんでした}}"
-
-#: src/research/upload-request-card.tsx
-msgctxt "CDfuUW"
-msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
-msgstr "ありがとうございます。資料の内容を確認しています。数分後に学習計画が更新されます。"
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

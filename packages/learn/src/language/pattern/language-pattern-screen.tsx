@@ -140,7 +140,13 @@ export function LanguagePatternScreen({
 }) {
   const t = useExtracted();
   const practice = usePracticeVerb();
-  const drill = usePatternDrill({ drill: pattern.drill, practice: actions.practice });
+
+  const drill = usePatternDrill({
+    drill: pattern.drill,
+    patternId: pattern.id,
+    practice: actions.practice,
+  });
+
   const { step } = drill;
   const feel = useQuestionRunFeel({ check: drill.checked, isCorrect: drill.isCorrect });
   useScreenAtTop(`${step.kind}:${drill.index}`);

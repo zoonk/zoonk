@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { focusWhenLost, isFocusLost } from "../_utils/is-focus-lost";
 import { useSentenceSpace } from "../_utils/locale";
 import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
+import { useOffline } from "../_utils/use-connection";
 import { useContentFeedback } from "../feedback/feedback-context";
 
 function ReportSaveProblem() {
@@ -46,10 +47,12 @@ export function AnswersSaveError({
   failures,
   message,
   onRetry,
+  onReconnect = onRetry,
 }: {
   failures: number;
   message?: string;
   onRetry?: () => void;
+  onReconnect?: () => void;
 }) {
   const t = useExtracted();
   const space = useSentenceSpace();
@@ -78,15 +81,20 @@ export function AnswersSaveError({
     };
   }, []);
 
+  const offline = useOffline(onReconnect);
+
   useEffect(() => {
-    reportShownFailure("answers that didn't go through");
+    if (navigator.onLine) {
+      reportShownFailure("answers that didn't go through");
+    }
   }, []);
 
   return (
     <div className="flex flex-col items-start gap-1">
       <p className={cn("text-destructive-text text-sm", SENTENCE_WITH_ACTION_CLASS)} role="alert">
-        {failures > 1 && t("Still not going through. You can come back later.")}
-        {failures <= 1 && (message ?? t("That didn’t go through. Your answers are kept."))}
+        {offline && t("Connection lost")}
+        {!offline && failures > 1 && t("Still not going through. You can come back later.")}
+        {!offline && failures <= 1 && (message ?? t("Not saved yet"))}
         {onRetry && (
           <>
             {space}
@@ -96,7 +104,7 @@ export function AnswersSaveError({
           </>
         )}
       </p>
-      {failures > 1 && <ReportSaveProblem />}
+      {!offline && failures > 1 && <ReportSaveProblem />}
     </div>
   );
 }

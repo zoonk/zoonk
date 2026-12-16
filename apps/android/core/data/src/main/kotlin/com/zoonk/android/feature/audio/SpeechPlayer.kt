@@ -69,6 +69,12 @@ interface AudioOutput {
         onStart: () -> Unit,
     ): PlaybackEnd
 
+    suspend fun playTake(
+        bytes: ByteArray,
+        startMs: Long,
+        endMs: Long,
+    ): PlaybackEnd = PlaybackEnd.Failed
+
     fun stop()
 }
 
@@ -112,6 +118,23 @@ class SpeechPlayer(
                 val end = read(Reading(owner, language, rate, session), segments)
                 current.value = end?.let { SpeechPlayback(owner, it, current.value?.segment ?: 0) }
                 if (end == null) onDone()
+            }
+    }
+
+    fun playTake(
+        owner: Any,
+        recording: VoiceRecording,
+        startMs: Long,
+        endMs: Long,
+        onDone: (Boolean) -> Unit,
+    ) {
+        stopCurrent()
+        current.value = SpeechPlayback(owner, SpeechState.Playing, 0)
+        job =
+            scope.launch {
+                val end = output.playTake(recording.audio, startMs, endMs)
+                current.value = null
+                if (end != PlaybackEnd.Stopped) onDone(end == PlaybackEnd.Ended)
             }
     }
 
