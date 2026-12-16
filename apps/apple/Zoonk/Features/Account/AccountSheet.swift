@@ -499,11 +499,12 @@ private struct SettingsHubView: View {
             RowSymbol("brain")
           } trailing: {
             if let count = settings.memory.value?.facts.count, count > 0 {
-              Text(
-                "\(count) saved", tableName: "AboutYou",
-                comment: "Settings row value: how many memories are saved"
-              )
-              .typeStyle(.data)
+              Text(count, format: .number.locale(.appLanguage))
+                .typeStyle(.data)
+                .accessibilityLabel(
+                  Text(
+                    "\(count) saved", tableName: "AboutYou",
+                    comment: "Settings row value: how many memories are saved"))
             }
           }
         }

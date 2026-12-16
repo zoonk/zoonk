@@ -18,14 +18,7 @@ struct StudiedDayRing: View {
 
   var body: some View {
     GoalRing(share: studied ? 1 : 0, track: isToday ? .today : .week, size: size, isKey: isKey) {
-      if studied, isKey {
-        Image(systemName: "checkmark")
-          .resizable()
-          .scaledToFit()
-          .fontWeight(.bold)
-          .frame(width: size / 2, height: size / 2)
-          .foregroundStyle(.success)
-      } else if studied {
+      if studied, !isKey {
         Image(systemName: "checkmark")
           .foregroundStyle(.success)
       }

@@ -67,19 +67,14 @@ describe(getVerdictCount, () => {
       result,
     });
 
+    const credited = getVerdictCount({
+      answer: { answer: { kind: "links", links }, kind: "activity" },
+      result: { ...result, isCorrect: true },
+    });
+
     expect(live).toStrictEqual({ right: 2, total: 4 });
     expect(resumed).toStrictEqual(live);
-  });
-
-  it("shows how many matches were right before a credited correction", () => {
-    const userPairs = ["a", "b", "c", "d", "e"].map((left) => ({ left, right: left }));
-
-    expect(
-      getVerdictCount({
-        answer: { kind: "matchColumns", mistakes: 1, userPairs },
-        result: { ...MISS, isCorrect: true },
-      }),
-    ).toStrictEqual({ right: 4, total: 5 });
+    expect(credited).toBeNull();
   });
 
   it("counts the steps left in their own place", () => {

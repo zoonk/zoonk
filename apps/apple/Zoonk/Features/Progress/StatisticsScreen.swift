@@ -149,7 +149,8 @@ private struct StatsOverview: View {
 struct StatRow<Mark: View, Drawing: View>: View {
   var section: StatsSection?
   let title: Text
-  var description: String?
+  /// Said before the value, for a mark that draws a fact, such as the belt's name.
+  var markLabel: String?
   /// "–" while there's nothing to show.
   let value: String
   @ViewBuilder let mark: Mark
@@ -176,24 +177,21 @@ struct StatRow<Mark: View, Drawing: View>: View {
       .buttonStyle(.plain)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(title)
-      .accessibilityValue(Text(verbatim: [description, value].compactMap { $0 }.joinedFacts()))
+      .accessibilityValue(Text(verbatim: [markLabel, value].compactMap { $0 }.joinedFacts()))
       .accessibilityAddTraits(.isButton)
       .padsItselfAsDividedRow()
     } else {
       row
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(Text(verbatim: [description, value].compactMap { $0 }.joinedFacts()))
+        .accessibilityValue(Text(verbatim: [markLabel, value].compactMap { $0 }.joinedFacts()))
     }
   }
 
   private var row: some View {
     let amount = Text(verbatim: value)
 
-    return ListRow(
-      title, description: description.map { Text(verbatim: $0) }, valuePart: .declared,
-      hasMark: Mark.self != EmptyView.self
-    ) {
+    return ListRow(title, valuePart: .declared, hasMark: Mark.self != EmptyView.self) {
       mark
         .frame(width: markWidth, alignment: isStacked ? .leading : .center)
     } trailing: {
@@ -233,8 +231,9 @@ private struct LevelStatRow: View {
 
   var body: some View {
     StatRow(
-      section: .level, title: Text(level?.belt.localizedTitle ?? StatsSection.level.title),
-      value: level.map { String(localized: "Level \($0.level)", table: "Navigation") } ?? dash
+      section: .level, title: Text(StatsSection.level.title),
+      markLabel: level.map { String(localized: $0.belt.localizedTitle) },
+      value: level.map { "\($0.level)" } ?? dash
     ) {
       if let level {
         Belt(belt: level.belt).frame(width: 24)
@@ -256,9 +255,6 @@ private struct EnergyStatRow: View {
   var body: some View {
     StatRow(
       section: .energy, title: Text(StatsSection.energy.title),
-      description: String(
-        localized: "Right answers charge your buddy’s battery.", table: "Progress",
-        comment: "What the Energy battery on Statistics measures."),
       value: energy.map { wholePercent($0.currentEnergy) } ?? dash
     ) {
       EnergyBattery(share: (energy?.currentEnergy ?? 0) / 100).frame(width: 24)

@@ -643,6 +643,9 @@ internal fun SheetSections(
             if (index > 0) HorizontalDivider()
             val current = section.status == MockExamSectionsInner.Status.CURRENT
             val total = if (current && run.view.current != null) counts.total.toLong() else section.questions + section.essays
+            val answered = formatNumber((if (current) counts.answered else 0).toDouble(), locale)
+            val outOf = formatNumber(total.toDouble(), locale)
+            val answeredLabel = stringResource(R.string.testout_answered, answered, outOf)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -660,16 +663,16 @@ internal fun SheetSections(
                         },
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                val done = section.status == MockExamSectionsInner.Status.DONE
                 Text(
-                    if (section.status == MockExamSectionsInner.Status.DONE) {
-                        stringResource(R.string.mock_handed_in)
-                    } else {
+                    if (done) {
                         stringResource(
-                            R.string.testout_answered,
-                            formatNumber((if (current) counts.answered else 0).toDouble(), locale),
-                            formatNumber(total.toDouble(), locale),
+                            R.string.mock_handed_in,
                         )
+                    } else {
+                        stringResource(R.string.mock_section_answered_of, answered, outOf)
                     },
+                    if (done) Modifier else Modifier.semantics { contentDescription = answeredLabel },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium.withTabularFigures(),
                 )

@@ -506,9 +506,15 @@ msgid "Courses"
 msgstr "코스"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "qBma4l"
-msgid "Account level {level}"
-msgstr "계정 레벨 {level}"
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, 레벨 {level}"
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "레벨 {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -717,11 +723,6 @@ msgstr "계획이 준비됐어요"
 msgctxt "Bk6B6r"
 msgid "Almost there"
 msgstr "거의 다 됐어요"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "ni-x13"
-msgid "Your answers are saved."
-msgstr "답변은 저장되어 있어요."
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
@@ -1538,19 +1539,12 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "오늘 {percentage}"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "frhPcD"
-msgid "Right answers charge your buddy’s battery."
-msgstr "정답을 맞히면 짝꿍의 배터리가 충전돼요."
-
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 msgctxt "hxaZeg"
 msgid "Your Energy now and over the past 30 days."
 msgstr "현재 에너지와 지난 30일간의 에너지예요."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {흰띠} yellow {노란띠} orange {주황띠} green {초록띠} blue {파란띠} purple {보라띠} brown {갈색띠} red {빨간띠} gray {회색띠} black {검은띠} other {띠}}"
@@ -1570,11 +1564,6 @@ msgstr "획득 예정"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "모든 띠 획득"
-
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "OSxrJu"
-msgid "Next level {level}"
-msgstr "다음 레벨 {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1732,11 +1721,6 @@ msgstr "정답 {correct}개 / 전체 {total}개 (최근 {days}일)"
 msgctxt "XkGvpG"
 msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "띠, 두뇌력, 공부한 날, 정답 수와 가장 잘 공부하는 시간을 확인해 보세요."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "레벨 {level}"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"

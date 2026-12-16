@@ -2,7 +2,6 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -20,7 +19,6 @@ const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14 stacked:hidden";
  */
 export function StatRow({
   children,
-  description,
   href,
   mark,
   title,
@@ -28,7 +26,6 @@ export function StatRow({
 }: {
   /** The fact drawn small: a `StatRowMeter`, `StatRowBars` or `StatRowDays`. */
   children?: React.ReactNode;
-  description?: React.ReactNode;
   href?: string;
   mark: React.ReactNode;
   title: React.ReactNode;
@@ -41,7 +38,6 @@ export function StatRow({
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle className="[&:lang(ja)]:[word-break:auto-phrase]">{title}</ListRowTitle>
-          {description && <ListRowDescription>{description}</ListRowDescription>}
         </ListRowContent>
         <ListRowTrailing className="gap-3">
           {children}

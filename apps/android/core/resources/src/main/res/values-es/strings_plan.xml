@@ -253,7 +253,6 @@
   "plan_share": "05795ba164e3af1029870f13857308e25048b0632a2935c76410399b0da9f872",
   "plan_sheet_done": "db1381d44f7a51c614f830ec2abd1d6fe2ba645cb1611fceed2c9b558d0a4d17",
   "plan_short_mocks": "2c1a41d82bd08fce3d53cb44a9b7521d5a8d8293071d5effe331e1bf8c61e59a",
-  "plan_short_mocks_combined": "1d141d417b6f5c56a45615b187a3dfc9cbe75c0f02648596ee9bc1ae418b6190",
   "plan_short_mocks_count": "08439a62788930247feca5e8cf7c93c09adf2946dcc62aef41ed0f2134bfcaeb",
   "plan_show_fewer_chapters": "b655475093dccd20a6a3afd8483d6c84d0384d1994b0051718be4e99d67d91fc",
   "plan_show_fewer_units": "dd3171fcf73f2356db6f67b6dc2b8513fd7e622b61bc91bee62adb5093bda354",
@@ -381,7 +380,6 @@
         <item quantity="many">De tus últimos %d simulacros de examen más cortos</item>
         <item quantity="other">De tus últimos %d simulacros de examen más cortos</item>
     </plurals>
-    <string name="plan_short_mocks_combined">Se necesita un simulacro de examen completo para obtener un puntaje combinado</string>
     <string name="plan_full_mocks">A partir de simulacros completos</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s completado</string>

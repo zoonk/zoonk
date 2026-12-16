@@ -70,8 +70,8 @@ export function WeekDayLetterSkeleton() {
 }
 
 /**
- * A day of the week: studied, its ring is closed with a check; any other day is the plain empty
- * ring, today's a step darker.
+ * A day of the week: studied, its ring is closed with a check (in a row's `key` ring, closed alone);
+ * any other day is the plain empty ring, today's a step darker.
  */
 export function WeekDayRing({
   className,
@@ -82,7 +82,7 @@ export function WeekDayRing({
   /** A size, where the week is a screen's object rather than a row. */
   className?: string;
   isToday: boolean;
-  /** `key` is the ring as a mark in a row: a heavier line and a smaller check. */
+  /** `key` is the ring as a mark in a row: a heavier line, and nothing inside. */
   size?: "day" | "key";
   studied: boolean;
 }) {
@@ -93,7 +93,7 @@ export function WeekDayRing({
       size={size}
       track={isToday ? "today" : "week"}
     >
-      {studied && <DoneMark className={size === "key" ? "stroke-3" : undefined} />}
+      {studied && size === "day" && <DoneMark />}
     </GoalRing>
   );
 }

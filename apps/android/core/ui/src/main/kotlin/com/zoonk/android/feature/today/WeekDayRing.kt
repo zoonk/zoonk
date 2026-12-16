@@ -3,7 +3,6 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
@@ -41,7 +40,7 @@ fun WeekDayRing(
         size = size,
         key = key,
     ) {
-        if (day.studied) DoneMark(if (key) Modifier.size(10.dp) else Modifier)
+        if (day.studied && !key) DoneMark()
     }
 }
 

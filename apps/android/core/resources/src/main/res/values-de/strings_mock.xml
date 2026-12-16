@@ -60,6 +60,7 @@
   "mock_result_minimum": "84f4c0e49cb59c4bef12ed0c7b9614b28ede4edc0ad2744cad04e0ff26aa330f",
   "mock_right_answers": "5bdb63343ae2db38e62cacba72fb07e2b739b3deff3413eadee1e71bc2065c16",
   "mock_row_detail": "abc5cff8c99e6cfa684594cdf6bf22e96ba48ae1aafe7040a045cea91c5a4b7e",
+  "mock_section_answered_of": "aa92c116bbaa804d7a1e0fe5cc2ef72540a1e7cc35d58fd6ed44137c9b24e8b1",
   "mock_section_number": "7c3633c60daf84654f01c89a46ec7459a200bcdc770cc799a7b63e535285734f",
   "mock_sections": "f36acda51d0064f05a85b878b3e3ac8cae92c00a19e8963d0134361fdb880e61",
   "mock_see_result": "89116ae93da453e0286f3f32cbf2491d6f5381c9c9bffab0f657c3297779e6b3",
@@ -70,6 +71,7 @@
   "mock_speaking_hand_in_done": "128dc2c4cc023f17b7f0f69d3dbe61f128fbe235fdf24744405f8559b42d98f7",
   "mock_speaking_hand_in_left": "09b7963580e05c2cc55894714c0e69a7aad378b423efe32ae463d1fdff84daff",
   "mock_speaking_intro": "e353e7f479958ecdafe1841385fa9960c55a9f54032effe7a6bb7ef9e99a3cc6",
+  "mock_speaking_left": "d9f0a9828bd6bba81629a1459e073058ccbb97fc93dd9c6539863a2474006ea1",
   "mock_speaking_paper_opens": "ba7c148b629c0200938297035805db4bdfdc6eff53e47aec7ae056a6d4e30e3e",
   "mock_speaking_start": "f8baf7def096c9bf2d9eaf9831da37fd08f847f5e48c83822082563d46889782",
   "mock_speaking_start_task": "8b4be6ed1d4e268dcb0b1d6949570e9aeadc950e39058d63a916fba81b98359c",
@@ -220,6 +222,7 @@
     <string name="mock_section_number">Abschnitt %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Abgegeben</string>
+    <string name="mock_section_answered_of">%1$s von %2$s</string>
     <string name="mock_try_again">Noch einmal versuchen</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Eine Antwort wurde nicht gespeichert.</string>
@@ -254,6 +257,8 @@
     <string name="mock_speaking_paper_opens">Dein Prüfungsteil Sprechen öffnet sich, sobald er fertig ist.</string>
     <string name="mock_speaking_writing_paper">Wir erstellen deinen Prüfungsteil Sprechen</string>
     <string name="mock_speaking_writing_paper_phase">Wir erstellen eine Karte für jede Aufgabe</string>
+    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
+    <string name="mock_speaking_left">Mach die Aufgaben der Reihe nach. Jede Aufgabe ist ein Gespräch.</string>
     <string name="mock_speaking_all_done">Alle Aufgaben sind erledigt. Gib diesen Abschnitt ab, um weiterzumachen.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Aufgabe %1$d · %2$s</string>

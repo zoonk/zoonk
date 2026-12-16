@@ -47,10 +47,6 @@ export async function openTestSitting({
             ? record
             : {
                 ...record,
-                ...(offer.kind === "continuation" &&
-                  record.summary && {
-                    previousSuggestion: record.summary.suggested.flatMap(({ areas }) => areas),
-                  }),
                 focusChoiceAtStart,
                 sitting: {
                   answered: 0,

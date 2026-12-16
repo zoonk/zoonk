@@ -82,7 +82,7 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
         <UndoButton
           disabled={disabled}
           failed={failedId === changeId}
-          label={t("Restore lessons")}
+          label={t("Undo")}
           onUndo={undo}
           pending={pending}
         />

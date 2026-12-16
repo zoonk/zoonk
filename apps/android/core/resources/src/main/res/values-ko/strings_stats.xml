@@ -6,7 +6,6 @@
   "stats_answer_count": "6c535de89d2fbb19be3181b5459f1a3f7a9ae89a751a3418939526bc478f9295",
   "stats_answer_more": "ae2ee7ab15e709920d73d7f680e4d8aef6bba7e5fc6f007544343cc8664b820b",
   "stats_answers_to_count": "2cba2f2fdcace6685ea0808cd1522d49bede1df05570b11fab55ea3f3de0e09e",
-  "stats_battery": "4b3083477be59ea8aadad334c894bc7a0f9b3fb1f10d7a85d86c7e5b89cc891b",
   "stats_belt_at": "530fdc6d34dd241c88f7dac47a13fa6ca4e9900e39e3d1896293bc159ff93082",
   "stats_belt_black": "97f8131281bff8b71a6e951df2e46b9f2fa591668d4927072f0175a0fb7fb72d",
   "stats_belt_blue": "f31dab86824293f575ec2e4b92aad68cf05f67dad85af35740389176c55a8e14",
@@ -48,7 +47,6 @@
   "stats_level_readout": "d6df4f14eb5ebbb9e5d1fefd15a3eaba72907fca00cee6dc4d462912082c990f",
   "stats_more": "baf2147227471976f4705ca8d5ae802d08ad6b448ea61a2e34e0f90edf646a67",
   "stats_morning": "301654e8079e8adb766f2eb35e74e5434cfb1388d99f9ed1dfbf3e97901cff55",
-  "stats_next_level": "5688a10ee5c8892b6a881ecbf2ecc5cdafd64283f4a7a67fa86563b25db1de97",
   "stats_night": "c1f8bde01e58ca76e172feb8d45de0101c82d542378bda2a8771e14c3e532b27",
   "stats_no_answers": "c896cad7ab4580c28d16307d4a6956b51723c8058f33354ca190bc08130046fd",
   "stats_no_energy": "4864d4a69df7a589b9e251a2121af7f0c6e9c9434f78d9449d478a689cbd01ad",
@@ -92,8 +90,6 @@
     <string name="stats_best_day">가장 잘 맞히는 요일</string>
     <string name="stats_best_days">점수가 가장 좋은 날</string>
     <string name="stats_similar">비슷한 점수</string>
-    <string name="stats_battery">정답을 맞히면 짝꿍의 배터리가 충전돼요.</string>
-    <string name="stats_next_level">다음 레벨 %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">요일별</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->

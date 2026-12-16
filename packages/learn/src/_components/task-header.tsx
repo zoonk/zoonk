@@ -277,20 +277,25 @@ export function TaskHeaderSegments({
   weights?: readonly number[];
 }) {
   const locale = useAppLocale();
-  const gap = segments.length > DENSE_SEGMENTS ? "gap-px" : "gap-0.5";
+  const isDense = segments.length > DENSE_SEGMENTS;
+  const gap = isDense ? "gap-px" : "gap-0.5";
+  const showsCount = Boolean(count) && isDense;
 
   return (
     <ProgressRoot
       aria-label={label}
-      className={cn(TASK_COLUMN_CLASS, "pb-1", count && "flex-nowrap items-center")}
+      className={cn(TASK_COLUMN_CLASS, "pb-1", showsCount && "flex-nowrap items-center")}
       data-slot="task-header-segments"
       locale={getFormattingLocale(locale)}
       value={Math.min(100, Math.max(0, value))}
     >
-      {count && segments.length > DENSE_SEGMENTS ? (
-        <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
-          <ProgressIndicator className="bg-success rounded-xs" />
-        </ProgressTrack>
+      {showsCount ? (
+        <>
+          <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
+            <ProgressIndicator className="bg-success rounded-xs" />
+          </ProgressTrack>
+          {count}
+        </>
       ) : (
         <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
           {groupSegments(segments, groups).map((group) => (
@@ -321,7 +326,6 @@ export function TaskHeaderSegments({
           ))}
         </span>
       )}
-      {count}
     </ProgressRoot>
   );
 }

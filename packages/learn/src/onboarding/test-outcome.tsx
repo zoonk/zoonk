@@ -40,7 +40,7 @@ export function TestOutcome({
   other?: ReactNode;
   rail?: ReactNode;
   subject?: string;
-  title: string;
+  title: ReactNode;
 }) {
   const t = useExtracted();
 

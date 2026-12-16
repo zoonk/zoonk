@@ -102,11 +102,11 @@ test.describe("Testing what you know from the plan", () => {
 
     await page.screenshot({ path: testInfo.outputPath("placement-result.png") });
 
-    await page.getByRole("button", { exact: true, name: "Restore lessons" }).click();
+    await page.getByRole("button", { exact: true, name: "Undo" }).click();
 
     await expect(page.getByRole("heading", { name: "No lessons skipped" })).toBeVisible();
     await expect(page.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
-    await expect(page.getByRole("button", { exact: true, name: "Restore lessons" })).toBeHidden();
+    await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
     await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeEnabled();
 
     await page.screenshot({ path: testInfo.outputPath("placement-undo.png") });

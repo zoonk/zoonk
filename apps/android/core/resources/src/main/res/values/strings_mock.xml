@@ -115,6 +115,7 @@
     <string name="mock_section_number">Section %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Handed in</string>
+    <string name="mock_section_answered_of">%1$s of %2$s</string>
     <string name="mock_try_again">Try again</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">An answer wasn’t saved.</string>
@@ -149,6 +150,8 @@
     <string name="mock_speaking_paper_opens">Your speaking paper opens as soon as it’s ready.</string>
     <string name="mock_speaking_writing_paper">Writing your speaking paper</string>
     <string name="mock_speaking_writing_paper_phase">Writing a card for each task</string>
+    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
+    <string name="mock_speaking_left">Do the tasks in order. Each one is a call.</string>
     <string name="mock_speaking_all_done">Every task is done. Hand in this section to go on.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Task %1$d · %2$s</string>

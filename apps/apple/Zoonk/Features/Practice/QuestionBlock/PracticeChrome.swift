@@ -106,22 +106,24 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
+  @ViewBuilder
   private func segmentsBar(_ segments: [TaskSegment]) -> some View {
     let current = min(index + 1, segments.count)
     let label = Text(
       "Question \(current) of \(segments.count)", tableName: "Practice",
       comment: "VoiceOver label of a run's progress: the question in view and how many there are.")
-    return HStack(spacing: 12) {
-      if segments.count > 40 {
+
+    if segments.count > 40 {
+      HStack(spacing: 12) {
         Meter(value: Double(index), total: Double(segments.count), height: 4)
-      } else {
-        TaskSegments(segments: segments, label: label)
+        Text(verbatim: "\(current) / \(segments.count)")
+          .typeStyle(.data).monospacedDigit().foregroundStyle(.mutedForeground).fixedSize()
       }
-      Text(verbatim: "\(current) / \(segments.count)")
-        .typeStyle(.data).monospacedDigit().foregroundStyle(.mutedForeground).fixedSize()
+      .accessibilityElement()
+      .accessibilityLabel(label)
+    } else {
+      TaskSegments(segments: segments, label: label)
     }
-    .accessibilityElement()
-    .accessibilityLabel(label)
   }
 
   @ViewBuilder private var actionsBar: some View {

@@ -1565,7 +1565,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "A topic's right answers\nQuestion place",
+      "comment" : "A topic's right answers\nAnswered questions of a section's total\nQuestion place",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6051,6 +6051,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayrıntılar"
+          }
+        }
+      }
+    },
+    "Do the tasks in order. Each one is a call." : {
+      "comment" : "Mock speaking tasks still to do",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach die Aufgaben der Reihe nach. Jede Aufgabe ist ein Gespräch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz las tareas en orden. Cada una es una llamada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais les tâches dans l’ordre. Un appel par tâche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svolgi i compiti in ordine. Ognuno è una conversazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを順番に進めてください。タスクごとに会話練習をします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과제를 순서대로 하세요. 과제마다 한 번씩 대화해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykonaj zadania po kolei. Każde z nich to rozmowa."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça as tarefas em ordem. Cada uma é uma conversa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümleri sırayla tamamla. Her biri bir sohbet."
           }
         }
       }

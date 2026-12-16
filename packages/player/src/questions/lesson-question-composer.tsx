@@ -54,6 +54,8 @@ function SubmitIcon({ isResolvingPreviousQuestion }: { isResolvingPreviousQuesti
   return <ArrowUpIcon aria-hidden="true" />;
 }
 
+type ComposerVariant = "compact" | "page";
+
 const FOCUS_CLASS =
   "has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/35 contrast-more:has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] contrast-more:has-[[data-slot=input-group-control]:focus-visible]:ring-foreground";
 
@@ -90,12 +92,14 @@ export function QuestionComposer({
   inputRef,
   label,
   placeholder,
+  variant = "compact",
 }: {
   className?: string;
   controller: LessonQuestionController;
   inputRef?: Ref<HTMLTextAreaElement>;
   label?: string;
   placeholder: string;
+  variant?: ComposerVariant;
 }) {
   const t = useExtracted();
   const inputId = useId();
@@ -186,7 +190,7 @@ export function QuestionComposer({
         </InputGroupAddon>
       </InputGroup>
 
-      <EnterHint action="send" className="mt-2" id={hintId} />
+      <EnterHint action="send" className="mt-2" id={hintId} spoken={variant === "compact"} />
     </div>
   );
 }

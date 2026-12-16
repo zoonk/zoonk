@@ -60,6 +60,7 @@
   "mock_result_minimum": "81dcfeadfcc1a2a1114e4eb37142d3b4510dd009c341699b58a08429b72943de",
   "mock_right_answers": "ee9dee4f9cface0386987ad565686aac076b98d3ec40d27f619f6e68e928ddef",
   "mock_row_detail": "c0eccaca29d298486bc25432fc077bbf66348862f4ff30b2118c0232bc415229",
+  "mock_section_answered_of": "b02f3bcea9133402ce63544800d8d0f1130d74e1da591d3be1a809268a367602",
   "mock_section_number": "7816e14665d493211074bb22b95b27ecf837a02476b8c12d362151c5b8377b71",
   "mock_sections": "868877f99217fe164c757f37460e9675f65a3dd97212d7529726e599a136eccc",
   "mock_see_result": "454ed09506e7aefc56dbd2f03de48d5970a8240003c8f00ba0ac9b85c2adc0f6",
@@ -70,6 +71,7 @@
   "mock_speaking_hand_in_done": "203d73dffa89b6bc4bb66171442d7c615410c5b12fa22f7415295bf6dac00241",
   "mock_speaking_hand_in_left": "27525116a28ef8bd4146f790c8c1d0af9bde4c4a60e75225324709479ac9bc36",
   "mock_speaking_intro": "c3e84232f7ece83cb93d63ba8bedc38dd5c1f9a8e2c6c025c8cd607c320354e8",
+  "mock_speaking_left": "7fb4735e49851aaf86c1f622f1b931f67934ddafd3d6434d5df5e24395a9b7f8",
   "mock_speaking_paper_opens": "9b7f69c8743f75cc264090c6c4f19c391f7c3b7379849e14e9e74ac2d1272629",
   "mock_speaking_start": "f436627b7436eb9d2cc63525ec9dc684f8fb82ffc793c4e802c41790350e71e3",
   "mock_speaking_start_task": "1010dc4229242bf1499b97e03a88a0d983564322b53ed82df77e1518a828e650",
@@ -210,6 +212,7 @@
     <string name="mock_section_number">파트 %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">제출 완료</string>
+    <string name="mock_section_answered_of">%1$s/%2$s</string>
     <string name="mock_try_again">다시 시도</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">답변이 저장되지 않았어요.</string>
@@ -243,6 +246,8 @@
     <string name="mock_speaking_paper_opens">말하기 시험지가 준비되면 바로 열려요.</string>
     <string name="mock_speaking_writing_paper">말하기 시험지를 만들고 있어요</string>
     <string name="mock_speaking_writing_paper_phase">과제별 카드를 만들고 있어요</string>
+    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
+    <string name="mock_speaking_left">과제를 순서대로 하세요. 과제마다 한 번씩 대화해요.</string>
     <string name="mock_speaking_all_done">모든 과제를 마쳤어요. 계속하려면 이 파트를 제출하세요.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">과제 %1$d · %2$s</string>

@@ -253,7 +253,6 @@
   "plan_share": "76813c60f5b1c4c3a1f516c9750004fa2c1d7f930aba9d45c04c8e9a3a06355f",
   "plan_sheet_done": "e5c746e878b67718d7aa0a8e4a06134ed9cacfcf5dded7d87a98993ccff460f4",
   "plan_short_mocks": "beb73ddaec114f5b0519f792941ccec701d20bc3e1a166cf3e03aba97f4e6c24",
-  "plan_short_mocks_combined": "067301331e8777c56bc28a9010f0b122d78dd79f8f8bd53a2c4fbda9bf66df07",
   "plan_short_mocks_count": "9cbb79484f178d4b6794502b66704d6ece9c480400eaaba761193346b58f4b51",
   "plan_show_fewer_chapters": "3fcb7bd3a6816305f3d9a468dd398fbde89717a09d3999a21239e3a7ba8b5a50",
   "plan_show_fewer_units": "2bd883ca96314306d3226a9050c725b4edce57806bac5811f429bb87c7b695d3",
@@ -377,7 +376,6 @@
         <item quantity="one">Aus deiner letzten kürzeren Probeprüfung</item>
         <item quantity="other">Aus deinen letzten %d kürzeren Probeprüfungen</item>
     </plurals>
-    <string name="plan_short_mocks_combined">Für einen kombinierten Score ist eine vollständige Probeprüfung nötig</string>
     <string name="plan_full_mocks">Aus vollständigen Probeprüfungen</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s erledigt</string>

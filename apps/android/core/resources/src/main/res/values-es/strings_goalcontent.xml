@@ -51,6 +51,7 @@
   "goalcontent_save_failed": "896e9aff7318320a48f6f1b035069e04f5e77ab163c821bf13f542bf4a8ef6be",
   "goalcontent_score_share": "a6b7ee5d28d2133e65f2fd3af95c8b0c5ef0564fb591cdaadb255ce65b445377",
   "goalcontent_see_all": "74d6eb289905d151e90e20671bd861609ab261309e6ffc01003f1fa7eadf67a5",
+  "goalcontent_share_of_exam": "f6d9ca1718932f252bbbc1d2f1425db6f2f931b1bef814245e0766bdfd725499",
   "goalcontent_shared_exams_counted": "8838ceb0701e9bdf81d718ffb48b948289ecdba89b7f28472d7b914f21032b1b",
   "goalcontent_shared_exams_named": "903ae20acc299a95b947b7ad9170dd9918874e12a4458a845e0a6e3e14d289a8",
   "goalcontent_shared_exams_practice": "cec1c58db4fac4da0ffc2f8f4ac7f309fc557f67e1181c574599116a5353fb99",
@@ -160,6 +161,8 @@
         <item quantity="other">También en %d exámenes</item>
     </plurals>
     <string name="goalcontent_from_material">De tu material</string>
+    <!-- How much of the exam a subject is: "20% of the exam". -->
+    <string name="goalcontent_share_of_exam">%1$s del examen</string>
     <string name="goalcontent_score_share">%1$s de tu puntaje final</string>
     <string name="goalcontent_pass_required">Puntaje mínimo requerido</string>
     <plurals name="goalcontent_topics_known_skipped">

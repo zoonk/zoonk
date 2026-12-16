@@ -60,6 +60,7 @@
   "mock_result_minimum": "855de2ed7acefe6306efa0dc39b4e7cdc4be75e9db8e92fdcdfc40fd3090cfcf",
   "mock_right_answers": "c63387822c4181e8153b77b260f279ffa46f38a20768fb13f0cbdfa0796eee55",
   "mock_row_detail": "5639a0ea828bd304ede08c5fd8bbd15d1e16ac14b541d5560aa5aa98b75bace0",
+  "mock_section_answered_of": "287fc5e0729e0979d8a32c89d6b0fd4680721f4ae2369e796ec3d460cc6ccd78",
   "mock_section_number": "829d14b85c570bf10b4bf6bc1ef9175114fd43109e80e3ba82f50e26d4819a8f",
   "mock_sections": "21e603daee1bed825c8b9abad208232337fd9f1dd638a193eeb16faf7410a13a",
   "mock_see_result": "e3c1c3996a386c834447ea398e81ac1198073bf950880446424a25b2491bc93b",
@@ -70,6 +71,7 @@
   "mock_speaking_hand_in_done": "3defa41bf0a33feba2bffa8b990c99e1f2af7fc3439e31bd1d53b61fa17f2a66",
   "mock_speaking_hand_in_left": "111d09d2c5362a2ce8da1d2bf35ae4274b14f5c36c0677f1fe606b205dba16d3",
   "mock_speaking_intro": "f9974822e17be27684f412f16d79772611fad2794eccdcf25d19a87154cec93f",
+  "mock_speaking_left": "70e47db6f057b74f63982439e44b480ee50e241dccb63e994ea721a7e2e59bc2",
   "mock_speaking_paper_opens": "751afb02501380ebf7e493171bc62c046ccbc9260bbc13d0fcf2eda90004560f",
   "mock_speaking_start": "59bb3b8d9517df36b63824895c66ca16638e2ca6a93f46549ca8820cab238d62",
   "mock_speaking_start_task": "cd7a95eecd980ae3dcb1bbb1574a53556d93ef82fef1980817bd7a73b95ca697",
@@ -230,6 +232,7 @@
     <string name="mock_section_number">Sezione %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Consegnata</string>
+    <string name="mock_section_answered_of">%1$s su %2$s</string>
     <string name="mock_try_again">Riprova</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Una risposta non è stata salvata.</string>
@@ -265,6 +268,8 @@
     <string name="mock_speaking_paper_opens">La tua prova orale si aprirà appena sarà pronta.</string>
     <string name="mock_speaking_writing_paper">Stiamo preparando la tua prova orale</string>
     <string name="mock_speaking_writing_paper_phase">Stiamo preparando una scheda per ogni compito</string>
+    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
+    <string name="mock_speaking_left">Svolgi i compiti in ordine. Ognuno è una conversazione.</string>
     <string name="mock_speaking_all_done">Hai completato tutti i compiti. Consegna questa sezione per continuare.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Compito %1$d · %2$s</string>

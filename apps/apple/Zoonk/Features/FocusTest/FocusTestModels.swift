@@ -92,7 +92,6 @@ struct FocusTest: Decodable, Equatable, Sendable {
     }
 
     var currentSubjects: [String]?
-    var suggestionChanged: Bool?
     let rows: [Row]
     let state: State
     /// For `proposed`.

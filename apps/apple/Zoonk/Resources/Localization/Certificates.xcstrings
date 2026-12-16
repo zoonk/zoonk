@@ -2808,65 +2808,6 @@
         }
       }
     },
-    "Lessons you test out of don’t count as studied." : {
-      "comment" : "Note under the minimum study requirement",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen, die du im Test überspringst, zählen nicht als gelernt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las lecciones que la prueba confirma que ya conocías no cuentan como estudiadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les leçons que tu as sautées grâce au test ne comptent pas comme étudiées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le lezioni saltate con un test non contano come studiate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストでスキップしたレッスンは、学習したレッスンに含まれません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레벨 테스트에서 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje pominięte w teście nie liczą się jako przerobione."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As aulas que você pulou no teste não contam como estudadas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviye tespit testinde atlanan dersler çalışılmış sayılmaz."
-          }
-        }
-      }
-    },
     "Level" : {
       "comment" : "A course certificate's level",
       "localizations" : {

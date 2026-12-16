@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -34,7 +33,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -439,30 +437,6 @@ private fun ListeningMessage(
             }
         }
         (state as? SpeechState.Failed)?.let { SpeechFailedNote(language, it.limit, onRetry = null, navigator = navigator) }
-    }
-}
-
-@Composable
-internal fun LevelRow(
-    name: String,
-    label: String,
-    muted: Boolean,
-    description: String?,
-    meter: @Composable () -> Unit,
-) {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {
-            if (description != null) contentDescription = "$description $label"
-        },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            label,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-        )
-        meter()
     }
 }
 

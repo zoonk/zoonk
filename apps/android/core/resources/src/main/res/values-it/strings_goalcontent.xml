@@ -51,6 +51,7 @@
   "goalcontent_save_failed": "f6e3afc6131c113bfb492319779490e57afa1c174ceea8b0f40c845756deb984",
   "goalcontent_score_share": "77f90f07d38686027620ca3770964dacab11a1c61f09c9abc41a1c2dce6833c3",
   "goalcontent_see_all": "0ee0c6c3509371d50848b9241266e155eb5be9f0b15f5fcd33bad69740e8fe4b",
+  "goalcontent_share_of_exam": "540284c04f70887156a1fa1a2baa88427ee6c8221868c751b370406f47cab9ac",
   "goalcontent_shared_exams_counted": "9a1ca180e85ce5d24e34b6bd3b2078eeb29aa6dc754b4288b8f9df7fcd9eaf0e",
   "goalcontent_shared_exams_named": "3bdb1364f6ea779ddc56456b6412ca6e72698ba2408af30f58c2e18af7cff91e",
   "goalcontent_shared_exams_practice": "697b1314688f39a06f8fd7aea12d78cc60b48ca67c13269bad2d39cbb87ecc99",
@@ -160,6 +161,8 @@
         <item quantity="other">Anche in %d altri esami</item>
     </plurals>
     <string name="goalcontent_from_material">Dal tuo materiale</string>
+    <!-- How much of the exam a subject is: "20% of the exam". -->
+    <string name="goalcontent_share_of_exam">%1$s dell’esame</string>
     <string name="goalcontent_score_share">%1$s del punteggio finale</string>
     <string name="goalcontent_pass_required">Sufficienza richiesta</string>
     <plurals name="goalcontent_topics_known_skipped">

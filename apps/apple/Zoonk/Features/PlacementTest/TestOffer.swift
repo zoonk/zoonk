@@ -218,7 +218,6 @@ enum TestCopy {
   static let resultReady = LocalizedStringResource("Your test result is ready", table: "Onboarding")
   static let resume = LocalizedStringResource("Continue your test", table: "Onboarding")
   static let seeResult = LocalizedStringResource("See your result", table: "FocusTest")
-  static let savedNote = LocalizedStringResource("Your answers are saved.", table: "Onboarding")
 
   static let answersSaved = LocalizedStringResource(
     "Your answers are saved", table: "Onboarding")

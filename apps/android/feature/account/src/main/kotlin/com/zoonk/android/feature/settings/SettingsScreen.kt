@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -221,7 +222,8 @@ internal fun RemindersValue(
 
 @Composable
 internal fun MemoryValue(count: Int) {
-    Text(pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count), style = MaterialTheme.zoonkType.data)
+    val saved = pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count)
+    Text(formatCount(count), modifier = Modifier.semantics { contentDescription = saved }, style = MaterialTheme.zoonkType.data)
 }
 
 /** Main's `AboutYouValue`: how many About you questions have an answer, as a ring and "4 of 10". */

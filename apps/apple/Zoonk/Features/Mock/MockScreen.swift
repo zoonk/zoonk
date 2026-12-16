@@ -476,12 +476,6 @@ private struct MockSpeakingView: View {
   let view: MockView
   let current: MockCurrent
 
-  private var speakingIntro: Text {
-    Text(
-      "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
-      tableName: "Mock")
-  }
-
   private var left: Int {
     view.speaking?.tasks.filter { $0.status != .completed }.count ?? 0
   }
@@ -502,7 +496,9 @@ private struct MockSpeakingView: View {
               "Your speaking paper opens as soon as it’s ready.", tableName: "Mock",
               comment: "A mock's speaking part opens by itself once its paper is written"))
         } else {
-          speakingIntro
+          Text(
+            "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
+            tableName: "Mock")
         }
       } header: {
         SectionTitle(Text(view.currentSection?.name ?? view.speaking?.title ?? ""))
@@ -510,7 +506,9 @@ private struct MockSpeakingView: View {
         SectionFooter {
           if view.speaking != nil {
             if left > 0 {
-              speakingIntro
+              Text(
+                "Do the tasks in order. Each one is a call.", tableName: "Mock",
+                comment: "Mock speaking tasks still to do")
             } else {
               Text(
                 "Every task is done. Hand in this section to go on.", tableName: "Mock",

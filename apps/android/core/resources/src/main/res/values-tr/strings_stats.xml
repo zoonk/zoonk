@@ -6,7 +6,6 @@
   "stats_answer_count": "09e722c8d547c29d34ed83dfae5bc45b52e04b62e26a44d5eb762bd2df843125",
   "stats_answer_more": "90bae03dcb44ab1995d154e13bfa3e0df12dca98671ca9f599d3e509e81dcacf",
   "stats_answers_to_count": "8782c47c1258ee446bdf0993028716527cf45fb251246314158f9940137acc87",
-  "stats_battery": "57161fa645273d11f2da54df4b57f6c2e6f39b9f823a30b9eab0219aab943078",
   "stats_belt_at": "7c8d7ccc6103b8d2ae874ae98a423280288b4ccce6893f73ab9d109d0a521b41",
   "stats_belt_black": "79eec878b3c55d2aa42c6ab2ab4a49e2ca770ad5227f963439bc907d68634d38",
   "stats_belt_blue": "921ad4c25f1ae4537ce53aeef1cc7e76c472896ce6d9f5a5f116cef27cee45b4",
@@ -48,7 +47,6 @@
   "stats_level_readout": "58aeb58f41629d48896f03f5363591cecb46f60b05c7bf828f60f646f001444e",
   "stats_more": "1b2255b970bbff1d154f7f70fb7f8fb555e79ffaf00c26e58490f5f23d0f0836",
   "stats_morning": "30d8bd9e6f759a42b328ac38b7537fa742fdcbfb6557181cafe79412d02200fe",
-  "stats_next_level": "32743c7b43ee92f657ffc28b84986144bce1b143fefd862402c1351fbbc159e4",
   "stats_night": "9110a2fbd00ff7e77ce6159f02c96c0d6b1759ee2c964babd4ee8f5c32a64e3e",
   "stats_no_answers": "8db8020f939941722ccfb42b3d262eb5fb3eafdd399bc50b40b9afe91e38411b",
   "stats_no_energy": "ba917f377349c253018dc7686cd5a051a5095bb5d9f229e9328d3c8ea7ea18de",
@@ -92,8 +90,6 @@
     <string name="stats_best_day">En iyi gün</string>
     <string name="stats_best_days">En iyi günler</string>
     <string name="stats_similar">Benzer puanlar</string>
-    <string name="stats_battery">Doğru cevaplar ders arkadaşının pilini doldurur.</string>
-    <string name="stats_next_level">Sıradaki seviye %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Güne göre</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->

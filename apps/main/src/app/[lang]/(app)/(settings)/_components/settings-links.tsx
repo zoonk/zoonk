@@ -200,9 +200,14 @@ function useHubTrails({
   return {
     [getMenu("aboutYou").url]: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
     [getMenu("appearance").url]: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
-    [getMenu("memory").url]: memory
-      ? t("{count, plural, one {# saved} other {# saved}}", { count: memory })
-      : null,
+    [getMenu("memory").url]: memory ? (
+      <>
+        <span aria-hidden="true">{memory}</span>
+        <span className="sr-only">
+          {t("{count, plural, one {# saved} other {# saved}}", { count: memory })}
+        </span>
+      </>
+    ) : null,
     [getMenu("reminders").url]: reminders && <RemindersValue reminders={reminders} />,
   };
 }

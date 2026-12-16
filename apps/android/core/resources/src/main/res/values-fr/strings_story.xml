@@ -29,6 +29,7 @@
   "story_reminder_title": "5995e6e548bdc382feda04e211dd9a3d388f40f1065cebe66d881fcd27e83bdd",
   "story_review_complete": "8f5a6d2e7b80df920dc5fbdea61ab79dbdda40c00b7b477c86fd8654f4e3c4eb",
   "story_score": "2ea45061177499a1e58975f77f6134809f0b085ea63daabea0204a34501d4dbe",
+  "story_view": "9b1681b9f1abf9ea8660930950b2a3ff3a8dc0bcdb6c7c109d58509e438e62a3",
   "story_writing_complete": "31864c83ee2ff28dd7fe0a9fe9bf4f001751253830f4fe969d20a82d1013c449"
 }
 -->
@@ -60,6 +61,8 @@
         <item quantity="many">%d missions terminées</item>
         <item quantity="other">%d missions terminées</item>
     </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">Voir</string>
     <!-- Opens the certificate the learner just earned. -->
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">Certificat de fin de formation</string>

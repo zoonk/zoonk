@@ -62,7 +62,6 @@
         <item quantity="one">From your last shorter mock exam</item>
         <item quantity="other">From your last %d shorter mock exams</item>
     </plurals>
-    <string name="plan_short_mocks_combined">Full mock exam needed for a combined score</string>
     <string name="plan_full_mocks">From full mock exams</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>

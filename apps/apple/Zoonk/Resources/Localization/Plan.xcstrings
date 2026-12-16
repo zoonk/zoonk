@@ -14932,64 +14932,6 @@
         }
       }
     },
-    "Full mock exam needed for a combined score" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für einen kombinierten Score ist eine vollständige Probeprüfung nötig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se necesita un simulacro de examen completo para obtener un puntaje combinado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Examen blanc complet nécessaire pour obtenir un Score combiné"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per un punteggio complessivo serve una simulazione d’esame completa"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "総合スコアを出すには、模試を最後まで受ける必要があります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "종합 점수를 확인하려면 전체 모의고사가 필요해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do łącznego wyniku potrzebny jest pełny egzamin próbny"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É preciso fazer um simulado completo para obter uma pontuação combinada"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birleşik puan için tam deneme sınavı gerekli"
-          }
-        }
-      }
-    },
     "Get them ready" : {
       "comment" : "Writes the lessons of a topic that aren't ready yet",
       "localizations" : {

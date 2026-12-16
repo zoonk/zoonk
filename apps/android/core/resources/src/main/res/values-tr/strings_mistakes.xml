@@ -10,6 +10,7 @@
   "mistakes_empty_fixed": "089f7835a8aee2076e39b281f0a78c404279ae9ac3e37e1c5c7c3c3134caea54",
   "mistakes_empty_open": "0a51894c64600a2cedc12e926e5a867ef1f39225bd7dd9982724849d95b268b9",
   "mistakes_empty_unavailable": "410af0ba6648ab3db1b56ef27a982127009111b42b78e420a0eaa27da5fb43c0",
+  "mistakes_fixed_count": "61574db25d9e4ee7166bc8217b3afc2701a2d599243233a2483a68ba77501d78",
   "mistakes_more_failed": "0337385776a0814e2c0faef9468f6413248da006c2f9d20d2fd6ed730af7f9b1",
   "mistakes_notebook_title": "0b7cd0639fb2f102aa808eca7685e863ad69c4b2ef7e9786b3bf8e572c9bff62",
   "mistakes_nothing_title": "156d684945c06535e59f3db82c9e81cb8de9ba0246842188977615df89065e6b",
@@ -51,6 +52,8 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s hata düzeltilecek</string>
+    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
+    <string name="mistakes_fixed_count">%1$s hata düzeltildi</string>
     <string name="mistakes_tab_open">Düzeltilecekler</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Düzeltilenler</string>

@@ -10,6 +10,7 @@
   "mistakes_empty_fixed": "c9b5286bd43340b950743c9195ce3b3ca981e830abd8eabd2ead27aababb6872",
   "mistakes_empty_open": "c0fb84b8b74972e61875eb2c17359e44c669c40914b4030829cda58851a36ae9",
   "mistakes_empty_unavailable": "dd9ae5d5fe92076d4ee53de675237ba388a2cb310c6dfc2feea832370829e28f",
+  "mistakes_fixed_count": "d3271c442101da0f86dd406eab09fd3113efd99483187862313fc515ec787e5d",
   "mistakes_more_failed": "9c323133b18f2fa6dbda905c223cf68101015e0f2990c3ca0538bd8d75c1cd71",
   "mistakes_notebook_title": "f215fd53d5e81479a0547ab8b9de672c096cf9a5450a86e82419fa903c73d549",
   "mistakes_nothing_title": "4bafa00332a542963ed72e7c7896d51f3741da9fc2742f5f0a882fe265a22746",
@@ -50,6 +51,8 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">未克服 %1$s件</string>
+    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
+    <string name="mistakes_fixed_count">克服済み %1$s件</string>
     <string name="mistakes_tab_open">未克服</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">克服済み</string>

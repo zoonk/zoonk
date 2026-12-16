@@ -40,18 +40,18 @@ internal fun RunMeter(
     val current = minOf(index + 1, total)
     val label = stringResource(R.string.practice_progress, current, total)
     RunHeader {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (total > 40) {
+        if (total > 40) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Meter(done.toFloat() / total, Modifier.weight(1f), height = 4.dp, contentDescription = label)
-            } else {
-                TaskSegments(segments, Modifier.weight(1f), contentDescription = label, done = done)
+                Text(
+                    "$current / $total",
+                    modifier = Modifier.clearAndSetSemantics {},
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
-            Text(
-                "$current / $total",
-                modifier = Modifier.clearAndSetSemantics {},
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        } else {
+            TaskSegments(segments, contentDescription = label, done = done)
         }
     }
 }

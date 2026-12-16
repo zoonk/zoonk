@@ -195,12 +195,10 @@ private fun StatRow(
     value: String?,
     onClick: () -> Unit,
     mark: @Composable () -> Unit,
-    description: String? = null,
     drawing: (@Composable () -> Unit)? = null,
 ) {
     ListRow(
         headline = { WholeWordsText(title, LocalTextStyle.current.wrappedAs(MaterialTheme.typography.labelLarge)) },
-        supporting = description?.let { { Text(it) } },
         onClick = onClick,
         leading = { Box(Modifier.width(STAT_MARK), contentAlignment = Alignment.Center) { mark() } },
         trailing = {
@@ -228,14 +226,15 @@ private fun LevelRow(
     val belt = level?.let { Belt.fromKey(it.belt.value) }
 
     StatRow(
-        title = stringResource(belt?.label ?: R.string.stats_level),
-        value = level?.let { stringResource(R.string.belt_level_words, whole(it.level, currentLocale())) },
+        title = stringResource(R.string.stats_level),
+        value = level?.let { whole(it.level, currentLocale()) },
         onClick = onClick,
         mark = {
             if (belt == null) {
                 Icon(painterResource(R.drawable.ic_radio_button_unchecked), contentDescription = null, tint = MaterialTheme.zoonk.faint)
             } else {
-                BeltMark(belt, Modifier.fillMaxWidth())
+                val label = stringResource(belt.label)
+                BeltMark(belt, Modifier.fillMaxWidth().semantics { contentDescription = label })
             }
         },
         drawing = {
@@ -254,7 +253,6 @@ private fun EnergyRow(
 ) {
     StatRow(
         title = stringResource(R.string.stats_energy),
-        description = stringResource(R.string.stats_battery),
         value = energy?.let { percent(it, currentLocale()) },
         onClick = onClick,
         mark = { EnergyBattery(((energy ?: 0.0) / PERCENT).toFloat(), Modifier.fillMaxWidth()) },
@@ -490,7 +488,7 @@ private fun NextStep(
             if (nextBelt != null && level.level == LEVELS_PER_BELT) {
                 stringResource(nextBelt.label)
             } else {
-                stringResource(R.string.stats_next_level, whole(level.level + 1, locale))
+                stringResource(R.string.belt_level_words, whole(level.level + 1, locale))
             },
             detail = stringResource(R.string.stats_bp_to_go, whole(level.bpToNextLevel, locale)),
         )
@@ -522,7 +520,6 @@ internal fun EnergyPage(context: StatsContext) {
             )
         }
 
-        StatsLine(stringResource(R.string.stats_battery))
         EnergyChart(energy.days, context.inspector)
     }
 }

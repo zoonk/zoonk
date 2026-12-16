@@ -60,6 +60,7 @@
   "mock_result_minimum": "919a099f4b2c6ae6351475c412213f9e4d892f8a8f47a12149ef7785553cfa8e",
   "mock_right_answers": "beb1536f071007290dce9869ee0ef45e2783f0c4a3b62026da65294216b1e2aa",
   "mock_row_detail": "498be311213aaf44985009f5d21946fe1a739a90a26b9547cac3da5a930e23a9",
+  "mock_section_answered_of": "6e890bbc2f029d6b6df9cbe0beab6f34b5b9e3e7a7d9202a641f1f92eea2e2e4",
   "mock_section_number": "4bb8fcc892eca11eb23439f3f80e3e279011d23dbdde2fab3eb23d7e8a2fbaf9",
   "mock_sections": "e01a574d49d9b4d429d3e567e959ccb204b3d6e4852ce082d2f525ee28878f58",
   "mock_see_result": "67cf4b5a63688cdaae5c4d5e7ef8fb598caf16021181568044c4f46c0a628c46",
@@ -70,6 +71,7 @@
   "mock_speaking_hand_in_done": "bada3815f7a569d5c0bace23efbdabdec9be89d176e64503a1a7c076f0e35364",
   "mock_speaking_hand_in_left": "83bc04a3f79ea8db4af970766837272f9b221f4854b9a7ca6b71fc981bcd0d72",
   "mock_speaking_intro": "58047f5de9a752b301aed3284829c49584e2c9db42976acfaac6accfea276800",
+  "mock_speaking_left": "47e5862a572b56cba3e2bcb041a769293ac49ea47a332e0eeb463e638351cf37",
   "mock_speaking_paper_opens": "95084745070b265e30977106cf031961d8679eb29ce2a2e6dadd121108d2712c",
   "mock_speaking_start": "ef414d7e550ff87e6417732131b1ea9c3e3d538ff06012cec2325b19a9111a75",
   "mock_speaking_start_task": "fbdf2802c2a8b07d406e3d9f2b6a48f10e84fe711aeb596b854d5d05f5e71a7b",
@@ -230,6 +232,7 @@
     <string name="mock_section_number">Seção %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Entregue</string>
+    <string name="mock_section_answered_of">%1$s de %2$s</string>
     <string name="mock_try_again">Tentar de novo</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Uma resposta não foi salva.</string>
@@ -265,6 +268,8 @@
     <string name="mock_speaking_paper_opens">Sua prova de conversação abre assim que estiver pronta.</string>
     <string name="mock_speaking_writing_paper">Criando sua prova de conversação</string>
     <string name="mock_speaking_writing_paper_phase">Criando um cartão para cada tarefa</string>
+    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
+    <string name="mock_speaking_left">Faça as tarefas em ordem. Cada uma é uma conversa.</string>
     <string name="mock_speaking_all_done">Todas as tarefas estão concluídas. Entregue esta seção para continuar.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Tarefa %1$d · %2$s</string>

@@ -10,6 +10,7 @@
   "mistakes_empty_fixed": "a39375a44abf9da4d0b649d1f59347f6a4a31991e70259689e2799a0f8fb9885",
   "mistakes_empty_open": "33871703e21a08933e9f1ef7f168d40ceb53d9b216c5107960652d06420383c4",
   "mistakes_empty_unavailable": "e9d98b26d180987a957fb26fd8c2d3c377d6a5dd1e781c8283fa7967d27ad090",
+  "mistakes_fixed_count": "2ba237653ebfd549bf7f409be4c99972a1ad91f8d4c6d2e0fa5e838fa0fe8c43",
   "mistakes_more_failed": "1a2b6b25b6c3e409f18c6ba258a7b3378a12eaf469575dea7230d999eafd7da5",
   "mistakes_notebook_title": "6a19e87d36aa8f8e2622bef4cac0349f0dc48209b69b3f50342098a9adaae185",
   "mistakes_nothing_title": "f9147231d1fdb93ce35a3702c405ac62b01e76faa184a021dac2301f7bd9a3a8",
@@ -52,6 +53,8 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s da correggere</string>
+    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
+    <string name="mistakes_fixed_count">Corretti: %1$s</string>
     <string name="mistakes_tab_open">Da correggere</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corretti</string>

@@ -60,7 +60,7 @@ fun TestedOutChangeCard(
                 if (change.canUndo && !refused) {
                     SuggestionActions {
                         SuggestionAction(
-                            stringResource(R.string.placementtest_restore),
+                            stringResource(R.string.plan_undo),
                             onClick = onUndo,
                             busy = saving,
                             secondary = true,

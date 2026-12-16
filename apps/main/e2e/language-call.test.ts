@@ -474,7 +474,6 @@ test.describe("Language practice in the plan", () => {
     await leave.click();
 
     await expect(page.getByRole("heading", { name: "Continue your test" })).toBeVisible();
-    await expect(page.getByText("Your answers are saved.")).toBeVisible();
 
     await page.screenshot({ path: testInfo.outputPath("today-test-in-progress.png") });
     await page.getByRole("link", { exact: true, name: "Continue" }).click();

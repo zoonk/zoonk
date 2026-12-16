@@ -48,13 +48,13 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
       href={getMenu("level").url}
       mark={
         level && belt ? (
-          <Belt className="w-6" color={level.color} />
+          <Belt className="w-6" color={level.color} label={belt} />
         ) : (
           <CircleIcon aria-hidden="true" className="text-faint" />
         )
       }
-      title={belt ?? t("Level")}
-      value={level ? t("Level {level}", { level: format.number(level.level) }) : DASH}
+      title={t("Level")}
+      value={level ? format.number(level.level) : DASH}
     >
       <StatRowMeter
         className="bg-brain"
@@ -76,7 +76,6 @@ async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy">
     <StatRow
       href={getMenu("energy").url}
       mark={<EnergyBattery className="w-6" share={energy ? energy.currentEnergy / PERCENT : 0} />}
-      description={t("Right answers charge your buddy’s battery.")}
       title={t("Energy")}
       value={value}
     />

@@ -7,6 +7,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.ui.components.VerdictReasonText
 import com.zoonk.android.ui.components.verdictReason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LessonVerdictTest {
@@ -24,6 +25,7 @@ class LessonVerdictTest {
         val restored = assignmentAnswer(mapOf("a" to "b", "b" to "b", "c" to "c"))
         assertEquals(2 to 3, shown.verdictCount())
         assertEquals(shown.verdictCount(), shown.copy(answer = LessonAnswer.Activity(restored)).verdictCount())
+        assertNull(shown.copy(result = shown.result.copy(isCorrect = true)).verdictCount())
     }
 
     @Test

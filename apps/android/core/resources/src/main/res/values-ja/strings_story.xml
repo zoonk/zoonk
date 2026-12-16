@@ -29,6 +29,7 @@
   "story_reminder_title": "7a4072a4759bee279d24cbfdbef1da1d7975b1d107265a1199311b7584e82567",
   "story_review_complete": "c86ef54479c666caa21524cb62218b76cee3c4f7e26fd28ec93899d721c1b49a",
   "story_score": "76df015aa6f17211f09e45a17385bb54c8e4e69d2a219e4db45db6c518201503",
+  "story_view": "3092189d4465cc29d62d26713f437a8ee5a011c461a19a97f106b4383f0db1a1",
   "story_writing_complete": "2f9f8f4bae1f80e0fc87d499e02d8400efbc1b71ccac0377b1e242fb01399647"
 }
 -->
@@ -54,6 +55,8 @@
     <plurals name="story_missions_done">
         <item quantity="other">%d件のミッション完了</item>
     </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">見る</string>
     <!-- Opens the certificate the learner just earned. -->
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">修了証明書</string>

@@ -12,23 +12,18 @@ export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) 
   const share = currentEnergy / PERCENT;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className={ENERGY_TODAY_CLASS}>
-        <EnergyBattery className="w-24 sm:w-28" share={share} size="object" />
-        <BigQuantity className="text-5xl">
-          {t({
-            description:
-              "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",
-            message: "{percentage} today",
-            values: {
-              percentage: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-            },
-          })}
-        </BigQuantity>
-      </div>
-      <p className="text-muted-foreground text-sm">
-        {t("Right answers charge your buddy’s battery.")}
-      </p>
+    <div className={ENERGY_TODAY_CLASS}>
+      <EnergyBattery className="w-24 sm:w-28" share={share} size="object" />
+      <BigQuantity className="text-5xl">
+        {t({
+          description:
+            "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",
+          message: "{percentage} today",
+          values: {
+            percentage: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
+          },
+        })}
+      </BigQuantity>
     </div>
   );
 }

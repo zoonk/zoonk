@@ -51,6 +51,7 @@
   "goalcontent_save_failed": "db6762d7e3ca6f57990a0cbae4aa94570f4fb018f32c01e842836c8403426246",
   "goalcontent_score_share": "264c004e9060e5c55649aecb2771a4e0dd3965bd7686f3cd0715479aa87a98e0",
   "goalcontent_see_all": "02a0f298d0665039b9d9192cff72d82914506a07f671f5d486c13fe5f513539a",
+  "goalcontent_share_of_exam": "335c7493dec17ac97922251983cedd865c0ef9c276ebc42d1bf4d0cb869651ff",
   "goalcontent_shared_exams_counted": "9dd798cbefac3c50bffb4e37c9ccf0208f50dd297a12a97b367773b555be42e7",
   "goalcontent_shared_exams_named": "fb6f6c24d029ed005416a2ffb4307d5feec70e29468eec2549a92027fb1d8f86",
   "goalcontent_shared_exams_practice": "e169fb21af88c0fb5bc7abc0413f64775d7a28ba623675f779260b2efe4151d5",
@@ -168,6 +169,8 @@
         <item quantity="other">Także na %d egzaminach</item>
     </plurals>
     <string name="goalcontent_from_material">Z twoich materiałów</string>
+    <!-- How much of the exam a subject is: "20% of the exam". -->
+    <string name="goalcontent_share_of_exam">%1$s egzaminu</string>
     <string name="goalcontent_score_share">%1$s wyniku końcowego</string>
     <string name="goalcontent_pass_required">Wymagane zaliczenie</string>
     <plurals name="goalcontent_topics_known_skipped">
