@@ -1,6 +1,7 @@
 import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
+import { toPlanAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
@@ -31,7 +32,11 @@ import {
 } from "./steps/link-goal-step";
 import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { recordNoticeFormatsStep } from "./steps/notice-formats-step";
-import { planExamResearchStep, planSourceResearchStep } from "./steps/plan-research-step";
+import {
+  planExamResearchStep,
+  planSharedExamSearchStep,
+  planSourceResearchStep,
+} from "./steps/plan-research-step";
 import { recordResearchOutcomeStep } from "./steps/record-research-outcome-step";
 import { recordResearchRunStep } from "./steps/record-research-run-step";
 import { lookUpSubjectQuestionsStep } from "./steps/subject-questions-step";
@@ -166,24 +171,30 @@ async function joinRunningResearch({
   });
 }
 
+const EDITION_YEAR = /\b20\d{2}\b/u;
+
 async function findExamSources({
-  analytics,
-  goal,
-  plan,
-  uploads,
-}: ResearchContext<ExamResearchPlan>): Promise<{
-  board: string | null;
-  notDownloaded: string[];
-  sourceIds: string[];
-}> {
+  context: { analytics, goal, plan, uploads },
+  identity,
+}: {
+  context: ResearchContext<ExamResearchPlan>;
+  identity: ExamIdentity;
+}): Promise<{ board: string | null; notDownloaded: string[]; sourceIds: string[] }> {
   if (uploads.length > 0) {
     return { board: null, notDownloaded: [], sourceIds: uploads };
   }
 
+  const search = await planSharedExamSearchStep({
+    analytics: toPlanAnalytics({ analytics, personal: goal.planPersonal }),
+    edition: plan.edition?.match(EDITION_YEAR)?.[0] ?? null,
+    identity,
+    wait: "learner",
+  });
+
   return findAndStoreSources({
     analytics,
     personalPlan: goal.planPersonal,
-    plan,
+    plan: search,
     requireOfficial: true,
     topic: "exam",
   });
@@ -231,7 +242,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     return joined;
   }
 
-  const { board, notDownloaded, sourceIds } = await findExamSources(context);
+  const { board, notDownloaded, sourceIds } = await findExamSources({ context, identity });
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
   // reach providers that train on prompts.

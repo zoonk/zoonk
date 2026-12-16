@@ -127,17 +127,13 @@ export function toLookupToRepeat(
  * named it, since a private naming comes from one learner's own words: it may check a guideline
  * shared content already reads, never look up a new one or choose the sites its edition comes from.
  */
-export async function readLookupToRun({
+export async function readGuidelineLookupToRun({
   isPrivate,
   source,
 }: {
   isPrivate: boolean;
   source: SourceToLookUp;
 }): Promise<SourceToLookUp | null> {
-  if (source.kind === "law") {
-    return source;
-  }
-
   const lookup = await findLookup(source);
 
   if (lookup) {

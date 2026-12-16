@@ -12,7 +12,7 @@ import { readReleasePage } from "./release-page";
 import { type ResearchResult } from "./research-result";
 import { type ResearchContext } from "./research-sources";
 import { linkGoalToSourcesStep } from "./steps/link-goal-step";
-import { planSourceResearchStep } from "./steps/plan-research-step";
+import { planSharedSourceSearchStep, planSourceResearchStep } from "./steps/plan-research-step";
 import {
   type KnownProduct,
   copyBrandLogoStep,
@@ -99,11 +99,15 @@ async function copyMedia({
 async function researchNewProduct(research: Research): Promise<GoalProductLink | null> {
   const { analytics, hints, plan } = research;
 
-  const pages = await findProductPagesStep({
+  const { officialDomains } = await planSharedSourceSearchStep({
     analytics,
-    hints,
-    officialDomains: plan.officialDomains,
+    country: plan.country,
+    language: plan.language,
+    name: `${hints.name} (${hints.brand})`,
+    topic: "product",
   });
+
+  const pages = await findProductPagesStep({ analytics, hints, officialDomains });
 
   if (!pages.productUrl) {
     return null;

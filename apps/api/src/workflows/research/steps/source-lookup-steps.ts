@@ -5,7 +5,7 @@ import {
 import {
   findStoredSource,
   isAcceptedSource,
-  readLookupToRun,
+  readGuidelineLookupToRun,
   readSourceLookup,
   readStaleGuidelineEdition,
   recordSourceLookup,
@@ -22,12 +22,12 @@ export async function readSourceLookupStep(
   return readSourceLookup(source);
 }
 
-export async function readLookupToRunStep(input: {
+export async function readGuidelineLookupToRunStep(input: {
   isPrivate: boolean;
   source: SourceToLookUp;
 }): Promise<SourceToLookUp | null> {
   "use step";
-  return readLookupToRun(input);
+  return readGuidelineLookupToRun(input);
 }
 
 export async function readStaleGuidelineEditionStep(

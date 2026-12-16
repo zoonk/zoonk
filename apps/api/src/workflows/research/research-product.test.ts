@@ -1014,10 +1014,42 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    expect(vi.mocked(generateSourceResearchPlan).mock.lastCall?.[0]).toMatchObject({
+    expect(vi.mocked(generateSourceResearchPlan).mock.calls[0]?.[0]).toMatchObject({
       analytics: { contentScope: "personal" },
       goal: `${title}\n${prompt}`,
       topic: "product",
+    });
+  });
+
+  it("searches a new product's pages on the sites planned from its name and brand alone", async () => {
+    const site = newSite();
+    const goal = await productGoal();
+    planProduct({ site });
+    findPages(site);
+    servePages({ site });
+    readPages();
+
+    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce({
+      ...TASK_RESULT,
+      data: {
+        country: "ZZ",
+        language: "en",
+        name: "Orbit Notes",
+        officialDomains: ["orbit-copies.example"],
+        product: { brand: site.brandName, name: "Orbit Notes", release: null },
+        queries: [],
+        searchTerms: [],
+      },
+    });
+
+    await researchWorkflow({ goalId: goal.id });
+
+    expect(vi.mocked(generateSourceResearchPlan).mock.calls[1]?.[0]).toMatchObject({
+      goal: `Orbit Notes (${site.brandName})`,
+    });
+
+    expect(vi.mocked(findProductPages).mock.calls[0]?.[0]).toMatchObject({
+      officialDomains: [site.product, site.brand],
     });
   });
 

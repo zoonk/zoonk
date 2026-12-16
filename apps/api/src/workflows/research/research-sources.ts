@@ -15,6 +15,7 @@ import { type ResearchResult } from "./research-result";
 import { findSourcesStep } from "./steps/find-sources-step";
 import { findStoredSourcesStep } from "./steps/find-stored-sources-step";
 import { linkGoalToSourcesStep } from "./steps/link-goal-step";
+import { planSharedSourceSearchStep } from "./steps/plan-research-step";
 import {
   type StoredSource,
   keepReadableSourcesStep,
@@ -227,10 +228,18 @@ async function findTopicSources({
     return stored;
   }
 
+  const search = await planSharedSourceSearchStep({
+    analytics: toPlanAnalytics({ analytics, personal: personalPlan }),
+    country: plan.country,
+    language: plan.language,
+    name: plan.name,
+    topic,
+  });
+
   const found = await findAndStoreSources({
     analytics,
     personalPlan,
-    plan,
+    plan: search,
     requireOfficial: false,
     topic,
   });

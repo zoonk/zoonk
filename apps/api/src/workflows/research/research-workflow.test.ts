@@ -373,7 +373,8 @@ describe(researchWorkflow, () => {
 
     expect(createHook).toHaveBeenCalledWith({ token: `research-country:${goal.id}` });
 
-    expect(generateExamResearchPlan).toHaveBeenCalledExactlyOnceWith(
+    expect(generateExamResearchPlan).toHaveBeenNthCalledWith(
+      1,
       expect.objectContaining({ details: '{"contentCountry":"BR"}' }),
     );
   });
@@ -1874,6 +1875,38 @@ describe(researchWorkflow, () => {
     expect(structure.subjects.every((subject) => subject.questions === null)).toBe(true);
   });
 
+  it("searches a new exam's shared notice from its name alone, never the board or sites a learner's words led to", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+
+    vi.mocked(generateExamResearchPlan).mockResolvedValueOnce({
+      ...TASK_RESULT,
+      data: {
+        ...plan,
+        board: "Instituto Veritas",
+        edition: "2026, veritas.example",
+        officialDomains: ["veritas.example"],
+        queries: ["edital TCDF Instituto Veritas"],
+        searchTerms: [...plan.searchTerms, "veritas.example"],
+      },
+    });
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
+
+    const [, sharedPlan] = vi.mocked(generateExamResearchPlan).mock.calls;
+
+    expect(sharedPlan?.[0]).toMatchObject({
+      details: JSON.stringify({ board: null, country: "BR", edition: "2026" }),
+      goal: `${plan.name}, ${plan.role}`,
+    });
+
+    expect(vi.mocked(findOfficialSources).mock.calls[0]?.[0].plan).toMatchObject({
+      board: plan.board,
+      officialDomains: plan.officialDomains,
+      queries: plan.queries,
+    });
+  });
+
   it("searches the notice as the learner's own when the plan read their own words", async () => {
     const { goal } = await examGoal();
     await replayTcdfResearch();
@@ -2042,6 +2075,41 @@ describe("research for goals that aren't exams", () => {
       expect(source.validUntil?.getTime()).toBeGreaterThan(Date.now() + 360 * MS_PER_DAY);
       expect(source.nextCheckAt).toBeNull();
     }
+  });
+
+  it("searches a subject's shared syllabi from its name alone, never the sites a learner's words led to", async () => {
+    const word = `zq${randomUUID().slice(0, 8)}`;
+    const goal = await learnGoal({ purpose: "deep" });
+    const plan = syllabusPlan(word);
+    vi.mocked(detectChangingFacts).mockResolvedValue("none");
+    vi.mocked(generateSourceResearchPlan).mockResolvedValue({ ...TASK_RESULT, data: plan });
+
+    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce({
+      ...TASK_RESULT,
+      data: { ...plan, officialDomains: ["veritas.example"], queries: ["veritas.example"] },
+    });
+
+    vi.mocked(findOfficialSources).mockResolvedValue({
+      ...TASK_RESULT,
+      data: {
+        board: null,
+        documents: [syllabusDocument(word, "MIT")],
+        officialFound: true,
+        searchCalls: 1,
+      },
+    });
+
+    await researchWorkflow({ goalId: goal.id });
+
+    expect(vi.mocked(generateSourceResearchPlan).mock.calls[1]?.[0]).toMatchObject({
+      details: JSON.stringify({ country: plan.country, language: plan.language }),
+      goal: plan.name,
+    });
+
+    expect(vi.mocked(findOfficialSources).mock.calls[0]?.[0].plan).toMatchObject({
+      officialDomains: plan.officialDomains,
+      queries: plan.queries,
+    });
   });
 
   it("waits for the purpose onboarding is about to ask, and plans nothing for an overview", async () => {
