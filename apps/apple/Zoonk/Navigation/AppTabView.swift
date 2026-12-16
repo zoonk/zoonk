@@ -4,6 +4,7 @@ struct AppTabView: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var tabBarPlacement: TabBarPlacement?
   @State private var guestID: String?
 
@@ -11,6 +12,7 @@ struct AppTabView: View {
     tabs
       .landsActsOnInput()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
+      .environment(\.topTabsWidth, topTabsWidth)
       .fullScreenCover(item: router.task(at: 0)) { route in
         PresentedTask(route: route, depth: 0)
       }
@@ -105,7 +107,7 @@ struct AppTabView: View {
             .badge(badge(for: tab))
           }
         } header: {
-          Text("Study", tableName: "Navigation", comment: "Sidebar section with the study places")
+          Text(studyTitle)
         }
         .defaultVisibility(.hidden, for: .tabBar)
 
@@ -146,6 +148,37 @@ struct AppTabView: View {
         .padding(.leading, 40)
         .frame(maxWidth: .infinity, alignment: .leading)
       }
+    }
+  }
+
+  private var studyTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Study", table: "Navigation", comment: "Sidebar section with the study places")
+  }
+
+  /// How wide the tabs are where they sit in the top bar: the system centers them there but says
+  /// neither their width nor the room it leaves beside them. As iOS 27.2 lays them out, their
+  /// titles and the sidebar and search icons at the ends follow the text size from large to extra
+  /// extra large, and the rest is padding.
+  private var topTabsWidth: CGFloat {
+    let size = UIContentSizeCategory(min(max(dynamicTypeSize, .large), .xxLarge))
+    let body = UIFont.preferredFont(
+      forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
+    let font = UIFont.systemFont(ofSize: body.pointSize, weight: .medium)
+    var titles = [AppTab.today, .plan].map { String(localized: $0.title) }
+    titles.append(learner.buddyTabName)
+
+    if studyTabs.contains(.speaking) {
+      titles.append(String(localized: AppTab.speaking.title))
+    }
+
+    if isStudyShown {
+      titles += [studyTitle, AppTab.statistics.title].map { String(localized: $0) }
+    }
+
+    let icons = body.pointSize * 2.5
+    return titles.reduce(70 + icons) { width, title in
+      width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
     }
   }
 
@@ -315,4 +348,9 @@ struct AppSheetView: View {
     .failureScreen(sheet.failureScreen)
     .zoonkSheet()
   }
+}
+
+extension EnvironmentValues {
+  /// How wide the tabs are in the top bar, where `tabBarPlacement` puts them there.
+  @Entry var topTabsWidth: CGFloat = 0
 }
