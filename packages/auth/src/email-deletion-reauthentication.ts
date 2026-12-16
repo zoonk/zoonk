@@ -31,11 +31,15 @@ export function createEmailDeletionReauthentication({
   rateLimit: NonNullable<BetterAuthOptions["rateLimit"]>;
   storeOTP: EmailOTPStorage;
 }) {
-  const emailDeletionAuth = betterAuth({
-    ...baseAuthConfig,
-    plugins: [...baseAuthPlugins, createEmailOTPPlugin({ disableSignUp: true, storeOTP })],
-    rateLimit,
-  });
+  let emailDeletionAuth: ReturnType<typeof createEmailDeletionAuth> | undefined;
+
+  function createEmailDeletionAuth() {
+    return betterAuth({
+      ...baseAuthConfig,
+      plugins: [...baseAuthPlugins, createEmailOTPPlugin({ disableSignUp: true, storeOTP })],
+      rateLimit,
+    });
+  }
 
   /** Throws `AccountDeletionEmailMismatchError` when the verified email belongs to another account. */
   return async function reauthorizeEmailForAccountDeletion({
@@ -45,6 +49,9 @@ export function createEmailDeletionReauthentication({
     credentials: EmailAccountDeletionCredentials;
     expectedUserId: string;
   }) {
+    // Built on the first deletion: every server that reads a session imports this file.
+    emailDeletionAuth ??= createEmailDeletionAuth();
+
     const session = await emailDeletionAuth.api.signInEmailOTP({ body: credentials });
 
     if (session.user.id !== expectedUserId) {

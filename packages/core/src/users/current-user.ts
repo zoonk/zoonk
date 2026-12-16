@@ -1,5 +1,4 @@
 import "server-only";
-import { auth } from "@zoonk/auth";
 import { findAvailableUsername } from "@zoonk/auth/available-username";
 import { type ProfileUpdate } from "@zoonk/auth/profile-update";
 import { normalizeUsername } from "@zoonk/auth/username-rules";
@@ -100,6 +99,7 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return currentUser;
   }
 
+  const { auth } = await import("@zoonk/auth");
   await auth.api.updateUser({ body: update, headers: await headers() });
 
   const user = await findCurrentUser(session.user.id);
@@ -117,6 +117,7 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
 export async function getUsernameAvailability(username: string) {
   const normalizedUsername = normalizeUsername(username);
 
+  const { auth } = await import("@zoonk/auth");
   const result = await auth.api.isUsernameAvailable({ body: { username: normalizedUsername } });
 
   return { isAvailable: result.available, username: normalizedUsername };

@@ -1,5 +1,6 @@
 import "server-only";
 import { type LibraryVisibility } from "@zoonk/db";
+import { getSession } from "../../users/get-session";
 
 type VisibleRow = { ownerId: string | null; visibility: LibraryVisibility };
 
@@ -14,7 +15,6 @@ export function isVisibleTo({
 }
 
 async function getViewerId(): Promise<string | null> {
-  const { getSession } = await import("../../users/get-session");
   const session = await getSession();
   return session?.user.id ?? null;
 }
