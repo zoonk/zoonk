@@ -316,7 +316,6 @@ fun LessonCompletionView(
                     CompletionStatus.Failed -> {
                         SaveErrorText(
                             failures = completion.saveFailures,
-                            firstFailureMessage = stringResource(R.string.player_save_failed),
                             textStyle = MaterialTheme.typography.bodyLarge,
                             onReport = onReportSaveFailure,
                         )

@@ -97,6 +97,9 @@ struct MistakePracticeScreen: View {
       await read()
     }
     .trackQuestionTime($shownAt)
+    .onReconnect {
+      if finishFailures > 0, !isFinishing { Task { await finish() } }
+    }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true

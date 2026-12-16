@@ -12,7 +12,7 @@ import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
-import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
+import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonVerdict, getVerdictTone, useShownVerdict } from "./feedback/lesson-verdict";
 import { useRunPrimary } from "./lesson-action-bar";
 import {
@@ -34,7 +34,8 @@ import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
 import { useIsQuietListening } from "./use-today-choice";
 
-type Props = Parameters<LessonPracticeRenderer>[0] & Pick<LessonPlayerAdapters, "runCode">;
+type Props = Parameters<LessonPracticeRenderer>[0] &
+  Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
 
 function idle() {
   return null;
@@ -148,12 +149,14 @@ function PracticeStepScreen({
   onAnswer,
   selected,
   step,
+  sayItAudio,
 }: {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
+  sayItAudio?: Blob;
   step: PlayableLibraryStep;
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
@@ -171,7 +174,12 @@ function PracticeStepScreen({
       </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
-        <LessonSpokenWords heard={graded.heard} language={step.content.language} />
+        <LessonSpokenWords
+          heard={graded.heard}
+          language={step.content.language}
+          key={graded.dispute?.takeId ?? step.id}
+          take={localTake(graded.dispute) ?? sayItAudio}
+        />
       )}
       {graded && <PracticeVerdict {...notebook} boardMisses={boardMisses} />}
     </>
@@ -313,6 +321,7 @@ export function LessonPracticeStep(props: Props) {
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={select}
                 selected={selected}
+                sayItAudio={props.sayItAudio}
                 step={step}
               />
             </PlayerAudioProvider>

@@ -1,6 +1,5 @@
 import "server-only";
 import { dirname, join, sep } from "node:path";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { type DocumentImage } from "./parse-document";
 
 export const MAX_PAGE_EDGE = 1800;
@@ -11,7 +10,9 @@ const PDF_RENDER_TIMEOUT_MS = 30_000;
 const { createRequire } = process.getBuiltinModule("node:module");
 const require = createRequire(import.meta.url);
 
-export function openPdf(bytes: Uint8Array) {
+/** PDF.js loads a native canvas when imported, and the API's workflow route imports every step's code when a server starts. */
+export async function openPdf(bytes: Uint8Array) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const assets = dirname(require.resolve("pdfjs-dist/package.json"));
 
   return getDocument({
@@ -31,7 +32,7 @@ export async function renderPdfPage({
   bytes: Uint8Array;
   index: number;
 }): Promise<DocumentImage | null> {
-  const loading = openPdf(bytes);
+  const loading = await openPdf(bytes);
 
   try {
     const document = await loading.promise;

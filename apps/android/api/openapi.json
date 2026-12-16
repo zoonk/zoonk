@@ -39216,6 +39216,13 @@
             "description": "How it sounds, spelled for the learner's language (\"rént\")",
             "type": "string"
           },
+          "takeClip": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpokenTakeClip"
+              }
+            ]
+          },
           "tip": {
             "nullable": true,
             "description": "One sound tip in the learner's language, when the word has a trap",
@@ -39231,6 +39238,28 @@
           "tip"
         ],
         "additionalProperties": false
+      },
+      "SpokenTakeClip": {
+        "type": "object",
+        "properties": {
+          "endMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 60000
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        },
+        "required": [
+          "endMs",
+          "startMs"
+        ],
+        "additionalProperties": false,
+        "description": "The half-open interval in milliseconds in the audio submitted with this request. Only present for a reliably located substitution on a newly graded take."
       },
       "LanguageProgress": {
         "type": "object",
@@ -70032,6 +70061,30 @@
             "nullable": true,
             "description": "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
             "type": "string"
+          },
+          "guestRuns": {
+            "description": "Unfinished sittings of this lesson transferred to the learner at sign-up, with the guest ID that holds their pending answers on this device.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "guestId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "runId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "guestId",
+                "runId"
+              ],
+              "additionalProperties": false
+            }
           },
           "lesson": {
             "type": "object",

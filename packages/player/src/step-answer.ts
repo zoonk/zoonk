@@ -8,4 +8,4 @@ export type SelectedAnswer = Extract<
   }
 >;
 
-export type StepResult = { answer?: SelectedAnswer; result: AnswerResult };
+export type StepResult = { answer?: SelectedAnswer; checked?: boolean; result: AnswerResult };

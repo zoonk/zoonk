@@ -6,7 +6,6 @@ import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
-import { answerPlacementQuestion } from "./answer-placement-question";
 import { getGoalPlacement } from "./get-goal-placement";
 
 const CASES = [
@@ -101,8 +100,8 @@ describe("the Focus test ranking acceptance examples", () => {
     ).toMatchObject([{ subject: { name: expected } }]);
   });
 
-  it.each(CASES)("ranks $name from real answers and exam importance", async (sample) => {
-    const { blueprint, goal, items, subjectOf } = await examTestGoalFixture({
+  it.each(CASES)("ranks $name from saved answers and exam importance", async (sample) => {
+    const { blueprint, goal, items, subjectOf, user } = await examTestGoalFixture({
       goal: sample.ticked
         ? {
             details: {
@@ -136,13 +135,19 @@ describe("the Focus test ranking acceptance examples", () => {
       });
     }
 
-    const itemId = items.find((item) => subjectOf(item.skillId) === sample.asked)?.id ?? "";
-    const answer = sample.answer === "right" ? await pickInPlacement({ itemId }) : sample.answer;
+    const item = items.find((entry) => subjectOf(entry.skillId) === sample.asked)!;
 
-    const result = await answerPlacementQuestion({
-      goalId: goal.id,
-      input: { answer, durationMs: 10_000, itemId },
+    await attemptFixture({
+      answer:
+        sample.answer === "right" ? await pickInPlacement({ itemId: item.id }) : sample.answer,
+      isCorrect: sample.answer === "right",
+      isPlacement: true,
+      itemId: item.id,
+      skillId: item.skillId,
+      userId: user.id,
     });
+
+    const result = await getGoalPlacement({ goalId: goal.id });
 
     expect(result.status).toBe("ready");
 
