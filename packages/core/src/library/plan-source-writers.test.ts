@@ -1659,7 +1659,7 @@ async function graphRepairCase(): Promise<WriterCase> {
       courseIds: [course.id],
       lessons: 3,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: [`Leitura: ${area}`],
       weight: 4,
@@ -1786,7 +1786,7 @@ async function sharedGraphCase(): Promise<WriterCase> {
               courseIds: [course.id],
               lessons: 3,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
               weight: 3,
             },
@@ -2343,7 +2343,7 @@ async function graphFixCase(): Promise<WriterCase> {
   const graph = {
     phases: [{ milestone: null, name: "Learn" }],
     skills: [
-      { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+      { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
     ],
   };
 
@@ -2602,7 +2602,7 @@ describe(recordChoiceOptions, () => {
             area: MATH_SUBJECT,
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             topics: ["Porcentagem"],
           },

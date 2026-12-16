@@ -22,7 +22,7 @@ async function plannedLearner({
 
   const library = await planLibraryFixture({
     phases,
-    skills: phases.map((_, phase) => ({ area: "Physics", lessons: 4, phase })),
+    skills: phases.map((_, round) => ({ area: "Physics", lessons: 4, round })),
   });
 
   const { goal } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });

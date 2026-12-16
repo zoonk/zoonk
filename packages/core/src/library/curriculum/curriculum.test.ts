@@ -816,7 +816,7 @@ describe(replanGoalsWaitingOnSkills, () => {
             area: "Physics",
             lessons: 2,
             name: first.name,
-            phase: 0,
+            round: 0,
             skillId: first.id,
             weight: null,
           },
@@ -824,7 +824,7 @@ describe(replanGoalsWaitingOnSkills, () => {
             area: "Physics",
             lessons: 2,
             name: second.name,
-            phase: 0,
+            round: 0,
             skillId: second.id,
             weight: null,
           },
@@ -910,7 +910,7 @@ describe(replanGoalsWaitingOnSkills, () => {
             area: "Physics",
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },
@@ -965,7 +965,7 @@ describe(replanGoalsWaitingOnSkills, () => {
       graph: {
         phases: [{ milestone: null, name: "Phase" }],
         skills: [
-          { area: null, lessons: 4, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+          { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
         ],
       },
     });

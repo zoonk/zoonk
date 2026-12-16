@@ -35,7 +35,7 @@ function setGraphAreas({
 }: {
   phases?: number;
   planId: string;
-  skills: { area: string; phase?: number; skill: Skill }[];
+  skills: { area: string; round?: number; skill: Skill }[];
 }) {
   return prisma.plan.update({
     data: {
@@ -44,11 +44,11 @@ function setGraphAreas({
           milestone: null,
           name: `Phase ${index + 1}`,
         })),
-        skills: skills.map(({ area, phase = 0, skill }) => ({
+        skills: skills.map(({ area, round = 0, skill }) => ({
           area,
           lessons: 1,
           name: skill.name,
-          phase,
+          round,
           skillId: skill.id,
           weight: null,
         })),
@@ -163,7 +163,7 @@ async function listeningPhaseFixture() {
       planId: plan.id,
       skills: skills.map((skill, index) => ({
         area: index === 0 ? "Listening" : "Reading",
-        phase: index === 0 ? 0 : 1,
+        round: index === 0 ? 0 : 1,
         skill,
       })),
     }),
@@ -436,7 +436,7 @@ describe("an exam's listening skills outside practice", () => {
         planId: plan.id,
         skills: skills.map((skill, index) => ({
           area: index === 0 ? "Listening" : "Reading",
-          phase: index < 2 ? 0 : 1,
+          round: index < 2 ? 0 : 1,
           skill,
         })),
       }),
@@ -593,7 +593,7 @@ describe("an exam's listening skills in text tests", () => {
         planId: plan.id,
         skills: skills.map((skill, index) => ({
           area: index < 3 ? "Listening" : "Reading",
-          phase: index < 2 ? 0 : 1,
+          round: index < 2 ? 0 : 1,
           skill,
         })),
       }),

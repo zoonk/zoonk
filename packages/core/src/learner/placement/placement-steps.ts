@@ -35,9 +35,9 @@ function groupBy<TKey>(
   return [...Map.groupBy(skills, keyOf).values()];
 }
 
-function groupByPhase(skills: readonly PlacementSkill[]): PlacementSkill[][] {
-  return groupBy(skills, (skill) => skill.phase).toSorted(
-    (a, b) => (a[0]?.phase ?? 0) - (b[0]?.phase ?? 0),
+function groupByRound(skills: readonly PlacementSkill[]): PlacementSkill[][] {
+  return groupBy(skills, (skill) => skill.round).toSorted(
+    (a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0),
   );
 }
 
@@ -45,8 +45,8 @@ function groupByArea(skills: readonly PlacementSkill[]): PlacementSkill[][] {
   return groupBy(skills, (skill) => skill.sectionTitle);
 }
 
-function groupByPhaseAndArea(skills: readonly PlacementSkill[]): PlacementSkill[][] {
-  return groupBy(skills, (skill) => JSON.stringify([skill.phase, skill.sectionTitle]));
+function groupByRoundAndArea(skills: readonly PlacementSkill[]): PlacementSkill[][] {
+  return groupBy(skills, (skill) => JSON.stringify([skill.round, skill.sectionTitle]));
 }
 
 function getStart({ skills, statuses }: PlacementGroup): PlacementStart {
@@ -65,7 +65,7 @@ function getStart({ skills, statuses }: PlacementGroup): PlacementStart {
 
 function getSettledStart({ skills, statuses }: PlacementGroup): PlacementStart {
   return {
-    confident: groupByPhaseAndArea(skills).every(
+    confident: groupByRoundAndArea(skills).every(
       (group) => getStart({ skills: group, statuses }).confident,
     ),
     startSkillId: getStart({ skills, statuses }).startSkillId,
@@ -73,9 +73,9 @@ function getSettledStart({ skills, statuses }: PlacementGroup): PlacementStart {
 }
 
 export function getPhaseStarts({ skills, statuses }: PlacementGroup): PhaseStart[] {
-  return groupByPhase(buildSkillGraph(skills).ordered).map((phaseSkills) => ({
-    ...getSettledStart({ skills: phaseSkills, statuses }),
-    phase: phaseSkills[0]?.phase ?? 0,
+  return groupByRound(buildSkillGraph(skills).ordered).map((roundSkills) => ({
+    ...getSettledStart({ skills: roundSkills, statuses }),
+    phase: roundSkills[0]?.round ?? 0,
   }));
 }
 
@@ -107,10 +107,10 @@ export function isPlacementSettled({
 }
 
 export function getScratchPhaseStarts(skills: readonly PlacementSkill[]): PhaseStart[] {
-  return groupByPhase(buildSkillGraph(skills).ordered).map((phaseSkills) => ({
+  return groupByRound(buildSkillGraph(skills).ordered).map((roundSkills) => ({
     confident: true,
-    phase: phaseSkills[0]?.phase ?? 0,
-    startSkillId: phaseSkills[0]?.id ?? null,
+    phase: roundSkills[0]?.round ?? 0,
+    startSkillId: roundSkills[0]?.id ?? null,
   }));
 }
 
@@ -136,7 +136,7 @@ export function getUndecidedSkills({
     return buildSkillGraph(skills).ordered.filter((skill) => isOpen(statusOf({ skill, statuses })));
   }
 
-  return groupByPhaseAndArea(buildSkillGraph(skills).ordered).flatMap((group) => {
+  return groupByRoundAndArea(buildSkillGraph(skills).ordered).flatMap((group) => {
     const start = getStart({ skills: group, statuses });
 
     if (start.confident) {

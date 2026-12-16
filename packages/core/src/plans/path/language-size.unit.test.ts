@@ -21,7 +21,7 @@ const GRAPH: PlanGraph = {
     area: "Romanian",
     lessons,
     name: `Situation ${index + 1}`,
-    phase: 0,
+    round: 0,
     skillId: `s${index + 1}`,
     weight: null,
   })),
@@ -41,7 +41,7 @@ function size({ aim, graph = GRAPH, level }: { aim: string; graph?: PlanGraph; l
 function lesson(lessonId: string, position: number) {
   return {
     chapterId: "chapter",
-    courseOrder: { phase: 0, position },
+    courseOrder: { position, round: 0 },
     lessonId,
     minutes: 4,
     skillIds: ["s1"],

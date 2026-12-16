@@ -5,7 +5,7 @@ import { type PlanGraphSkill } from "./plan-state";
 import { countStandInLessons } from "./stand-in-size";
 
 export type PlannerLesson = {
-  courseOrder?: { phase: number; position: number };
+  courseOrder?: { round: number; position: number };
   band?: CourseLevel | null;
   chapterId: string | null;
   lessonId: string;
@@ -24,7 +24,7 @@ export type UnitSkill = {
   name: string;
   outcome?: boolean;
   outlined?: boolean;
-  phase: number;
+  round: number;
   reduced?: boolean;
   skillId: string;
 };
@@ -46,7 +46,7 @@ export type QueueUnit = {
   outcome?: boolean;
   /** Past its skill's core like `depth`, but kept whole and in place for the chapter in progress. */
   pastCore?: boolean;
-  phase: number;
+  round: number;
   reduced?: boolean;
   /** A chapter's lessons that each teach the same skills, split into runs by skill: taught in order. */
   sharedRun?: string;
@@ -91,7 +91,7 @@ function toLessonUnit({
     ...(teaches.focused ? { focused: true } : {}),
     ...(teaches.outcome ? { outcome: true } : {}),
     ...(teaches.reduced ? { reduced: true } : {}),
-    phase: lesson.courseOrder?.phase ?? skill.phase,
+    round: lesson.courseOrder?.round ?? skill.round,
     ...(lesson.chapterId && lesson.skillIds.length > 1
       ? { sharedRun: `${lesson.chapterId}:${lesson.skillIds.toSorted().join("+")}` }
       : {}),
@@ -112,7 +112,7 @@ function toPlaceholderUnit({ lessons, skill }: { lessons: number; skill: UnitSki
     ...(skill.focused ? { focused: true } : {}),
     ...(skill.outcome ? { outcome: true } : {}),
     ...(skill.reduced ? { reduced: true } : {}),
-    phase: skill.phase,
+    round: skill.round,
     skillId: skill.skillId,
     title: skill.name,
   } satisfies QueueUnit;

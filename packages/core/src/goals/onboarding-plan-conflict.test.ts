@@ -151,7 +151,7 @@ describe.each([true, false])("background re-plan bursts (guest: %s)", (isAnonymo
           area: null,
           lessons: 3,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),

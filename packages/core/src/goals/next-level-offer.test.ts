@@ -238,7 +238,7 @@ describe(loadNextLevelOffer, () => {
               courseIds: [course.id, related.id, hidden.id],
               lessons: 1,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
             })),
           },

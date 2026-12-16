@@ -9,8 +9,8 @@ import {
   listLessonFieldItemTargets,
 } from "./field-items";
 
-function planSkill({ phase, skillId }: { phase: number; skillId: string }) {
-  return { area: null, lessons: 1, name: "Skill", phase, skillId, weight: null };
+function planSkill({ round, skillId }: { round: number; skillId: string }) {
+  return { area: null, lessons: 1, name: "Skill", round, skillId, weight: null };
 }
 
 describe(listGoalFieldItemTargets, () => {
@@ -31,11 +31,11 @@ describe(listGoalFieldItemTargets, () => {
         goalId: goal.id,
         graph: {
           skills: [
-            planSkill({ phase: 0, skillId: covered.id }),
-            planSkill({ phase: 0, skillId: needed.id }),
-            planSkill({ phase: 0, skillId: partly.id }),
-            planSkill({ phase: 0, skillId: otherField.id }),
-            planSkill({ phase: 1, skillId: later.id }),
+            planSkill({ round: 0, skillId: covered.id }),
+            planSkill({ round: 0, skillId: needed.id }),
+            planSkill({ round: 0, skillId: partly.id }),
+            planSkill({ round: 0, skillId: otherField.id }),
+            planSkill({ round: 1, skillId: later.id }),
           ],
         },
       }),

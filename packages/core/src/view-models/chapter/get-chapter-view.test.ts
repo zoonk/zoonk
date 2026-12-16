@@ -332,7 +332,7 @@ describe(getChapterView, () => {
             skills: skills.map((skill, index) => ({
               lessons: 1,
               name: skill.name,
-              phase: Math.floor(index / 2),
+              round: Math.floor(index / 2),
               skillId: skill.id,
             })),
           },

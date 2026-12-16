@@ -1065,9 +1065,9 @@ describe("plan changes the buddy proposes", () => {
     const library = await planLibraryFixture({
       phases: ["Basics", "Deeper"],
       skills: [
-        { area: "English", lessons: 3, phase: 0 },
-        { area: "English", builds: 0, lessons: 3, phase: 1 },
-        { area: "Law", lessons: 3, phase: 0 },
+        { area: "English", lessons: 3, round: 0 },
+        { area: "English", builds: 0, lessons: 3, round: 1 },
+        { area: "Law", lessons: 3, round: 0 },
       ],
     });
 

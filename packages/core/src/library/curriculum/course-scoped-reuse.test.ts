@@ -349,7 +349,7 @@ describe("planning a skill from its own course", () => {
             courseIds: [portuguese.id],
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },

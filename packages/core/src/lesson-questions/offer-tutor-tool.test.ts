@@ -45,9 +45,9 @@ async function setup({ skippedAreas = [] }: { skippedAreas?: string[] } = {}) {
   const library = await planLibraryFixture({
     phases: ["Basics", "Deeper", "Practice"],
     skills: [
-      { area: "English", lessons: 4, phase: 0 },
-      { area: "English", lessons: 4, phase: 1 },
-      { area: "Law", lessons: 1, phase: 2 },
+      { area: "English", lessons: 4, round: 0 },
+      { area: "English", lessons: 4, round: 1 },
+      { area: "Law", lessons: 1, round: 2 },
     ],
   });
 
@@ -143,7 +143,7 @@ async function examSetup({
           area: areas[index] ?? "",
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),

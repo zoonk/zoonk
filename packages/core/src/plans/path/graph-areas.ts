@@ -2,7 +2,7 @@ import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "./plan-s
 import { type QueueUnit } from "./plan-units";
 
 export function getSkillArea({ graph, skill }: { graph: PlanGraph; skill: PlanGraphSkill }) {
-  return skill.area ?? graph.phases[skill.phase]?.name ?? "";
+  return skill.area ?? graph.phases[skill.round]?.name ?? "";
 }
 
 export function getAreasOf({
@@ -60,13 +60,13 @@ export function getFoundationSkillIds({
 
   return new Set(
     [...byArea.values()].flatMap((skills) => {
-      const phases = skills.map((skill) => skill.phase);
-      const first = Math.min(...phases);
+      const rounds = skills.map((skill) => skill.round);
+      const first = Math.min(...rounds);
       const builtOn = new Set(skills.flatMap((skill) => prerequisites.get(skill.skillId) ?? []));
 
-      return phases.some((phase) => phase > first)
+      return rounds.some((round) => round > first)
         ? skills
-            .filter((skill) => skill.phase === first && builtOn.has(skill.skillId))
+            .filter((skill) => skill.round === first && builtOn.has(skill.skillId))
             .map((skill) => skill.skillId)
         : [];
     }),

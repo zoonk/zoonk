@@ -323,7 +323,7 @@ describe("language level certificates", () => {
             goalId: goal.id,
             items: todo.map((item) => ({ ...item, skillIds: [item.skillId ?? ""] })),
             knownSkillIds: new Set([taught?.id ?? "", leftOut?.id ?? ""]),
-            placedSkills: [{ id: leftOut?.id ?? "", phase: 0 }],
+            placedSkills: [{ id: leftOut?.id ?? "", round: 0 }],
             testedOutAt: new Date(),
             timeZone: TIME_ZONE,
           }),

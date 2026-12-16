@@ -157,7 +157,7 @@ export async function unplannedCheckpointFixture({ userId }: { userId: string })
     graph: {
       phases: [{ milestone: "Can do Basics", name: "Basics" }],
       skills: [
-        { area: null, lessons: 4, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+        { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
       ],
     },
     lessons,

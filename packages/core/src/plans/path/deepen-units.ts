@@ -65,7 +65,7 @@ function markDeepeningUnits({
         lessonId: null,
         lessons: 1,
         minutes: DEFAULT_LESSON_MINUTES,
-        phase: skill.phase,
+        round: skill.round,
         skillId: skill.skillId,
         title: skill.name,
       },

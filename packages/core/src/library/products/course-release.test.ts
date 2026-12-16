@@ -96,7 +96,7 @@ async function follow(courseId: string, how: "primary" | "graph" = "primary") {
     goalId: goal.id,
     graph: {
       phases: [{ name: "Basics" }],
-      skills: [{ courseIds: [courseId], lessons: 1, name: "Export", phase: 0, skillId: "s1" }],
+      skills: [{ courseIds: [courseId], lessons: 1, name: "Export", round: 0, skillId: "s1" }],
     },
   });
 

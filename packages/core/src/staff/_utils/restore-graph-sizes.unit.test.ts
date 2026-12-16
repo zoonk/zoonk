@@ -4,7 +4,7 @@ import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state
 import { restoreGraphSizes } from "./restore-graph-sizes";
 
 function situation(skillId: string, lessons: number, more?: Partial<PlanGraphSkill>) {
-  return { area: null, lessons, name: skillId, phase: 0, skillId, weight: null, ...more };
+  return { area: null, lessons, name: skillId, round: 0, skillId, weight: null, ...more };
 }
 
 const BANDS = new Map<string, CourseLevel>([

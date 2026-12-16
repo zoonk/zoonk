@@ -75,7 +75,7 @@ function takeLessons({
 }
 
 /** Each eligible area earns its share of the lessons placed, and spends it when its turn comes. */
-function orderPhase({
+function orderRound({
   extras,
   requirements,
   units,
@@ -154,11 +154,11 @@ export function orderExamLessons({
   const areas = Map.groupBy(graph.skills, (skill) => getSkillArea({ graph, skill }));
   const weights = new Map([...areas].map(([area, own]) => [area, averageWeight(own)]));
 
-  return [...Map.groupBy(units, (unit) => unit.phase).values()].flatMap((phase) =>
-    orderPhase({
+  return [...Map.groupBy(units, (unit) => unit.round).values()].flatMap((round) =>
+    orderRound({
       extras,
-      requirements: dependencies({ prerequisites, units: phase }),
-      units: phase,
+      requirements: dependencies({ prerequisites, units: round }),
+      units: round,
       weights,
     }),
   );

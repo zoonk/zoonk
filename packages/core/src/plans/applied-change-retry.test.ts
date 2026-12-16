@@ -30,10 +30,10 @@ async function setup({ refresh = true }: { refresh?: boolean } = {}) {
   const library = await planLibraryFixture({
     phases: ["Basics", "Projects"],
     skills: [
-      { lessons: 4, phase: 0 },
-      { lessons: 0, phase: 0, size: 10 },
-      { area: "Projects", lessons: 6, phase: 1 },
-      { area: "Projects", lessons: 0, phase: 1, size: 5 },
+      { lessons: 4, round: 0 },
+      { lessons: 0, round: 0, size: 10 },
+      { area: "Projects", lessons: 6, round: 1 },
+      { area: "Projects", lessons: 0, round: 1, size: 5 },
     ],
   });
 
@@ -49,7 +49,7 @@ async function setup({ refresh = true }: { refresh?: boolean } = {}) {
 
   const outline = async ({ count, minutes, skill }: Record<string, number>) => {
     const spec = library.graph.skills[skill ?? 0];
-    const chapterId = library.chapters[spec?.phase ?? 0]?.id ?? "";
+    const chapterId = library.chapters[spec?.round ?? 0]?.id ?? "";
 
     await Promise.all(
       Array.from({ length: count ?? 0 }, async (_, index) => {

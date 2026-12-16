@@ -335,7 +335,7 @@ describe(getPathGoalPreparation, () => {
           skills: [...skills, leftOut].map((skill, index) => ({
             lessons: 3,
             name: skill.name,
-            phase: index < 2 ? 0 : 1,
+            round: index < 2 ? 0 : 1,
             skillId: skill.id,
           })),
         },
@@ -537,7 +537,7 @@ describe(getPathGoalPreparation, () => {
           skills: [...skills, leftOut].map((skill, index) => ({
             lessons: 3,
             name: skill.name,
-            phase: index < 2 ? 0 : 1,
+            round: index < 2 ? 0 : 1,
             skillId: skill.id,
           })),
         },

@@ -84,7 +84,7 @@ describe("content fix regressions", () => {
       graph: {
         phases: [{ milestone: null, name: "Learn" }],
         skills: [
-          { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
         ],
       },
       userId: null,
@@ -127,7 +127,7 @@ describe("content fix regressions", () => {
           courseIds: [course.id],
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },
@@ -224,7 +224,7 @@ describe("content fix regressions", () => {
             courseIds: [draft.id],
             lessons: 1,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },

@@ -148,7 +148,7 @@ export async function goalWithBasesFixture({
         lessons: GRAPH_LESSONS,
         name: skill.name,
         outcome: !isExam && topicNames.has(skill.name),
-        phase: 0,
+        round: 0,
         skillId: skill.skillId,
         topics: isExam ? [skill.name] : undefined,
         weight: null,

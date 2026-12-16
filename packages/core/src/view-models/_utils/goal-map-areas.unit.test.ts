@@ -5,12 +5,12 @@ import { type MapItem, type MapNode, buildGoalMapAreas } from "./goal-map-areas"
 
 const CHAPTERS = [randomUUID(), randomUUID()];
 
-function node({ areaId, phase }: { areaId: string; phase: number }): MapNode {
+function node({ areaId, round }: { areaId: string; round: number }): MapNode {
   const skillId = randomUUID();
 
   return {
     areaId,
-    phase,
+    round,
     skill: {
       description: null,
       fading: false,
@@ -57,7 +57,7 @@ function build(
     activeBlocks,
     areaDetails: new Map(),
     items,
-    nodes: [node({ areaId: "phase:0", phase: 0 }), node({ areaId: "phase:1", phase: 1 })],
+    nodes: [node({ areaId: "phase:0", round: 0 }), node({ areaId: "phase:1", round: 1 })],
     phaseChallengesRequired: true,
     phases: PHASES,
   });

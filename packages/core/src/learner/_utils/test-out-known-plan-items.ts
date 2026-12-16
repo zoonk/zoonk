@@ -6,7 +6,7 @@ import { settleLessonSets } from "../../sets/_utils/settle-stop";
 import { loadExamWritingSkillIdsForLearner } from "../writing-skills";
 import { type GoalPlan, type GoalPlanItem, loadGoalPlan } from "./goal-skill-graph";
 
-export type LeftOutSkill = Pick<GoalPlan["skills"][number], "id" | "phase">;
+export type LeftOutSkill = Pick<GoalPlan["skills"][number], "id" | "round">;
 
 export type TestOutInput = {
   items: readonly GoalPlanItem[];
@@ -77,7 +77,7 @@ async function insertTestedOutStandIns(
     data: missing.map((skill, index) => ({
       completedAt: testedOutAt,
       kind: "lesson" as const,
-      phase: skill.phase,
+      phase: skill.round,
       planId: plan.id,
       position: after + index,
       skillId: skill.id,

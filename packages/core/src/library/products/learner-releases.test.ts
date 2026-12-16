@@ -225,7 +225,7 @@ describe("a product course the learner already started", () => {
               courseIds: index === 0 ? [] : [crypto.randomUUID(), courseId],
               lessons: 1,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
             })),
           },

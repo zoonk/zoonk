@@ -23,6 +23,7 @@ import { loadPathSet } from "./load-path-inputs";
 import { type OnPathLessonStates, readOpenPathLessonStates } from "./open-lesson-states";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
+import { toStoredGraph } from "./stored-graph";
 
 async function maintainChanges({
   context,
@@ -129,7 +130,7 @@ async function writePathMetadata({
   const { count } = await tx.plan.updateMany({
     data: {
       ...(owesNew && { connectionsCheckedAt: null }),
-      graph,
+      graph: toStoredGraph(graph),
       inputsKey: computed.inputsKey,
       phases: built.phases,
       settings: state.settings,

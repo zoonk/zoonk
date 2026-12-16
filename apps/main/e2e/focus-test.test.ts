@@ -48,7 +48,7 @@ async function mapExamGoal({
         area: SUBJECTS[index] ?? "",
         lessons: 2,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

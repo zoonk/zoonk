@@ -10,7 +10,7 @@ function exam(focusAreas: string[] = []): BuildPathInput {
       area,
       lessons: 9,
       name: area + i,
-      phase: 0,
+      round: 0,
       skillId: area + i,
       weight: null,
     })),

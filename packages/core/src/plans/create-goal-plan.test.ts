@@ -36,7 +36,7 @@ async function setup({ day = "2020-09-28" }: { day?: string } = {}) {
 
   const library = await planLibraryFixture({
     phases: ["Basics", "Advanced"],
-    skills: [{ lessons: 2 }, { lessons: 1 }, { lessons: 0, phase: 1, size: 4 }],
+    skills: [{ lessons: 2 }, { lessons: 1 }, { lessons: 0, round: 1, size: 4 }],
   });
 
   const { goal, plan } = await unplannedGoalFixture({
@@ -160,7 +160,7 @@ describe(createGoalPath, () => {
           area: null,
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -220,7 +220,7 @@ describe(createGoalPath, () => {
       graph: {
         phases: [{ milestone: "Use Ohm's law", name: "Electricity" }],
         skills: [
-          { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
         ],
       },
     });
@@ -273,7 +273,7 @@ describe(createGoalPath, () => {
           area: "Biology",
           lessons: index + 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -432,7 +432,7 @@ describe(createGoalPath, () => {
           area: null,
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),

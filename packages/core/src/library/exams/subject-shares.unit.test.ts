@@ -68,7 +68,7 @@ function readShares(structure: ExamStructure) {
       area,
       lessons: 1,
       name: area,
-      phase: 0,
+      round: 0,
       skillId: area,
       weight: 1,
     })),

@@ -28,10 +28,10 @@ function shortExam({
     ...SKILL_LESSONS.map((lessons, index) => ({
       area: "Life",
       lessons,
-      phase: phases[index] ?? 0,
+      round: phases[index] ?? 0,
       skillId: `S${index}`,
     })).filter((skill) => !withoutFirst || skill.skillId !== "S0"),
-    ...focusAreas.map((area) => ({ area, lessons: 15, phase: 0, skillId: `${area}-skill` })),
+    ...focusAreas.map((area) => ({ area, lessons: 15, round: 0, skillId: `${area}-skill` })),
   ].map((skill) => ({ ...skill, name: skill.skillId, weight: 5 }));
 
   return {

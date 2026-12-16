@@ -135,7 +135,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 0,
+    round: 0,
     skill: "physical-units",
     topics: [topic("Conhecimentos básicos e fundamentais")],
     weight: 3,
@@ -143,7 +143,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 32,
-    phase: 0,
+    round: 0,
     skill: "motion-graphs",
     topics: [topic("O movimento, o equilíbrio e a descoberta de leis físicas")],
     weight: 4,
@@ -151,7 +151,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 33,
-    phase: 0,
+    round: 0,
     skill: "forces-equilibrium",
     topics: [topic("O movimento, o equilíbrio e a descoberta de leis físicas")],
     weight: 4,
@@ -159,7 +159,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 28,
-    phase: 0,
+    round: 0,
     skill: "charges-fields",
     topics: [topic("Fenômenos Elétricos e Magnéticos")],
     weight: 4,
@@ -167,7 +167,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 30,
-    phase: 0,
+    round: 0,
     skill: "wave-propagation",
     topics: [topic("Oscilações, ondas, óptica e radiação")],
     weight: 5,
@@ -175,7 +175,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 29,
-    phase: 0,
+    round: 0,
     skill: "heat-exchange",
     topics: [topic("O calor e os fenômenos térmicos")],
     weight: 4,
@@ -183,7 +183,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 23,
-    phase: 0,
+    round: 0,
     skill: "material-properties",
     topics: [topic("Materiais, suas propriedades e usos")],
     weight: 3,
@@ -191,7 +191,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 29,
-    phase: 0,
+    round: 0,
     skill: "atomic-models",
     topics: [topic("Transformações Químicas"), topic("Representação das transformações químicas")],
     weight: 3,
@@ -199,7 +199,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 21,
-    phase: 0,
+    round: 0,
     skill: "periodic-properties",
     topics: [topic("Representação das transformações químicas")],
     weight: 3,
@@ -207,7 +207,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 30,
-    phase: 0,
+    round: 0,
     skill: "bonds-properties",
     topics: [topic("Materiais, suas propriedades e usos")],
     weight: 4,
@@ -215,7 +215,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 0,
+    round: 0,
     skill: "chemical-reactions",
     topics: [topic("Representação das transformações químicas")],
     weight: 4,
@@ -223,7 +223,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 27,
-    phase: 0,
+    round: 0,
     skill: "biomolecules",
     topics: [topic("Moléculas, células e tecidos")],
     weight: 5,
@@ -231,7 +231,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 33,
-    phase: 0,
+    round: 0,
     skill: "how-cells-work",
     topics: [topic("Moléculas, células e tecidos")],
     weight: 5,
@@ -239,7 +239,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 25,
-    phase: 0,
+    round: 0,
     skill: "groups-of-living-beings",
     topics: [topic("Identidade dos seres vivos")],
     weight: 5,
@@ -247,7 +247,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 15,
-    phase: 0,
+    round: 0,
     skill: "energy-flow",
     topics: [topic("Ecologia e ciências ambientais")],
     weight: 5,
@@ -255,7 +255,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 15,
-    phase: 0,
+    round: 0,
     skill: "ten-percent-rule",
     topics: [topic("Ecologia e ciências ambientais")],
     weight: 5,
@@ -263,7 +263,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 25,
-    phase: 0,
+    round: 0,
     skill: "estimate-numbers",
     topics: [topic("Conhecimentos numéricos")],
     weight: 4,
@@ -271,7 +271,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 35,
-    phase: 0,
+    round: 0,
     skill: "rule-of-three",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -279,7 +279,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 34,
-    phase: 0,
+    round: 0,
     skill: "powers-magnitudes",
     topics: [topic("Conhecimentos numéricos")],
     weight: 3,
@@ -287,7 +287,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 5,
-    phase: 0,
+    round: 0,
     skill: "percent-basics",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -295,7 +295,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 5,
-    phase: 0,
+    round: 0,
     skill: "percent-discount",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -303,7 +303,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 5,
-    phase: 0,
+    round: 0,
     skill: "buy-x-pay-y",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -311,7 +311,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 5,
-    phase: 0,
+    round: 0,
     skill: "percent-factor",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -319,7 +319,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 5,
-    phase: 0,
+    round: 0,
     skill: "successive-percent",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -327,7 +327,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 30,
-    phase: 0,
+    round: 0,
     skill: "read-charts",
     topics: [topic("Conhecimentos de estatística e probabilidade")],
     weight: 5,
@@ -335,7 +335,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 28,
-    phase: 0,
+    round: 0,
     skill: "simple-probability",
     topics: [topic("Conhecimentos de estatística e probabilidade")],
     weight: 5,
@@ -343,7 +343,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 30,
-    phase: 0,
+    round: 0,
     skill: "perimeters-areas",
     topics: [topic("Conhecimentos geométricos")],
     weight: 4,
@@ -351,7 +351,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 35,
-    phase: 0,
+    round: 0,
     skill: "equations",
     topics: [topic("Conhecimentos algébricos")],
     weight: 4,
@@ -359,7 +359,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 33,
-    phase: 0,
+    round: 0,
     skill: "function-representations",
     topics: [topic("Conhecimentos algébricos")],
     weight: 4,
@@ -367,7 +367,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 36,
-    phase: 0,
+    round: 0,
     skill: "inference",
     topics: [
       topic(
@@ -379,7 +379,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 26,
-    phase: 0,
+    round: 0,
     skill: "main-idea",
     topics: [
       topic(
@@ -391,7 +391,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 22,
-    phase: 0,
+    round: 0,
     skill: "discourse-sequences",
     topics: [
       topic(
@@ -403,7 +403,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 27,
-    phase: 0,
+    round: 0,
     skill: "texts-in-context",
     topics: [
       topic(
@@ -415,7 +415,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 0,
+    round: 0,
     skill: "multimodal-texts",
     topics: [
       topic(
@@ -430,7 +430,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 0,
+    round: 0,
     skill: "language-variation",
     topics: [
       topic(
@@ -442,7 +442,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 23,
-    phase: 0,
+    round: 0,
     skill: "word-choice-effects",
     topics: [
       topic(
@@ -454,7 +454,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 26,
-    phase: 0,
+    round: 0,
     skill: "cultural-identities",
     topics: [topic("Diversidade cultural, conflitos e vida em sociedade")],
     weight: 3,
@@ -462,7 +462,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 30,
-    phase: 0,
+    round: 0,
     skill: "colonial-relations",
     topics: [topic("Diversidade cultural, conflitos e vida em sociedade")],
     weight: 3,
@@ -470,7 +470,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 26,
-    phase: 0,
+    round: 0,
     skill: "coffee-with-milk",
     topics: [
       topic(
@@ -482,7 +482,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 27,
-    phase: 0,
+    round: 0,
     skill: "production-and-labor",
     topics: [topic("Características e transformações das estruturas produtivas")],
     weight: 4,
@@ -490,7 +490,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 29,
-    phase: 0,
+    round: 0,
     skill: "natural-domains",
     topics: [topic("Os domínios naturais e a relação do ser humano com o ambiente")],
     weight: 3,
@@ -498,7 +498,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 17,
-    phase: 0,
+    round: 0,
     skill: "map-scale-coordinates",
     topics: [topic("Representação espacial")],
     weight: 2,
@@ -506,7 +506,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 30,
-    phase: 1,
+    round: 1,
     skill: "motion-problems",
     topics: [topic("O movimento, o equilíbrio e a descoberta de leis físicas")],
     weight: 4,
@@ -514,7 +514,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 35,
-    phase: 1,
+    round: 1,
     skill: "newtons-laws",
     topics: [topic("O movimento, o equilíbrio e a descoberta de leis físicas")],
     weight: 4,
@@ -522,7 +522,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 34,
-    phase: 1,
+    round: 1,
     skill: "work-energy-power",
     topics: [topic("Energia, trabalho e potência")],
     weight: 4,
@@ -530,7 +530,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 27,
-    phase: 1,
+    round: 1,
     skill: "energy-conservation",
     topics: [topic("Energia, trabalho e potência")],
     weight: 4,
@@ -538,7 +538,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 1,
+    round: 1,
     skill: "fluids-hydraulics",
     topics: [topic("A Mecânica e o funcionamento do Universo")],
     weight: 3,
@@ -546,7 +546,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 17,
-    phase: 1,
+    round: 1,
     skill: "ohms-law",
     topics: [topic("Fenômenos Elétricos e Magnéticos")],
     weight: 5,
@@ -554,7 +554,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 17,
-    phase: 1,
+    round: 1,
     skill: "series-resistors",
     topics: [topic("Fenômenos Elétricos e Magnéticos")],
     weight: 5,
@@ -562,7 +562,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 25,
-    phase: 1,
+    round: 1,
     skill: "electricity-use",
     topics: [topic("Fenômenos Elétricos e Magnéticos")],
     weight: 5,
@@ -570,7 +570,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 27,
-    phase: 1,
+    round: 1,
     skill: "optics",
     topics: [topic("Oscilações, ondas, óptica e radiação")],
     weight: 4,
@@ -578,7 +578,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 29,
-    phase: 1,
+    round: 1,
     skill: "gases-heat-engines",
     topics: [topic("O calor e os fenômenos térmicos")],
     weight: 3,
@@ -586,7 +586,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 38,
-    phase: 1,
+    round: 1,
     skill: "stoichiometry",
     topics: [topic("Representação das transformações químicas")],
     weight: 4,
@@ -594,7 +594,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 22,
-    phase: 1,
+    round: 1,
     skill: "chemical-changes",
     topics: [topic("Transformações Químicas")],
     weight: 3,
@@ -602,7 +602,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 28,
-    phase: 1,
+    round: 1,
     skill: "aqueous-solutions",
     topics: [topic("Materiais, suas propriedades e usos"), topic("Água")],
     weight: 4,
@@ -610,7 +610,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 1,
+    round: 1,
     skill: "reaction-energy",
     topics: [topic("Transformações Químicas e Energia")],
     weight: 3,
@@ -618,7 +618,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 1,
+    round: 1,
     skill: "reaction-rates",
     topics: [topic("Dinâmica das Transformações Químicas")],
     weight: 3,
@@ -626,7 +626,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 31,
-    phase: 1,
+    round: 1,
     skill: "organic-functions",
     topics: [topic("Compostos de Carbono")],
     weight: 5,
@@ -634,7 +634,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 1,
+    round: 1,
     skill: "ph-neutralization",
     topics: [topic("Água"), topic("Transformação Química e Equilíbrio")],
     weight: 4,
@@ -642,7 +642,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 32,
-    phase: 1,
+    round: 1,
     skill: "cell-energy",
     topics: [topic("Moléculas, células e tecidos")],
     weight: 5,
@@ -650,7 +650,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 26,
-    phase: 1,
+    round: 1,
     skill: "tissues-organs",
     topics: [topic("Moléculas, células e tecidos")],
     weight: 4,
@@ -658,7 +658,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 29,
-    phase: 1,
+    round: 1,
     skill: "gene-expression",
     topics: [topic("Hereditariedade e diversidade da vida")],
     weight: 4,
@@ -666,7 +666,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 36,
-    phase: 1,
+    round: 1,
     skill: "heredity-problems",
     topics: [topic("Hereditariedade e diversidade da vida")],
     weight: 4,
@@ -674,7 +674,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 27,
-    phase: 1,
+    round: 1,
     skill: "reproduction-life-cycles",
     topics: [topic("Identidade dos seres vivos")],
     weight: 4,
@@ -682,7 +682,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 26,
-    phase: 1,
+    round: 1,
     skill: "population-dynamics",
     topics: [topic("Ecologia e ciências ambientais")],
     weight: 5,
@@ -690,7 +690,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 33,
-    phase: 1,
+    round: 1,
     skill: "interest",
     topics: [topic("Conhecimentos numéricos")],
     weight: 5,
@@ -698,7 +698,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 27,
-    phase: 1,
+    round: 1,
     skill: "progressions",
     topics: [topic("Conhecimentos numéricos")],
     weight: 3,
@@ -706,7 +706,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 32,
-    phase: 1,
+    round: 1,
     skill: "counting",
     topics: [topic("Conhecimentos de estatística e probabilidade")],
     weight: 4,
@@ -714,7 +714,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 27,
-    phase: 1,
+    round: 1,
     skill: "conditional-probability",
     topics: [topic("Conhecimentos de estatística e probabilidade")],
     weight: 4,
@@ -722,7 +722,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 29,
-    phase: 1,
+    round: 1,
     skill: "central-tendency",
     topics: [topic("Conhecimentos de estatística e probabilidade")],
     weight: 5,
@@ -730,7 +730,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 31,
-    phase: 1,
+    round: 1,
     skill: "similar-figures",
     topics: [topic("Conhecimentos geométricos")],
     weight: 4,
@@ -738,7 +738,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 31,
-    phase: 1,
+    round: 1,
     skill: "triangles",
     topics: [topic("Conhecimentos geométricos")],
     weight: 3,
@@ -746,7 +746,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 34,
-    phase: 1,
+    round: 1,
     skill: "solid-areas-volumes",
     topics: [topic("Conhecimentos geométricos")],
     weight: 4,
@@ -754,7 +754,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 33,
-    phase: 1,
+    round: 1,
     skill: "linear-function",
     topics: [topic("Conhecimentos algébricos")],
     weight: 4,
@@ -762,7 +762,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 35,
-    phase: 1,
+    round: 1,
     skill: "quadratic-function",
     topics: [topic("Conhecimentos algébricos")],
     weight: 4,
@@ -770,7 +770,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 27,
-    phase: 1,
+    round: 1,
     skill: "systems-inequalities",
     topics: [topic("Conhecimentos algébricos")],
     weight: 3,
@@ -778,7 +778,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 1,
+    round: 1,
     skill: "cohesion",
     topics: [
       topic(
@@ -790,7 +790,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 1,
+    round: 1,
     skill: "punctuation-syntax",
     topics: [
       topic(
@@ -805,7 +805,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 29,
-    phase: 1,
+    round: 1,
     skill: "standard-norm",
     topics: [
       topic(
@@ -817,7 +817,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 25,
-    phase: 1,
+    round: 1,
     skill: "linguistic-prejudice",
     topics: [
       topic(
@@ -829,7 +829,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 29,
-    phase: 1,
+    round: 1,
     skill: "thesis-arguments",
     topics: [
       topic(
@@ -841,7 +841,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 31,
-    phase: 1,
+    round: 1,
     skill: "persuasion",
     topics: [
       topic(
@@ -853,7 +853,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 1,
+    round: 1,
     skill: "compare-positions",
     topics: [
       topic(
@@ -868,7 +868,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 1,
+    round: 1,
     skill: "news-ads",
     topics: [
       topic(
@@ -883,7 +883,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: t("English", "Língua Inglesa"),
     lessons: 12,
-    phase: 1,
+    round: 1,
     skill: "english-reading",
     topics: [
       topic("Vocábulos e expressões de textos em inglês e seu tema"),
@@ -896,7 +896,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: t("Spanish", "Língua Espanhola"),
     lessons: 12,
-    phase: 1,
+    round: 1,
     skill: "spanish-reading",
     topics: [
       topic("Vocábulos e expressões de textos em espanhol e seu tema"),
@@ -911,7 +911,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 25,
-    phase: 1,
+    round: 1,
     skill: "figures-of-speech",
     topics: [
       topic(
@@ -926,7 +926,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 30,
-    phase: 1,
+    round: 1,
     skill: "indigenous-afro-brazilian",
     topics: [topic("Diversidade cultural, conflitos e vida em sociedade")],
     weight: 3,
@@ -934,7 +934,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 28,
-    phase: 1,
+    round: 1,
     skill: "political-ideas",
     topics: [
       topic(
@@ -946,7 +946,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 34,
-    phase: 1,
+    round: 1,
     skill: "democratic-institutions",
     topics: [
       topic(
@@ -958,7 +958,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 30,
-    phase: 1,
+    round: 1,
     skill: "social-movements",
     topics: [
       topic(
@@ -970,7 +970,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 35,
-    phase: 1,
+    round: 1,
     skill: "industrial-production",
     topics: [topic("Características e transformações das estruturas produtivas")],
     weight: 4,
@@ -978,7 +978,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 33,
-    phase: 1,
+    round: 1,
     skill: "vargas-era",
     topics: [topic("Características e transformações das estruturas produtivas")],
     weight: 4,
@@ -986,7 +986,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 26,
-    phase: 1,
+    round: 1,
     skill: "urbanization",
     topics: [topic("Características e transformações das estruturas produtivas")],
     weight: 4,
@@ -994,7 +994,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 29,
-    phase: 1,
+    round: 1,
     skill: "water-soil-land-use",
     topics: [topic("Os domínios naturais e a relação do ser humano com o ambiente")],
     weight: 3,
@@ -1002,7 +1002,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 19,
-    phase: 1,
+    round: 1,
     skill: "thematic-maps",
     topics: [topic("Representação espacial")],
     weight: 2,
@@ -1011,7 +1011,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 24,
     outcome: true,
-    phase: 1,
+    round: 1,
     skill: "essay-competencies",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1020,7 +1020,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 26,
     outcome: true,
-    phase: 1,
+    round: 1,
     skill: "essay-repertoire",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1029,7 +1029,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 27,
     outcome: true,
-    phase: 1,
+    round: 1,
     skill: "argument-progression",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1037,7 +1037,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 22,
-    phase: 2,
+    round: 2,
     skill: "gravitation",
     topics: [topic("A Mecânica e o funcionamento do Universo")],
     weight: 3,
@@ -1045,7 +1045,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 27,
-    phase: 2,
+    round: 2,
     skill: "magnetism-induction",
     topics: [topic("Fenômenos Elétricos e Magnéticos")],
     weight: 4,
@@ -1053,7 +1053,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 23,
-    phase: 2,
+    round: 2,
     skill: "electromagnetic-radiation",
     topics: [topic("Oscilações, ondas, óptica e radiação")],
     weight: 4,
@@ -1061,7 +1061,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 2,
+    round: 2,
     skill: "water-treatment",
     topics: [
       topic("Água"),
@@ -1072,7 +1072,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 32,
-    phase: 2,
+    round: 2,
     skill: "redox-cells",
     topics: [topic("Transformações Químicas e Energia"), topic("Energias Químicas no Cotidiano")],
     weight: 4,
@@ -1080,7 +1080,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 32,
-    phase: 2,
+    round: 2,
     skill: "chemical-equilibrium",
     topics: [topic("Transformação Química e Equilíbrio")],
     weight: 4,
@@ -1088,7 +1088,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 26,
-    phase: 2,
+    round: 2,
     skill: "organic-reactions-polymers",
     topics: [
       topic("Compostos de Carbono"),
@@ -1099,7 +1099,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 25,
-    phase: 2,
+    round: 2,
     skill: "chemical-impacts",
     topics: [topic("Relações da Química com as Tecnologias, a Sociedade e o Meio Ambiente")],
     weight: 4,
@@ -1107,7 +1107,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 25,
-    phase: 2,
+    round: 2,
     skill: "fuels-emissions",
     topics: [topic("Energias Químicas no Cotidiano")],
     weight: 4,
@@ -1115,7 +1115,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 29,
-    phase: 2,
+    round: 2,
     skill: "evolution",
     topics: [topic("Origem e evolução da vida")],
     weight: 4,
@@ -1123,7 +1123,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 33,
-    phase: 2,
+    round: 2,
     skill: "human-physiology",
     topics: [topic("Qualidade de vida das populações humanas")],
     weight: 4,
@@ -1131,7 +1131,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 30,
-    phase: 2,
+    round: 2,
     skill: "environmental-cycles",
     topics: [topic("Ecologia e ciências ambientais")],
     weight: 5,
@@ -1139,7 +1139,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 29,
-    phase: 2,
+    round: 2,
     skill: "disease-prevention",
     topics: [topic("Qualidade de vida das populações humanas")],
     weight: 4,
@@ -1147,7 +1147,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.sciences,
     lessons: 24,
-    phase: 2,
+    round: 2,
     skill: "biotechnology",
     topics: [
       topic("Hereditariedade e diversidade da vida"),
@@ -1158,7 +1158,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 24,
-    phase: 2,
+    round: 2,
     skill: "plane-transformations",
     topics: [topic("Conhecimentos geométricos")],
     weight: 2,
@@ -1166,7 +1166,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 34,
-    phase: 2,
+    round: 2,
     skill: "exponential-log-functions",
     topics: [topic("Conhecimentos algébricos")],
     weight: 3,
@@ -1174,7 +1174,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 34,
-    phase: 2,
+    round: 2,
     skill: "cartesian-lines",
     topics: [topic("Conhecimentos algébricos/geométricos")],
     weight: 3,
@@ -1182,7 +1182,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 24,
-    phase: 2,
+    round: 2,
     skill: "cartesian-circles",
     topics: [topic("Conhecimentos algébricos/geométricos")],
     weight: 2,
@@ -1190,7 +1190,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.math,
     lessons: 30,
-    phase: 2,
+    round: 2,
     skill: "algebraic-geometric-models",
     topics: [topic("Conhecimentos algébricos/geométricos")],
     weight: 4,
@@ -1198,7 +1198,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 25,
-    phase: 2,
+    round: 2,
     skill: "literature-society",
     topics: [
       topic(
@@ -1210,7 +1210,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 26,
-    phase: 2,
+    round: 2,
     skill: "narrative-poetry",
     topics: [
       topic(
@@ -1222,7 +1222,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 30,
-    phase: 2,
+    round: 2,
     skill: "artistic-representations",
     topics: [
       topic(
@@ -1234,7 +1234,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 28,
-    phase: 2,
+    round: 2,
     skill: "body-practices",
     topics: [
       topic(
@@ -1246,7 +1246,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 24,
-    phase: 2,
+    round: 2,
     skill: "digital-technology",
     topics: [
       topic(
@@ -1258,7 +1258,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 22,
-    phase: 2,
+    round: 2,
     skill: "digital-genres",
     topics: [
       topic(
@@ -1270,7 +1270,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 25,
-    phase: 2,
+    round: 2,
     skill: "media-representations",
     topics: [
       topic(
@@ -1282,7 +1282,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.languages,
     lessons: 29,
-    phase: 2,
+    round: 2,
     skill: "intertextuality",
     topics: [
       topic(
@@ -1300,7 +1300,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 29,
-    phase: 2,
+    round: 2,
     skill: "racism-inequality",
     topics: [topic("Diversidade cultural, conflitos e vida em sociedade")],
     weight: 3,
@@ -1308,7 +1308,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 26,
-    phase: 2,
+    round: 2,
     skill: "migration-conflicts",
     topics: [topic("Diversidade cultural, conflitos e vida em sociedade")],
     weight: 3,
@@ -1316,7 +1316,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 30,
-    phase: 2,
+    round: 2,
     skill: "democracy-authoritarianism",
     topics: [
       topic(
@@ -1328,7 +1328,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 29,
-    phase: 2,
+    round: 2,
     skill: "public-policy",
     topics: [
       topic(
@@ -1340,7 +1340,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 28,
-    phase: 2,
+    round: 2,
     skill: "geopolitics",
     topics: [
       topic(
@@ -1352,7 +1352,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 33,
-    phase: 2,
+    round: 2,
     skill: "global-production",
     topics: [topic("Características e transformações das estruturas produtivas")],
     weight: 4,
@@ -1360,7 +1360,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 28,
-    phase: 2,
+    round: 2,
     skill: "environmental-degradation",
     topics: [topic("Os domínios naturais e a relação do ser humano com o ambiente")],
     weight: 3,
@@ -1368,7 +1368,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 27,
-    phase: 2,
+    round: 2,
     skill: "resources-energy",
     topics: [topic("Os domínios naturais e a relação do ser humano com o ambiente")],
     weight: 3,
@@ -1376,7 +1376,7 @@ export const anaGraph: SeedGraphSkill[] = [
   {
     area: ENEM_AREAS.humanities,
     lessons: 31,
-    phase: 2,
+    round: 2,
     skill: "climate-responses",
     topics: [topic("Os domínios naturais e a relação do ser humano com o ambiente")],
     weight: 3,
@@ -1385,7 +1385,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 23,
     outcome: true,
-    phase: 2,
+    round: 2,
     skill: "essay-introduction",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1394,7 +1394,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 32,
     outcome: true,
-    phase: 2,
+    round: 2,
     skill: "evidence-arguments",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1403,7 +1403,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 26,
     outcome: true,
-    phase: 2,
+    round: 2,
     skill: "essay-conclusion",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1412,7 +1412,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 28,
     outcome: true,
-    phase: 2,
+    round: 2,
     skill: "intervention-proposal",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1421,7 +1421,7 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 28,
     outcome: true,
-    phase: 3,
+    round: 3,
     skill: "essay-standard-norm",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
@@ -1430,11 +1430,11 @@ export const anaGraph: SeedGraphSkill[] = [
     area: ENEM_AREAS.essay,
     lessons: 31,
     outcome: true,
-    phase: 3,
+    round: 3,
     skill: "timed-essay",
     topics: [topic("Texto dissertativo-argumentativo a partir de uma situação-problema")],
     weight: 5,
   },
-  { area: STRATEGY, lessons: 15, phase: 3, skill: "exam-time", topics: [], weight: 3 },
-  { area: STRATEGY, lessons: 15, phase: 3, skill: "choosing-answers", topics: [], weight: 3 },
+  { area: STRATEGY, lessons: 15, round: 3, skill: "exam-time", topics: [], weight: 3 },
+  { area: STRATEGY, lessons: 15, round: 3, skill: "choosing-answers", topics: [], weight: 3 },
 ];

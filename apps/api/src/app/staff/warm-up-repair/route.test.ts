@@ -48,7 +48,7 @@ async function classTest() {
     goalId: goal.id,
     graph: {
       phases: [{ name: "Phase" }],
-      skills: [{ lessons: 1, name: "Addition", phase: 0, skillId: crypto.randomUUID() }],
+      skills: [{ lessons: 1, name: "Addition", round: 0, skillId: crypto.randomUUID() }],
     },
   });
 

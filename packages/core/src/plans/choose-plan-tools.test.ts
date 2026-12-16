@@ -67,8 +67,8 @@ async function setup() {
   const library = await planLibraryFixture({
     phases: ["Basics", "Practice"],
     skills: [
-      { lessons: 2, phase: 0 },
-      { lessons: 2, phase: 1 },
+      { lessons: 2, round: 0 },
+      { lessons: 2, round: 1 },
     ],
   });
 

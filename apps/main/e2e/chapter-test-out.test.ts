@@ -68,7 +68,7 @@ async function createTestOutLearner() {
   const [plan] = await Promise.all([
     planFixture({
       goalId: goal.id,
-      graph: { skills: plannedSkills(skills.map((skill, phase) => ({ ...skill, phase }))) },
+      graph: { skills: plannedSkills(skills.map((skill, round) => ({ ...skill, round }))) },
       phases: CHAPTERS.map((name) => ({ name })),
     }),
     skillPrerequisiteFixture({ prerequisiteId: skills[0]?.id ?? "", skillId: skills[1]?.id ?? "" }),

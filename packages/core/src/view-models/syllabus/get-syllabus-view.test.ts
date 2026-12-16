@@ -128,7 +128,7 @@ async function signedInExamLearner({
     courseIds: [courseId],
     lessons: 2,
     name: skill.name,
-    phase: 0,
+    round: 0,
     skillId: skill.id,
     ...(topics ? { topics: [topic] } : {}),
   });
@@ -183,7 +183,7 @@ async function signedInExamLearner({
 }
 
 function oneLessonSkill(skill: { id: string; name: string }, area: string) {
-  return { area, lessons: 1, name: skill.name, phase: 0, skillId: skill.id };
+  return { area, lessons: 1, name: skill.name, round: 0, skillId: skill.id };
 }
 
 async function readTopicStatus(name: string) {
@@ -279,7 +279,7 @@ describe(getPathSyllabusView, () => {
       graph: {
         phases: [{ name: "Practice" }],
         skills: [
-          { area: "Writing", lessons: 1, name: writing.name, phase: 0, skillId: writing.id },
+          { area: "Writing", lessons: 1, name: writing.name, round: 0, skillId: writing.id },
         ],
       },
       inputsKey: "path:fixture",
@@ -512,7 +512,7 @@ describe(getPathSyllabusView, () => {
           area: headings[index],
           lessons: 2,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
         })),
       },
@@ -567,7 +567,7 @@ describe(getPathSyllabusView, () => {
           area: skill.name,
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
         })),
       },

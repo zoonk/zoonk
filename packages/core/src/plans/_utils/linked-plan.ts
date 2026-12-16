@@ -98,12 +98,12 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
   const skills = graph.skills.filter((skill) => isPublic(skill) && !skill.extra);
 
   const kept = graph.phases.flatMap((phase, index) =>
-    skills.some((skill) => skill.phase === index) ? [index] : [],
+    skills.some((skill) => skill.round === index) ? [index] : [],
   );
 
   const extraSkills = graph.extraSkills
     ?.filter((skill) => isPublic(skill))
-    .map((skill) => ({ ...skill, phase: Math.max(0, kept.length - 1) }));
+    .map((skill) => ({ ...skill, round: Math.max(0, kept.length - 1) }));
 
   return {
     ...(extraSkills?.length && { extraSkills }),
@@ -112,7 +112,7 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
     skills: skills.map((skill) => ({
       ...skill,
       goalConnection: undefined,
-      phase: kept.indexOf(skill.phase),
+      round: kept.indexOf(skill.round),
     })),
   };
 }

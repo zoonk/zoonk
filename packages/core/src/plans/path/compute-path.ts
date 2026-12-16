@@ -8,6 +8,7 @@ import { type PlanState } from "../path/plan-state";
 import { type BuiltPath, buildPath } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
 import { getItemKey } from "./path-item";
+import { toKeyedGraph } from "./stored-graph";
 
 export function hasSavedPath(inputsKey: string | null): boolean {
   return inputsKey?.startsWith("path:") ?? false;
@@ -84,7 +85,7 @@ export function pathInputsKey({
   return `path:${hashKeyed({
     aim: state.goal.aim,
     date: goal.kind === "exam" ? state.goal.targetDate : null,
-    graph: state.graph,
+    graph: toKeyedGraph(state.graph),
     items: items.map(({ completedAt: _completedAt, id: _id, ...item }) => item),
     languageFocus: state.goal.languageFocus,
     settings: state.settings,

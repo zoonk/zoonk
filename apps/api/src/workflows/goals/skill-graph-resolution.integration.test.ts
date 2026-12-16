@@ -135,7 +135,7 @@ describe("skill graph retries and course resolution", () => {
               courseIds: [listed.id],
               lessons: 4,
               name: taught.name,
-              phase: 0,
+              round: 0,
               skillId: taught.id,
               topics: [],
               weight: 1,

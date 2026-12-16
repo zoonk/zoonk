@@ -28,7 +28,7 @@ async function setup(subjectIsDiscipline = false) {
 
   const library = await planLibraryFixture({
     phases: ["Basics", "Advanced"],
-    skills: [{ lessons: 2 }, { lessons: 1, phase: 1 }],
+    skills: [{ lessons: 2 }, { lessons: 1, round: 1 }],
   });
 
   const secret = await skillFixture({
@@ -53,7 +53,7 @@ async function setup(subjectIsDiscipline = false) {
         ...skill,
         goalConnection: "Settles Acme's review.",
       })),
-      { area: null, lessons: 2, name: secret.name, phase: 2, skillId: secret.id, weight: null },
+      { area: null, lessons: 2, name: secret.name, round: 2, skillId: secret.id, weight: null },
     ],
   };
 

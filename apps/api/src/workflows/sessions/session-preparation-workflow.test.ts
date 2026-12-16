@@ -193,7 +193,7 @@ describe("session preparation records admission for its children", () => {
                   courseIds: [course.id],
                   lessons: 2,
                   name: skill.name,
-                  phase: 0,
+                  round: 0,
                   skillId: skill.id,
                   weight: null,
                 },

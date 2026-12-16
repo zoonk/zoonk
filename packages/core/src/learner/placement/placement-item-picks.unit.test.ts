@@ -6,14 +6,14 @@ function positionsOf(ids: readonly string[]): number[] {
   return ids.map((id) => Number(id.split("/")[1]));
 }
 
-function graphOf(skills: { area: string | null; id: string; phase: number }[]): PlanGraph {
+function graphOf(skills: { area: string | null; id: string; round: number }[]): PlanGraph {
   return {
     phases: [],
     skills: skills.map((skill) => ({
       area: skill.area,
       lessons: 1,
       name: skill.id,
-      phase: skill.phase,
+      round: skill.round,
       skillId: skill.id,
       weight: null,
     })),
@@ -23,11 +23,11 @@ function graphOf(skills: { area: string | null; id: string; phase: number }[]): 
 const NO_EDGES = new Map<string, string[]>();
 
 describe(pickPlacementItemSkillIds, () => {
-  it("picks both ends and the middle of each phase, in plan order", () => {
+  it("picks both ends and the middle of each round, in plan order", () => {
     const graph = graphOf([
-      ...Array.from({ length: 7 }, (_, index) => ({ area: null, id: `a${index}`, phase: 0 })),
-      { area: null, id: "b0", phase: 1 },
-      { area: null, id: "b1", phase: 1 },
+      ...Array.from({ length: 7 }, (_, index) => ({ area: null, id: `a${index}`, round: 0 })),
+      { area: null, id: "b0", round: 1 },
+      { area: null, id: "b1", round: 1 },
     ]);
 
     expect(pickPlacementItemSkillIds({ graph, prerequisites: NO_EDGES })).toStrictEqual([
@@ -41,8 +41,8 @@ describe(pickPlacementItemSkillIds, () => {
 
   it("picks every skill of a test from the learner's own material, which placement all asks", () => {
     const graph = graphOf([
-      ...Array.from({ length: 7 }, (_, index) => ({ area: "Biologia", id: `a${index}`, phase: 0 })),
-      { area: "Biologia", id: "b0", phase: 1 },
+      ...Array.from({ length: 7 }, (_, index) => ({ area: "Biologia", id: `a${index}`, round: 0 })),
+      { area: "Biologia", id: "b0", round: 1 },
     ]);
 
     expect(
@@ -50,16 +50,16 @@ describe(pickPlacementItemSkillIds, () => {
     ).toStrictEqual([...Array.from({ length: 7 }, (_, index) => `a${index}`), "b0"]);
   });
 
-  it("covers every area of a big exam before a later phase of any, up to 16 skills", () => {
+  it("covers every area of a big exam before a later round of any, up to 16 skills", () => {
     const areas = Array.from({ length: 13 }, (_, index) => `Subject ${index}`);
 
     const graph = graphOf(
-      [0, 1].flatMap((phase) =>
+      [0, 1].flatMap((round) =>
         areas.flatMap((area) =>
           Array.from({ length: 4 }, (_, index) => ({
             area,
-            id: `${area}/${phase}/${index}`,
-            phase,
+            id: `${area}/${round}/${index}`,
+            round,
           })),
         ),
       ),
@@ -78,7 +78,7 @@ describe(pickPlacementItemSkillIds, () => {
 
     const graph = graphOf(
       areas.flatMap((area) =>
-        Array.from({ length: 4 }, (_, index) => ({ area, id: `${area}/${index}`, phase: 0 })),
+        Array.from({ length: 4 }, (_, index) => ({ area, id: `${area}/${index}`, round: 0 })),
       ),
     );
 
@@ -89,7 +89,7 @@ describe(pickPlacementItemSkillIds, () => {
     const few = graphOf(
       graph.skills
         .slice(0, 13 * 4)
-        .map((skill) => ({ area: skill.area, id: skill.skillId, phase: 0 })),
+        .map((skill) => ({ area: skill.area, id: skill.skillId, round: 0 })),
     );
 
     const weak = pickPlacementItemSkillIds({
@@ -108,7 +108,7 @@ describe(pickPlacementItemSkillIds, () => {
 
     const graph = graphOf(
       areas.flatMap((area) =>
-        Array.from({ length: 5 }, (_, index) => ({ area, id: `${area}/${index}`, phase: 0 })),
+        Array.from({ length: 5 }, (_, index) => ({ area, id: `${area}/${index}`, round: 0 })),
       ),
     );
 
@@ -124,12 +124,12 @@ describe(pickPlacementItemSkillIds, () => {
     const areas = ["Languages", "Math", "Sciences", "Humanities"];
 
     const graph = graphOf(
-      [0, 1].flatMap((phase) =>
+      [0, 1].flatMap((round) =>
         areas.flatMap((area) =>
           Array.from({ length: 3 }, (_, index) => ({
             area,
-            id: `${area}/${phase}/${index}`,
-            phase,
+            id: `${area}/${round}/${index}`,
+            round,
           })),
         ),
       ),
@@ -137,7 +137,7 @@ describe(pickPlacementItemSkillIds, () => {
 
     const prerequisites = new Map(
       graph.skills
-        .filter((skill) => skill.phase === 1)
+        .filter((skill) => skill.round === 1)
         .map((skill) => [skill.skillId, [skill.skillId.replace("/1/", "/0/")]]),
     );
 
@@ -147,8 +147,8 @@ describe(pickPlacementItemSkillIds, () => {
       prerequisites,
     });
 
-    const pickedIn = (area: string, phase: number) =>
-      picked.filter((id) => id.startsWith(`${area}/${phase}/`)).length;
+    const pickedIn = (area: string, round: number) =>
+      picked.filter((id) => id.startsWith(`${area}/${round}/`)).length;
 
     expect([pickedIn("Languages", 0), pickedIn("Math", 0)]).toStrictEqual([3, 3]);
     expect(pickedIn("Languages", 1)).toBeGreaterThan(0);
@@ -161,7 +161,7 @@ describe(pickPlacementItemSkillIds, () => {
 
     const graph = graphOf(
       areas.flatMap((area) =>
-        Array.from({ length: 4 }, (_, index) => ({ area, id: `${area}/${index}`, phase: 0 })),
+        Array.from({ length: 4 }, (_, index) => ({ area, id: `${area}/${index}`, round: 0 })),
       ),
     );
 

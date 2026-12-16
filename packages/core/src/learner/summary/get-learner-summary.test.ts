@@ -249,7 +249,7 @@ describe(getLearnerSummary, () => {
             courseIds: [other.id],
             lessons: 1,
             name: standInSkill.name,
-            phase: 0,
+            round: 0,
             skillId: standInSkill.id,
             weight: null,
           },

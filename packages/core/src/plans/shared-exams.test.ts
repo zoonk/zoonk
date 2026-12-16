@@ -31,7 +31,7 @@ async function goalWithSkills({
           area,
           lessons: 2,
           name: `Skill ${skill.id}`,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -202,7 +202,7 @@ describe("the subjects a plan shares with the learner's other exams", () => {
           goalId: goal.id,
           graph: {
             phases: [{ name: "Reading" }],
-            skills: [{ lessons: 1, name: skill.name, phase: 0, skillId: skill.id }],
+            skills: [{ lessons: 1, name: skill.name, round: 0, skillId: skill.id }],
           },
         }),
       ),

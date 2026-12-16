@@ -302,7 +302,7 @@ export async function loadSkillGroups(
 
   const phases = new Map(
     graph.skills.flatMap((skill) => {
-      const name = graph.phases[skill.phase]?.name;
+      const name = graph.phases[skill.round]?.name;
       return name ? [[skill.skillId, name] as const] : [];
     }),
   );

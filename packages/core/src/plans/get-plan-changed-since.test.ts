@@ -160,7 +160,7 @@ describe(getPlanChangedSince, () => {
               courseIds: kind === "secondary" ? [crypto.randomUUID(), course.id] : [],
               lessons: 1,
               name: "Export",
-              phase: 0,
+              round: 0,
               skillId: crypto.randomUUID(),
             },
           ],

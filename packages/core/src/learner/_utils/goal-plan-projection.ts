@@ -9,7 +9,7 @@ export type ProjectedPlanItem = {
   skillId: string | null;
 };
 
-export type SkillEntry = { areaId: string; phase: number; planItemId: string; skillId: string };
+export type SkillEntry = { areaId: string; planItemId: string; round: number; skillId: string };
 
 /** Chapter lessons and their skills must be in teaching order. */
 export type ItemSkillRows = {
@@ -33,34 +33,44 @@ export function getPhaseAreaId(phase: number): string {
 }
 
 export function expandItems({
+  graph,
   items,
   skills,
 }: {
+  graph: PlanGraph;
   items: readonly ProjectedPlanItem[];
   skills: ItemSkillRows;
 }): SkillEntry[] {
   const lessonRows = Map.groupBy(skills.lessonSkills, (row) => row.lessonId);
   const chapterRows = Map.groupBy(skills.chapterLessons, (row) => row.chapterId);
+  const rounds = new Map(graph.skills.map((skill) => [skill.skillId, skill.round]));
 
   return items.flatMap((item) => {
     const fallbackArea = item.chapterId ?? getPhaseAreaId(item.phase);
-    const base = { phase: item.phase, planItemId: item.id };
+
+    const toEntry = ({ areaId, skillId }: Pick<SkillEntry, "areaId" | "skillId">): SkillEntry => ({
+      areaId,
+      planItemId: item.id,
+      round: rounds.get(skillId) ?? item.phase,
+      skillId,
+    });
 
     if (item.skillId) {
-      return [{ ...base, areaId: fallbackArea, skillId: item.skillId }];
+      return [toEntry({ areaId: fallbackArea, skillId: item.skillId })];
     }
 
     if (item.lessonId) {
-      return (lessonRows.get(item.lessonId) ?? []).map((row) => ({
-        ...base,
-        areaId: item.chapterId ?? row.lesson.homeChapterId ?? fallbackArea,
-        skillId: row.skillId,
-      }));
+      return (lessonRows.get(item.lessonId) ?? []).map((row) =>
+        toEntry({
+          areaId: item.chapterId ?? row.lesson.homeChapterId ?? fallbackArea,
+          skillId: row.skillId,
+        }),
+      );
     }
 
     return (item.chapterId === null ? [] : (chapterRows.get(item.chapterId) ?? []))
       .flatMap((row) => row.lesson.skills)
-      .map((row) => ({ ...base, areaId: fallbackArea, skillId: row.skillId }));
+      .map((row) => toEntry({ areaId: fallbackArea, skillId: row.skillId }));
   });
 }
 
@@ -80,9 +90,9 @@ export function firstPerSkill(entries: readonly SkillEntry[]): SkillEntry[] {
 /** Empty plans still need graph skills for mocks and review when no teaching fits. */
 export function toGraphEntries(graph: unknown): SkillEntry[] {
   return parsePlanGraph(graph).skills.map((skill) => ({
-    areaId: getPhaseAreaId(skill.phase),
-    phase: skill.phase,
+    areaId: getPhaseAreaId(skill.round),
     planItemId: "",
+    round: skill.round,
     skillId: skill.skillId,
   }));
 }

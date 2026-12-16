@@ -15,7 +15,7 @@ export type MapItem = Pick<
   "chapterId" | "id" | "kind" | "lessonId" | "phase" | "status"
 > & { skillIds: string[] };
 
-export type MapNode = { areaId: string; phase: number; skill: MapSkill; title: string };
+export type MapNode = { areaId: string; round: number; skill: MapSkill; title: string };
 
 type AreaDetails = { courseId: string | null; title: string };
 
@@ -77,7 +77,7 @@ export function buildGoalMapAreas({
     const skills = nodes.filter((node) => node.areaId === areaId);
     const firstItem = learnItems.find((item) => item.areaId === areaId);
 
-    return { areaId, phase: firstItem?.phase ?? skills[0]?.phase ?? 0, skills };
+    return { areaId, phase: firstItem?.phase ?? skills[0]?.round ?? 0, skills };
   });
 
   const phaseCount = Math.max(planPhases.length, ...grouped.map((area) => area.phase + 1));

@@ -158,7 +158,12 @@ async function loadPlanEntryRows(input: PlanRead) {
 
   const itemSkills = await loadItemSkills(plan.items, getLibrarySource(input));
 
-  const itemEntries = expandItems({ items: plan.items, skills: itemSkills });
+  const itemEntries = expandItems({
+    graph: parsePlanGraph(plan.graph),
+    items: plan.items,
+    skills: itemSkills,
+  });
+
   const planned = itemEntries.length > 0 ? itemEntries : toGraphEntries(plan.graph);
 
   const leftOut = withLeftOut
@@ -279,9 +284,9 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
         ...(merged.get(entry.skillId) ?? []),
       ]),
       order,
-      phase: entry.phase,
       prerequisiteIds: prerequisites.get(entry.skillId) ?? [],
       removed: removed.has(entry.skillId),
+      round: entry.round,
       sectionTitle: sections.get(entry.skillId) ?? itemSections.get(entry.planItemId) ?? null,
       topicTitle: names.get(entry.skillId),
     })),

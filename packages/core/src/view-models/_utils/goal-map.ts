@@ -121,7 +121,7 @@ export async function loadGoalMap({
     return [
       {
         areaId: skill.areaId,
-        phase: skill.phase,
+        round: skill.round,
         skill: {
           description: text.description,
           fading: status.fading,

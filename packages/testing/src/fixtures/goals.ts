@@ -118,13 +118,13 @@ function isStoredPhase(value: unknown): value is StoredPhase {
 }
 
 export function plannedSkills(
-  skills: readonly { id: string; lessons?: number; name: string; phase?: number }[],
+  skills: readonly { id: string; lessons?: number; name: string; round?: number }[],
 ) {
   return skills.map((skill) => ({
     area: null,
     lessons: skill.lessons ?? 1,
     name: skill.name,
-    phase: skill.phase ?? 0,
+    round: skill.round ?? 0,
     skillId: skill.id,
     weight: null,
   }));
@@ -140,7 +140,7 @@ function graphFromItems({
   phases: readonly StoredPhase[];
 }) {
   const taught = Map.groupBy(
-    items.flatMap((item) => (item.skill ? [{ ...item.skill, phase: item.phase }] : [])),
+    items.flatMap((item) => (item.skill ? [{ ...item.skill, round: item.phase }] : [])),
     (skill) => skill.id,
   );
 
@@ -156,7 +156,7 @@ function graphFromItems({
 
   const skills = stored.map((skill) => {
     const [item] = typeof skill.skillId === "string" ? (taught.get(skill.skillId) ?? []) : [];
-    return item ? { ...skill, phase: item.phase } : skill;
+    return item ? { ...skill, round: item.round } : skill;
   });
 
   const phaseCount = Math.max(phases.length, ...items.map((item) => item.phase + 1));

@@ -36,7 +36,7 @@ function toPlanGraph(placed: readonly { course: Course; lessons?: number; skill:
       courseIds: [course.id],
       lessons,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: [],
       weight: 3,

@@ -38,7 +38,7 @@ export type SeedGraphSkill = {
   skill: string;
   area: Localized;
   lessons: number;
-  phase: number;
+  round: number;
   weight: number | null;
   topics: readonly Localized[];
   /** A written test's skill, such as ENEM's essay (see `PlanGraphSkill.outcome`). */

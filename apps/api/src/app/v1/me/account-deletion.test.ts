@@ -229,7 +229,7 @@ async function prepareForExam({
           courseIds: [courseId],
           lessons: 2,
           name: "Know the deadlines",
-          phase: 0,
+          round: 0,
           skillId,
           weight: 2,
         },

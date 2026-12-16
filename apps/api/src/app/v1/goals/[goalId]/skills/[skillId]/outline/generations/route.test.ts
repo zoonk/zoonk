@@ -33,7 +33,7 @@ async function farTopic() {
           courseIds: [course.id],
           lessons: 12,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },

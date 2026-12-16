@@ -181,7 +181,7 @@ export async function mapGoalSkills({ goalId }: { goalId: string }) {
     goalId,
     graph: {
       phases: PHASES.map(({ name }) => ({ milestone: null, name })),
-      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: phaseOf[index] }))),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, round: phaseOf[index] }))),
     },
     phases: PHASES.map(({ name, summary }) => ({ name, summary })),
   });

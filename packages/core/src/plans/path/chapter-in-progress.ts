@@ -66,8 +66,8 @@ function markSeen({
 }
 
 function findStartIndex({ rest, started }: { rest: readonly QueueUnit[]; started: QueueUnit[] }) {
-  const phase = Math.min(...started.map((unit) => unit.phase));
-  const at = rest.findIndex((unit) => unit.phase >= phase);
+  const round = Math.min(...started.map((unit) => unit.round));
+  const at = rest.findIndex((unit) => unit.round >= round);
 
   return at === -1 ? rest.length : at;
 }

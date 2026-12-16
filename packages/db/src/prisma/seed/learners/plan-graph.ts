@@ -6,7 +6,7 @@ import { type LearnerScope } from "./write-goal";
 
 type CourseLesson = { chapter: string | null; key: string; skills: readonly string[] };
 
-type GoalSkill = { key: string; lesson: string; lessons: number; phase: number };
+type GoalSkill = { key: string; lesson: string; lessons: number; round: number };
 
 export function listCourseLessons(course: SeedCourse): CourseLesson[] {
   return [
@@ -46,7 +46,7 @@ function listGoalSkills(goal: SeedGoal): GoalSkill[] {
         key,
         lesson: lessonKey,
         lessons: sizes[key] ?? lessons.filter((lesson) => lesson.skills.includes(key)).length,
-        phase: item.phase,
+        round: item.phase,
       }));
     }),
   );
@@ -64,7 +64,7 @@ function toGraphSkills(scope: LearnerScope, graph: readonly SeedGraphSkill[]) {
     lessons: entry.lessons,
     name: lookup.skillName(entry.skill),
     ...(entry.outcome && { outcome: true }),
-    phase: entry.phase,
+    round: entry.round,
     skillId: lookup.skill(entry.skill),
     topics: entry.topics.map((topic) => topic.in(learner.language)),
     weight: entry.weight,
@@ -94,7 +94,7 @@ export function buildPlanGraph(scope: LearnerScope, goal: SeedGoal): Prisma.Inpu
         lessons: skill.lessons,
         name: lookup.skillName(skill.key),
         ...(chapter?.writtenTest && { outcome: true }),
-        phase: skill.phase,
+        round: skill.round,
         skillId: lookup.skill(skill.key),
         weight: chapter?.weight ?? null,
       };
