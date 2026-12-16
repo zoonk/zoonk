@@ -9,8 +9,7 @@
   "activities_sorting_cause_picked": "7bf0b3b8c3bdfc08523c221396919d8b80eba761509edc01c8f8caa9597c92f8",
   "activities_sorting_causes_and_effects": "1c98d95684ec5dd5b646410fbd4bad17dc047667950db4cd604d3c141b04b465",
   "activities_sorting_checked_group": "a9b33e7d657f0dce2ae98e307fb51f0fbcf86a609c4411d1fa45690df9096fb7",
-  "activities_sorting_drag_onto_timeline": "e2e72f38045925e44754acb7dcd91c8845430d6a08fd6634915509a3f3110eda",
-  "activities_sorting_drag_steps": "39c7f97cf18f7e9bf434c891f64ac0279663384f73e9ee42582abc46ad7b6721",
+  "activities_sorting_drag_steps": "ea787281e796f7a4d2492e4410301ff99e244212ba0749f8a0bbe70abe63111b",
   "activities_sorting_events_placed": "b0369b0fdb7fea5a7dd405fd6d546f1108cf21f48c81325cab49f1dc0e43ed96",
   "activities_sorting_every_spot_named": "20a9715e73832be51142b86489a0dcf966492917627cf1a395bcdc186996ae78",
   "activities_sorting_gap_between": "24752f2160cbc46466634de06c757f1d8dafff7f4d362fa73bd2d02efe957501",
@@ -26,12 +25,11 @@
   "activities_sorting_name_on_spot": "45709328d8ada092ca65c65e5ff68d0e9005088fe8a114471f56d64fbb3d00f1",
   "activities_sorting_name_taken_off": "a170fd1ceb9074e95aad2e4ec4c510deddd5864b0220cacde5ccb87a9d12bd5b",
   "activities_sorting_names": "ffa97042e684ec692fa095bb1aabb8431264f3a87417c0ec81b4a6dc6a5496a7",
-  "activities_sorting_names_dont_belong": "2f648836460104a5332d7e9affe5a65e8e341c6722646a7970755768fd197751",
+  "activities_sorting_names_dont_belong": "f76538cb6093c0a19d654853786d92afbfd465d27452a45cee0d161066b62e59",
   "activities_sorting_names_left_over": "c719aae2588ff04fabe05191a26a0ac2358ae6509c3549e501db53f7b9b74c8e",
   "activities_sorting_no_cards": "ea5d04714303498b9b700a573b74ab0fb56dede8e77714d822828173da839ca6",
   "activities_sorting_not_a_link": "3f79f58bdad2f5ec5b80b445316d8139fa90861db6915747596db52d9810bfa5",
-  "activities_sorting_not_quite": "4ab9cacee2a258da2bd3bdcaf96c77bc81381d2a8a9d83d179aec5da9975d8ef",
-  "activities_sorting_not_straight": "258d9e42664fb22cddf8cfad4c5f307fd60e779bbd76e8743f02bda8a541acac",
+  "activities_sorting_not_straight": "42aab88b7384b4337f1925c07343804e9592cdb51acefb92d5ecf7402ae0da43",
   "activities_sorting_now_pick": "d0f4982536dbc61289a6f7b0b9ab146146f9376cbeef01525087bae51b8bbcd8",
   "activities_sorting_pick_a_name": "9c7a572aca6a5fb59d96f557f2909d36548a50c585ee336827ba709f4cf28a71",
   "activities_sorting_pick_cause": "72124d23fe8dcc78f2db92943197a2b4415a86f90e03bc1725b67b7c5880c03b",
@@ -50,7 +48,7 @@
   "activities_sorting_step_where_you_had_it": "6b4609ebb8bfb3071f4e7f03733c80cfac1d55e8aae79a8ae309b5600cef71bf",
   "activities_sorting_step_you_had_it_at": "1b4acdf3a81a5e6b39f76181e8eabaccf05fb386fef9cdf24da7ee84bf7f3221",
   "activities_sorting_steps_in_your_order": "4714a9d7e2553e7bafe180ab1d3559d64b7c8dd26e9d2e613bcc1a9fee4820ba",
-  "activities_sorting_tap_a_name": "c87b76616ab1d35ee104cd3b145b9c1ee704d95b970650c5077f168a2af866f7",
+  "activities_sorting_tap_a_name": "e58ec519f9c5ae740151cb9e7086cc65d20a7ea45069a40ec62506184f955c4b",
   "activities_sorting_time_between": "750845865b8cbe5853f77b800cfbcd8441b69ee0e1d123e9465ef597d205f087",
   "activities_sorting_timeline_from": "bd3dc693e56398c7fe4ab30a3190ec9bc925ed3725aa93ed89655ef2bd86251f",
   "activities_sorting_took_back": "a8eceeb68379cc1e0eaa811bb676694bc8694acd4508132acf865ad909bf4bff",
@@ -103,15 +101,13 @@
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s öğesi %2$s grubunda olmalı.</string>
     <string name="activities_sorting_steps_in_your_order">Senin sıraladığın adımlar</string>
-    <string name="activities_sorting_drag_steps">Adımları basılı tutup sürükleyerek sırala.</string>
+    <string name="activities_sorting_drag_steps">Adımları sıraya koy.</string>
     <string name="activities_sorting_right_order">Doğru sıralama</string>
     <string name="activities_sorting_you_had_it_at">%1$d. sıraya koymuştun</string>
     <string name="activities_sorting_step_where_you_had_it">Adım %1$d, senin sıralamanda:</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">%1$d. adım, %2$d. sıraya koymuştun:</string>
     <string name="activities_sorting_cards_to_match">Eşleştirilecek kartlar</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">Pek öyle değil:</string>
     <string name="activities_sorting_pick_cause">Bir neden seç, ardından yol açtığı sonucu seç.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">Şimdi %1$s sonucunda ne olduğunu seç.</string>
@@ -146,7 +142,6 @@
         <item quantity="other">%1$d / %2$d etkinlik yerleştirildi</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">%1$s olayını zaman çizelgesine yerleştir</string>
-    <string name="activities_sorting_drag_onto_timeline">Yerleştirmek için dokun veya basılı tutup zaman çizelgesine sürükle.</string>
     <string name="activities_sorting_show_real_dates">Gerçek tarihleri göster</string>
     <string name="activities_sorting_time_between">Tarihler arasındaki süre</string>
     <!-- An exact gap in years, like "66 years". -->
@@ -164,8 +159,8 @@
     <string name="activities_sorting_timeline_from">%1$s ile %2$s arasını gösteren zaman çizelgesi.</string>
     <string name="activities_sorting_name_on_spot">%1$s, %2$s numaralı noktada.</string>
     <string name="activities_sorting_name_taken_off">%1$s kaldırıldı.</string>
-    <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">%1$d numaralı nokta için bir ada dokun veya bir adı basılı tutup istediğin noktaya sürükle.</string>
+    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
+    <string name="activities_sorting_tap_a_name">%1$d numaralı nokta için bir ad seç ya da basılı tutup herhangi bir noktaya sürükle.</string>
     <string name="activities_sorting_every_spot_named">Her noktaya bir ad verildi. Değiştirmek için bir nokta seç.</string>
     <string name="activities_sorting_names">Adlar</string>
     <string name="activities_sorting_names_left_over">Artakalan adlar</string>

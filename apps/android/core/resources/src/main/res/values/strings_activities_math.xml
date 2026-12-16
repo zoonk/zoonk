@@ -27,10 +27,8 @@
     <string name="activities_math_formula_readout">%1$s: %2$s.</string>
     <!-- One result, its value and how it changed, for TalkBack, like "Monthly profit: $1,000, $1,500 before." -->
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
-    <string name="activities_math_formula_comparison">For comparison, at %1$s it\'s %2$s.</string>
+    <string name="activities_math_formula_comparison">For comparison, at %1$s it’s %2$s.</string>
     <string name="activities_math_formula_what_if_events">What-if events</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">With the what-ifs</string>
     <string name="activities_math_formula_now">Now</string>
     <string name="activities_math_formula_before_curve">Before</string>
     <string name="activities_math_formula_at_start">At the start</string>
@@ -51,7 +49,7 @@
     </plurals>
     <string name="activities_math_area_total">Together they make %1$s.</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Drag to split</string>
+    <string name="activities_math_area_drag_to_split">Move a line to split</string>
     <string name="activities_math_area_split_width">Split across the width</string>
     <string name="activities_math_area_split_height">Split across the height</string>
     <string name="activities_math_balance_description">A balance. Left pan: %1$s. Right pan: %2$s.</string>
@@ -59,8 +57,6 @@
     <string name="activities_math_balance_left_heavier">The left pan is heavier.</string>
     <string name="activities_math_balance_right_heavier">The right pan is heavier.</string>
     <string name="activities_math_balance_heavier">Heavier</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Not quite:</string>
     <string name="activities_math_balance_left_side">Left side</string>
     <string name="activities_math_balance_right_side">Right side</string>
     <string name="activities_math_balance_take_left">Take off the left side: %1$s</string>

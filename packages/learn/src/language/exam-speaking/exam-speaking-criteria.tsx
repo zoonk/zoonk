@@ -14,12 +14,12 @@ type GradedCriterion = {
 };
 
 export function CriteriaDetails({
+  scale,
   graded,
-  language,
   level,
 }: {
   graded: readonly GradedCriterion[];
-  language: string;
+  scale: string | null;
   level: string;
 }) {
   const t = useExtracted();
@@ -29,7 +29,8 @@ export function CriteriaDetails({
 
   return (
     <DetailsDrawer label={t("See every criterion")} title={t("By criterion")} trigger="secondary">
-      <ul className="flex flex-col gap-4">
+      {scale && <p className="text-muted-foreground text-sm">{scale}</p>}
+      <ul className="flex flex-col gap-4 not-first:mt-4">
         {graded.map(({ criterion, grade }) => (
           <li className="flex flex-col gap-1 text-sm" key={criterion.key}>
             <p className="font-semibold">
@@ -38,9 +39,6 @@ export function CriteriaDetails({
                 estimate: estimateText(grade.estimate),
                 standing: standingText(grade.standing, level),
               })}
-            </p>
-            <p className="text-muted-foreground text-xs" lang={language}>
-              {criterion.name}
             </p>
             <p className="text-muted-foreground">{grade.evidence}</p>
             <p>{grade.tip}</p>

@@ -11,7 +11,8 @@ export function findTableNodes(nodes: readonly OfficeContentNode[]): OfficeConte
 
 const MAX_TAGGED_PDF_PAGES = 100;
 
-type PdfPage = Awaited<ReturnType<Awaited<ReturnType<typeof openPdf>["promise"]>["getPage"]>>;
+type PdfDocument = Awaited<Awaited<ReturnType<typeof openPdf>>["promise"]>;
+type PdfPage = Awaited<ReturnType<PdfDocument["getPage"]>>;
 type TaggedNode = NonNullable<Awaited<ReturnType<PdfPage["getStructTree"]>>>;
 
 function listTaggedRows(node: TaggedNode, role: string): TaggedNode[] {
@@ -25,7 +26,7 @@ function listTaggedRows(node: TaggedNode, role: string): TaggedNode[] {
 }
 
 export async function listTaggedTables(bytes: Uint8Array): Promise<number[][][]> {
-  const loading = openPdf(Uint8Array.from(bytes));
+  const loading = await openPdf(Uint8Array.from(bytes));
 
   try {
     const pdf = await loading.promise;

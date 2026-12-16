@@ -1,4 +1,6 @@
 import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
+import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
@@ -31,12 +33,11 @@ import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit"
 import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
+import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LazyGuestLessonPlayer, LazyLessonGuestGate } from "./lazy-lesson-states";
 import { type LessonRouting } from "./lesson-player-client";
@@ -49,13 +50,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
   const lesson = await getLibraryLessonOutline({ lessonId });
 
+  if (!lesson) {
+    return getNotFoundMetadata();
+  }
+
   // The player is the app, not a page to find: the public lesson page is the one search indexes.
-  return { robots: { follow: false, index: false }, title: lesson?.title };
+  return { robots: { follow: false, index: false }, title: lesson.title };
 }
 
 function LessonPlayerSkeleton() {
   return (
-    <TaskSkeleton aside menu progress title={<Skeleton className="h-4 w-40" />}>
+    <TaskSkeleton aside menu="lesson" progress title={<Skeleton className="h-4 w-40" />}>
       <LessonSkeleton />
     </TaskSkeleton>
   );
@@ -184,10 +189,6 @@ function isGuestLesson({
   );
 }
 
-/**
- * A missing task's message is left to the browser here: drawing the task's frame on the server too
- * makes this page's scripts carry the frame's code twice, about 11 KB more on every visit.
- */
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
@@ -207,7 +208,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
     return Promise.all([
       getLessonChallengeTeam(lesson && { lesson }),
-      lesson ? wordTutorSuggestions(lesson.language) : [],
+      lesson ? wordLessonTutor(lesson.language) : undefined,
       loadWaiting(lessonResult),
       lesson ? getLessonGoalConnection({ lessonId }) : null,
     ]);
@@ -229,9 +230,9 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     goalId,
     fit,
     finishedBlockId,
-    { resume, saved },
+    { guestRuns, place, resume, saved },
     tutor,
-    [challengeTeam, tutorSuggestions, waiting, goalConnection],
+    [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
     skip,
   ] = await Promise.all([
@@ -254,7 +255,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   const played = result?.status === "ready" ? { lesson: result.lesson } : null;
 
   if (!result) {
-    notFound();
+    return <TaskNotFound />;
   }
 
   return (
@@ -267,6 +268,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             fit={fit}
             learnerId={session?.user.id ?? null}
             lesson={result.lesson}
+            place={place}
             resume={resume}
             routing={routing}
             soundsEnabled={soundsEnabled}
@@ -277,11 +279,13 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
         {played && !isGuest && (
           <LazyLessonPlayer
+            guestRuns={guestRuns}
             goalId={goalId}
             challengeTeam={challengeTeam}
             firstAnswer={firstAnswer}
             learnerId={session?.user.id ?? null}
             lesson={played.lesson}
+            place={place}
             resume={resume}
             saved={saved}
             routing={routing}
@@ -291,7 +295,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             studySessionId={studySessionId}
             tutor={tutor}
             tutorAsksWhy={goalConnection !== null}
-            tutorSuggestions={tutorSuggestions}
+            tutorWords={tutorWords}
           />
         )}
 

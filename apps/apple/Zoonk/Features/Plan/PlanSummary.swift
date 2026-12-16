@@ -17,9 +17,6 @@ struct PhasesMeter: View {
 /// plan's meter. Each readout opens what it sums up.
 struct PlanSummary: View {
   @Environment(PlanStore.self) private var store
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   let context: PlanContext
 
   var body: some View {
@@ -57,14 +54,14 @@ struct PlanSummary: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.plain)
+      .accessibilityElement(children: .combine)
       .accessibilityValue(lessonsDone ?? Text(verbatim: ""))
     }
   }
 
-  /// What VoiceOver hears with a learning goal's share done: its lessons done of the plan's.
   private var lessonsDone: Text? {
     let numbers = context.plan.numbers
-    guard context.goal.kind == .learn, numbers.done > 0 else { return nil }
+    guard context.goal.kind == .learn, numbers.total > 0 else { return nil }
 
     return Text(
       "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
@@ -85,7 +82,8 @@ struct PlanSummary: View {
 
       return AnyView(
         FigureLine(
-          AttributedString(
+          share: percent,
+          said: AttributedString(
             localized: "**\(percent)** study progress", table: "Plan",
             comment:
               "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
@@ -95,26 +93,15 @@ struct PlanSummary: View {
         return nil
       }
 
-      if let assessment = context.plan.placementTest?.languageResult {
-        let ranges = PlacementTestCopy.rangeFacts(assessment.skillRanges)
-
-        if !ranges.isEmpty {
-          return AnyView(
-            Text(verbatim: ranges.joined(separator: " · "))
-              .typeStyle(.readout)
-              .foregroundStyle(Color(.foreground)))
-        }
-      }
-
-      return AnyView(
-        language.levelValue(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
-          .typeStyle(.momentReadout)
-          .foregroundStyle(Color(.foreground)))
+      return AnyView(LessonLevelValue(standing: language))
     case .learn:
+      let percent = goalProgressPercent(context.plan.numbers.share)
+
       return AnyView(
         FigureLine(
-          AttributedString(
-            localized: "**\(goalProgressPercent(context.plan.numbers.share))** done",
+          share: percent,
+          said: AttributedString(
+            localized: "**\(percent)** done",
             table: "Plan",
             comment: "How much of the plan is done, its share drawn large, like \"3% done\"")))
     case .explain:

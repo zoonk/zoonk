@@ -45,7 +45,6 @@ import com.zoonk.android.feature.plan.ChapterMark
 import com.zoonk.android.feature.plan.MoreChaptersRow
 import com.zoonk.android.feature.plan.WrittenCadenceChoice
 import com.zoonk.android.feature.plan.farTopicLine
-import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -53,10 +52,12 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.ShareReadout
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.bleed
@@ -73,7 +74,6 @@ import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.PathSyllabusTopic
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
-import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
 /**
@@ -99,14 +99,12 @@ internal fun SubjectReadouts(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Readout(
-                stringResource(
-                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
-                    formatProgressShare(bar.studied, locale),
-                ),
-                style = MaterialTheme.typography.displaySmall,
+            val share = formatProgressShare(bar.studied, locale)
+            ShareReadout(
+                share,
+                stringResource(if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study, share),
+                Modifier.alignByBaseline(),
             )
             mastery?.let {
                 Readout(
@@ -115,6 +113,7 @@ internal fun SubjectReadouts(
                         formatNumber(it.correct.toDouble(), locale),
                         formatNumber(it.answered.toDouble(), locale),
                     ),
+                    Modifier.alignByBaseline(),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
@@ -180,7 +179,7 @@ internal fun NotPlannedNotice(
         }
 
     OutlinedCard(Modifier.fillMaxWidth().padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
                 painter = painterResource(R.drawable.ic_do_not_disturb_on),
                 contentDescription = null,
@@ -271,7 +270,7 @@ private fun SubjectDetails(
 
     Column {
         if (questions != null) {
-            PropertyRow(stringResource(R.string.goalcontent_questions), listOfNotNull(number(questions), edition).factsLine())
+            PropertyRow(listOfNotNull(stringResource(R.string.goalcontent_questions), edition).factsLine(), number(questions))
         }
         if (subject.lessonsKnown > 0) {
             val known = subject.lessonsKnown.toInt()

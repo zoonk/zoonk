@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -36,7 +34,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -45,19 +42,21 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.isWideLayout
-import com.zoonk.android.ui.format.FACT_SEPARATOR
+import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.isWideBar
+import com.zoonk.android.ui.components.taskBarColumn
+import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
@@ -66,26 +65,19 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.models.ExamSpeakingTask
-import com.zoonk.api.models.LanguageCheckpointCallPreparing
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.LanguageConversationIntroObjectivesInner
 import com.zoonk.api.models.SpeakingMockExam
 
-internal val CALL_COLUMN = 640.dp
-private val CALL_ITEM_MARGIN = 16.dp
-
-/** The task's bar keeps its own 16dp sides, so its actions line up with the items' text. */
-private val CALL_BAR_WIDTH = CALL_COLUMN - CALL_ITEM_MARGIN * 2
 private val MARK_MIN = 40.dp
 
 /**
  * A call's task frame: its [content] in one column, and [aside] beside it where there's room (main's
  * task aside from `lg`); where there isn't, [content] is told so and shows it inline. On wide
- * windows the main action sits at its own width at the bar's end. With [barUnderAside], an unfolded
- * book's fold docks the bar under [aside], on the page after the fold, as an intro's main action
- * sits under the goals or card it starts. A [centered] list stands its items in the middle of the
- * room while they fit, and scrolls them from the top once they don't.
+ * windows the main action sits at its own width at the bar's end. With [introNote], an unfolded
+ * book's fold docks the bar under [aside]. The intro note scrolls on the page holding the bar.
+ * A [centered] list centers its items while they fit and scrolls from the top once they don't.
  */
 @Composable
 internal fun CallFrame(
@@ -102,11 +94,13 @@ internal fun CallFrame(
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
+    showCloseButton: Boolean = true,
     centered: Boolean = false,
+    wideActions: Boolean = false,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
-    val wide = isWideLayout()
+    val wide = isWideBar()
     val bar: (@Composable () -> Unit)? =
         bottomBar?.let { bar ->
             {
@@ -114,7 +108,7 @@ internal fun CallFrame(
                     Box(
                         Modifier.fillMaxWidth(),
                         Alignment.Center,
-                    ) { Box(Modifier.widthIn(max = CALL_BAR_WIDTH).fillMaxWidth(), Alignment.CenterEnd) { bar() } }
+                    ) { Box(if (wideActions) Modifier.fillMaxWidth() else Modifier.taskBarColumn(), Alignment.CenterEnd) { bar() } }
                 }
             }
         }
@@ -126,13 +120,19 @@ internal fun CallFrame(
 
         TaskScaffold(
             onClose = onClose,
+            showCloseButton = showCloseButton,
             modifier = modifier,
             title = title,
             actions = { TaskBlockMenu(blockSkip) },
             exitConfirmation = exitConfirmation,
             bottomBar = bar.takeUnless { barAfterFold },
             note = note,
-            aside = aside?.let { TaskAside(footer = bar.takeIf { barAfterFold }, content = it) },
+            aside =
+                aside?.let { panel ->
+                    TaskAside(footer = bar.takeIf { barAfterFold }) {
+                        panel()
+                    }
+                },
             lonePage = lonePage,
         ) { padding ->
             val beside = taskAsideBeside()
@@ -146,7 +146,9 @@ internal fun CallFrame(
                         contentPadding = PaddingValues(top = if (header == null) 8.dp else 20.dp, bottom = 24.dp),
                         verticalArrangement =
                             if (centered) Arrangement.spacedBy(20.dp, Alignment.CenterVertically) else Arrangement.spacedBy(20.dp),
-                    ) { content(beside) }
+                    ) {
+                        content(beside)
+                    }
                     floating?.invoke(this)
                 }
             }
@@ -156,7 +158,7 @@ internal fun CallFrame(
 
 @Composable
 internal fun CallTitle(text: String) {
-    Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    LessonTitle(text)
 }
 
 /** Whether the bar is as wide as main's `lg` for a task, off a book's page, where its main action keeps its own width. */
@@ -167,7 +169,8 @@ internal val LocalWideBar = staticCompositionLocalOf { false }
 internal fun Modifier.barAction(): Modifier = if (LocalWideBar.current) this else fillMaxWidth()
 
 /** One item of a call's column, at its reading width. */
-internal fun Modifier.callItem(): Modifier = widthIn(max = CALL_COLUMN).fillMaxWidth().padding(horizontal = CALL_ITEM_MARGIN)
+@Composable
+internal fun Modifier.callItem(): Modifier = taskColumn()
 
 @Composable
 internal fun conversationTitle(conversation: LanguageConversation): String =
@@ -186,10 +189,6 @@ internal fun conversationTitle(intro: LanguageConversationIntro): String =
         intro.kind == LanguageConversationIntro.Kind.CHECKPOINT,
         intro.challenge == LanguageConversationIntro.Challenge.WEEKLY,
     )
-
-@Composable
-internal fun checkpointCallTitle(challenge: LanguageCheckpointCallPreparing.Challenge): String =
-    callTitle(exam = null, examTask = null, checkpoint = true, weekly = challenge == LanguageCheckpointCallPreparing.Challenge.WEEKLY)
 
 @Composable
 private fun callTitle(
@@ -225,18 +224,14 @@ internal fun CharacterRow(
     name: String,
     detail: String,
     modifier: Modifier = Modifier,
+    leading: @Composable () -> Unit = { CharacterAvatar(name) },
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        CharacterAvatar(name)
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(name) }
-                append(FACT_SEPARATOR)
-                append(detail)
-            },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        leading()
+        Column {
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -316,10 +311,9 @@ fun ChecklistRow(
 internal fun SectionTitle(
     text: String,
     modifier: Modifier = Modifier,
-    trailing: String? = null,
 ) {
     com.zoonk.android.ui.components
-        .SectionHeader(text, modifier = modifier, detail = trailing)
+        .SectionHeader(text, modifier = modifier)
 }
 
 /** Main's `CallNote` and `MicNote`: a small line with its icon. */
@@ -357,7 +351,7 @@ internal fun CallOffMessage(
     Column(modifier.padding(vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
         HeldSlot(gated = title != null) {
             title?.let {
-                Text(it, Modifier.padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                StepTitle(it, Modifier.padding(bottom = 8.dp))
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = content)

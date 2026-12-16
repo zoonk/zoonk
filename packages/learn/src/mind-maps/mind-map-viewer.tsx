@@ -14,7 +14,6 @@ import {
   ZoomDialogDescription,
   ZoomDialogHeader,
   ZoomDialogPopup,
-  ZoomDialogTitle,
 } from "../_components/zoom-dialog";
 import { downloadMindMapPng } from "./_utils/mind-map-png";
 import { toMindMapDownloadHref, toMindMapFileName, toMindMapSrc } from "./_utils/mind-map-urls";
@@ -43,7 +42,7 @@ export function MindMapPictureButton({
     <button
       aria-label={t("Open {title}", { title })}
       aria-haspopup="dialog"
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -my-3 flex w-full cursor-zoom-in flex-col items-center gap-1 rounded-xl outline-none focus-visible:ring-[3px] lg:-mt-6 lg:mb-0 lg:flex-col-reverse"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -my-3 flex w-full cursor-zoom-in flex-col gap-1 rounded-xl outline-none focus-visible:ring-[3px] lg:-mt-6 lg:mb-0 lg:flex-col-reverse"
       onClick={onOpen}
       type="button"
     >
@@ -53,12 +52,8 @@ export function MindMapPictureButton({
         fetchPriority={priority ? "high" : undefined}
         image={image}
       />
-      <span
-        aria-hidden="true"
-        className="flex items-center gap-1.5 text-sm font-medium lg:self-end"
-      >
+      <span aria-hidden="true" className="flex size-5 items-center justify-center self-end">
         <Maximize2Icon className="size-4" />
-        {t("Open")}
       </span>
     </button>
   );
@@ -162,7 +157,7 @@ function OutlinePane({ outline, pictureFailed }: { outline: Outline; pictureFail
       <div className="max-w-column mx-auto flex flex-col gap-5">
         {pictureFailed && (
           <p className="text-muted-foreground text-sm">
-            {t("Its picture had mistakes, so here's the mind map as text.")}
+            {t("Its picture had mistakes, so here’s the mind map as text.")}
           </p>
         )}
         <MindMapOutline outline={outline} />
@@ -232,9 +227,7 @@ export function MindMapViewer({
         data-slot="mind-map-viewer"
         onKeyDown={image && !asText ? zoom.onKeyDown : undefined}
       >
-        <ZoomDialogHeader>
-          <ZoomDialogTitle>{title}</ZoomDialogTitle>
-
+        <ZoomDialogHeader title={title}>
           {image && outline && <AsTextToggle onChange={setAsText} pressed={asText} />}
           {save && <MindMapSaveButton {...save} labelled={false} size="icon-bar" variant="ghost" />}
           {image && <MindMapDownloadLink className={barButton} image={image} title={title} />}

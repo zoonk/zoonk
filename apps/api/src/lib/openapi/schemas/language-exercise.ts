@@ -5,6 +5,13 @@ import { z } from "zod";
 const wordBankOptionSchema = z.object({
   audioUrl: z.string().nullable(),
   romanization: z.string().nullable(),
+  tileWord: z
+    .string()
+    .optional()
+    .meta({
+      description:
+        "The word outside its sentence, when its spelling differs from the original word.",
+    }),
   translation: z.string().nullable(),
   word: z.string(),
 });

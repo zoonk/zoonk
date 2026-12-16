@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Couldn't remove this lesson. Try again." : {
+    "Couldn’t remove this lesson. Try again." : {
       "comment" : "Taking the lesson out of the saved lessons didn't work, so it's still saved.",
       "localizations" : {
         "de" : {
@@ -60,7 +60,7 @@
         }
       }
     },
-    "Couldn't save this lesson. Try again." : {
+    "Couldn’t save this lesson. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -277,7 +277,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń %@ z zapisanych lekcji"
+            "value" : "Usuń %@ z zapisanych lekcji"
           }
         },
         "pt" : {
@@ -336,7 +336,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych"
+            "value" : "Usuń z zapisanych"
           }
         },
         "pt" : {
@@ -646,37 +646,37 @@
         }
       }
     },
-    "Tap the bookmark in any lesson." : {
+    "Use the bookmark in any lesson." : {
       "comment" : "On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe in einer beliebigen Lektion auf das Lesezeichen."
+            "value" : "Nutz das Lesezeichen in einer beliebigen Lektion."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el marcador en cualquier lección."
+            "value" : "Usa el marcador de cualquier lección."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuie sur le signet de n’importe quelle leçon."
+            "value" : "Utilise le signet dans n’importe quelle leçon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca il segnalibro in una lezione qualsiasi."
+            "value" : "Usa il segnalibro in una lezione qualsiasi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どのレッスンでもブックマークをタップしてください。"
+            "value" : "どのレッスンでもブックマークを使えます。"
           }
         },
         "ko" : {
@@ -688,19 +688,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij ikonę zakładki w dowolnej lekcji."
+            "value" : "Użyj zakładki w dowolnej lekcji."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque no ícone de salvar em qualquer aula."
+            "value" : "Use o ícone de salvar em qualquer aula."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herhangi bir derste yer imi simgesine dokun."
+            "value" : "Herhangi bir dersteki yer imi simgesini kullan."
           }
         }
       }

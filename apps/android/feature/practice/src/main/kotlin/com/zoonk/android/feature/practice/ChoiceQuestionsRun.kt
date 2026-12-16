@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.practice
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.feedback.FeedbackTarget
@@ -32,17 +29,15 @@ import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.focusOnShow
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.FeedbackSubmissionContext
 import java.util.UUID
 
@@ -75,8 +70,7 @@ internal fun UndoButton(
  * Main's `ChoiceQuestionsRun`: one question at a time with no feedback until the end. "I don't know
  * yet" is an answer too. [onAnswer] takes each one as it's given and the host saves it while the next
  * shows; [answered] counts them. [onRetry] sends again what failed. Behind ✕, [stop] offers to end the
- * test with the answers given, beside leaving. [hint] shows over each question, unless [aside] shows
- * beside it on a wide window; a question's recording plays above it, kept apart by [askedIn].
+ * test with the answers given, beside leaving. A question's recording plays above it, kept apart by [askedIn].
  */
 @Composable
 internal fun ChoiceQuestionsRun(
@@ -144,7 +138,12 @@ internal fun ChoiceQuestionsRun(
                     if (failures > 0 && !pending) SaveErrorText(failures, onRetry, onReport = saveReport::open)
                     TaskActions { width ->
                         NotSureButton(
-                            onClick = { send(AnswerSender.NotSure) { onAnswer(question, Answer.DontKnow) } },
+                            onClick = {
+                                send(AnswerSender.NotSure) {
+                                    saved = Draft(shown, question.itemId, null)
+                                    onAnswer(question, Answer.DontKnow)
+                                }
+                            },
                             modifier = if (replacingAction && sender == AnswerSender.NotSure) Modifier.focusOnShow() else Modifier,
                             enabled = !locked,
                             busy = pending && sender == AnswerSender.NotSure,
@@ -168,24 +167,11 @@ internal fun ChoiceQuestionsRun(
                 }
             },
         aside = aside,
-    ) { part, inlineSet, asideShown ->
+    ) { part, inlineSet, _ ->
         if (question == null) return@RunFrame
         key(shown) {
             if (part.showsScreen) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = hint(question)?.takeUnless { asideShown }.orEmpty(),
-                        modifier = Modifier.weight(1f).alignByBaseline(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        text = stringResource(R.string.practice_count, shown + 1, total),
-                        modifier = Modifier.alignByBaseline(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                    )
-                }
+                hint(question)?.let { Eyebrow(it) }
                 question.set?.let { set ->
                     if (set.listening != null) {
                         ListeningSet(set, "$askedIn:${question.itemId}", app)
@@ -194,7 +180,6 @@ internal fun ChoiceQuestionsRun(
                     }
                 }
                 ItemSupport(question)
-                if (question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question)
             }
             QuestionAnswer(
                 question = question,
@@ -218,7 +203,7 @@ private fun answeredSegments(
 ): List<TaskSegment> =
     List(total) {
         when {
-            it < answered -> TaskSegment.Read
+            it < answered -> TaskSegment.Done
             it == answered -> TaskSegment.Current
             else -> TaskSegment.Ahead
         }

@@ -32,6 +32,18 @@ const enem: ExamStructure = {
 };
 
 describe(listExamChoiceViews, () => {
+  it("explains which saved language is no longer offered and asks only for its replacement", () => {
+    expect(
+      listExamChoiceViews({
+        picks: {
+          examChoices: [{ group: FOREIGN, subjects: ["Língua Francesa"] }],
+          examSubjects: [],
+        },
+        structure: enem,
+      }),
+    ).toMatchObject([{ group: FOREIGN, subjects: [], unavailable: ["Língua Francesa"] }]);
+  });
+
   it("shows each choice's options and the learner's pick, none while unpicked", () => {
     const [view] = listExamChoiceViews({
       picks: {
@@ -43,7 +55,13 @@ describe(listExamChoiceViews, () => {
 
     expect(view).toMatchObject({
       group: FOREIGN,
-      leftOut: { examPoints: null, examQuestions: 90, name: FOREIGN, points: null, questions: 5 },
+      leftOut: {
+        examPoints: null,
+        examQuestions: null,
+        name: FOREIGN,
+        points: null,
+        questions: null,
+      },
       options: [
         { name: "Língua Inglesa", shortName: "Inglês" },
         { name: "Língua Espanhola", shortName: null },
@@ -70,7 +88,7 @@ describe(listExamChoiceViews, () => {
     ).toStrictEqual([false]);
   });
 
-  it("asks for as many modules as candidates take, and says what two of them are worth", () => {
+  it("asks for as many modules as candidates take, and keeps fixed pairs together", () => {
     const exani = examStructureSchema.parse(EXANI_STRUCTURE);
     const unpicked = { examChoices: [], examSubjects: [] };
 
@@ -80,12 +98,7 @@ describe(listExamChoiceViews, () => {
     };
 
     expect(listExamChoiceViews({ picks: unpicked, structure: exani })).toMatchObject([
-      {
-        group: MODULES,
-        leftOut: { examQuestions: 138, name: MODULES, questions: 48 },
-        subjects: [],
-        take: 2,
-      },
+      { group: MODULES, leftOut: { name: MODULES }, subjects: [], take: 2 },
     ]);
 
     expect(listExamChoiceViews({ picks: picked, structure: exani })[0]?.subjects).toStrictEqual([
@@ -102,31 +115,14 @@ describe(listExamChoiceViews, () => {
       ["Ciencias experimentales", ["Ciencias experimentales", "Ciencias sociales"]],
       ["Ciencias sociales", ["Ciencias experimentales", "Ciencias sociales"]],
     ]);
-
-    const premedOnly = {
-      ...exani,
-      subjects: exani.subjects.map((item) =>
-        item.choiceGroup && item.name !== PREMED ? { ...item, questions: null } : item,
-      ),
-    };
-
-    expect(
-      listExamChoiceViews({ picks: unpicked, structure: premedOnly })[0]?.leftOut.questions,
-    ).toBeNull();
   });
 
-  it("says an unpicked specialty leaves out its whole test, by the notice's counts and points", () => {
+  it("keeps the test name for clients that still require leftOut", () => {
     const cgu = examStructureSchema.parse(reading);
 
     expect(
       listExamChoiceViews({ picks: { examChoices: [], examSubjects: [] }, structure: cgu })[0]
-        ?.leftOut,
-    ).toStrictEqual({
-      examPoints: 360,
-      examQuestions: 170,
-      name: "Conhecimentos específicos (P3)",
-      points: 180,
-      questions: 90,
-    });
+        ?.leftOut.name,
+    ).toBe("Conhecimentos específicos (P3)");
   });
 });

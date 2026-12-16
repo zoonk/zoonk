@@ -16,8 +16,8 @@ Before you write a string, a component or a brief, write the screen's sketch: a 
    | ----- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
    | 1     | What's already there | Where a thing sits, its order, its size, its state, a control's own label: the frame's progress says how far, the bottom bar says what's next. |
    | 2     | A mark               | An icon, a check, a dot, a ring, a kind's icon in its hue (`StatusMark`, `KindMark`, `DoneMark`).                                              |
-   | 3     | A number or a meter  | A readout, segments, a bar, cells, a ring (`BigQuantity`, `MeterParts`, `Readout`): [progress as data](../SKILL.md#zoonks-visual-language).    |
-   | 4     | A label              | A word or a few that sit on one of the above: a unit after a number, a name beside a mark, a row's title.                                      |
+   | 3     | A number or a meter  | One of them, and both only where [a meter compares](../SKILL.md#zoonks-visual-language) (`BigQuantity`, `MeterParts`, `Readout`).              |
+   | 4     | A label              | A word or a few that sit on one of the above, only where the learner would act wrongly without them: a row's title, the name of a choice.      |
    | 5     | A sentence           | Only what none of the above can say. A screen has room for one, and the sketch says what the learner would get wrong without it.               |
 
 4. **What it leaves out,** and where each of those goes instead.
@@ -58,7 +58,7 @@ One thing stands out before any word is read, and it is what matters most on the
 
 A count, a position, a duration, a share, a state (done, saved, next, locked) and a kind each have a mark, a number or a meter, and are written only as that piece's label.
 
-- **Check.** Each piece of text outside the content: name the carrier above it in the order that would have worked. A fact both drawn and written, or written beside the control whose label says it, is a finding too ([once](words.md)), and so is one the learner doesn't need on this screen, drawn or written.
+- **Check.** Each piece of text outside the content: name the carrier above it in the order that would have worked. A fact both drawn and written, a meter beside a number it has nothing to compare with, or a fact written beside the control whose label says it, is a finding too ([once](words.md)), in a bar, a row or a chip as much as in the page, and so is one the learner doesn't need on this screen, drawn or written. A mark or a number with no word beside it is never one ([an "unclear" finding](words.md#an-unclear-finding)).
 - **Usual break.** A bar and, beside it, a line that says the same position. A sentence that reports a state a mark shows everywhere else in the app.
 
 ### V3. One free line
@@ -67,10 +67,6 @@ Between the title and the main action, one line at most belongs to nothing drawn
 
 - **Check.** Count the [free lines](#words-belong-to-something). A sentence or a line of facts under a row's title or a number counts.
 - **Usual break.** A chip, a counter and a title stacked over the content. A caveat added under a facts line to answer a finding.
-
-## When a finding asks for more
-
-A finding that a learner can't tell something is one fact back at the top of the carrier order, which [the fix order](words.md) walks, down to a sentence that takes another one out. A screen that gained a line gets the scan again: each line was asked for by someone and the pile is nobody's.
 
 ## The sketch tool
 

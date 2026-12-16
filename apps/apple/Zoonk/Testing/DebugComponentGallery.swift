@@ -54,6 +54,7 @@
             }
           }
           .zoonkStyles()
+          .layoutFrame(isApp: false)
         }
       } else {
         content
@@ -63,6 +64,7 @@
 
   private struct ComponentGallery: View {
     let start: String
+    @State private var goal = ""
 
     var body: some View {
       ScrollViewReader { proxy in
@@ -105,6 +107,7 @@
           GallerySection(id: "questionBar", title: "Question bar") { QuestionBar() }
           GallerySection(id: "code", title: "Code") { Code() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
+          GoalEntrySections(words: $goal, showsExamples: false) { _ in }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
           GallerySection(id: "charts", title: "Lesson charts") { LessonCharts() }
           GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }
@@ -495,20 +498,20 @@
 
     var body: some View {
       FormField(title: Text(verbatim: "Name")) {
-        TextField(String("Name"), text: $name)
+        LabeledTextField(text: $name) { Text(verbatim: "Name") }
       } hint: {
         Text(verbatim: "How Zoonk and your buddy call you")
       }
 
       FormField(title: Text(verbatim: "Email"), isInvalid: true) {
-        TextField(String("Email"), text: $email)
+        LabeledTextField(text: $email) { Text(verbatim: "Email") }
       } hint: {
         Text(verbatim: "Enter a valid email address")
           .foregroundStyle(.destructiveText)
       }
 
       FormField(title: Text(verbatim: "Focused"), isFocused: true) {
-        TextField(String("Focused"), text: $name)
+        LabeledTextField(text: $name) { Text(verbatim: "Focused") }
       }
 
       FormField(title: Text(verbatim: "Message")) {
@@ -517,18 +520,6 @@
           label: Text(verbatim: "Message")
         )
         .lineLimit(3...5)
-      }
-
-      ForEach([false, true], id: \.self) { isFocused in
-        HStack {
-          Text(verbatim: isFocused ? "Speak Spanish for a job interview" : "I want to learn…")
-            .foregroundStyle(isFocused ? Color(.foreground) : .faint)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          Button(String("Build my plan")) {}.buttonStyle(.mainAction)
-        }
-        .padding(.leading, 16)
-        .padding(6)
-        .inputPanel(isFocused: isFocused)
       }
     }
   }
@@ -680,8 +671,6 @@
       DividedRows {
         StatRow(title: Text(verbatim: "Right answers"), value: "71%") {
           RowSymbol("checkmark.circle").foregroundStyle(.success)
-        } drawing: {
-          StatRowMeter(share: 0.71, color: .success)
         }
       }
 
@@ -828,6 +817,8 @@
     }
     func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [] }
     func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson] { [] }
+    func lessonStarted(lessonID: String, token: String) async throws -> Bool { false }
+
     func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
       throw APIError.notFound
     }
@@ -1010,19 +1001,19 @@
         Section {
           TutorLimitNotice(failure: .limit(.usedUp(tier: .free, availableAt: Self.later)))
         } header: {
-          Text(verbatim: "Buddy's messages, free")
+          SectionTitle(Text(verbatim: "Buddy's messages, free"))
         }
 
         Section {
           TutorLimitNotice(failure: .limit(.usedUp(tier: .plus, availableAt: Self.later)))
         } header: {
-          Text(verbatim: "Buddy's messages, Plus")
+          SectionTitle(Text(verbatim: "Buddy's messages, Plus"))
         }
 
         Section {
           LimitNotice(limit: .usedUp(tier: .free, availableAt: Self.later), kind: .explanations)
         } header: {
-          Text(verbatim: "Explanations, free")
+          SectionTitle(Text(verbatim: "Explanations, free"))
         }
       }
       .navigationTitle(Text(verbatim: "Limits"))

@@ -4,9 +4,10 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import {
   findLastLessonFinish,
   loadProgressAnswers,
-  loadProgressRuns,
+  loadVisitRuns,
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { readPlaces } from "../../lesson-player/_utils/saved-place";
 import { getRequestInstant } from "./request-instant";
 
 export async function readLastLessonFinish(userId: string, lessonId: string) {
@@ -27,7 +28,7 @@ async function readLessonProgressRuns(userId: string, lessonId: string) {
     getRequestInstant(),
   ]);
 
-  return loadProgressRuns({ finishedAt, lessonId, until, userId });
+  return loadVisitRuns({ finishedAt, lessonId, until, userId });
 }
 
 /** What the learner answered in the lesson's unfinished sittings. */
@@ -36,10 +37,11 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  const [first] = await readLessonProgressRuns(userId, lessonId);
+  const { guestRuns, runs } = await readLessonProgressRuns(userId, lessonId);
+  const [first] = runs;
 
   if (!first) {
-    return { attempts: [], takes: [] };
+    return { attempts: [], guestRuns, places: [], takes: [] };
   }
 
   const progress = { lessonId, since: first.startedAt, userId };
@@ -50,5 +52,10 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   const attempts = await loadProgressAnswers(progress);
   const countedIds = new Set(attempts.map((attempt) => attempt.id));
 
-  return { attempts, takes: takes.filter((take) => !countedIds.has(take.id)) };
+  return {
+    attempts,
+    guestRuns,
+    places: readPlaces(runs),
+    takes: takes.filter((take) => !countedIds.has(take.id)),
+  };
 }

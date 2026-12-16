@@ -15,18 +15,18 @@ import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.livecall.CallReservation
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.api.models.CallPage
+import com.zoonk.api.models.CallPreparation
 import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationCompletionInput
 import com.zoonk.api.models.LanguageConversationStartInput
 import com.zoonk.api.models.LanguageConversationStartInputCheckpoint
-import com.zoonk.api.models.LanguageConversationStartInputExamSpeaking
+import com.zoonk.api.models.LanguageConversationStartInputPersonal
 import com.zoonk.api.models.LanguageConversationStartInputPractice
-import com.zoonk.api.models.LanguageConversationStartInputSpeakingMock
 import java.util.UUID
 
-/** The calls a learner starts, each from a tap: a unit's practice call, a checkpoint's, a speaking mock and an exam task. */
 sealed interface CallRequest {
     val input: LanguageConversationStartInput
 
@@ -34,6 +34,7 @@ sealed interface CallRequest {
         val chapterId: UUID,
         val goalId: UUID?,
         val minutes: Long,
+        val previewId: UUID,
     ) : CallRequest {
         override val input
             get() =
@@ -43,6 +44,7 @@ sealed interface CallRequest {
                         kind = LanguageConversationStartInputPractice.Kind.PRACTICE,
                         minutes = minutes.toDouble(),
                         goalId = goalId,
+                        previewId = previewId,
                     ),
                 )
     }
@@ -57,24 +59,20 @@ sealed interface CallRequest {
                 )
     }
 
-    data class SpeakingMock(
+    data class Personal(
         val goalId: UUID,
+        val scenarioId: UUID,
+        val minutes: Long,
     ) : CallRequest {
         override val input
             get() =
-                LanguageConversationStartInput.LanguageConversationStartInputSpeakingMockValue(
-                    LanguageConversationStartInputSpeakingMock(goalId, LanguageConversationStartInputSpeakingMock.Kind.SPEAKING_MOCK),
-                )
-    }
-
-    data class ExamSpeaking(
-        val goalId: UUID,
-        val task: String,
-    ) : CallRequest {
-        override val input
-            get() =
-                LanguageConversationStartInput.LanguageConversationStartInputExamSpeakingValue(
-                    LanguageConversationStartInputExamSpeaking(goalId, LanguageConversationStartInputExamSpeaking.Kind.EXAM_SPEAKING, task),
+                LanguageConversationStartInput.LanguageConversationStartInputPersonalValue(
+                    LanguageConversationStartInputPersonal(
+                        goalId = goalId,
+                        scenarioId = scenarioId,
+                        minutes = minutes.toDouble(),
+                        kind = LanguageConversationStartInputPersonal.Kind.PERSONAL,
+                    ),
                 )
     }
 }
@@ -84,7 +82,10 @@ sealed interface CallStart {
         val conversationId: UUID,
     ) : CallStart
 
-    /** The call isn't written yet: follow this run, then start it again. */
+    data object Prepared : CallStart
+
+    data object Changed : CallStart
+
     data class Writing(
         val generationId: String,
     ) : CallStart
@@ -102,24 +103,6 @@ sealed interface CallStart {
     data object PlusRequired : CallStart
 }
 
-/** A checkpoint call's start, read as main's `startCheckpointCallAction` reads it: only [Failed] is worth another try. */
-sealed interface CheckpointStart {
-    data class Started(
-        val conversationId: UUID,
-    ) : CheckpointStart
-
-    data class Writing(
-        val generationId: String,
-    ) : CheckpointStart
-
-    data object PlusRequired : CheckpointStart
-
-    /** The day moved on meanwhile (done, earlier blocks first, time used up): read the checkpoint again. */
-    data object Changed : CheckpointStart
-
-    data object Failed : CheckpointStart
-}
-
 sealed interface CallCompletion {
     data class Completed(
         val conversation: CompletedLanguageConversation,
@@ -134,6 +117,16 @@ sealed interface CallCompletion {
 
 /** The public API's conversation operations. */
 interface ConversationApi {
+    suspend fun page(
+        session: AuthenticatedSession?,
+        source: CallPreparation,
+    ): CallPage
+
+    suspend fun prepare(
+        session: AuthenticatedSession,
+        input: CallPreparation,
+    ): Written<CallPage>
+
     /** Null when there's no call to show (main's not-found). */
     suspend fun conversation(
         session: AuthenticatedSession?,
@@ -146,7 +139,6 @@ interface ConversationApi {
         blockId: UUID,
     ): LanguageCheckpointCall
 
-    /** Only on the learner's tap: a call that isn't written yet starts the run writing it. */
     suspend fun start(
         session: AuthenticatedSession,
         request: CallRequest,
@@ -162,6 +154,27 @@ interface ConversationApi {
 class LiveConversationApi(
     private val api: ApiClients,
 ) : ConversationApi {
+    override suspend fun page(
+        session: AuthenticatedSession?,
+        source: CallPreparation,
+    ): CallPage =
+        perform {
+            api.clients(session).language.getCallPage(
+                kind =
+                    com.zoonk.api.apis.LanguageApi.KindGetCallPage
+                        .valueOf(source.kind.name),
+                chapterId = source.chapterId,
+                goalId = source.goalId,
+                task = source.task,
+                scenarioId = source.scenarioId,
+            )
+        }
+
+    override suspend fun prepare(
+        session: AuthenticatedSession,
+        input: CallPreparation,
+    ) = performWritten { api.clients(session).language.prepareCall(input) }
+
     override suspend fun conversation(
         session: AuthenticatedSession?,
         id: UUID,
@@ -213,20 +226,19 @@ private const val CALL_TAKEN_OVER = "CALL_TAKEN_OVER"
 
 private const val CONVERSATION_ENDED = "CONVERSATION_ENDED"
 
-/** Starts a call from the learner's tap, and reads the run a start can answer with. */
-interface CallStarter {
-    val writingWaits: WritingWaits
-
-    suspend fun start(request: CallRequest): CallStart
-}
-
 class ConversationStore(
     private val api: ConversationApi,
     private val cache: AppCache,
-    override val writingWaits: WritingWaits,
-) : CallStarter {
+    val writingWaits: WritingWaits,
+) {
+    fun page(source: CallPreparation) =
+        cache.resource(Audience.SignedIn, setOf(DataDomain.UserSubscription)) { session -> api.page(session, source) }
+
     private val conversations =
-        cache.keyed<UUID, LanguageConversation>(Audience.SignedIn, setOf(DataDomain.UserProgress)) { session, id ->
+        cache.keyed<UUID, LanguageConversation>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserProgress, DataDomain.UserSubscription),
+        ) { session, id ->
             api.conversation(session, id)
         }
 
@@ -239,51 +251,57 @@ class ConversationStore(
 
     fun checkpointCall(blockId: UUID) = checkpointCalls[blockId]
 
-    suspend fun startCheckpoint(blockId: UUID): CheckpointStart =
+    suspend fun prepare(input: CallPreparation): CallStart =
         when (
-            val started =
-                cache.mutate(explained = { it.code in CHANGED }) { session -> api.start(session, CallRequest.Checkpoint(blockId)) }
+            val response =
+                cache.mutate(
+                    explained = { it.refusedStart() != null || it.code in CHANGED },
+                ) { session -> api.prepare(session, input) }
         ) {
             is MutationResult.Done -> {
-                when (val written = started.value) {
-                    is Written.Ready -> CheckpointStart.Started(written.value)
-                    is Written.Writing -> CheckpointStart.Writing(written.generationId)
-                }
-            }
-
-            is MutationResult.Failed if started.code == "PLUS_REQUIRED" -> {
-                CheckpointStart.PlusRequired
-            }
-
-            is MutationResult.Failed if started.code in CHANGED || started.error == ApiError.NotFound -> {
-                CheckpointStart.Changed
-            }
-
-            else -> {
-                CheckpointStart.Failed
-            }
-        }
-
-    override suspend fun start(request: CallRequest): CallStart =
-        when (val started = cache.mutate(explained = { it.refusedStart() != null }) { session -> api.start(session, request) }) {
-            is MutationResult.Done -> {
-                when (val written = started.value) {
-                    is Written.Ready -> CallStart.Started(written.value)
+                when (val written = response.value) {
+                    is Written.Ready -> CallStart.Prepared
                     is Written.Writing -> CallStart.Writing(written.generationId)
                 }
             }
 
             is MutationResult.Failed -> {
-                when (val refused = started.refusedStart()) {
-                    CallStart.PlusRequired -> refused.also { cache.invalidate(setOf(DataDomain.UserSubscription)) }
-                    null -> CallStart.Failed
-                    else -> refused
-                }
+                refusal(response)
             }
 
             MutationResult.Obsolete -> {
                 CallStart.Failed
             }
+        }
+
+    suspend fun start(request: CallRequest): CallStart =
+        when (
+            val response =
+                cache.mutate(
+                    explained = { it.refusedStart() != null || it.code in CHANGED || it.error == ApiError.NotFound },
+                ) { session -> api.start(session, request) }
+        ) {
+            is MutationResult.Done -> {
+                when (val written = response.value) {
+                    is Written.Ready -> CallStart.Started(written.value)
+                    is Written.Writing -> CallStart.Changed
+                }
+            }
+
+            is MutationResult.Failed -> {
+                refusal(response)
+            }
+
+            MutationResult.Obsolete -> {
+                CallStart.Failed
+            }
+        }
+
+    private fun refusal(response: MutationResult.Failed): CallStart =
+        when (val refused = response.refusedStart()) {
+            CallStart.PlusRequired -> refused.also { cache.invalidate(setOf(DataDomain.UserSubscription)) }
+            null -> if (response.code in CHANGED || response.error == ApiError.NotFound) CallStart.Changed else CallStart.Failed
+            else -> refused
         }
 
     /** The call's result replaces the conversation read, so coming back to it shows the result without a request. */

@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { type RecordedOutcome, type RefusedOutcome } from "../../learner/_utils/answer-once";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
@@ -21,12 +20,17 @@ import {
 import { getSession } from "../../users/get-session";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
-import { gradeSpokenRecording, readSpokenGrade } from "./_utils/grade-spoken-recording";
-import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
+import {
+  type RecordingRefusal,
+  gradeSpokenRecording,
+  readSpokenGrade,
+} from "./_utils/grade-spoken-recording";
 import {
   recordSpokenLessonAnswer,
   toSpokenLessonAnswer,
 } from "./_utils/record-spoken-lesson-answer";
+import { type SpokenAudio, isValidSpokenAudio } from "./_utils/spoken-audio";
+import { TakeClips } from "./_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -128,22 +132,19 @@ export async function gradeSpokenAnswer({
     ? await getLessonRecordingId({ lessonRecordingKey, stepId, userId })
     : crypto.randomUUID();
 
-  const usage = await claimUsage({ kind: "assist", targetId: recordingId });
-
-  if (usage.status !== "allowed") {
-    return usage;
-  }
+  const clips = new TakeClips();
 
   const hear = async (): Promise<
+    | RecordingRefusal
     | Extract<GradeSpokenAnswerResult, { status: "graded" | "missedStart" | "noSpeech" }>
     | (z.infer<typeof heardRecordingSchema> & { status: "heard" })
   > => {
     const [heard, studySessionId] = await Promise.all([
-      gradeSpokenRecording({ audio, micStartupMs: fields.micStartupMs, step, userId }),
+      gradeSpokenRecording({ audio, clips, micStartupMs: fields.micStartupMs, step, userId }),
       findOwnStudySessionId({ studySessionId: fields.studySessionId, userId }),
     ]);
 
-    if (heard.status !== "graded") {
+    if ("refusal" in heard || heard.status !== "graded") {
       return heard;
     }
 
@@ -165,9 +166,13 @@ export async function gradeSpokenAnswer({
   if (!lessonRecordingKey) {
     const heard = await hear();
 
+    if ("refusal" in heard) {
+      return heard.refusal;
+    }
+
     return readSpokenGrade(
       heard.status === "heard" ? await countOrHold({ ...heard, step, userId }) : heard,
-      { language: step.targetLanguage, userId },
+      { clips, language: step.targetLanguage, userId },
     );
   }
 
@@ -181,7 +186,10 @@ export async function gradeSpokenAnswer({
   let result = await runAnswerGrade({
     ...claim,
     acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
-    grade: async () => ({ ...(await hear()), lessonRecordingKey }),
+    grade: async () => {
+      const heard = await hear();
+      return "refusal" in heard ? heard : { result: { ...heard, lessonRecordingKey } };
+    },
   });
 
   if (result.status === "ready" && result.result.status === "heard") {
@@ -191,23 +199,23 @@ export async function gradeSpokenAnswer({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
       grade: async () => ({
-        ...(await countOrHold({ ...heard, step, userId })),
-        lessonRecordingKey,
+        result: { ...(await countOrHold({ ...heard, step, userId })), lessonRecordingKey },
       }),
     });
   }
 
-  if (result.status === "retryable") {
-    return { retryAfterSeconds: 1, status: "slowDown" };
+  if (result.status !== "ready") {
+    return result.status === "retryable" ? { retryAfterSeconds: 1, status: "slowDown" } : result;
   }
 
-  const { status, grade } = result.result;
-
-  return status === "noSpeech" || status === "missedStart"
-    ? { status }
+  return result.result.status === "noSpeech" || result.result.status === "missedStart"
+    ? { status: result.result.status }
     : readSpokenGrade(
-        { grade: await readCurrentLessonGrade({ grade, userId }), status: "graded" },
-        { language: step.targetLanguage, userId },
+        {
+          grade: await readCurrentLessonGrade({ grade: result.result.grade, userId }),
+          status: "graded",
+        },
+        { clips, language: step.targetLanguage, userId },
       );
 }
 

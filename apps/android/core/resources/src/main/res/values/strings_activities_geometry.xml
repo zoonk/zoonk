@@ -14,7 +14,7 @@
     <string name="activities_geometry_undefined">undefined</string>
     <string name="activities_geometry_radians">%1$s rad</string>
 
-    <string name="activities_geometry_badge_drag_corner">Drag a corner</string>
+    <string name="activities_geometry_badge_drag_corner">Move a corner</string>
     <string name="activities_geometry_board_corner">Corner %1$s</string>
     <string name="activities_geometry_board_corner_value">At %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
@@ -84,7 +84,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Every atom has all its bonds.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s is selected. Pick another atom to bond them, or an element to add one bonded to it.</string>
-    <string name="activities_geometry_molecule_select_hint">Tap an atom to select it.</string>
+    <string name="activities_geometry_molecule_select_hint">Pick an atom.</string>
     <string name="activities_geometry_molecule_added">Added %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Added %1$s, bonded to %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
@@ -100,13 +100,15 @@
     <string name="activities_geometry_molecule_loose">%1$s has no bonds.</string>
     <string name="activities_geometry_molecule_example">One correct build</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">%1$d bond in all, counting a double bond as two.</item>
-        <item quantity="other">%1$d bonds in all, counting a double bond as two.</item>
+        <item quantity="one">%1$d bond in all.</item>
+        <item quantity="other">%1$d bonds in all.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">A double bond counts as two.</string>
+    <string name="activities_geometry_molecule_count_triple">A triple bond counts as three.</string>
 
     <string name="activities_geometry_badge_move_curve">Move a line</string>
     <string name="activities_geometry_line_move">Move the line %1$s</string>
-    <string name="activities_geometry_line_unmoved_line">%1$s hasn\'t moved.</string>
+    <string name="activities_geometry_line_unmoved_line">%1$s hasn’t moved.</string>
     <string name="activities_geometry_line_moved_right">%1$s moved right.</string>
     <string name="activities_geometry_line_moved_left">%1$s moved left.</string>
     <string name="activities_geometry_line_moved_up">%1$s moved up.</string>

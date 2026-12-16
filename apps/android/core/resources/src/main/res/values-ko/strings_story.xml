@@ -57,6 +57,7 @@
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">보기</string>
+    <!-- Opens the certificate the learner just earned. -->
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">수료 인증서</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->

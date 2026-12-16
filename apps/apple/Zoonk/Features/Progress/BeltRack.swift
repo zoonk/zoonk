@@ -38,8 +38,7 @@ struct BeltRack: View {
         }
       }
 
-      // Every belt is named only when no name would crowd its neighbor's column; otherwise only
-      // the learner's, kept inside the row.
+      // The belts are named only when no name would crowd its neighbor's column.
       ViewThatFits(in: .horizontal) {
         BeltColumns(count: ProgressBelt.allCases.count, beltWidth: beltWidth) {
           ForEach(Array(ProgressBelt.allCases.enumerated()), id: \.element) { index, belt in
@@ -47,9 +46,7 @@ struct BeltRack: View {
           }
         }
 
-        BeltColumns(count: ProgressBelt.allCases.count, beltWidth: beltWidth, only: currentIndex) {
-          name(current, index: currentIndex, currentIndex: currentIndex)
-        }
+        Color.clear.frame(height: 0)
       }
       .accessibilityHidden(true)
     }
@@ -73,20 +70,18 @@ struct BeltRack: View {
 }
 
 /// Names under the rack's belts, each centered under its belt. With every name, its ideal width
-/// keeps the widest name a few points from the next, so `ViewThatFits` drops to the learner's name
-/// alone when one would crowd its neighbor. A name is moved in from the row's ends so it never
+/// keeps the widest name a few points from the next, so `ViewThatFits` drops the names when one would
+/// crowd its neighbor. A name is moved in from the row's ends so it never
 /// starts or ends outside the row.
 private struct BeltColumns: Layout {
   let count: Int
   let beltWidth: CGFloat
-  var only: Int?
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
     let widest = sizes.map(\.width).max() ?? 0
     // Every name keeps a few points from the next one.
-    let ideal =
-      only == nil ? (widest + 4) * Double(max(count - 1, 0)) + max(widest, beltWidth) : widest
+    let ideal = (widest + 4) * Double(max(count - 1, 0)) + max(widest, beltWidth)
 
     return CGSize(width: proposal.width ?? ideal, height: sizes.map(\.height).max() ?? 0)
   }
@@ -98,7 +93,7 @@ private struct BeltColumns: Layout {
 
     for (index, subview) in subviews.enumerated() {
       let width = min(subview.sizeThatFits(.unspecified).width, bounds.width)
-      let center = bounds.minX + beltWidth / 2 + step * Double(only ?? index)
+      let center = bounds.minX + beltWidth / 2 + step * Double(index)
       let x = min(max(center - width / 2, bounds.minX), bounds.maxX - width)
 
       subview.place(

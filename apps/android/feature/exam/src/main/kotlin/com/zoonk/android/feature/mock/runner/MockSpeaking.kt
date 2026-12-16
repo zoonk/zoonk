@@ -29,9 +29,11 @@ import com.zoonk.android.feature.conversation.taskMinutes
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WritingWait
@@ -71,6 +73,15 @@ internal fun MockSpeaking(
                             onClick = viewModel::startSpeaking,
                             modifier = main,
                         )
+                    } else if (left > 0) {
+                        OutlinedButton(
+                            busy = run.busy == MockStep.Submit,
+                            enabled = !run.pending,
+                            onClick = { confirming = true },
+                            modifier = main,
+                        ) {
+                            Text(stringResource(if (isLast) R.string.mock_hand_in else R.string.mock_hand_in_section))
+                        }
                     } else {
                         MockMainButton(
                             stringResource(if (isLast) R.string.mock_hand_in else R.string.mock_hand_in_section),
@@ -86,15 +97,8 @@ internal fun MockSpeaking(
     ) {
         StepHeader {
             StepTitle(section?.name ?: speaking?.paper ?: stringResource(R.string.mock_speaking))
-            if (speaking != null || writing == null) {
-                StepDetail(
-                    when {
-                        speaking == null -> stringResource(R.string.mock_speaking_intro)
-                        left > 0 -> stringResource(R.string.mock_speaking_left)
-                        else -> stringResource(R.string.mock_speaking_all_done)
-                    },
-                )
-            }
+            if (speaking == null && writing == null) StepDetail(stringResource(R.string.mock_speaking_intro))
+            if (speaking != null && left == 0) StepDetail(stringResource(R.string.mock_speaking_all_done))
         }
         if (speaking == null &&
             writing != null
@@ -102,12 +106,14 @@ internal fun MockSpeaking(
             WritingWait(viewModel.speakingPaper, hint = stringResource(R.string.mock_speaking_paper_opens))
         }
         if (speaking != null) {
+            val next = speaking.tasks.indexOfFirst { it.status != SpeakingSectionTasksInner.Status.COMPLETED }
             Column {
                 speaking.tasks.forEachIndexed { index, task ->
                     if (index > 0) HorizontalDivider()
                     TaskRow(
                         index + 1,
                         task,
+                        next = index == next,
                     ) { navigator.open(AppRoute.Conversation(task.conversationId.toString(), mock = run.view.blockId.toString())) }
                 }
             }
@@ -146,6 +152,7 @@ internal fun MockSpeaking(
 private fun TaskRow(
     number: Int,
     task: SpeakingSectionTasksInner,
+    next: Boolean,
     onStart: () -> Unit,
 ) {
     Row(
@@ -176,8 +183,12 @@ private fun TaskRow(
             }
         } else {
             val label = stringResource(R.string.mock_speaking_start_task_number, number)
-            OutlinedButton(onClick = onStart, modifier = Modifier.semantics { contentDescription = label }) {
-                Text(stringResource(R.string.mock_speaking_start_task))
+            val modifier = Modifier.semantics { contentDescription = label }
+            val start = stringResource(R.string.mock_speaking_start_task)
+            if (next) {
+                Button(onClick = onStart, modifier = modifier) { Text(start) }
+            } else {
+                OutlinedButton(onClick = onStart, modifier = modifier) { Text(start) }
             }
         }
     }

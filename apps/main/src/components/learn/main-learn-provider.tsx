@@ -1,5 +1,4 @@
 "use client";
-
 import { loadCountries } from "@/lib/countries/load-countries";
 import { useWriteNow } from "@/lib/essays/use-write-now";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
@@ -18,6 +17,7 @@ const MAIN_LEARN_ADAPTERS: LearnAdapters = {
     buddy: "/buddy",
     journey: "/plan",
     signUp: "/login",
+    speaking: "/speaking",
     today: "/today",
     upgrade: "/subscription",
   },

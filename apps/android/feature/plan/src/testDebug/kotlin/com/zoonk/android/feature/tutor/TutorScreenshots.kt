@@ -28,8 +28,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.memory.MemoryChangeShown
 import com.zoonk.android.feature.memory.MemoryUndo
 import com.zoonk.android.feature.memory.MemoryUpdated
@@ -301,7 +299,7 @@ class TutorScreenshots {
         val suggestions =
             listOf(
                 TutorSuggestion("Explain it more simply", "simpler"),
-                TutorSuggestion("I want to go deeper", "deeper"),
+                TutorSuggestion("Explain in more detail", "deeper"),
                 TutorSuggestion("Give me another example", "example"),
             )
         compose.setContent {
@@ -534,7 +532,6 @@ class TutorScreenshots {
                 signIn = {},
                 subscribe = {},
                 open = {},
-                startCall = callStarter { CallStart.Failed },
             )
 
         const val ID = "6a1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"

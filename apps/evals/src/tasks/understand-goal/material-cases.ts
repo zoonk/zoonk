@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type UnderstandGoalInput } from "@zoonk/ai/tasks/goals/understand-goal";
-import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "@zoonk/core/library/sources/source-contract";
+import { PAGE_BREAK } from "@zoonk/core/library/sources/source-contract";
+import { PPTX_CONTENT_TYPE } from "@zoonk/core/library/sources/source-limits";
 import { type UnderstandGoalExpected } from "./scorer";
 
 type CaseSource = { mimeType?: string; text: string; title: string };
@@ -541,14 +542,14 @@ export const MATERIAL_TEST_CASES: MaterialCase[] = [
     ],
   }),
   materialCase("an-unread-photo-and-test-tomorrow-say-no-subject", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "exam" },
     goal: "I have a test tomorrow",
     intent: "exam",
     language: "en",
     sources: [UNREAD_PHOTO],
   }),
   materialCase("an-unread-photo-file-name-is-no-subject", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "vague" },
     goal: "Understand my material: IMG_2041.jpg",
     intent: "understand",
     language: "en",

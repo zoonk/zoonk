@@ -19,8 +19,6 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.language.languageProgress
 import com.zoonk.android.feature.language.languageProgressNotYet
 import com.zoonk.android.feature.onboarding.languageAimOf
@@ -40,6 +38,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue as TestRange
 
 /** Review screenshots of a language goal's level on the Plan, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
@@ -134,6 +133,7 @@ class PlanLanguageScreenshots {
         val sheetShots =
             if (sheets) {
                 mapOf(
+                    "plan-language-sheet-tested-$suffix" to languageProgress(),
                     "plan-language-sheet-paper-$suffix" to languageProgress().copy(speaking = speakingPaper(access = "plusRequired")),
                     "plan-language-sheet-mock-$suffix" to languageProgress(level = null, targetDate = null, speakingMock = "ielts"),
                     "plan-language-sheet-not-yet-$suffix" to languageProgressNotYet(),
@@ -151,7 +151,7 @@ class PlanLanguageScreenshots {
                     Surface {
                         PlanContent(
                             page = page,
-                            standing = Standing.Language(pages.getValue(shown), callStarter { CallStart.Failed }),
+                            standing = Standing.Language(pages.getValue(shown)),
                             structure = null,
                             links = links,
                             resume = Resume.Plain,
@@ -163,7 +163,16 @@ class PlanLanguageScreenshots {
                 } else {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                            LanguageDetails(Standing.Language(sheet, callStarter { CallStart.Failed }), links)
+                            val ranges =
+                                if (shown == "plan-language-sheet-tested-$suffix") {
+                                    mapOf(
+                                        "reading" to TestRange(TestRange.High.C2, TestRange.Low.B1),
+                                        "listening" to TestRange(TestRange.High.B2, TestRange.Low.A2),
+                                    )
+                                } else {
+                                    emptyMap()
+                                }
+                            LanguageDetails(Standing.Language(sheet), links, ranges)
                         }
                     }
                 }

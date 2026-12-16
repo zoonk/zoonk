@@ -1,21 +1,37 @@
 "use client";
-
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
+import {
+  type CallHistory,
+  type UnitCalls,
+} from "@zoonk/core/language/conversations/call-page-contract";
 import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { SpeakingPracticeScreen } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
 import { useSearchParams } from "next/navigation";
+import { loadCalls } from "./load-calls";
 
-export function SpeakingClient({ goalId, paper }: { goalId: string; paper: SpeakingPaperView }) {
-  const openConversation = useOpenLanguageConversation();
+export function SpeakingClient({
+  calls,
+  history,
+  paper,
+}: {
+  calls: UnitCalls;
+  history: CallHistory;
+  paper: SpeakingPaperView | null;
+}) {
   const searchParams = useSearchParams();
 
   return (
     <SpeakingPracticeScreen
-      backHref="/today"
-      onStart={(task) => openConversation({ goalId, kind: "examSpeaking", task })}
+      calls={calls}
+      history={history}
+      more={(cursor) => loadCalls({ cursor, goalId: calls.goalId })}
+      key={calls.goalId}
       openTask={searchParams.get("task")}
       paper={paper}
-      resultHref={(conversationId) => `/conversation/${conversationId}`}
+      preview={(source) =>
+        callHref({ from: "speaking", source: { ...source, goalId: calls.goalId } })
+      }
+      resultHref={(id) => `/conversation/${id}?from=speaking`}
     />
   );
 }

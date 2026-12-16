@@ -531,7 +531,12 @@ private fun DrawScope.drawValue(
     surface: Color,
     position: Offset,
 ) {
-    drawRect(surface, topLeft = position, size = Size(label.size.width.toFloat(), label.size.height.toFloat()))
+    val inset = CHART_LABEL_GAP.toPx() / 2
+    drawRect(
+        surface,
+        topLeft = position - Offset(inset, 0f),
+        size = Size(label.size.width + 2 * inset, label.size.height.toFloat()),
+    )
     drawText(label, topLeft = position)
 }
 

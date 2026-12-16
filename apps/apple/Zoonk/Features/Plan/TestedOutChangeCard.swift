@@ -17,10 +17,17 @@ struct TestedOutChangeCard: View {
             .typeStyle(.body)
             .accessibilityFocused($restoredFocused)
         } else {
-          Text(PlanChangeWords.skippedSentence(change.lessonsKnown))
-            .typeStyle(.body.weight(.semibold))
-
-          PlanEffectDiff(effect: change.effect, summary: false)
+          let title = Text(PlanChangeWords.skippedSentence(change.lessonsKnown))
+          if let titles = change.skippedLessons {
+            QuietDisclosure(label: title) {
+              ForEach(Array(titles.enumerated()), id: \.offset) { _, title in
+                Text(verbatim: title).typeStyle(.meta).foregroundStyle(.mutedForeground)
+              }
+            }
+          } else {
+            title.typeStyle(.body.weight(.semibold))
+            PlanEffectDiff(effect: change.effect, summary: false)
+          }
 
           if change.canUndo {
             BusyButton(isBusy: isSaving, icon: .undo, action: onUndo) {

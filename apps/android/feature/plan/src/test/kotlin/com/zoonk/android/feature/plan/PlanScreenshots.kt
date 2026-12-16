@@ -30,7 +30,6 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.goalcontent.examSyllabus
 import com.zoonk.android.feature.language.languageProgress
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -281,7 +280,7 @@ class PlanScreenshots {
         val choice =
             ExamChoice(
                 group = group,
-                leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = 24 * take),
+                leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = null),
                 options =
                     options.map {
                         ExamChoiceOptionsInner(
@@ -294,10 +293,16 @@ class PlanScreenshots {
                         )
                     },
                 required = false,
+                section = "Day 1",
                 subjects = emptyList(),
                 take = take,
+                unavailable = if (take == 1L) listOf("French") else null,
             )
-        show(exam = page.copy(plan = page.plan.copy(examChoices = listOf(choice))))
+        val syllabus = examSyllabus()
+        show(
+            exam = page.copy(plan = page.plan.copy(examChoices = listOf(choice))),
+            structure = syllabus.copy(subjects = syllabus.subjects.filterNot { it.name == "Spanish" }),
+        )
         write("plan-$scenario-tablet", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
     }
 
@@ -826,7 +831,7 @@ class PlanScreenshots {
         val plan =
             plan(
                 """
-                "examDate":$DATED,"keepsStudying":false,
+                "examDate":$DATED,"keepsStudying":true,
                 "steering":{"difficultyBias":"harder","lessonsStudied":12,"practiceBias":"balanced","skippedActivities":[]},
                 "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-09-01","lessonsBetween":{"biweekly":30,"weekly":15},"parts":["the essay"]},
                 $EDITOR_CHOICES
@@ -1071,7 +1076,7 @@ class PlanScreenshots {
                         standing =
                             when {
                                 placementTest == LANGUAGE_TEST_RESULT -> {
-                                    Standing.Language(languageProgress(level = "B2+"), callStarter { error("The capture opens no call") })
+                                    Standing.Language(languageProgress(level = "B2+"))
                                 }
 
                                 page.isExam -> {
@@ -1083,7 +1088,7 @@ class PlanScreenshots {
                                 }
 
                                 else -> {
-                                    Standing.Progress(progress(), done = 13, known = 0, total = 46)
+                                    page.plan.numbers.let { Standing.Progress(progress(), it.studied, it.known, it.total) }
                                 }
                             },
                         structure = structure ?: examSyllabus().takeIf { page.isExam },
@@ -1131,7 +1136,8 @@ class PlanScreenshots {
                 """"noticeDay":{"date":"2027-11-07","estimated":false},"over":false}"""
 
         const val NEXT_LEVEL =
-            """{"kind":"level","goalId":"$GOAL","level":"intermediate","startedGoalId":null,"title":"Python"}"""
+            """{"kind":"level","goalId":"$GOAL","level":"intermediate","startedGoalId":null,"title":"Python",""" +
+                """"field":{"brandSlug":"zoonk","courseId":"$CHANGE_ID","courseSlug":"programming","title":"Programming"}}"""
         const val NEXT_AIM = """{"kind":"aim","goalId":"$GOAL","from":"B1","to":"B2"}"""
         const val NEXT_RELATED =
             """{"kind":"related","goalId":"$GOAL","courses":[{"brandSlug":"zoonk","courseId":"$CHANGE_ID","courseSlug":"data-science",""" +

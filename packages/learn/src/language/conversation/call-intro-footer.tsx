@@ -1,27 +1,25 @@
 "use client";
-
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { StatusRegion } from "../../_components/status-region";
-import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
-import { ChallengeCallGate } from "./challenge-call-gate";
-import { CallReason } from "./conversation-parts";
+import { CallReason } from "./call-reason";
 import { loadLiveCallSession } from "./load-live-call-session";
+import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, openCallAudio, openTypedCallAudio } from "./use-call-microphone";
 
-export type CallIntroFooterState = "failed" | "idle" | "plusRequired" | "starting";
+type CallIntroFooterState = "failed" | "idle" | "starting";
 
 /** Long enough for a microphone already allowed to answer without a prompt. */
 const PROMPT_SHOWN_MS = 300;
 
-/** An examiner isn't someone the learner calls, so exams keep "Start call". */
+/** An examiner isn’t someone the learner calls, so exams keep "Start call". */
 function callsCharacter(conversation: Pick<LanguageConversationIntro, "examTask" | "kind">) {
   return !conversation.examTask && conversation.kind !== "speakingMock";
 }
@@ -32,7 +30,7 @@ function preloadLiveCall() {
 
 /**
  * The tap asks for the microphone before anything is reserved: Safari on iOS asks only during a
- * tap, and a call the learner can't speak in shouldn't start on its own.
+ * tap, and a call the learner can’t speak in shouldn’t start on its own.
  */
 function useMicrophoneAsk({
   onAudio,
@@ -45,21 +43,17 @@ function useMicrophoneAsk({
   const attempt = useRef(0);
   const prompting = useTakingLong({ active: ask === "asking", afterMs: PROMPT_SHOWN_MS });
 
-  // Activity runs this when the screen hides too: a prompt answered meanwhile starts nothing.
-  useEffect(
-    () => () => {
-      attempt.current += 1;
-      setAsk("idle");
-    },
-    [],
-  );
+  useCallLeave(() => {
+    attempt.current += 1;
+    setAsk("idle");
+  });
 
   const call = async () => {
     const mine = attempt.current + 1;
     attempt.current = mine;
     setAsk("asking");
     const audio = await openCallAudio();
-    const current = mine === attempt.current;
+    const current = mine === attempt.current && !document.hidden;
 
     if (typeof audio === "string") {
       if (current) {
@@ -79,6 +73,10 @@ function useMicrophoneAsk({
   };
 
   const typeInstead = () => {
+    if (document.hidden) {
+      return;
+    }
+
     attempt.current += 1;
     setAsk("idle");
     onAudio(openTypedCallAudio());
@@ -112,8 +110,8 @@ export function CallIntroFooter({
   const { name } = conversation.character;
   const status = useRef<HTMLDivElement>(null);
 
-  // The message replaces the button the learner pressed: keep their place there, not at the top.
-  useEffect(() => {
+  // Focus the explanation before the frame hands focus from the removed button to the bar.
+  useLayoutEffect(() => {
     if (microphone.problem && document.activeElement === document.body) {
       status.current?.focus();
     }
@@ -131,7 +129,7 @@ export function CallIntroFooter({
         )}
       </StatusRegion>
 
-      {microphone.problem && start !== "plusRequired" ? (
+      {microphone.problem ? (
         <TaskActions>
           <Button
             className="shrink-0"
@@ -157,7 +155,7 @@ export function CallIntroFooter({
   );
 }
 
-/** What stopped the microphone and what to do, for a call's footer or a dropped call's screen. */
+/** What stopped the microphone and what to do, for a call’s footer or a dropped call’s screen. */
 export function useMicrophoneOffWords({
   name,
   problem,
@@ -172,7 +170,7 @@ export function useMicrophoneOffWords({
         text: t(
           "Check that a microphone is connected and no other app is using it, or do this call by typing.",
         ),
-        title: t("We can't use your microphone"),
+        title: t("We can’t use your microphone"),
       }
     : {
         text: t(
@@ -206,22 +204,13 @@ function CallIntroActions({
 }) {
   const t = useExtracted();
 
-  if (start === "plusRequired") {
-    return (
-      <>
-        <ChallengeCallGate form="words" />
-        <SubscribeMainAction />
-      </>
-    );
-  }
-
   const starting = start === "starting";
 
   return (
     <>
       {start === "failed" && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("The call didn't start. Try again in a moment.")}
+          {t("The call didn’t start. Try again in a moment.")}
         </p>
       )}
 

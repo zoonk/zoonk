@@ -5,6 +5,19 @@ import SwiftUI
 struct PatternScreen: View {
   let patternId: String
 
+  private struct Submission: Codable {
+    let answers: [String]
+    let requestId: String
+  }
+
+  private var submissionKey: String { "pattern.unsent.\(patternId)" }
+
+  private var submission: Submission? {
+    UserDefaults.standard.data(forKey: submissionKey).flatMap {
+      try? JSONDecoder().decode(Submission.self, from: $0)
+    }
+  }
+
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.dismiss) private var dismiss
@@ -32,7 +45,7 @@ struct PatternScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let pattern):
@@ -68,7 +81,7 @@ struct PatternScreen: View {
           )
           .typeStyle(.heroTitle)
           Text(
-            "Your recent mistakes were typos, not a rule you're missing. There's nothing to practice.",
+            "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice.",
             tableName: "Practice"
           )
           .foregroundStyle(.mutedForeground)
@@ -111,7 +124,7 @@ struct PatternScreen: View {
                 "Practice done", table: "Practice"),
               detail: result.correct == result.total
                 ? LocalizedStringResource(
-                  "You've got this rule.", table: "Practice")
+                  "You’ve got this rule.", table: "Practice")
                 : nil)
             PracticeResultNumbers(
               correct: result.correct, total: result.total, brainPower: result.brainPower)
@@ -126,7 +139,7 @@ struct PatternScreen: View {
         } wayOn: {
           doneButton
         }
-        .navigationTitle(Text(pattern.title))
+        .taskTitle(Text(pattern.title))
       }
     }
   }
@@ -185,7 +198,7 @@ struct PatternScreen: View {
         BarBand(checked, explain: nil, wholeReason: true) {}
       }
     ) {
-      asked.stimulus
+      PatternStimulus(question: asked, pattern: pattern) { showsRule = true }
     } response: {
       asked.response
     } actions: {
@@ -204,27 +217,13 @@ struct PatternScreen: View {
     .environment(\.answerArrives, true)
     .announcesStatus(checkedQuestion?.announcement)
     .answerSounds(answer: draft, verdict: checkedQuestion?.verdict.sound)
-    .navigationTitle(
-      Text("Mistake pattern", tableName: "Practice")
-    )
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          showsRule = true
-        } label: {
-          Text(
-            "See the rule", tableName: "Practice")
-        }
-      }
-    }
+    .taskTitle(Text(pattern.title))
     .sheet(isPresented: $showsRule) {
       NavigationStack {
         ScrollView {
           PatternRuleView(pattern: pattern).scenePadding()
         }
-        .navigationTitle(
-          Text("The rule", tableName: "Practice")
-        )
+        .navigationTitle(Text(pattern.title))
         .navigationBarTitleDisplayMode(.inline)
         .sheetClose { showsRule = false }
       }
@@ -259,6 +258,18 @@ struct PatternScreen: View {
       let pattern = try await practice.api.pattern(
         token: identity.bearerToken, patternId: patternId)
       guard session.authenticatedSession == identity else { return }
+      if let pending = submission, pending.answers.count == pattern.drill.count,
+        let last = pending.answers.last,
+        let picked = pattern.drill.last?.options.firstIndex(of: last),
+        zip(pending.answers, pattern.drill).allSatisfy({ $1.options.contains($0) })
+      {
+        requestId = pending.requestId
+        picks = pending.answers
+        checked = picked
+        draft = .choice(picked)
+        saveFailures = 1
+        step = .question(pattern.drill.count - 1)
+      }
       load = .loaded(pattern)
     } catch let error as APIError {
       if error == .unauthorized { await session.expire(identity) }
@@ -280,6 +291,9 @@ struct PatternScreen: View {
 
     let answers = picks
     let requestId = requestId
+    if let data = try? JSONEncoder().encode(Submission(answers: answers, requestId: requestId)) {
+      UserDefaults.standard.set(data, forKey: submissionKey)
+    }
 
     switch await practice.write(
       .patternDone,
@@ -289,6 +303,9 @@ struct PatternScreen: View {
       })
     {
     case .done(let result):
+      if submission?.requestId == requestId {
+        UserDefaults.standard.removeObject(forKey: submissionKey)
+      }
       saveFailures = 0
       step = .result(result)
     case .refused, .failed: saveFailures += 1
@@ -335,6 +352,33 @@ struct PatternIntroView: View {
       LessonTextBlocks(pattern.rule)
 
       PatternContrast(contrast: pattern.contrast)
+    }
+  }
+}
+
+private struct PatternStimulus: View {
+  @Environment(\.isPaneSplit) private var isSplit
+
+  let question: PracticeQuestionView
+  let pattern: Components.Schemas.MistakePattern
+  let showRule: () -> Void
+
+  var body: some View {
+    question.stimulus
+      .taskOptions(isShown: !isSplit, label: Text("More options", tableName: "Today")) {
+        Button(action: showRule) {
+          Label {
+            Text("See the rule", tableName: "Practice")
+          } icon: {
+            Image(systemName: "book")
+          }
+        }
+      }
+
+    if isSplit {
+      Divider()
+      SectionLabel(Text("The rule", tableName: "Practice"))
+      PatternRuleView(pattern: pattern)
     }
   }
 }

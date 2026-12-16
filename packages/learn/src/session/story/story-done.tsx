@@ -17,12 +17,12 @@ import { type StoryBeat } from "./story-beats";
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
 
 export const STORY_BUDDY_CLASS =
-  "[--buddy-height:--spacing(60)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]";
+  "[--buddy-height:min(65cqw,15rem)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]";
 
 type DoneFacts = {
   brainPower: number;
   correct: number;
-  marks?: readonly ("partial" | "right" | "wrong")[];
+  marks?: Beat<"done">["marks"];
   mistakesFixed?: number;
   netScore: number | null;
   taskKind: Beat<"done">["taskKind"];
@@ -57,7 +57,13 @@ function useDoneTitle({
 /** In the order given when the result has it; otherwise the right ones first, as a meter. */
 function getAnswerMarks({ correct, marks, total }: DoneFacts): AnswerMark[] {
   if (marks && marks.length > 0) {
-    return marks.map((mark) => (mark === "partial" ? "almost" : mark));
+    return marks.map((mark) => {
+      if (mark === "skipped") {
+        return "done";
+      }
+
+      return mark === "partial" ? "almost" : mark;
+    });
   }
 
   return Array.from({ length: total }, (_, index) => (index < correct ? "right" : "wrong"));

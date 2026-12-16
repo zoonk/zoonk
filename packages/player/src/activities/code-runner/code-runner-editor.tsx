@@ -78,8 +78,8 @@ export function CodeRunnerEditor({
 
   return (
     <div className={cn(ACTIVITY_BOX_CLASS, "flex flex-col gap-2 p-3")}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-muted-foreground font-mono text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-muted-foreground font-mono text-xs wrap-anywhere">
           {fields.fileName ?? PROGRAM_LANGUAGES[language].fileName}
         </p>
         {!isExploring && (
@@ -107,7 +107,7 @@ export function CodeRunnerEditor({
           return (
             <CodeLine
               field={editable.has(number)}
-              indent={canEdit ? 0 : codeIndent(line)}
+              indent={canEdit ? undefined : codeIndent(line)}
               key={number}
               number={number}
               spoken={canEdit ? undefined : spoken.line(line, number)}

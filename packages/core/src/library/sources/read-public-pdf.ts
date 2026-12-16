@@ -4,12 +4,8 @@ import { type PageReading, withPageReadings } from "./_utils/page-readings";
 import { type FetchedDocument } from "./fetch-document";
 import { type ParsedDocument, getMaxTextLength, hashPreviousReading } from "./parse-document";
 import { readPublicFileCopy } from "./public-file-copy";
-import {
-  PDF_CONTENT_TYPE,
-  SOURCE_READ_VERSION,
-  type SourceTopic,
-  hasOwnFreshnessChecks,
-} from "./source-contract";
+import { SOURCE_READ_VERSION, type SourceTopic, hasOwnFreshnessChecks } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 
 export type ReadScan = (input: {
   bytes: Uint8Array;

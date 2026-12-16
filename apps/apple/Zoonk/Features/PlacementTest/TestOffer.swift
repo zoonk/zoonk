@@ -1,5 +1,13 @@
 import SwiftUI
 
+struct PreviousSetupAnswer {
+  let action: @MainActor () -> Void
+}
+
+extension EnvironmentValues {
+  @Entry var previousSetupAnswer: PreviousSetupAnswer?
+}
+
 /// One way to start: a test with its size and time, or the first lesson by its name.
 struct TestOfferCard: Equatable {
   let id: AnalyticsEvent.TestRow
@@ -30,6 +38,7 @@ struct TestOffer: View {
   var onNotNow: (() -> Void)?
   let onStart: (AnalyticsEvent.TestRow) -> Void
 
+  @Environment(\.previousSetupAnswer) private var previousAnswer
   @State private var picked: AnalyticsEvent.TestRow?
   @State private var offered = false
   /// Each card's own height, so every card takes the tallest and they read as a pair.
@@ -39,6 +48,17 @@ struct TestOffer: View {
     let picked = self.picked ?? preselected
 
     ZoonkList {
+      if let previousAnswer {
+        Button(action: previousAnswer.action) {
+          Label {
+            Text("Your answers", tableName: "Plan")
+          } icon: {
+            Image(systemName: "chevron.backward")
+          }
+        }
+        .disabled(isSaving)
+        .listRowBackground(Color.clear)
+      }
       StepHeader(title: title, description: description)
 
       Section {
@@ -58,9 +78,8 @@ struct TestOffer: View {
             TestOfferCardView(card: card, isPicked: false, picks: false)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .listRowInsets(.vertical, 4)
+        .rowInsets(.all, 4)
       }
       .locksWhileSaving()
     }
@@ -71,6 +90,7 @@ struct TestOffer: View {
         onContinue: { onStart(picked) }, onSkip: onNotNow)
     }
     .onboardingColumn()
+    .testTop(.open)
     .environment(\.isSavingAnswer, isSaving)
     .onAppear {
       guard !offered else { return }
@@ -122,7 +142,7 @@ private struct TestOfferCardView: View {
       }
 
       if let minutes = card.minutes {
-        BigQuantity(studyDuration(minutes: minutes))
+        BigQuantity(studyDuration(minutes: minutes), style: .readout)
           .fixedSize()
       }
 
@@ -152,7 +172,7 @@ private struct TestOfferCardView: View {
 /// The words every placement test's screens share, from main's copy deck.
 enum TestCopy {
   static let saveFailure = LocalizedStringResource(
-    "That didn't save. Try again.", table: "Onboarding", comment: "A change couldn't be saved")
+    "That didn’t save. Try again.", table: "Onboarding", comment: "A change couldn't be saved")
 
   static let start = LocalizedStringResource(
     "Start", table: "Onboarding", comment: "[start-button] Starts the test the learner picked")
@@ -184,7 +204,7 @@ enum TestCopy {
     "Leave the test?", table: "Onboarding", comment: "Title of the sheet behind a test's ✕")
 
   static let stopKeepsAnswered = LocalizedStringResource(
-    "If you stop now, questions you haven't answered won't count.", table: "Onboarding",
+    "If you stop now, questions you haven’t answered won’t count.", table: "Onboarding",
     comment: "Under the title of the sheet behind a test's ✕")
 
   static let startLesson = LocalizedStringResource(
@@ -195,6 +215,10 @@ enum TestCopy {
     "leaveTestResult", defaultValue: "Done", table: "Onboarding",
     comment: "[button] Leaves a test's result")
 
+  static let resultReady = LocalizedStringResource("Your test result is ready", table: "Onboarding")
+  static let resume = LocalizedStringResource("Continue your test", table: "Onboarding")
+  static let seeResult = LocalizedStringResource("See your result", table: "FocusTest")
+
   static let answersSaved = LocalizedStringResource(
     "Your answers are saved", table: "Onboarding")
 
@@ -202,15 +226,9 @@ enum TestCopy {
     "Up next", table: "Onboarding", comment: "Over the lesson the plan goes on with")
 
   static let cantListen = LocalizedStringResource(
-    "Can't listen now", table: "Onboarding",
+    "Skip listening", table: "Onboarding",
     comment:
       "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test."
-  )
-
-  static let testAgainLater = LocalizedStringResource(
-    "You can take the test again later, from your plan.", table: "Onboarding",
-    comment:
-      "On a level test's result when listening wasn't tested, such as after the learner said they can't listen now."
   )
 
   static let notTested = LocalizedStringResource(
@@ -238,7 +256,7 @@ enum TestCopy {
 
   static func question(_ number: Int, of total: Int) -> String {
     String(
-      localized: "Question \(number) of \(total)", table: "Onboarding")
+      localized: "Question \(number) of up to \(total)", table: "Onboarding")
   }
 
   /// A test's card: the most it asks, and how long it takes as the card's readout.

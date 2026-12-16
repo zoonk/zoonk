@@ -7,6 +7,7 @@
   "plan_activity_vocabulary": "0f38df13d340245d91076818644fcb88a9bd855db016acf91cebdf09a0c21423",
   "plan_activity_writing": "f8880c48c8fd7d82e0d1e798904f738ff43e39e9338e55e1a297dc920c231572",
   "plan_add_exam_date": "0dbc2877b7b149c13d0dc6b2f9441d46455413d6eecf7270199e318c00dcce36",
+  "plan_add_lessons": "ddf61500354903397c9eba6d40c289c08d599a34e9d116b805cc027405eb5cd2",
   "plan_adjust_plan": "b345524c6fca7ee6a9858cd201d8c8aeefaa8e82756fd7262b7c3e0b60c60207",
   "plan_all_prerequisites": "0afefd6c297f9a1ef12c5bfcff06e023f12e89dd8de656d43eeae09eb590da77",
   "plan_apply": "0070391111ee7ebce79abfb3ac1dc9350b85aa0829d81cffeb168431c1244e97",
@@ -22,13 +23,13 @@
   "plan_ask_conversation_focus": "7d6d68352e609757a2da8eee5e5e6243775bcdfbdf83f97d144414a9c664390f",
   "plan_ask_easier": "38eb8d576aece808e7c866b23d7d22c31f76b8a76c79b73b801e9fa5818abe43",
   "plan_ask_end_at_exam": "edbf6c4e8ae425c743c4f908561f8c360ef54b3a1bc53000ac864403877935de",
-  "plan_ask_exam_date": "097c42b3369dba0ec386f5003d9fe3bdd6e5a251a4686ab83196b11d2549c4df",
+  "plan_ask_exam_date": "a47d60c99ab15d753b70c5cdba514536135f59e55a27d1822ca1c57593f711bf",
   "plan_ask_exam_date_around": "113bf773540a9f9fab6ae4e29d9cf42d8215b8ea4b8c32dc62bd3e979d6bc35c",
   "plan_ask_focus": "50116dd9fe23632901159d068dd37fe5e32c34f878f87e83743b45d22ad27dfb",
   "plan_ask_from_basics": "f5399eb87de4b60ba8e66b5c9766548ef88fddb4ea3414e7e9c260e66c5fd309",
   "plan_ask_harder": "37d33a8496d0aa8f897a6a334e80d77bb41fbe2749c3539bddb9214bc4521ed3",
   "plan_ask_keep_studying": "96335c47c012bf188e667ebebc0d053a54f7000d2f81e6cb1f0e58184ca9006d",
-  "plan_ask_less_time": "ebd2f59e2474c5acfcd068f21c4b20b2f851666af04cdccb2e7719a2fd47c356",
+  "plan_ask_later": "c4c5f53092ed1963a85a3e5a2a7cc95096a9b33f3e75d11cf203fae099219bb0",
   "plan_ask_lessons_everyone": "18498ae9353b8ef5ca30a03b7b2e27ec6b547e3b0e169d30284840ef9edfea58",
   "plan_ask_lessons_professionals": "ff3fe6c03c95a284175a28c6157dfd92f81920ca2967c2342bee002164e4db2a",
   "plan_ask_more_explanation": "177d326cce530ddb52a2b57d48e7f1020035bd47e37f3f330bbb28ab24d0ee5a",
@@ -42,8 +43,8 @@
   "plan_ask_skip_areas": "b60d3da6e842598fb3fff26e697dda678655c6267ef73c6146d9d57e3b77f81d",
   "plan_ask_skip_basics": "2650de6fd43adbaa8bb0daf85e692f276aca83d65780c56ac7a39bd5f292cd61",
   "plan_ask_usual_difficulty": "1b780d977e30f7a54401b73cd1d5156ae48276c64cac8c56102ee520197d787a",
-  "plan_audience_general_detail": "e0033b233c7017f06b1e1b7f0b7b30aaabef91e85ffb0382b13bd08dded72917",
-  "plan_audience_practitioner_detail": "14ee3fd2c74ac0dc720610c454ab9791778aa1f8bf180810b146f6701144c6b5",
+  "plan_audience_general_detail": "2d35ec62104c61bcce130bc0a882cd2d813f6e344e597fb3f4b8dde694c0bd36",
+  "plan_audience_practitioner_detail": "eda00fd109edbef871091180060a9388fd6b0d4faf8740f0f339e4d3996f7376",
   "plan_audience_section": "7d87122d36d2fa786caaec111c3a0a7d7db03d2a723e6ec0b4bc7f1acdeb9d98",
   "plan_base_deep": "c4d2035b505e403e77da4c9fbebc5786aef99d4a98a8982edcbe6c6103c74404",
   "plan_base_essential": "bb57be83ef21637e222ff225225b10cff20400f91445cdcb5192f4a2b14ca1be",
@@ -52,7 +53,6 @@
   "plan_base_skip": "a047574b2ad9bb4f9f0abb215a15a890e351240b9ce0fd3d342d88fb5599c765",
   "plan_base_studied": "ca926548b7445461cfb3d4b17c675c552ba669112b41a4aa0d0a262e00453857",
   "plan_base_studied_name": "1f16b97f718a37b4a4bcf7b69ea55116a24fd090230524cfaf9b2154d65fa46e",
-  "plan_building_description": "63c8af69caac561b07ccd53e942f809e7f3aefb0bd10f94954410a50bd11c88e",
   "plan_building_eyebrow": "f390602375254d8d6ce4a249abbe0a21d0155c4cdb61c0e32874b78efa2caaa6",
   "plan_cadence_final_weeks": "08a166247b56beb412db340ba00aa8c49a6a9aa05a5cdb4c73f272a321d52661",
   "plan_cadence_lessons": "dc4de052152d72032552ffb6c056a17b7d2fade577c33534d3ea640ee2a18b7f",
@@ -61,11 +61,12 @@
   "plan_challenge_won": "8242ea9396f7409e4736f4f963f1620ad1a8f7d5d9c4c39338a8c5f1b5a55061",
   "plan_change_activities_back": "fcb79b8639b613f3704ddd2ddc62dbba47ee3210374e920a6a32ac2a9234c2ba",
   "plan_change_activities_left_out": "eb43be16427d5d4c89ad7b700093f26c3fcff7759d2c3e357c670abad387b9f5",
+  "plan_change_after_official_date": "f447ff736a71f2ffe6daf449b39c9ab37c2114679efccf3c980721123db7fc7e",
   "plan_change_aim": "d2bf23cde403108ee0a11f16ef00ef35b695a256f5f3e9105b854734b3261628",
   "plan_change_area_from_basics": "754a14033c4ba2aa39a6bd52ec1e4599cc22e6632272e9c314396f44a825d180",
-  "plan_change_area_left_out": "4e781418da22393c339ba45246afd6b6ba339b7ee6a1cc68eeba56327abcbff9",
+  "plan_change_area_left_out": "8bd85ac70fbee835690274e96bc9f8a06db31c3df6d66bfb2e6d1c5974c05773",
   "plan_change_areas_from_basics": "8ea5f679ea24892ecdbf1ec3af13d8d93aa215c03aee007268913fd7b6186466",
-  "plan_change_areas_left_out_many": "05f6fd4f1735f2234598f107872387b8dc818a5a3289bbe1e2c2b63603a3f9c2",
+  "plan_change_areas_left_out_many": "b2cc4d06cd2653327094e1d13b754df5e403535743d8f27c2160c074f78749a6",
   "plan_change_balanced_focus": "b17f2a135d6607b6a3d2a7c76656fd324ee911f6df84624d18d197e626d54ad6",
   "plan_change_bases": "f7b6ed5fe37512cc5c20d4cf717bb6c82e16745ef4e76ab4e3ac3cf631da7d18",
   "plan_change_bases_deep": "d96f0b33e0a3f4624343ae21244e1fc155c543f6849d04e5f4cbbb13694e04d1",
@@ -79,21 +80,19 @@
   "plan_change_exam_choice": "4308bd43d3ff6df7bd8b4d8157c52b4ce48645187d3bd0ceb83dbfb5e47f4dc2",
   "plan_change_exam_date": "be2f1efbe09c0febde3c4bd40bc685b20bb0ef0af4411a525cccc6b9a6f07c72",
   "plan_change_extras_added": "73f48543be7f07e66703d125471d6f7f27a4dd69fcf07127ceddd26f88be5fc4",
-  "plan_change_extras_removed": "bf6c9970268df6457d0099cac927b1409ffc3ccb4d7df2000c4b6fcb03a30c28",
-  "plan_change_focus_test": "3027afc8ad55e0133300dcd6a9853abb2e6519ff245af7048055d7e8e6833fa9",
-  "plan_change_follows_guide": "039b5b26c2081fe5aa8880fe7bb6d401e59acff32d3cb2da34975a33987aec15",
-  "plan_change_from_now_on": "3f22c9e3d261bb4658a6604d3447ad8db7c461ebadd0fe1d76c421ed95dc9229",
+  "plan_change_extras_removed": "a8bfccc583100b154aadd52ae01d3dc67f4451a5bb71eed5eb2579b9074d5956",
+  "plan_change_focus_test": "b054c807007651cb8c078442ca24c479fad0626621c0c23dae6f4198b2a45537",
+  "plan_change_follows_guide": "56231952dec8d8f31ceb828fbaad8003231b06f960a9141a7b657938b78caf7d",
   "plan_change_full_course": "9eda7fe0406da569029ec895a4a8f8e4463b88dd4db15a744620f5915e94ac75",
   "plan_change_harder": "7d9a13c666cb6e457d30d54a07081b2936595a22ddbdec63b120c6258339f6cb",
   "plan_change_keep_official_date": "f098867becf81166949f477acdf631d759a0c07a4e4e19a7d7357950e571d039",
-  "plan_change_less_time_for": "c6fadc923f22cf7d70757c1bab9b2caf91a0c3885cccef5fc9af34e0019ce888",
+  "plan_change_later": "051b10592119d181bea43927b326f8ade8e6733a9e18db34c92794a416b3a29e",
   "plan_change_lessons_everyone": "08e17b54b772f1522b537ed26bb619226ed2a420de5c5b2bf91e8366eb577210",
   "plan_change_lessons_professionals": "209717a13b12e053cd95297e25e5ccffc8956320e472691d5977c413d58110fe",
-  "plan_change_likely_date": "60d56f145adca24825591fbd099067733738d335da167c8192295d113983da56",
+  "plan_change_likely_date": "42bdbd7b8e7af572777d21df46ab8ca38cce6c613ffbd3b2e32b972eeda84c24",
   "plan_change_more_explanation": "8bf98dedfd76c68f84bc2b117662176d564297837e0930f59c3c7cd96f1eb35e",
   "plan_change_more_practice": "84273b0f368584b08058db0ff954f0c35bb60181b0338d185d243b7ca48df698",
   "plan_change_more_time_for": "dd37e785c16f1b866ae65fcd46873cf0c36bd51b1e8d8b5c0757b5b3da0eb915",
-  "plan_change_names_and_more": "9338a6fec33bb36d8942d4ba4bf0168e60e67bfb16a9ce2668805fdb10c5e48f",
   "plan_change_names_and_more_topics": "25db3e028da02a7258e1191f0cab7574d060a81cf52f3de3d2e467631f424702",
   "plan_change_no_focus": "6abea9d332f6c86a79c9b0751ff7c143d06e5066f9ec65d990aa1ec03b1da240",
   "plan_change_notice_says": "e3f02a654ed2416dceccfc05bc8589fd8ca9960ac1a9d1507673f1a4be6b0e5b",
@@ -103,8 +102,8 @@
   "plan_change_skipped_and_back": "b93efbefda6cc06cf751ec43da3df46c6878ef7b13e56e151b381bc3a5b29d87",
   "plan_change_start_past_basics": "92453e8ba8f703b3e56840a5853a409514d2b36fd7d1229b13753b45297e7a32",
   "plan_change_tested_out": "620e2f949bad6e7cb30c3b5f5e24d23c74f411c3a96d8179c28ab6710774bd2d",
-  "plan_change_tool_have": "d7e62afa4e8c94450252f576463376d7f4181d78f52a8154a84e364644c7bf98",
-  "plan_change_tool_none": "0efb0f44a7018ee1b5313ab6f6c5c8a8d1af431da596a1fdaa37853b7fc70f70",
+  "plan_change_tool_have": "8f95d372ff0ed317bf1bc45346d82f7a2e805f911096f64c3f7eb7d6ac6d3c10",
+  "plan_change_tool_none": "29bdc93daa8490b9c79652e112da6b2c96dbbfb6002145fd6188ca1586f648d7",
   "plan_change_tool_setup": "cefa85cfe262092f1bdaf367b920e4046393297488796b85ac8c9c701267a057",
   "plan_change_topic_added": "2174cb97effb62b89df64b71477ea90ea21821657c29d9ef4ae3e299257cc4f4",
   "plan_change_topics_added": "984b340283de9d0625677021860cc8d1c4fcaa0b9ff356eb23de39837e80809d",
@@ -113,14 +112,14 @@
   "plan_change_writing_biweekly": "06d16efc5d82d5dcb5395619e930763b29ce6da91ca7854c44ad9c3905ef2097",
   "plan_change_writing_final_weeks": "6a3a81fcc7af65fb4ee8db9a0fdd704ce1f8f832887565b1bf1e71ab4ac93f7d",
   "plan_change_writing_weekly": "3698772bb830faa1866bfc1759eb53c3d3566dc57d56c5a06574694d9649657a",
-  "plan_check_failed": "bf84f55e77ce3a73243c1431b68109e85db85467e98d8780d8d96bb7f3b27028",
+  "plan_check_failed": "73f160a59067f64ccfd316b39b8dd2fcffb7dd6466c38cecf57e30f29d63b813",
   "plan_checking_changes": "40d8014cc20eaba54b3e284287df11e5c35d53014ea42fe7eaf6332161a48027",
   "plan_choice_change": "7950db0b573e6df83f00092483510f9cd1d6af6b7591cf0ba2ec2a15425cd81b",
   "plan_choice_picked": "23e3cf07e62ad2962b76952f52e69de90f44f3547496eb454fb6b370a488c9fa",
   "plan_choose": "98f12ce043134f99ab12e19fcbd1c2de6e7b7614a9c8fe2c666a3adb61e678e8",
   "plan_choose_by_subject": "baf2e15cdb8c810f458506dd72878e0cc7f24e7ae13373cba436ed5284e2a517",
   "plan_continue": "176f40366887e5c945acac71db7f547be9e0f16e2dddd423778060d5c11a5e84",
-  "plan_couldnt_check_changes": "51da43dea568f3fb4d542991863960fe1050fd1866f13063f12f4cb13bdf8d63",
+  "plan_couldnt_check_changes": "3b9e154c9f874b02a8a6da9ea9c97ecbe2b00476e87e0afa68aba1a8aa884635",
   "plan_course_complete": "37b09c86d5aeb82d2ca3564a77870b96e84b6c70f940fe7c1babf0baaf72dd22",
   "plan_date_estimate": "461a95866e0833f79cfe17676c81c516c94c32362fe681793491062027a53d04",
   "plan_date_estimate_spoken": "8252c831fba8ca789fdde2b4bfbfa29879b3ebf7f61d2079c70cab5b4fa2a4bd",
@@ -134,11 +133,14 @@
   "plan_done_of_total": "282084892ac796a4cdd1bb48428ff8f64a09e45112d88035abf22728aaabc79b",
   "plan_done_suffix": "e67b3cfa16d73598f7aaf8dcbf12468be7ddc35ca7bbe175e88fbf5755d38913",
   "plan_editor_close": "201f8542ee92dd47c968891ad94af540683b3e76b6dfdce9dc53bdeaf47c3bc3",
-  "plan_effect_audience_general": "d4e9b7e9cf4787c486f19e89616dd61e476a9efc00a55079c4ced76025c88399",
-  "plan_effect_audience_practitioner": "455aa5c0a45b0ae424c45804f1283beb8fbb14f2d677cf80b925e828396217ae",
+  "plan_effect_audience_general": "6bc945c8b746df91abb0319cd40f7b813ded868cd045d766a40399c2e6f3de5d",
+  "plan_effect_audience_practitioner": "d0ab505a2cdec3f4b001a840c994ce32fa0c36bd6b5a84d46c67288fc2a6ef14",
   "plan_effect_lessons_added": "173e1e2b9e662e52a44ebf8eeb9aae10b9dc8f51332e0b62eed3ccc8e134e813",
   "plan_effect_lessons_removed": "eac38f9a27d726d7046d63c3dbe4c6c4b6967f448c52d589a7c42b1185aefe68",
-  "plan_effect_numbers_different": "4f234499719ac7f09014f5999f85dac7aa36c66a04db36db8d63b3c1f4b78957",
+  "plan_effect_numbers_different": "be30903fc3d0241dea3cf1d083ba040fdd04caf5ec9c091266fc0c4fdf3e92a8",
+  "plan_end_of_chapter": "92e79ee370cc854fa5685febe35c28e062f95ec0655c21f060f7bbaa0db13800",
+  "plan_end_of_plan": "de01dac511dcedcfa2a22ec2a795e3f77d21b09a94fd4dd5ed564b4ce9a7bdca",
+  "plan_end_of_unit": "f89795c18fde88a67e81fd48b64bcce37e4aeae5e3ee42a45f00ed5f0a2c1326",
   "plan_estimate_based_on": "f39657c5b892bebefbf7fd7fa43cf17b6585cb18160adf8ef66ebe74ec5f5e48",
   "plan_estimate_based_on_last": "9a84f00f05c74328076349e2458e239aff2e9911838f181955099513493110eb",
   "plan_estimate_based_on_reviews": "cd65fa14c4b8e2c8972e9170b591649984f95567250ffe5ef1c7dc9a637ced61",
@@ -151,12 +153,13 @@
   "plan_exam_date_not_set": "4bd7c80ef07f30d46351b871b874944e32deb643c00780f07fef3ea02fbfe419",
   "plan_exam_day_about": "9625080306f20df5230f9c43d35032ba36c66cb7301f31056bf8ba4a584bf2c7",
   "plan_exam_day_on": "63b3e50da406262d769117b94852a7760a5d43c8808ffbbcfeb034f47e216340",
+  "plan_exam_replace_subject": "ae49217e23d53cde0bc16c307ef168725d7d9ed7953d9cb940dae8992f724e07",
   "plan_extra_offer_title": "d41a8600d30e4dc089147b74afa439e37483e15543e2646b2cad7a0a4258f7c8",
   "plan_far_explain": "4fa8d9604911e58c759385e8d2a3fced259ad089fb0c058afe5e2fefd5d83ee5",
   "plan_far_lessons": "3a0850df7b73a26118e051fc1531f03a16ebf35664f64f37ec9da9063569a6df",
   "plan_far_nothing_left": "f0f365039a4f5cf57c8342b6a889ecd595840c6a73fef70f0e9fc3dd74537f5e",
   "plan_far_see_lessons": "81d91d627e3bf5ce152a7020884ed1f95304452071028531cca176e69657dc21",
-  "plan_far_unreachable": "fcbb4c7a32f344e8718b08843080d9b42ac1ca7f88a4c37020abbeb36260f36f",
+  "plan_far_unreachable": "3beaa8fae4007f6fa577d470093bd15ae4adfb934bf3704fa8bc788b4f72c0fe",
   "plan_far_writing": "d4513ff3fdd07d65496b4d7a60f9e771a04c1a350af4ca67d00dcb1e415839fa",
   "plan_finished_title": "aa23e371dbd211401546eb5d41cd652a10d4480cafff139d69f34de21a82d3a2",
   "plan_focus_already_in": "6d6f725b6cf32eaf0e6f59841c001c1a0952dd884be4817d4d71d1d5fa803449",
@@ -171,21 +174,22 @@
   "plan_full_course": "07d9f9670334a535868a19cd1170f8c7a86232758359f827b792c939a0055274",
   "plan_full_course_switch": "8b66f991102d00d0a31ff2a9cfcb4f63182f4c52b7d298e4edc2c3c66449410e",
   "plan_full_mocks": "5f29f28e4bf3f937722c3816d1acd98c99ed07aca10ec5e756372ba20b2d6f41",
-  "plan_goal_limit_reached": "246ae51803ae2ea2f38bf11e49230526b1ce90069a47920ca611cc88cb59e089",
+  "plan_goal_limit_reached": "83de61d322f85d4fd8bef12faad71fbb634324940c7a0ca149d1a15718f5e5f3",
   "plan_going_deeper": "875989b35b60c7f58e03360ba53a4d7a8349de2d7aef9462c8e24622f4c691ce",
-  "plan_how_calculated": "7ce829a1b2d889ac1956707e436377b146de370982785cede27a5adbbbb3e66f",
+  "plan_how_calculated": "d35538a8fbf169b3d14bb4b642e443c146d3a03726f007e47cc50df3f1712bac",
   "plan_in_progress_suffix": "643355dcebd60308bacbba90e8ad9960fe3e52b7243c7b2006e77842569fb2d5",
   "plan_keep_studying": "8886bf31b84c648c8f910574f29889d9af073db71149bf9f6a844f8da699118f",
   "plan_lesson_count": "0bd35e09b3d56c12af4c69d87581bbe7f2a341acdb22d60f79a94b95eb353fc5",
   "plan_lessons": "b3c5878d231409800298e7e37dfcb5f2c3a3b8df01b0308493b8666f4192ef08",
+  "plan_lessons_added": "fbc8650b7383811cf14998a9ad330e2322144e9a84568d68a2adbba04f5a46df",
   "plan_lessons_done_of": "38b1e5994bd4b0dca6e1deda3c6018affe74764aa6eb94edadf1f2dadf2a4494",
   "plan_lessons_of": "d6a9eb3b1615a9459a32b081b8d34656eb2db543f4fdafa95aafdf46ac7e0d81",
   "plan_lessons_on_the_way": "a7eef1be32d2f1818a4a63c911ba1f3b4aa065f6ee503174538638db8ce458c9",
   "plan_lessons_to_redo": "f0daa22921fe4656bc3465e38a124aa449796baeececfb55ff66dd102cb54eb4",
   "plan_level_complete": "30d1782ed9aa2010b41687a355f0579da1a2fae1e7303331f7e5213008a798a9",
-  "plan_measure_mock_exam": "3a1b44d246ae6693ba3ace1b577f4c9aeca7f69ed2f3678bc688362791c88a4a",
-  "plan_measure_progress": "2e5fcacc833848ec469628a8793734749acecce45f557909956fb6444c3a18fa",
-  "plan_measure_review_once": "328fb9bb7b16395e4252e2239329899fa8d3b3c8dbc7f1e5dfb78595818c57e0",
+  "plan_measure_mock_exam": "991620cf28a04f123a49e7df13cf6a0fd8b2ae32328f7afaa6679f234fbf14d7",
+  "plan_measure_progress": "e1382b093d2b58c5fca09d15b27499957e950f41a940867199dc2090c10f34e4",
+  "plan_measure_review_once": "241da96b451b5a1996eadb5117fd5cecaab836a97d590d7fb55f28a2c3ce1cf8",
   "plan_mind_maps": "0acc3eb1a25adafb0ffe6d8f85ceaa854f953f80a43695e4a00257283eb8ce1b",
   "plan_mock_exams": "8c2c0a483ecf3ac90558744531c223b1f5bb3b497e1f8223abc0c6eb51029276",
   "plan_mocks_taken": "6ba2f2c543ccd4bd2786ae4014856f23b399d543916285b5d47d2a9060247844",
@@ -200,13 +204,12 @@
   "plan_next_keep_going": "c4e859f37aa59c3727b11e048e8f20e7a628c1663f9114fb5a37062bb32a2825",
   "plan_next_past_share": "4f85bacea30f837b2af423d00de97ee4ba46aeda1f143d88f0103fec53f73ad9",
   "plan_next_review_every_topic": "db7b9797d96bef3e6c8c1be0f5c4398d1389c14de6398b33bfb298c2c846ff22",
-  "plan_next_review_forgetting": "472b9e9c22bdceff7d0232a47a4cf408054a62a6f8f39975b0cb28de948ac9f0",
+  "plan_next_review_forgetting": "acc7451c53b9ed8024725a825325a9495e24d6cafe5041ddeb62b4f28bf8e7b8",
   "plan_next_topics_count_most": "993fd38abda727307a0b3c8a90fe28a6befe8255a746f27230b153aa9289d39a",
   "plan_next_topics_in_reviews": "115ff8b458bc2ccc448d23d5f83c740c558f56ac75c5caeee33252d8f57a80ea",
-  "plan_no_goal_description": "640fb1bb6c3fc40bc46a9edb2b50c8731fcd94bbdbcadbe191471b6ce0e92f5b",
+  "plan_no_goal_description": "4f5656c7b4fc24c1399ebd8e2f61884eb06b326ce073a73f4b70bf23a6abdc1b",
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
-  "plan_not_yet": "ba449d2bef832d36c1ddaf0ec35ea15d178031a458d39945b004d03a1407d208",
   "plan_nothing_planned_until_resume": "1e05571e0cb22cfbff285c94fad39f052e3ed27e5c722af8e81e59bf9e26bccd",
   "plan_options": "28ccaa73a83f60b4ca956808cf2d2c806638026d68f3789dc15d2b88baac8311",
   "plan_outside_not_ready": "a4858cb7683d5719b3c1157f73490fb248a48e5a6e02d3da7196299b5964bd98",
@@ -237,18 +240,17 @@
   "plan_reviews_of_every_topic": "87be429796eea7f9b9712cf5ccbde49e2cd640d7ff8a88274d35d369cc2d81e4",
   "plan_right_answers": "85602fc3f72225a49f78ef3de7f4b4c8b40eac33a6b367c5a9ae021707b25456",
   "plan_save": "7909f950b5d1fbf8b94cb3f8743393a2d71edfdeadf2f53847828fe6068ef6bc",
-  "plan_save_failed": "502191f2fc8a3574319acef17a6324d5520bba294a53d96da558eee9c85f9da4",
+  "plan_save_failed": "ebf9ce0ad400dc777e06afed3f2da1288b4f4704c3f4807959b9bdba2bffa633",
   "plan_score_band": "891c2e4b650e74bb0cb0d734b78a5bc239d97ddd03b821216d633b9751637411",
   "plan_score_band_range": "8686820e64c53d31f3331bad4fa6efad4b5133416be303b4bdda8c61ab42aec3",
   "plan_score_percent": "f375d3e5e4f46e2f168b5380677899195df22b84a0c40d878981d3242c7cca56",
   "plan_score_percent_range": "ba7368eee6be76b5ddc4cb0d665dea02479b270afe32f15d1fcd3a1808613b96",
   "plan_score_range": "10f490ea9650ce0084bab97225bf25d20fd6e733e44b8de6a62d13d0416e8ed2",
-  "plan_setup_left_description": "78669696d74d7b06962c9e4db0f0acc90e04f09b00e919414811a8970229cfcb",
+  "plan_setup_left_description": "8946788741c29e94487e3a739aad2e3244a70cb6a04d688f8adb707010670104",
   "plan_setup_left_title": "1e7bbd8b2fa4df4928ec35440d36374ad051319eaa6b8a378222460213f55d35",
   "plan_share": "6958a00eb6e10b9f94613ed1447c37c2dff962220916bb64047c65b1fdc185f7",
   "plan_sheet_done": "6490221ea6ad0fffe1a07b0369cfbfb113037fcac4189252d9a8b42c9449138f",
   "plan_short_mocks": "f3405158d333b521a2f5aeaf603143f672fef5beef4f1b17a0bdf56ed658e284",
-  "plan_short_mocks_combined": "9d63c4ebf7be112e66d7b95f469223119376af9e744a6aa49e951b4d400a6bbf",
   "plan_short_mocks_count": "d561b019ebeb1ba70d2a8091611fc256c356d92b9f2b176d1f62b7f44e309bdc",
   "plan_show_fewer_chapters": "4f504d1bb98609708c58dbe292d0587951fa36e7792fc28b3cd5d2f606ccfe0b",
   "plan_show_fewer_units": "9645b15eabf2164111069432c14229b5206976fb64739936a6afec2528a92a85",
@@ -260,9 +262,7 @@
   "plan_still_first_challenge": "9a553245efc968f5694886dc819aa556d9c33d93bf0178ecccb6822cee3a07e6",
   "plan_still_first_mock": "191be5b6a198ffd87b80b30e6b2315625f567948cdcd1e8c72cd53130e885c28",
   "plan_study_progress": "0575e462fcf40b44b531ab4228d0b852fb6901b6155eacf9a2c44b8de5012e1d",
-  "plan_suggestion_next": "5b60d254b8adef5f63f045aa526a9d7c0338a3bb90cefcfb629ccecf78190751",
-  "plan_suggestion_position": "b1ac6683c4402168b302a5215189a67aab114c3a5e795d134b957079ffd1925e",
-  "plan_suggestion_previous": "84b0df4b06f2169a156e76af3de03514816ab8b791a7e8b67ebe40da2052cce9",
+  "plan_suggestion_more": "370bb9ee75cef2dd0c3c5e8354e92f4fa9b81f64918da509e121d31b91be1f06",
   "plan_system_phone": "7e3b38a90abcfedcb41c48c409b38710bcdb4ddcd592e128ffcaffe4fe32deac",
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
@@ -272,29 +272,27 @@
   "plan_tool_device": "360621849b6ce9911bdb55ce016a5050ea97118a6e7f358800ff4efc657ee776",
   "plan_tool_examples_only": "f8c2f53b3be569b516b1244fe60f77e76566613ba1331e0f918f407e0c8b082e",
   "plan_tool_have": "b395aff6247a1e6fd3a06841cc926b9c060da422a5220e5d86ea85f7605a2054",
-  "plan_tool_have_description": "bbd0a64a31b5b66bea61438eb71a710c14daf562a291ea4d0f06a6e1da273de8",
+  "plan_tool_have_description": "f1e4a310228ec8b976bec150a6e2da30e1643528447056cb749b75f2aa31eb57",
   "plan_tool_have_it": "b41d5d1f8b618a8ff03306359158aaffeeff130dbf1b45ac2982a64e55374990",
   "plan_tool_have_question": "6840447c8ec2bb590f89d510c86b5b3f36a541cb512cca495985dd689284529a",
   "plan_tool_needed": "ed78720dc4d2b50865f6e9035d713aacc41436661fbf07c89afa77197ce74981",
-  "plan_tool_none_description": "0197641ed6f791561a6ab3cc978e1a5da0bbf03b1a85953c0a9ddbe140965baa",
+  "plan_tool_none_description": "3219278c4f39ede6c77087e6d81e4480f57bf5a0d7062ed347ed40e1d966f0df",
   "plan_tool_optional": "42e3657ecffa941a098a3d44301baa603f06d47624340361fd7e418f84257cc1",
-  "plan_tool_setup": "212c29446806bd4b6a74991e61fd3d5cd36cfa84b04034ecb1ff6939c3881139",
+  "plan_tool_setup": "540ba3c8fb16f6348d5ffab15bbacfb4ec8475d204450d8d6e4b7192219729b2",
   "plan_tool_setup_description": "26754961b49368f8dfd35ff855b25c172e272d6dbe762664a508953342ed3c91",
   "plan_tool_setup_first": "3eed692cce76b890abd6987cc2fccc55cc3faab3a2991fd8fb6d648436be1b8f",
   "plan_tool_setup_for": "bd3376b587c41aacd16081e31d5156088564f44d65aff30d56926bc0b161b8f2",
-  "plan_tool_updates_when_ready": "4c6864ec12d614c47b1b09a81c4f6072b2b3153e784693ac4b363674839487ff",
-  "plan_tool_wont_use": "a5500b67cc55bb990926711912b0426599e377cde526d845b67916ed1ff07bf1",
+  "plan_tool_updates_when_ready": "783236fd0500baeeb62ded05999f5cdd91180844b89486f23cd909b2a31f50c0",
+  "plan_tool_wont_use": "4577447fcfdbe336bf38feafee0e6855d5c6397a5e8e89684028b14f4e52c49b",
   "plan_tool_writing_setup": "91945d8962d286e6695d169a404ea4660995588727c212350ec898bd7cec297f",
-  "plan_tool_writing_setup_line_1": "5d9e528634a2cd02e7a4ea758c530b16ae86df3d65db40a394385bbdee3bc33f",
-  "plan_tool_writing_setup_line_2": "a9ab7e12364cd3687c4fa06d2d817db1132dc47f17ddae1831fc7c90b8a5e0f7",
-  "plan_tool_writing_setup_line_3": "9f607e10738db2881b6f4d4380c8fc8b87cb3de2ab22d2a07833beeada26e91c",
   "plan_tool_writing_setup_phase": "cba49cb9c47ccc9fedd34ce6b6ff94d47fc09953f9851b36d4e89e8f4d457ade",
   "plan_tools_none": "0764b3f85f4ca1bcfb6b947e1009667f3e43ae0e43771193537bafd39de5bd38",
+  "plan_topic_quoted": "28cd0d672508fe1172ac797ce876d4968fd617b91175b369782a538baec601f4",
   "plan_topics_studied": "41ab128686a7578a1dff0765314614db929ed3317dcedfce8ae30537b3b2d964",
   "plan_try_again": "dc98417b560732ae3b4bff210d071467cc7bc79f59550bc65c69a59fd1b80bae",
   "plan_undo": "c1b16070b19f787bde9d22305d8be221b30523ac460e4a0906012d38c14ff6f9",
-  "plan_undo_failed": "dc25d689ccb86caf17135ed3bd37615d813ef600c9d36c541e05fff1bcfbad17",
-  "plan_undo_refused": "c778d24ca60469d1144455b1f3c70bf34b2e695a4b042bef4ab513ee1210e1a3",
+  "plan_undo_failed": "fa3db1845686543b293d8d23d8e048ecdd852ff42078256796719e164833c2a6",
+  "plan_undo_refused": "b8299b8ccfe9a04583c264371f59e8166992791b75519309ec43e2b8f08fda59",
   "plan_up_next": "aa4536215a6ff82bb4b58bb38c15cc8a5a1f05d3073ef82481a556201b3ececa",
   "plan_up_next_suffix": "153f254d75d72737733eb076f22aa5905462ea7b7b98d7293cfa8909845093c1",
   "plan_updated_sentence": "587bef5258902ac79657cf27a7130acc1216f0eb6d2e8461134726befc77ada3",
@@ -305,12 +303,11 @@
   "plan_where_to_focus": "c0e56ec18a5c415d50d59e8db7f8f5517465795ad0d3702cefa0ee43f404ceaf",
   "plan_where_to_focus_description": "95e6ee5b1f3827443650bb10651d11b3ece4589d78114235d0be207ec1763ad0",
   "plan_written_above_minimum": "53c2e54f48ecaeacb44d61efa52270906b2311a87ea7458fb11ec80705c63361",
-  "plan_written_cant_say": "a951581f192880962a4905a6acbec3418651b33d1dc5d659da8967b7a4e75b56",
+  "plan_written_cant_say": "268b87feeb726f68e16f459eb8fc6f1e0cf3948d1d883acd1a3e599db21ed4a5",
   "plan_written_minimum": "862acac3ffecee0e5a4221a80ce39d13513102d8cff17facc719431c6340ba69",
   "plan_written_objective": "d2296c1b72bf30bd04d9de67c724edad17b81ee4fc9197ec6c658013d238fbc9",
   "plan_year_estimate_spoken": "2b9278792f64778668bbdf9fae6220aa828ce58de14bcac2d6bfc9c05ecce4ba",
   "plan_you_are_here_suffix": "a5de9bea67715eb66aac362d6169bd878da55ee2e9144be4df4648b3e09619e7",
-  "plan_your_level": "8d42ee1b842b7b2df49de28c84ddaf446bf1c17920c5a01443f825826ff36e47",
   "plan_your_path": "b937ee7be07604b0a21465ea631278d5eda15fd5bbc600c33a463f189611a7b3",
   "plan_your_preparation": "37f8d9a5165dd9586b37dd4f56fe873f4643ac48fabdedfc9ca057e7035024d6",
   "plan_your_progress": "4e81835ff21222d4f21cb42e18784475260ae3bee753a387076bce0aaef27c48"
@@ -340,7 +337,6 @@
     <string name="plan_setup_left_description">답변해 주시면 목표를 이룰 때까지의 레슨을 계획해 드려요.</string>
     <string name="plan_continue">계속하기</string>
     <string name="plan_building_eyebrow">%1$s · 계획을 만들고 있어요</string>
-    <string name="plan_building_description">보통 1~2분 걸려요. 계획이 완성되면 여기에서 바로 열려요.</string>
     <string name="plan_options">계획 옵션</string>
     <string name="plan_adjust_plan">계획 조정하기</string>
     <string name="plan_about_exam">시험 정보</string>
@@ -373,7 +369,6 @@
     <plurals name="plan_short_mocks_count">
         <item quantity="other">최근 짧은 모의고사 %d회에서</item>
     </plurals>
-    <string name="plan_short_mocks_combined">종합 점수를 확인하려면 전체 모의고사가 필요해요</string>
     <string name="plan_full_mocks">전체 모의고사 기준</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">완료 %1$s</string>
@@ -451,7 +446,6 @@
     <string name="plan_nothing_planned_until_resume">다시 시작할 때까지는 학습 일정이 잡히지 않아요.</string>
     <string name="plan_your_preparation">내 준비도</string>
     <string name="plan_your_progress">내 진도</string>
-    <string name="plan_your_level">내 %1$s 레벨</string>
     <string name="plan_estimate_waits">예상 점수를 확인하려면 여러 과목의 모의고사 문제를 더 풀어 보세요.</string>
     <string name="plan_estimated_score">예상 점수</string>
     <string name="plan_estimate_based_on_last">최근 모의고사 기준</string>
@@ -468,7 +462,6 @@
     <string name="plan_score_range">%1$s에서 %2$s까지</string>
     <string name="plan_lessons">레슨</string>
     <string name="plan_topics_studied">공부한 주제</string>
-    <string name="plan_not_yet">아직 테스트 전</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s/%2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
@@ -507,11 +500,10 @@
     <string name="plan_next_review_every_topic">모든 주제 한 번씩 복습하기</string>
     <string name="plan_still_first_mock">첫 모의고사 보기</string>
     <string name="plan_still_first_challenge">첫 트릭스터 대결 완료하기</string>
-    <string name="plan_change_from_now_on">완료했어요.</string>
     <string name="plan_change_changed">계획이 바뀌었어요.</string>
     <string name="plan_change_own_level_first">새로운 수준에 맞춰 %1$s부터 학습해요.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
-    <string name="plan_change_focus_test">집중 진단 결과, %1$s에 시간을 더 쓰는 걸 추천해요.</string>
+    <string name="plan_change_focus_test">집중 진단 결과, %1$s부터 시작하는 게 좋아요.</string>
     <string name="plan_change_follows_guide">계획은 시험 공식 안내서를 기준으로 해요.</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
     <string name="plan_change_likely_date">시험 예상일은 %1$s예요.</string>
@@ -552,7 +544,9 @@
     <string name="plan_change_more_time_for">집중 과목: %1$s.</string>
     <!-- A change that removed the plan's focus: no subject gets more time now. -->
     <string name="plan_change_no_focus">계획에 집중 과목이 없어요.</string>
-    <string name="plan_change_less_time_for">%1$s에 쓰는 시간을 줄여요.</string>
+    <plurals name="plan_change_later">
+        <item quantity="other">계획의 뒷부분에서 %1$s을(를) 배워요.</item>
+    </plurals>
     <string name="plan_change_start_past_basics">계획에서는 %1$s의 기초를 건너뛰어요.</string>
     <string name="plan_change_tool_setup">필요해지기 전에 %1$s을(를) %2$s에 설정하는 레슨이 있어요.</string>
     <string name="plan_change_tool_have">이미 %1$s을(를) 갖고 있어서 따로 설정할 필요가 없어요.</string>
@@ -566,9 +560,8 @@
     <plurals name="plan_change_relearn_topics">
         <item quantity="other">관련 문제를 틀려서 %1$s(이)가 계획에 다시 포함돼요.</item>
     </plurals>
-    <plurals name="plan_change_names_and_more">
-        <item quantity="other">%1$s 외 %2$d개</item>
-    </plurals>
+    <!-- One topic title in a list of topics affected by a plan change -->
+    <string name="plan_topic_quoted">“%1$s”</string>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="other">%1$s 외 주제 %2$d개</item>
     </plurals>
@@ -586,6 +579,8 @@
     <string name="plan_exam_choice_question">%1$s: 어떤 과목으로 시험을 볼 건가요?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: 어떤 항목에 응시할 건가요?</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">‘%1$s’ 대신 어떤 과목을 선택할까요?</string>
     <string name="plan_exam_choice_not_set">설정 안 됨</string>
     <string name="plan_prerequisites">사전 지식</string>
     <string name="plan_prerequisites_description">주제의 바탕이 되는 내용이에요. 학습량을 선택하세요.</string>
@@ -629,9 +624,6 @@
     <string name="plan_tool_updates_when_ready">레슨이 준비되면 계획에 바로 추가돼요.</string>
     <string name="plan_tool_writing_setup">초기 설정 레슨을 추가하고 있어요</string>
     <string name="plan_tool_writing_setup_phase">기기에 맞는 초기 설정 안내를 만들고 있어요</string>
-    <string name="plan_tool_writing_setup_line_1">도구 사용에 필요한 것을 확인하고 있어요…</string>
-    <string name="plan_tool_writing_setup_line_2">설치 단계별 안내를 만들고 있어요…</string>
-    <string name="plan_tool_writing_setup_line_3">잘 작동하는지 간단히 확인하는 단계를 추가하고 있어요…</string>
     <string name="plan_tool_device">내 기기</string>
     <string name="plan_what_you_practice">연습 내용</string>
     <string name="plan_when_to_practice_writing">쓰기 연습 시기</string>
@@ -661,10 +653,9 @@
     <string name="plan_apply">내 계획 바꾸기</string>
     <string name="plan_extra_offer_title">시험 전략도 공부할까요?</string>
     <string name="plan_not_now">나중에</string>
-    <string name="plan_suggestion_previous">이전</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">다음</string>
-    <string name="plan_suggestion_position">%1$s/%2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="other">%d개 더</item>
+    </plurals>
     <string name="plan_updated_sentence">계획을 수정했어요.</string>
     <string name="plan_finished_title">계획을 마쳤어요</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->
@@ -698,12 +689,12 @@
     <string name="plan_ask_add_topics">내 계획에 추가할까요: %1$s?</string>
     <string name="plan_ask_focus">%1$s에 집중할까요?</string>
     <string name="plan_ask_remove_focus">집중 과목 설정을 해제할까요?</string>
-    <string name="plan_ask_less_time">%1$s 공부 시간을 줄일까요?</string>
+    <string name="plan_ask_later">계획 후반에 %1$s을(를) 공부할까요?</string>
     <string name="plan_ask_skip_areas">계획에서 %1$s을(를) 뺄까요?</string>
     <string name="plan_ask_restore_areas">계획에 %1$s을(를) 다시 넣을까요?</string>
     <string name="plan_ask_skip_basics">%1$s의 기초를 건너뛸까요?</string>
     <string name="plan_ask_from_basics">%1$s 공부를 기초부터 시작할까요?</string>
-    <string name="plan_ask_exam_date">시험 날짜를 %1$s로 옮길까요?</string>
+    <string name="plan_ask_exam_date">시험 날짜를 %1$s로 설정할까요?</string>
     <string name="plan_ask_exam_date_around">시험 날짜를 %1$s쯤으로 설정할까요?</string>
     <string name="plan_ask_keep_studying">시험 후에도 계속 공부할까요?</string>
     <string name="plan_ask_end_at_exam">시험일에 계획을 끝낼까요?</string>
@@ -728,6 +719,7 @@
     <string name="plan_audience_general_detail">레슨에서 이 분야의 용어가 나오면 설명해 드려요</string>
     <string name="plan_ask_remove_extras">계획에서 시험 전략을 뺄까요?</string>
     <string name="plan_ask_change">계획을 바꿀까요?</string>
+    <string name="plan_change_after_official_date">그 날짜는 공식 시험일인 %1$s 이후예요.</string>
     <string name="plan_change_official_date">공식 시험일은 %1$s이에요.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">계획에 없어요 · 직접 뺀 과목이에요</string>
@@ -780,4 +772,9 @@
     </plurals>
     <!-- Beside a written part's points estimate: the least points it asks for, like "Minimum: 600". -->
     <string name="plan_written_minimum">최소: %1$s</string>
+    <string name="plan_add_lessons">계획에 추가</string>
+    <string name="plan_end_of_chapter">이 챕터 끝에</string>
+    <string name="plan_end_of_unit">이 단원 끝에</string>
+    <string name="plan_end_of_plan">학습 계획 끝에</string>
+    <string name="plan_lessons_added">학습 계획에 추가했어요</string>
 </resources>

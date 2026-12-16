@@ -214,7 +214,7 @@ function BlockOpenFailed() {
 
   return (
     <p className="text-destructive-text mt-2 text-sm" role="alert">
-      {t("We couldn't open this step. Try again.")}
+      {t("We couldn’t open this step. Try again.")}
     </p>
   );
 }
@@ -227,7 +227,7 @@ function BlockUnavailable() {
       {t({
         description:
           "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since",
-        message: "This step isn't available anymore.",
+        message: "This step isn’t available anymore.",
       })}
     </p>
   );
@@ -238,7 +238,7 @@ function BlockUnavailable() {
 // instead of breaking them letter by letter. Its lists sit inside their text, so a wrapped item's
 // next line would start under the bullet.
 const TUTOR_MARKDOWN_CLASS = cn(
-  "min-w-0 wrap-anywhere [&_a]:underline [&_a]:underline-offset-4",
+  "[&_a]:soft-link min-w-0 wrap-anywhere",
   "**:data-[streamdown=ordered-list]:list-outside **:data-[streamdown=ordered-list]:ps-5 **:data-[streamdown=unordered-list]:list-outside **:data-[streamdown=unordered-list]:ps-5",
   "**:data-[streamdown=table-wrapper]:bg-background [&_[data-streamdown=table-wrapper]>div:has(>table)]:scroll-fade-x **:data-[streamdown=table-wrapper]:wrap-normal [&_[data-streamdown=table-wrapper]>div:has(>table)]:border-0 [&_[data-streamdown=table-wrapper]>div:has(>table)]:bg-transparent",
 );

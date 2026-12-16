@@ -61,12 +61,14 @@ private struct EnergyChart: View {
 
         Spacer(minLength: 0)
 
-        HStack(spacing: 6) {
-          EnergyBattery(share: 1).frame(width: 20)
-          Text(fullText)
+        if fullDays > 0 {
+          HStack(spacing: 6) {
+            EnergyBattery(share: 1).frame(width: 20)
+            Text(fullText)
+          }
+          .typeStyle(.meta.monospacedDigit())
+          .foregroundStyle(.mutedForeground)
         }
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(.mutedForeground)
       }
 
       VStack(spacing: 8) {
@@ -93,15 +95,11 @@ private struct EnergyChart: View {
   }
 
   private var fullText: String {
-    fullDays == 0
-      ? String(
-        localized: "Never full", table: "Progress",
-        comment: "Beside the Energy chart: the buddy's Energy never reached 100% in those 30 days")
-      : String(
-        localized: "Full on \(fullDays) days", table: "Progress", locale: .appLanguage,
-        comment:
-          "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”."
-      )
+    String(
+      localized: "Full on \(fullDays) days", table: "Progress", locale: .appLanguage,
+      comment:
+        "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”."
+    )
   }
 
   private func plot(width: Double) -> some View {

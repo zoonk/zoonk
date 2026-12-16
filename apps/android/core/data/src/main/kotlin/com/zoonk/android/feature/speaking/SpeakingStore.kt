@@ -6,8 +6,12 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
+import com.zoonk.android.data.value
+import com.zoonk.api.models.CallHistory
 import com.zoonk.api.models.SpeakingPaper
+import com.zoonk.api.models.UnitCalls
 import java.util.UUID
 
 /** A goal's speaking paper, or none: a goal that isn't a language's practices on its exam page. */
@@ -19,7 +23,18 @@ sealed interface SpeakingRead {
     data object NotLanguage : SpeakingRead
 }
 
-fun interface SpeakingApi {
+interface SpeakingApi {
+    suspend fun units(
+        session: AuthenticatedSession?,
+        goalId: UUID,
+    ): UnitCalls
+
+    suspend fun history(
+        session: AuthenticatedSession?,
+        goalId: UUID,
+        cursor: UUID?,
+    ): CallHistory
+
     suspend fun paper(
         session: AuthenticatedSession?,
         goalId: UUID,
@@ -29,6 +44,17 @@ fun interface SpeakingApi {
 class LiveSpeakingApi(
     private val api: ApiClients,
 ) : SpeakingApi {
+    override suspend fun units(
+        session: AuthenticatedSession?,
+        goalId: UUID,
+    ) = perform { api.clients(session).language.listUnitCalls(goalId) }
+
+    override suspend fun history(
+        session: AuthenticatedSession?,
+        goalId: UUID,
+        cursor: UUID?,
+    ) = perform { api.clients(session).language.listCalls(goalId, cursor) }
+
     override suspend fun paper(
         session: AuthenticatedSession?,
         goalId: UUID,
@@ -46,8 +72,8 @@ class LiveSpeakingApi(
 
 /** Each task's last try changes with every call saved, so the paper reads progress. */
 class SpeakingStore(
-    api: SpeakingApi,
-    cache: AppCache,
+    private val api: SpeakingApi,
+    private val cache: AppCache,
 ) {
     private val papers =
         cache.keyed<UUID, SpeakingRead>(Audience.SignedIn, setOf(DataDomain.UserProgress, DataDomain.UserSubscription)) { session, goalId ->
@@ -56,16 +82,32 @@ class SpeakingStore(
 
     fun paper(goalId: UUID) = papers[goalId]
 
-    /**
-     * The server refused a start because it needs a subscription: that answer is the access now, so a
-     * read that fails after it keeps the gate, and the next read that succeeds (a purchase) replaces it.
-     */
-    suspend fun refused(goalId: UUID) {
-        val resource = papers[goalId]
-        resource.update { read -> (read as? SpeakingRead.Paper)?.let { SpeakingRead.Paper(it.paper.locked()) } ?: read }
-        resource.refresh()
+    val units =
+        cache.keyed<UUID, UnitCalls>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserProgress, DataDomain.UserSubscription, DataDomain.Allowance),
+            maxAge = kotlin.time.Duration.ZERO,
+        ) { session, goalId -> api.units(session, goalId) }
+
+    val history =
+        cache.keyed<UUID, CallHistory>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserProgress),
+        ) { session, goalId -> api.history(session, goalId, null) }
+
+    suspend fun more(goalId: UUID): Boolean {
+        val resource = history[goalId]
+        val revision = resource.revision
+        val cursor =
+            resource.state.value.value
+                ?.nextCursor ?: return true
+        val response = cache.mutate(shows = null) { api.history(it, goalId, cursor) }
+        if (resource.revision != revision) return true
+        if (response is MutationResult.Done) {
+            resource.update { current ->
+                response.value.copy(items = (current.items + response.value.items).distinctBy { it.conversationId })
+            }
+        }
+        return response !is MutationResult.Failed
     }
 }
-
-/** A paper whose tasks need a subscription. */
-fun SpeakingPaper.locked(): SpeakingPaper = copy(access = SpeakingPaper.Access.PLUS_REQUIRED)

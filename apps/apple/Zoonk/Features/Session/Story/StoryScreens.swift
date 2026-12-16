@@ -213,6 +213,7 @@ struct AnswerMarks: View {
     case .right: .success
     case .wrong: Color.destructive.opacity(0.7)
     case .partial: .warning
+    case .skipped: Color(.foreground).opacity(0.25)
     }
   }
 }
@@ -278,8 +279,11 @@ private struct StoryEnergyScreen: View {
   let energy: StoryBeat.Energy
   let arrives: Bool
 
-  /// The beat fills the last tenth it rose by.
-  private static let step = 10
+  private var after: Double { energy.change?.after ?? Double(energy.reached) }
+
+  private func percent(_ value: Double) -> String {
+    (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+  }
 
   /// Drawn like the level beat: the battery, its name, then its number under it.
   var body: some View {
@@ -288,18 +292,15 @@ private struct StoryEnergyScreen: View {
         "Energy", table: "Session", comment: "A story screen's title: Energy rose.")
     ) {
       EnergyBattery(
-        share: Double(energy.reached) / 100,
-        from: arrives ? Double(max(0, energy.reached - Self.step)) / 100 : nil, size: .object
+        share: after / 100,
+        from: arrives ? energy.change.map { $0.before / 100 } : nil, size: .object
       )
       .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
     } readouts: {
-      Text(
-        (Double(energy.reached) / 100).formatted(
-          .percent.precision(.fractionLength(0)).locale(.appLanguage))
-      )
-      .stageLabel()
-      .monospacedDigit()
-      .foregroundStyle(.mutedForeground)
+      Text(verbatim: percent(after))
+        .stageLabel()
+        .monospacedDigit()
+        .foregroundStyle(.mutedForeground)
     }
   }
 }
@@ -389,8 +390,6 @@ private struct MissionDiscs: View {
 
 // MARK: - Milestone
 
-/// The buddy wearing what was just earned: a belt tied on, grown, or the new glasses. Glasses are
-/// tried on until the learner chooses: worn shows a check, left for now takes them off.
 private struct StoryMilestoneScreen: View {
   let beat: StoryBeat.MilestoneBeat
   let facts: StoryFacts
@@ -403,13 +402,18 @@ private struct StoryMilestoneScreen: View {
     let copy = MilestoneCopy(milestone: beat.milestone, buddy: facts.buddyName)
 
     Stage(title: copy.title) {
-      ZStack {
-        StoryBuddy(
-          look: look,
-          reaction: arrives ? ActReaction(act: isGlasses ? .proud : .cheer, delay: .beat) : nil)
+      if isGlasses, worn != true, let glasses = BuddyGlasses(rawValue: beat.key) {
+        GlassesMark(pair: GlassesPair(glasses))
+          .frame(maxWidth: 192)
+      } else {
+        ZStack {
+          StoryBuddy(
+            look: look,
+            reaction: arrives ? ActReaction(act: isGlasses ? .proud : .cheer, delay: .beat) : nil)
 
-        if !isGlasses {
-          StoryBurst()
+          if !isGlasses {
+            StoryBurst()
+          }
         }
       }
     } readouts: {
@@ -426,6 +430,11 @@ private struct StoryMilestoneScreen: View {
         }
         .typeStyle(.reading.weight(.medium))
         .foregroundStyle(.successText)
+      } else if beat.milestoneKind == "belt", let threshold = beat.beltStartBrainPower {
+        Text("\(threshold) Brain Power", tableName: "Session")
+          .stageLabel()
+          .monospacedDigit()
+          .foregroundStyle(.brainText)
       } else if !copy.detail.isEmpty {
         Text(copy.detail)
           .typeStyle(.reading)
@@ -444,7 +453,7 @@ private struct StoryMilestoneScreen: View {
     if beat.milestoneKind == "buddyStage", let stage = BuddyStage(key: beat.key) {
       look = look.grown(to: stage)
     }
-    if isGlasses, worn != false, let glasses = BuddyGlasses(rawValue: beat.key) {
+    if isGlasses, worn == true, let glasses = BuddyGlasses(rawValue: beat.key) {
       look.glasses = glasses
     }
 
@@ -575,13 +584,9 @@ private struct ChapterLine: View {
       }
 
       Image(systemName: "flag.fill")
-        .font(.system(size: 22, weight: .semibold))
-        .foregroundStyle(Color(.systemBackground))
-        .frame(width: 56, height: 56)
-        .background(.success, in: .circle)
-        .background {
-          Circle().fill(Color.success.opacity(0.22)).padding(-8)
-        }
+        .font(.system(size: 30, weight: .semibold))
+        .foregroundStyle(.successText)
+        .frame(width: 40, height: 40)
         .settles(from: 0.5)
 
       if checks == 0 {
@@ -636,11 +641,14 @@ private struct StorySetDoneScreen: View {
   let arrives: Bool
 
   var body: some View {
-    Stage(title: beat.title ?? beat.stops.last?.kind.name ?? "") {
+    let counted = beat.stops.filter { $0.status != .skipped }
+    Stage(title: beat.title ?? beat.stops.last?.kind.name ?? "", objectSpeaks: true) {
       StopsLine(
         stops: beat.stops.map { StopsLine.Stop($0.status.lineMark, kind: $0.kind.learnKind) }
           + [beat.nextKind].compactMap { $0.map { StopsLine.Stop(.later, kind: $0.learnKind) } },
-        size: .large, runsOn: beat.nextKind != nil, label: Text(verbatim: ""), arrives: arrives
+        size: .large,
+        label: Text("\(counted.count) of \(counted.count) done", tableName: "Session"),
+        arrives: arrives
       )
       .frame(maxWidth: 480)
       .padding(.bottom, 16)

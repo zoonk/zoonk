@@ -19,6 +19,7 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Plan(
         val focus: String? = null,
+        val focusGoalId: String? = null,
     ) : AppRoute
 
     /**
@@ -94,6 +95,7 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Speaking(
         val task: String? = null,
+        val history: Boolean = false,
     ) : AppRoute
 
     @Serializable
@@ -237,7 +239,15 @@ sealed interface AppRoute : NavKey {
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
         val blockId: String? = null,
-    ) : AppRoute
+        val stop: Stop? = null,
+    ) : AppRoute {
+        @Serializable
+        data class Stop(
+            val goalId: String,
+            val setId: String,
+            val key: String,
+        )
+    }
 
     /**
      * One scope at a time: the whole notebook, a skill's mistakes, a day's block ([blockId]) or a
@@ -376,6 +386,17 @@ sealed interface AppRoute : NavKey {
 
     /** [from] is `exam` for a task opened from the exam page, whose result leads back there; [mock] is the mock a call returns to. */
     @Serializable
+    data class Call(
+        val kind: String,
+        val goalId: String? = null,
+        val chapterId: String? = null,
+        val scenarioId: String? = null,
+        val task: String? = null,
+        val from: String? = null,
+        val after: String? = null,
+    ) : AppRoute
+
+    @Serializable
     data class Conversation(
         val conversationId: String,
         val from: String? = null,
@@ -452,6 +473,10 @@ enum class AppSection {
 enum class Requirement {
     None,
 
+    /** Reads can start during restore. The screen waits for the result before offering visitor actions. */
+    Viewer,
+    ResolvedSession,
+
     /** A session, a guest's included (main's `AuthGate`). */
     Account,
 
@@ -466,11 +491,13 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Plan -> Presentation.Tab(AppTab.Plan)
 
+            is AppRoute.Speaking -> Presentation.Tab(AppTab.Speaking)
+
             is AppRoute.Buddy -> Presentation.Tab(AppTab.Buddy)
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
-            is AppRoute.Speaking, AppRoute.Collection,
+            AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -495,7 +522,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
-            is AppRoute.Pronunciation, is AppRoute.Conversation, is AppRoute.Explain,
+            is AppRoute.Pronunciation, is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             is AppRoute.PlanLink, AppRoute.Login,
             -> Presentation.Task
 
@@ -513,6 +540,10 @@ val AppRoute.requirement: Requirement
 
             AppRoute.Mistakes, is AppRoute.Lessons -> Requirement.ActiveGoal
 
+            is AppRoute.CourseStart, is AppRoute.Lesson, is AppRoute.PlanLink -> Requirement.Viewer
+
+            is AppRoute.StartGoal, AppRoute.Login -> Requirement.ResolvedSession
+
             // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
             is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
             is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
@@ -523,7 +554,8 @@ val AppRoute.requirement: Requirement
             is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,
             is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
-            is AppRoute.Conversation, is AppRoute.Explain, AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
+            is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
+            AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Requirement.Account
 
             else -> Requirement.None
@@ -543,6 +575,8 @@ val AppRoute.homeTab: AppTab
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
             is AppRoute.SharedMindMap,
             -> AppTab.Plan
+
+            is AppRoute.Speaking -> AppTab.Speaking
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
 

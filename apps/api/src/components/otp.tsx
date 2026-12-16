@@ -28,10 +28,7 @@ export function OTPActions({ children, className }: React.ComponentProps<"div">)
 export function OTPLinks({ children, className }: React.ComponentProps<"p">) {
   return (
     <p
-      className={cn(
-        "text-muted-foreground mt-2 flex flex-wrap items-center justify-center gap-x-1 text-sm",
-        className,
-      )}
+      className={cn("-mt-4 flex flex-wrap items-center justify-center gap-x-4 text-sm", className)}
     >
       {children}
     </p>
@@ -39,7 +36,7 @@ export function OTPLinks({ children, className }: React.ComponentProps<"p">) {
 }
 
 export const OTP_LINK_CLASS =
-  "group/busy text-foreground focus-visible:ring-ring/50 relative inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] aria-busy:cursor-progress aria-disabled:pointer-events-none aria-disabled:not-aria-busy:opacity-50 [&_svg:not([class*='size-'])]:size-4";
+  "group/busy text-foreground focus-visible:ring-ring/50 relative inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-1 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] aria-busy:cursor-progress aria-disabled:pointer-events-none aria-disabled:not-aria-busy:opacity-50 [&_svg:not([class*='size-'])]:size-4";
 
 function keepDigits(text: string) {
   return text.replaceAll(/\D/gu, "");
@@ -65,9 +62,9 @@ export function OTPFormSkeleton() {
         <OTPGroupSkeleton />
       </div>
 
-      <div className="mb-2 h-5" />
-      <Skeleton className="h-11 w-full rounded-lg" />
-      <Skeleton className="mt-2 mb-3 h-5 w-52 rounded-md" />
+      <Skeleton className="mt-2 h-11 w-full rounded-lg" />
+      <div className="h-5" />
+      <Skeleton className="mt-1 mb-3 h-5 w-52 rounded-md" />
     </div>
   );
 }

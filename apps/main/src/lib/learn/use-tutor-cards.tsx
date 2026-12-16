@@ -4,14 +4,14 @@ import {
   applyGoalContentCountryAction,
   applyGoalCountryAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { applyHomeCountryAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
+import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
 import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
@@ -23,9 +23,12 @@ import {
 } from "@zoonk/learn/conversation/tutor-cards";
 import { useMemo } from "react";
 import { useTutorAppLinks } from "./use-tutor-app-links";
+import { useTutorPlanDecision } from "./use-tutor-plan-decision";
 
 const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
-  chooseFocus: "/focus-test",
+  call: ({ chapterId, goalId }) =>
+    callHref({ from: "buddy", source: { chapterId, goalId, kind: "practice" } }),
+  chooseFocus: getChooseFocusHref,
   chooseMock: MOCK_ENTRY_HREFS.choose,
   course: ({ brandSlug, slug }) => getCourseHref({ brandSlug, courseSlug: slug }),
   logbook: "/logbook",
@@ -38,8 +41,8 @@ const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
 
 export function useTutorCardActions(goalId: string): TutorCardActions {
   const router = useRouter();
+  const decide = useTutorPlanDecision(goalId);
   const startTestOut = useStartTestOut();
-  const startConversation = useOpenLanguageConversation();
   const sendGoal = useSendGoal();
   const learner = useFrameLearner();
   const summary = learner.status === "ready" ? learner.summary : null;
@@ -60,17 +63,7 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
     };
 
     return {
-      decide: async (answer) => {
-        const answered = await answerPlanChangeAction(goalId, answer);
-
-        // A change still proposed (its numbers moved, so it asks again) changed nothing to redraw,
-        // and a refresh would hold the card's buttons until the page had drawn again.
-        if (answered && answered.status !== "proposed") {
-          router.refresh();
-        }
-
-        return answered;
-      },
+      decide,
       tools: {
         getGoalContentCountry: (id) =>
           goals?.find((goal) => goal.id === id)?.contentCountry?.code ?? null,
@@ -82,13 +75,11 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
           apply(() => applyGoalContentCountryAction(id, country)),
         setGoalRegion: ({ goalId: id, region }) => apply(() => applyGoalCountryAction(id, region)),
         setHomeCountry: (country) => apply(() => applyHomeCountryAction(country)),
-        startConversation: ({ chapterId, goalId: callGoalId, minutes }) =>
-          startConversation({ chapterId, goalId: callGoalId, kind: "practice", minutes }),
         startTestOut: ({ chapterId, goalId: testGoalId }) =>
           startTestOut({ goalId: testGoalId, scope: { chapterId } }),
       },
     };
-  }, [goalId, goals, homeCountry, router, sendGoal, startConversation, startTestOut]);
+  }, [decide, goals, homeCountry, router, sendGoal, startTestOut]);
 }
 
 export type MainTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };

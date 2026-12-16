@@ -24,11 +24,14 @@ import com.zoonk.android.feature.goalcontent.setsApart
 import com.zoonk.android.feature.goalcontent.subjectScore
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.api.models.ExamMap
 import com.zoonk.api.models.ExamMapSubjectsInner
 import com.zoonk.api.models.ExamMapSubjectsInnerTopicsInner
@@ -54,7 +57,7 @@ internal fun ExamMapSection(map: ExamMap) {
             }
         }
         map.questionsSource?.let { source ->
-            Text(
+            LinkText(
                 questionsSource(source.edition, source.url),
                 Modifier.padding(top = 4.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -79,8 +82,8 @@ private fun SubjectRow(
     hasFrequency: Boolean,
 ) {
     var expanded by rememberSaveable(subject.name) { mutableStateOf(false) }
-    val score = subjectScore(subject.share, subject.qualifyingParts, subject.group)
-    val questions = subject.questions?.toInt()
+    val score = subjectScore(null, subject.qualifyingParts, subject.group)
+    val weight = subjectWeight(subject)
     val frequent = showFrequency && subject.frequency == ExamMapSubjectsInner.Frequency.HIGH
 
     Column {
@@ -90,16 +93,11 @@ private fun SubjectRow(
             onClick = { expanded = !expanded },
             expanded = expanded,
             meta =
-                if (frequent || questions != null) {
+                if (frequent || weight != null) {
                     {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (frequent) FrequencyChip()
-                            if (questions != null) {
-                                Text(
-                                    pluralStringResource(R.plurals.exam_questions, questions, questions),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                )
-                            }
+                            weight?.let { Text(it, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) }
                         }
                     }
                 } else {
@@ -107,6 +105,17 @@ private fun SubjectRow(
                 },
         )
         if (expanded) Topics(subject.topics, hasFrequency)
+    }
+}
+
+@Composable
+private fun subjectWeight(subject: ExamMapSubjectsInner): String? {
+    val questions = subject.questions
+    val share = subject.share
+    return when {
+        questions != null -> pluralStringResource(R.plurals.exam_questions, questions.toInt(), questions.toInt())
+        share != null && share > 0 -> stringResource(R.string.goalcontent_share_of_exam, formatPercent(share, currentLocale()))
+        else -> null
     }
 }
 

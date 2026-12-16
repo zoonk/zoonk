@@ -2,7 +2,7 @@
 
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
-import { useRef, useState } from "react";
+import { type Ref, useRef, useState } from "react";
 import { useAnswerFeel } from "../../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../../_components/answer-option";
 import { useFocusMainActionWhenComplete } from "../../_components/question-actions";
@@ -33,6 +33,7 @@ function getOptionResult({ index, result }: { index: number; result: ChoiceResul
 
 /** The host gets the answer once it's complete, null before. `describedBy` names a line read with the options. */
 export function ChoiceQuestion({
+  initialPicks,
   describedBy,
   disabled,
   onChange,
@@ -40,6 +41,7 @@ export function ChoiceQuestion({
   result,
   select,
 }: {
+  initialPicks?: number[];
   describedBy?: string;
   disabled: boolean;
   onChange: (answer: ChoicePick | null) => void;
@@ -47,7 +49,7 @@ export function ChoiceQuestion({
   result: ChoiceResult | null;
   select: OptionSelect | null;
 }) {
-  const [picks, setPicks] = useState<number[]>([]);
+  const [picks, setPicks] = useState<number[]>(initialPicks ?? []);
   const groupRef = useRef<HTMLDivElement>(null);
   const locked = disabled || result !== null;
   const multi = isMultiPick(select);
@@ -75,7 +77,41 @@ export function ChoiceQuestion({
     onChange(cleared ? null : { selectedIndex: index });
   };
 
-  useNumberKeys({ count: options.length, enabled: !locked, onPick: pick });
+  return (
+    <ChoiceRows
+      describedBy={describedBy}
+      disabled={locked}
+      onPick={pick}
+      options={options}
+      picked={shownPicks}
+      ref={groupRef}
+      result={result}
+      select={select}
+    />
+  );
+}
+
+export function ChoiceRows({
+  describedBy,
+  disabled,
+  onPick,
+  options,
+  picked,
+  ref,
+  result,
+  select,
+}: {
+  describedBy?: string;
+  disabled: boolean;
+  onPick: (index: number) => void;
+  options: readonly string[];
+  picked: readonly number[];
+  ref?: Ref<HTMLDivElement>;
+  result?: ChoiceResult | null;
+  select?: OptionSelect | null;
+}) {
+  const multi = isMultiPick(select);
+  useNumberKeys({ count: options.length, enabled: !disabled, onPick });
 
   return (
     <div className="flex flex-col gap-3">
@@ -83,18 +119,18 @@ export function ChoiceQuestion({
 
       <AnswerOptionGroup
         aria-describedby={describedBy}
-        ref={groupRef}
+        ref={ref}
         role={multi ? "group" : "radiogroup"}
       >
         {options.map((option, index) => (
           <AnswerOption
             aria-keyshortcuts={shortcutKeys("pick", index)}
-            disabled={locked}
+            disabled={disabled}
             key={option}
             marker={index + 1}
-            onClick={() => pick(index)}
-            picked={shownPicks.includes(index)}
-            result={getOptionResult({ index, result })}
+            onClick={() => onPick(index)}
+            picked={picked.includes(index)}
+            result={getOptionResult({ index, result: result ?? null })}
             role={multi ? "checkbox" : "radio"}
           >
             <ItemLine text={option} />

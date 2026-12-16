@@ -47,7 +47,7 @@ export function QuestionName({ question }: { question: ProfileQuestion }) {
     case "tools":
       return t("Apps and tools");
     case "studies":
-      return t("What you've studied");
+      return t("What you’ve studied");
     case "watch":
       return t({
         description: "What the learner likes to watch.",

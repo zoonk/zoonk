@@ -2,16 +2,19 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { readPlacementAttempt } from "./_utils/placement-attempt-record";
-import { isPlacementSkipped } from "./placement-contract";
+import { isPlacementSkipped, placementFinishSchema } from "./placement-contract";
 
 /** The key of `goal.details` only core writes, where an exam goal's Focus test keeps its state. */
 export const FOCUS_TEST_DETAIL = "focusTest";
 
 const sittingSchema = z.object({
   answered: z.int().min(0),
+  /** No more answers while the plan is being updated. A retry finishes the same sitting. */
+  end: placementFinishSchema.shape.end.optional(),
   id: z.string(),
   kind: z.enum(["continuation", "first"]),
   questions: z.int().min(1),
+  sortsOptions: z.literal(true).optional(),
 });
 
 const suggestedSubjectSchema = z.object({
@@ -42,6 +45,7 @@ const recordSchema = z.object({
    * plan stops following it; Undo restores its prior ownership.
    */
   focus: z.array(z.string()).nullable().default(null),
+  focusChoiceAtStart: z.string().nullable().optional(),
   sitting: sittingSchema.nullable().default(null),
   startedAt: z.iso.datetime().nullable().default(null),
   /** What the plan's row, Today and the time question show, kept so they never load the answers. */

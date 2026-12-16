@@ -8,6 +8,8 @@
 
 ## Plain words first
 
+- Use a typographic apostrophe in English contractions and possessives (“you’ve”, “today’s”, “learners’”). Keep code, literal examples, names and anything a learner entered exactly as written.
+
 - A learner knows a product term only after the screen that shows it. Until then use the plain thing. A term whose "Taught on" starts with "never" doesn't appear in front of a learner or a visitor at all:
 
   | Term                                                            | Taught on                                                                                                                                                                                  | Before that, say                                     |
@@ -56,6 +58,12 @@
 - Honest doesn't mean hedged. Write "for now", "so far", "may", "up to" or "about" only where a learner would be misled without it, and never two in one line.
 - A translator note that explains a word means the learner doesn't know it either: rewrite the string.
 - How long, how many and how a string is laid out on its screen follow zoonk-design's [Words](../../../.agents/skills/zoonk-design/references/words.md) for the app and its [Marketing pages](../../../.agents/skills/zoonk-design/references/marketing-pages.md) for public pages.
+
+## Action instructions
+
+- Say what to do or what happens next. “Choose an idea” or “Pick a square” works with touch, a mouse and a keyboard. For a named button, use “Press Record”. If the next step opens on its own, say so.
+- Screen reader labels name the action and its target (“Position 2: water. Remove.”). Let the screen reader explain how to activate it.
+- Use “tap” or “click” only for a specific gesture in instructions shown to people using it. Keep musical tapping (“Tap along”) on every device.
 
 ## Product terminology
 

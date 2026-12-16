@@ -27,7 +27,9 @@ class TutorStore(
 ) {
     /** Before its first question a conversation reads as an empty thread, so a sent one can be added to it. */
     val threads: KeyedResources<TutorThreadKey, TutorThread> =
-        cache.keyed(Audience.SignedIn) { session, key -> api.thread(key, cursor = null, session) ?: TutorThread.Empty }
+        cache.keyed(Audience.SignedIn, setOf(DataDomain.UserSubscription)) { session, key ->
+            api.thread(key, cursor = null, session) ?: TutorThread.Empty
+        }
 
     /** Each goal's buddy conversations, by goal id; a guest's list is never read. */
     val conversations: KeyedResources<String, BuddyConversationList> =
@@ -40,6 +42,25 @@ class TutorStore(
         val id = UUID.randomUUID().toString()
         threads[TutorThreadKey.Plan(goalId, id)].replace(TutorThread.Empty)
         return id
+    }
+
+    suspend fun deleteConversation(
+        goalId: String,
+        id: String,
+    ): MutationResult<Unit> {
+        val result =
+            cache.mutate(invalidating = setOf(DataDomain.Goals)) { session ->
+                api.deleteConversation(goalId, id, session)
+            }
+        if (result is MutationResult.Done) {
+            threads[TutorThreadKey.Plan(goalId, id)].replace(TutorThread.Empty.copy(deleted = true))
+            val list = conversations[goalId]
+            list.update { page ->
+                page.copy(conversations = page.conversations.filterNot { it.id == id }, currentId = page.currentId?.takeUnless { it == id })
+            }
+            list.invalidate()
+        }
+        return result
     }
 
     /** Reads the page after [goalId]'s listed conversations into its list; false when it couldn't be read. */

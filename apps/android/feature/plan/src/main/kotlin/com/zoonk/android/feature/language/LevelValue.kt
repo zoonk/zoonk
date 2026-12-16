@@ -13,32 +13,30 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.zoonk.android.R
+import com.zoonk.api.models.LanguageProgress
 
 /**
- * Main's `LevelValue`: the level, then the goal's level after an arrow, quieter. TalkBack hears
- * "B1, goal B2" as this text, so a row merging it still reads its other words.
+ * Main's `LevelValue`: the lessons' level, then the goal's level after an arrow, quieter. TalkBack hears
+ * "Lesson level, A1, Goal B1+" as this text, so a row merging it still reads its other words.
  */
 @Composable
 fun LevelValue(
-    label: String,
-    target: String?,
+    progress: LanguageProgress,
     style: TextStyle,
     modifier: Modifier = Modifier,
 ) {
-    if (target == null) {
-        Text(label, modifier, style = style)
-        return
-    }
-
+    val label = progress.level?.label ?: stringResource(R.string.stats_not_yet)
+    val goal = progress.target?.let { stringResource(R.string.language_level_goal, it.label) }
+    val spoken = AnnotatedString(listOfNotNull(stringResource(R.string.language_lesson_level), label, goal).joinToString(", "))
     val quiet = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = MaterialTheme.typography.bodyLarge.fontSize)
-    val spoken = AnnotatedString(stringResource(R.string.language_level_toward_goal, label, target))
+
     Text(
         text =
             buildAnnotatedString {
                 append(label)
-                withStyle(quiet) { append("\u00A0→\u00A0$target") }
+                progress.target?.let { withStyle(quiet) { append(" → ${it.label}") } }
             },
         modifier = modifier.clearAndSetSemantics { text = spoken },
-        style = style,
+        style = if (progress.level == null) MaterialTheme.typography.titleMedium else style,
     )
 }

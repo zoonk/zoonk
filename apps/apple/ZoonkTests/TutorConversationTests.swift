@@ -5,6 +5,35 @@ import XCTest
 
 @MainActor
 final class TutorConversationTests: XCTestCase {
+  func testShownOfferFollowsSubscriptionChangesWithoutLosingTheDraft() async throws {
+    func offer(_ access: String) throws -> Components.Schemas.TutorToolOffer {
+      let json = """
+        {"kind":"mockExam","goalId":"01a11014-0000-7000-8000-000000000001","subjects":[],"access":"\(access)"}
+        """
+      return try JSONDecoder().decode(Components.Schemas.TutorToolOffer.self, from: Data(json.utf8))
+    }
+
+    let cache = AppCache(session: .preview(account: .tutorTestAccount))
+    let api = TutorAPIStub()
+    var turn = TutorTurn.fixture(id: "mock")
+    turn.toolOffer = try offer("plusRequired")
+    api.thread.turns = [turn]
+    let conversation = TutorStore(api: api, cache: cache)
+      .conversation(.plan(goalId: "goal", conversationId: "conversation"))
+    conversation.thread.beginViewing()
+    defer { conversation.thread.endViewing() }
+    await conversation.thread.load()
+    conversation.draft = "What about math?"
+
+    for access in ["open", "plusRequired"] {
+      let expected = try offer(access)
+      api.thread.turns[0].toolOffer = expected
+      cache.invalidate([.userSubscription])
+      try await waitForTestCondition { conversation.turns.first?.toolOffer == expected }
+      XCTAssertEqual(conversation.draft, "What about math?")
+    }
+  }
+
   func testSendingStreamsTheAnswerInPlace() async {
     let api = TutorAPIStub(answers: [[.text("An orbit "), .text("is a path."), .finish]])
     let conversation = makeConversation(api: api)
@@ -145,8 +174,8 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.turns.last?.question, "One more?")
   }
 
-  func testStreamCutBeforeAnyTextFailsTheAnswer() async {
-    let api = TutorAPIStub(answers: [[]])
+  func testAnEmptyAnswerCanBeRetriedAfterAskingSomethingElse() async {
+    let api = TutorAPIStub(answers: [[], [.text("Yes."), .finish], [.text("Hello!"), .finish]])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
 
@@ -154,8 +183,18 @@ final class TutorConversationTests: XCTestCase {
     await conversation.send()
 
     XCTAssertEqual(conversation.turns.first?.status, .failed)
-    XCTAssertEqual(conversation.answerFailures[conversation.turns[0].id], .failed)
-    XCTAssertFalse(conversation.canAsk)
+    let first = conversation.turns[0].id
+    XCTAssertEqual(conversation.answerFailures[first], .failed)
+    conversation.draft = "Is this an orbit?"
+    XCTAssertTrue(conversation.canSendDraft)
+    api.beforeAsk = { XCTAssertFalse(conversation.canRetry(first)) }
+    await conversation.send()
+    api.beforeAsk = nil
+    XCTAssertEqual(conversation.turns.map(\.status), [.failed, .completed])
+
+    await conversation.retryAnswer(first)
+    XCTAssertEqual(conversation.turns.map(\.answer), ["Hello!", "Yes."])
+    XCTAssertEqual(api.requestIDs.count, 2)
   }
 
   func testAnAnswerCutShortShowsTheAnswerTheServerSaved() async {
@@ -511,6 +550,54 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertNil(conversation.answeringID)
   }
 
+  func testProposalFailureFollowsTheCardAcrossLayoutsOnlyForThisVisit() async throws {
+    let decisions = TutorPlanDecisions()
+    let held = Held()
+    decisions.decide(.applied, id: "change") { _ in
+      await held.wait()
+      return .failed(.network)
+    }
+    try await held.waitUntilHeld()
+    XCTAssertEqual(decisions["change"]?.isRunning, true)
+    decisions.decide(.declined, id: "change") { _ in
+      XCTFail("The replacement card must not send a second decision")
+      return .done(())
+    }
+    decisions.decide(.declined, id: "other") { _ in .done(()) }
+    held.release()
+    try await waitForTestCondition {
+      decisions["change"]?.outcome == .failed && decisions["other"]?.outcome == .saved(.declined)
+    }
+    decisions.leave()
+    XCTAssertNil(decisions["change"])
+    XCTAssertNil(decisions["other"])
+  }
+
+  func testLeavingPlanKeepsTheDecisionButDropsItsResult() async throws {
+    let held = Held()
+    let api = TutorAPIStub()
+    api.beforeDecision = { await held.wait() }
+    let session = SessionStore.preview(account: .tutorTestAccount)
+    let store = TutorStore(api: api, cache: AppCache(session: session))
+    let decisions = TutorPlanDecisions()
+    var finished = false
+    decisions.decide(.applied, id: "change") { decision in
+      let result = await store.decide(.fixture(id: "change"), goalId: "goal", decision: decision)
+      guard case .obsolete = result else {
+        XCTFail("A decision from the old visit reached the new one")
+        return .done(())
+      }
+      finished = true
+      return .obsolete
+    }
+    try await held.waitUntilHeld()
+    decisions.leave()
+    held.release()
+    try await waitForTestCondition { finished }
+    XCTAssertEqual(api.decidedGoalIds, ["goal"])
+    XCTAssertNil(decisions["change"])
+  }
+
   func testAppliedPlanChangeShowsInItsTurn() async {
     let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
     let api = TutorAPIStub(thread: TutorThreadPage(turns: [turn], hasMore: false, nextCursor: nil))
@@ -586,9 +673,13 @@ final class TutorConversationTests: XCTestCase {
     conversation.draft = "Why?"
     XCTAssertTrue(conversation.canSendDraft)
 
+    api.beforeAnswer = {
+      conversation.draft = "And then?"
+      XCTAssertFalse(conversation.canSendDraft)
+    }
     await conversation.send()
-    conversation.draft = "And then?"
-    XCTAssertFalse(conversation.canSendDraft)
+    api.beforeAnswer = nil
+    XCTAssertTrue(conversation.canSendDraft)
   }
 
   func testLoadingEarlierMessagesPutsThemFirst() async {
@@ -671,6 +762,7 @@ final class TutorConversationTests: XCTestCase {
     let thread = TutorThreadPage(
       turns: [
         .fixture(id: "screen", about: .step), .fixture(id: "answered", about: .answer),
+        .fixture(id: "failed", status: .failed, about: .answer),
         .fixture(id: "asking", status: .running, about: .answer),
       ],
       hasMore: false, nextCursor: nil)
@@ -688,7 +780,7 @@ final class TutorConversationTests: XCTestCase {
       .step(
         lessonId: "l", stepId: "s", stepNumber: 1, answer: .check(optionId: "a"), suggestions: []))
 
-    XCTAssertEqual(conversation.turns.map(\.id), ["screen", "answered", "asking"])
+    XCTAssertEqual(conversation.turns.map(\.id), ["screen", "answered", "failed", "asking"])
   }
 
   func testChunksDecodeToAnswerEvents() throws {
@@ -869,6 +961,7 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
   var decideFailure: Error?
   var questionFailure: Error?
   var questionStatus = TutorTurn.Status.completed
+  var beforeDecision: (@MainActor () async -> Void)?
   var beforeAsk: (@MainActor () async -> Void)?
   var beforeThread: (@MainActor () async -> Void)?
   var beforeQuestion: (@MainActor () async -> Void)?
@@ -950,6 +1043,8 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
     token: String
   ) async throws -> Components.Schemas.PathPlanChange {
+    await beforeDecision?()
+    try Task.checkCancellation()
     decidedGoalIds.append(goalId)
 
     if let decideFailure {

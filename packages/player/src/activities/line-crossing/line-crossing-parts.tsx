@@ -43,7 +43,7 @@ export function useLineWords() {
     move: (line: FieldLine) => t("Move the line {line}", { line: line.label }),
     moved: (line: FieldLine, offset: number, axis: ShiftAxis) => {
       if (offset === 0) {
-        return t("{line} hasn't moved.", { line: line.label });
+        return t("{line} hasn’t moved.", { line: line.label });
       }
 
       if (axis === "horizontal") {
@@ -87,7 +87,6 @@ export function LineCrossingChanges({
   fields,
   isChecked,
   moved,
-  move,
   xChange,
   yChange,
 }: {
@@ -95,12 +94,10 @@ export function LineCrossingChanges({
   fields: Fields;
   isChecked: boolean;
   moved: boolean;
-  move: string | null;
   xChange: Change;
   yChange: Change;
 }) {
   const changeWords = useChangeWords();
-  const t = useExtracted();
   const [YArrow, XArrow] = [Y_ARROWS[yChange], Y_ARROWS[xChange]];
 
   if (!moved) {
@@ -109,12 +106,6 @@ export function LineCrossingChanges({
 
   return (
     <div aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
-      {move && (
-        <span className="basis-full">
-          <span className="text-muted-foreground mb-1 block text-xs">{t("Your answer")}</span>
-          {move}
-        </span>
-      )}
       <span className="flex items-center gap-1.5">
         <YArrow className="size-4 shrink-0" />
         {changeWords(fields.yLabel)[yChange]}

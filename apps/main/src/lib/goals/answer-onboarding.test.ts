@@ -5,7 +5,7 @@ type SessionRead = { data: { session: { token: string } } };
 const getSession = vi.hoisted(() => vi.fn<() => Promise<SessionRead>>());
 
 // Hold the auth network boundary so the deadline can expire before it answers.
-vi.mock("@zoonk/auth/client", () => ({ authClient: { getSession } }));
+vi.mock("@zoonk/auth/client/guest", () => ({ authClient: { getSession } }));
 
 const answer = { goalId: "goal", input: { question: "role", role: null } } as const;
 

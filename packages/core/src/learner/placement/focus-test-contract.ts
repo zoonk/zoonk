@@ -97,6 +97,7 @@ export type FocusRow = z.infer<typeof focusRowSchema>;
 
 const focusTestFocusSchema = z
   .object({
+    currentSubjects: z.array(z.string()).optional(),
     proposal: planChangeSchema
       .nullable()
       .meta({ description: "For `proposed`: the change to apply or decline, with its effect" }),

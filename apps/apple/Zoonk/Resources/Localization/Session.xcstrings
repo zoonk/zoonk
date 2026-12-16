@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", w przygotowaniu"
+            "value" : ", w przygotowaniu"
           }
         },
         "pt" : {
@@ -399,7 +399,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · z %2$@ do %3$@"
+            "value" : "%1$@ · z %2$@ do %3$@"
           }
         },
         "pt" : {
@@ -458,7 +458,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wkracza w kolejny etap rozwoju!"
+            "value" : "%@ wkracza w kolejny etap rozwoju!"
           }
         },
         "pt" : {
@@ -834,25 +834,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni w tym tygodniu"
+                  "value" : "%lld dni w tym tygodniu"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni w tym tygodniu"
+                  "value" : "%lld dni w tym tygodniu"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dzień w tym tygodniu"
+                  "value" : "%lld dzień w tym tygodniu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dnia w tym tygodniu"
+                  "value" : "%lld dnia w tym tygodniu"
                 }
               }
             }
@@ -1817,7 +1817,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ukończono %arg z %2$lld"
+                      "value" : "Ukończono %arg z %2$lld"
                     }
                   }
                 }
@@ -2078,25 +2078,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -2151,7 +2151,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] How many questions a mock exam, a test or a review asks\n[assessment-count] The week's questions answered, as a big number, such as “106 questions”.",
+      "comment" : "[practice-count] The number of practice or challenge questions outside an exam.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -2270,6 +2270,12 @@
         "pl" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie"
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2282,16 +2288,10 @@
                   "value" : "%lld pytań"
                 }
               },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pytanie"
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pytania"
+                  "value" : "%lld pytań łącznie"
                 }
               }
             }
@@ -2303,13 +2303,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questão"
+                  "value" : "%lld pergunta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questões"
+                  "value" : "%lld perguntas"
                 }
               }
             }
@@ -3455,65 +3455,6 @@
         }
       }
     },
-    "Diamond glasses!" : {
-      "comment" : "Glasses earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamantbrille!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Lentes de diamante!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lunettes diamant !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Occhiali a diamante!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ダイヤモンドのメガネ！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다이아몬드 안경!"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okulary diamentowe!"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos de diamante!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elmas gözlük!"
-          }
-        }
-      }
-    },
     "Daily push reminder" : {
       "comment" : "Under a time of day: what the learner gets at that time, every day, as a notification on their phone.",
       "localizations" : {
@@ -3573,7 +3514,66 @@
         }
       }
     },
-    "Each idea you study comes back right before you'd start to forget it." : {
+    "Diamond glasses!" : {
+      "comment" : "Glasses earned",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diamantbrille!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Lentes de diamante!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes diamant !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occhiali a diamante!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイヤモンドのメガネ！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이아몬드 안경!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary diamentowe!"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos de diamante!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elmas gözlük!"
+          }
+        }
+      }
+    },
+    "Each idea you study comes back right before you’d start to forget it." : {
       "comment" : "How reviews work: when an idea comes back",
       "localizations" : {
         "de" : {
@@ -3791,7 +3791,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z podnoszonymi szkłami!"
+            "value" : "Okulary z podnoszonymi szkłami!"
           }
         },
         "pt" : {
@@ -4103,6 +4103,65 @@
         }
       }
     },
+    "For finishing your first Trickster fight." : {
+      "comment" : "What earned the glasses",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen ersten abgeschlossenen Kampf gegen den Trickser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por terminar tu primera pelea contra el Tramposo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour avoir terminé ton premier combat contre le Farceur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per aver completato la tua prima sfida contro il Briccone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初めてトリックスターとの戦いを終えた記念です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 트릭스터 대결을 완료하면 받을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za ukończenie pierwszej walki ze Spryciarzem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por terminar sua primeira luta contra o Pegadinha."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk Hilebaz savaşını tamamladığın için."
+          }
+        }
+      }
+    },
     "For finishing your first writing task." : {
       "comment" : "What earned the glasses",
       "localizations" : {
@@ -4204,7 +4263,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
+            "value" : "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
           }
         },
         "pt" : {
@@ -4276,65 +4335,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk zihin haritanı kaydettiğin için."
-          }
-        }
-      }
-    },
-    "For finishing your first Trickster fight." : {
-      "comment" : "What earned the glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für deinen ersten abgeschlossenen Kampf gegen den Trickser."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por terminar tu primera pelea contra el Tramposo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour avoir terminé ton premier combat contre le Farceur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per aver completato la tua prima sfida contro il Briccone."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めてトリックスターとの戦いを終えた記念です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 트릭스터 대결을 완료하면 받을 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Za ukończenie pierwszej walki ze Spryciarzem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por terminar sua primeira luta contra o Pegadinha."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk Hilebaz savaşını tamamladığın için."
           }
         }
       }
@@ -4457,7 +4457,7 @@
         }
       }
     },
-    "For winning your plan's last challenge." : {
+    "For winning your plan’s last challenge." : {
       "comment" : "What earned the glasses",
       "localizations" : {
         "de" : {
@@ -4499,7 +4499,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za wygranie ostatniego wyzwania w twoim planie."
+            "value" : "Za wygranie ostatniego wyzwania w twoim planie."
           }
         },
         "pt" : {
@@ -4516,7 +4516,7 @@
         }
       }
     },
-    "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner." : {
+    "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner." : {
       "comment" : "How reviews work: how answers move an idea's next review",
       "localizations" : {
         "de" : {
@@ -4558,7 +4558,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
+            "value" : "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
           }
         },
         "pt" : {
@@ -4853,7 +4853,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie serca!"
+            "value" : "Okulary w kształcie serca!"
           }
         },
         "pt" : {
@@ -4988,7 +4988,7 @@
         }
       }
     },
-    "It starts here when it's ready." : {
+    "It starts here when it’s ready." : {
       "comment" : "A challenge whose questions are being made",
       "localizations" : {
         "de" : {
@@ -5755,6 +5755,65 @@
         }
       }
     },
+    "Move after the next set of lessons" : {
+      "comment" : "Moves this mock exam so the learner can do the next lessons first.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach den nächsten Lektionen verschieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover después del siguiente bloque de lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer après la prochaine série de leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta dopo il prossimo gruppo di lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のレッスンの後に移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨 묶음 뒤로 옮기기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś za kolejny zestaw lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para depois do próximo bloco de aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki derslerden sonraya taşı"
+          }
+        }
+      }
+    },
     "New glasses!" : {
       "comment" : "Glasses earned",
       "localizations" : {
@@ -6269,7 +6328,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
+            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
           }
         },
         "pt" : {
@@ -6859,7 +6918,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jutro o tej samej porze?"
+            "value" : "Jutro o tej samej porze?"
           }
         },
         "pt" : {
@@ -6977,7 +7036,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z żaluzjami!"
+            "value" : "Okulary z żaluzjami!"
           }
         },
         "pt" : {
@@ -7036,7 +7095,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie gwiazdek!"
+            "value" : "Okulary w kształcie gwiazdek!"
           }
         },
         "pt" : {
@@ -7337,7 +7396,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test z każdego tematu"
+            "value" : "Test z każdego tematu"
           }
         },
         "pt" : {
@@ -7413,66 +7472,7 @@
         }
       }
     },
-    "The session didn't load" : {
-      "comment" : "Load failed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Lerneinheit konnte nicht geladen werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo cargar la sesión"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La séance ne s’est pas chargée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile caricare la sessione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を読み込めませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습을 불러오지 못했어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się wczytać dzisiejszej nauki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sessão não carregou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışma yüklenemedi"
-          }
-        }
-      }
-    },
-    "The summary didn't load" : {
+    "The summary didn’t load" : {
       "comment" : "Load failed",
       "localizations" : {
         "de" : {
@@ -7649,66 +7649,7 @@
         }
       }
     },
-    "This lesson didn't finish writing." : {
-      "comment" : "A lesson whose writing failed, offered again with Try again",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Lektion wurde nicht vollständig erstellt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se terminó de preparar esta lección."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La rédaction de cette leçon n’a pas abouti."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La scrittura di questa lezione non è stata completata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このレッスンの作成が完了しませんでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 레슨을 끝까지 만들지 못했어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się przygotować tej lekcji."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta aula não terminou de ser criada."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu dersin içeriği hazırlanamadı."
-          }
-        }
-      }
-    },
-    "This lesson isn't available" : {
+    "This lesson isn’t available" : {
       "comment" : "A lesson its quality checks set aside",
       "localizations" : {
         "de" : {
@@ -7763,6 +7704,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ders kullanılamıyor"
+          }
+        }
+      }
+    },
+    "This page didn’t load" : {
+      "comment" : "Load failed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Seite konnte nicht geladen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página no cargó"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette page ne s’est pas chargée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa pagina non si è caricata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このページを読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지를 불러오지 못했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać tej strony"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página não carregou"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayfa yüklenemedi"
           }
         }
       }
@@ -7944,7 +7944,66 @@
         }
       }
     },
-    "We couldn't open the next step. Try again." : {
+    "We couldn’t get this lesson ready" : {
+      "comment" : "A lesson whose writing failed, offered again with Try again",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten diese Lektion nicht vorbereiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos preparar esta lección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu préparer cette leçon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a preparare questa lezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このレッスンを準備できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 레슨을 준비하지 못했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało nam się przygotować tej lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente não conseguiu preparar esta aula"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dersi hazırlayamadık"
+          }
+        }
+      }
+    },
+    "We couldn’t open the next step. Try again." : {
       "comment" : "Opening the next step failed",
       "localizations" : {
         "de" : {
@@ -8866,7 +8925,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje pierwsze podsumowanie tygodnia pojawi się w tę niedzielę"
+            "value" : "Twoje pierwsze podsumowanie tygodnia pojawi się w tę niedzielę"
           }
         },
         "pt" : {
@@ -8984,7 +9043,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwykle przygotowujemy lekcję w kilka minut."
+            "value" : "Zwykle przygotowujemy lekcję w kilka minut."
           }
         },
         "pt" : {

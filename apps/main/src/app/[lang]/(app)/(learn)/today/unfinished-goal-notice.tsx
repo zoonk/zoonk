@@ -23,7 +23,7 @@ export async function UnfinishedGoalNotice({ goal }: { goal: UnfinishedGoal }) {
 
         <NoticeCardContent>
           <NoticeCardTitle className="line-clamp-2">{goal.prompt}</NoticeCardTitle>
-          <NoticeCardDescription>{t("You didn't finish setting this up.")}</NoticeCardDescription>
+          <NoticeCardDescription>{t("You didn’t finish setting this up.")}</NoticeCardDescription>
 
           <NoticeCardActions>
             <Link

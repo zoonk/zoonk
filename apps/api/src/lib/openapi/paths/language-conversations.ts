@@ -29,6 +29,7 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
+import { callPagePaths } from "./call-page";
 
 const readErrors = {
   "400": validationErrorResponse,
@@ -52,11 +53,12 @@ const connectionConflictResponse = {
 };
 
 export const languageConversationPaths = {
+  ...callPagePaths,
   "/language-conversations": {
     post: {
       ...common,
       description:
-        "Starts a live conversation: practice for a unit (1 to 5 minutes), a language goal's Plus-only phase/final checkpoint call (its length set by the learner's level; 402 PLUS_REQUIRED for Free learners, and after Plus lapses for a call not opened yet), a speaking mock of the exam the goal prepares for (IELTS or TOEFL iBT), or one task of a DELE, DELF or DALF, Goethe-Zertifikat or Cambridge English speaking paper (kind examSpeaking, Plus only: 402 PLUS_REQUIRED otherwise), with a new card each time and the call as long as the task's official time; a task whose shortest official time doesn't fit the call time left today or this month is refused with 429 CONVERSATION_LIMIT_REACHED (`details` names the period) before any card is written. A call whose scenario, mock or task card isn't written yet answers 202 with the run writing it, having started nothing (a checkpoint's block stays as it was): follow it, then send the same request again. The server writes calls the learner may start soon ahead, and the next mock or task card when a call ends, so this is rare. A checkpoint call then starts or resumes its study block; unfinished earlier lessons or phase challenges refuse it. The character speaks at the learner's speaking level, an exam's examiner or partner at the exam's. Nothing is charged until the call connects.",
+        "Creates a practice call from a saved unit or private situation, opens a checkpoint or reuses a waiting speaking mock or exam card. A missing scenario returns 202 without starting a call. A previewId identifies the unit scenario the learner saw. An outdated preview returns 404. Call time is reserved at connection. A checkpoint starts its own study block. Exam tasks, checkpoints, scheduled practice and longer practice calls require Plus.",
       operationId: "startLanguageConversation",
       requestBody: {
         content: { "application/json": { schema: languageConversationStartInputSchema } },
@@ -67,8 +69,7 @@ export const languageConversationPaths = {
         "202": contentWritingResponse("A run is writing the call; nothing started yet"),
         "402": {
           ...paymentRequiredResponse,
-          description:
-            "A language phase/final checkpoint call or an exam speaking task requires Plus. Error code: PLUS_REQUIRED. Practice calls keep their existing plan allowances.",
+          description: "The call requires Plus (PLUS_REQUIRED).",
         },
         "409": {
           ...conflictResponse,

@@ -73,14 +73,13 @@ struct FocusTestCheckpoint: View {
 
       Section {
         PlanEffectDiff(effect: proposal.effect, repriced: repriced != nil)
-          .listRowBackground(Color.clear)
       }
 
       FocusTestSaveFailure(failed: decideFailed)
     }
     .bottomBar {
       StepButtons(
-        continueLabel: Text(FocusTestCopy.updatePlan),
+        continueLabel: Text(FocusTestCopy.changePlan),
         skipLabel: Text(FocusTestCopy.notNow),
         onContinue: { decide(.applied, on: proposal) },
         onSkip: { decide(.declined, on: proposal) })
@@ -100,15 +99,15 @@ struct FocusTestCheckpoint: View {
           title(rows: rows.count, lessonsSkipped: lessonsSkipped),
           chip: Chip(Text(FocusTestCopy.name))
         )
-        .listRowBackground(Color.clear)
 
         if let decision {
           answerLead(decision)
         }
+
       }
 
       if !rows.isEmpty {
-        FocusSubjectRows(rows: rows, subjects: focusTest.subjects)
+        focusList
 
         if lessonsSkipped > 0 {
           Section {
@@ -119,7 +118,6 @@ struct FocusTestCheckpoint: View {
             )
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
-            .listRowBackground(Color.clear)
           }
         }
       }
@@ -165,13 +163,20 @@ struct FocusTestCheckpoint: View {
         .disabled(deciding != nil)
       }
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
 
-  /// The subjects to give more time, as the proposal asks about them.
+  @ViewBuilder
   private var focusList: some View {
     FocusSubjectRows(rows: focusTest.focusRows, subjects: focusTest.subjects)
+    if decision != .applied, let names = focus?.currentSubjects, !names.isEmpty {
+      Section {
+        Text(verbatim: names.formatted(.list(type: .and)))
+      } header: {
+        Text("Your plan’s focus", tableName: "FocusTest")
+      }
+    }
+
   }
 
   /// The result is the headline: the subjects to focus on, or where the plan starts.
@@ -274,9 +279,13 @@ struct FocusTestCheckpoint: View {
     Section {
       if focus != nil, changeFocus != nil {
         ExamSheetRow(
-          title: Text(
-            "Your plan's focus", tableName: "FocusTest",
-            comment: "A row on the Focus test's result: the subjects the plan gives more time"),
+          title: focus?.currentSubjects?.isEmpty == false
+            ? Text(
+              "Change focus", tableName: "FocusTest",
+              comment: "Opens the choice of the subjects the plan gives more time")
+            : Text(
+              "Your plan’s focus", tableName: "FocusTest",
+              comment: "A row on the Focus test's result: the subjects the plan gives more time"),
           systemImage: "target",
           tag: planFocusMark,
           isOpen: $showsFocus,
@@ -286,7 +295,6 @@ struct FocusTestCheckpoint: View {
             if let planLine {
               Text(planLine)
                 .foregroundStyle(.mutedForeground)
-                .listRowBackground(Color.clear)
             }
 
             Button {
@@ -300,7 +308,6 @@ struct FocusTestCheckpoint: View {
             }
             .buttonStyle(.outline)
             .controlSize(.large)
-            .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
           }
         }
@@ -312,11 +319,12 @@ struct FocusTestCheckpoint: View {
             "More questions", tableName: "FocusTest",
             comment: "A row on the Focus test's result: more of the test's questions"),
           systemImage: "text.badge.plus",
-          trailing: offered > 0 ? Text(verbatim: "\(offered)") : nil,
+          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) },
           isOpen: $showsQuestions,
           onDismiss: leaveSheet
         ) {
           Section {
+            if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
             Button {
               leave(to: .moreQuestions)
             } label: {
@@ -329,7 +337,6 @@ struct FocusTestCheckpoint: View {
             .buttonStyle(.outline)
             .controlSize(.large)
             .disabled(pressed != nil)
-            .listRowBackground(Color.clear)
           }
         }
       }

@@ -3,7 +3,7 @@ import { del, get, put, setTtl } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
-import { MAX_SOURCE_UPLOAD_BYTES, PDF_CONTENT_TYPE } from "./source-contract";
+import { MAX_SOURCE_UPLOAD_BYTES, PDF_CONTENT_TYPE } from "./source-limits";
 
 const UPLOAD_ACCESS = "private";
 

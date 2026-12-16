@@ -41,6 +41,9 @@ class AppNavigator(
     val currentRoute: AppRoute
         get() = (tasks.lastOrNull() ?: currentStack.last()) as AppRoute
 
+    val previousRoute: AppRoute?
+        get() = (if (isTaskOpen) tasks else currentStack).let { it.getOrNull(it.lastIndex - 1) as? AppRoute }
+
     val isTaskOpen: Boolean
         get() = tasks.isNotEmpty()
 
@@ -72,7 +75,7 @@ class AppNavigator(
      * again.
      */
     fun open(route: AppRoute) {
-        tappedLesson = (route as? AppRoute.Lesson)?.takeIf { it.blockId != null }
+        tappedLesson = (route as? AppRoute.Lesson)?.takeIf { it.blockId != null || it.stop != null }
         when (val presentation = route.presentation) {
             is Presentation.Tab -> {
                 showRoot(presentation.tab, root = route)
@@ -224,13 +227,14 @@ fun rememberAppNavigator(): AppNavigator {
     val language by rememberUpdatedState(LocalConfiguration.current.locales[0].language)
     val today = rememberNavBackStack(AppTab.Today.root)
     val plan = rememberNavBackStack(AppTab.Plan.root)
+    val speaking = rememberNavBackStack(AppTab.Speaking.root)
     val buddy = rememberNavBackStack(AppTab.Buddy.root)
     val tasks = rememberNavBackStack()
     val selected = rememberSaveable { mutableStateOf(AppTab.Today) }
 
-    return remember(today, plan, buddy, tasks, selected, context) {
+    return remember(today, plan, speaking, buddy, tasks, selected, context) {
         AppNavigator(
-            stacks = mapOf(AppTab.Today to today, AppTab.Plan to plan, AppTab.Buddy to buddy),
+            stacks = mapOf(AppTab.Today to today, AppTab.Plan to plan, AppTab.Speaking to speaking, AppTab.Buddy to buddy),
             selected = selected,
             tasks = tasks,
             openWebPage = { page -> openWebPage(context, AppLink.webUrl(page, language)) },

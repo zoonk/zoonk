@@ -29,7 +29,8 @@ private struct MockStage: View {
   @Environment(\.scenePhase) private var scenePhase
   @Bindable var run: MockRun
   let sessionId: String?
-  /// A result opened again shows its day moment still; one finished here celebrates.
+  /// A result opened again shows its day moment still; one finished here, or still settling when
+  /// opened, celebrates what it earned once that's in.
   @State private var finishedHere = false
 
   var body: some View {
@@ -55,6 +56,17 @@ private struct MockStage: View {
           finishedHere = true
         }
       }
+      .onChange(of: run.view?.isSettling, initial: true) { _, settling in
+        if settling == true {
+          finishedHere = true
+        }
+      }
+      .task(
+        id: scenePhase == .active
+          && (run.view?.gradingEssays == true || run.view?.isSettling == true)
+      ) {
+        if scenePhase == .active { await run.follow() }
+      }
       .onChange(of: scenePhase) { _, phase in
         if phase == .active {
           run.queue.retryNow()
@@ -67,7 +79,7 @@ private struct MockStage: View {
   private var content: some View {
     switch run.mock.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
         .navigationTitle(untitledMock)
     case .empty, .failed(.notFound):
       NotFoundView()
@@ -75,7 +87,7 @@ private struct MockStage: View {
     case .failed:
       PageLoadFailure {
         Label {
-          Text("The mock exam didn't load", tableName: "Mock", comment: "Loading a mock failed")
+          Text("The mock exam didn’t load", tableName: "Mock", comment: "Loading a mock failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -96,7 +108,7 @@ private struct MockStage: View {
   private func stage(_ view: MockView) -> some View {
     if view.status == .ready {
       // Before it starts, its challenge introduces it and starts it.
-      ProgressView()
+      PageLoading()
         .task {
           guard let planItemId = view.planItemId else { return }
           router.dismissTask()
@@ -105,6 +117,9 @@ private struct MockStage: View {
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .expired {
       MockExpiredView(view: view)
+        .navigationTitle(MockLabels.title(number: view.number))
+    } else if view.status == .handedIn {
+      MockScorePendingView(run: run)
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .finished {
       MockResultView(run: run, view: view)
@@ -118,7 +133,7 @@ private struct MockStage: View {
     } else if let current = view.current {
       MockRunnerView(run: run, view: view, current: current)
     } else {
-      MockGradingView(run: run)
+      MockHandInAgainView(run: run)
         .navigationTitle(MockLabels.title(number: view.number))
     }
   }
@@ -186,10 +201,10 @@ extension MockRun {
     switch save {
     case .retrying, .resending:
       return BarNote(
-        String(localized: "Try again before you move on", table: "Mock"),
+        String(localized: "Your answer isn’t saved yet", table: "Essay"),
         tone: .waiting,
         action: BarNote.Action(
-          label: Text("Try again", tableName: "Mock"), isEnabled: save == .retrying,
+          label: Text("Try again", tableName: "Mock"), isBusy: save == .resending,
           perform: retry))
     case .saved, .saving, .refused:
       break
@@ -199,17 +214,17 @@ extension MockRun {
       return BarNote(
         save == .saved
           ? String(
-            localized: "That didn't go through. Your answers are saved. Try again in a moment.",
+            localized: "That didn’t go through. Your answers are saved. Try again in a moment.",
             table: "Mock", comment: "A mock step failed; the answers are saved")
           : String(
-            localized: "That didn't go through. Try again in a moment.", table: "Mock",
+            localized: "That didn’t go through. Try again in a moment.", table: "Mock",
             comment: "A mock step failed"))
     }
 
     if save == .refused {
       return BarNote(
         LocalizedStringResource(
-          "An answer wasn't saved.", table: "Mock",
+          "An answer wasn’t saved.", table: "Mock",
           comment: "During a mock exam: one of the learner's answers couldn't be saved."))
     }
 
@@ -245,20 +260,28 @@ struct MockActionBar<Actions: View>: View {
   }
 }
 
+/// Main's `StepCard` on a mock's step: its mark, if it has one, then its title and line, at the top
+/// of the page; the mock's name stays in the bar.
 private struct MockStepCard: View {
-  let systemImage: String
+  var systemImage: String?
   let title: Text
   var detail: Text?
 
   var body: some View {
-    StateMessage {
-      Label {
-        title
-      } icon: {
-        Image(systemName: systemImage)
+    ZoonkList {
+      Section {
+        VStack(alignment: .leading, spacing: 20) {
+          if let systemImage {
+            Image(systemName: systemImage)
+              .typeStyle(.section)
+              .foregroundStyle(.mutedForeground)
+              .accessibilityHidden(true)
+          }
+
+          PageHeader(title, supporting: detail)
+        }
+        .listRowBackground(Color.clear)
       }
-    } description: {
-      if let detail { detail }
     }
   }
 }
@@ -272,7 +295,7 @@ private struct MockTimeUpView: View {
   var body: some View {
     MockStepCard(
       systemImage: "timer",
-      title: Text("Time's up", tableName: "Mock", comment: "A mock section's time ran out"),
+      title: Text("Time’s up", tableName: "Mock", comment: "A mock section's time ran out"),
       detail: run.queue.status == .saved
         ? Text(
           "Your answers are saved.", tableName: "Mock",
@@ -297,13 +320,16 @@ private struct MockTimeUpView: View {
   }
 }
 
-private struct MockGradingView: View {
+/// Every section is done, but the hand-in didn't go through.
+private struct MockHandInAgainView: View {
   let run: MockRun
 
   var body: some View {
     MockStepCard(
-      systemImage: "tray.and.arrow.down",
-      title: Text("Mock exam handed in", tableName: "Mock", comment: "A mock waiting to be graded")
+      title: Text("Mock exam handed in", tableName: "Mock", comment: "A mock waiting to be graded"),
+      detail: Text(
+        "Your answers are saved.", tableName: "Mock",
+        comment: "Under a mock with no section left whose hand-in didn't go through")
     )
     .bottomBar(note: run.barNote) {
       BusyButton(isBusy: run.busy == .finish) {
@@ -314,6 +340,36 @@ private struct MockGradingView: View {
       .buttonStyle(.mainAction)
       .disabled(run.pending(besides: .finish))
       .keyboardShortcut(.defaultAction)
+    }
+    .lonePage()
+  }
+}
+
+/// The report while a typed answer is still graded: its score's place held, so it lands there.
+struct MockScorePendingView: View {
+  let run: MockRun
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        MockReadoutPending(
+          title: LocalizedStringResource(
+            "Checking your answers", table: "Mock",
+            comment:
+              "Where a handed-in mock's score will show, while a typed answer is still being graded"
+          )
+        )
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
+    }
+    .bottomBar(note: run.barNote) {
+      Button {
+      } label: {
+        Text("Continue", tableName: "Mock", comment: "Goes on from a mock's report")
+      }
+      .buttonStyle(.mainAction)
+      .disabled(true)
     }
     .lonePage()
   }
@@ -330,7 +386,7 @@ private struct MockExpiredView: View {
       title: Text(
         "Time ran out while you were away", tableName: "Mock", comment: "An abandoned mock"),
       detail: Text(
-        "This one doesn't count.",
+        "This one doesn’t count.",
         tableName: "Mock", comment: "Why an abandoned mock has no result")
     )
     .bottomBar {
@@ -437,27 +493,21 @@ private struct MockSpeakingView: View {
               "Writing your speaking paper", tableName: "Mock",
               comment: "A mock's speaking paper is being written"),
             hint: Text(
-              "Your speaking paper opens as soon as it's ready.", tableName: "Mock",
+              "Your speaking paper opens as soon as it’s ready.", tableName: "Mock",
               comment: "A mock's speaking part opens by itself once its paper is written"))
         } else {
           Text(
-            "The examiner gives you each task in turn, like on exam day.", tableName: "Mock",
-            comment: "Before a mock's speaking part starts")
+            "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
+            tableName: "Mock")
         }
       } header: {
         SectionTitle(Text(view.currentSection?.name ?? view.speaking?.title ?? ""))
       } footer: {
         SectionFooter {
-          if view.speaking != nil {
-            if left > 0 {
-              Text(
-                "Do the tasks in order. Each one is a call.", tableName: "Mock",
-                comment: "Mock speaking tasks still to do")
-            } else {
-              Text(
-                "Every task is done. Hand in this section to go on.", tableName: "Mock",
-                comment: "Every mock speaking task is done")
-            }
+          if view.speaking != nil, left == 0 {
+            Text(
+              "Every task is done. Hand in this section to go on.", tableName: "Mock",
+              comment: "Every mock speaking task is done")
           }
         }
       }
@@ -491,7 +541,7 @@ private struct MockSpeakingView: View {
         } label: {
           handInLabel
         }
-        .buttonStyle(.mainAction)
+        .buttonStyle(left > 0 ? .outline : .mainAction)
         .disabled(run.pending(besides: .submit))
       }
     }
@@ -509,11 +559,11 @@ private struct MockSpeakingView: View {
     } message: {
       if left > 0 {
         Text(
-          "\(left) tasks aren't done, so this paper gets no estimate. After this, you can't do them in this mock.",
+          "\(left) tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock.",
           tableName: "Mock", comment: "Handing in speaking with tasks left")
       } else {
         Text(
-          "Every task is done. After this, you can't do them again in this mock exam.",
+          "Every task is done. After this, you can’t do them again in this mock exam.",
           tableName: "Mock", comment: "Handing in speaking with every task done")
       }
     }
@@ -546,7 +596,14 @@ private struct MockSpeakingView: View {
         } label: {
           Text("Start", tableName: "Mock", comment: "[start-button] Starts a speaking task's call")
         }
-        .buttonStyle(.outline)
+        .accessibilityLabel(
+          Text(
+            "Start task \(number)", tableName: "Mock",
+            comment: "Spoken name of a speaking task's Start button, such as “Start task 2”")
+        )
+        .buttonStyle(
+          view.speaking?.tasks.first(where: { $0.status != .completed })?.id == task.id
+            ? .mainAction : .outline)
       }
     }
     // The Done label would otherwise start the row's separator under its title.

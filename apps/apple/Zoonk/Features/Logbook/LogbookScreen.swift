@@ -70,7 +70,7 @@ struct LogbookScreen: View {
         case .failed(let error) where error != .unauthorized:
           PageLoadFailure {
             Label {
-              Text("The summary didn't load", tableName: "Session", comment: "Load failed")
+              Text("The summary didn’t load", tableName: "Session", comment: "Load failed")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
             }
@@ -78,8 +78,7 @@ struct LogbookScreen: View {
             await recap.refresh()
           }
         default:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         }
       }
       .loads(recap)
@@ -127,7 +126,6 @@ private struct WeeklySummary: View {
     ZoonkList {
       Section {
         WeekRings(recap: recap)
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
 
         header
@@ -136,7 +134,6 @@ private struct WeeklySummary: View {
       if !recap.isQuiet {
         Section {
           readouts
-            .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
 
@@ -198,6 +195,7 @@ private struct WeeklySummary: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var header: some View {
@@ -213,7 +211,6 @@ private struct WeeklySummary: View {
           .foregroundStyle(.mutedForeground)
       }
     }
-    .listRowBackground(Color.clear)
   }
 
   /// The week's time and questions large; under one, how much it grew over the week before: the
@@ -239,7 +236,7 @@ private struct WeeklySummary: View {
           String(
             localized: "\(recap.week.questions) questions", table: "Session",
             comment:
-              "[assessment-count] The week's questions answered, as a big number, such as “106 questions”."
+              "[practice-count] The number of practice or challenge questions outside an exam."
           ))
 
         if recap.comparison.minutes <= 0, recap.comparison.questions > 0 {
@@ -366,17 +363,12 @@ private struct WeekRings: View {
           StudiedDayRing(studied: day.studied, isToday: day.date == today, size: ringSize)
             .layoutAnchor("week-ring")
 
-          Text(PlanDate.weekdayLetter(day.date))
-            .typeStyle(.small.monospaced())
-            .foregroundStyle(day.studied ? Color(.foreground) : .faint)
+          WeekDayLetter(date: day.date, isToday: day.date == today)
         }
         .weekDayMark(width: ringSize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(PlanDate.weekdayName(day.date)))
-        .accessibilityValue(
-          day.studied
-            ? Text("Studied", tableName: "Session", comment: "[day-status] A day studied this week")
-            : Text(verbatim: ""))
+        .accessibilityValue(StudiedDayRing.status(studied: day.studied, isToday: day.date == today))
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)

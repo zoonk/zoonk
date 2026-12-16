@@ -15,11 +15,12 @@ struct InlineMarks: Equatable {
   var underlines: [[Range<Int>]] = []
   var terms: [Range<Int>] = []
   var code: [Range<Int>] = []
+  var formulas: [FormulaMark.Span] = []
   /// Right-to-left text ends its phrases where the stroke starts, so its strokes leave out the
   /// closing hook.
   var hooks = true
 
-  var isEmpty: Bool { underlines.isEmpty && terms.isEmpty && code.isEmpty }
+  var isEmpty: Bool { underlines.isEmpty && terms.isEmpty && code.isEmpty && formulas.isEmpty }
 
   init(underlines: [[Range<Int>]] = [], terms: [Range<Int>] = []) {
     self.underlines = underlines
@@ -34,6 +35,7 @@ struct InlineMarks: Equatable {
           [Self.words(in: Self.offsets(of: $0, in: text), of: String(text.characters))]
         }
       } ?? []
+    formulas = FormulaMark.spans(in: text)
     code = text.runs.compactMap { run in
       InlineCode.isCode(run.inlinePresentationIntent) ? Self.offsets(of: run.range, in: text) : nil
     }
@@ -102,8 +104,6 @@ extension View {
   }
 }
 
-/// Drawn line by line so the marks wrap with the text, and sized from each line's metrics so they
-/// follow Dynamic Type.
 struct HandMarksRenderer: TextRenderer {
   let marks: InlineMarks
 
@@ -121,16 +121,15 @@ struct HandMarksRenderer: TextRenderer {
       return
     }
 
+    // An exact line height puts the extra row space in the line's descent, even on the last line.
+    let em = context.environment.typeStyle.pointSize(context.environment.dynamicTypeSize)
     let phrases = marks.underlines.map { words in
       let spans = lines.map { glyphs in Self.span(of: words, in: glyphs, from: start) }
-      let underline = zip(layout, spans).first { $0.1 != nil }.map { line, _ in
-        HandUnderline(
-          widths: spans.compactMap { $0.map { $0.upperBound - $0.lowerBound } },
-          em: line.typographicBounds.descent / Self.descentPerEm, hooks: marks.hooks)
-      }
+      let widths = spans.compactMap { $0.map { $0.upperBound - $0.lowerBound } }
+      let underline = HandUnderline(widths: widths, em: em, hooks: marks.hooks)
       return (spans: spans, underline: underline)
     }
-    var slices = phrases.map { $0.underline?.slices.makeIterator() }
+    var slices = phrases.map { $0.underline.slices.makeIterator() }
 
     for (index, (line, glyphs)) in zip(layout, lines).enumerated() {
       let bounds = line.typographicBounds
@@ -145,25 +144,30 @@ struct HandMarksRenderer: TextRenderer {
 
       for term in marks.terms {
         if let span = Self.span(of: [term], in: glyphs, from: start) {
+          let above = em * 0.9
+          let outset = em * 0.12
           let rect = CGRect(
-            x: span.lowerBound - 3, y: bounds.origin.y - bounds.ascent * 0.86,
-            width: span.upperBound - span.lowerBound + 6,
-            height: bounds.ascent * 0.86 + bounds.descent)
+            x: span.lowerBound - outset, y: bounds.origin.y - above,
+            width: span.upperBound - span.lowerBound + 2 * outset, height: above + em * 0.28)
           context.fill(
-            Path(roundedRect: rect, cornerRadius: min(5, rect.height / 4), style: .continuous),
+            Path(roundedRect: rect, cornerRadius: em * 0.25, style: .continuous),
             with: .color(.warning.opacity(isStrong ? 0.4 : 0.22)))
         }
       }
 
       for (phrase, (spans, underline)) in phrases.enumerated() {
-        if let span = spans[index], let slice = slices[phrase]?.next(), let underline {
+        if let span = spans[index], let slice = slices[phrase].next() {
           Self.stroke(
             slice, of: underline, at: CGPoint(x: span.lowerBound, y: bounds.origin.y),
             in: &context)
         }
       }
 
-      context.draw(line)
+      if marks.formulas.isEmpty {
+        context.draw(line)
+      } else {
+        FormulaMark.draw(marks.formulas, glyphs: glyphs, start: start, in: &context)
+      }
     }
   }
 
@@ -210,9 +214,6 @@ struct HandMarksRenderer: TextRenderer {
 
     return minX...maxX
   }
-
-  /// Geist's descent, a share of its size: how the stroke finds the text's size from its lines.
-  private static let descentPerEm: CGFloat = 0.295
 
   private static func stroke(
     _ slice: HandUnderline.Slice, of underline: HandUnderline, at origin: CGPoint,

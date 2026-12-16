@@ -65,10 +65,9 @@ function bankTile(word: string) {
 }
 
 function bankWord(index: number) {
-  const word = page
-    .getByRole("group", { name: "Word bank" })
-    .getByRole("button")
-    .elements()
+  const word = [
+    ...page.getByRole("group", { name: "Word bank" }).element().querySelectorAll("button"),
+  ]
     .at(index)
     ?.getAttribute("aria-label");
 
@@ -82,7 +81,7 @@ function bankWord(index: number) {
 function placedWord(position: number, word: string) {
   return page
     .getByRole("group", { name: "Your answer" })
-    .getByRole("button", { exact: true, name: `Position ${position}: ${word}. Tap to remove.` });
+    .getByRole("button", { exact: true, name: `Position ${position}: ${word}. Remove.` });
 }
 
 function pressWithScreenReader(target: Locator) {
@@ -96,6 +95,14 @@ function pressWithScreenReader(target: Locator) {
 async function pressEnterOn(target: Locator) {
   await focusOn(target);
   await press("Enter");
+}
+
+async function dismissOptions() {
+  await pressEnterOn(page.getByRole("button", { name: "Screen options" }));
+
+  await expect.element(page.getByRole("menu")).toBeVisible();
+
+  await press("Escape");
 }
 
 function listeningWithAudio(): PlayableLanguageStep {
@@ -139,7 +146,7 @@ describe("lesson by keyboard", () => {
     vi.restoreAllMocks();
   });
 
-  it("a focused control keeps Enter, and a menu or a sheet holds the lesson's keys", async () => {
+  it("a menu holds the lesson's keys until dismissed and the story focuses its title", async () => {
     await atViewport(TABLET_WITH_KEYBOARD, async () => {
       openLesson({ steps: [teachingStep("explanation"), teachingStep("check")] });
 
@@ -196,31 +203,36 @@ describe("lesson by keyboard", () => {
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
-      await tabTo(page.getByRole("button", { name: "Screen options" }));
+      await expect
+        .element(page.getByRole("button", { name: "Screen options" }))
+        .not.toBeInTheDocument();
+
+      await expect.element(page.getByRole("button", { name: "Save" })).not.toBeInTheDocument();
+      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toHaveFocus();
+
+      await tabTo(page.getByRole("link", { name: /^Continue/u }));
+    });
+  });
+
+  it("a keyboard learner can read the rest of the recap beside a question", async () => {
+    await atViewport(SHORT_DESKTOP, async () => {
+      openLesson({
+        steps: [
+          explanationStep({
+            text: "The cloud shows where an electron is likely to be. ".repeat(20),
+            title: "Electron clouds",
+          }),
+          teachingStep("check"),
+        ],
+      });
+
       await press("Enter");
-      await press("Escape");
 
-      await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
+      const recap = page.getByRole("region", { name: "From the lesson" });
+      await tabTo(recap);
+      await press("PageDown");
 
-      await tabTo(page.getByRole("button", { name: "Screen options" }));
-      await press("Enter");
-
-      const summaryItem = page.getByRole("menuitem", { name: "Lesson map" });
-      await press("End");
-
-      await expect.element(summaryItem).toHaveFocus();
-
-      await press("Enter");
-
-      const summary = page.getByRole("dialog", { name: "Lesson map" });
-
-      await expect.element(summary.getByText(SUMMARY_IDEA)).toBeVisible();
-
-      await press("Escape");
-
-      await expect.element(summary).not.toBeInTheDocument();
-      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-      await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
+      await expect.poll(() => recap.element().scrollTop).toBeGreaterThan(0);
     });
   });
 
@@ -529,7 +541,7 @@ describe("lesson by keyboard", () => {
 
       const check = page.getByRole("button", { name: /^Check/u });
 
-      await expect.element(bankTile("rent?")).toBeVisible();
+      await expect.element(bankTile("rent")).toBeVisible();
 
       await bankTile(bankWord(0)).click();
 
@@ -572,7 +584,7 @@ describe("lesson by keyboard", () => {
 
       await expect.element(bankTile(bankWord(-1))).toHaveFocus();
 
-      for (const word of ["How", "much", "is", "the", "rent?"]) {
+      for (const word of ["how", "much", "is", "the", "rent"]) {
         // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
         await pressEnterOn(bankTile(word));
       }
@@ -591,7 +603,7 @@ describe("lesson by keyboard", () => {
 
       await expect.element(check).toHaveFocus();
 
-      await pressEnterOn(page.getByRole("button", { name: "Blank 1: orbit. Tap to remove." }));
+      await pressEnterOn(page.getByRole("button", { name: "Blank 1: orbit. Remove." }));
 
       await expect.element(bankTile("orbit")).toHaveFocus();
     });
@@ -627,7 +639,7 @@ describe("lesson by keyboard", () => {
 
         await expect.poll(() => plays.mock.calls.length).toBe(shown + 1);
 
-        for (const word of ["Quanto", "é", "o", "aluguel?"]) {
+        for (const word of ["quanto", "é", "o", "aluguel"]) {
           // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
           await bankTile(word).click();
         }
@@ -669,11 +681,11 @@ describe("lesson by keyboard", () => {
         }),
       });
 
-      await focusOn(bankTile("How"));
+      await focusOn(bankTile("how"));
       await userEvent.keyboard("{Shift>}{Enter>8}{/Enter}{/Shift}");
       await expectCount(page.getByRole("group", { name: "Your answer" }).getByRole("button"), 1);
 
-      for (const word of ["much", "is", "the", "rent?"]) {
+      for (const word of ["much", "is", "the", "rent"]) {
         // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
         await pressEnterOn(bankTile(word));
       }
@@ -684,6 +696,39 @@ describe("lesson by keyboard", () => {
 
       await expect.element(verdict("Correct!")).toBeVisible();
       await expect.element(page.getByRole("heading", { name: "Summary" })).not.toBeInTheDocument();
+    });
+  });
+
+  it("returns from Screen options to the line handle until Check is ready, then to the action", async () => {
+    await atViewport(SHORT_DESKTOP, async () => {
+      openLesson({ steps: [activityStep({ content: activityContentFixtures.lineCrossing })] });
+
+      const supply = page.getByRole("slider", { name: "Move the line Supply" });
+      const content = page.getByRole("main", { name: "Lesson content" }).element();
+
+      await expect.element(supply).toBeVisible();
+
+      content.scrollTop = content.scrollHeight;
+      const position = content.scrollTop;
+
+      expect(position).toBeGreaterThan(0);
+
+      await dismissOptions();
+
+      await expect.element(supply).toHaveFocus();
+      expect(content.scrollTop).toBe(position);
+
+      await press("ArrowLeft");
+      await dismissOptions();
+
+      await expect.element(page.getByRole("button", { name: /^Check/u })).toHaveFocus();
+
+      await press("Enter");
+      await expectVerdict("Correct!");
+
+      await dismissOptions();
+
+      await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
     });
   });
 

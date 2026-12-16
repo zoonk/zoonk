@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -51,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,7 +75,6 @@ import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
@@ -92,7 +89,6 @@ import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseCategoryCounts
 import com.zoonk.api.models.CourseResult
@@ -160,7 +156,7 @@ fun CatalogScreen(
                         CatalogHeader(
                             title ?: stringResource(R.string.catalog_title),
                             subjectGoalExample(Subject.of(category)),
-                            hasCourses,
+                            showSubtitle = category == null && hasCourses,
                             goal,
                             isSending = sender.isSending,
                             onGoal = { sender.send(it, language) },
@@ -294,7 +290,7 @@ private fun List<CategoryLink>.asTabs(): List<FilterTab> =
 private fun CatalogHeader(
     title: String,
     @StringRes goalExample: Int,
-    hasCourses: Boolean,
+    showSubtitle: Boolean,
     goal: TextFieldState,
     isSending: Boolean,
     onGoal: (String) -> Unit,
@@ -304,7 +300,7 @@ private fun CatalogHeader(
     Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         PageHeader(
             title = title,
-            supporting = stringResource(R.string.catalog_subtitle).takeIf { hasCourses },
+            supporting = stringResource(R.string.catalog_subtitle).takeIf { showSubtitle },
             modifier = Modifier.padding(horizontal = pageMargin()).widthIn(max = COLUMN_WIDTH),
         )
 
@@ -432,13 +428,15 @@ private fun CourseGrid(
                         icon = R.drawable.ic_pencil_line,
                         title = stringResource(R.string.catalog_empty_title),
                         description = stringResource(R.string.catalog_empty_description),
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(horizontal = pageMargin(), vertical = 16.dp),
                     )
                 }
             }
 
             is LoadState.Loaded -> {
-                item(key = "courses-top", span = { GridItemSpan(maxLineSpan) }) { HorizontalDivider(Modifier.padding(top = 8.dp)) }
+                item(key = "courses-top", span = {
+                    GridItemSpan(maxLineSpan)
+                }) { HorizontalDivider(Modifier.padding(horizontal = pageMargin()).padding(top = 8.dp)) }
 
                 items(state.value.courses, key = { it.id.toString() }, contentType = { "course" }) { course ->
                     CourseCell(app, course, list.category) { navigator.open(AppRoute.CatalogCourse(course.id.toString())) }
@@ -479,14 +477,13 @@ private fun CourseCell(
             CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
 
             Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         course.title,
-                        modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    if (subject.key != category) SubjectLabel(subject)
+                    if (category == null) SubjectLabel(subject)
                 }
 
                 if (!promise.isNullOrEmpty()) {
@@ -495,8 +492,6 @@ private fun CourseCell(
                         promise,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
@@ -509,7 +504,7 @@ private fun CourseCell(
                 }
             }
         }
-        HorizontalDivider()
+        HorizontalDivider(Modifier.padding(horizontal = pageMargin()))
     }
 }
 

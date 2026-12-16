@@ -3,6 +3,13 @@ import XCTest
 @testable import ZoonkCore
 
 final class RichTextTypographyTests: XCTestCase {
+  func testKeepsDigitGroupsTogetherWithoutJoiningSeparateNumbers() {
+    XCTAssertEqual(
+      RichTextTypography.typesetNumbers(
+        "1 200 litros, 12 345 678, 1 20, 2025 300", locale: Locale(identifier: "pt")),
+      "1\u{00A0}200\u{00A0}litros, 12\u{00A0}345\u{00A0}678, 1 20, 2025 300")
+  }
+
   func testLeavesInlineCodeAsWritten() throws {
     let text = try AttributedString(
       markdown: "`12000` is **12000**", options: .init(interpretedSyntax: .inlineOnly))

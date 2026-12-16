@@ -16,7 +16,8 @@ struct TodayScreen: View {
 
   @ViewBuilder
   private var content: some View {
-    if session.state == .signedOut(sessionEnded: true) {
+    switch session.state {
+    case .signedOut(sessionEnded: true):
       // The plan is still in the account, so this leads back to it instead of a first goal built
       // again as a guest.
       SignInGate(sessionEnded: true)
@@ -26,13 +27,15 @@ struct TodayScreen: View {
             comment: "What Today is for, above the way to log back in after a session ended")
         )
         .lonePage()
-    } else if session.authenticatedSession == nil {
+    case .signedOut(sessionEnded: false):
       // Signed out, Today is the app's front door, as main's home page is the web's.
       TodayStartGoal()
         .onAppear {
           UsageAnalytics.track(.homeViewed)
         }
-    } else {
+    case .unavailable:
+      AccountUnavailable()
+    case .restoring, .signedIn:
       signedIn
         .loads(store.today, onboarding.resume)
     }
@@ -63,14 +66,12 @@ struct TodayScreen: View {
           .lonePage()
         }
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .lonePage()
+        PageLoading()
       }
     case .failed(let error) where error != .unauthorized:
       PageLoadFailure {
         Label {
-          Text("Today didn't load", tableName: "Today", comment: "Today failed to load")
+          Text("Today didn’t load", tableName: "Today", comment: "Today failed to load")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -82,9 +83,7 @@ struct TodayScreen: View {
         await store.today.refresh()
       }
     default:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     }
   }
 }
@@ -117,7 +116,7 @@ private struct TodayStartGoal: View {
   }
 
   private var hasNoAccount: Bool {
-    session.authenticatedSession == nil || learner.summary.value?.identity.isAnonymous == true
+    session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
   }
 
   @ViewBuilder
@@ -137,7 +136,7 @@ private struct TodayStartGoal: View {
         .tint(.primary)
         .currentRow()
       } header: {
-        Text("Quick explanation", tableName: "Today")
+        SectionTitle(Text("Quick explanation", tableName: "Today"))
       }
     }
 
@@ -188,7 +187,7 @@ private struct UnfinishedGoalCard: View {
           .lineLimit(2)
 
         Text(
-          "You didn't finish setting this up.", tableName: "Today",
+          "You didn’t finish setting this up.", tableName: "Today",
           comment: "Under a goal the learner typed and didn't confirm"
         )
         .typeStyle(.note)
@@ -232,6 +231,10 @@ private struct TodayPreparing: View {
     Group {
       if !answersLeft, revealLeft, let view = setup.value {
         PlanStep(view: view)
+      } else if let test = setup.value?.returningTest {
+        setupLeft(
+          title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
+          action: test.resultReady ? Text(TestCopy.seeResult) : Text(TestCopy.continueSetup))
       } else if answersLeft, let steps = setup.value?.steps {
         setupLeft(
           title: Text(
@@ -250,9 +253,6 @@ private struct TodayPreparing: View {
           title: LocalizedStringResource(
             "Building your \(displayName) plan", table: "Today",
             comment: "A plan is being built for the goal"),
-          description: LocalizedStringResource(
-            "It takes a minute or two. Your first lessons open here as soon as they're ready.",
-            table: "Today", comment: "While a goal's plan is being built"),
           generationID: nil,
           kind: .firstLesson,
           readGenerationID: { [plans, goalID] in
@@ -264,8 +264,7 @@ private struct TodayPreparing: View {
           },
           restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
           readResult: readUntilShown,
-          leading: { EmptyView() },
-          trailing: { EmptyView() })
+          leading: { EmptyView() })
       }
     }
     .loads(setup, refreshable: false)
@@ -332,6 +331,7 @@ private struct TodayPreparing: View {
 }
 
 private struct TodayGoalPaused: View {
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
   /// Saved: the button stays busy until the day replaces this screen.
@@ -375,15 +375,18 @@ private struct TodayGoalPaused: View {
       TodayPracticeSection(goalID: goal.id)
     }
     .bottomBar(note: failureNote) {
-      newGoal(prominent: false)
-
-      BusyButton(isBusy: resuming.isRunning || resuming.outcome == .saved) {
-        resume(goal)
-      } label: {
-        Text("Resume", tableName: "Today", comment: "Resumes the paused goal")
+      if resuming.outcome == .limitReached, let summary = learner.summary.value {
+        GoalSwitcher(summary: summary, isCompact: false, maxTitleWidth: .infinity, activeOnly: true)
+      } else {
+        newGoal(prominent: false)
+        BusyButton(isBusy: resuming.isRunning || resuming.outcome == .saved) {
+          resume(goal)
+        } label: {
+          Text("Resume", tableName: "Today", comment: "Resumes the paused goal")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
     }
     .onDisappear {
       resuming.leave()
@@ -399,7 +402,7 @@ private struct TodayGoalPaused: View {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "Couldn't save. Check your connection and try again.", table: "Today",
+          "Couldn’t save. Check your connection and try again.", table: "Today",
           comment: "Resuming the goal failed"))
     }
   }

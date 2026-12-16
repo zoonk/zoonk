@@ -15,7 +15,7 @@
   "focustest_find_start": "329a7726a5e3c774024b2ef2a48f733fb678f7d38b4f19c8c54a8ebcee0f0036",
   "focustest_in_progress": "8f79408d2bcb43393ef123b69981c71dff5b2ee369e95fc57640708e3c418541",
   "focustest_listening_not_checked": "8da3bf08003d0a3f78fad8161a5e6a617958c80ab0748333be09fc37bf5ae3b7",
-  "focustest_many_unknown": "c450e12d536ddcbdb7926372139eb2c0f1db4ed71bbb4285dbc6551a4ab7e3e6",
+  "focustest_many_unknown": "c329336dd4651a4f60409710f4f1850ac6bc9a054491388ee3ebaa04e008c9d0",
   "focustest_more_questions": "679f8fc2ab5b8ea404c3d855fd9e15861e98cccaf32e5024125c5fff70c677ba",
   "focustest_not_in_test": "6b3bfe46731649aa8c81650dde6cc0be7ba65fdb211dd1bcd53330d3f7b7576e",
   "focustest_not_known_yet": "abb799236511b3592cf5b3b659bbb9bb4a9c35e4597acc4cda95f6dda87bfbcc",
@@ -23,7 +23,7 @@
   "focustest_offer_line": "ce280336ff20360b642dec51f12238b1a3b9ab6633e6046c64f4297743aef7d1",
   "focustest_offer_sentence": "69c99e568db4e2adfbce6b2e01214fa82bbf397e044585ec66e30bf37962d4af",
   "focustest_other_subjects": "21376fd32919dafe8bebdae1a97275fad7f39e0b8502a172c9fc5fe940bb8e3f",
-  "focustest_plan_focus": "c596a68a850c4939100a35d63817b74d6fa2a9d77f46da44200e17ff52bf9291",
+  "focustest_plan_focus": "b630e5cff579dd95f6110815269ecd1392d06c3f3d9b6846b1e737d3ea4f2b70",
   "focustest_practical_not_checked": "3449cf629eaa0c40c7499ab34412fac286115eab7253153539da6ce0ef08c68a",
   "focustest_proposal_applied": "123000d6321e365d210186f657b1f2deca12fc11d59ac3e318dfd4d7820193e5",
   "focustest_proposal_declined": "dc174f8d810561f2718d4849fbf27612cc7f1297f263d748285a3e31dad50fce",
@@ -50,7 +50,6 @@
   "focustest_title_skips": "e1fa141b0c3de9d16b62f6fc92a80291f1964b31981ae21852ccb5f6fbc46b5f",
   "focustest_title_suggests": "87a7ce91aacc19e1ab17342a3a748632a40912db5a109c9f7ed80d88086eb7b0",
   "focustest_undo": "4257caf817592c8b6448f08032f60706edc22073b699f0443f1b7adee53d4e4f",
-  "focustest_update_plan": "db12c62f3956ea0b658bdc3df30eaaa5561143e13503d274540387013b4d8a0a",
   "focustest_written_not_checked": "952a4d84e8a0cea43601ab15ea51aba4eee85f456c602f51d6f7483f84b58f0f"
 }
 -->
@@ -87,7 +86,6 @@
     <string name="focustest_proposal_title">Dedicar mais tempo a essas matérias?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">Com base nas suas respostas e no quanto cada matéria é cobrada na prova.</string>
-    <string name="focustest_update_plan">Atualizar meu plano</string>
     <string name="focustest_proposal_applied">Seu plano agora dedica mais tempo a essas matérias.</string>
     <string name="focustest_proposal_declined">Seu plano continua como estava.</string>
     <string name="focustest_proposal_undone">Alteração desfeita. Seu plano voltou a ser como antes.</string>

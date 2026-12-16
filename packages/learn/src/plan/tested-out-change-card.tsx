@@ -5,6 +5,7 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { QuietDisclosure } from "../_components/quiet-disclosure";
 import {
   Suggestion,
   SuggestionAction,
@@ -23,7 +24,7 @@ function TestedOutChangeCard({
   change,
   onUndo,
 }: {
-  change: Pick<PathChangeView, "canUndo" | "id" | "status"> & SystemChange;
+  change: Pick<PathChangeView, "canUndo" | "id" | "status" | "skippedLessons"> & SystemChange;
   onUndo: (changeId: string) => Promise<boolean>;
 }) {
   const t = useExtracted();
@@ -53,8 +54,21 @@ function TestedOutChangeCard({
           <SuggestionResult>{sentences.back(change.lessonsKnown)}</SuggestionResult>
         ) : (
           <>
-            <SuggestionHeader>{title}</SuggestionHeader>
-            <PlanEffectDiff effect={change.effect} summary={false} />
+            {change.skippedLessons ? (
+              <QuietDisclosure label={title}>
+                <ul className="text-muted-foreground text-sm">
+                  {change.skippedLessons.map((lesson, index) => (
+                    // oxlint-disable-next-line react/no-array-index-key -- A saved change has a fixed lesson order and titles can repeat.
+                    <li key={index}>{lesson}</li>
+                  ))}
+                </ul>
+              </QuietDisclosure>
+            ) : (
+              <>
+                <SuggestionHeader>{title}</SuggestionHeader>
+                <PlanEffectDiff effect={change.effect} summary={false} />
+              </>
+            )}
             {change.canUndo && (
               <SuggestionActions>
                 <SuggestionAction

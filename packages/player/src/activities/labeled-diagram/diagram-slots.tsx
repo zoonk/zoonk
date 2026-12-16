@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
@@ -10,7 +11,7 @@ import { type DiagramSlot } from "./labeled-diagram-model";
 import { SpotNumber, type SpotState } from "./spot-number";
 
 const SLOT_CLASS =
-  "flex min-h-11 w-full items-center gap-[12px] rounded-xl border px-[10px] py-1.5 text-left text-sm";
+  "flex min-h-11 w-full items-center gap-[12px] rounded-xl border px-[10px] py-1.5 text-left text-sm wrap-break-word @max-[12rem]:gap-1 @max-[12rem]:px-1";
 
 function slotState({ isActive, name }: { isActive: boolean; name: string | undefined }): SpotState {
   if (isActive) {
@@ -80,7 +81,6 @@ function SlotButton({
  * the right one, or above it when the two don't fit on one line.
  */
 function CheckedSlot({ name, slot }: { name: string | undefined; slot: DiagramSlot }) {
-  const t = useExtracted();
   const isRight = name === slot.label;
 
   return (
@@ -94,17 +94,15 @@ function CheckedSlot({ name, slot }: { name: string | undefined; slot: DiagramSl
     >
       <SpotNumber number={slot.number} state={isRight ? "correct" : "incorrect"} />
 
-      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 wrap-break-word">
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
         {!isRight && name && (
           <span className="text-muted-foreground min-w-0 line-through">
-            <span className="sr-only">{t("Your answer:")} </span>
-            {name}
+            <FeedbackLine kind="yourAnswer">{name}</FeedbackLine>
           </span>
         )}
 
         <span className={cn("min-w-0 font-medium", !isRight && "text-success-text")}>
-          {!isRight && <span className="sr-only">{t("Correct answer:")} </span>}
-          {slot.label}
+          {isRight ? slot.label : <FeedbackLine kind="correctAnswer">{slot.label}</FeedbackLine>}
         </span>
       </span>
 
@@ -134,7 +132,7 @@ export function DiagramSlots({
   const t = useExtracted();
 
   const list = (
-    <ol aria-label={t("Spots to label")} className="flex flex-col gap-2">
+    <ol aria-label={t("Spots to label")} className="@container flex flex-col gap-2">
       {slots.map((slot) => (
         <li key={slot.key}>
           {isChecked ? (

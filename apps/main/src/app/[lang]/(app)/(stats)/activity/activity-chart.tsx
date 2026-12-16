@@ -19,7 +19,7 @@ const INTENSITY_CLASSES = [
 ] as const;
 
 /** Each day's shade, darker for more minutes than the other days. */
-export function getActivityDayClasses(days: LearningActivityDay[]): string[] {
+function getActivityDayClasses(days: LearningActivityDay[]): string[] {
   const maximumTimeSpentSeconds = Math.max(0, ...days.map((day) => day.timeSpentSeconds));
 
   return days.map((day) => {
@@ -68,7 +68,7 @@ async function getActivityDays(days: LearningActivityDay[]) {
   }));
 
   const legendText: StatsCalendarLegend = {
-    classes: INTENSITY_CLASSES,
+    classes: INTENSITY_CLASSES.slice(1),
     high: legend({
       description: "[activity-legend] The dark end of a heatmap's legend: more activity.",
       message: "More",

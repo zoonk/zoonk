@@ -121,7 +121,7 @@ describe("word orders", () => {
   );
 });
 
-const CHECK_FAILED = "We couldn't check your answer this time. Try again.";
+const CHECK_FAILED = "We couldn’t check your answer this time. Try again.";
 const WRONG_ORDER = ["pioveva", "Quando", "l'autobus", "è", "arrivato"];
 
 describe("pending word orders", () => {
@@ -162,7 +162,7 @@ describe("pending word orders", () => {
       });
 
       if (spoken) {
-        await page.getByRole("button", { name: "I can't talk now" }).click();
+        await page.getByRole("button", { name: "I can’t talk now" }).click();
       }
 
       await placeWords(words);
@@ -285,7 +285,7 @@ describe("pending word orders", () => {
     await expect.element(check).toHaveAttribute("aria-busy", "true");
 
     const answer = page.getByRole("group", { name: "Your answer" });
-    const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Tap to remove." });
+    const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Remove." });
 
     await expect.element(firstPlaced).toBeDisabled();
 
@@ -331,7 +331,7 @@ describe("pending word orders", () => {
 
       await page
         .getByRole("group", { name: "Your answer" })
-        .getByRole("button", { name: "Position 1: pioveva. Tap to remove." })
+        .getByRole("button", { name: "Position 1: pioveva. Remove." })
         .click();
 
       await placeWords(["pioveva"]);

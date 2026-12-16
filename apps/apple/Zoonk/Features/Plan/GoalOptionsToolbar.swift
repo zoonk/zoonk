@@ -18,8 +18,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .taskOptions(isShown: !inPageHeader, label: label) { items }
-      .environment(\.planOptions, inPageHeader ? AnyView(headerMenu) : nil)
+      .pageOptions(inHeader: inPageHeader, label: label) { items }
       .environment(
         \.resumeGoal,
         ResumeGoal(isBusy: changes.isSaving, failure: changes.resumeFailure, action: resume)
@@ -44,22 +43,6 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
       statusItems
     }
     .disabled(changes.isSaving)
-  }
-
-  /// Main's phone header: a quiet icon button after "Adjust plan".
-  private var headerMenu: some View {
-    Menu {
-      items
-    } label: {
-      Label {
-        label
-      } icon: {
-        Image(systemName: "ellipsis")
-      }
-      .labelStyle(.iconOnly)
-    }
-    .buttonStyle(.ghost.icon.endsRow)
-    .controlSize(.small)
   }
 
   @ViewBuilder
@@ -98,6 +81,8 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
           Image(systemName: "pause")
         }
       }
+    case .paused where changes.resumeFailure == .limitReached:
+      EmptyView()
     case .paused:
       Button {
         resume()
@@ -246,6 +231,7 @@ extension View {
 }
 
 private struct ResumeGoalBar: ViewModifier {
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.resumeGoal) private var resumeGoal
 
   let isShown: Bool
@@ -254,7 +240,10 @@ private struct ResumeGoalBar: ViewModifier {
     content
       .holdsMainActionInBar(isShown)
       .bottomBar(note: isShown ? note : nil) {
-        if isShown {
+        if isShown, resumeGoal.failure == .limitReached, let summary = learner.summary.value {
+          GoalSwitcher(
+            summary: summary, isCompact: false, maxTitleWidth: .infinity, activeOnly: true)
+        } else if isShown {
           BusyButton(isBusy: resumeGoal.isBusy, action: resumeGoal.action) {
             Text("Resume", tableName: "Plan", comment: "Resumes the paused goal")
           }
@@ -271,7 +260,7 @@ private struct ResumeGoalBar: ViewModifier {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "That didn't save. Try again.", table: "Plan",
+          "That didn’t save. Try again.", table: "Plan",
           comment: "Resuming the paused goal didn't save"))
     case .saved, nil:
       nil
@@ -348,7 +337,7 @@ private struct ExamOverBar: ViewModifier {
 
   private var saveFailure: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't save. Try again.", table: "Plan", comment: "A change couldn't be saved")
+      "That didn’t save. Try again.", table: "Plan", comment: "A change couldn't be saved")
   }
 
   private func save(_ answer: ExamOverButtons.Answer) {
@@ -404,8 +393,3 @@ extension PlanStore {
 
 /// Core's `MAX_TITLE_LENGTH`, which bounds a goal's name.
 private let goalNameLimit = 120
-
-extension EnvironmentValues {
-  /// The Plan's "…" options for its header to draw, where the bar leaves them out.
-  @Entry var planOptions: AnyView?
-}

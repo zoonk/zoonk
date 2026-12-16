@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+export const hintPairsSchema = z.array(z.object({ meaning: z.string(), phrase: z.string() }));
+
+type HintPairs = z.infer<typeof hintPairsSchema>;
+export type CallHints = { hints: string[]; hintPairs?: HintPairs };
+
+export function callHints(hintPairs: HintPairs): CallHints {
+  return { hintPairs, hints: hintPairs.map((pair) => pair.phrase) };
+}
+
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the character's facts come before the lines and hints that use them. */
 export const scenarioSchema = z.object({
   title: z.string(),
@@ -8,6 +17,6 @@ export const scenarioSchema = z.object({
   characterBrief: z.string(),
   objectives: z.array(z.object({ label: z.string(), description: z.string() })).min(1),
   openingLine: z.string(),
-  hints: z.array(z.string()),
+  hints: hintPairsSchema,
 });
 /* oxlint-enable eslint/sort-keys */

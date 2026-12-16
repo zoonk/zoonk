@@ -41,9 +41,18 @@ function SectionTrailing({ section }: { section: MockSectionView }) {
     );
   }
 
-  return section.status === "current" && runner.view.current
-    ? countOf(counts.answered, counts.total)
-    : countOf(0, section.questions + section.essays);
+  const current = section.status === "current" && runner.view.current;
+  const answered = current ? counts.answered : 0;
+  const total = current ? counts.total : section.questions + section.essays;
+
+  return (
+    <>
+      <span aria-hidden="true">{countOf(answered, total)}</span>
+      <span className="sr-only">
+        {t("{answered, number} of {total, number} answered", { answered, total })}
+      </span>
+    </>
+  );
 }
 
 function SectionRow({ section }: { section: MockSectionView }) {

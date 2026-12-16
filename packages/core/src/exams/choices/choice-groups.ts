@@ -46,10 +46,10 @@ function listFixedPicks({
   });
 }
 
-export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">>({
-  choiceGroups,
-  subjects,
-}: ChoiceSubjects<T>): ChoiceGroup<T>[] {
+export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">>(
+  { choiceGroups, subjects }: ChoiceSubjects<T>,
+  answered: readonly ExamChoice[] = [],
+): ChoiceGroup<T>[] {
   const names = [
     ...new Set(subjects.flatMap((item) => (item.choiceGroup ? [item.choiceGroup] : []))),
   ];
@@ -73,6 +73,7 @@ export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">
     })
     .filter(
       (group) =>
+        answered.some((choice) => choice.group === group.name) ||
         !isPossiblePick({ group, names: new Set(group.options.map((option) => option.name)) }),
     );
 }
@@ -207,7 +208,7 @@ export function findChosenOptions({
   choice: ExamChoice;
   structure: ExamStructure;
 }): Subject[] | null {
-  const group = listChoiceGroups(structure).find((item) => item.name === choice.group);
+  const group = listChoiceGroups(structure, [choice]).find((item) => item.name === choice.group);
   const names = new Set(choice.subjects);
   const options = group?.options.filter((option) => names.has(option.name)) ?? [];
 

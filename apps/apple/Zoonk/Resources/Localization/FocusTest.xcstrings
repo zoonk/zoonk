@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -267,25 +267,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -438,7 +438,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Znasz już coś z tego?"
+            "value" : "Znasz już coś z tego?"
           }
         },
         "pt" : {
@@ -569,6 +569,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odağını değiştir"
+          }
+        }
+      }
+    },
+    "Change my plan" : {
+      "comment" : "Applies the focus the Focus test proposes to the plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meinen Plan ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar mi plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier mon plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica il mio piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画を変更する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 계획 바꾸기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień mój plan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar meu plano"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planımı değiştir"
           }
         }
       }
@@ -1041,7 +1100,7 @@
         }
       }
     },
-    "Haven't studied most of this yet? That's fine. You can stop here and start learning." : {
+    "Haven’t studied most of this yet? That’s fine. You can stop here and start learning." : {
       "comment" : "Above Stop, after several \"I don't know yet\" in a row in the Focus test",
       "localizations" : {
         "de" : {
@@ -1083,7 +1142,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
+            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
           }
         },
         "pt" : {
@@ -1142,7 +1201,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -1378,7 +1437,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nie w tym teście"
+            "value" : "nie w tym teście"
           }
         },
         "pt" : {
@@ -1614,7 +1673,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
+            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
           }
         },
         "pt" : {
@@ -2649,65 +2708,6 @@
         }
       }
     },
-    "Update my plan" : {
-      "comment" : "Applies the focus the Focus test proposes to the plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meinen Plan anpassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizar mi plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mettre à jour mon plan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiorna il mio piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画を更新する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 계획 바꾸기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaktualizuj mój plan"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atualizar meu plano"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planımı güncelle"
-          }
-        }
-      }
-    },
     "Writing: not in this test" : {
       "comment" : "A written part of the exam, such as the essay, that the Focus test can't ask about",
       "localizations" : {
@@ -3008,19 +3008,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
                 }
               }
             }
@@ -3358,19 +3358,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
                 }
               }
             }
@@ -3585,7 +3585,7 @@
         }
       }
     },
-    "Your plan's focus" : {
+    "Your plan’s focus" : {
       "comment" : "A row on the Focus test's result: the subjects the plan gives more time",
       "localizations" : {
         "de" : {

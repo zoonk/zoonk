@@ -15,12 +15,29 @@ function CallGoals({ call }: { call: ChallengeCall }) {
   const t = useExtracted();
 
   if (!call.goals) {
-    return null;
+    if (!call.topics?.length) {
+      return null;
+    }
+
+    return (
+      <TaskAsideContent className="flex w-full flex-col gap-1">
+        <PageSectionTitle className="with-aside:sr-only">
+          {t("What you’ll practice")}
+        </PageSectionTitle>
+        <ChecklistRows>
+          {call.topics.map((topic) => (
+            <ChecklistRow key={topic} done={false}>
+              {topic}
+            </ChecklistRow>
+          ))}
+        </ChecklistRows>
+      </TaskAsideContent>
+    );
   }
 
   return (
     <TaskAsideContent className="flex w-full flex-col gap-1">
-      <PageSectionTitle className="with-aside:sr-only">{t("What to get across")}</PageSectionTitle>
+      <PageSectionTitle className="with-aside:sr-only">{t("Call goals")}</PageSectionTitle>
       <ChecklistRows>
         {call.goals.map((goal) => (
           <ChecklistRow
@@ -54,7 +71,7 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
           message: "A live call where you get your point across. Speak or type.",
         })}
         eyebrow={eyebrow}
-        title={call.title ?? t("The unit's call")}
+        title={call.title ?? t("The unit’s call")}
       />
 
       <TaskMeta

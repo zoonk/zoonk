@@ -24,7 +24,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d of %5$d · %3$s: %4$d of %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Every square is filled. Tap one to change it.</string>
+    <string name="activities_reasoning_grid_all_filled">Every square is filled. Choose one to change it.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Which genotype goes in square %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -58,7 +58,7 @@
         <item quantity="one">%1$s with %2$d place to explore.</item>
         <item quantity="other">%1$s with %2$d places to explore.</item>
     </plurals>
-    <string name="activities_reasoning_map_unavailable">This map can\'t be shown. Continue to the next screen.</string>
+    <string name="activities_reasoning_map_unavailable">This map can’t be shown. Continue to the next screen.</string>
     <string name="activities_reasoning_map_africa">Map of Africa</string>
     <string name="activities_reasoning_map_americas">Map of the Americas</string>
     <string name="activities_reasoning_map_asia">Map of Asia</string>
@@ -72,7 +72,7 @@
     <string name="activities_reasoning_map_world">World map</string>
     <string name="activities_reasoning_map_world_continents">World map of the continents</string>
     <string name="activities_reasoning_map_note_borders">Borders are simplified.</string>
-    <string name="activities_reasoning_map_note_london_1854">Simplified street plan, after John Snow\'s 1854 map.</string>
+    <string name="activities_reasoning_map_note_london_1854">Simplified street plan, after John Snow’s 1854 map.</string>
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_africa">Africa</string>
     <!-- A place labeled on a map: use its usual name in your language. -->

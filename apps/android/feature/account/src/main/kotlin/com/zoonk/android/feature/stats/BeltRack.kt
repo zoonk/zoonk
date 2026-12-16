@@ -98,32 +98,16 @@ private fun BeltNames(current: Belt) {
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
     ) { measurables, constraints ->
         val names = measurables.map { it.measure(Constraints()) }
-        val spots = beltNameSpots(constraints.maxWidth, names.map { it.width }, current.ordinal, NAME_GAP.roundToPx())
+        val spots = beltNameSpots(constraints.maxWidth, names.map { it.width }, NAME_GAP.roundToPx())
         layout(constraints.maxWidth, spots.maxOfOrNull { (index, _) -> names[index].height } ?: 0) {
             spots.forEach { (index, x) -> names[index].placeRelative(x, 0) }
         }
     }
 }
 
-/** A belt's one-word name under it in the rack, as main's: "Yellow". */
-internal val Belt.shortLabel: Int
-    get() =
-        when (this) {
-            Belt.White -> R.string.stats_belt_white
-            Belt.Yellow -> R.string.stats_belt_yellow
-            Belt.Orange -> R.string.stats_belt_orange
-            Belt.Green -> R.string.stats_belt_green
-            Belt.Blue -> R.string.stats_belt_blue
-            Belt.Purple -> R.string.stats_belt_purple
-            Belt.Brown -> R.string.stats_belt_brown
-            Belt.Red -> R.string.stats_belt_red
-            Belt.Gray -> R.string.stats_belt_gray
-            Belt.Black -> R.string.stats_belt_black
-        }
-
 private const val RACK_FILL = 0.8f
 private val RACK_WIDTH = 32.dp
 private val RACK_HEIGHT = 26.dp
 
-/** The least room between two belts' names before only the current belt keeps its name. */
+/** The least room between two belts' names before they all go. */
 private val NAME_GAP = 8.dp

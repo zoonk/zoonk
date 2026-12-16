@@ -59,7 +59,11 @@ internal fun FocusTestScreen(
     val summary by summaries.collectShown()
     val goal = summary.value?.goals?.firstOrNull { goal -> route.goalId?.let { goal.id.toString() == it } ?: goal.isActive }
     // Only an exam goal has the test; any other chooses its focus on the plan.
-    val elsewhere = AppRoute.Plan(focus = CHOOSE_FOCUS).takeIf { goal != null && goal.kind != LearnerSummaryGoal.Kind.EXAM }
+    val elsewhere =
+        AppRoute.Plan(focus = CHOOSE_FOCUS, focusGoalId = goal?.id?.toString()).takeIf {
+            goal != null &&
+                goal.kind != LearnerSummaryGoal.Kind.EXAM
+        }
 
     TestTask(summaries, summary, goal, elsewhere, navigator) { goalId, onSitting ->
         FocusTestFlow(
@@ -77,7 +81,7 @@ internal fun FocusTestScreen(
                     onChangeFocus =
                         {
                             navigator.closeTask()
-                            navigator.open(AppRoute.Plan(focus = CHOOSE_FOCUS))
+                            navigator.open(AppRoute.Plan(focus = CHOOSE_FOCUS, focusGoalId = goalId.toString()))
                         }.takeIf { goal?.isSettingUp != true },
                     startOnOpen = route.start,
                 ),

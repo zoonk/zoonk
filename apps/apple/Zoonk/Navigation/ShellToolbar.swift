@@ -4,6 +4,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+  @Environment(\.stacksContent) private var isStacked
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
@@ -29,16 +30,19 @@ struct ShellToolbar: ViewModifier {
       measured(content).toolbar {
         items(
           goal: goal.visibilityPriority(.high),
-          account: account.visibilityPriority(.high),
+          account: account(at: .topBarPinnedTrailing),
           level: level.visibilityPriority(.low))
       }
     } else {
-      measured(content).toolbar { items(goal: goal, account: account, level: level) }
+      measured(content).toolbar {
+        items(goal: goal, account: account(at: .topBarTrailing), level: level)
+      }
     }
   }
 
   private func measured(_ content: Content) -> some View {
     content
+      .toolbar(removing: learner.summary.value == nil ? nil : .title)
       .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
       .onPreferenceChange(ScreenOptionsKey.self) { hasScreenOptions = $0 }
   }
@@ -57,15 +61,17 @@ struct ShellToolbar: ViewModifier {
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
   }
 
-  /// The centered tabs can leave a narrow end even on a regular-width screen. Like main, the
-  /// visible level can show only its number when there isn't room for the words.
+  /// The level keeps its word where accessibility sizes or the page's own options can push it
+  /// into the overflow menu, which lists it by its text, including beside the iPad tabs.
   private var isLevelInWords: Bool {
+    if hasScreenOptions || isStacked { return true }
+
     if tabBarPlacement == .topBar {
       guard let barWidth else { return false }
       return (barWidth - tabsInBar) / 2 >= barEndWithLevelInWords
     }
 
-    guard horizontalSizeClass == .compact, !hasScreenOptions else {
+    guard horizontalSizeClass == .compact else {
       return true
     }
 
@@ -126,8 +132,8 @@ struct ShellToolbar: ViewModifier {
     }
   }
 
-  private var account: some ToolbarContent {
-    ToolbarItem(placement: .topBarTrailing) {
+  private func account(at placement: ToolbarItemPlacement) -> some ToolbarContent {
+    ToolbarItem(placement: placement) {
       AccountToolbarButton {
         router.present(.account())
       }
@@ -182,7 +188,7 @@ private struct GoalSwitcherRetry: View {
     }
     .accessibilityLabel(
       Text(
-        "Your goals didn't load. Try again", tableName: "Navigation",
+        "Your goals didn’t load. Try again", tableName: "Navigation",
         comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
       ))
   }
@@ -227,6 +233,7 @@ struct GoalSwitcher: View {
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
+  var activeOnly = false
 
   private var nameWidth: CGFloat {
     shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
@@ -283,7 +290,18 @@ struct GoalSwitcher: View {
     let followed = summary.followedGoals
     let explanations = summary.openExplanations
 
-    if GoalSwitcher.startsPlainly(
+    if activeOnly {
+      Menu {
+        ForEach(followed.filter { $0.status == .active }, id: \.id) { goal in
+          Toggle(isOn: isShown(goal)) {
+            Text(goal.displayName)
+          }
+        }
+      } label: {
+        Text("Your goals", tableName: "Navigation")
+      }
+      .buttonStyle(.mainAction)
+    } else if GoalSwitcher.startsPlainly(
       followed: followed.count, waiting: summary.waitingGoals.count,
       explanations: explanations.count)
     {
@@ -483,11 +501,11 @@ struct GoalSwitcher: View {
     switch failure {
     case .start:
       Text(
-        "We couldn't start this goal. Try again.", tableName: "Navigation",
+        "We couldn’t start this goal. Try again.", tableName: "Navigation",
         comment: "A goal waiting in the goal switcher didn't start")
     case .switchGoal:
       Text(
-        "We couldn't switch goals. Try again.", tableName: "Navigation",
+        "We couldn’t switch goals. Try again.", tableName: "Navigation",
         comment: "Switching to another goal in the goal switcher didn't go through")
     }
   }

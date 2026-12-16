@@ -149,7 +149,6 @@ fun OwnMindMapScreen(
     val sender = viewModel(key = "own-mind-map-goal-$id") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val goalWords = rememberTextFieldState()
     val context = LocalContext.current
-    val language = currentLocale().language
     val guest = host.tier() == LimitTier.Guest
 
     VisitOf(vm.visit)
@@ -157,7 +156,7 @@ fun OwnMindMapScreen(
     ActOn(vm.outcome) { outcome ->
         when (outcome) {
             is OwnMapOutcome.Shared -> {
-                outcome.slug?.let { context.shareLink(AppLink.webUrl("/map/$it", language)) }
+                outcome.slug?.let { context.shareLink(AppLink.shareUrl("/map/$it")) }
             }
 
             OwnMapOutcome.StoppedSharing -> {
@@ -619,7 +618,7 @@ internal fun PictureSlot(
             Modifier
                 .fillMaxWidth()
                 .then(if (onZoom != null) Modifier.clickable(onClickLabel = zoomLabel, onClick = onZoom) else Modifier),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
@@ -641,15 +640,12 @@ internal fun PictureSlot(
             }
         }
         if (image != null && onZoom != null) {
-            Row(
-                modifier = Modifier.clearAndSetSemantics {},
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val color = MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(painterResource(R.drawable.ic_open_in_full), contentDescription = null, Modifier.size(16.dp), tint = color)
-                Text(stringResource(R.string.mindmaps_open), color = color, style = MaterialTheme.typography.labelLarge)
-            }
+            Icon(
+                painterResource(R.drawable.ic_open_in_full),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -817,8 +813,7 @@ private fun ShareSheet(
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val language = currentLocale().language
-    val link = map.shareCode?.let { AppLink.webUrl("/m/$it", language) }
+    val link = map.shareCode?.let { AppLink.shareUrl("/m/$it") }
     TitledSheet(title = stringResource(R.string.mindmaps_share_title), onDismiss = actions.closeShare) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             map.image?.let { MapMark(it.thumbnailUrl, MindMapShown.Ready) }

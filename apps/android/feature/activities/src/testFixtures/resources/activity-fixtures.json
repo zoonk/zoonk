@@ -517,7 +517,7 @@
           { "id": "c", "movable": true, "x": 1, "y": 3 }
         ]
       },
-      "prompt": "Drag a corner and watch the angles.",
+      "prompt": "Move a corner and watch the angles.",
       "template": "geometryBoard"
     },
     "expected": { "kind": "numeric", "value": 180 },
@@ -1951,7 +1951,16 @@
       "prompt": "Place each event on the timeline.",
       "template": "timeline"
     },
-    "expected": { "answer": { "ids": ["cleo", "moon"], "kind": "order" }, "kind": "interaction" },
+    "expected": {
+      "answer": {
+        "kind": "timeline",
+        "targets": [
+          { "id": "moon", "max": 2000, "min": 1919, "year": 1969 },
+          { "id": "cleo", "max": -1, "min": -101, "year": -51 }
+        ]
+      },
+      "kind": "interaction"
+    },
     "explore": {
       "content": {
         "fields": {
@@ -1971,7 +1980,13 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
-    "missed": { "ids": ["moon", "cleo"], "kind": "order" },
+    "missed": {
+      "kind": "timeline",
+      "placements": [
+        { "id": "moon", "year": -51 },
+        { "id": "cleo", "year": 1969 }
+      ]
+    },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "Cleopatra ruled about 2,500 years after the Great Pyramid was built and about 2,000 years before the Moon landing."
@@ -2631,7 +2646,7 @@
         },
         "unit": "R$"
       },
-      "prompt": "Drag to guess",
+      "prompt": "Guess the cost.",
       "template": "guessReveal"
     },
     "expected": { "kind": "numeric", "value": 1200 },
@@ -2666,7 +2681,7 @@
         },
         "unit": "R$"
       },
-      "prompt": "Drag to guess",
+      "prompt": "Guess the cost.",
       "template": "guessReveal"
     },
     "expected": { "kind": "numeric", "value": 1200000 },

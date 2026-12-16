@@ -6,7 +6,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -46,6 +45,8 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.PlanTool
@@ -108,43 +109,35 @@ private fun ToolRow(
 
 @Composable
 private fun ToolStatus(tool: PlanTool) {
-    val style = MaterialTheme.typography.bodyMedium
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-
     when (tool.choice) {
         PlanTool.Choice.UNKNOWN_DEFAULT_OPEN_API -> {}
 
         PlanTool.Choice.HAVE -> {
-            Text(
+            SettingValue(
                 text = stringResource(R.string.plan_tool_have_it),
-                style = style,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
 
         PlanTool.Choice.SETUP -> {
             val system = tool.system
-            Text(
+            SettingValue(
                 text =
                     if (system != null) {
                         stringResource(R.string.plan_tool_setup_for, systemName(system.value))
                     } else {
                         stringResource(R.string.plan_tool_setup_first)
                     },
-                style = style,
-                color = quiet,
             )
         }
 
         PlanTool.Choice.NONE -> {
-            Text(stringResource(R.string.plan_tool_examples_only), style = style, color = quiet)
+            SettingValue(stringResource(R.string.plan_tool_examples_only))
         }
 
         null -> {
-            Text(
+            SettingValue(
                 stringResource(if (tool.essential) R.string.plan_tool_needed else R.string.plan_tool_optional),
-                style = style,
-                color = quiet,
             )
         }
     }
@@ -280,7 +273,7 @@ internal fun ColumnScope.ToolChoiceForm(
             if (chosen == PlanTool.Choice.SETUP) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.plan_tool_device), style = MaterialTheme.typography.titleSmall)
-                    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SelectionChips(Modifier.selectableGroup()) {
                         PlanTool.System.entries.filterNot { it == PlanTool.System.UNKNOWN_DEFAULT_OPEN_API }.forEach { option ->
                             SelectionChip(
                                 text = systemName(option.value),

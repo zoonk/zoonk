@@ -9,7 +9,7 @@ A learner gives a screen about two seconds and knows only what earlier screens s
 - **The learner's words.** Use a product term (plan, focus, phase, Brain Power…) only on or after the screen that shows the learner what it is. Before that, say the plain thing ("what to study most"). The [English style guide](../../../../packages/i18n/.eloqnt/styleguide.en.md#plain-words-first) lists each term, where it's taught and the words learners never see. If a string needs a translator note to explain a word, the learner doesn't know the word either: rewrite the string.
 - **Names wait for their screen.** A name is a term too ("your buddy", "Zu", "Plus", a feature's name): it appears only after the screen that introduces it. Until then we speak as "we" ("We break explanations into small steps"). The buddy is introduced on "Choose your buddy", the last of onboarding's questions about the learner, so every onboarding screen before it (the goal, the language, how to address you, what applies to you) and every marketing page say "we", never "your buddy" or its name.
 - **What they get, not how it works.** Say what the learner gets and what to do. How Zoonk picks, counts, saves, schedules or estimates goes behind a tap (a number's sheet, "How this works"), for the few who ask. A question says what we'll use the answer for ("We'll adapt lessons to your needs"), never the list of what the system does with each answer.
-- **Say it when it happens.** A caveat, limit or exception appears where and when it applies (the lesson a mistake brings back, the question a test can't ask), not on the screen where the learner decides to start. Being true doesn't earn a line its place. Being needed now, to decide or to act, does.
+- **Say it when it happens.** A caveat, limit or exception appears where and when it applies (the lesson a mistake brings back, the question a test can't ask), not on the screen where the learner decides to start. Being true doesn't earn a line its place. Being needed now, to decide or to act, does, and only where no earlier screen already said it: a test's scoring rule lives on the test's own page, never again beside the options it applies to.
 - **Buttons are verbs they already know.** "Start", "Continue", "Skip", "Save", "Try again": a main action is one or two words, any other button three at most, in every language: a translation says no more than its English. A label never names the next screen, a term from a later screen, a duration or a consequence ("Continue to daily time", "Start the 20-minute test", "Archive and hide this goal"). If the consequence matters, the screen says it once, above the button. The one label that says its consequence is a test's way out, "Stop and use my answers" ([exceptions](craft.md#exceptions-the-user-granted)).
 - **Once.** On one screen a fact is said once, unless a sentence needs it as its subject or it is a setting's own row: the Plan's header doesn't name the goal the top bar already names. A line that would repeat on every row goes to the list's header, or goes.
 - **No bookkeeping.** Counts and system states ("Questions on 2 of 18 subjects", "lessons aren't written yet") appear only when they change what the learner does next.
@@ -17,17 +17,23 @@ A learner gives a screen about two seconds and knows only what earlier screens s
 - **Examples travel.** A placeholder or an example is one a learner in any country knows, or it's written per market.
 - **Code names stay in code.** Source strings are English, and Brazilian Portuguese is the main market. Code may say `journey` and `tutor`; everything learners see, aria labels included, says Plan and buddy. The [shared](../../../../packages/i18n/.eloqnt/styleguide.md) and [English](../../../../packages/i18n/.eloqnt/styleguide.en.md) style guides and the translations' glossaries apply to every string.
 
-When a review or a walk finds that a learner wouldn't understand something, fix it in this order and stop at the first that works:
+Internal tools (Admin, evals, the playground, the CLI) follow the same rules for a staff person: [internal tools](internal-tools.md).
+
+## An "unclear" finding
+
+"A newcomer can't tell what this is", "no unit", "unlabeled", "could be misread": a reader of still pictures can say this of any good interface. They can't tap it, they haven't seen it before and nothing they were doing led them there; a learner has all three. So ask one thing: **what does the learner do wrong because of it?**
+
+**Nothing, or they'd tap it and see.** Close the finding with no change, whatever fix it suggests and however many readers said it. A mark or a number in its place needs no name, no unit and no caption. If a screen reader gets less than the eye does, the words go in the accessible name (`sr-only`, `aria-label`, the native label), where they cost the screen nothing.
+
+**They pick the wrong thing, get stuck, lose something or act on something untrue the screen says.** You can name the tap they get wrong; a misreading you have to imagine is the first kind. Fix it, and stop at the first that works; only the last adds words:
 
 1. Remove the thing that needs explaining.
-2. Rename it in the learner's words.
-3. Show it: let something already on the screen say it, or draw it (a mark, a number, a meter, an example).
-4. Move the explanation to the moment it matters.
-5. Add a sentence, and take another one out.
+2. Rename it in the learner's words, no longer than before.
+3. Show it: draw it (a mark, a number, a meter, an example) in place of its words.
+4. Move the explanation to the moment it matters, or behind a tap that's already there, never a sheet or a hint made for it.
+5. Add a sentence, and take another one out. The screen gets [the scan](show-first.md#the-scan) again before the finding closes.
 
-A screen that gained a line this way gets [the scan](show-first.md#the-scan) again before the finding closes.
-
-Internal tools (Admin, evals, the playground, the CLI) follow the same rules for a staff person: [internal tools](internal-tools.md).
+A name over or beside a mark, a unit or a noun added to a number, a short label made longer, a second line in a one-line control and a caption under a readout are never the fix for the first kind, in a bar, a row or a chip as much as in the page. When words you added crowd a screen or push something off it, take the words out instead of making room for them.
 
 ## Nothing owed
 

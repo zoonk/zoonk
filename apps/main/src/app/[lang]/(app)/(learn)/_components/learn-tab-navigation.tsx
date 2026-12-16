@@ -16,15 +16,13 @@ import {
   type LearnTabMissions,
 } from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
-import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 
-const TAB_ROOTS = new Set<string>(["buddy", "plan", "today"]);
+const TAB_ROOTS = new Set<string>(["buddy", "plan", "speaking", "today"]);
 
 function useIsOnboarding(): boolean {
   return useSelectedLayoutSegments().includes("(onboarding)");
@@ -38,7 +36,11 @@ function useActiveTab(): LearnTab | null {
   return onboarding ? null : getActiveTab(pathname);
 }
 
-type TabsProps = { buddy?: LearnBuddy | null; missions?: LearnTabMissions };
+type TabsProps = {
+  speaking?: { seconds?: number };
+  buddy?: LearnBuddy | null;
+  missions?: LearnTabMissions;
+};
 
 function getSummaryTabs(learner: LearnerSummaryState) {
   if (learner.status === "ready") {
@@ -55,32 +57,32 @@ function getSummaryTabs(learner: LearnerSummaryState) {
 
 function useFrameTabs(learner: LearnerSummaryState): TabsProps {
   const { buddy, ...read } = getSummaryTabs(learner);
-  return { buddy, missions: useTabMissions(read) };
+
+  return {
+    buddy,
+    missions: useTabMissions(read),
+    speaking:
+      learner.status === "ready" && learner.summary.places.speaking
+        ? { seconds: learner.summary.places.callSecondsLeft }
+        : undefined,
+  };
 }
 
 const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
-function renderBuddyPlaceholder(className: string) {
-  return (
-    <PrivateShellPlaceholder>
-      <Skeleton aria-hidden="true" className={className} />
-    </PrivateShellPlaceholder>
-  );
-}
-
-function CurrentSideTabs({ buddy, missions }: TabsProps) {
+function CurrentSideTabs({ buddy, missions, speaking }: TabsProps) {
   return (
     <LearnSideNavigation
       activeTab={useActiveTab()}
       buddy={buddy}
       missions={missions}
-      renderBuddyPlaceholder={renderBuddyPlaceholder}
+      speaking={speaking}
     />
   );
 }
 
 /** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
-function CurrentBottomTabs({ buddy, missions }: TabsProps) {
+function CurrentBottomTabs({ buddy, missions, speaking }: TabsProps) {
   const activeTab = getPhoneTab(usePathname());
 
   if (useIsOnboarding()) {
@@ -92,8 +94,8 @@ function CurrentBottomTabs({ buddy, missions }: TabsProps) {
       activeTab={activeTab}
       buddy={buddy}
       missions={missions}
+      speaking={speaking}
       onSearch={openCommandPalette}
-      renderBuddyPlaceholder={renderBuddyPlaceholder}
     />
   );
 }
@@ -104,7 +106,7 @@ const ONBOARDING_FIRST_PAINT_CLASS =
 
 /** A page with its own id has a path only known once it's open, so the tabs are unmarked until then. */
 function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
-  const { buddy, missions } = useFrameTabs(learner);
+  const { buddy, missions, speaking } = useFrameTabs(learner);
 
   return (
     <Suspense
@@ -113,11 +115,11 @@ function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
           activeTab={null}
           buddy={buddy}
           missions={missions}
-          renderBuddyPlaceholder={renderBuddyPlaceholder}
+          speaking={speaking}
         />
       }
     >
-      <CurrentSideTabs buddy={buddy} missions={missions} />
+      <CurrentSideTabs buddy={buddy} missions={missions} speaking={speaking} />
     </Suspense>
   );
 }
@@ -161,7 +163,7 @@ export function LearnSideTabs() {
 }
 
 function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
-  const { buddy, missions } = useFrameTabs(learner);
+  const { buddy, missions, speaking } = useFrameTabs(learner);
 
   return (
     <Suspense
@@ -171,13 +173,13 @@ function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
             activeTab={null}
             buddy={buddy}
             missions={missions}
+            speaking={speaking}
             onSearch={openCommandPalette}
-            renderBuddyPlaceholder={renderBuddyPlaceholder}
           />
         </div>
       }
     >
-      <CurrentBottomTabs buddy={buddy} missions={missions} />
+      <CurrentBottomTabs buddy={buddy} missions={missions} speaking={speaking} />
     </Suspense>
   );
 }

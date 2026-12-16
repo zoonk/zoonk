@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_drag_corner": "17dda8c3829d715d8da0bc8be71835ce529a72600ac2524d249a1032d98de9b0",
+  "activities_geometry_badge_drag_corner": "f8dd94282b01f0ed1bdc51ad832f5b559d159ddc154a659498ef204c67d81acb",
   "activities_geometry_badge_move_curve": "d73c34ffb9571e09dcdd0acf031ae1f93a2e3cc6eb8977de29af0c267b5977ab",
   "activities_geometry_badge_turn_it": "30bb6c57d7f8bfd8e64ac86bbbaf63d146249fb01cd719468dc8a15b8188e7ed",
   "activities_geometry_board_angles": "3982d9cdba603089997ac8ad3998b6458ce78d2df9e8e2bd9962fa7f967b5762",
@@ -51,7 +51,7 @@
   "activities_geometry_line_moved_up": "11a9448a6ecbae0c63163e5535d32e44967032bc7011e008ebcf9777bfb4b8c5",
   "activities_geometry_line_new_crossing": "95f7511b1c4329db3ff7f10f6751d5cd536bb66554c480757be01a5def4989ce",
   "activities_geometry_line_unmoved": "2eb76a6263286a60aff429169a62e20a53c3119eb25e4812d2b812c787ab2226",
-  "activities_geometry_line_unmoved_line": "9e32f573f579e0b9825d98db8925b648d576c56ac104d526b67b8935468a367c",
+  "activities_geometry_line_unmoved_line": "b53bef2ad3255b26657c0b7b9ffd0b9cf3cdead53de0937e6cd0863668ace74e",
   "activities_geometry_line_what_happened": "6f1e3fd866887347dd66bfd126e13bf91bf2d50b96a0be6e0354b77ef5c018a2",
   "activities_geometry_molecule_add": "467b3e8a9b7a09f80ec53ab32986a7d5d3121123397c1bcbf77932f61b176ad1",
   "activities_geometry_molecule_add_bonded": "ea9c138fea308a44ace4db1af01daa6a8dae7924cb01a760a56e84c0c4fc1383",
@@ -60,9 +60,11 @@
   "activities_geometry_molecule_atom": "ec6e85352ab9c4d715d0325dae34fcb1d6ebcdc7ba65943818e8bea02d2fa009",
   "activities_geometry_molecule_atom_bonds": "07bededb9df08ac65afdcb7c149ad1c3873cc14498286714cb77deb5dc5819d3",
   "activities_geometry_molecule_bonds": "5c65524242a337d3b9857a4f8e9ba71c69cd2d2fa12fd5499bdb588c82dd30d0",
-  "activities_geometry_molecule_bonds_in_all": "6e7fc18c81df235ee467f1a4e07e0f087b2d3b3377ef3fcfd37f4c5f98d3210a",
+  "activities_geometry_molecule_bonds_in_all": "419211a6b7085a359394f70f2c4177f6f553b89ba344bfa9679fc54d391790d0",
   "activities_geometry_molecule_build": "3914e20152b9749a836aa470b766e8676c6a0429f087df1a5ac65e702de45e15",
   "activities_geometry_molecule_built": "32491684688d6f5626f260987025bd0de59dec25cc1642e0c2e489196293c9b0",
+  "activities_geometry_molecule_count_double": "7b60eb204fbe83839f7ce3fc3da60d495261dda8caa01d24d65d65f5463e95be",
+  "activities_geometry_molecule_count_triple": "40f15744654370b754f844b7af7a6cd94063b9ddec7e9b14b3e552f6881a07ea",
   "activities_geometry_molecule_double_bond": "808b5e184c29175283358dbbec1e18cf207cfb51bca2cbba10efe38127a87b84",
   "activities_geometry_molecule_example": "fe75399de05432409f8c27620fdaddbc3ac8cd28fc592ee767b2f3e1d97be167",
   "activities_geometry_molecule_full": "de0f1a11625112149844d5ae43419575f5c0e7a111a8050853fbd3b35e3c6d83",
@@ -74,7 +76,7 @@
   "activities_geometry_molecule_remove": "320f2d066f481a7d3be3cc924442bd8608ee084683d7635f83c73e506776f27f",
   "activities_geometry_molecule_remove_selected": "6602e4573f230134711ccc5bafbae1c1ce07a9ce6d4ea2d548e1f8dc13561e0a",
   "activities_geometry_molecule_removed": "bd1a12baf1d862ad85bfa7a1620157e6c00185a995215a770d2a38605089b2b8",
-  "activities_geometry_molecule_select_hint": "064a0156f090115a9f5b43030935f6ae09d406909ab46cc787277549f2522eba",
+  "activities_geometry_molecule_select_hint": "57ad463dc376e2a0d1b2e34d970d823df646bd48150345eee4f69ce1941e9900",
   "activities_geometry_molecule_selected": "43b8af6a7260f5ff874a22d9b718a686a721a2ae499e94a7b8644d893395acc3",
   "activities_geometry_molecule_selected_hint": "bf3feffb0c0eed20bc4d7a8daf42d2acf719655f353003d3b551e29aa2efe334",
   "activities_geometry_molecule_single_bond": "37b2bd9acafdec09594364ff80527c439664e31e3d5239affa33c1b5f4acad07",
@@ -107,7 +109,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">tanımsız</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Bir köşeyi sürükle</string>
+    <string name="activities_geometry_badge_drag_corner">Bir köşeyi taşı</string>
     <string name="activities_geometry_board_corner">%1$s köşesi</string>
     <string name="activities_geometry_board_corner_value">%1$s, %2$s noktasında. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
@@ -176,7 +178,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Her atomun tüm bağları tamam.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç.</string>
-    <string name="activities_geometry_molecule_select_hint">Seçmek için bir atoma dokun.</string>
+    <string name="activities_geometry_molecule_select_hint">Bir atom seç.</string>
     <string name="activities_geometry_molecule_added">%1$s eklendi.</string>
     <string name="activities_geometry_molecule_added_bonded">%1$s eklendi ve %2$s atomuna bağlandı.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
@@ -192,9 +194,11 @@
     <string name="activities_geometry_molecule_loose">%1$s atomunun bağı yok.</string>
     <string name="activities_geometry_molecule_example">Doğru bir yapı örneği</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">Çift bağı iki bağ sayınca toplam %1$d bağ var.</item>
-        <item quantity="other">Çift bağı iki bağ sayınca toplam %1$d bağ var.</item>
+        <item quantity="one">Toplam %1$d bağ.</item>
+        <item quantity="other">Toplam %1$d bağ.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Çift bağ, iki bağ sayılır.</string>
+    <string name="activities_geometry_molecule_count_triple">Üçlü bağ, üç bağ sayılır.</string>
     <string name="activities_geometry_badge_move_curve">Bir çizgiyi kaydır</string>
     <string name="activities_geometry_line_move">%1$s çizgisini kaydır</string>
     <string name="activities_geometry_line_unmoved_line">%1$s yer değiştirmedi.</string>

@@ -134,6 +134,12 @@ struct Story: View {
       .onChange(of: last) { _, last in
         self.position = self.position?.limited(to: last)
       }
+      // Beats that arrive while the result's own page is read, such as a mock's once it settles.
+      .onChange(of: beats.lazy.compactMap(\.reminder).first) { _, reminder in
+        if live, ask == nil, !askAnswered, let reminder {
+          ask = ReminderAsk(reminder)
+        }
+      }
       .onChange(of: scenePhase) { _, phase in
         if phase == .active, reminding.outcome == .denied { recheckPermission() }
       }
@@ -214,7 +220,7 @@ struct Story: View {
   }
 
   /// Back, the screen's own second action, then Continue, the story's last actions or the screen's
-  /// choice. The reminder and the next level are two buttons with words, so they have no Back.
+  /// choice.
   @ViewBuilder
   private func bar(_ beat: StoryBeat, index: Int, choice: Choice?) -> some View {
     let isLast = index == last && !hasEnd
@@ -224,13 +230,13 @@ struct Story: View {
     let leave = isLast && lastActions != nil ? { lastChoiceMade = true } : next
 
     PracticeActionRow {
-      if choice?.hasBack ?? true {
+      if choice == nil, index > 0 || hasOpening {
         StepBackButton(
           label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen")
         ) {
           go(to: index - 1)
         }
-        .disabled(isChoosing || (index == 0 && !hasOpening))
+        .disabled(isChoosing)
       }
 
       if let choice {
@@ -260,6 +266,7 @@ struct Story: View {
         ) {
           certificateShown = CertificateCode(id: certificate.code)
         }
+        .accessibilityLabel(Text("View certificate", tableName: "Plan"))
       }
 
       if let choice {
@@ -366,7 +373,7 @@ struct Story: View {
 
   private static let saveFailure = BarNote(
     LocalizedStringResource(
-      "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved"))
+      "That didn’t save. Try again.", table: "Today", comment: "A change couldn't be saved"))
 
   // MARK: - Reminder
 
@@ -441,10 +448,6 @@ struct Story: View {
 }
 
 extension Story.Choice {
-  fileprivate var hasBack: Bool {
-    if case .glasses = self { true } else { false }
-  }
-
   fileprivate var acceptTitle: LocalizedStringResource {
     switch self {
     case .glasses:
@@ -532,12 +535,13 @@ struct ResultStory<Page: View, WayOn: View>: View {
 
 /// The Continue a result's page shows while earned screens follow it.
 struct ResultContinueButton: View {
+  var isBusy = false
   let action: () -> Void
 
   var body: some View {
     PracticeMainButton(
       title: LocalizedStringResource(
         "Continue", table: "Session", comment: "Moves to the story's next screen"),
-      action: action)
+      isBusy: isBusy, action: action)
   }
 }

@@ -2,13 +2,14 @@
 
 import {
   type LanguageConversationView,
-  type SpeakingMockExam,
   type SpeakingMockFeedback,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { SPEAKING_MOCK_CRITERIA } from "@zoonk/core/language/conversations/speaking-mock-format";
+import {
+  SPEAKING_MOCK_CRITERIA,
+  SPEAKING_MOCK_SCALES,
+} from "@zoonk/core/language/conversations/speaking-mock-format";
 import { LightbulbIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
-import { CHIP_CLASS } from "../../_components/chip";
+import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../../_components/details-drawer";
 import { Eyebrow } from "../../_components/eyebrow";
 import {
@@ -19,44 +20,16 @@ import {
   StepTitle,
   StepTitleNumber,
 } from "../../_components/step-card";
-import { Steps, type StepsItem } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { ResultStory } from "../../session/story/result-story";
+import { BandScale } from "../../mock/band-scale";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "./call-note";
+import { CallResultLink, CallResultSteps } from "./call-result-steps";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
 import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
-import { TryCallAgain } from "./try-call-again";
-import { type CallStartOutcome } from "./use-call-start";
-
-const BAND_DIGITS = 1;
+import { useBandRange } from "./use-band-range";
 
 type Criterion = SpeakingMockFeedback["criteria"][number];
-
-function useBandRange() {
-  const format = useFormatter();
-
-  const band = (value: number) =>
-    format.number(value, {
-      maximumFractionDigits: BAND_DIGITS,
-      minimumFractionDigits: BAND_DIGITS,
-    });
-
-  return ({ bandHigh, bandLow }: { bandHigh: number; bandLow: number }) =>
-    bandHigh === bandLow ? band(bandLow) : `${band(bandLow)}–${band(bandHigh)}`;
-}
-
-function useBandLabel() {
-  const t = useExtracted();
-
-  const labels: Record<SpeakingMockExam, string> = {
-    ielts: t("Estimated band, from 0 to 9"),
-    toefl: t("Estimated band, from 1 to 6"),
-  };
-
-  return (exam: SpeakingMockExam) => labels[exam];
-}
 
 function BandStep({
   conversation,
@@ -68,16 +41,28 @@ function BandStep({
   const t = useExtracted();
   const title = useConversationTitle(conversation);
   const range = useBandRange();
-  const bandLabel = useBandLabel();
+  const { minBand, maxBand } = SPEAKING_MOCK_SCALES[feedback.exam];
 
   return (
     <>
       <StepCard>
-        <StepHeader>
+        <StepHeader className="w-full gap-4">
           <LabeledStepTitle label={title}>
             <StepTitleNumber>{range(feedback.overall)}</StepTitleNumber>
           </LabeledStepTitle>
-          <StepDetail>{bandLabel(feedback.exam)}</StepDetail>
+          <span className="sr-only">
+            {feedback.exam === "ielts"
+              ? t("Estimated band, from 0 to 9")
+              : t("Estimated band, from 1 to 6")}
+          </span>
+          <BandScale
+            className="w-full"
+            low={feedback.overall.bandLow}
+            high={feedback.overall.bandHigh}
+            min={minBand}
+            max={maxBand}
+            size="page"
+          />
         </StepHeader>
       </StepCard>
 
@@ -86,7 +71,7 @@ function BandStep({
   );
 }
 
-function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
+function CriteriaStep({ feedback, typed }: { feedback: SpeakingMockFeedback; typed: boolean }) {
   const t = useExtracted();
   const criterionName = useCriterionName();
   const range = useBandRange();
@@ -96,24 +81,21 @@ function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
     key,
   }));
 
-  const typed = rows.some((row) => !row.graded);
-
   return (
     <StepCard>
       <StepHeader>
         <StepTitle>{t("By criterion")}</StepTitle>
         {typed && (
           <StepDetail>
-            {t("You typed your replies, so this estimate leaves out how you sound.")}
+            {t("You typed all your answers, so we didn’t score pronunciation.")}
           </StepDetail>
         )}
       </StepHeader>
       <ResultRows>
         {rows.map(({ graded, key }) => (
           <ResultRow key={key}>
-            <span className="flex min-w-0 items-center gap-2 font-medium">
-              <span data-slot="list-row-title">{criterionName(key)}</span>
-              {key === feedback.focus && <span className={CHIP_CLASS}>{t("Focus")}</span>}
+            <span className="min-w-0 font-medium" data-slot="list-row-title">
+              {criterionName(key)}
             </span>
             {graded ? (
               <span className="shrink-0 font-mono font-medium whitespace-nowrap tabular-nums">
@@ -176,7 +158,7 @@ function NoScoreStep() {
   return (
     <StepCard>
       <StepTitle>{t("This mock has no score")}</StepTitle>
-      <StepDetail>{t("Try another one when you're ready.")}</StepDetail>
+      <StepDetail>{t("Try another one when you’re ready.")}</StepDetail>
     </StepCard>
   );
 }
@@ -189,7 +171,8 @@ export function SpeakingMockResult({
   exitHref,
   feedback,
   nextHref,
-  onTryAgain,
+  replayHref,
+  historyHref,
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
@@ -199,7 +182,8 @@ export function SpeakingMockResult({
   exitHref: string;
   feedback: SpeakingMockFeedback | null;
   nextHref: string;
-  onTryAgain: (() => Promise<CallStartOutcome>) | null;
+  replayHref?: string;
+  historyHref?: string;
 }) {
   const t = useExtracted();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
@@ -212,7 +196,9 @@ export function SpeakingMockResult({
           title: null,
         },
         feedback.criteria.length > 0 && {
-          content: <CriteriaStep feedback={feedback} />,
+          content: (
+            <CriteriaStep feedback={feedback} typed={conversation.result?.spokenSeconds === 0} />
+          ),
           id: "criteria",
           title: t("By criterion"),
         },
@@ -224,40 +210,18 @@ export function SpeakingMockResult({
       ].filter((step) => step !== false && step !== undefined)
     : [{ content: <NoScoreStep />, id: "noScore", title: null }];
 
-  const items: StepsItem[] = steps.map((step, index) => ({
-    content: step.content,
-    id: step.id,
-    nextLabel: steps[index + 1]?.title ?? undefined,
-  }));
-
-  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
-
   return (
-    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
-      {(page) => (
-        <Steps
-          after={page.after}
-          ask={ask}
-          exitHref={exitHref}
-          finalAction={page.next ?? wayOn}
-          finalSecondAction={
-            <>
-              {onTryAgain && (
-                <TryCallAgain
-                  hint={t("Your mock opens as soon as it's ready.")}
-                  kind="speakingMock"
-                  onTryAgain={onTryAgain}
-                >
-                  {t("Try another mock")}
-                </TryCallAgain>
-              )}
-              {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
-            </>
-          }
-          items={items}
-          startAtEnd={page.startAtEnd}
-        />
-      )}
-    </ResultStory>
+    <CallResultSteps
+      ask={ask}
+      buddy={buddy}
+      earned={earned}
+      exitHref={exitHref}
+      nextHref={nextHref}
+      steps={steps}
+    >
+      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
+      {replayHref && <CallResultLink href={replayHref}>{t("Try another mock")}</CallResultLink>}
+      {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
+    </CallResultSteps>
   );
 }

@@ -12,6 +12,7 @@ import {
   saveExamTaskStep,
   saveSpeakingPaperStep,
   writeExamCardStep,
+  writePersonalScenarioStep,
   writeSpeakingMockStep,
   writeUnitScenarioStep,
 } from "./steps/call-writing-steps";
@@ -92,7 +93,7 @@ async function writeSpeakingPaper(sitting: { mockId: string; userId: string }): 
   });
 }
 
-async function writeCall(writing: CallWriting): Promise<"written"> {
+async function writeCall(writing: CallWriting): Promise<"failed" | "written"> {
   switch (writing.kind) {
     case "examTask":
       await writeExamTask(writing);
@@ -103,6 +104,10 @@ async function writeCall(writing: CallWriting): Promise<"written"> {
     case "speakingPaper":
       await writeSpeakingPaper(writing);
       break;
+    case "personal":
+      return (await writePersonalScenarioStep({ ...writing, attemptId: crypto.randomUUID() }))
+        ? "written"
+        : "failed";
     case "unitScenario":
       await writeUnitScenarioStep(writing);
       break;

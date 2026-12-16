@@ -87,6 +87,7 @@ export function toExamTaskConversation({
       character: draft.character,
       characterBrief: draft.characterBrief,
       examTask: { card, exam: format.exam, level: format.level, task: task.key },
+      ...(draft.hintPairs && { hintPairs: draft.hintPairs }),
       hints: draft.hints,
       objectives: [{ description: draft.summary, label: task.name }],
       openingLine: draft.openingLine,

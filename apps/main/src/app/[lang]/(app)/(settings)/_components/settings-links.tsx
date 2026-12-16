@@ -14,11 +14,9 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { useFormatTimeOfDay } from "@zoonk/learn/_utils/time-format";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { SwitchMark } from "@zoonk/ui/components/switch";
 import {
   BellIcon,
   BrainIcon,
@@ -151,46 +149,29 @@ function LogoutGroup() {
 
 type HubReminders = { on: boolean; time: string };
 
-/** On, its time beside the switch drawn on; off, the switch drawn off. The row opens Reminders. */
 function RemindersValue({ reminders }: { reminders: HubReminders }) {
   const t = useExtracted();
   const formatTime = useFormatTimeOfDay();
 
-  return (
-    <>
-      {reminders.on && <span>{formatTime(reminders.time)}</span>}
-      <span className="sr-only">
-        {reminders.on
-          ? null
-          : t({
-              description:
-                "Study reminders are off: the value beside the Reminders row in Settings",
-              id: "remindersOff",
-              message: "Off",
-            })}
-      </span>
-      <SwitchMark checked={reminders.on} />
-    </>
-  );
+  return reminders.on
+    ? formatTime(reminders.time)
+    : t({
+        description: "Study reminders are off: the value beside the Reminders row in Settings",
+        id: "remindersOff",
+        message: "Off",
+      });
 }
 
-/** How many of the About you questions have an answer, as a ring and "4 of 10". */
+/** How many of the About you questions have an answer, such as "4 of 10". */
 function AboutYouValue({ answered, total }: { answered: number; total: number }) {
   const t = useExtracted();
 
-  return (
-    <>
-      <ProgressRing className="text-success size-4" share={answered / total} />
-      <span>
-        {t({
-          description:
-            "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.",
-          message: "{answered} of {total}",
-          values: { answered: String(answered), total: String(total) },
-        })}
-      </span>
-    </>
-  );
+  return t({
+    description:
+      "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.",
+    message: "{answered} of {total}",
+    values: { answered: String(answered), total: String(total) },
+  });
 }
 
 export type SettingsHubValues = {
@@ -200,28 +181,37 @@ export type SettingsHubValues = {
   reminders?: HubReminders | null;
 };
 
-function getHubTrails({
+function useHubTrails({
   aboutYou,
   buddy,
   memory,
   reminders,
 }: SettingsHubValues): Partial<Record<string, React.ReactNode>> {
+  const t = useExtracted();
+
   return {
     [getMenu("aboutYou").url]: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
     [getMenu("appearance").url]: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
-    [getMenu("memory").url]: memory ? <span>{memory}</span> : null,
+    [getMenu("memory").url]: memory ? (
+      <>
+        <span aria-hidden="true">{memory}</span>
+        <span className="sr-only">
+          {t("{count, plural, one {# saved} other {# saved}}", { count: memory })}
+        </span>
+      </>
+    ) : null,
     [getMenu("reminders").url]: reminders && <RemindersValue reminders={reminders} />,
   };
 }
 
-/** Each row with its mark and, where it has one, its value drawn: the buddy, the switch, a ring, a count. */
+/** Each row with its mark and, where it has one, its value drawn: the buddy, a reminder time, a ring, a count. */
 export function SettingsHubLists({
   values,
   ...shown
 }: SettingsPagesShown & { values: SettingsHubValues }) {
   const t = useExtracted();
   const { label, plan, yours } = useSettingsPages({ ...shown, withProfile: false });
-  const trails = getHubTrails(values);
+  const trails = useHubTrails(values);
   const subscriptionUrl = getMenu("subscription").url;
 
   const valued = yours.map((item) => ({ ...item, trail: trails[item.url] || undefined }));

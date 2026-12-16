@@ -37,7 +37,7 @@
     <string name="activities_sorting_belongs_in">%1$s belongs in %2$s.</string>
 
     <string name="activities_sorting_steps_in_your_order">Steps, in your order</string>
-    <string name="activities_sorting_drag_steps">Hold and drag the steps into order.</string>
+    <string name="activities_sorting_drag_steps">Put the steps in order.</string>
     <string name="activities_sorting_right_order">The right order</string>
     <string name="activities_sorting_you_had_it_at">You had it at %1$d</string>
     <string name="activities_sorting_step_where_you_had_it">Step %1$d, where you had it:</string>
@@ -45,8 +45,6 @@
     <string name="activities_sorting_step_you_had_it_at">Step %1$d, you had it at %2$d:</string>
 
     <string name="activities_sorting_cards_to_match">Cards to match</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">Not quite:</string>
 
     <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
@@ -57,7 +55,7 @@
         <item quantity="other">%1$d of %2$d links</item>
     </plurals>
     <string name="activities_sorting_cause">Cause</string>
-    <string name="activities_sorting_not_straight">%1$s didn\'t lead straight to %2$s here. Try another link.</string>
+    <string name="activities_sorting_not_straight">%1$s didn’t lead straight to %2$s here. Try another link.</string>
     <string name="activities_sorting_removed">Removed: %1$s led to %2$s.</string>
     <string name="activities_sorting_linked">Linked: %1$s led to %2$s.</string>
     <string name="activities_sorting_cause_picked">%1$s picked. Now pick what it led to.</string>
@@ -83,7 +81,6 @@
         <item quantity="other">%1$d of %2$d events placed</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">Place %1$s on the timeline</string>
-    <string name="activities_sorting_drag_onto_timeline">Tap to place, or hold and drag onto the timeline.</string>
     <string name="activities_sorting_show_real_dates">Show the real dates</string>
     <string name="activities_sorting_time_between">Time between the dates</string>
     <!-- An exact gap in years, like "66 years". -->
@@ -102,15 +99,15 @@
 
     <string name="activities_sorting_name_on_spot">%1$s on spot %2$s.</string>
     <string name="activities_sorting_name_taken_off">%1$s taken off.</string>
-    <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">Tap a name for spot %1$d, or hold and drag it onto any spot.</string>
+    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
+    <string name="activities_sorting_tap_a_name">Pick a name for spot %1$d, or hold and drag it onto any spot.</string>
     <string name="activities_sorting_every_spot_named">Every spot has a name. Pick a spot to change it.</string>
     <string name="activities_sorting_names">Names</string>
     <string name="activities_sorting_names_left_over">Names left over</string>
     <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
     <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d name doesn\'t belong on the diagram.</item>
-        <item quantity="other">%1$d names don\'t belong on the diagram.</item>
+        <item quantity="one">%1$d name doesn’t belong on the diagram.</item>
+        <item quantity="other">%1$d names don’t belong on the diagram.</item>
     </plurals>
     <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
     <string name="activities_sorting_spots_to_label">Spots to label</string>

@@ -41,9 +41,15 @@ export type UnderstandingActions = {
   revise: (input: {
     draftId: string;
     edit: OnboardingDraftEdit;
-  }) => Promise<OnboardingDraftView | null>;
+  }) => Promise<
+    OnboardingDraftView | Extract<StartUnderstandingOutcome, { status: "limitReached" }> | null
+  >;
   start: (
-    input: { goal: string; language: string } & SentMaterial,
+    input: {
+      goal: string;
+      language: string;
+      replacing?: { draftId: string; goalIds: string[] };
+    } & SentMaterial,
   ) => Promise<StartUnderstandingOutcome>;
 };
 
@@ -76,6 +82,7 @@ export type CreateGoalsOutcome =
       /** Null when nothing started: the start failed, or the goal was already the learner's. */
       generationId: string | null;
       goalId: string;
+      goalIds?: string[];
       status: "created";
     }
   | { status: "failed" }
@@ -169,7 +176,11 @@ export type PlacementOutcome =
       status: "unavailable";
     }
   /** With an `attempt`, its questions couldn't be written: starting it again retries. */
-  | { attempt?: PlacementAttemptView | null; status: "generationFailed" };
+  | {
+      attempt?: PlacementAttemptView | null;
+      focusTest?: FocusTestView | null;
+      status: "generationFailed";
+    };
 
 export type InitialTest =
   | { kind: "language"; view: LanguageLevelTestView }
@@ -242,6 +253,6 @@ export type OnboardingNavigation = {
   showDraft: (draftId: string | null) => void;
   toExplanation: (goalId: string) => void;
   toStart: () => void;
-  toSteps: (goalId: string) => void;
+  toSteps: (goalId: string, card?: { draft: OnboardingDraftView; goalIds: string[] }) => void;
   toToday: () => void;
 };

@@ -9,7 +9,7 @@
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Remove from saved</string>
     <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
-    <string name="savedlessons_empty">Tap the bookmark in any lesson.</string>
+    <string name="savedlessons_empty">Use the bookmark in any lesson.</string>
     <string name="savedlessons_no_longer_available">No longer available</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">Remove</string>
@@ -17,7 +17,7 @@
     <string name="savedlessons_remove_spoken">Remove %1$s from saved lessons</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">Show more</string>
-    <string name="savedlessons_save_failed">Couldn\'t save this lesson. Try again.</string>
+    <string name="savedlessons_save_failed">Couldn’t save this lesson. Try again.</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->
-    <string name="savedlessons_remove_failed">Couldn\'t remove this lesson. Try again.</string>
+    <string name="savedlessons_remove_failed">Couldn’t remove this lesson. Try again.</string>
 </resources>

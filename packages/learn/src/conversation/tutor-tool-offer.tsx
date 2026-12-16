@@ -3,15 +3,12 @@
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { CrosshairIcon, FastForwardIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { KindDot } from "../_components/kind-tile";
 import {
   type TestOutStart,
   TestOutStartStatus,
   useTestOutStart,
 } from "../_components/test-out-start-link";
-import { type CallStartOutcome } from "../language/conversation/use-call-start";
-import { PracticeCallSheet } from "../language/unit/practice-conversation";
 import { useMockEntryDescription } from "../mock/mock-entry";
 import { ContentCountryOffer, HomeCountryOffer } from "./tutor-country-offer";
 import {
@@ -40,7 +37,8 @@ export type TutorToolActions = {
   /** Where the learner lives; null when they haven't said, or before this screen knows. */
   getHomeCountry: () => string | null;
   hrefs: {
-    chooseFocus: string;
+    call: (input: { chapterId: string; goalId: string }) => string;
+    chooseFocus: (goalId: string) => string;
     chooseMock: string;
     course: (course: { brandSlug: string; slug: string }) => string;
     logbook: string;
@@ -52,11 +50,6 @@ export type TutorToolActions = {
   };
   /** Starts goal setup with these words and opens it. */
   sendGoal: (goal: string) => void;
-  startConversation: (input: {
-    chapterId: string;
-    goalId: string;
-    minutes: number;
-  }) => Promise<CallStartOutcome>;
   /** Resolves to whether the content country saved on the goal, once `getGoalContentCountry` says it. */
   setGoalContentCountry: (input: { country: string; goalId: string }) => Promise<boolean>;
   /** Resolves to whether the country saved on the goal, once `getGoalRegion` says it. */
@@ -144,7 +137,7 @@ function ConversationCallOffer({
   offer: Extract<TutorToolOffer, { kind: "conversationCall" }>;
 }) {
   const practice = usePracticeVerb();
-  const [open, setOpen] = useState(false);
+
   const { paused } = offer.call;
 
   return (
@@ -157,25 +150,7 @@ function ConversationCallOffer({
       }
       title={offer.unitTitle}
     >
-      {!paused && (
-        <>
-          <OfferButton aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            {practice}
-          </OfferButton>
-          <PracticeCallSheet
-            conversation={offer.call}
-            onOpenChange={setOpen}
-            onStart={(minutes) =>
-              actions.startConversation({
-                chapterId: offer.chapterId,
-                goalId: offer.goalId,
-                minutes,
-              })
-            }
-            open={open}
-          />
-        </>
-      )}
+      {!paused && <OfferLink href={actions.hrefs.call(offer)}>{practice}</OfferLink>}
     </OfferCard>
   );
 }
@@ -224,7 +199,7 @@ export function TutorToolOfferCard({
     case "chapterTest":
       return <ChapterTestOffer actions={actions} offer={offer} />;
     case "chooseFocus":
-      return <ChooseFocusOffer href={hrefs.chooseFocus} />;
+      return <ChooseFocusOffer href={hrefs.chooseFocus(offer.goalId)} />;
     case "mockExam":
       return <MockExamOffer href={hrefs.chooseMock} offer={offer} />;
     case "essay":

@@ -13,7 +13,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatMetricPercent } from "@zoonk/utils/number";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { PROGRESS_CONTENT_SELECTOR } from "../_components/progress-content";
 import { getProgressDayFormatter } from "../_components/progress-insight-date-label";
 
 const SHOWN_DAYS = 30;
@@ -76,15 +75,17 @@ export async function EnergyChart({ days }: { days: EnergyDay[] }) {
     <PageSection aria-labelledby={TITLE_ID}>
       <PageSectionHeader>
         <PageSectionTitle id={TITLE_ID}>{t("Past 30 days")}</PageSectionTitle>
-        <p className="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
-          <EnergyBattery className="w-5" share={1} />
-          {t({
-            description:
-              "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.",
-            message: "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}",
-            values: { count: fullDays },
-          })}
-        </p>
+        {fullDays > 0 && (
+          <p className="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
+            <EnergyBattery className="w-5" share={1} />
+            {t({
+              description:
+                "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.",
+              message: "{count, plural, one {Full on # day} other {Full on # days}}",
+              values: { count: fullDays },
+            })}
+          </p>
+        )}
       </PageSectionHeader>
 
       <ChartInspector defaultIndex={Math.max(0, shown.length - 1)} details={details}>
@@ -113,7 +114,7 @@ export async function EnergyChart({ days }: { days: EnergyDay[] }) {
           </div>
         </div>
 
-        <ChartInspectorTooltip within={PROGRESS_CONTENT_SELECTOR} />
+        <ChartInspectorTooltip plot />
       </ChartInspector>
     </PageSection>
   );

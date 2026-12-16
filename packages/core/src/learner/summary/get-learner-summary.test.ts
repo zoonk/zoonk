@@ -18,6 +18,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
+import { getActiveGoalPractice } from "../../goals/get-active-goal-settings";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { startedStop } from "../../sets/_test-utils/play-stop";
@@ -53,6 +54,14 @@ describe(getLearnerSummary, () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("offers speaking outside exam formats with the learner's remaining call seconds", async () => {
+    await learnerWithGoal({ kind: "language", targetLanguage: "ja" });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      places: { callSecondsLeft: 120, speaking: true },
+    });
   });
 
   it("names the active goal's next stop and the set that starting it opens", async () => {
@@ -402,6 +411,7 @@ describe("the summary's ready mistakes", () => {
 
     expect(counts.result?.places.readyMistakes).toBe(3);
     await expect(notebookReady(goal.id)).resolves.toBe(3);
+    await expect(getActiveGoalPractice(goal.id)).resolves.toMatchObject({ mistakes: { ready: 3 } });
     expect(counts.writes).toBe(0);
   });
 

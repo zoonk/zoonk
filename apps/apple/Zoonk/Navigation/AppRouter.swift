@@ -3,6 +3,7 @@ import SwiftUI
 
 enum AppSheet: Hashable, Identifiable {
   case account(AccountPage? = nil)
+  case chooseFocus(goalId: String?)
   case feedback(screen: String)
   case examDateNote(label: String, text: String)
   case makeRoom(LearnerWaitingGoal)
@@ -10,8 +11,6 @@ enum AppSheet: Hashable, Identifiable {
   case mindMapMaker
   case signIn
   case subscription
-  /// Over the screen, above its panes, so a resize never takes it away.
-  case practiceCall(Components.Schemas.TutorToolOfferConversationCall)
   /// The buddy's panel an Ask button opens, over the screen for the same reason.
   case tutor(TutorScope, quote: String?)
 
@@ -319,6 +318,9 @@ final class AppRouter {
   }
 
   func present(_ sheet: AppSheet) {
+    if case .chooseFocus = sheet {
+      showRoot(of: .plan)
+    }
     self.sheet = sheet
   }
 

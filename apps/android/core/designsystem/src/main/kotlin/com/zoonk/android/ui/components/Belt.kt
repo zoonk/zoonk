@@ -34,17 +34,18 @@ import com.zoonk.android.ui.theme.zoonk
 
 enum class Belt(
     @param:StringRes val label: Int,
+    @param:StringRes val shortLabel: Int,
 ) {
-    White(R.string.belt_white),
-    Yellow(R.string.belt_yellow),
-    Orange(R.string.belt_orange),
-    Green(R.string.belt_green),
-    Blue(R.string.belt_blue),
-    Purple(R.string.belt_purple),
-    Brown(R.string.belt_brown),
-    Red(R.string.belt_red),
-    Gray(R.string.belt_gray),
-    Black(R.string.belt_black),
+    White(R.string.belt_white, R.string.stats_belt_white),
+    Yellow(R.string.belt_yellow, R.string.stats_belt_yellow),
+    Orange(R.string.belt_orange, R.string.stats_belt_orange),
+    Green(R.string.belt_green, R.string.stats_belt_green),
+    Blue(R.string.belt_blue, R.string.stats_belt_blue),
+    Purple(R.string.belt_purple, R.string.stats_belt_purple),
+    Brown(R.string.belt_brown, R.string.stats_belt_brown),
+    Red(R.string.belt_red, R.string.stats_belt_red),
+    Gray(R.string.belt_gray, R.string.stats_belt_gray),
+    Black(R.string.belt_black, R.string.stats_belt_black),
     ;
 
     companion object {

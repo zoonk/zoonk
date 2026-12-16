@@ -43,7 +43,8 @@ enum AppLink: Equatable {
 
     switch (path.count, paddedPath[0], paddedPath[1], paddedPath[2]) {
     case (1, "today", _, _): return .tab(.today)
-    case (1, "plan", _, _): return .tab(.plan)
+    case (1, "plan", _, _):
+      return value("focus") == "choose" ? .sheet(.chooseFocus(goalId: value("goal"))) : .tab(.plan)
     case (1, "buddy", _, _): return value("ask").map { .buddy(.new(ask: $0)) } ?? .tab(.buddy)
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)
@@ -53,6 +54,31 @@ enum AppLink: Equatable {
     case (1, "lessons", _, _): return .route(.lessons(saved: value("tab") == "saved"))
     case (1, "completed-lessons", _, _): return .route(.lessons())
     case (1, "saved-lessons", _, _): return .route(.lessons(saved: true))
+    case (1, "call", _, _):
+      func id(_ key: String) -> String? {
+        guard let id = value(key), UUID(uuidString: id) != nil else { return nil }
+        return id
+      }
+      let goal = id("goalId")
+      guard value("goalId") == nil || goal != nil else { return nil }
+      switch value("kind") {
+      case "practice":
+        guard let chapter = id("chapterId") else { return nil }
+        return .route(.call(.practice(chapterId: chapter, goalId: goal)))
+      case "personal":
+        guard let goal, value("scenarioId") == nil || id("scenarioId") != nil else { return nil }
+        return .route(.call(.personal(goalId: goal, scenarioId: id("scenarioId"))))
+      case "speakingMock":
+        guard let goal else { return nil }
+        return .route(.call(.speakingMock(goalId: goal)))
+      case "examSpeaking":
+        guard let goal, let task = value("task") else { return nil }
+        return .route(.call(.examSpeaking(goalId: goal, task: task)))
+      case "checkpoint":
+        guard let block = id("blockId") else { return nil }
+        return .route(.checkpoint(blockId: block))
+      default: return nil
+      }
     case (1, "speaking", _, _): return .route(.speaking)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))
@@ -86,7 +112,8 @@ enum AppLink: Equatable {
 
       return .route(
         .lesson(
-          lessonId: lessonId, sessionId: session, blockId: value("block")))
+          lessonId: lessonId, sessionId: session, blockId: value("block"),
+          firstAnswer: value("answer")))
     case (2, "mistakes", "practice", _):
       return .route(
         .mistakePractice(
@@ -96,7 +123,7 @@ enum AppLink: Equatable {
     case (2, "test-out", let testOutId, _):
       return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):
-      return value("goal").map { .route(.focusTest(goalId: $0)) }
+      return .route(.focusTest(goalId: value("goal")))
     case (1, "placement-test", _, _):
       return value("goal").map { .route(.placementTest(goalId: $0)) }
     case (1, "level-test", _, _):

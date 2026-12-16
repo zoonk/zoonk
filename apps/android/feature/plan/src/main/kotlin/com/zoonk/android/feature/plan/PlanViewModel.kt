@@ -21,6 +21,7 @@ import com.zoonk.android.feature.session.keepGoing
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
@@ -426,6 +427,31 @@ class PlanViewModel(
             }
             askedOperations.update { it - part }
             savingParts.update { it - part }
+        }
+    }
+
+    fun decideProposal(
+        change: PlanChange,
+        decision: PathPlanChangeDecisionInput.Status,
+    ) {
+        val decisions = outcomes.proposals
+        val started = visit.number
+        if (decisions.value?.get(change.id)?.deciding == true) return
+
+        fun show(state: ProposalDecision) = decisions.send(started, decisions.value.orEmpty() + (change.id to state))
+
+        show(ProposalDecision(change, deciding = true))
+        viewModelScope.launch {
+            val result = store.decideChange(goalId, change, decision)
+            val saved = (result as? MutationResult.Done)?.value
+            if (saved != null) dropBasesAdvice()
+            show(
+                ProposalDecision(
+                    change = saved ?: change,
+                    failed = result is MutationResult.Failed,
+                    repriced = decision == PathPlanChangeDecisionInput.Status.APPLIED && saved?.status == PlanChange.Status.PROPOSED,
+                ),
+            )
         }
     }
 

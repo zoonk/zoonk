@@ -5,9 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.Visit
@@ -60,23 +58,12 @@ class ConversationViewModel(
     /** When the learner started preparing this task's card, on this device; null before. */
     val prepStartedAt: Flow<Long?> = prep.startedAt(conversationId)
 
-    /** A start that lands after the learner left opens nothing on return. */
-    private val visit = Visit()
-
-    /** Another try being started; the screen opens it once started. */
-    var startingAgain by mutableStateOf(false)
-        private set
-
-    /** The conversation another try started on this visit, for the screen to open. */
-    val againStarted = visit.outcome<UUID>()
-
-    private val againFailure = visit.outcome<Unit>()
-
-    val startAgainFailed get() = againFailure.value != null
-
-    /** The run writing another try's card or mock, made with that try's kind. */
-    var againWriting by mutableStateOf<ContentWritingWait?>(null)
-        private set
+    internal val permission = CallPermission()
+    val visit =
+        Visit {
+            permission.clear()
+            if (call?.state?.value?.phase == LiveCallPhase.Connecting) cancel()
+        }
 
     /** Null on the intro, before a start. */
     var call by mutableStateOf<LiveCall?>(null)
@@ -96,6 +83,7 @@ class ConversationViewModel(
         takeover: Boolean = false,
     ) {
         val task = conversation.callTask ?: return
+        val asked = visit.number
         val left = call
         left?.leave()
         save = null
@@ -103,7 +91,7 @@ class ConversationViewModel(
             // A dropped call's reconnect may still be reserving: the next start must name its connection.
             left?.settle()
             // Ended meanwhile, it's being saved under that connection: no other may start.
-            if (call !== left || left?.state?.value?.phase == LiveCallPhase.Ended) return@launch
+            if (asked != visit.number || call !== left || left?.state?.value?.phase == LiveCallPhase.Ended) return@launch
             val next = newCall(task, left?.soFar ?: CallSoFar())
             call = next
             next.start(microphone, takeover)
@@ -150,50 +138,6 @@ class ConversationViewModel(
 
     fun startPrep() {
         viewModelScope.launch { prep.start(conversationId, System.currentTimeMillis()) }
-    }
-
-    /** Another try at a speaking mock or an exam task: a new conversation, from the learner's tap. */
-    fun startAgain(request: CallRequest) = startAgain(request, visit.number)
-
-    /** Sent again once its card is written, for the visit that asked. */
-    private fun startAgain(
-        request: CallRequest,
-        asked: Int,
-    ) {
-        if (startingAgain) return
-        startingAgain = true
-        againFailure.clear()
-        val kind = if (request is CallRequest.SpeakingMock) GenerationKind.SpeakingMock else GenerationKind.ExamSpeaking
-        val writing = againWriting ?: store.writingWaits.create(kind, viewModelScope).also { againWriting = it }
-        viewModelScope.launch {
-            val started = store.start(request)
-            startingAgain = false
-            if (visit.number != asked) return@launch
-            when (writing.answered((started as? CallStart.Writing)?.generationId) { startAgain(request, asked) }) {
-                ContentWritingWait.Answer.Waiting -> {
-                    return@launch
-                }
-
-                ContentWritingWait.Answer.Failed -> {
-                    againFailure.send(asked, Unit)
-                }
-
-                ContentWritingWait.Answer.Proceed -> {
-                    if (started is CallStart.Started) {
-                        againStarted.send(asked, started.conversationId)
-                    } else {
-                        againFailure.send(asked, Unit)
-                    }
-                }
-            }
-        }
-    }
-
-    /** The screen left for real: a try still starting or being written leads nowhere, and the next visit offers Try again. */
-    fun endVisit() {
-        visit.end()
-        againWriting?.clear()
-        againWriting = null
     }
 
     fun saveAgain() {

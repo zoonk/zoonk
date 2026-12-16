@@ -61,7 +61,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     await answerShown(page, answers);
 
-    const retrying = page.getByRole("status").filter({ hasText: "Try again before you move on" });
+    const retrying = page.getByRole("status").filter({ hasText: "Your answer isn’t saved yet" });
 
     await expect(retrying).toBeVisible();
     await expect(retrying.getByRole("button", { name: "Try again" })).toBeEnabled();
@@ -100,6 +100,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     const mockUrl = page.url();
     const blockId = new URL(mockUrl).pathname.split("/").at(-1);
+    const replay = Promise.withResolvers<null>();
     let offline = true;
 
     await page.route("**/*", async (route) => {
@@ -112,12 +113,16 @@ test.describe("Mock answers on a bad connection", () => {
         return;
       }
 
+      if (isAction && isAnswer) {
+        await replay.promise;
+      }
+
       await route.fallback();
     });
 
     const right = await answerShown(page, answers);
 
-    const retrying = page.getByRole("status").filter({ hasText: "Try again before you move on" });
+    const retrying = page.getByRole("status").filter({ hasText: "Your answer isn’t saved yet" });
 
     await expect(retrying).toBeVisible();
     expect(await countStoredAnswers(user.id)).toBe(0);
@@ -134,7 +139,15 @@ test.describe("Mock answers on a bad connection", () => {
     await page.goto(mockUrl);
 
     await expect(page.getByRole("radio", { checked: true, name: right })).toBeVisible();
+
+    const progress = page.getByRole("progressbar", { name: "Questions answered in this section" });
+
+    await expect(progress).toHaveAttribute("aria-valuenow", "0");
+
+    replay.resolve(null);
+
     await expect.poll(() => countStoredAnswers(user.id)).toBe(1);
+    await expect(progress).not.toHaveAttribute("aria-valuenow", "0");
 
     await expect
       .poll(() =>

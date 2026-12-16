@@ -63,13 +63,6 @@ struct LineCrossingCanvas: View {
 
       if isMoved {
         VStack(alignment: .leading, spacing: 4) {
-          if let selected = fields.lines.first(where: { offsets[$0.id, default: 0] != 0 }) {
-            VStack(alignment: .leading, spacing: 4) {
-              Text("Your answer", tableName: "Player").typeStyle(.note).foregroundStyle(
-                .mutedForeground)
-              Text(verbatim: movedText(selected, offset: offsets[selected.id, default: 0]))
-            }
-          }
           changeRow(fields.yLabel, change: yChange)
           changeRow(fields.xLabel, change: xChange)
         }
@@ -103,7 +96,7 @@ struct LineCrossingCanvas: View {
           line(shifted, [shifted.id: realOffset]), domain: domain, series: "answer"
         )
         .foregroundStyle(Color.success)
-        .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
+        .lineStyle(StrokeStyle(lineWidth: 4, dash: [8, 4]))
       }
 
       ForEach(Array(fields.lines.enumerated()), id: \.element.id) { index, field in
@@ -476,7 +469,7 @@ extension LineCrossingFields {
   func movedText(_ line: LineCrossingFields.Line, offset: Double) -> String {
     guard offset != 0 else {
       return String(
-        localized: "\(line.label) hasn't moved.", table: "ActivitiesCharts")
+        localized: "\(line.label) hasn’t moved.", table: "ActivitiesCharts")
     }
 
     switch LineCrossingModel.direction(of: offset, axis: axis) {

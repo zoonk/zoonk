@@ -6,7 +6,7 @@
   "activities_reasoning_evidence": "4901f0135f22cb54af520b63b8e657192934c28897ec47dbd9760e236497de4e",
   "activities_reasoning_evidence_chosen": "295b370733eecf16ef07c3c0b93b6c3983d9f188d5e2694af765709a7c767871",
   "activities_reasoning_evidence_hint": "7ffa0517a3382647fb7cfb0bf7a2e75c60bd31246bd665e3ef7c11f127597fb4",
-  "activities_reasoning_grid_all_filled": "5a55ef7d833287127eca966c631061af91b1fbb51d052aa45f8ab4a2bad7a2ef",
+  "activities_reasoning_grid_all_filled": "b531a3a42c172922f8296b4965d58e23066300c49df66acc23e3446c682ae998",
   "activities_reasoning_grid_counted": "396cd8d32ff24a8824dbf4e3ec172168c28ce7d76d99bca731f00a861b83446e",
   "activities_reasoning_grid_filled": "e7fd4319fa9fcd6f97fb1b4457c9d84b2281f77cd36c34014a3d488a95b78ec7",
   "activities_reasoning_grid_products": "c139d3fb695664ee78b641287415a9ad554211e00123b303db3ba10b06ecf352",
@@ -49,10 +49,10 @@
   "activities_reasoning_map_label_united_kingdom": "530b3e092b48f8941dc5ffa024bafeb06b7fc7395176b166578a0ee397030532",
   "activities_reasoning_map_london_1854": "b65772d0410b86fcafc225cd14cd7393928bdf93b68436b60f688b60657a6c87",
   "activities_reasoning_map_note_borders": "a6eace15dbcd8ad148cd771c570819d4b5dfb909e75967f4b37c1df2bbde759f",
-  "activities_reasoning_map_note_london_1854": "df5c5980028678320f4eeb5b25fe8acdd2823aa6aba8b2d301cf69ba9ec406be",
+  "activities_reasoning_map_note_london_1854": "624c33c7e3f2ae0851c49c4153753e81bc820db21ce431ec1799501234b95386",
   "activities_reasoning_map_place": "2af4ed4e62c7d3b297c7ae2a7995fb5b78920ceed3df140f4a8a5b9f0a683eee",
   "activities_reasoning_map_roman_empire_117": "7b141dde0c99778cbdcceefda60e7f705bf566349fe1350e4ea89923e0c1d797",
-  "activities_reasoning_map_unavailable": "c389f813ac51bdc3bd2a14b81c228101464fa387f451f8224f37d610d66fb488",
+  "activities_reasoning_map_unavailable": "a77dfbd119eae0ac7a05400e31dfbd10532d3e3e29ca46fef7ec36db148fdc86",
   "activities_reasoning_map_usa_states": "9d63908011cb06c25c51ad836a2fc22ebf41f55db4583da77d079f5d65bbfb4a",
   "activities_reasoning_map_world": "8d0a1097da9da9c5015512e9eb35c4210832e2ee97a9588e0fa51a0ff2f8f622",
   "activities_reasoning_map_world_continents": "36aa32e7002425a219c9d133d085e1e1042a4c7b16c2ed6afa700b0dc889bf5f",
@@ -104,7 +104,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s：%2$dマス（全%5$dマス） · %3$s：%4$dマス（全%5$dマス）</string>
-    <string name="activities_reasoning_grid_all_filled">すべてのマスが埋まっています。変更したいマスをタップしてください。</string>
+    <string name="activities_reasoning_grid_all_filled">すべてのマスが埋まっています。変更するマスを選んでください。</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">%1$d番のマスに入る遺伝子型はどれですか？</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->

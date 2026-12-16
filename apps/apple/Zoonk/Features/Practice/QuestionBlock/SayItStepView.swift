@@ -6,6 +6,7 @@ import SwiftUI
 @Observable
 final class SayItRefusal {
   var refused = false
+  var audio: Data?
 }
 
 extension SayItStepView {
@@ -51,6 +52,7 @@ struct SayItStepView: View {
   @State private var recordInBar = RecordInBar()
   @State private var showsSaveReport = false
   @State private var failures = 0
+  @State private var openedAt = Date.now
   @State private var shownAt = Date.now
 
   init(
@@ -77,7 +79,7 @@ struct SayItStepView: View {
   private var mode: SpokenAnswerMode? {
     step.spokenAnswerMode(
       canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: state.phase == .playing ? nil : state.currentAnswer,
+      answer: state.currentAnswer,
       heard: state.currentResult?.heard)
   }
 
@@ -118,7 +120,7 @@ struct SayItStepView: View {
 
   private var canCheck: Bool {
     !speechChecking && state.phase == .playing && mode == .listen
-      && step.canCheck(state.currentAnswer, openedAt: shownAt)
+      && step.canCheck(state.currentAnswer, openedAt: openedAt)
   }
 
   private var announcement: String? {
@@ -149,14 +151,16 @@ struct SayItStepView: View {
 
     PracticeTaskLayout(
       segments: segments, index: index, note: recordInBar.note, band: band,
-      fillsHeight: step.keepsBankAtBottom()
+      fillsHeight: step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
     ) {
       content(.screen)
     } response: {
       content(.turn)
 
       if case .spokenAnswer(let content, _) = step.content, let heard = state.currentResult?.heard {
-        LessonSpokenWordsView(heard: heard, language: content.language)
+        LessonSpokenWordsView(
+          heard: heard, language: content.language, transcript: state.currentResult?.answerText,
+          take: refusal.audio)
       }
     } actions: {
       if state.currentResult == nil, state.phase == .playing, failures > 0 {
@@ -182,6 +186,7 @@ struct SayItStepView: View {
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
     )
+    .trackQuestionTime($shownAt)
     .onChange(of: cantTalk) { _, value in
       LessonTodayChoices.standard.setChosenToday(.cantTalk, value)
     }
@@ -194,7 +199,10 @@ struct SayItStepView: View {
     .onChange(of: promptURL, initial: true) { _, url in
       prompt.enter(prompt: url, audio: sounds)
     }
-    .onDisappear { sounds.stop() }
+    .onDisappear {
+      sounds.stop()
+      refusal.audio = nil
+    }
   }
 
   private var destination: PracticeFocus? {
@@ -324,7 +332,13 @@ private struct SayItRecorder: View {
 
           return outcome
         },
-        onGraded: { grade, _ in context.onGraded(SpokenAnswerVerdict(grade)) },
+        onGraded: { grade, recording in
+          guard !Task.isCancelled else { return }
+          let verdict = SpokenAnswerVerdict(grade)
+          refusal.audio =
+            verdict.heard.wordsToPractice.contains { $0.takeClip != nil } ? recording.audio : nil
+          context.onGraded(verdict)
+        },
         onCheckingChanged: context.onCheckingChanged)
     }
   }

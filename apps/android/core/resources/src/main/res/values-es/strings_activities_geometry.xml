@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_drag_corner": "e67f4f18de055090a423abb57209f4edc63ab798aa5f24520432b9e2dc5d9826",
+  "activities_geometry_badge_drag_corner": "978df31f0724c3401c7a3fe05d1000109873f59494134fa948efcb4fbd42f92c",
   "activities_geometry_badge_move_curve": "68d6921995d95316540c3120ad664036b6ab82146e644ffc9c2a2cf45f6daaaf",
   "activities_geometry_badge_turn_it": "490c068a489b7aaad81c0132fc532dfc42875da0ebcc82cea55ffa4f195ed62d",
   "activities_geometry_board_angles": "1b53938e75b0fc32c05ed25461ee4bc32d8fd789ac62022912ea081101812e7d",
@@ -51,7 +51,7 @@
   "activities_geometry_line_moved_up": "19798ff63b69af1ee8ca65dab28ffa89d0b79eac729b7f79bdaae712dc497fb4",
   "activities_geometry_line_new_crossing": "3a2e9e3e3bda04bd423dd1bf159c54bd696c9949ba7fab000de143dda99dec74",
   "activities_geometry_line_unmoved": "456b61fc1a709d3dffdcd537d7b09a36e654288c2a69edf44ce74dcdaed81b96",
-  "activities_geometry_line_unmoved_line": "055a359e6e69afa8b2202a97200073a6c8d21197c5d39e4921121d0ea86157ab",
+  "activities_geometry_line_unmoved_line": "64df3588e4304c85b8687e559455f0394e21672908575db7a80f0770b8936d22",
   "activities_geometry_line_what_happened": "34411be683a74ae90034fca7abd86cd190a944311d6afbd58f7aa28e930593fb",
   "activities_geometry_molecule_add": "e4323c827b88117000434f9170eb23cd238b069d5cff408526941ae02d0f0f56",
   "activities_geometry_molecule_add_bonded": "6da61b93ee43ab8ad0b6c662b08cd8e588f381f99eec393b39e90956da506ec5",
@@ -60,9 +60,11 @@
   "activities_geometry_molecule_atom": "0ac589f2fc37bbe017eb0b5c30b8dfd37bc3d6a6d648c0d9f22c0dfd6c11b839",
   "activities_geometry_molecule_atom_bonds": "3e6cfb593549722accfa794cc91e9d7794c8f84368a69f1fa5db4078567f59b4",
   "activities_geometry_molecule_bonds": "a8769eb89d2e38de9ec60c48753ef71514c007585c781dacd384f240f5be3750",
-  "activities_geometry_molecule_bonds_in_all": "e5adcab4da33a1bacab7e6440f69a7faba2a5ad1ba0d2909e7887a332d41895d",
+  "activities_geometry_molecule_bonds_in_all": "90288f6737b6f20b145e1560337e0a44328517cc40d5f37019b29bc57ed57567",
   "activities_geometry_molecule_build": "8f70de192b0028f73c39785e4c34b84f983b58f8c502365686be58e2529dce8f",
   "activities_geometry_molecule_built": "84c44125cc5f12fbe478bccd6326bf6cfe0e4fc7155e888698af282bda5b1fce",
+  "activities_geometry_molecule_count_double": "fa23d984204f26183aa8450b4d01d1899452daddef89c1e2eb340bbca9edb18b",
+  "activities_geometry_molecule_count_triple": "296bbbea6629aede04007649f1ce4f95219b5839c5384058cae02281639980e2",
   "activities_geometry_molecule_double_bond": "54a9ea86f13c106228828b5a0dd12795f179a56963559520c342540228509448",
   "activities_geometry_molecule_example": "74a1b73e9c90bdb0f74511013977da1d59004b11185056eb2b41d1a8079d9059",
   "activities_geometry_molecule_full": "dfd70aa72aac0a50d516aca6186b8009f16029c6a9977e89a9b78bd46268d872",
@@ -74,7 +76,7 @@
   "activities_geometry_molecule_remove": "0873ea9f2f39e1715033f8b46deb73f02988c8614271f2b5e0b2d48389447188",
   "activities_geometry_molecule_remove_selected": "f0bd7fe104ef0b17c901d84d94e7f5d58e8ec6d03548a8d4f0af1dd6b67c769f",
   "activities_geometry_molecule_removed": "40b072016a140830a5c9c708b43ab272d2532c242197dc386580f7a818ce01e1",
-  "activities_geometry_molecule_select_hint": "0d75ca5718451087446ee8456128ebbcbbbbeed7ede8b48b59605fa8cf5ece0c",
+  "activities_geometry_molecule_select_hint": "867c2ebd26c5dc89bf23990be8cf26695ee4bc16df53a16ef8b3062ea982371b",
   "activities_geometry_molecule_selected": "4d5a36508dac14fc5d57ce02854f928dc1f560797b8af9d4a20823ccb315bc0e",
   "activities_geometry_molecule_selected_hint": "35b6db4123ada563966086fea8f630eb4eeb159f062f9e9f9cca9a46ac7df3cf",
   "activities_geometry_molecule_single_bond": "5806a79d72d67d002676082a90f0eda897382e3be192d9167b00cc2b91e0c81f",
@@ -107,7 +109,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">no definida</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Arrastra una esquina</string>
+    <string name="activities_geometry_badge_drag_corner">Mueve una esquina</string>
     <string name="activities_geometry_board_corner">Vértice %1$s</string>
     <string name="activities_geometry_board_corner_value">En %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
@@ -181,7 +183,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Cada átomo tiene todos sus enlaces.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s está seleccionado. Elige otro átomo para enlazarlos o un elemento para agregar uno enlazado al seleccionado.</string>
-    <string name="activities_geometry_molecule_select_hint">Toca un átomo para seleccionarlo.</string>
+    <string name="activities_geometry_molecule_select_hint">Elige un átomo.</string>
     <string name="activities_geometry_molecule_added">Se agregó %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Se agregó %1$s, enlazado a %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
@@ -197,10 +199,12 @@
     <string name="activities_geometry_molecule_loose">%1$s no tiene enlaces.</string>
     <string name="activities_geometry_molecule_example">Una estructura correcta</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">%1$d enlace en total, contando cada enlace doble como dos.</item>
-        <item quantity="many">%1$d enlaces en total, contando cada enlace doble como dos.</item>
-        <item quantity="other">%1$d enlaces en total, contando cada enlace doble como dos.</item>
+        <item quantity="one">%1$d enlace en total.</item>
+        <item quantity="many">%1$d enlaces en total.</item>
+        <item quantity="other">%1$d enlaces en total.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Un enlace doble cuenta como dos.</string>
+    <string name="activities_geometry_molecule_count_triple">Un enlace triple cuenta como tres.</string>
     <string name="activities_geometry_badge_move_curve">Mueve una línea</string>
     <string name="activities_geometry_line_move">Mover la línea %1$s</string>
     <string name="activities_geometry_line_unmoved_line">%1$s no se movió.</string>

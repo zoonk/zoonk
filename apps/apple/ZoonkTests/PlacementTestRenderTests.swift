@@ -21,13 +21,16 @@ final class PlacementTestRenderTests: XCTestCase {
       .environment(AppRouter())
       .zoonkStyles())
 
-    try await activate("Confirm", in: window)
-    XCTAssertEqual(submitted, [.order([0, 1, 2])])
+    try await waitForTestCondition("An untouched order could be confirmed") {
+      self.accessibilityElements(in: window).contains {
+        $0.accessibilityLabel == "Confirm" && $0.accessibilityTraits.contains(.notEnabled)
+      }
+    }
     try await activate("3. Add the pasta", in: window)
     try await activate("2. Drain the pasta", in: window)
-    XCTAssertEqual(submitted.count, 1)
+    XCTAssertTrue(submitted.isEmpty)
     try await activate("Confirm", in: window)
-    XCTAssertEqual(submitted.last, .order([0, 2, 1]))
+    XCTAssertEqual(submitted, [.order([0, 2, 1])])
   }
 
   /// A result that starts the learner in the third of four chapters, past four of nine lessons.

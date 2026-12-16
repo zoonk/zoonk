@@ -27,6 +27,18 @@ final class FocusTestPhaseTests: XCTestCase {
 
     XCTAssertEqual(asked.question.itemId, "i1")
     XCTAssertEqual(asked.sitting.answered, 3)
+    XCTAssertTrue(phase(.asking, test, next: question, opening: true).isAsking(asked))
+
+    let newer = try focusTest(sitting: sitting(answered: 0, id: "sitting-2"))
+    XCTAssertFalse(phase(.asking, newer, next: question, opening: true).isAsking(asked))
+    let sent = FocusSubmission(asked, answer: .dontKnow, durationMs: 1307)
+    sent.keep()
+    defer { sent.drop() }
+    XCTAssertEqual(FocusSubmission.restore(asked), sent)
+    guard case .question(let fresh) = phase(.asking, newer, next: question, opening: true) else {
+      return XCTFail("Expected the question again")
+    }
+    XCTAssertNil(FocusSubmission.restore(fresh))
   }
 
   func testALearnerWhoComesBackToASittingWithAnswersGoesOnAtItsNextQuestion() throws {
@@ -50,7 +62,7 @@ final class FocusTestPhaseTests: XCTestCase {
   func testEndsASittingThatHasNothingMoreToAsk() throws {
     let test = try focusTest(sitting: sitting(answered: 4))
 
-    XCTAssertEqual(phase(.done, test, opening: false), .ended)
+    XCTAssertEqual(phase(.done, test, opening: false), .ended(try XCTUnwrap(test.sitting)))
   }
 
   func testWaitsWhileQuestionsAreWrittenAndSaysWhetherThereAreAnswersToUse() throws {
@@ -58,7 +70,7 @@ final class FocusTestPhaseTests: XCTestCase {
 
     XCTAssertEqual(
       phase(.waitingForQuestions, started, opening: false),
-      .waiting(answered: true, failure: nil))
+      .waiting(answered: true, failure: nil, sitting: started.sitting))
     XCTAssertEqual(
       phase(.preparing, nil, opening: false), .waiting(answered: false, failure: nil))
   }
@@ -72,9 +84,11 @@ final class FocusTestPhaseTests: XCTestCase {
   func testHasNothingToShowForAGoalWithNoTestOrATestWithNothingToAsk() throws {
     XCTAssertEqual(phase(.done, nil, opening: true), .unavailable)
     XCTAssertEqual(phase(.done, try focusTest(), opening: true), .unavailable)
+    let failed = try focusTest(sitting: sitting(answered: 0))
     XCTAssertEqual(
-      phase(.failed, try focusTest(sitting: sitting(answered: 0)), opening: false),
-      .waiting(answered: false, failure: .generation), "A writer that failed offers Try again")
+      phase(.failed, failed, opening: false),
+      .waiting(answered: false, failure: .generation, sitting: failed.sitting),
+      "A writer that failed offers Try again")
   }
 
   private func phase(
@@ -88,8 +102,8 @@ final class FocusTestPhaseTests: XCTestCase {
   private let offer = #"{"minutes":6,"questions":6}"#
   private let checkpoint = #"{"focus":null,"lessonsSkipped":4}"#
 
-  private func sitting(answered: Int) -> String {
-    #"{"id":"sitting-1","questions":15,"answered":\#(answered),"minutes":15,"subject":null,"hint":null}"#
+  private func sitting(answered: Int, id: String = "sitting-1") -> String {
+    #"{"id":"\#(id)","questions":15,"answered":\#(answered),"minutes":15,"subject":null,"hint":null}"#
   }
 
   private func focusTest(

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,14 +43,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.conversation.PracticeCallSheet
-import com.zoonk.android.feature.conversation.rememberPracticeCallState
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.plan.varietyNote
@@ -114,7 +111,11 @@ internal fun TutorOffer(
                 description = stringResource(R.string.tutor_offer_choose_focus_description),
                 tile = { OfferIcon(R.drawable.ic_target) },
                 modifier = modifier,
-            ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(AppRoute.FocusTest()) } }
+            ) {
+                OfferButton(stringResource(R.string.tutor_offer_open)) {
+                    routes.open(AppRoute.Plan(focus = "choose", focusGoalId = offer.value.goalId.toString()))
+                }
+            }
         }
 
         is TutorToolOffer.TutorToolOfferConversationCallValue -> {
@@ -325,7 +326,6 @@ private fun ConversationCallOffer(
 ) {
     val call = offer.call
     val character = call.character
-    val state = rememberPracticeCallState(call.defaultMinutes)
 
     OfferCard(
         title = offer.unitTitle,
@@ -339,8 +339,9 @@ private fun ConversationCallOffer(
         modifier = modifier,
     ) {
         if (!call.paused) {
-            OfferButton(stringResource(R.string.tutor_offer_practice)) { state.sheetOpen = true }
-            PracticeCallSheet(call, offer.chapterId, offer.goalId, routes.startCall, routes.open, state)
+            OfferButton(stringResource(R.string.tutor_offer_practice)) {
+                routes.open(AppRoute.Call("practice", offer.goalId.toString(), offer.chapterId.toString()))
+            }
         }
     }
 }
@@ -612,21 +613,39 @@ private fun OfferIcon(
     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(OFFER_ICON_SIZE * glyphScale()), tint = tint)
 }
 
-/** [filled] for a card that does what the learner just asked for, as a plan change does. */
 @Composable
-private fun OfferButton(
+internal fun OfferButton(
     label: String,
+    modifier: Modifier = Modifier,
     busy: Boolean = false,
     @DrawableRes icon: Int? = null,
     filled: Boolean = false,
+    enabled: Boolean = true,
+    focusableWhenDisabled: Boolean = false,
     onClick: () -> Unit,
 ) {
     val leadingIcon: (@Composable () -> Unit)? = icon?.let { { ButtonIcon(it) } }
 
-    if (filled) {
-        Button(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+    if (LocalTutorActionFilled.current ?: filled) {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            busy = busy,
+            focusableWhenDisabled = focusableWhenDisabled,
+            leadingIcon = leadingIcon,
+            size = ButtonSize.Small,
+        ) { Text(label, textAlign = TextAlign.Center) }
     } else {
-        OutlinedButton(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            busy = busy,
+            focusableWhenDisabled = focusableWhenDisabled,
+            leadingIcon = leadingIcon,
+            size = ButtonSize.Small,
+        ) { Text(label, textAlign = TextAlign.Center) }
     }
 }
 
@@ -646,7 +665,7 @@ private fun OfferAction(
         TrackShown(AnalyticsEvent.SubscriptionGateShown)
         SubscribeGate(gate, routes.subscribe)
     } else {
-        OfferButton(label, busy, filled = filled) { if (gate != null) gated = true else onClick() }
+        OfferButton(label, busy = busy, filled = filled) { if (gate != null) gated = true else onClick() }
     }
 }
 

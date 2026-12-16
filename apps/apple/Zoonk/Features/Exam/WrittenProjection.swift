@@ -79,9 +79,7 @@ struct WrittenProjectionSections: View {
     Section {
       if let combined = projection.combined, let max = projection.max {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Estimated score", tableName: "Plan")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          PreparationLabel(Text("Estimated score", tableName: "Plan"))
           PointsReadout(range: combined, max: max, decimals: 0)
         }
         .padding(.vertical, 4)
@@ -148,13 +146,7 @@ struct WrittenProjectionSections: View {
   private var source: some View {
     switch projection.objectiveSource {
     case "short":
-      let evidence = shorterMocks
-      if projection.max == nil {
-        evidence
-      } else {
-        let condition = Text("Full mock exam needed for a combined score", tableName: "Plan")
-        Text("\(evidence) · \(condition)")
-      }
+      shorterMocks
     case "full":
       Text("From full mock exams", tableName: "Plan")
     case "recent":
@@ -309,7 +301,7 @@ struct WrittenStandingLine: View {
         )
         .foregroundStyle(.mutedForeground)
       case .unmeasured:
-        Text("Can't say yet whether this reaches the \(points) points needed", tableName: "Plan")
+        Text("Can’t say yet whether this reaches the \(points) points needed", tableName: "Plan")
           .foregroundStyle(.mutedForeground)
       case .unrecognized, nil:
         EmptyView()
@@ -383,7 +375,7 @@ private struct WriteNowAction: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't go through. Try again in a moment.", table: "Plan"))
+            "That didn’t go through. Try again in a moment.", table: "Plan"))
       }
     }
   }

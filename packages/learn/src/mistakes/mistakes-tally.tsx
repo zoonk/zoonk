@@ -46,14 +46,14 @@ export function MistakesTally({ fixed, open }: { fixed: number; open: number }) 
   const fixedCount = t({
     description:
       "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.",
-    message: "{count, number} fixed",
+    message: "{count, plural, one {# fixed} other {# fixed}}",
     values: { count: fixed },
   });
 
   return (
     <div className="flex flex-col gap-3" data-slot="mistakes-tally">
       <p className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <BigQuantity className="text-5xl">
+        <BigQuantity>
           {open === 0
             ? fixedCount
             : t({

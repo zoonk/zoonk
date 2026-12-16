@@ -4,16 +4,18 @@ import {
   renameGoalAction,
   setGoalStatusAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
 import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
-import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
+import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
+import { useTutorPlanDecision } from "@/lib/learn/use-tutor-plan-decision";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
@@ -22,10 +24,10 @@ import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
 import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-planless";
 import {
   type GoalStatusControl,
+  JourneyFocus,
   type JourneyLinks,
   JourneyScreen,
   type JourneyStanding,
-  type PlanActions,
   type PlanEnd,
   type PlanTutor,
 } from "@zoonk/learn/journey/journey-screen";
@@ -33,6 +35,8 @@ import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-a
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
 import { currentVisit } from "@zoonk/utils/page-visit";
+import { useState } from "react";
+import { usePlanActions } from "./use-plan-actions";
 
 function useGoalStatus({
   goalId,
@@ -42,8 +46,11 @@ function useGoalStatus({
   status: GoalStatusControl["status"];
 }): GoalStatusControl {
   const router = useRouter();
+  const [limited, setLimited] = useState(false);
 
   return {
+    activeGoals: <LearnGoalMenu activeOnly />,
+    limited,
     onRename: (displayName) => renameGoalAction(goalId, displayName),
     onSetStatus: async (next) => {
       const here = next === "archived" ? openingHere() : stayingHere();
@@ -54,6 +61,10 @@ function useGoalStatus({
       }
 
       const outcome = answered.answer;
+
+      if (next === "active") {
+        setLimited(outcome === "limitReached");
+      }
 
       if (outcome === "saved" && next === "archived") {
         router.push("/today");
@@ -69,11 +80,21 @@ function useGoalStatus({
 
 type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
 
-export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
+export function JourneySetupClient({
+  goalId,
+  goalStatus,
+  goalTitle,
+  stage,
+}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
   const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (
-    <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
+    <JourneySetup
+      stage={stage}
+      continueHref={`/start/${goalId}`}
+      goalStatus={status}
+      goalTitle={goalTitle}
+    />
   );
 }
 
@@ -108,10 +129,11 @@ type JourneyScreenProps = React.ComponentProps<typeof JourneyScreen>;
  */
 type JourneyPlaces = { lessons: boolean };
 
-function getJourneyLinks(
-  goalKind: JourneyScreenProps["goal"]["kind"],
-  { lessons }: JourneyPlaces,
-): JourneyLinks {
+function getJourneyLinks({
+  goalId,
+  goalKind,
+  lessons,
+}: JourneyPlaces & { goalId: string; goalKind: JourneyScreenProps["goal"]["kind"] }): JourneyLinks {
   return {
     call: ({ blockId, sessionId }) => `/checkpoint/${blockId}?session=${sessionId}`,
     challenge: (planItemId) => `/challenge/${planItemId}`,
@@ -119,7 +141,7 @@ function getJourneyLinks(
       goalKind === "language" ? `/content/units/${chapterId}` : `/content/chapters/${chapterId}`,
     course: getCourseHref,
     exam: goalKind === "exam" ? "/exam" : null,
-    focusTest: "/focus-test",
+    focusTest: getPlanFocusTestHref(goalId),
     lessons: lessons ? "/lessons" : null,
     levelTest: "/level-test",
     mindMaps: "/mind-maps",
@@ -129,20 +151,24 @@ function getJourneyLinks(
   };
 }
 
-const FOCUS_PARAM = "focus";
-const CHOOSE_FOCUS = "choose";
-const ADJUST_PLAN = "adjust";
-
-function useArrivalChoice(): string | null {
+function useArrivalChoice(goalId: string): string | null {
   return useBrowserValue(
-    () => new URLSearchParams(globalThis.location.search).get(FOCUS_PARAM),
+    () => {
+      const search = new URLSearchParams(globalThis.location.search);
+      const focus = search.get("focus");
+      const goals = search.getAll("goal");
+
+      if (focus === "choose" && goals.length > 0 && (goals.length !== 1 || goals[0] !== goalId)) {
+        return null;
+      }
+
+      return focus;
+    },
     () => null,
   );
 }
 
-function useLanguageStanding(language: LanguageProgressView | null): JourneyStanding | null {
-  const openConversation = useOpenLanguageConversation();
-
+function getLanguageStanding(language: LanguageProgressView | null): JourneyStanding | null {
   if (!language) {
     return null;
   }
@@ -151,7 +177,10 @@ function useLanguageStanding(language: LanguageProgressView | null): JourneyStan
     kind: "language",
     language,
     speakingHref: "/speaking",
-    startSpeakingMock: () => openConversation({ goalId: language.goal.id, kind: "speakingMock" }),
+    speakingMockHref: callHref({
+      from: "plan",
+      source: { goalId: language.goal.id, kind: "speakingMock" },
+    }),
   };
 }
 
@@ -159,7 +188,6 @@ type JourneyClientProps = Omit<
   JourneyScreenProps,
   "actions" | "end" | "goalStatus" | "links" | "refresh" | "standing" | "tutor"
 > & {
-  actions: Omit<PlanActions, "adviseOnBases">;
   certificates: FieldMapView["certificates"];
   goalId: string;
   goalStatus: GoalStatusControl["status"];
@@ -186,8 +214,26 @@ function getCertificatesView(
   };
 }
 
+export function JourneyFocusClient({
+  goal,
+  plan,
+}: Pick<JourneyClientProps, "plan"> & {
+  goal: Pick<JourneyScreenProps["goal"], "displayName" | "kind">;
+}) {
+  const goalId = plan.goalId;
+  const actions = usePlanActions(goalId);
+
+  return (
+    <JourneyFocus
+      actions={actions}
+      goal={{ ...goal, timeZone: null }}
+      plan={plan}
+      focusTestHref={getPlanFocusTestHref(goalId)}
+    />
+  );
+}
+
 export function JourneyClient({
-  actions,
   buddy,
   certificates,
   goalId,
@@ -200,10 +246,12 @@ export function JourneyClient({
   ...props
 }: JourneyClientProps & { buddy: PlanTutor["buddy"] }) {
   const router = useRouter();
+  const actions = usePlanActions(goalId);
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "plan" });
-  const languageStanding = useLanguageStanding(language);
+  const decide = useTutorPlanDecision(goalId);
+  const languageStanding = getLanguageStanding(language);
   const status = useGoalStatus({ goalId, status: goalStatus });
-  const arrival = useArrivalChoice();
+  const arrival = useArrivalChoice(goalId);
   const outlineActions = useTopicOutlineActions(goalId);
 
   const claimCertificates = async () => {
@@ -269,20 +317,7 @@ export function JourneyClient({
 
       <JourneyScreen
         {...props}
-        actions={{
-          ...actions,
-          adviseOnBases: () => getGoalBasesAdvice(goalId),
-          chooseTools: async (input) => {
-            const here = currentVisit();
-            const chosen = await actions.chooseTools(input);
-
-            if (chosen === true && here()) {
-              router.refresh();
-            }
-
-            return chosen;
-          },
-        }}
+        actions={actions}
         end={{
           certificates: certificates && {
             onClaim: claimCertificates,
@@ -300,12 +335,12 @@ export function JourneyClient({
           },
         }}
         goalStatus={status}
-        links={getJourneyLinks(props.goal.kind, { lessons })}
-        openAdjust={arrival === ADJUST_PLAN}
-        openFocus={arrival === CHOOSE_FOCUS}
+        links={getJourneyLinks({ goalId, goalKind: props.goal.kind, lessons })}
+        openAdjust={arrival === "adjust"}
+        openFocus={arrival === "choose"}
         refresh={refreshOnPlanChange}
         standing={languageStanding ?? preparation}
-        tutor={{ buddy, href: "/buddy" }}
+        tutor={{ buddy, decide, href: "/buddy" }}
       />
     </TopicOutlineProvider>
   );

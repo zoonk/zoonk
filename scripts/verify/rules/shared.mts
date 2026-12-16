@@ -25,5 +25,7 @@ export const SOURCE =
 export const SERVER_SOURCE =
   /^(?:apps\/(?:api|main)|packages\/(?:ai|auth|core|db|utils))\/src\/(?!.*\.test\.).*\.(?:mts|tsx?)$/u;
 export const UI = /\.tsx$/u;
+/** Code that draws a screen on the web, Apple or Android, its tests left out. */
+export const SCREEN = /^(?!.*(?:\.test\.|Tests\/|\/src\/\w*[tT]est\w*\/)).*\.(?:tsx|swift|kt)$/u;
 export const TEST_FILE =
   /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\/Zoonk\w*Tests\/.+\.swift|\/src\/\w*[tT]est\w*\/.+\.kt)$/u;

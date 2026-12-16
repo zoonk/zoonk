@@ -1,16 +1,9 @@
 "use client";
 
 import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
-import { PhoneOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ListGroup } from "../../_components/list-group";
-import {
-  NoticeCard,
-  NoticeCardContent,
-  NoticeCardDescription,
-  NoticeCardTitle,
-} from "../../_components/notice-card";
 import {
   PageSection,
   PageSectionDetail,
@@ -18,9 +11,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../../_components/page";
-import { WritingWait } from "../../generation/writing-wait";
-import { CallStartNote } from "../conversation/call-limit-message";
-import { type CallStartOutcome, useCallStart } from "../conversation/use-call-start";
+import { CallsPaused } from "../conversation/calls-paused";
 import { TaskRow, getTaskRowId } from "./speaking-task-row";
 
 function useOpenTask(openTask: string | null) {
@@ -36,15 +27,17 @@ function useOpenTask(openTask: string | null) {
 }
 
 export function SpeakingPaperSection({
-  barHasMainAction,
-  onStart,
+  taskHref,
+  children,
+  pausedAtHub = false,
   openTask = null,
   paper,
   resultHref,
   title,
 }: {
-  barHasMainAction?: boolean;
-  onStart: (task: string) => Promise<CallStartOutcome>;
+  taskHref: (task: string) => string;
+  children?: React.ReactNode;
+  pausedAtHub?: boolean;
   openTask?: string | null;
   paper: SpeakingPaperView;
   resultHref: (conversationId: string) => string;
@@ -52,90 +45,49 @@ export function SpeakingPaperSection({
 }) {
   const t = useExtracted();
   const titleId = useId();
-  const selected = useRef<string | null>(null);
-  const [startedTask, setStartedTask] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(openTask);
+  const paused = pausedAtHub || paper.access === "callsPaused";
+  const showPause = paused && !paper.tasks.some((task) => task.key === expanded);
 
-  const call = useCallStart({
-    onStart: () => (selected.current ? onStart(selected.current) : Promise.resolve(false)),
-  });
-
-  const paused = paper.access === "callsPaused";
-  const busy = call.isStarting || call.writing !== null;
   useOpenTask(openTask);
 
   return (
-    <PageSection aria-labelledby={titleId} data-slot="speaking-paper">
-      <PageSectionHeader>
-        <PageSectionTitle id={titleId}>{title ?? t("Speaking")}</PageSectionTitle>
-        {!title && <PageSectionDetail>{paper.title}</PageSectionDetail>}
-      </PageSectionHeader>
+    <>
+      {children && showPause && <CallsPaused />}
+      {children}
+      <PageSection aria-labelledby={titleId} data-slot="speaking-paper">
+        <PageSectionHeader>
+          <PageSectionTitle id={titleId}>{title ?? t("Speaking")}</PageSectionTitle>
+          <PageSectionDetail>{paper.title}</PageSectionDetail>
+        </PageSectionHeader>
 
-      {(paused || call.paused) && (
-        <NoticeCard>
-          <PhoneOffIcon aria-hidden="true" />
-          <NoticeCardContent>
-            <NoticeCardTitle>{t("Calls are paused")}</NoticeCardTitle>
-            <NoticeCardDescription>
-              {t({
-                description:
-                  'Under the title "Calls are paused": the pause applies to every learner, not only this one.',
-                message: "It's the same for everyone right now. Try again later.",
-              })}
-            </NoticeCardDescription>
-          </NoticeCardContent>
-        </NoticeCard>
-      )}
+        {!children && showPause && <CallsPaused />}
 
-      <ListGroup>
-        {/* The router keeps the page, so the key remounts the list for a link asking for
-            another task. */}
-        <ol key={openTask}>
-          {paper.tasks.map((task, index) => (
-            <li key={task.key}>
-              <TaskRow
-                busy={busy}
-                defaultOpen={openTask === task.key}
-                index={index}
-                language={paper.language}
-                level={paper.level}
-                needsSubscription={paper.access === "plusRequired"}
-                note={
-                  startedTask === task.key && (
-                    <CallStartNote
-                      call={call}
-                      failed={t("The task didn't start. Try again in a moment.")}
-                    />
-                  )
-                }
-                onStart={() => {
-                  selected.current = task.key;
-                  setStartedTask(task.key);
-                  call.start();
-                }}
-                paused={paused}
-                resultHref={resultHref}
-                starting={call.isStarting && startedTask === task.key}
-                task={task}
-              />
-            </li>
-          ))}
-        </ol>
-      </ListGroup>
+        <ListGroup>
+          <ol>
+            {paper.tasks.map((task) => (
+              <li key={task.key}>
+                <TaskRow
+                  open={expanded === task.key}
+                  onOpenChange={(value) => setExpanded(value ? task.key : null)}
+                  language={paper.language}
+                  level={paper.level}
+                  href={taskHref(task.key)}
+                  paused={paused}
+                  resultHref={resultHref}
+                  task={task}
+                />
+              </li>
+            ))}
+          </ol>
+        </ListGroup>
 
-      {call.writing && (
-        <WritingWait
-          barHasMainAction={barHasMainAction}
-          hint={t("Your task opens as soon as its card is ready.")}
-          kind="examSpeaking"
-          writing={call.writing}
-        />
-      )}
-
-      <PageSectionFooter>
-        <a className="hit-area relative" href={paper.source} rel="noreferrer" target="_blank">
-          {t("Official format")}
-        </a>
-      </PageSectionFooter>
-    </PageSection>
+        <PageSectionFooter>
+          <a className="hit-area relative" href={paper.source} rel="noreferrer" target="_blank">
+            {t("Official format")}
+          </a>
+        </PageSectionFooter>
+      </PageSection>
+    </>
   );
 }

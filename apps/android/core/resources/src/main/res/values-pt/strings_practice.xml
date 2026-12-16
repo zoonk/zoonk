@@ -4,7 +4,6 @@
   "practice_already_answered": "ed10832f930fa271536b338dbe21917434cd9f7446c50a639e4888605af801aa",
   "practice_check": "6407ea2c775d226fb5a988ff41066c359b8f931a6dd663f99bb67257ed9c1427",
   "practice_continue": "df69d7f33c844d95eeee7417b847ca8e28eb0a05a9b3da701a320a25887724bd",
-  "practice_count": "3ac7161bd857f9ffcb2ee4ec2d0698920cc986645cfb82680b6d84cb7c4a2571",
   "practice_done_review": "1a667b73f08c8a20da76ade9de3600de24d7f7136948d572ae79176ecaaa575c",
   "practice_done_title": "6d204805ed20e16b37680e2afc22a1fa5b854c79670396adb3a14929800d3d6e",
   "practice_finish": "a9a7474f9ca43ab12b386d40cd999c26dbb14247418f5434e733d0cd65c8c059",
@@ -12,17 +11,15 @@
   "practice_finish_ready_title": "7661c2c041021f94a42aaecc0e18ebda0e05f366147483fa3480021ac085578b",
   "practice_leave_saved": "bcbcf24616bbd7565652493cfebc457fe13c91d3719f01e76be5052bfa370013",
   "practice_net": "3702440fef55f2bce0295aeccf5905133e51346f2b999bbe3fd55a73944232ca",
-  "practice_net_hint": "3c0ca8e7f735d83dc5f2c8c5728fe6d9152b64228f3fc3babc0349d7859ae6df",
   "practice_net_right": "0c9f0c9361deadf91e22f4afb79c41afc2dd4d467eec95651106756795bb627c",
   "practice_net_tally": "95def0fb206dafee6d88cbf6687f1e8f5207f928af23e31eb8827dbc31e72875",
   "practice_net_wrong": "69a5a6688f0c74d17d74bcc68357ec64de09ce20766ae7407559167a18986f61",
   "practice_next": "37b4be282afa03d2b386155772b9cf8b943f1cb1c75be09fc086b4fa63ecc978",
   "practice_progress": "2cd382938ae42c9ed75bda182d7e087e10d1212f3910c799ea5f0c2352f31018",
-  "practice_save_error": "168fc2b93ca9cceba86314e981bd0513044ef87a18a5c84a602c6cfdf9e8d0c5",
   "practice_save_error_repeat": "84e75b6ec06db8396af897616a2964d8fbfa6a0e6fb1f9cf9227d585c7bc31b5",
   "practice_try_again": "7393399edc6c2425b66e3fd700a9204ec71cb484e79491e0c44c2d2971033b46",
   "practice_undo": "6a1a2fde6514771b8d9439007a68a4cee7d8f3601a1658a9554dc3006990e1ae",
-  "practice_undo_failed": "cf722028809638e3c2b999e1769f021cfbfc7fe53e7f8bded66bbc7dc4eda9cd"
+  "practice_undo_failed": "437a02706221c437b37c44c6af2d615ae99024e1726c017eb836db8fad507072"
 }
 -->
 <resources>
@@ -37,12 +34,10 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Desfazer</string>
     <string name="practice_undo_failed">Não deu para salvar. Tente de novo.</string>
-    <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Tentar de novo</string>
     <string name="practice_finish_ready_title">Nada mais para responder</string>
     <string name="practice_finish_ready_detail">Conclua para ver como foi.</string>
     <string name="practice_already_answered">Você já respondeu a esta pergunta.</string>
-    <string name="practice_save_error">Não deu certo. Suas respostas foram mantidas.</string>
     <string name="practice_save_error_repeat">Ainda não deu certo. Você pode voltar mais tarde.</string>
     <plurals name="practice_net_right">
         <item quantity="one">%d acerto</item>
@@ -57,7 +52,6 @@
     <string name="practice_net">saldo %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">Uma resposta errada anula uma certa. Não tem certeza? Deixe em branco.</string>
     <string name="practice_done_title">Prática concluída</string>
     <string name="practice_done_review">Revisão concluída</string>
 </resources>

@@ -1,17 +1,11 @@
 package com.zoonk.android.feature.player
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,13 +14,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,11 +43,18 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -270,7 +268,7 @@ private fun WaitNote(
             WaitMoment.Stopped -> words.stopped
         }
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(title), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        StepTitle(stringResource(title))
         val note =
             when (moment) {
                 WaitMoment.NotReady -> R.string.player_start_note
@@ -390,30 +388,14 @@ private fun ReadyNow(
             }
         }
 
+    val kind = if (alternative is ReadyAlternative.ReadyAlternativeLessonValue) LearnKind.Lesson else LearnKind.Review
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.player_ready_now),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.labelLarge,
+        SectionHeader(stringResource(R.string.player_ready_now))
+        ListRow(
+            headline = { Text(label) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET).fillMaxWidth(),
+            onClick = open,
+            leading = { KindMark(kind) },
         )
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(
-                            min = 48.dp,
-                        ).clickable(onClick = open)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Icon(
-                    painterResource(R.drawable.ic_chevron_right),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }

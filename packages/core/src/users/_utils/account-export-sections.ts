@@ -81,8 +81,10 @@ export async function loadLanguageExport(userId: string) {
   const [
     levels,
     words,
+    wordMeaningReviews,
     pronunciationReviews,
     calls,
+    callScenarios,
     mistakePatterns,
     disputedTakes,
     readingScripts,
@@ -92,9 +94,15 @@ export async function loadLanguageExport(userId: string) {
       orderBy: [{ learnedAt: "asc" }, { id: "asc" }],
       where: { userId },
     }),
+    prisma.wordMeaningReview.findMany({ orderBy: { lastReviewedAt: "asc" }, where: { userId } }),
     prisma.pronunciationReview.findMany({ orderBy: byCreation, where: { userId } }),
     prisma.languageConversation.findMany({
       omit: { ...MODEL_FIELDS, liveModel: true },
+      orderBy: byCreation,
+      where: { userId },
+    }),
+    prisma.learnerCallScenario.findMany({
+      omit: MODEL_FIELDS,
       orderBy: byCreation,
       where: { userId },
     }),
@@ -104,12 +112,14 @@ export async function loadLanguageExport(userId: string) {
   ]);
 
   return {
+    callScenarios,
     calls,
     disputedTakes,
     levels,
     mistakePatterns,
     pronunciationReviews,
     readingScripts,
+    wordMeaningReviews,
     words,
   };
 }

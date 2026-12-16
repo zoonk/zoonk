@@ -29,6 +29,7 @@ model User {
   progress              UserProgress?
   dailyProgress         DailyProgress[]
   subscriptions         Subscription[]
+  questionActivity      TutorQuestionActivity[]
   questionThreads       LessonQuestionThread[]
   ownedChapters         Chapter[]
   ownedLessons          Lesson[]
@@ -43,6 +44,7 @@ model User {
   learnerSkills         LearnerSkill[]
   attempts              Attempt[]
   mistakes              Mistake[]
+  mistakePracticeRounds MistakePracticeRound[]
   studySessions         StudySession[]
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]
@@ -51,6 +53,7 @@ model User {
   evaluationRuns        EvaluationRun[]
   aiCalls               AiCall[]
   pronunciationReviews  PronunciationReview[]
+  wordMeaningReviews    WordMeaningReview[]
   spokenTakes           SpokenTake[]              @relation("SpokenTakeLearner")
   labeledSpokenTakes    SpokenTake[]              @relation("SpokenTakeLabeler")
   milestones            Milestone[]
@@ -69,6 +72,7 @@ model User {
   testOuts              TestOut[]
   languageSkillLevels   LanguageSkillLevel[]
   learnerWords          LearnerWord[]
+  learnerCallScenarios  LearnerCallScenario[]
   languageConversations LanguageConversation[]
   mistakePatterns       MistakePattern[]
   onboardingDrafts      OnboardingDraft[]

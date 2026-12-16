@@ -1,6 +1,7 @@
 import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { startOnce } from "../_shared/run-token";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
@@ -102,7 +103,7 @@ export async function outlinePlanAhead({
 
   await startAll(
     outlines.map((outline) =>
-      startPlanOutline({ analytics: context.analytics, forGuest, outline, started: [] }),
+      startPlanOutline({ analytics: context.analytics, forGuest, outline }),
     ),
   );
 }
@@ -149,14 +150,19 @@ export async function startPlanOutline({
   analytics,
   forGuest,
   outline,
-  started,
+  token,
 }: {
   analytics: ContentAnalytics;
   forGuest?: boolean;
   outline: PlanOutline;
-  started: string[];
+  token?: string;
 }) {
-  const run = await start(courseOutlineWorkflow, [{ ...outline, analytics, forGuest }]);
-  started.push(outline.courseId);
+  const input = { ...outline, analytics, forGuest };
+
+  if (token) {
+    return startOnce(courseOutlineWorkflow, [input], token);
+  }
+
+  const run = await start(courseOutlineWorkflow, [input]);
   return run.runId;
 }

@@ -35,18 +35,6 @@ final class ExamStore {
     return exam
   }
 
-  /// The server refused a speaking task for a subscription: that's the paper's access now, even if
-  /// the read after it fails.
-  func speakingRefused(goalId: String) async {
-    let exam = exam(goalId: goalId)
-    exam.update { view in
-      var locked = view
-      locked.speaking = view.speaking?.locked()
-      return locked
-    }
-    await exam.refresh()
-  }
-
   func mockOptions(goalId: String) -> Resource<MockOptions> {
     if let list = options[goalId] {
       return list
@@ -141,8 +129,7 @@ final class ExamStore {
       throw APIError.unauthorized
     }
 
-    try await api.clients.waitUntilWritten(
-      id: generationId, token: token, doneSteps: ["writeWritingPrompt", "ready", "signUpRequired"])
+    try await api.clients.waitUntilWritten(id: generationId, token: token)
   }
 
   func write<Value: Sendable>(

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
@@ -77,12 +78,18 @@ import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.richtext.rememberMathWords
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepChallengeContent.Variant
@@ -93,6 +100,7 @@ import kotlin.math.max
 /** The learner's colleagues' names for a challenge's `{{slot}}`s, read once for the lesson. */
 val LocalChallengeTeam = staticCompositionLocalOf<List<String>?> { null }
 
+private const val BUBBLE_SHARE = 0.8f
 private const val BIG_METER_CHANGE = 25L
 private const val METER_MAX = 100f
 
@@ -206,7 +214,7 @@ private fun ChallengeIntro(
                         ChallengeAvatar(name, slot)
                         Column {
                             Text(name, style = MaterialTheme.typography.labelLarge)
-                            if (!slot.ai) {
+                            if (!slot.ai && name != slot.role) {
                                 Text(
                                     names.fill(slot.role),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -245,8 +253,14 @@ private fun ChallengeConversation(
     val upcoming = (progress as? ChallengeProgress.Deciding)?.walk?.node
     val upcomingVisual = remember(upcoming?.visual) { upcoming?.visual?.recode<StepVisual, LessonVisual>() }
 
+    val words = rememberMathWords()
+
     fun said(message: ChallengeMessage): String =
-        resources.getString(R.string.player_challenge_said, names.names[message.from] ?: message.from, plainText(names.fill(message.text)))
+        resources.getString(
+            R.string.player_challenge_said,
+            names.names[message.from] ?: message.from,
+            plainText(names.fill(message.text), words),
+        )
 
     // A new decision comes into view with its chart when both fit, and from the chart's top when they don't.
     LaunchedEffect(moves.size) {
@@ -508,7 +522,7 @@ private fun ChallengeMessageView(
 ) {
     val slot = slots.firstOrNull { it.id == message.from }
     val name = names.names[message.from] ?: message.from
-    val role = slot?.takeUnless { it.ai }?.let { names.fill(it.role) }
+    val role = slot?.takeUnless { it.ai || name == it.role }?.let { names.fill(it.role) }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChallengeAvatar(name, slot)
@@ -535,16 +549,10 @@ private fun ChallengePick(text: String) {
     val you = stringResource(R.string.player_challenge_you, text)
 
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.85f).clearAndSetSemantics { contentDescription = you },
-            color = MaterialTheme.colorScheme.primary,
-            shape = MaterialTheme.shapes.large,
+        LearnerBubble(
+            Modifier.fillMaxWidth(BUBBLE_SHARE).wrapContentWidth(Alignment.End).clearAndSetSemantics { contentDescription = you },
         ) {
-            RichText(
-                text = text,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onPrimary),
-            )
+            RichText(text = text, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -610,7 +618,13 @@ private fun MeterChange(meter: ChallengeMeterState) {
 
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
-        Text(stringResource(words), color = color, style = MaterialTheme.typography.labelMedium)
+        val description = stringResource(words)
+        Text(
+            formatNumber(meter.change.toDouble(), currentLocale(), signed = true),
+            Modifier.clearAndSetSemantics { contentDescription = description },
+            color = color,
+            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+        )
     }
 }
 
@@ -637,13 +651,40 @@ private fun ChallengeMeters(
             meters.forEach { meter ->
                 val share by animateFloatAsState(meter.value / METER_MAX, label = "challenge meter")
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(names.fill(meter.meter.label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (moved) MeterChange(meter)
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            names.fill(meter.meter.label),
+                            Modifier.padding(end = 12.dp).alignByBaseline(),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        FlowRow(
+                            Modifier.alignByBaseline(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                formatNumber(meter.value.toDouble(), currentLocale()),
+                                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                            )
+                            if (moved) MeterChange(meter)
+                        }
                     }
+                    val direction =
+                        if (meter.meter.goodWhen ==
+                            GoodWhen.HIGH
+                        ) {
+                            R.string.player_challenge_higher_is_better
+                        } else {
+                            R.string.player_challenge_lower_is_better
+                        }
+                    val better = stringResource(direction)
                     LinearProgressIndicator(
                         progress = { share },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = better },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         trackColor = MaterialTheme.colorScheme.surface,
                         drawStopIndicator = {},
@@ -669,7 +710,7 @@ private fun ChallengeDebriefView(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.bringIntoViewRequester(top), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
+            StepTitle(
                 stringResource(
                     if (content.variant ==
                         Variant.WHAT_IF
@@ -679,8 +720,6 @@ private fun ChallengeDebriefView(
                         R.string.player_challenge_complete
                     },
                 ),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
             )
             outcome?.let {
                 RichText(
@@ -696,22 +735,13 @@ private fun ChallengeDebriefView(
             ChallengeLabel(stringResource(R.string.player_challenge_skills), heading = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 content.skills.forEach { skill ->
-                    val practiced = skill.id == debrief.practice?.id
                     Surface(
-                        color =
-                            if (practiced) {
-                                MaterialTheme.zoonk.warning.copy(
-                                    alpha = 0.12f,
-                                )
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
-                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.chip,
                     ) {
                         Text(
                             names.fill(skill.name),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            color = if (practiced) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }

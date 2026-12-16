@@ -19,6 +19,7 @@ import { type TestTurn } from "./focus-test-setup";
 
 type FocusTestLoad = {
   colorFor: ExamAreaColor;
+  focusChoiceId: string | null;
   planId: string;
   plan: FocusPlan;
   sittingId: string | null;
@@ -107,6 +108,7 @@ async function loadTurnFocusTest({
   return {
     colorFor: setup.colorFor,
     dueFocus: focusPlan.due,
+    focusChoiceId: ownership.choiceId,
     offer,
     plan: focusPlan,
     planId: setup.plan.id,

@@ -24,14 +24,14 @@ function CalibrationStatus({ phase }: { phase: CalibrationPhase }) {
   }
 
   if (phase.kind === "done" && phase.delayMs === null) {
-    return t("We couldn't match enough taps to the clicks. Try again, tapping with each one.");
+    return t("We couldn’t match enough taps to the clicks. Try again, tapping with each one.");
   }
 
   if (phase.kind === "done" && phase.delayMs !== null) {
     return t("All set.");
   }
 
-  return t("Tap Start the beat, then tap along");
+  return t("Start the beat, then tap along");
 }
 
 export function RhythmDelayCalibration({

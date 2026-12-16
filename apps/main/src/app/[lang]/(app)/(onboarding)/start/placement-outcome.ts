@@ -38,7 +38,11 @@ export function toPlacementOutcome(placement: PlacementState): PlacementOutcome 
   }
 
   if (placement.status === "failed") {
-    return { attempt: placement.attempt ?? null, status: "generationFailed" };
+    return {
+      attempt: placement.attempt ?? null,
+      focusTest: placement.focusTest,
+      status: "generationFailed",
+    };
   }
 
   if (placement.status === "unavailable") {

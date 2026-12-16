@@ -6,7 +6,7 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";
 import { useFormatIsoDate } from "../_utils/iso-date";
-import { useLearnerClock } from "../_utils/learner-clock";
+import { useServerClock } from "../_utils/learner-clock";
 import {
   OPENING_DATE,
   type OpeningDay,
@@ -56,7 +56,8 @@ export function receivedAtOf(refusal: object | null): number | undefined {
  * its instant, it is simply over.
  */
 export function useOpeningDay(availableAt: string | null, receivedAt?: number): OpeningDay | null {
-  const clock = useLearnerClock();
+  const mounted = useIsMounted();
+  const clock = useServerClock(!mounted && availableAt !== null);
 
   const subscribe = useCallback(
     (notify: () => void) => watchOpening(availableAt, notify),
@@ -66,7 +67,7 @@ export function useOpeningDay(availableAt: string | null, receivedAt?: number): 
   const day = useSyncExternalStore(
     subscribe,
     () => toOpeningDay({ availableAt, now: new Date(), timeZone: getLocalTimeZone() }),
-    () => toOpeningDay({ availableAt, ...clock }),
+    () => (clock ? toOpeningDay({ availableAt, ...clock }) : null),
   );
 
   const passedOnArrival =
@@ -164,7 +165,7 @@ export function useLines() {
   return { ready, subscribe, wait };
 }
 
-function useLineFor() {
+function useLineFor(mentionSubscription = true) {
   const dayLine = useDayLine();
   const { ready, subscribe, wait } = useLines();
 
@@ -173,7 +174,7 @@ function useLineFor() {
       return undefined;
     }
 
-    const lines = subscribingLifts(limit) ? subscribe : wait;
+    const lines = mentionSubscription && subscribingLifts(limit) ? subscribe : wait;
 
     if (!isRollingCap(limit)) {
       return lines.tomorrow();
@@ -188,8 +189,8 @@ function useLineFor() {
  * the day its oldest use turns 30 days old, from the server's `availableAt`; a day's cap comes back
  * tomorrow. A free learner can also subscribe; a guest's way on is the button, so theirs has no line.
  */
-export function useComesBackLine(limit: HelpLimit): LimitWords {
-  const lineFor = useLineFor();
+export function useComesBackLine(limit: HelpLimit, mentionSubscription = true): LimitWords {
+  const lineFor = useLineFor(mentionSubscription);
   const known = useIsMounted();
 
   const opensOn = useOpeningDay(
@@ -264,20 +265,20 @@ export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
         t({
           description:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
-          message: "You'll have enough on {date}, or subscribe to create it now.",
+          message: "You’ll have enough on {date}, or subscribe to create it now.",
           values: { date },
         }),
       today: () =>
         t({
           description:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-          message: "You'll have enough later today, or subscribe to create it now.",
+          message: "You’ll have enough later today, or subscribe to create it now.",
         }),
       tomorrow: () =>
         t({
           description:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-          message: "You'll have enough tomorrow, or subscribe to create it now.",
+          message: "You’ll have enough tomorrow, or subscribe to create it now.",
         }),
     }),
     provisional: !known,

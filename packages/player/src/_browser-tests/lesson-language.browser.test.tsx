@@ -100,6 +100,50 @@ describe("language lesson screens", () => {
     vi.restoreAllMocks();
   });
 
+  it("keeps each copy of a repeated word in its own place across resume, add and remove", async () => {
+    const original = languageStep("reading");
+    const words = ["I", "know", "that", "that", "is", "true"];
+
+    const options = words.map((word) => ({
+      audioUrl: null,
+      romanization: null,
+      translation: null,
+      word,
+    }));
+
+    const exercise = {
+      ...original.exercise,
+      sentence: original.exercise.sentence && {
+        ...original.exercise.sentence,
+        sentence: words.join(" "),
+      },
+      sentenceWordOptions: options,
+      wordBankOptions: options,
+    };
+
+    const lesson = buildLesson([{ ...original, exercise }]);
+
+    renderLessonPlayer({
+      firstAnswer: { arrangedWords: words.slice(0, 3), kind: "reading" },
+      lesson,
+    });
+
+    const bank = page.getByRole("group", { name: "Word bank" });
+    const spare = bank.getByRole("button", { name: "that" });
+
+    await expect.element(spare).toBeVisible();
+
+    const second = spare.element();
+    await spare.click();
+
+    await expect.element(spare).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: /Position 3: that/u }).click();
+
+    await expect.element(spare).toBeEnabled();
+    expect(spare.element()).not.toBe(second);
+  });
+
   it("builds sentences from the word bank, fixes a blank once and writes a sentence", async () => {
     const writing = teachingStep("typedAnswer");
 
@@ -132,16 +176,16 @@ describe("language lesson screens", () => {
 
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeEnabled();
 
-    await pickWords(["much", "is", "the", "rent?", "many"]);
+    await pickWords(["much", "is", "the", "rent", "many"]);
 
     const answer = page.getByRole("group", { name: "Your answer" });
     await expectCount(answer.getByRole("button"), 6);
-    await answer.getByRole("button", { name: "Position 6: many. Tap to remove." }).click();
+    await answer.getByRole("button", { name: "Position 6: many. Remove." }).click();
     await checkRightAndContinue();
 
     await expect.element(page.getByText(SENTENCE, { exact: true })).toBeVisible();
 
-    await pickWords(["quanto", "é", "o", "aluguel?"]);
+    await pickWords(["quanto", "é", "o", "aluguel"]);
     await checkRightAndContinue();
 
     await expect.element(page.getByText("The electron is drawn as a")).toBeVisible();

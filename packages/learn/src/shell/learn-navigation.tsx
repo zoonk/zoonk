@@ -1,45 +1,37 @@
 "use client";
 
 import { BusyIcon } from "@zoonk/ui/components/button";
-import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
+import { SIDEBAR_COUNT_CLASS, SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MapIcon, SearchIcon, SunIcon } from "lucide-react";
+import { MapIcon, MicIcon, SearchIcon, SmileIcon, SunIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";
 import { BuddyArt } from "../buddies/buddy-art";
 import { BuddyTabName } from "../buddies/buddy-labels";
 import { type MissionsCount, MissionsRing } from "../buddies/missions-ring";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { useCallTimeLeft } from "../language/conversation/use-call-duration";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LEARN_TABS, type LearnTab } from "./learn-tabs";
 
 export type { LearnTab } from "./learn-tabs";
 
-/**
- * Undefined while it loads: the default buddy stays invisible on a page marked signed in, so
- * another buddy never shows before the learner's own.
- */
+/** Undefined until the learner’s own buddy is known. */
 type TabBuddy = LearnBuddy | null | undefined;
-
-const LOADING_BUDDY_CLASS = "signed-in:invisible";
 
 export type LearnTabMissions = MissionsCount | null;
 
 type LearnNavigationProps = {
   activeTab: LearnTab | null;
+  speaking?: { seconds?: number };
   buddy?: TabBuddy;
   missions?: LearnTabMissions;
-  renderBuddyPlaceholder?: (className: string) => React.ReactNode;
 };
 
-function TabLabel({
-  buddy,
-  renderBuddyPlaceholder,
-  tab,
-}: Pick<LearnNavigationProps, "buddy" | "renderBuddyPlaceholder"> & { tab: LearnTab }) {
+function TabLabel({ buddy, tab }: Pick<LearnNavigationProps, "buddy"> & { tab: LearnTab }) {
   const t = useExtracted();
 
   if (tab === "today") {
@@ -50,21 +42,11 @@ function TabLabel({
     return t("Plan");
   }
 
-  if (buddy === undefined) {
-    return (
-      <span className="relative">
-        <span className={LOADING_BUDDY_CLASS}>
-          <BuddyTabName buddy={null} />
-        </span>
-        {renderBuddyPlaceholder?.(
-          "signed-in:inline-block absolute start-0 top-1/2 hidden h-3 w-full -translate-y-1/2 rounded-sm",
-        )}
-        <span className="signed-in:inline sr-only hidden">{t("Buddy")}</span>
-      </span>
-    );
+  if (tab === "speaking") {
+    return t("Speaking");
   }
 
-  return <BuddyTabName buddy={buddy} />;
+  return buddy === undefined ? t("Buddy") : <BuddyTabName buddy={buddy} />;
 }
 
 function MissionsLabel({ missions }: { missions: MissionsCount }) {
@@ -88,13 +70,9 @@ const GLYPH_SIZES = {
 function TabIcon({
   buddy,
   missions,
-  renderBuddyPlaceholder,
   size,
   tab,
-}: Pick<LearnNavigationProps, "buddy" | "missions" | "renderBuddyPlaceholder"> & {
-  size: "md" | "sm";
-  tab: LearnTab;
-}) {
+}: Pick<LearnNavigationProps, "buddy" | "missions"> & { size: "md" | "sm"; tab: LearnTab }) {
   const sizes = GLYPH_SIZES[size];
   const ringed = tab === "buddy" && Boolean(missions);
   const faceClass = ringed ? sizes.ringedFace : sizes.face;
@@ -107,24 +85,15 @@ function TabIcon({
     return <MapIcon aria-hidden="true" className={sizes.icon} />;
   }
 
-  const face = (
-    <BuddyArt
-      buddy={buddy ?? null}
-      className={cn(faceClass, buddy === undefined && LOADING_BUDDY_CLASS)}
-      view="face"
-    />
-  );
+  if (tab === "speaking") {
+    return <MicIcon aria-hidden="true" className={sizes.icon} />;
+  }
 
   if (buddy === undefined) {
-    return (
-      <span className="relative">
-        {face}
-        {renderBuddyPlaceholder?.(
-          cn("signed-in:block absolute inset-0 hidden rounded-full", faceClass),
-        )}
-      </span>
-    );
+    return <SmileIcon aria-hidden="true" className={sizes.icon} />;
   }
+
+  const face = <BuddyArt buddy={buddy} className={faceClass} view="face" />;
 
   if (!missions) {
     return face;
@@ -156,13 +125,13 @@ const TAB_ITEM_CLASS =
  */
 const BOTTOM_TAB_ITEM_CLASS = cn(
   TAB_ITEM_CLASS,
-  "text-2xs row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid content-center justify-items-center rounded-xl px-1 @max-xs/tabs:min-w-[44px]",
+  "text-2xs row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid content-center justify-items-center rounded-xl px-1 @max-xs/tabs:px-0",
 );
 
 const BOTTOM_TAB_ICON_CLASS = "row-start-2 flex h-6 items-center justify-center";
 
 const BOTTOM_TAB_TITLE_CLASS =
-  "row-start-3 mt-0.5 max-w-full overflow-clip text-center text-balance hyphens-auto whitespace-nowrap [hyphenate-limit-chars:5_2_2] @max-xs/tabs:overflow-visible @max-xs/tabs:whitespace-normal";
+  "row-start-3 mt-0.5 max-w-full text-center text-balance wrap-anywhere hyphens-auto [hyphenate-limit-chars:5_2_2] @max-xs/tabs:leading-none";
 
 const SIDE_TAB_ITEM_CLASS = cn(
   SIDEBAR_ITEM_CLASS,
@@ -173,17 +142,28 @@ const PENDING_NAVIGATION_CLASS =
   "[&:has([data-link-pending])_[aria-current=page]]:bg-transparent [&:has([data-link-pending])_[aria-current=page]]:text-muted-foreground [&:has(a[data-held])_[aria-current=page]:not([data-held])]:bg-transparent [&:has(a[data-held])_[aria-current=page]:not([data-held])]:text-muted-foreground";
 
 function SideTab({
+  speaking,
   activeTab,
   buddy,
   missions,
-  renderBuddyPlaceholder,
   tab,
 }: LearnNavigationProps & { tab: LearnTab }) {
   const routes = useLearnRoutes();
 
+  const time = useCallTimeLeft(speaking?.seconds);
+
+  const count = tab === "speaking" && time && (
+    <span className={cn(SIDEBAR_COUNT_CLASS, "font-sans")}>{time}</span>
+  );
+
   return (
     <SidebarTooltip
-      label={<TabLabel buddy={buddy} renderBuddyPlaceholder={renderBuddyPlaceholder} tab={tab} />}
+      label={
+        <>
+          <TabLabel buddy={buddy} tab={tab} />
+          {count}
+        </>
+      }
     >
       <LearnLink
         aria-current={tab === activeTab ? "page" : undefined}
@@ -192,17 +172,12 @@ function SideTab({
         href={routes[tab]}
       >
         <span className="flex size-4 shrink-0 items-center justify-center">
-          <TabIcon
-            buddy={buddy}
-            missions={missions}
-            renderBuddyPlaceholder={renderBuddyPlaceholder}
-            size="sm"
-            tab={tab}
-          />
+          <TabIcon buddy={buddy} missions={missions} size="sm" tab={tab} />
         </span>
         <span className="min-w-0 flex-1 truncate">
-          <TabLabel buddy={buddy} renderBuddyPlaceholder={renderBuddyPlaceholder} tab={tab} />
+          <TabLabel buddy={buddy} tab={tab} />
         </span>
+        {count}
         {tab === "buddy" && missions && <MissionsLabel missions={missions} />}
       </LearnLink>
     </SidebarTooltip>
@@ -214,7 +189,7 @@ export function LearnSideNavigation(props: LearnNavigationProps) {
   return (
     <NavigationRoot className={PENDING_NAVIGATION_CLASS} data-slot="learn-side-navigation">
       <ul className="flex flex-col gap-0.5">
-        {LEARN_TABS.map((tab) => (
+        {LEARN_TABS.filter((tab) => tab !== "speaking" || props.speaking).map((tab) => (
           <li key={tab}>
             <SideTab {...props} tab={tab} />
           </li>
@@ -240,7 +215,7 @@ function TabBarSearch({ onSearch }: { onSearch: () => void }) {
           <SearchIcon aria-hidden="true" className="size-5" />
         </BusyIcon>
       </span>
-      <span className={cn(BOTTOM_TAB_TITLE_CLASS, "@max-xs/tabs:sr-only")} data-slot="tab-title">
+      <span className={BOTTOM_TAB_TITLE_CLASS} data-slot="tab-title">
         {t({
           description: "The search item at the end of the phone's tab bar, after the tabs.",
           message: "Search",
@@ -250,13 +225,7 @@ function TabBarSearch({ onSearch }: { onSearch: () => void }) {
   );
 }
 
-function BottomTab({
-  activeTab,
-  buddy,
-  missions,
-  renderBuddyPlaceholder,
-  tab,
-}: LearnNavigationProps & { tab: LearnTab }) {
+function BottomTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { tab: LearnTab }) {
   const routes = useLearnRoutes();
   const customName = tab === "buddy" && Boolean(buddy?.name);
 
@@ -267,13 +236,7 @@ function BottomTab({
       href={routes[tab]}
     >
       <span className={BOTTOM_TAB_ICON_CLASS}>
-        <TabIcon
-          buddy={buddy}
-          missions={missions}
-          renderBuddyPlaceholder={renderBuddyPlaceholder}
-          size="md"
-          tab={tab}
-        />
+        <TabIcon buddy={buddy} missions={missions} size="md" tab={tab} />
       </span>
       <span
         className={cn(
@@ -284,7 +247,7 @@ function BottomTab({
         data-custom={customName || undefined}
         data-slot="tab-title"
       >
-        <TabLabel buddy={buddy} renderBuddyPlaceholder={renderBuddyPlaceholder} tab={tab} />
+        <TabLabel buddy={buddy} tab={tab} />
       </span>
       {tab === "buddy" && missions && <MissionsLabel missions={missions} />}
     </LearnLink>
@@ -293,11 +256,7 @@ function BottomTab({
 
 const BOTTOM_TAB_SLOT_CLASS = "row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid";
 
-/**
- * Place it after `LearnShellMain`; toasts rise above it (`data-bottom-bar`). On a narrow bar the
- * buddy's column takes what Today, the Plan and search leave, and search keeps only its icon: with
- * large text, four titles don't fit across a phone.
- */
+/** Place it after LearnShellMain so toasts rise above the bar. */
 export function LearnBottomNavigation({
   onSearch,
   ...props
@@ -311,8 +270,14 @@ export function LearnBottomNavigation({
       data-bottom-bar=""
       data-slot="learn-bottom-navigation"
     >
-      <ul className="mx-auto grid h-16 auto-cols-18 grid-flow-col grid-rows-[1fr_auto_auto_1fr] justify-between px-(--page-gutter) py-1 sm:max-w-3xl @max-xs/tabs:grid-cols-[max-content_max-content_minmax(44px,1fr)_max-content] @max-xs/tabs:gap-x-1 @max-xs/tabs:px-2 @max-xs/tabs:py-0">
-        {LEARN_TABS.map((tab) => (
+      <ul
+        className={cn(
+          "mx-auto grid h-16 auto-cols-18 grid-flow-col grid-rows-[1fr_auto_auto_1fr] justify-between px-(--page-gutter) py-1 sm:max-w-3xl @max-xs/tabs:grid-cols-[max-content_max-content_minmax(44px,1fr)_max-content] @max-xs/tabs:gap-x-1 @max-xs/tabs:px-2 @max-xs/tabs:py-0",
+          props.speaking &&
+            "auto-cols-[minmax(0,4.5rem)] @max-sm/tabs:px-2 @max-xs/tabs:h-auto @max-xs/tabs:min-h-16 @max-xs/tabs:grid-cols-[repeat(4,minmax(0,1fr))_44px] @max-xs/tabs:gap-x-0",
+        )}
+      >
+        {LEARN_TABS.filter((tab) => tab !== "speaking" || props.speaking).map((tab) => (
           <li className={BOTTOM_TAB_SLOT_CLASS} key={tab}>
             <BottomTab {...props} tab={tab} />
           </li>

@@ -60,6 +60,7 @@
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">Görüntüle</string>
+    <!-- Opens the certificate the learner just earned. -->
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">Tamamlama sertifikası</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->

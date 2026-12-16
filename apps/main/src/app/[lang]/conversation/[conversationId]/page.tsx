@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
@@ -48,11 +47,7 @@ async function ConversationContent({ params, searchParams }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   if (result.conversation.runningMockId) {
@@ -64,7 +59,15 @@ async function ConversationContent({ params, searchParams }: Props) {
       <StoryHostView>
         <ConversationClient
           conversation={result.conversation}
-          fromExam={query.from === "exam"}
+          from={
+            query.from === "exam" ||
+            query.from === "plan" ||
+            query.from === "buddy" ||
+            query.from === "speaking" ||
+            query.from === "unit"
+              ? query.from
+              : undefined
+          }
           fromMock={uuidSchema().safeParse(query.mock).data ?? null}
           tutor={tutor}
         />

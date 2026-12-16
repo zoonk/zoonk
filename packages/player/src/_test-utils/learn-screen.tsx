@@ -18,6 +18,7 @@ export function renderLearnScreen(screen: React.ReactNode) {
           buddy: "/buddy",
           journey: "/plan",
           signUp: "/login",
+          speaking: "/speaking",
           today: "/today",
           upgrade: "/plus",
         },

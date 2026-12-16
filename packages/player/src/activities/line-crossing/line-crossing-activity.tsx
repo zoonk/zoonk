@@ -128,7 +128,6 @@ export function LineCrossingActivity({
     (change) => toSentence(change, locale),
   );
 
-  const selectedLine = fields.lines.find((line) => (offsets[line.id] ?? 0) !== 0);
   const movedText = (line: FieldLine) => lineWords.moved(line, offsets[line.id] ?? 0, axis);
 
   function handleMove(id: string, offset: number) {
@@ -147,7 +146,7 @@ export function LineCrossingActivity({
   }
 
   return (
-    <ActivityCanvas labelId={labelId}>
+    <ActivityCanvas className="max-sm:gap-2 max-sm:py-2" labelId={labelId}>
       <p className="text-muted-foreground text-sm leading-relaxed">
         <LessonRichText text={fields.change} />
       </p>
@@ -175,7 +174,6 @@ export function LineCrossingActivity({
         fields={fields}
         isChecked={isChecked}
         moved={moved}
-        move={selectedLine ? movedText(selectedLine) : null}
         xChange={xChange}
         yChange={yChange}
       />

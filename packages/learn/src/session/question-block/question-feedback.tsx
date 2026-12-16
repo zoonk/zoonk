@@ -5,6 +5,7 @@ import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-label
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { useExtracted } from "next-intl";
 import { type DiffLine, DiffLines } from "../../_components/diff-lines";
+import { FeedbackLine } from "../../_components/feedback-line";
 import { ItemCitationNote } from "../../_components/item-citation";
 import { firstMisses } from "../../_components/match-board-state";
 import { MatchMisses } from "../../_components/match-misses";
@@ -13,7 +14,6 @@ import {
   type Verdict,
   VerdictBar,
   VerdictBarAnswer,
-  VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
   VerdictBarVerdict,
@@ -21,7 +21,6 @@ import {
 } from "../../_components/verdict-bar";
 import { VerdictBarEnd } from "../../_components/verdict-bar-end";
 import { VerdictExplainRow } from "../../_components/verdict-explain";
-import { useCountOf } from "../../_utils/count-of";
 import { useAppLocale } from "../../_utils/locale";
 import { getVerdictReason } from "../../_utils/verdict-reason";
 import { ItemLine, ItemText } from "../../questions/item-text";
@@ -31,6 +30,7 @@ import {
   type StudyQuestion,
   type StudyQuestionAnswer,
 } from "../session-types";
+import { isWordBoard } from "./is-word-board";
 
 /**
  * An answer as feedback shows it: picked options, pairs and numbers as item text with their
@@ -46,7 +46,7 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
     question,
   }: {
     answer: Exclude<StudyQuestionAnswer, { text: string }>;
-    question: Pick<StudyQuestion, "options" | "left" | "right" | "unit">;
+    question: CheckedQuestion["question"];
   }): string | null {
     if ("selectedIndex" in answer) {
       const option = question.options?.[answer.selectedIndex];
@@ -75,7 +75,7 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
 
     if ("number" in answer) {
       return formatMathAnswer({
-        language: locale,
+        language: question.entry?.locale ?? locale,
         unit: question.unit?.symbol ?? null,
         value: answer.number,
       });
@@ -86,13 +86,19 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
 
   return function answerLine({
     answer,
+    formattedAnswer,
     question,
   }: {
     answer: StudyQuestionAnswer | null;
-    question: Pick<StudyQuestion, "options" | "left" | "right" | "unit">;
+    formattedAnswer?: string;
+    question: CheckedQuestion["question"];
   }): React.ReactNode {
     if (!answer) {
       return null;
+    }
+
+    if ("number" in answer && formattedAnswer) {
+      return <ItemLine locale={question.entry?.locale} text={formattedAnswer} />;
     }
 
     if ("text" in answer) {
@@ -100,11 +106,11 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
     }
 
     const text = itemText({ answer, question });
-    return text === null ? null : <ItemLine text={text} />;
+    return text === null ? null : <ItemLine locale={question.entry?.locale} text={text} />;
   };
 }
 
-export function WorkedSteps({ steps }: { steps: string[] }) {
+export function WorkedSteps({ locale, steps }: { locale?: string; steps: string[] }) {
   const t = useExtracted();
 
   if (steps.length === 0) {
@@ -112,8 +118,8 @@ export function WorkedSteps({ steps }: { steps: string[] }) {
   }
 
   const lines = steps.map((step, index): DiffLine => ({
-    kind: index === steps.length - 1 ? "added" : "context",
-    text: <ItemLine text={step} />,
+    kind: index === steps.length - 1 ? "result" : "context",
+    text: <ItemLine locale={locale} text={step} />,
   }));
 
   return (
@@ -131,12 +137,12 @@ export function WorkedSteps({ steps }: { steps: string[] }) {
 /** A checked question, as the session's block and the notebook's practice both hold it. */
 export type CheckedQuestion = {
   answer: StudyQuestionAnswer | LessonStepAnswer;
-  feedback: Pick<StudyAnswerFeedback, "correctAnswer" | "explanation" | "isCorrect"> & {
-    blank?: boolean;
-    workedSteps: string[];
-  };
+  feedback: Pick<
+    StudyAnswerFeedback,
+    "correctAnswer" | "explanation" | "formattedAnswer" | "isCorrect"
+  > & { blank?: boolean; workedSteps: string[] };
   question: Pick<StudyQuestion, "left" | "options" | "right" | "unit"> &
-    Partial<Pick<StudyQuestion, "citation" | "key">>;
+    Partial<Pick<StudyQuestion, "capsuleKey" | "citation" | "entry" | "key">>;
   trueFalseLabels: TrueFalseLabels;
 };
 
@@ -153,13 +159,7 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
     return "blank";
   }
 
-  return "dontKnow" in answer ? "notSure" : "incorrect";
-}
-
-export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {
-  return feedback.isCorrect && "misses" in answer && answer.misses?.length === 1
-    ? (question.key?.length ?? 0)
-    : 0;
+  return "dontKnow" in answer ? "sampleAnswer" : "incorrect";
 }
 
 export function getQuestionTone(checked: CheckedQuestion): VerdictTone {
@@ -222,7 +222,7 @@ export function useQuestionExplains({
   return [
     more,
     getRightAnswer(checked).listed,
-    hasMatchMisses(checked),
+    !isWordBoard(checked.question) && hasMatchMisses(checked),
     feedback.workedSteps.length > 0,
     Boolean(question.citation),
     notes,
@@ -250,27 +250,26 @@ export function QuestionVerdict({
 
   const line = right.listed
     ? null
-    : answerLine({ answer: right.answer, question: checked.question });
+    : answerLine({
+        answer: right.answer,
+        formattedAnswer: checked.feedback.formattedAnswer,
+        question: checked.question,
+      });
 
   const { reason } = getVerdictReason({ feedback: checked.feedback.explanation, language: locale });
-  const countOf = useCountOf();
-  const total = correctedMatchTotal(checked);
 
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone={getQuestionTone(checked)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(checked)} />
-        <VerdictBarEnd>
-          {total > 1 && <VerdictBarCount>{countOf(total - 1, total)}</VerdictBarCount>}
-          {end}
-        </VerdictBarEnd>
+        <VerdictBarEnd>{end}</VerdictBarEnd>
       </VerdictBarHeader>
 
       {line && <VerdictBarAnswer>{line}</VerdictBarAnswer>}
 
       {reason && (
         <VerdictBarReason>
-          <ItemLine text={reason} />
+          <ItemLine locale={checked.question.entry?.locale} text={reason} />
         </VerdictBarReason>
       )}
 
@@ -291,7 +290,6 @@ export function QuestionExplain({
   checked: CheckedQuestion;
   children?: React.ReactNode;
 }) {
-  const t = useExtracted();
   const answerLine = useAnswerLine(checked.trueFalseLabels);
   const { answer, feedback, question } = checked;
   const right = getRightAnswer(checked);
@@ -300,9 +298,13 @@ export function QuestionExplain({
   return (
     <>
       {listed && (
-        <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-sm font-medium">{t("Right answer:")}</p>
-          <div className="text-reading leading-relaxed">{listed}</div>
+        <div className="text-reading leading-relaxed">
+          <FeedbackLine
+            kind="rightAnswer"
+            labelClassName="text-muted-foreground text-sm font-medium"
+          >
+            {listed}
+          </FeedbackLine>
         </div>
       )}
 
@@ -310,11 +312,11 @@ export function QuestionExplain({
 
       {feedback.explanation && (
         <div className="text-reading leading-relaxed">
-          <ItemText text={feedback.explanation} />
+          <ItemText locale={question.entry?.locale} text={feedback.explanation} />
         </div>
       )}
 
-      <WorkedSteps steps={feedback.workedSteps} />
+      <WorkedSteps locale={question.entry?.locale} steps={feedback.workedSteps} />
 
       {question.citation && (
         <ItemCitationNote citation={question.citation} className="text-muted-foreground text-xs" />

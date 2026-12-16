@@ -18,7 +18,7 @@ import {
 import { type TestPressed } from "../../placement-test/test-offer";
 import { useSkippedLessonsSentences } from "../../plan/use-skipped-lessons-sentences";
 import { useResultUndo } from "../../questions/undo-button";
-import { LevelRanges } from "./level-test-parts";
+import { LevelRanges, useLevelLabel } from "./level-test-parts";
 
 export type OwnLanguage = { language: string; onSwitch: (language: string) => void };
 
@@ -49,6 +49,7 @@ function InterfaceOffer({ language, onSwitch }: OwnLanguage) {
 export function LevelResult({
   failed,
   onDone,
+  onRetake,
   onStartLesson,
   onTestOut,
   onUndo,
@@ -62,6 +63,7 @@ export function LevelResult({
 }: {
   failed: boolean;
   onDone: () => void;
+  onRetake?: () => void;
   onStartLesson: (lessonId: string) => void;
   onTestOut: (level: string) => void;
   onUndo: (changeId: string) => Promise<boolean>;
@@ -74,13 +76,26 @@ export function LevelResult({
   testOutLevel: string | null;
 }) {
   const t = useExtracted();
+  const label = useLevelLabel();
   const languageName = useLanguageNameInSentence();
-  const { skipped } = useSkippedLessonsSentences();
+  const { skipped, back } = useSkippedLessonsSentences();
   const { button, pending, undone } = useResultUndo({ changeId: result?.changeId, onUndo });
-  const skippedNow = undone ? 0 : (result?.lessonsSkipped ?? 0);
+  const lessons = result?.lessonsSkipped ?? 0;
+  const skippedNow = undone ? 0 : lessons;
   const nextLesson = undone ? null : result?.nextLesson;
-  const action = useResultAction({ nextLesson, onboarding });
+  const action = useResultAction({ nextLesson: onRetake ? null : nextLesson, onboarding });
   const { lessonId } = action;
+
+  const startLevel = result?.startLevel;
+
+  const title = startLevel ? (
+    <>
+      <span aria-hidden="true">{t("Start at {level}", { level: startLevel })}</span>
+      <span className="sr-only">{t("Start at {level}", { level: label(startLevel) })}</span>
+    </>
+  ) : (
+    t("Your {language} level", { language: languageName(targetLanguage) })
+  );
 
   return (
     <TestOutcome
@@ -88,62 +103,65 @@ export function LevelResult({
       continueLabel={action.label}
       disabled={pending || pressed === "other"}
       failed={failed}
-      lead={<LevelResultLead result={result} undone={undone} />}
+      lead={undone && <OnboardingDescription role="status">{back(lessons)}</OnboardingDescription>}
       onContinue={lessonId ? () => onStartLesson(lessonId) : onDone}
       other={button(pressed !== null)}
       rail={rail}
-      title={
-        undone ? skipped(0) : t("Your {language} level", { language: languageName(targetLanguage) })
-      }
+      title={undone ? skipped(0) : title}
     >
       {result && (
         <SkippedCaption lessons={skippedNow}>
-          <LevelRanges ranges={result.ranges} />
+          <LevelRanges
+            ranges={result.ranges}
+            startLevel={result.startLevel}
+            startingSkill={undone ? undefined : result.startingSkill}
+          />
         </SkippedCaption>
       )}
       {nextLesson && <UpNextLesson title={nextLesson.title} />}
-      {testOutLevel && (
-        <Button
-          busy={pressed === "other"}
-          className="self-start"
-          disabled={pending || pressed === "main"}
-          onClick={() => onTestOut(testOutLevel)}
-          type="button"
-          variant="link"
-        >
-          {t("Test out of {level}", { level: testOutLevel })}
-        </Button>
-      )}
+      <NextTest
+        onRetake={onRetake}
+        onTestOut={onTestOut}
+        pending={pending}
+        pressed={pressed}
+        testOutLevel={undone ? null : testOutLevel}
+      />
       {ownLanguage && <InterfaceOffer {...ownLanguage} />}
     </TestOutcome>
   );
 }
 
-function useLevelResultSentence() {
+function NextTest({
+  onRetake,
+  onTestOut,
+  pending,
+  pressed,
+  testOutLevel,
+}: {
+  onRetake?: () => void;
+  onTestOut: (level: string) => void;
+  pending: boolean;
+  pressed: TestPressed;
+  testOutLevel: string | null;
+}) {
   const t = useExtracted();
 
-  return (result: LevelTestResult | null): string =>
-    result?.ranges.reading && !result.ranges.listening
-      ? t({
-          description:
-            "On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.",
-          message: "You can take the test again later, from your plan.",
-        })
-      : t("Your lessons keep adjusting as you answer.");
-}
-
-/** Lessons the test skipped are the caption under the levels, so the title has no sentence then. */
-function LevelResultLead({ result, undone }: { result: LevelTestResult | null; undone: boolean }) {
-  const { back } = useSkippedLessonsSentences();
-  const sentence = useLevelResultSentence();
-
-  if (!undone && (result?.lessonsSkipped ?? 0) > 0) {
+  if (!onRetake && !testOutLevel) {
     return null;
   }
 
   return (
-    <OnboardingDescription role="status">
-      {undone ? back(result?.lessonsSkipped ?? 0) : sentence(result)}
-    </OnboardingDescription>
+    <Button
+      busy={pressed === "other"}
+      className="self-start"
+      disabled={pending || pressed !== null}
+      onClick={onRetake ?? (() => testOutLevel && onTestOut(testOutLevel))}
+      type="button"
+      variant="link"
+    >
+      {testOutLevel && !onRetake
+        ? t("Take a test to skip {level}", { level: testOutLevel })
+        : t("Take the test again")}
+    </Button>
   );
 }

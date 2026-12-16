@@ -41,8 +41,8 @@ export async function BeltRack({
           <span
             aria-hidden="true"
             className={cn(
-              "text-2xs leading-tight",
-              index === currentIndex ? "text-foreground font-medium" : "hidden md:block",
+              "text-2xs hidden leading-tight md:block",
+              index === currentIndex && "text-foreground font-medium",
               index < currentIndex && "text-muted-foreground",
               index > currentIndex && "text-faint",
             )}

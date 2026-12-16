@@ -129,12 +129,34 @@ final class MaterialComposer {
 
   /// Words typed where the words are the material, as an answer to an ask.
   var words = ""
-  private(set) var failure: MaterialFailure?
+  private let refusalClock = OpeningAlarm()
+  private let allowanceClock = OpeningAlarm()
+  private var lastFailure: MaterialFailure?
+  private(set) var failure: MaterialFailure? {
+    get {
+      if case .notice(let limit) = lastFailure,
+        limit.isOpen(at: refusalClock.now(waking: limit.availableAt))
+      {
+        return nil
+      }
+      return lastFailure
+    }
+    set { lastFailure = newValue }
+  }
+
+  func shownUploads(_ read: PlanAllowance?) -> (allowance: Allowance, limit: HelpLimit?)? {
+    guard let uploads = read?.shownUploads(spent: spentUploads) else { return nil }
+    if let limit = uploads.limit, limit.isOpen(at: allowanceClock.now(waking: limit.availableAt)) {
+      return nil
+    }
+    return uploads
+  }
+
   var showsSignUp = false
   private(set) var isSending = false
-  /// Uploads this box started since the allowance was last read, as main's `useSpendAllowance`: a
-  /// file or a link counts as it starts, so what's left moves once, and is given back if refused.
-  private(set) var spentUploads = 0
+  private var pendingUploads = 0
+  private var uploadedSources: Set<String> = []
+  var spentUploads: Int { pendingUploads + uploadedSources.count }
   /// The pasted text whose sheet is open.
   var openedID: String?
   /// Where focus goes next, once the view takes it.
@@ -271,16 +293,19 @@ final class MaterialComposer {
     let visit = self.visit
 
     if item.takesUpload {
-      spentUploads += 1
+      pendingUploads += 1
     }
 
     adding[item.id] = Task {
+      defer {
+        if item.takesUpload {
+          pendingUploads -= 1
+        }
+      }
+
       do {
         let source = try await read()
-        added(item.id, source)
-      } catch is CancellationError {
-        adding[item.id] = nil
-        items.removeAll { $0.id == item.id }
+        added(item, source)
       } catch {
         failed(item, error, visit: visit)
       }
@@ -409,7 +434,7 @@ final class MaterialComposer {
 
   /// A new read of the allowance counts what landed, so what this box started counts from there.
   func allowanceRead() {
-    spentUploads = 0
+    uploadedSources.removeAll()
   }
 
   func clear() {
@@ -440,8 +465,13 @@ final class MaterialComposer {
     announce(item)
   }
 
-  private func added(_ id: String, _ source: AttachedSource) {
+  private func added(_ item: BoxMaterial, _ source: AttachedSource) {
+    let id = item.id
     adding[id] = nil
+
+    if item.takesUpload, !items.sourceIDs.contains(source.id) {
+      uploadedSources.insert(source.id)
+    }
 
     guard let index = items.firstIndex(where: { $0.id == id }) else {
       return
@@ -456,10 +486,6 @@ final class MaterialComposer {
   /// guest's past their bounds stays as its chip, which says why.
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
-
-    if item.takesUpload, Self.isRefusal(error) {
-      spentUploads = max(0, spentUploads - 1)
-    }
 
     guard items.contains(where: { $0.id == item.id }) else {
       return
@@ -476,7 +502,7 @@ final class MaterialComposer {
 
     items.removeAll { $0.id == item.id }
 
-    if visit == self.visit {
+    if visit == self.visit, !(error is CancellationError) {
       failure = MaterialFailure(error) { MaterialComposer.message(for: $0, adding: item.kind) }
     }
   }
@@ -494,17 +520,6 @@ final class MaterialComposer {
 }
 
 extension MaterialComposer {
-  /// A refusal took none of the learner's uploads. A link is counted before it's read and a file
-  /// when its upload was signed, so any other failure stays counted, as the server counts it. A
-  /// guest's file too big to send was never signed.
-  nonisolated static func isRefusal(_ error: Error) -> Bool {
-    switch error as? OnboardingError {
-    case .limit, .signUpRequired, .slowDown, .failed(.unauthorized), .guestMaterialBound(.size, _):
-      true
-    default: false
-    }
-  }
-
   /// A link the API can't read is a page with nothing on it to read, not a file of the wrong kind.
   nonisolated static func message(
     for error: Error, adding kind: BoxMaterial.Kind? = nil
@@ -512,17 +527,17 @@ extension MaterialComposer {
     switch error as? OnboardingError {
     case .slowDown:
       LocalizedStringResource(
-        "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",
+        "You’re adding material quickly. Try again in a few minutes.", table: "Onboarding",
         comment: "Material is added too quickly")
     case .unsupported where kind == .link:
       LocalizedStringResource(
-        "We couldn't read that page. Try another link or paste its text.", table: "Onboarding",
+        "We couldn’t read that page. Try another link or paste its text.", table: "Onboarding",
         comment:
           "When a link the learner added leads to a page with nothing we can read on it. Nothing was added."
       )
     case .unsupported:
       LocalizedStringResource(
-        "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.",
+        "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text.",
         table: "Onboarding", comment: "A file of a kind that can't be read")
     case .signUpRequired:
       LocalizedStringResource(
@@ -536,7 +551,7 @@ extension MaterialComposer {
         comment: "The learner sent again a document research already read for an earlier ask")
     default:
       LocalizedStringResource(
-        "We couldn't add that. Try again in a moment.", table: "Onboarding",
+        "We couldn’t add that. Try again in a moment.", table: "Onboarding",
         comment: "Adding material failed")
     }
   }

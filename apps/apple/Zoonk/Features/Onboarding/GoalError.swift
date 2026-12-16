@@ -69,7 +69,7 @@ enum GoalLimitReason: Equatable, Sendable {
       limit.sentence(.goals)
     case .activeGoals:
       LocalizedStringResource(
-        "That's all the goals you can study at once. Pause one, or subscribe to study more.",
+        "That’s all the goals you can study at once. Pause one, or subscribe to study more.",
         table: "Onboarding",
         comment:
           "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress"
@@ -80,7 +80,7 @@ enum GoalLimitReason: Equatable, Sendable {
         comment: "Guests' shared AI budget for the day is spent")
     case .slowDown:
       LocalizedStringResource(
-        "You're starting goals quickly. Try again in a few minutes.", table: "Onboarding",
+        "You’re starting goals quickly. Try again in a few minutes.", table: "Onboarding",
         comment: "The learner is starting goals too quickly")
     }
   }
@@ -92,7 +92,7 @@ struct GoalError: Equatable {
   /// Main's `ResumeGoalBar`, for every tier: resuming a paused goal is refused at the goals studied
   /// at once.
   static let resumeLimit = LocalizedStringResource(
-    "That's as many goals as you can study at once. Pause another goal to resume this one.",
+    "That’s as many goals as you can study at once. Pause another goal to resume this one.",
     table: "Plan")
 
   let message: LocalizedStringResource
@@ -104,8 +104,10 @@ struct GoalError: Equatable {
   /// The entry keeps the words to send again.
   static func starting(_ error: Error) -> GoalError {
     switch error as? OnboardingError {
+    case .goalLimit:
+      return creating(error)
     case .limit(let limit) where limit.isGoalLimit:
-      return GoalError(message: GoalLimitReason.guest.message, needsAccount: true)
+      return creating(error)
     case .limit(let limit) where limit.tier == "guest":
       return GoalError(
         message: LocalizedStringResource(
@@ -134,7 +136,7 @@ struct GoalError: Equatable {
     default:
       return GoalError(
         message: LocalizedStringResource(
-          "We couldn't read your goal. Try again in a moment.", table: "Onboarding",
+          "We couldn’t read your goal. Try again in a moment.", table: "Onboarding",
           comment: "Sending a typed goal failed"), isFailure: true)
     }
   }
@@ -142,7 +144,7 @@ struct GoalError: Equatable {
   static func creating(_ error: Error) -> GoalError {
     let reason: GoalLimitReason? =
       switch error as? OnboardingError {
-      case .goalLimit(let limit): GoalLimitReason(limit)
+      case .goalLimit(let limit), .limit(let limit): GoalLimitReason(limit)
       case .signUpRequired: .signUpRequired
       case .slowDown: .slowDown
       default: nil
@@ -151,7 +153,7 @@ struct GoalError: Equatable {
     guard let reason else {
       return GoalError(
         message: LocalizedStringResource(
-          "We couldn't save your goal. Try again in a moment.", table: "Onboarding",
+          "We couldn’t save your goal. Try again in a moment.", table: "Onboarding",
           comment: "Creating the confirmed goals failed"), isFailure: true)
     }
 
@@ -201,8 +203,7 @@ struct CreateAccountButton: View {
     .buttonStyle(.mainAction)
     .controlSize(.large)
     .keepsOffFold()
-    .listRowInsets(.vertical, 0)
-    .listRowBackground(Color.clear)
+    .rowInsets(.all, 0)
   }
 }
 
@@ -220,7 +221,7 @@ struct GoalLimitNoticeSection: View {
       Section {
         SubscribeGate(
           title: Text(
-            "That's all the goals you can study at once", tableName: "Onboarding",
+            "That’s all the goals you can study at once", tableName: "Onboarding",
             comment:
               "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
           ),
@@ -273,7 +274,7 @@ struct GoalLimitGate {
     }
 
     title = Text(
-      "That's all the goals you can study at once", tableName: "Onboarding",
+      "That’s all the goals you can study at once", tableName: "Onboarding",
       comment:
         "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
     )

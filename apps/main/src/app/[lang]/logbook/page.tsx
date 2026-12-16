@@ -1,9 +1,8 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
-import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { getSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
@@ -36,11 +35,7 @@ async function LogbookContent() {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   return (

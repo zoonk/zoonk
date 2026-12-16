@@ -4,21 +4,45 @@ import {
   type LearnerSummarySeedValue,
   type LearnerSummaryState,
 } from "@/lib/learner/learner-snapshot";
-import { mergeLearnerSummarySeed } from "@/lib/learner/learner-store";
+import { getLearnerSummaryState, mergeLearnerSummarySeed } from "@/lib/learner/learner-store";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { createContext, use, useLayoutEffect } from "react";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { createContext, use, useLayoutEffect, useOptimistic } from "react";
 
 type Seed = Promise<LearnerSummarySeedValue>;
 
 type SeedChannel = PromiseWithResolvers<LearnerSummarySeedValue | null>;
 
-const LearnerSeedContext = createContext<SeedChannel | null>(null);
+type Frame = {
+  channel: SeedChannel;
+  keepVisitor: (value: boolean) => void;
+  startingAsVisitor: boolean;
+};
+
+const LearnerSeedContext = createContext<Frame | null>(null);
+
+/** Only the frame waits for the new goal. The tap still verifies the guest as soon as they sign in. */
+export function useKeepVisitorFrame() {
+  const frame = use(LearnerSeedContext);
+
+  return () => {
+    if (getLearnerSummaryState().status === "visitor") {
+      frame?.keepVisitor(true);
+    }
+  };
+}
 
 /** The frame is drawn before the page under it, so it waits for the page's answer. */
 export function LearnerSeedChannel({ children }: { children: React.ReactNode }) {
   const channel = useFirstValue(() => Promise.withResolvers<LearnerSummarySeedValue | null>());
-  return <LearnerSeedContext value={channel}>{children}</LearnerSeedContext>;
+  const [startingAsVisitor, keepVisitor] = useOptimistic(false);
+
+  return (
+    <LearnerSeedContext value={{ channel, keepVisitor, startingAsVisitor }}>
+      {children}
+    </LearnerSeedContext>
+  );
 }
 
 function SeedMerge({ seed }: { seed: Seed }) {
@@ -33,18 +57,23 @@ function SeedMerge({ seed }: { seed: Seed }) {
 
 /** Given while rendering, so the frame can use it in the same server render and hydration; only the first counts. */
 export function ProvideLearnerSeed({ seed }: { seed: Seed | null }) {
-  use(LearnerSeedContext)?.resolve(seed);
+  use(LearnerSeedContext)?.channel.resolve(seed);
   return seed && <SeedMerge seed={seed} />;
 }
 
-/** Until the browser holds a summary, the server render's, so hydration matches the server's HTML. */
+/** Only server rendering and hydration need the seed. A client mount follows the store from its first render. */
 export function useFrameLearner(): LearnerSummaryState {
   const state = useLearnerSummary();
-  const channel = use(LearnerSeedContext);
+  const frame = use(LearnerSeedContext);
+  const mounted = useIsMounted();
 
-  if (state.status !== "not-loaded" || !channel) {
-    return state;
+  if (!mounted && frame) {
+    return use(frame.channel.promise) ?? state;
   }
 
-  return use(channel.promise) ?? state;
+  if (frame?.startingAsVisitor && state.status === "ready" && state.summary.identity.isAnonymous) {
+    return { status: "visitor" };
+  }
+
+  return state;
 }

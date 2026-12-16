@@ -5,7 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -33,47 +31,62 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.SetPlace
+import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 
-/** Where a wrong answer cancels a right one: this visit's count and what leaving blank is for. */
+private fun String.scoreFact() = replace(' ', '\u00A0')
+
 @Composable
-fun SwipeScore(tally: NetTally) {
-    val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right)
-    val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong)
-    val net = stringResource(R.string.practice_net, tally.right - tally.wrong)
+fun SwipeScore(
+    tally: NetTally,
+    words: TrueFalseWords,
+) {
+    val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right).scoreFact()
+    val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong).scoreFact()
+    val net = stringResource(R.string.practice_net, tally.right - tally.wrong).scoreFact()
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val tally = stringResource(R.string.practice_net_tally, right, wrong, net)
+        val score = stringResource(R.string.practice_net_tally, right, wrong, net)
+        val scope = if (tally.mixed) "${trueFalseLabel(true, words)}/${trueFalseLabel(false, words)}" else null
+        val text = factsLine(scope, score)
         val emphasis = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
         Text(
             text =
                 buildAnnotatedString {
-                    append(tally)
-                    tally.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
+                    append(text)
+                    text.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
                 },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            style = MaterialTheme.zoonkType.data.withTabularFigures(),
         )
-        Text(
-            text = stringResource(R.string.practice_net_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (tally.first) {
+            Text(
+                text = stringResource(R.string.exam_rule_net_cancels),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 
@@ -98,11 +111,9 @@ private fun RunDone(
         columnModifier = Modifier.taskColumn(),
         done = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
+                StepTitle(
                     text = if (saving) stringResource(R.string.player_saving_progress) else title,
-                    modifier = Modifier.semantics { heading() },
                     color = if (saving) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                    style = MaterialTheme.typography.headlineSmall,
                 )
                 detail?.takeUnless { saving }?.let {
                     Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
@@ -169,7 +180,7 @@ fun RunIntro(
     val titleModifier = titleFocus?.let { Modifier.focusRequester(it).focusable() } ?: Modifier
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = title, modifier = titleModifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(text = title, modifier = titleModifier)
             detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
         }
         if (facts.isNotEmpty()) Facts(facts)
@@ -250,22 +261,36 @@ fun SaveErrorText(
     failures: Int,
     onRetry: (() -> Unit)? = null,
     onReport: () -> Unit,
-    firstFailureMessage: String = stringResource(R.string.practice_save_error),
+    firstFailureMessage: String = stringResource(R.string.player_not_saved),
+    onReconnect: (() -> Unit)? = onRetry,
     retryLabel: String = stringResource(R.string.practice_try_again),
     liveRegion: LiveRegionMode = LiveRegionMode.Polite,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
+    val offline = rememberOffline(onReconnect)
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (failures > 1) stringResource(R.string.practice_save_error_repeat) else firstFailureMessage,
-                modifier = Modifier.weight(1f, fill = false).semantics { this.liveRegion = liveRegion },
-                color = MaterialTheme.colorScheme.error,
-                style = textStyle,
-            )
-            onRetry?.let { TextButton(onClick = it, modifier = Modifier.focusOnShow(failures)) { Text(retryLabel) } }
-        }
-        if (failures > 1) {
+        val message =
+            when {
+                offline -> stringResource(R.string.generation_connection_lost)
+                failures > 1 -> stringResource(R.string.practice_save_error_repeat)
+                else -> firstFailureMessage
+            }
+        Text(
+            text =
+                buildAnnotatedString {
+                    append(message)
+                    if (onRetry != null) {
+                        append(spaceAfterSentence(message))
+                        append(statusLink(retryLabel, onRetry))
+                    }
+                },
+            modifier =
+                (if (onRetry != null) Modifier.focusOnShow(failures) else Modifier)
+                    .semantics { this.liveRegion = liveRegion },
+            color = MaterialTheme.colorScheme.error,
+            style = textStyle,
+        )
+        if (!offline && failures > 1) {
             TextButton(
                 onClick = onReport,
                 edge = ButtonEdge.Start,

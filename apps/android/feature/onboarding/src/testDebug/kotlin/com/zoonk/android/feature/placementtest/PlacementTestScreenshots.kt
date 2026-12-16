@@ -223,7 +223,7 @@ class PlacementTestScreenshots(
                 asking(
                     answered = 6,
                     title = "Administrative law",
-                    stop = TestStop("Haven't studied most of this yet? That's fine. You can stop here and start learning.") {},
+                    stop = TestStop("Haven’t studied most of this yet? That’s fine. You can stop here and start learning.") {},
                 ),
             waysOut = true,
         ) {
@@ -555,13 +555,13 @@ class PlacementTestScreenshots(
 
         const val LEVEL_RESULT =
             """{"levels":[],"result":{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-21T14:00:00Z",
-             "lessonsSkipped":12,"levelsSkipped":["A1"],"ranges":{"reading":{"low":"B1","high":"B2"},"listening":{"low":"A2","high":"B1"}},
+             "startLevel":"B1","startingSkill":"listening","lessonsSkipped":12,"levelsSkipped":["A1"],"ranges":{"reading":{"low":"B1","high":"B2"},"listening":{"low":"A2","high":"B1"}},
              "nextLesson":$NEXT_LESSON}}"""
 
         val TEST = TestContext(GOAL_ID, TestContext.Kind.Course, TestContext.Surface.Plan)
 
         const val READING_ONLY =
             """{"levels":[],"result":{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-21T14:00:00Z","end":"audio_deferred",
-             "lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}"""
+             "startLevel":"B1","startingSkill":"reading","lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}"""
     }
 }

@@ -12,6 +12,7 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { BrainIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { FeedbackLine } from "../_components/feedback-line";
 import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 
 /** `conflict`: a change was undone or changed since, so trying again can't help. */
@@ -38,9 +39,11 @@ function ChangeText({ change, extra }: { change: MemoryChangeSummary; extra: num
 
   return (
     <>
-      <span className="text-foreground font-medium">{t("Memory updated:")}</span>{" "}
-      {change.fact && <span>{change.fact.statement}</span>}{" "}
-      {change.previous && <del>{change.previous.statement}</del>}
+      <FeedbackLine kind="memory" labelClassName="text-foreground font-medium">
+        {change.fact && <bdi>{change.fact.statement}</bdi>}
+        {change.fact && change.previous && " "}
+        {change.previous && <del dir="auto">{change.previous.statement}</del>}
+      </FeedbackLine>
       {extra > 0 && (
         <span>
           {" "}
@@ -60,7 +63,7 @@ function UndoResult({ status }: { status: "conflict" | "undone" }) {
     return <span>{t("Change undone")}</span>;
   }
 
-  return <span className="text-destructive-text">{t("Couldn't undo. It changed since.")}</span>;
+  return <span className="text-destructive-text">{t("Couldn’t undo. It changed since.")}</span>;
 }
 
 export function MemoryUpdated({
@@ -118,7 +121,7 @@ export function MemoryUpdated({
               {t("Undo")}
             </Button>
             {status === "failed" && (
-              <span className="text-destructive-text block">{t("Couldn't undo. Try again.")}</span>
+              <span className="text-destructive-text block">{t("Couldn’t undo. Try again.")}</span>
             )}
           </>
         ) : (

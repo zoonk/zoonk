@@ -3,6 +3,7 @@ import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { BRAIN_POWER_BONUS } from "@zoonk/core/sessions/brain-power";
+import { checkpointReviewAnswerSchema } from "@zoonk/core/sessions/completion-contract";
 import { BuddyGlasses } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -100,6 +101,12 @@ export const checkpointResponseSchema = z
     rematch: z.boolean().meta({ description: "A boss lost before, back again" }),
     result: checkpointResultSchema
       .extend({
+        answers: z.array(checkpointReviewAnswerSchema).optional(),
+        brainPower: z
+          .int()
+          .nonnegative()
+          .optional()
+          .meta({ description: "Brain Power earned on this attempt, including any win prize" }),
         wins: z
           .number()
           .int()
@@ -157,7 +164,8 @@ export const challengeResponseSchema = z
         title: z
           .string()
           .nullable()
-          .meta({ description: "The call's name; null until the unit's call is written" }),
+          .meta({ description: "The call name or the unit it covers, when known" }),
+        topics: z.array(z.string()).optional(),
       })
       .nullable()
       .meta({

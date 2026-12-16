@@ -18,11 +18,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -56,6 +58,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -67,20 +70,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.livecall.EndingReason
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.feature.livecall.LiveCallState
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ICON_BUTTON_SHAPE
 import com.zoonk.android.ui.components.LearnerBubble
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.ReadingText
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -122,12 +132,12 @@ internal fun ConversationLive(
     call: LiveCallState,
     continuing: Boolean,
     actions: LiveCallActions,
+    speech: SpeechPlayer,
     ended: EndedCall? = null,
 ) {
     val listState = rememberLazyListState()
     val examTask = conversation.examTask
     val metCount = conversation.objectives.count { it.label in call.metLabels }
-    val goalsMeta = stringResource(R.string.conversation_goals_met, metCount, conversation.objectives.size)
     val character = conversation.character
 
     val asksFirst = ended == null && !ringsFirst(call.phase, continuing)
@@ -179,7 +189,12 @@ internal fun ConversationLive(
         onClose = ended?.onClose ?: actions.onEnd,
         listState = listState,
         exitConfirmation = endFirst,
-        header = { CallClock(call, conversation.talkSeconds) },
+        header = {
+            CallClock(call, conversation.talkSeconds)
+            if (examTask == null && !taskAsideBeside()) {
+                LiveGoals(conversation, call, metCount)
+            }
+        },
         floating = {
             if (!following) {
                 ScrollToLatest {
@@ -189,30 +204,21 @@ internal fun ConversationLive(
             }
         },
         listModifier = Modifier.nestedScroll(scrolled),
-        bottomBar = { LiveBar(conversation, call, actions, ended) },
+        bottomBar = { LiveBar(conversation, call, actions, ended, speech) },
         aside = {
             if (examTask == null) {
                 Column {
-                    SectionTitle(stringResource(R.string.conversation_goals), trailing = goalsMeta)
+                    SectionHeader(stringResource(R.string.conversation_goals)) { GoalCount(metCount, conversation.objectives.size) }
                     Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
                 }
             } else {
                 SpeakingCardView(examTask.card, conversation.targetLanguage, compact = true)
             }
-            if (call.usedHelp) Phrases(conversation)
+            if (call.usedHelp) Phrases(conversation, speech)
         },
     ) { beside ->
-        // On one column the goals come first, so the character's row heads what they say, as it does beside the goals.
         if (!beside && examTask != null) {
             item(key = "card") { SpeakingCardView(examTask.card, conversation.targetLanguage, Modifier.callItem(), compact = true) }
-        }
-        if (!beside && examTask == null) {
-            item(key = "goals") {
-                Column(Modifier.callItem()) {
-                    SectionTitle(stringResource(R.string.conversation_goals), trailing = goalsMeta)
-                    Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
-                }
-            }
         }
         item(key = "character") {
             val detail =
@@ -232,21 +238,60 @@ internal fun ConversationLive(
     }
 }
 
-/** Main's header detail and task bar: the time talked, and a bar filling toward the call's length; neither shows before it connects. */
+@Composable
+internal fun GoalCount(
+    met: Int,
+    total: Int,
+) {
+    val locale = currentLocale()
+    val count = formatNumber(total.toDouble(), locale)
+    val description = pluralStringResource(R.plurals.conversation_star_goals_met, met, met, count)
+    Text(
+        "${formatNumber(met.toDouble(), locale)}/$count",
+        Modifier.clearAndSetSemantics { contentDescription = description },
+        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LiveGoals(
+    conversation: LanguageConversation,
+    call: LiveCallState,
+    metCount: Int,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    ListRow(
+        headline = { Text(stringResource(R.string.conversation_goals)) },
+        leading = { MarkIcon(R.drawable.ic_target) },
+        meta = { GoalCount(metCount, conversation.objectives.size) },
+        onClick = { open = true },
+    )
+    if (open) {
+        ModalBottomSheet(onDismissRequest = { open = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
+                SectionHeader(stringResource(R.string.conversation_goals)) { GoalCount(metCount, conversation.objectives.size) }
+                Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
+            }
+        }
+    }
+}
+
 @Composable
 private fun CallClock(
     call: LiveCallState,
     talkSeconds: Long,
 ) {
     val started = call.elapsedSeconds > 0 || (call.phase != LiveCallPhase.Connecting && call.phase != LiveCallPhase.Idle)
-    val share = if (talkSeconds > 0) call.elapsedSeconds.toFloat() / talkSeconds else 0f
+    if (!started) return
+    val remaining = if (call.ending != null) 0L else (talkSeconds - call.elapsedSeconds).coerceAtLeast(0)
+    val share = if (talkSeconds > 0) remaining.toFloat() / talkSeconds else 0f
     Column(
         Modifier.callItem().padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
-            if (started) Modifier else Modifier.reservesRoom(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -257,12 +302,12 @@ private fun CallClock(
                     .background(if (live) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outlineVariant, CircleShape),
             )
             Text(
-                stringResource(R.string.conversation_time_used, formatClock(call.elapsedSeconds * 1000)),
+                stringResource(R.string.conversation_left, formatClock(remaining * 1000)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
-        Meter(if (started) share else 0f, contentDescription = stringResource(R.string.conversation_call_time))
+        Meter(share.coerceIn(0f, 1f), contentDescription = stringResource(R.string.conversation_call_time))
     }
 }
 
@@ -314,17 +359,26 @@ private fun Turn(
 @Composable
 private fun Phrases(
     conversation: LanguageConversation,
+    speech: SpeechPlayer,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         SectionTitle(stringResource(if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases))
         conversation.hints.forEachIndexed { index, hint ->
             if (index > 0) HorizontalDivider()
-            Text(
-                inLanguage(hint, conversation.targetLanguage),
+            Row(
                 Modifier.padding(vertical = 10.dp),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(inLanguage(hint, conversation.targetLanguage), style = MaterialTheme.typography.bodyLarge)
+                    conversation.hintMeanings?.getOrNull(index)?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                SpeakButton(speech, conversation.targetLanguage, hint, personal = true)
+            }
         }
     }
 }
@@ -337,6 +391,7 @@ private fun LiveBar(
     call: LiveCallState,
     actions: LiveCallActions,
     ended: EndedCall?,
+    speech: SpeechPlayer,
 ) {
     if (ended != null) {
         EndedStatus(ended)
@@ -360,7 +415,7 @@ private fun LiveBar(
     }
     if (phrasesOpen && !beside) {
         ModalBottomSheet(onDismissRequest = { phrasesOpen = false }) {
-            Phrases(conversation, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp))
+            Phrases(conversation, speech, Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp))
         }
     }
 }
@@ -418,25 +473,38 @@ private fun CallTurn(
             TurnState.Yours -> wrapUp ?: yourTurnDetail(call, name, nextGoal)
         }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         TurnMark(state, name)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                title,
-                Modifier.semantics { if (state == TurnState.Reconnecting) liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.titleSmall,
-            )
-            // Every hint this call can show is laid out unseen, so the row keeps the tallest one's height and the bar never moves.
-            Box {
-                turnDetails(name, goals).forEach {
-                    Text(it, Modifier.reservesRoom(), style = MaterialTheme.typography.bodyMedium)
-                }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            Column {
                 Text(
-                    detail.orEmpty(),
-                    Modifier.semantics { if (detail != null && detail == wrapUp) liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+                    title,
+                    Modifier.semantics { if (state == TurnState.Reconnecting) liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.titleSmall,
                 )
+                if (detail != null) {
+                    Text(
+                        detail,
+                        Modifier.semantics {
+                            if (detail ==
+                                wrapUp
+                            ) {
+                                liveRegion = LiveRegionMode.Polite
+                            }
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            // Every hint this call can show is laid out unseen, so the row keeps the tallest one's height and the bar never moves.
+            Column(Modifier.reservesRoom()) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Box {
+                    turnDetails(name, goals).forEach {
+                        Text(it, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
     }
@@ -600,12 +668,13 @@ private fun CallControls(
     actions: LiveCallActions,
     onHelp: () -> Unit,
 ) {
+    val glyph = Modifier.size((24.dp * glyphScale()).coerceAtMost(36.dp))
     val canMute = call.phase == LiveCallPhase.Live && !call.micBlocked
     val off = call.micBlocked || call.muted
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Control(R.string.conversation_help, Modifier.weight(1f)) { label ->
             FilledTonalIconButton(onClick = onHelp, modifier = Modifier.size(CONTROL_SIZE), shape = ICON_BUTTON_SHAPE) {
-                Icon(painterResource(R.drawable.ic_help), contentDescription = label)
+                Icon(painterResource(R.drawable.ic_help), contentDescription = label, modifier = glyph)
             }
         }
         Control(R.string.conversation_mute, Modifier.weight(1f), enabled = canMute) { label ->
@@ -624,10 +693,11 @@ private fun CallControls(
                         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
             ) {
-                Icon(painterResource(if (off) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = label)
+                Icon(painterResource(if (off) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = label, modifier = glyph)
             }
         }
-        Control(R.string.conversation_end, Modifier.weight(1f)) { label ->
+        val ringing = call.phase == LiveCallPhase.Connecting && !call.reconnecting
+        Control(if (ringing) R.string.conversation_cancel else R.string.conversation_end, Modifier.weight(1f)) { label ->
             FilledIconButton(
                 onClick = actions.onEnd,
                 modifier = Modifier.size(CONTROL_SIZE),
@@ -638,7 +708,7 @@ private fun CallControls(
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ),
             ) {
-                Icon(painterResource(R.drawable.ic_call_end), contentDescription = label)
+                Icon(painterResource(R.drawable.ic_call_end), contentDescription = label, modifier = glyph)
             }
         }
     }

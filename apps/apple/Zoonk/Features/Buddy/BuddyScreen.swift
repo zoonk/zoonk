@@ -29,9 +29,7 @@ struct BuddyScreen: View {
   }
 
   private var loading: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .lonePage()
+    PageLoading()
       .barTitleAfterHero(summary.buddyDisplayName)
   }
 
@@ -77,6 +75,8 @@ private struct BuddyContent: View {
   let status: BuddyStatus
   let goalId: String?
 
+  @State private var deleteID: String?
+  @State private var deletion = VisitRequest<Bool>()
   @State private var isListShown = false
   @State private var isEditing = false
   @State private var goalDraft = ""
@@ -142,9 +142,51 @@ private struct BuddyContent: View {
       }
     } content: { isBeside in
       thread(listsBeside: isBeside)
+        .disabled(deletion.isRunning)
+        .overlay { if deletion.isRunning { ProgressView() } }
     }
     .barTitleAfterHero(name)
     .modifier(LoadsList(list: list))
+    .alert(
+      Text("Delete this conversation?", tableName: "Buddy"),
+      isPresented: Binding(
+        get: { deleteID != nil }, set: { if !$0 { deleteID = nil } }
+      ), presenting: deleteID
+    ) { id in
+      Button(role: .destructive) {
+        remove(id)
+      } label: {
+        Text("Delete", tableName: "Buddy")
+      }
+      Button {
+        places.open(.memory)
+      } label: {
+        Text("What \(name) remembers", tableName: "Buddy")
+      }
+      Button(role: .cancel) {
+      } label: {
+        Text("Cancel", tableName: "Buddy")
+      }
+    } message: { _ in
+      Text(
+        "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers.",
+        tableName: "Buddy")
+    }
+    .alert(
+      Text("Couldn’t delete the conversation. Try again.", tableName: "Buddy"),
+      isPresented: Binding(
+        get: { deletion.outcome == false }, set: { if !$0 { deletion.outcome = nil } }
+      )
+    ) {
+      Button(role: .cancel) {
+      } label: {
+        Text("OK", tableName: "Buddy")
+      }
+    }
+    .onChange(of: scope) {
+      deleteID = nil
+      deletion.leave()
+    }
     .sheet(isPresented: $isListShown) {
       if let goalId {
         let list = conversationList(goalId: goalId, inSheet: true)
@@ -180,6 +222,8 @@ private struct BuddyContent: View {
     }
     .onDisappear {
       saving.leave()
+      deletion.leave()
+      deleteID = nil
     }
     .onChange(
       of: BuddyOpening(
@@ -252,6 +296,23 @@ private struct BuddyContent: View {
     }
   }
 
+  private func remove(_ id: String) {
+    guard let goalId, router.buddyConversation?.id == id, !deletion.isRunning else { return }
+    deletion.run { [store, tutor] in
+      switch await store.deleteConversation(goalId: goalId, id: id, tutor: tutor) {
+      case .done: true
+      case .failed: false
+      case .obsolete: nil
+      }
+    } then: { saved in
+      guard router.buddyConversation?.id == id, self.goalId == goalId else {
+        deletion.outcome = nil
+        return
+      }
+      if saved == true { startNew(goalId: goalId) }
+    }
+  }
+
   private func conversationList(goalId: String, inSheet: Bool) -> BuddyConversationList {
     BuddyConversationList(
       goalId: goalId, open: openRow, showsTitle: !inSheet,
@@ -319,7 +380,7 @@ private struct BuddyContent: View {
   private func conversationView(listsBeside: Bool) -> some View {
     if let goalId {
       if let scope {
-        let mistakes = practice.mistakes(goalId: goalId, fixed: false)
+        let mistakes = practice.mistakes(goalId: goalId, status: .open)
 
         TutorThreadView(
           scope: scope,
@@ -351,8 +412,7 @@ private struct BuddyContent: View {
           await list?.refresh()
         }
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       }
     } else {
       BuddyGoalStart(name: name, goal: $goalDraft) {
@@ -377,7 +437,7 @@ private struct BuddyContent: View {
       }
 
       Text(
-        "Hi! I'm \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
+        "Hi! I’m \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
         tableName: "Buddy",
         comment: "The buddy's hello at the top of its conversation; the argument is its name"
       )
@@ -386,7 +446,7 @@ private struct BuddyContent: View {
       if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't save your buddy. Try again.", table: "Buddy",
+            "We couldn’t save your buddy. Try again.", table: "Buddy",
             comment: "Saving the buddy failed")
         )
         .typeStyle(.note)
@@ -416,7 +476,7 @@ private struct BuddyContent: View {
     case .idle, .loading:
       return []
     case .loaded(let list):
-      hasMistake = list.counts.open + list.counts.fixed > 0
+      hasMistake = list.counts.open + list.counts.fixed + list.counts.unavailable > 0
     case .empty, .failed:
       hasMistake = false
     }
@@ -500,7 +560,7 @@ private struct BuddyContent: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        "\(name)'s Energy", tableName: "Buddy",
+        "\(name)’s Energy", tableName: "Buddy",
         comment: "The buddy's Energy; the argument is its name")
     )
     .accessibilityValue(
@@ -532,6 +592,21 @@ private struct BuddyContent: View {
             Image(systemName: "bubble.left.and.bubble.right")
           }
         }
+      }
+      if let conversation, !conversation.turns.isEmpty, case .plan(_, let id) = conversation.scope {
+        Divider()
+        Button(role: .destructive) {
+          deleteID = id
+        } label: {
+          Label {
+            Text("Delete conversation", tableName: "Buddy")
+          } icon: {
+            Image(systemName: "trash")
+          }
+        }
+        .disabled(
+          deletion.isRunning || conversation.isAsking || conversation.answeringID != nil
+            || conversation.turns.contains { $0.status == .running || $0.status == .pending })
       }
     } label: {
       HStack(spacing: 4) {

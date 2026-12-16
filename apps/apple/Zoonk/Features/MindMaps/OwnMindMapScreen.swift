@@ -142,7 +142,7 @@ private struct OwnMindMapPage: View {
       case .refused:
         MindMapStop(
           title: Text(
-            "We can't make a map of that", tableName: "MindMaps",
+            "We can’t make a map of that", tableName: "MindMaps",
             comment: "Title when the learner's words can't become a mind map"),
           line: Text(
             "Try another topic.", tableName: "MindMaps",
@@ -151,7 +151,7 @@ private struct OwnMindMapPage: View {
       case .failed:
         MindMapStop(
           title: Text(
-            "We couldn't make this map", tableName: "MindMaps",
+            "We couldn’t make this map", tableName: "MindMaps",
             comment: "Title when making a mind map failed"),
           line: Text(
             "Something went wrong on our side. Try again.", tableName: "MindMaps",
@@ -161,7 +161,7 @@ private struct OwnMindMapPage: View {
     case .failed(.notFound), .empty:
       StateMessage {
         Label {
-          Text("This map isn't available anymore.", tableName: "MindMaps")
+          Text("This map isn’t available anymore.", tableName: "MindMaps")
         } icon: {
           KindMark(kind: .mindMap)
         }
@@ -172,7 +172,7 @@ private struct OwnMindMapPage: View {
         Task { await map.refresh() }
       }
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     }
   }
 
@@ -227,7 +227,7 @@ private struct OwnMindMapPage: View {
         Section {
           if isReady, map.image == nil {
             Text(
-              "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps"
+              "Its picture had mistakes, so here’s the mind map as text.", tableName: "MindMaps"
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
@@ -374,7 +374,7 @@ private struct OwnMindMapPage: View {
     if sharing.outcome == false {
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn't share this map. Try again.", table: "MindMaps",
+          "We couldn’t share this map. Try again.", table: "MindMaps",
           comment: "Making a private map's link failed")
       )
       .listRowSeparator(.hidden)
@@ -398,7 +398,7 @@ private struct OwnMindMapPage: View {
     if deleting.outcome == false {
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn't delete this map. Try again.", table: "MindMaps",
+          "We couldn’t delete this map. Try again.", table: "MindMaps",
           comment: "Deleting the learner's map failed")
       )
       .listRowSeparator(.hidden)
@@ -599,7 +599,7 @@ struct MindMapPictureButton: View {
     let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     Button(action: open) {
-      VStack(spacing: 8) {
+      VStack(alignment: .trailing, spacing: 8) {
         Group {
           if pending {
             MediaPendingFill()
@@ -612,13 +612,10 @@ struct MindMapPictureButton: View {
         .overlay(shape.strokeBorder(.border))
 
         if !pending {
-          HStack(spacing: 6) {
-            Image(systemName: "arrow.down.left.and.arrow.up.right")
-            Text("Open", tableName: "MindMaps")
-          }
-          .typeStyle(.note.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-          .accessibilityHidden(true)
+          Image(systemName: "arrow.down.left.and.arrow.up.right")
+            .typeStyle(.note.weight(.medium))
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
         }
       }
       .frame(maxWidth: 560)
@@ -693,7 +690,7 @@ private struct MindMapNotDrawn: View {
       Section {
         PageHeader(
           Text(
-            "We haven't drawn this one yet", tableName: "MindMaps",
+            "We haven’t drawn this one yet", tableName: "MindMaps",
             comment: "Title when the learner's maps are used up and no map like theirs exists yet"
           ))
 
@@ -706,7 +703,6 @@ private struct MindMapNotDrawn: View {
           NearMindMaps(maps: map.nearMatches) { slug in
             router.open(.publicMindMap(slug: slug))
           }
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         } header: {
           SectionTitle(
@@ -727,7 +723,7 @@ private struct MindMapNotDrawn: View {
     if learner.summary.value?.identity.isAnonymous == true {
       CreateAccountGate(
         line: Text(
-          "You've made all the maps you can without an account.", tableName: "MindMaps",
+          "You’ve made all the maps you can without an account.", tableName: "MindMaps",
           comment:
             "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can."
         ))
@@ -735,7 +731,7 @@ private struct MindMapNotDrawn: View {
       SubscribeGate(
         title: nil,
         line: Text(
-          "You've used your mind maps. Subscribe to make this one now.", tableName: "MindMaps",
+          "You’ve used your mind maps. Subscribe to make this one now.", tableName: "MindMaps",
           comment:
             "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows."
         ))
@@ -822,7 +818,6 @@ private struct MindMapStop: View {
           }
           .buttonStyle(.mainAction)
           .controlSize(.large)
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         }
 
@@ -835,14 +830,13 @@ private struct MindMapStop: View {
         if retrying != nil {
           Section {
             Text(
-              "The file this map came from isn't in your library anymore. Add it again to make the map.",
+              "The file this map came from isn’t in your library anymore. Add it again to make the map.",
               tableName: "MindMaps",
               comment:
                 "Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words."
             )
             .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
-            .listRowBackground(Color.clear)
           }
         }
 

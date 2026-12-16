@@ -76,6 +76,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
@@ -93,7 +94,9 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.taskAsideBeside
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Challenge
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -254,16 +257,7 @@ private fun WritingScreen(
                     onRetry = viewModel::retryWriting.takeIf { viewModel.canRestart },
                     modifier = Modifier.taskColumn(),
                 ) {
-                    Text(
-                        stringResource(R.string.challenge_writing_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Text(
-                        stringResource(R.string.challenge_writing_detail),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    StepTitle(stringResource(R.string.challenge_writing_title))
                 }
             }
         }
@@ -371,13 +365,21 @@ private fun asideFor(challenge: Challenge): Aside? {
     return when {
         challenge.call != null -> {
             challenge.call?.goals?.takeIf { challenge.status != Challenge.Status.DONE }?.let { goals ->
-                val title = stringResource(R.string.challenge_call_goals_title)
+                val title = stringResource(R.string.conversation_goals)
                 Aside(title) { titled ->
                     Column {
                         if (titled) SectionHeader(title)
                         goals.forEach { goal ->
                             ChecklistRow(buildAnnotatedString { append(goal.label) }, done = false, description = goal.description)
                         }
+                    }
+                }
+            } ?: challenge.call?.topics?.takeIf { it.isNotEmpty() && challenge.status != Challenge.Status.DONE }?.let { topics ->
+                val title = stringResource(R.string.conversation_practice_topics)
+                Aside(title) { titled ->
+                    Column {
+                        if (titled) SectionHeader(title)
+                        topics.forEach { topic -> ChecklistRow(buildAnnotatedString { append(topic) }, done = false) }
                     }
                 }
             }
@@ -479,7 +481,7 @@ private fun IntroHeading(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         eyebrow?.let { Eyebrow(it) }
         whenText?.let { Eyebrow(it) }
-        Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        StepTitle(title)
         detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
     }
 }
@@ -492,6 +494,7 @@ private fun Facts(
 ) {
     if (facts.isEmpty() && prize == null) return
     val brain = MaterialTheme.zoonk.brainText
+    val words = MaterialTheme.typography.bodySmall.toSpanStyle()
     val amount = prize?.let { stringResource(R.string.missions_points, it) }
     val unit = stringResource(R.string.missions_brain_power_short)
     val spoken = (facts + listOfNotNull(prize?.let { stringResource(R.string.challenge_prize, it) })).factsLine()
@@ -501,12 +504,12 @@ private fun Facts(
             amount?.let {
                 if (facts.isNotEmpty()) append(FACT_SEPARATOR)
                 withStyle(SpanStyle(color = brain)) { append(it) }
-                append(" $unit")
+                withStyle(words) { append(" $unit") }
             }
         },
         modifier = Modifier.semantics { contentDescription = spoken },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.zoonkType.data.withTabularFigures(),
     )
 }
 

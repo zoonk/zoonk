@@ -34,26 +34,28 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isSaved
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.savedlessons.LessonRowBookmark
-import com.zoonk.android.feature.savedlessons.LessonRowBookmarkSpace
-import com.zoonk.android.feature.savedlessons.LessonSaveRow
+import com.zoonk.android.feature.savedlessons.LessonListRow
 import com.zoonk.android.feature.savedlessons.LessonSavesViewModel
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.CollectionPreview
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterList
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PreviewKind
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.DETAIL_SECTION_GAP
 import com.zoonk.android.ui.scaffold.DetailPage
@@ -69,7 +71,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * Newest first, a section per month, each lesson's day at its row's end. A list long enough to narrow
+ * Newest first, a section per month, each lesson's date under its title. A list long enough to narrow
  * has its plan's groups as its filter: beside it where the page splits into panes, a row of chips
  * over it otherwise. The filter is the same whatever group shows, so it stays while a group's
  * lessons load.
@@ -82,6 +84,7 @@ internal fun CompletedLessons(
     saves: LessonSavesViewModel,
     listState: LazyListState,
     header: @Composable () -> Unit,
+    onContinue: () -> Unit,
     onOpen: (UUID) -> Unit,
 ) {
     val states by saves.states.collectAsStateWithLifecycle()
@@ -154,11 +157,7 @@ internal fun CompletedLessons(
 
             months.isEmpty() -> {
                 item(key = "empty", contentType = "empty") {
-                    Text(
-                        stringResource(R.string.completed_lessons_empty_description),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    CollectionPreview(PreviewKind.Lessons, stringResource(R.string.completed_lessons_empty_description))
                 }
             }
         }
@@ -193,13 +192,22 @@ internal fun CompletedLessons(
     }
 
     if (tabs == null) {
-        BeforeFold { beforeFold ->
-            LazyColumn(
-                beforeFold.widthIn(max = DETAIL_PAGE_WIDTH).fillMaxSize(),
-                listState,
-                pagePadding(),
-                verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
-            ) { content(false) }
+        Column(Modifier.fillMaxSize()) {
+            BeforeFold(Modifier.weight(1f)) { beforeFold ->
+                LazyColumn(
+                    beforeFold.widthIn(max = DETAIL_PAGE_WIDTH).fillMaxSize(),
+                    listState,
+                    pagePadding(),
+                    verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
+                ) { content(false) }
+            }
+            if (list?.`data`?.isEmpty() == true && group == null) {
+                BottomBar {
+                    TaskActions { main ->
+                        Button(onClick = onContinue, modifier = main) { Text(stringResource(R.string.certificates_continue_learning)) }
+                    }
+                }
+            }
         }
         return
     }
@@ -267,41 +275,19 @@ private fun LessonRow(
 ) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         if (!first) ListDivider()
-        if (lesson.available) {
-            LessonSaveRow(saved, onToggle) { longPressLabel, onLongPress ->
-                LessonRowContent(
-                    lesson,
-                    tones,
-                    onClick = { onOpen(lesson.lessonId) },
-                    onLongClickLabel = longPressLabel,
-                    onLongClick = onLongPress,
-                    trailing = { LessonRowBookmark(lesson.title, saved, onToggle) },
-                )
-            }
-        } else {
-            LessonRowContent(lesson, tones, trailing = { LessonRowBookmarkSpace() })
-        }
+        val day = lesson.finishedOn.toJavaLocalDate()
+        val locale = currentLocale()
+        LessonListRow(
+            title = lesson.title,
+            detail = listOfNotNull(formatDate(day, locale, DateStyle.DayNoYear), lesson.chapterTitle).joinToString(" · "),
+            spokenDetail = listOfNotNull(formatDate(day, locale, DateStyle.LongYear), lesson.chapterTitle).joinToString(", "),
+            saved = saved,
+            onToggle = onToggle,
+            onOpen = { onOpen(lesson.lessonId) },
+            leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
+            available = lesson.available,
+        )
     }
-}
-
-@Composable
-private fun LessonRowContent(
-    lesson: CompletedLesson,
-    tones: Map<String, Color>,
-    onClick: (() -> Unit)? = null,
-    onLongClickLabel: String? = null,
-    onLongClick: (() -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-) {
-    ListRow(
-        headline = { Text(lesson.title) },
-        leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
-        meta = { Text(formatNumber(lesson.finishedOn.day.toDouble(), currentLocale())) },
-        onClick = onClick,
-        onLongClickLabel = onLongClickLabel,
-        onLongClick = onLongClick,
-        trailing = trailing,
-    )
 }
 
 /** While another group's lessons load, their place keeps part of the screen, so the filter over it stays put. */

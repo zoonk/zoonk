@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -31,7 +31,15 @@ import { canStartSpeaking } from "./use-speaking-start";
 
 type SpeakingTask = SpeakingSectionView["tasks"][number];
 
-function SpeakingTaskRow({ number, task }: { number: number; task: SpeakingTask }) {
+function SpeakingTaskRow({
+  number,
+  task,
+  next,
+}: {
+  number: number;
+  task: SpeakingTask;
+  next: boolean;
+}) {
   const t = useExtracted();
   const { hrefs } = useMockScreen();
   const minutes = useTaskMinutes();
@@ -61,7 +69,11 @@ function SpeakingTaskRow({ number, task }: { number: number; task: SpeakingTask 
         </span>
       ) : (
         <LearnLink
-          className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0")}
+          aria-label={t("Start task {number, number}", { number })}
+          className={cn(
+            buttonVariants({ size: "sm", variant: next ? "default" : "outline" }),
+            "shrink-0",
+          )}
           href={hrefs.speakingTask(task.conversationId)}
         >
           {t({
@@ -76,19 +88,19 @@ function SpeakingTaskRow({ number, task }: { number: number; task: SpeakingTask 
 
 function SpeakingPaper({ paper }: { paper: SpeakingSectionView }) {
   const t = useExtracted();
-  const left = paper.tasks.filter((task) => task.status !== "completed").length;
+  const next = paper.tasks.find((task) => task.status !== "completed");
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground text-sm">
-        {left > 0
-          ? t("Do the tasks in order. Each one is a call.")
-          : t("Every task is done. Hand in this section to go on.")}
-      </p>
+      {!next && (
+        <p className="text-muted-foreground text-sm">
+          {t("Every task is done. Hand in this section to go on.")}
+        </p>
+      )}
 
       <ListGroup as="ol">
         {paper.tasks.map((task, index) => (
-          <SpeakingTaskRow key={task.key} number={index + 1} task={task} />
+          <SpeakingTaskRow key={task.key} number={index + 1} task={task} next={task === next} />
         ))}
       </ListGroup>
     </div>
@@ -104,14 +116,27 @@ function SpeakingHandIn({ isLast, left }: { isLast: boolean; left: number }) {
   return (
     <>
       <TaskActions>
-        <TaskMainButton
-          aria-haspopup="dialog"
-          busy={runner.busy === "submit"}
-          disabled={runner.pending}
-          onClick={() => setConfirming(true)}
-        >
-          {label}
-        </TaskMainButton>
+        {left > 0 ? (
+          <Button
+            size="xl"
+            variant="outline"
+            aria-haspopup="dialog"
+            busy={runner.busy === "submit"}
+            disabled={runner.pending}
+            onClick={() => setConfirming(true)}
+          >
+            {label}
+          </Button>
+        ) : (
+          <TaskMainButton
+            aria-haspopup="dialog"
+            busy={runner.busy === "submit"}
+            disabled={runner.pending}
+            onClick={() => setConfirming(true)}
+          >
+            {label}
+          </TaskMainButton>
+        )}
       </TaskActions>
 
       <AlertDialog onOpenChange={setConfirming} open={confirming}>
@@ -123,10 +148,10 @@ function SpeakingHandIn({ isLast, left }: { isLast: boolean; left: number }) {
             <AlertDialogDescription>
               {left > 0
                 ? t(
-                    "{count, plural, one {# task isn't done,} other {# tasks aren't done,}} so this paper gets no estimate. After this, you can't do them in this mock.",
+                    "{count, plural, one {# task isn’t done,} other {# tasks aren’t done,}} so this paper gets no estimate. After this, you can’t do them in this mock.",
                     { count: left },
                   )
-                : t("Every task is done. After this, you can't do them again in this mock exam.")}
+                : t("Every task is done. After this, you can’t do them again in this mock exam.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -193,7 +218,7 @@ function SpeakingScreen({ deadline, section: index }: { deadline: string; sectio
             // A disabled Start is no choice yet, so the wait's own retry stays the filled one.
             barHasMainAction={startable}
             // Once opening the written paper failed, it opens only from Start.
-            hint={runner.error ? undefined : t("Your speaking paper opens as soon as it's ready.")}
+            hint={runner.error ? undefined : t("Your speaking paper opens as soon as it’s ready.")}
             kind="speakingPaper"
             writing={writing}
           />

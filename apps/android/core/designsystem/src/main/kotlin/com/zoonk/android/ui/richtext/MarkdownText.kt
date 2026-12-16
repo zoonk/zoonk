@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -666,7 +665,6 @@ private class InlineWriter(
         val annotation =
             LinkAnnotation.Clickable(
                 tag = node.destination,
-                styles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline)),
             ) { open(node.destination) }
 
         builder.withLink(annotation) { children(node) }
@@ -678,7 +676,7 @@ private class InlineWriter(
         FORMULA.findAll(literal).forEach { match ->
             append(literal.substring(from, match.range.first))
             val math = typesetMath(formulas[match.groupValues[1].toInt()].latex, words)
-            builder.append(math.text)
+            builder.appendMath(math)
             spoken.append(math.spoken)
             hasMath = true
             from = match.range.last + 1

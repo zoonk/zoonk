@@ -37,7 +37,7 @@ struct ChallengeScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(.notFound):
           PracticeRedirect { hooks.navigate(.today) }
         case .failed(let error):
@@ -117,19 +117,10 @@ struct ChallengeScreen: View {
       }
 
       if isWriting {
-        HStack(spacing: 12) {
-          ProgressView()
-          VStack(alignment: .leading) {
-            Text(
-              "Getting your challenge ready", tableName: "Practice"
-            )
-            .typeStyle(.body.weight(.semibold))
-            Text(
-              "It starts here when it's ready.", tableName: "Practice",
-              comment: "A challenge waits for its questions."
-            )
-            .typeStyle(.note).foregroundStyle(.mutedForeground)
-          }
+        let title = Text("Getting your challenge ready", tableName: "Practice")
+        VStack(alignment: .leading, spacing: 12) {
+          title.typeStyle(.sectionTitle).accessibilityAddTraits(.isHeader)
+          QuestionWritingMeter(title: title, seconds: 32)
         }
       }
 
@@ -199,6 +190,11 @@ struct ChallengeScreen: View {
       ChallengeGoalRows(
         goals: goals.map { (label: $0.label, description: $0.description) },
         language: challenge.call?.targetLanguage)
+    } else if let topics = challenge.call?.topics, !topics.isEmpty, !won {
+      SectionTitle(Text("What you’ll practice", tableName: "Voice", comment: "Topics for a call"))
+      ForEach(topics, id: \.self) { topic in
+        Label(topic, systemImage: "circle")
+      }
     }
   }
 
@@ -220,7 +216,7 @@ struct ChallengeScreen: View {
           "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it."
       )
       : LocalizedStringResource(
-        "What it'll ask", table: "Practice",
+        "What it’ll ask", table: "Practice",
         comment:
           "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it."
       )
@@ -245,10 +241,6 @@ struct ChallengeScreen: View {
         hooks.navigate(.subscription)
       }
     } else if challenge.status == .done, let blockId = challenge.blockId {
-      if let status = statusLine(challenge) {
-        ChallengeStatusLine(status: status)
-      }
-
       PracticeMainButton(
         title: LocalizedStringResource(
           "See result", table: "Practice")
@@ -341,7 +333,7 @@ struct ChallengeScreen: View {
       }
 
       return LocalizedStringResource(
-        "The unit's call", table: "Practice",
+        "The unit’s call", table: "Practice",
         comment:
           "Title of a language goal's challenge, a speaking practice call, before it's written.")
     }
@@ -445,7 +437,9 @@ struct ChallengeScreen: View {
       facts.append(
         String(
           localized: "\(questions) questions", table: "Practice",
-          locale: .appLanguage, comment: "[assessment-count] How many questions a test asks."))
+          locale: .appLanguage,
+          comment: "[practice-count] The number of practice or challenge questions outside an exam."
+        ))
     }
 
     return facts
@@ -492,7 +486,7 @@ struct ChallengeScreen: View {
         .foregroundStyle(.mutedForeground)
       } else {
         Text(
-          "You've used your free lessons", tableName: "Practice"
+          "You’ve used your free lessons", tableName: "Practice"
         )
         .typeStyle(.body.weight(.semibold))
         Text(
@@ -605,7 +599,7 @@ struct ChallengeScreen: View {
   }
 
   private static let notDone = LocalizedStringResource(
-    "That didn't go through. Try again in a moment.", table: "Practice",
+    "That didn’t go through. Try again in a moment.", table: "Practice",
     comment: "A challenge's start or move failed.")
 }
 
@@ -618,7 +612,7 @@ private struct ChallengeGoalRows: View {
     VStack(alignment: .leading, spacing: 0) {
       SectionTitle(
         Text(
-          "What to get across", tableName: "Voice"))
+          "Call goals", tableName: "Voice", comment: "Goals for the conversation"))
 
       ForEach(goals.indices, id: \.self) { index in
         if index > 0 {

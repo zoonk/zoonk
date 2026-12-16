@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -11,7 +12,7 @@ import { QuestionBack } from "./question-actions";
 import { STEP_TITLE_SLOT } from "./step-card";
 import { StepDots } from "./step-dots";
 import { useTaskAsideShown } from "./task-header";
-import { TaskActions } from "./task-layout";
+import { TASK_TITLE_CLASS, TaskActions } from "./task-layout";
 
 export type StepsItem = {
   action?: React.ReactNode;
@@ -23,6 +24,7 @@ export type StepsItem = {
   id: string;
   /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
   nextLabel?: string;
+  skippable?: boolean;
   option?: React.ReactNode;
 };
 
@@ -45,12 +47,18 @@ function getFinalActions({
   finalSecondAction,
   isLastHere,
   item,
+  skipFinalAction,
 }: {
   finalAction: React.ReactNode;
   finalSecondAction: React.ReactNode;
   isLastHere: boolean;
   item: StepsItem;
+  skipFinalAction: React.ReactNode;
 }) {
+  if (item.skippable && skipFinalAction) {
+    return { main: skipFinalAction, second: null };
+  }
+
   return isLastHere && item.finalAction
     ? { main: item.finalAction, second: item.finalSecondAction }
     : { main: finalAction, second: finalSecondAction };
@@ -87,8 +95,12 @@ function StepsTitle({
   }
 
   return (
-    <span className="flex flex-col items-center gap-1.5">
-      {title && <span className="max-w-full truncate">{title}</span>}
+    <span className="flex min-w-0 flex-col items-center gap-1.5">
+      {title && (
+        <span className={TASK_TITLE_CLASS} data-slot="task-title">
+          {title}
+        </span>
+      )}
       {phoneTotal > 1 && (
         <StepDots
           className={cn(split && "with-aside:hidden")}
@@ -112,6 +124,7 @@ export function Steps({
   finalSecondAction,
   headerEnd,
   hideBack = false,
+  skipFinalAction,
   items,
   startAtEnd = false,
   title,
@@ -126,6 +139,7 @@ export function Steps({
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
   hideBack?: boolean;
+  skipFinalAction?: React.ReactNode;
   items: StepsItem[];
   /** Opens on the last step with nothing left to play, for a flow that came back to it. */
   startAtEnd?: boolean;
@@ -193,7 +207,15 @@ export function Steps({
     return null;
   }
 
-  const final = getFinalActions({ finalAction, finalSecondAction, isLastHere, item });
+  const nextClassName = cn(isLastWide && "with-aside:hidden");
+
+  const final = getFinalActions({
+    finalAction,
+    finalSecondAction,
+    isLastHere,
+    item,
+    skipFinalAction,
+  });
 
   return (
     <TaskFrame
@@ -212,14 +234,21 @@ export function Steps({
           >
             {isLastWide && !isLastHere && <WideOnly when>{final.second}</WideOnly>}
             {item.action}
-            {!isLastHere && (
-              <TaskMainButton
-                className={cn(isLastWide && "with-aside:hidden")}
-                onClick={() => move("next")}
-              >
-                {item.nextLabel ?? t("Continue")}
-              </TaskMainButton>
-            )}
+            {!isLastHere &&
+              (item.skippable ? (
+                <Button
+                  className={nextClassName}
+                  size="xl"
+                  variant="outline"
+                  onClick={() => move("next")}
+                >
+                  {t("Skip")}
+                </Button>
+              ) : (
+                <TaskMainButton className={nextClassName} onClick={() => move("next")}>
+                  {item.nextLabel ?? t("Continue")}
+                </TaskMainButton>
+              ))}
             {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
           </TaskActions>
           {item.option}

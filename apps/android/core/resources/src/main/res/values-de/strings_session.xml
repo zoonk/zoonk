@@ -15,19 +15,21 @@
   "session_block_review": "c2705b7cac22c9e8c4aa845119260ec0f90399251aeea69c3b9ea406d84135a0",
   "session_block_what_you_know": "352c5bca9b3a0fa52154d3586a5f4a387e00d73f722343fce811a76d2ed1dc14",
   "session_day_done_caption": "57d46b3c58e753fd8d6db5f5366eac3ebafa6b07b216948d99b73fd4fe81d64a",
+  "session_defer_mock": "6dbbcafecfcbada9818124ddbbb110d65f4ac5d68a7403ca68e2b57e9b939276",
   "session_next_continue": "dd797e6439ba7fbad564cbdd266684dba4e0ea9681d4727e2b1852815ce24974",
+  "session_next_lesson_failed": "a3957146bc8282731f456dd8f4e658acf31a6a8bc0cd940e708d09ed7f840cf0",
   "session_next_lesson_ready": "7a01d4ec2b9d495db83acd08b9257b7aee015cf4a62988295b67966c1c4a9c81",
   "session_next_review_now": "d1a06c1a827627ef71278af77db11f8b6ca0eff7be9f892d8cd0e287f69f8384",
   "session_next_start": "3f280bf14e2b4c501ae76d10fcb78c66a294c88572e588ce77b46c1069eeb7ae",
   "session_next_writing_note": "d170425a73e412cbbaaceae866f4ec84a869ba0b79bd57e4e8341644e2d06330",
   "session_opening_slow": "f9c63825fe3afdc0bf79b4929071f4b66028789e744f0b3fd5ea67fd0375f611",
-  "session_opening_very_slow": "8a3f1a04b3ab16443a65d3ee5610351cb33677dfccae8ee07ecf3979b1b07fd4",
+  "session_opening_very_slow": "9d7957f65fa7f240b56c440ee15e9712735992b667a2d3313ee35a0945f273a8",
   "session_review_intro_early": "3c7023588090de610380f634fba84a11bf1a5043fbf1f4df3f5f8c66027f3b94",
-  "session_review_intro_forget": "0182efdb85ad55b1ed7576dac2a89102ac3d9f99feb6425273ae1524e2f02ad3",
+  "session_review_intro_forget": "de35bdc21b1340ea3c909cd2153e8a7e4e2232ff0ebec27eba5d2cdbbea29a1b",
   "session_review_intro_forget_title": "8a5a900009f4c377a2873bb2984b8daa96ae719fe95c97469369001a246098e8",
   "session_review_intro_short": "6a247762a7b9cb278ba974faa27c40347f97ecfaf06104e720da69866d3fb5bd",
   "session_review_intro_short_title": "e809366ec483d1b6262f7ccc7c49f923cbf9e07725dce477996d87c10ac6cddb",
-  "session_review_intro_spacing": "879c9edb01644e490bd546c31439098a2d755c50b624901bb1b9700ba16160f5",
+  "session_review_intro_spacing": "b82a1a3df9c9b6fbbfe7702c3eff48be5abdc8e7b05cd6bc19a8527082789ad6",
   "session_review_intro_spacing_title": "5382393b4b4a75d8e9373ae6a1f34e4a794b15a1f9a3c78de631cd31d32ae856",
   "session_review_intro_title": "c443c8655d5dc62553b37da7dfcf23bad50ea00345adaac64eab10384e1e54e9",
   "session_set_lessons": "a738e77e6151dfb5ed391159fe49af9001f98fe8ef8fca08e844fa9fb0440632",
@@ -64,17 +66,18 @@
     </plurals>
     <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
     <string name="session_block_practice_pattern">Übung: %1$s</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
     </plurals>
     <string name="session_opening_slow">Wir öffnen deinen nächsten Schritt…</string>
-    <string name="session_opening_very_slow">Das dauert länger als üblich. Es öffnet sich von selbst, du musst nicht noch einmal tippen.</string>
+    <string name="session_opening_very_slow">Das dauert länger als üblich. Es öffnet sich von selbst.</string>
     <string name="session_summary_tomorrow">Morgen</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Starten</string>
     <string name="session_next_continue">Weiter</string>
+    <string name="session_next_lesson_failed">Diese Lektion wurde nicht vollständig erstellt.</string>
     <string name="session_review_intro_title">So funktionieren Wiederholungen</string>
     <string name="session_review_intro_forget_title">Kurz bevor du es vergisst</string>
     <string name="session_review_intro_forget">Alles, was du lernst, kommt wieder dran, kurz bevor du anfängst, es zu vergessen.</string>
@@ -109,4 +112,5 @@
         <item quantity="one">%1$s Lektion</item>
         <item quantity="other">%1$s Lektionen</item>
     </plurals>
+    <string name="session_defer_mock">Nach den nächsten Lektionen verschieben</string>
 </resources>

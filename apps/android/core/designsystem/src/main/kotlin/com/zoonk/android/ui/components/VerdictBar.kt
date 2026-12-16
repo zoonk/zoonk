@@ -61,6 +61,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.drawWordBox
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -199,12 +200,12 @@ fun VerdictHeaderAction(
     busy: Boolean = false,
 ) {
     BusyContent(busy) {
-        Text(
+        LinkLabel(
             text = label,
             modifier = modifier.busyClickable(busy, onClick = onClick),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
         )
     }
 }
@@ -213,11 +214,14 @@ fun VerdictHeaderAction(
 fun VerdictCount(
     right: Int,
     total: Int,
+    spokenPrefix: String? = null,
 ) {
     val locale = currentLocale()
     val colors = MaterialTheme.colorScheme
+    val count = stringResource(R.string.verdict_count_of, formatNumber(right.toDouble(), locale), formatNumber(total.toDouble(), locale))
     Text(
-        stringResource(R.string.verdict_count_of, formatNumber(right.toDouble(), locale), formatNumber(total.toDouble(), locale)),
+        count,
+        modifier = if (spokenPrefix == null) Modifier else Modifier.semantics { contentDescription = "$spokenPrefix $count" },
         color = if (colors.background.luminance() < HALF) colors.onSurface else colors.onSurfaceVariant,
         style = MaterialTheme.zoonkType.data.copy(fontWeight = FontWeight.Medium),
     )
@@ -242,12 +246,10 @@ fun VerdictSaveMark(save: VerdictSave) {
         icon = if (fixed) R.drawable.ic_check else R.drawable.ic_edit_square,
         word = stringResource(if (fixed) R.string.verdict_fixed else R.string.verdict_saved),
         said =
-            if (save ==
-                VerdictSave.Pending
-            ) {
-                null
-            } else {
-                stringResource(if (fixed) R.string.verdict_fixed_said else R.string.verdict_saved_said)
+            when (save) {
+                VerdictSave.Pending -> null
+                VerdictSave.Fixed -> pluralStringResource(R.plurals.story_mistakes_fixed, 1, 1)
+                VerdictSave.Saved -> stringResource(R.string.verdict_saved_said)
             },
         modifier = if (save == VerdictSave.Pending) Modifier.alpha(0f) else Modifier,
     )
@@ -283,10 +285,15 @@ fun VerdictAnswer(
     modifier: Modifier = Modifier,
     missing: Boolean = false,
 ) {
-    val prefix = stringResource(if (missing) R.string.verdict_missing else R.string.verdict_right_answer)
+    val line = richLine(text)
+    val description =
+        stringResource(
+            if (missing) R.string.verdict_missing else R.string.questions_right_answer,
+            line.spoken ?: line.text.text,
+        )
     RichInlineText(
         text = text,
-        modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, text),
+        modifier = modifier.padding(top = 12.dp).clearAndSetSemantics { contentDescription = description },
         style = verdictAnswerStyle(),
         maxLines = ANSWER_LINES,
     )
@@ -299,11 +306,11 @@ fun VerdictAnswer(
     /** What a screen reader says in place of "Right answer" and the right sentence, such as what a take was heard as. */
     spoken: String? = null,
 ) {
-    val prefix = stringResource(R.string.verdict_right_answer)
+    val description = spoken ?: stringResource(R.string.questions_right_answer, parts.spoken())
     AnswerDiffText(
         parts,
         modifier.padding(top = 12.dp).clearAndSetSemantics {
-            contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+            contentDescription = description
         },
         style = verdictAnswerStyle(),
         maxLines = ANSWER_LINES,
@@ -358,11 +365,6 @@ private fun List<AnswerDiffPart>.spoken(): String =
         it.kind != AnswerDiffKind.Wrong
     }.joinToString("") { it.text }.replace(Regex("\\s+"), " ").trim()
 
-private fun Modifier.answerPrefix(
-    prefix: String,
-    text: String,
-): Modifier = clearAndSetSemantics { contentDescription = "$prefix $text" }
-
 @Composable
 private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
     val struck =
@@ -404,7 +406,6 @@ fun VerdictReason(
         text = text,
         modifier = modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-        maxLines = REASON_LINES,
     )
 }
 
@@ -498,6 +499,5 @@ private val VERDICT_MARK = 20.dp
 private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3
 private const val HALF = 0.5f
-private const val REASON_LINES = 4
 private const val SHORT_SCREEN_EMS = 36
 private const val BODY_EM = 16

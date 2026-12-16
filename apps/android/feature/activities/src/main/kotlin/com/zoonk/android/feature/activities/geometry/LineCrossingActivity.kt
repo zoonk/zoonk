@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -197,12 +196,6 @@ private fun LineCrossingActivity(props: ActivityProps) {
         )
 
         if (moved) {
-            fields.lines.firstOrNull { offsetOf(it) != 0.0 }?.let { line ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ActivityCanvasLabel(stringResource(R.string.player_your_answer))
-                    Text(movedText(line, offsetOf(line), axis), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
             FlowRow(
                 Modifier.clearAndSetSemantics {},
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -405,7 +398,7 @@ private fun LineCrossingChart(
 
                 clipRect(left, top, right, bottom) {
                     movedLines.forEach { drawSegment(segment(it), colors.muted, dashed = true) }
-                    answerLine?.let { drawSegment(segment(it), colors.right, dashed = true) }
+                    answerLine?.let { drawSegment(segment(it), colors.right, dashed = true, width = 4.dp) }
                     shown.forEachIndexed { index, line -> drawSegment(segment(line), colors.tones[index], dashed = false) }
                 }
                 names.forEachIndexed { index, name ->
@@ -567,13 +560,14 @@ private fun DrawScope.drawSegment(
     ends: LabelSegment,
     color: Color,
     dashed: Boolean,
+    width: androidx.compose.ui.unit.Dp = if (dashed) 2.dp else 3.dp,
 ) {
     val dash = LINE_DASH.toPx()
     drawLine(
         color,
         ends.from,
         ends.to,
-        (if (dashed) 2.dp else 3.dp).toPx(),
+        width.toPx(),
         StrokeCap.Round,
         pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(dash, dash)) else null,
     )

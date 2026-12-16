@@ -47,16 +47,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,8 +71,10 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.taskColumn
@@ -135,7 +136,7 @@ fun Methods(
             signIn.finishApple(url?.let(AppLink::appleCallback))
         }
 
-    Title(stringResource(R.string.account_sign_in_title))
+    StepTitle(stringResource(R.string.account_sign_in_title))
     if (signIn.appleExpired) Description(stringResource(R.string.account_sign_in_expired))
 
     if (BuildConfig.GOOGLE_SERVER_CLIENT_ID.isNotEmpty()) {
@@ -185,25 +186,31 @@ fun Methods(
         OrDivider()
     }
 
+    val failure = signIn.failure
+    val message = failure?.let { failureMessage(it) }
+    val invalidEmail = failure == AccountFailure.InvalidEmail || failure == AccountFailure.DisposableEmail
     OutlinedTextField(
         state = signIn.emailField,
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics { contentType = ContentType.EmailAddress },
+                .semantics {
+                    contentType = ContentType.EmailAddress
+                    if (invalidEmail && message != null) error(message)
+                },
         label = stringResource(R.string.account_email),
         placeholder = { Text(stringResource(R.string.account_email_placeholder)) },
-        isError = signIn.failure == AccountFailure.InvalidEmail || signIn.failure == AccountFailure.DisposableEmail,
+        isError = invalidEmail,
         lineLimits = TextFieldLineLimits.SingleLine,
         readOnly = work == SignInWork.SendCode,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Go),
         onKeyboardAction = { signIn.sendCode() },
     )
 
-    signIn.failure?.let { FailureText(failureMessage(it)) }
-
-    WorkingButton(stringResource(R.string.account_continue), isWorking = work == SignInWork.SendCode, onClick = signIn::sendCode)
-
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        WorkingButton(stringResource(R.string.account_continue), isWorking = work == SignInWork.SendCode, onClick = signIn::sendCode)
+        AuthStatus(message)
+    }
     Agreement(navigator)
 }
 
@@ -215,12 +222,20 @@ fun CodeEntry(
     val focus = remember { FocusRequester() }
     val work = signIn.work
     val needsNewCode = signIn.needsNewCode
+    val failure = signIn.failure
+    val message =
+        when (signIn.resend) {
+            ResendStatus.Sent -> stringResource(R.string.account_new_code_sent)
+            ResendStatus.RateLimited -> stringResource(R.string.account_new_code_wait)
+            ResendStatus.Failed -> stringResource(R.string.account_new_code_failed)
+            null -> failure?.let { failureMessage(it) }
+        }
     VisitOf(signIn.codeVisit)
     LaunchedEffect(signIn) { signIn.observeCode() }
 
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    Title(stringResource(R.string.account_check_email_title))
+    StepTitle(stringResource(R.string.account_check_email_title))
     Description(stringResource(R.string.account_check_email_description, email))
 
     OutlinedTextField(
@@ -230,9 +245,12 @@ fun CodeEntry(
             Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
-                .semantics { contentType = ContentType.SmsOtpCode },
+                .semantics {
+                    contentType = ContentType.SmsOtpCode
+                    if (failure != null && message != null && signIn.resend == null) error(message)
+                },
         label = stringResource(R.string.account_code_label),
-        isError = signIn.failure != null,
+        isError = failure == AccountFailure.WrongCode || needsNewCode,
         enabled = !needsNewCode,
         readOnly = work == SignInWork.CheckCode,
         lineLimits = TextFieldLineLimits.SingleLine,
@@ -240,56 +258,36 @@ fun CodeEntry(
         onKeyboardAction = { signIn.checkCode() },
     )
 
-    signIn.failure?.let { FailureText(failureMessage(it)) }
-
-    when (signIn.resend) {
-        ResendStatus.Sent -> {
-            Description(stringResource(R.string.account_new_code_sent, email))
-        }
-
-        ResendStatus.RateLimited -> {
-            FailureText(stringResource(R.string.account_new_code_wait))
-        }
-
-        ResendStatus.Failed -> {
-            FailureText(stringResource(R.string.account_new_code_failed))
-        }
-
-        null -> {}
-    }
-
-    if (needsNewCode) {
-        WorkingButton(
-            stringResource(R.string.account_send_new_code),
-            isWorking = work == SignInWork.Resend,
-            onClick = signIn::resendCode,
-        )
-    } else {
-        WorkingButton(
-            stringResource(R.string.account_continue),
-            isWorking = work == SignInWork.CheckCode,
-            onClick = signIn::checkCode,
-            enabled = !signIn.isCodeRejected,
-        )
-    }
-
-    FlowRow {
-        if (!needsNewCode) {
-            Text(
-                text = stringResource(R.string.account_did_not_get_it),
-                modifier = Modifier.align(Alignment.CenterVertically),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            // Not while a code is checked: its answer would land on the new code's empty box.
-            TextButton(
-                busy = work == SignInWork.Resend,
+    Column {
+        if (needsNewCode) {
+            WorkingButton(
+                stringResource(R.string.account_send_new_code),
+                isWorking = work == SignInWork.Resend,
                 onClick = signIn::resendCode,
-                enabled = work == null,
-            ) { Text(stringResource(R.string.account_send_again)) }
+            )
+        } else {
+            WorkingButton(
+                stringResource(R.string.account_continue),
+                isWorking = work == SignInWork.CheckCode,
+                onClick = signIn::checkCode,
+                enabled = !signIn.isCodeRejected && work != SignInWork.Resend,
+            )
         }
-        TextButton(onClick = signIn::changeEmail, enabled = work != SignInWork.CheckCode) {
-            Text(stringResource(R.string.account_change_email))
+
+        AuthStatus(message, quiet = signIn.resend == ResendStatus.Sent, modifier = Modifier.padding(top = 8.dp))
+
+        FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            if (!needsNewCode) {
+                // Not while a code is checked: its answer would land on the new code's empty box.
+                TextButton(
+                    busy = work == SignInWork.Resend,
+                    onClick = signIn::resendCode,
+                    enabled = work == null,
+                ) { Text(stringResource(R.string.account_send_again)) }
+            }
+            TextButton(onClick = signIn::changeEmail, enabled = work == null) {
+                Text(stringResource(R.string.account_change_email))
+            }
         }
     }
 }
@@ -309,15 +307,15 @@ private fun ProfileSetup(
 
 @Composable
 fun ProfileSetupForm(form: ProfileFormViewModel) {
-    Title(stringResource(R.string.account_setup_title))
-    ProfileFields(form, isSetup = true)
-    ProfileSaveFailure(form)
-    WorkingButton(
-        stringResource(R.string.account_continue),
-        isWorking = form.isSaving,
-        enabled = form.canContinue,
-        onClick = form::continueSetup,
-    )
+    StepTitle(stringResource(R.string.account_setup_title))
+    ProfileFields(form) {
+        WorkingButton(
+            stringResource(R.string.account_continue),
+            isWorking = form.isSaving,
+            enabled = form.canSave,
+            onClick = form::save,
+        )
+    }
 }
 
 @Composable
@@ -350,8 +348,17 @@ fun AuthColumn(
 }
 
 @Composable
-private fun Title(text: String) {
-    Text(text = text, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+internal fun AuthStatus(
+    message: String?,
+    modifier: Modifier = Modifier,
+    quiet: Boolean = false,
+) {
+    Text(
+        text = message.orEmpty(),
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -419,19 +426,18 @@ private fun Agreement(navigator: AppNavigator) {
     val terms = stringResource(R.string.account_terms).replace(' ', '\u00a0')
     val privacy = stringResource(R.string.account_privacy).replace(' ', '\u00a0')
     val sentence = stringResource(R.string.account_agreement, terms, privacy)
-    val linkStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
     val text =
         buildAnnotatedString {
             append(sentence)
             listOf(terms to AppRoute.Terms, privacy to AppRoute.Privacy).forEach { (label, page) ->
                 val start = sentence.indexOf(label)
                 if (start >= 0) {
-                    addLink(LinkAnnotation.Clickable(label, linkStyle) { navigator.open(page) }, start, start + label.length)
+                    addLink(LinkAnnotation.Clickable(label) { navigator.open(page) }, start, start + label.length)
                 }
             }
         }
 
-    Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    LinkText(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

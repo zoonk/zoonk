@@ -2,7 +2,7 @@ import { type TestSkillAnswers } from "./_utils/placement-evidence";
 import { MAX_SUBJECT_QUESTIONS, type SittingKind, hasUnknownStreak } from "./focus-test-rules";
 import { type FocusTestRecord } from "./focus-test-state";
 import { type TestSubject } from "./focus-test-subjects";
-import { type SkillStatuses } from "./placement-status";
+import { type SkillStatuses, isOpen } from "./placement-status";
 
 export type SubjectProgress = TestSubject & {
   /** Test answers on each of its plan areas, in the order of `areas`. */
@@ -81,10 +81,10 @@ export function getTestProgress({
   return {
     answers: answered,
     sitting: sitting && {
-      answered: sittingAnswers,
+      answered: sitting.end ? sitting.answered : sittingAnswers,
       id: sitting.id,
       kind: sitting.kind,
-      left: Math.max(0, sitting.questions - sittingAnswers),
+      left: sitting.end ? 0 : Math.max(0, sitting.questions - sittingAnswers),
       manyUnknown: hasUnknownStreak(sittingOutcomes),
       questions: sitting.questions,
     },
@@ -155,9 +155,7 @@ export function getTestQuestionStatuses({
   return new Map(
     [...statuses].map(([skillId, status]) => [
       skillId,
-      unasked.has(areaOf(skillId) ?? "") && (status === "known" || status === "unknown")
-        ? "unsure"
-        : status,
+      unasked.has(areaOf(skillId) ?? "") && !isOpen(status) ? "unsure" : status,
     ]),
   );
 }

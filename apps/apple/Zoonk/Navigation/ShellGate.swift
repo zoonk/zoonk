@@ -2,6 +2,7 @@ import SwiftUI
 
 enum LearnerAccess {
   case restoring
+  case unavailable
   case visitor
   case sessionEnded
   case loadingGoal
@@ -18,10 +19,14 @@ enum LearnerAccess {
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       self = .restoring
+    case .unavailable:
+      self = .unavailable
+    case .signedOut where requirement == .resolvedSession:
+      self = .allowed
     case .signedOut(let sessionEnded):
       self = sessionEnded ? .sessionEnded : .visitor
     // A restored token reads as signed in while launch validates it.
-    case .restoring, .signedIn, .unavailable:
+    case .restoring, .signedIn:
       guard let summary else {
         self = requirement == .activeGoal ? .loadingGoal : .allowed
         return
@@ -54,6 +59,15 @@ struct ShellGate<Content: View>: View {
       GoalLoading()
     case .allowed:
       content
+    case .unavailable where requirement == .resolvedSession:
+      NavigationStack {
+        AccountUnavailable().closesTask()
+      }
+    case .unavailable:
+      AccountUnavailable()
+        .barTitleAfterHero(String(localized: title))
+    case .restoring where requirement == .resolvedSession:
+      ProgressView()
     case .restoring:
       Color.clear
         .barTitleAfterHero(String(localized: title))
@@ -67,26 +81,38 @@ struct ShellGate<Content: View>: View {
         .barTitleAfterHero(String(localized: title))
     case .noGoal:
       startGoalGate
-        .described(by: description)
         .lonePage()
         .barTitleAfterHero(String(localized: title))
     }
   }
 
+  private var goalDescription: Text {
+    Text(
+      "Tell us what you want to learn, and we’ll plan your lessons until you get there.",
+      tableName: "Navigation",
+      comment: "Explains what starting a goal does, on a page that needs one")
+  }
+
   private var startGoalGate: some View {
-    StateMessage {
-      Label {
-        Text(
-          "Start with a goal", tableName: "Navigation",
-          comment: "Title shown instead of a page that needs a goal, to a learner without one")
-      } icon: {
-        Image(systemName: "target")
+    ZoonkList {
+      Section {
+        PageHeader(title, supporting: goalDescription)
       }
-    } description: {
-      Text(
-        "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-        tableName: "Navigation",
-        comment: "Explains what starting a goal does, on a page that needs one")
+      Section {
+        StopsLine(
+          stops: [
+            .init(.later), .init(.later, kind: .practice), .init(.later, kind: .review),
+            .init(.later, kind: .challenge),
+          ],
+          next: 0,
+          label: Text(
+            "Start with a goal", tableName: "Navigation",
+            comment: "Title shown instead of a page that needs a goal, to a learner without one")
+        )
+        .padding(8)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
     }
     // Main's: the way on is the page's main action, in its bar.
     .bottomBar {
@@ -111,12 +137,7 @@ struct ShellGate<Content: View>: View {
     } content: { _ in
       ZoonkList {
         Section {
-          PageHeader(
-            title,
-            supporting: Text(
-              "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-              tableName: "Navigation",
-              comment: "Explains what starting a goal does, on a page that needs one"))
+          PageHeader(title, supporting: goalDescription)
         }
 
         GoalStartEntry(part: .box, goal: $goal)
@@ -151,7 +172,7 @@ private struct GoalLoading: View {
       PageLoadFailure {
         Label {
           Text(
-            "Your goals didn't load. Try again", tableName: "Navigation",
+            "Your goals didn’t load. Try again", tableName: "Navigation",
             comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
           )
         } icon: {
@@ -161,9 +182,7 @@ private struct GoalLoading: View {
         await learner.summary.refresh()
       }
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     }
   }
 }
@@ -179,7 +198,7 @@ struct SignInGate: View {
       Label {
         sessionEnded
           ? Text(
-            "You've been logged out", tableName: "Navigation",
+            "You’ve been logged out", tableName: "Navigation",
             comment:
               "Title shown instead of a page that needs an account, to someone whose session ended")
           : Text(

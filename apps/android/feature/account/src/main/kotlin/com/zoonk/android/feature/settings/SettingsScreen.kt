@@ -12,33 +12,34 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SignOutResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountAvatar
 import com.zoonk.android.feature.reminders.reminderTime
+import com.zoonk.android.navigation.AccountUnavailableNotice
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
-import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -50,9 +51,12 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
-import com.zoonk.api.models.StudyReminder
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
+
+@Composable
+internal fun <T : Any> Resource<T>.accountSetting(session: SessionState): LoadState<T> =
+    if (session is SessionState.SignedIn) collectShown().value else LoadState.Idle
 
 /**
  * Main's settings hub: the account, then Preferences, Reminders, About you, Memory and Privacy, then Subscription and Help, and
@@ -64,10 +68,6 @@ fun SettingsScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    val learner by app.learnerSummary.summary.collectShown()
-    val reminder by app.reminders.reminder.collectShown()
-    val questions by app.profileQuestions.questions.collectShown()
-    val memory by app.memory.memory.collectShown()
     val signedIn = session as? SessionState.SignedIn
     val account = signedIn?.takeUnless { it.isGuest }?.account?.user
     val open = { route: AppRoute -> navigator.openSettingsPage(route) }
@@ -78,11 +78,11 @@ fun SettingsScreen(
         columnWidth = SETTINGS_COLUMN_WIDTH,
         actions = {
             when {
-                signedIn == null -> {
+                session is SessionState.SignedOut -> {
                     TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
                 }
 
-                signedIn.isGuest -> {
+                signedIn?.isGuest == true -> {
                     TextButton(
                         onClick = { navigator.open(AppRoute.Login) },
                     ) { Text(stringResource(R.string.account_menu_create_account)) }
@@ -90,6 +90,10 @@ fun SettingsScreen(
             }
         },
     ) { padding ->
+        val learner = app.learnerSummary.summary.accountSetting(session)
+        val reminder = app.reminders.reminder.accountSetting(session)
+        val questions = app.profileQuestions.questions.accountSetting(session)
+        val memory = app.memory.memory.accountSetting(session)
         Box(
             modifier =
                 Modifier
@@ -104,7 +108,9 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 PageTitleRow(stringResource(R.string.account_menu_settings), Modifier.padding(horizontal = LIST_ITEM_INSET))
-                if (account != null) {
+                if (session == SessionState.Unavailable) {
+                    AccountUnavailableNotice(app, Modifier.padding(horizontal = LIST_ITEM_INSET), inBar = false)
+                } else if (account != null) {
                     ListRow(
                         headline = {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -148,7 +154,6 @@ fun SettingsScreen(
                             current,
                             R.drawable.ic_notifications,
                             value = reminder.value?.let { { RemindersValue(it.email.on || it.push.on, it.time) } },
-                            spoken = reminder.value?.let { remindersSummary(it) },
                         ),
                         SettingsPage(
                             stringResource(R.string.profile_questions_title),
@@ -163,10 +168,10 @@ fun SettingsScreen(
                             AppRoute.Memory,
                             current,
                             R.drawable.ic_psychology,
-                            value = facts?.let { { Text(formatCount(it), style = MaterialTheme.zoonkType.data) } },
+                            value = facts?.let { { MemoryValue(it) } },
                         ),
                         SettingsPage(stringResource(R.string.settings_privacy), AppRoute.PrivacySettings, current, R.drawable.ic_shield),
-                    ),
+                    ).filter { session.isResolved || it.route == AppRoute.Preferences },
                     open,
                 )
 
@@ -182,7 +187,7 @@ fun SettingsScreen(
                         ),
                         SettingsPage(stringResource(R.string.account_menu_help), AppRoute.Help, current, R.drawable.ic_support),
                         SettingsPage(stringResource(R.string.settings_licenses), AppRoute.Licenses, current, R.drawable.ic_description),
-                    ),
+                    ).filterNot { !session.isResolved && it.route == AppRoute.Subscription },
                     open,
                 )
 
@@ -206,36 +211,30 @@ fun SettingsScreen(
     }
 }
 
-/** The time reminders go out, or that none are on: what TalkBack hears for the switch drawn beside the row. */
-@Composable
-private fun remindersSummary(reminder: StudyReminder): String =
-    if (reminder.email.on || reminder.push.on) reminderTime(reminder.time) else stringResource(R.string.settings_reminders_off)
-
-/** Main's `RemindersValue`: on, its time beside the switch drawn on; off, the switch drawn off. The row opens Reminders. */
 @Composable
 internal fun RemindersValue(
     on: Boolean,
     time: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (on) Text(reminderTime(time), style = MaterialTheme.zoonkType.data)
-        Switch(checked = on, onCheckedChange = null, modifier = Modifier.scale(SWITCH_SCALE).clearAndSetSemantics {})
-    }
+    Text(if (on) reminderTime(time) else stringResource(R.string.settings_reminders_off), style = MaterialTheme.zoonkType.data)
 }
 
-/** Main's `AboutYouValue`: how many About you questions have an answer, as a ring and "4 of 10". */
+@Composable
+internal fun MemoryValue(count: Int) {
+    val saved = pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count)
+    Text(formatCount(count), modifier = Modifier.semantics { contentDescription = saved }, style = MaterialTheme.zoonkType.data)
+}
+
+/** Main's `AboutYouValue`: how many About you questions have an answer, such as "4 of 10". */
 @Composable
 internal fun AboutYouValue(
     answered: Int,
     total: Int,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GoalRing(answered.toFloat() / total, size = 16.dp)
-        Text(
-            stringResource(R.string.settings_about_you_value, formatCount(answered), formatCount(total)),
-            style = MaterialTheme.zoonkType.data,
-        )
-    }
+    Text(
+        stringResource(R.string.settings_about_you_value, formatCount(answered), formatCount(total)),
+        style = MaterialTheme.zoonkType.data,
+    )
 }
 
 @Composable
@@ -249,7 +248,6 @@ internal class SettingsPage(
     @param:DrawableRes val mark: Int,
     val selected: Boolean = current == route,
     val value: (@Composable () -> Unit)? = null,
-    val spoken: String? = null,
 )
 
 /** Main's `SettingsGroup`: its pages with hairlines between them, gone beside the page shown. */
@@ -280,13 +278,10 @@ private fun PageRow(
         modifier = Modifier.semantics { this.selected = page.selected },
         onClick = onClick,
         highlighted = page.selected,
-        stateDescription = page.spoken,
         leading = { MarkIcon(page.mark, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         meta = page.value,
     )
 }
-
-private const val SWITCH_SCALE = 0.7f
 
 private val SETTINGS_PAGES =
     setOf(

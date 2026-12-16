@@ -13,7 +13,7 @@ import {
 } from "../exam-speaking/speaking-contract";
 import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
-import { MAX_CONVERSATION_TURNS, MAX_CONVERSATION_TURN_LENGTH } from "./conversation-turn-limits";
+import { conversationTurnsSchema } from "./conversation-turn-contract";
 import { liveCallCueSchema, liveCallScriptSchema } from "./live-call-script-contract";
 
 const MAX_SDP_LENGTH = 100_000;
@@ -22,26 +22,27 @@ const MAX_PRACTICE_MINUTES = 5;
 const MAX_CALL_MINUTES = 20;
 
 export const PRACTICE_CONVERSATION_MINUTES = [1, 2, 3, MAX_PRACTICE_MINUTES] as const;
-const MAX_SPOKEN_SECONDS = 1260;
+const practiceMinutesSchema = z.union(
+  PRACTICE_CONVERSATION_MINUTES.map((minutes) => z.literal(minutes)),
+);
 
-const speakerSchema = z.enum(["learner", "character"]);
+const MAX_SPOKEN_SECONDS = 1260;
 
 export const speakingMockExamSchema = z.enum(SPEAKING_MOCK_EXAMS).meta({ id: "SpeakingMockExam" });
 
 export type SpeakingMockExam = z.infer<typeof speakingMockExamSchema>;
 
-const conversationTurnSchema = z
-  .object({
-    speaker: speakerSchema,
-    text: z.string().trim().min(1).max(MAX_CONVERSATION_TURN_LENGTH),
-  })
-  .meta({ id: "LanguageConversationTurn" });
+export type ConversationTurn = z.infer<typeof conversationTurnsSchema>[number];
 
-export type ConversationTurn = z.infer<typeof conversationTurnSchema>;
+const hintPairs = z.array(z.object({ meaning: z.string(), phrase: z.string() }));
 
 export const conversationScenarioSchema = z.object({
   character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
   characterBrief: z.string(),
+  hintPairs: z
+    .unknown()
+    .transform((pairs) => hintPairs.safeParse(pairs).data)
+    .optional(),
   hints: z.array(z.string()),
   objectives: z.array(z.object({ description: z.string(), label: z.string() })),
   openingLine: z.string(),
@@ -80,61 +81,53 @@ export type SpeakingCriterion = SpeakingMockFeedback["criteria"][number]["criter
 
 export const languageConversationStartInputSchema = z
   .discriminatedUnion("kind", [
-    z
-      .object({
-        chapterId: uuidSchema().meta({ description: "The unit to practice" }),
-        goalId: uuidSchema()
-          .optional()
-          .meta({ description: "The language goal; the active one when left out" }),
-        kind: z.literal("practice"),
-        minutes: z
-          .union(PRACTICE_CONVERSATION_MINUTES.map((minutes) => z.literal(minutes)))
-          .meta({ description: "How long the call lasts" }),
-      })
-      .strict(),
-    z
-      .object({
-        blockId: uuidSchema().meta({ description: "Today's checkpoint block of a language goal" }),
-        kind: z.literal("checkpoint"),
-      })
-      .strict(),
-    z
-      .object({
-        goalId: uuidSchema().meta({
-          description:
-            "An English goal preparing for IELTS or TOEFL iBT (a language goal, or the exam goal it moved to); the mock follows that exam",
+    z.strictObject({
+      chapterId: uuidSchema().meta({ description: "The unit to practice" }),
+      goalId: uuidSchema()
+        .optional()
+        .meta({ description: "The language goal; the active one when left out" }),
+      kind: z.literal("practice"),
+      minutes: practiceMinutesSchema.meta({ description: "How long the call lasts" }),
+      previewId: uuidSchema().optional(),
+    }),
+    z.strictObject({
+      goalId: uuidSchema(),
+      kind: z.literal("personal"),
+      minutes: practiceMinutesSchema,
+      scenarioId: uuidSchema(),
+    }),
+    z.strictObject({
+      blockId: uuidSchema().meta({ description: "Today's checkpoint block of a language goal" }),
+      kind: z.literal("checkpoint"),
+    }),
+    z.strictObject({
+      goalId: uuidSchema().meta({
+        description:
+          "An English goal preparing for IELTS or TOEFL iBT (a language goal, or the exam goal it moved to); the mock follows that exam",
+      }),
+      kind: z.literal("speakingMock"),
+    }),
+    z.strictObject({
+      goalId: uuidSchema().meta({
+        description:
+          "A goal preparing for DELE, DELF or DALF, a Goethe-Zertifikat or Cambridge English, in that exam's language (`speaking` on the goal's exam or language view)",
+      }),
+      kind: z.literal("examSpeaking"),
+      task: z
+        .string()
+        .min(1)
+        .max(10)
+        .meta({
+          description: "The task's key in the exam's speaking paper (`speaking.tasks[].key`)",
         }),
-        kind: z.literal("speakingMock"),
-      })
-      .strict(),
-    z
-      .object({
-        goalId: uuidSchema().meta({
-          description:
-            "A goal preparing for DELE, DELF or DALF, a Goethe-Zertifikat or Cambridge English, in that exam's language (`speaking` on the goal's exam or language view)",
-        }),
-        kind: z.literal("examSpeaking"),
-        task: z
-          .string()
-          .min(1)
-          .max(10)
-          .meta({
-            description: "The task's key in the exam's speaking paper (`speaking.tasks[].key`)",
-          }),
-      })
-      .strict(),
+    }),
   ])
   .meta({ id: "LanguageConversationStartInput" });
 
 export type LanguageConversationStartInput = z.infer<typeof languageConversationStartInputSchema>;
 
-const conversationTurnsSchema = z
-  .array(conversationTurnSchema)
-  .max(MAX_CONVERSATION_TURNS)
-  .meta({ description: "What was said so far, in order, as the voice model transcribed it" });
-
 export const languageConversationCompletionInputSchema = z
-  .object({
+  .strictObject({
     connectionId: uuidSchema().meta({
       description:
         "The originating connection reservation; preserve it when completing this attempt",
@@ -144,7 +137,6 @@ export const languageConversationCompletionInputSchema = z
     turns: conversationTurnsSchema,
     usedHelp: z.boolean().meta({ description: "The learner used Help" }),
   })
-  .strict()
   .meta({ id: "LanguageConversationCompletionInput" });
 
 export type LanguageConversationCompletionInput = z.infer<
@@ -175,6 +167,7 @@ export const languageConversationViewSchema = z
         description: "The exam task an `examSpeaking` call practices; null for other calls",
       }),
     goalId: uuidSchema().nullable(),
+    hintMeanings: z.array(z.string()).optional(),
     hints: z.array(z.string()),
     id: uuidSchema(),
     kind: z.enum(["practice", "checkpoint", "speakingMock", "examSpeaking"]),
@@ -188,6 +181,10 @@ export const languageConversationViewSchema = z
     minutes: z.int().min(1).max(MAX_CALL_MINUTES),
     objectives: z.array(objectiveViewSchema),
     openingLine: z.string(),
+    planned: z
+      .boolean()
+      .optional()
+      .meta({ description: "A practice call scheduled in a study block" }),
     result: z
       .object({
         brainPower: activityBrainPowerSchema,
@@ -207,6 +204,9 @@ export const languageConversationViewSchema = z
         description:
           "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a plan's mock's block id, an anytime mock's own id); null once it ends, and for any other call",
       }),
+    scenarioId: uuidSchema()
+      .optional()
+      .meta({ description: "The learner's private situation for this call" }),
     situation: z.string(),
     status: z.enum(["ready", "completed"]),
     targetLanguage: z.string(),
@@ -257,7 +257,7 @@ export const languageConversationSetupSchema = z
 export type LanguageConversationSetup = z.infer<typeof languageConversationSetupSchema>;
 
 export const liveCallSdpInputSchema = z
-  .object({
+  .strictObject({
     sdp: z
       .string()
       .min(1)
@@ -284,7 +284,6 @@ export const liveCallSdpInputSchema = z
       .optional()
       .meta({ description: "Everything else in it is ignored: the server owns the configuration" }),
   })
-  .strict()
   .meta({ id: "LiveCallSdpInput" });
 export type LiveCallSdpInput = z.infer<typeof liveCallSdpInputSchema>;
 export const liveCallSdpResponseSchema = z
@@ -292,13 +291,12 @@ export const liveCallSdpResponseSchema = z
   .meta({ id: "LiveCallSdpResponse" });
 
 export const languageConversationObjectiveCheckInputSchema = z
-  .object({
+  .strictObject({
     connectionId: uuidSchema().meta({
       description: "The live connection the learner is talking on",
     }),
     turns: conversationTurnsSchema,
   })
-  .strict()
   .meta({ id: "LanguageConversationObjectiveCheckInput" });
 
 export type LanguageConversationObjectiveCheckInput = z.infer<

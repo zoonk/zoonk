@@ -29,7 +29,7 @@ import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
 import { UsageNoticeScript } from "./usage-notice-script";
-import "../globals.css";
+import "../base.css";
 
 export const ensureStatic = "shell";
 
@@ -79,11 +79,15 @@ export const instant = {
         at: null,
         block: null,
         blockId: null,
+        chapterId: null,
         day: null,
         draft: null,
         error: null,
+        focus: null,
         from: null,
         goal: null,
+        goalId: null,
+        kind: null,
         lesson: null,
         mock: null,
         mockId: null,
@@ -93,6 +97,8 @@ export const instant = {
         period: null,
         plan: null,
         ref: null,
+        review: null,
+        scenarioId: null,
         session: null,
         skill: null,
         status: null,

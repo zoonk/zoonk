@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**W skrócie:** %@"
+            "value" : "**W skrócie:** %@"
           }
         },
         "pt" : {
@@ -726,19 +726,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Najpierw przygotujemy %lld lekcje i wliczymy je do twojej puli bezpłatnych lekcji."
+                  "value" : "Najpierw przygotujemy %lld lekcje i wliczymy je do twojej puli bezpłatnych lekcji."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Najpierw przygotujemy %lld lekcję i wliczymy ją do twojej puli bezpłatnych lekcji."
+                  "value" : "Najpierw przygotujemy %lld lekcję i wliczymy ją do twojej puli bezpłatnych lekcji."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Najpierw przygotujemy %lld lekcji i wliczymy je do twojej puli bezpłatnych lekcji."
+                  "value" : "Najpierw przygotujemy %lld lekcji i wliczymy je do twojej puli bezpłatnych lekcji."
                 }
               }
             }
@@ -1122,7 +1122,7 @@
         }
       }
     },
-    "%lld on the way. You can leave while they're made." : {
+    "%lld on the way. You can leave while they’re made." : {
       "comment" : "How many chapter maps are being made now",
       "localizations" : {
         "de" : {
@@ -1149,13 +1149,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld on the way. You can leave while it's made."
+                  "value" : "%lld on the way. You can leave while it’s made."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld on the way. You can leave while they're made."
+                  "value" : "%lld on the way. You can leave while they’re made."
                 }
               }
             }
@@ -1239,25 +1239,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld mapy. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld mapy. Możesz w tym czasie opuścić stronę."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld mapę. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld mapę. Możesz w tym czasie opuścić stronę."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
                 }
               }
             }
@@ -1395,7 +1395,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa myśli z najważniejszymi zagadnieniami"
+            "value" : "Mapa myśli z najważniejszymi zagadnieniami"
           }
         },
         "pt" : {
@@ -1412,7 +1412,7 @@
         }
       }
     },
-    "About half a minute. You can leave; it'll be here." : {
+    "About half a minute. You can leave; it’ll be here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1453,7 +1453,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
+            "value" : "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
           }
         },
         "pt" : {
@@ -1512,7 +1512,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każda osoba z linkiem może zobaczyć tę mapę. Twój plik pozostaje prywatny."
+            "value" : "Każda osoba z linkiem może zobaczyć tę mapę. Twój plik pozostaje prywatny."
           }
         },
         "pt" : {
@@ -1629,7 +1629,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie tworzenia"
+            "value" : "W trakcie tworzenia"
           }
         },
         "pt" : {
@@ -1983,7 +1983,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem."
+            "value" : "Sprawdź połączenie z internetem."
           }
         },
         "pt" : {
@@ -2176,7 +2176,7 @@
         }
       }
     },
-    "Couldn't remove this map. Try again." : {
+    "Couldn’t remove this map. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2234,7 +2234,7 @@
         }
       }
     },
-    "Couldn't save this map. Try again." : {
+    "Couldn’t save this map. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2937,7 +2937,7 @@
         }
       }
     },
-    "It couldn't be made this time." : {
+    "It couldn’t be made this time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3037,7 +3037,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zniknie z twojej listy. Każdy nadal będzie mógł znaleźć tę mapę."
+            "value" : "Zniknie z twojej listy. Każdy nadal będzie mógł znaleźć tę mapę."
           }
         },
         "pt" : {
@@ -3096,7 +3096,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link przestanie działać. Dodane przez ciebie pliki pozostaną w twojej bibliotece."
+            "value" : "Link przestanie działać. Dodane przez ciebie pliki pozostaną w twojej bibliotece."
           }
         },
         "pt" : {
@@ -3113,7 +3113,7 @@
         }
       }
     },
-    "Its picture had mistakes, so here's the mind map as text." : {
+    "Its picture had mistakes, so here’s the mind map as text." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3154,7 +3154,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu."
+            "value" : "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu."
           }
         },
         "pt" : {
@@ -4354,65 +4354,6 @@
         }
       }
     },
-    "Nothing saved yet" : {
-      "comment" : "The Saved tab before the learner saves a map",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nichts gespeichert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay nada guardado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien d’enregistré pour l’instant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non hai ancora salvato nulla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存したマップはまだありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 저장한 마인드맵이 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nic jeszcze nie zapisano"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada salvo ainda"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz kaydedilmiş bir şey yok"
-          }
-        }
-      }
-    },
     "Only you can see it" : {
       "comment" : "Under a mind map in the learner's list made from their own material: only they can open it.",
       "localizations" : {
@@ -5100,7 +5041,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych map: %@"
+            "value" : "Usuń z zapisanych map: %@"
           }
         },
         "pt" : {
@@ -5159,7 +5100,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych"
+            "value" : "Usuń z zapisanych"
           }
         },
         "pt" : {
@@ -6040,7 +5981,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ucz się z map"
+            "value" : "Ucz się z map"
           }
         },
         "pt" : {
@@ -6053,65 +5994,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haritaları öğren"
-          }
-        }
-      }
-    },
-    "Tap the bookmark on a map to keep it here." : {
-      "comment" : "The Saved tab before the learner saves a map",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf das Lesezeichen einer Mindmap, um sie hier zu speichern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca el marcador de un mapa para guardarlo aquí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur le signet d’une carte pour la garder ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca il segnalibro su una mappa per salvarla qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マップのブックマークをタップすると、ここに保存できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마인드맵의 북마크를 눌러 여기에 저장하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aby zapisać tu mapę, stuknij na niej ikonę zakładki."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para guardar um mapa aqui, toque no ícone de salvar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun."
           }
         }
       }
@@ -6292,7 +6174,7 @@
         }
       }
     },
-    "The mind map couldn't be made this time." : {
+    "The mind map couldn’t be made this time." : {
       "comment" : "Shown when a chapter has no map to show",
       "localizations" : {
         "de" : {
@@ -6351,7 +6233,7 @@
         }
       }
     },
-    "This map isn't available anymore." : {
+    "This map isn’t available anymore." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6409,7 +6291,7 @@
         }
       }
     },
-    "This takes a few minutes. You can leave; it'll be here." : {
+    "This takes a few minutes. You can leave; it’ll be here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6450,7 +6332,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
+            "value" : "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
           }
         },
         "pt" : {
@@ -6821,7 +6703,66 @@
         }
       }
     },
-    "We can't make a map of that" : {
+    "Use the bookmark on a map to keep it here." : {
+      "comment" : "The Saved tab before the learner saves a map",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichere eine Mindmap hier mit dem Lesezeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el marcador de un mapa para guardarlo aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une carte mentale à tes favoris pour la retrouver ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa il segnalibro su una mappa per conservarla qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マップのブックマークを使うと、ここに保存できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도를 여기에 저장하려면 지도에서 북마크를 사용하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj zakładki na mapie, aby zachować ją tutaj."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o ícone de salvar no mapa para deixá-lo aqui."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haritayı burada tutmak için yer imi simgesini kullan."
+          }
+        }
+      }
+    },
+    "We can’t make a map of that" : {
       "comment" : "Title when the learner's words can't become a mind map",
       "localizations" : {
         "de" : {
@@ -6880,7 +6821,7 @@
         }
       }
     },
-    "We couldn't delete this map. Try again." : {
+    "We couldn’t delete this map. Try again." : {
       "comment" : "Deleting the learner's map failed",
       "localizations" : {
         "de" : {
@@ -6939,7 +6880,7 @@
         }
       }
     },
-    "We couldn't make this map" : {
+    "We couldn’t make this map" : {
       "comment" : "Title when making a mind map failed",
       "localizations" : {
         "de" : {
@@ -6998,7 +6939,7 @@
         }
       }
     },
-    "We couldn't reach the server." : {
+    "We couldn’t reach the server." : {
       "comment" : "A map that failed to load",
       "localizations" : {
         "de" : {
@@ -7040,7 +6981,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się połączyć z serwerem."
+            "value" : "Nie udało się połączyć z serwerem."
           }
         },
         "pt" : {
@@ -7057,7 +6998,7 @@
         }
       }
     },
-    "We couldn't reach the server. Check your connection." : {
+    "We couldn’t reach the server. Check your connection." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7098,7 +7039,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
+            "value" : "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
           }
         },
         "pt" : {
@@ -7115,7 +7056,7 @@
         }
       }
     },
-    "We couldn't share this map. Try again." : {
+    "We couldn’t share this map. Try again." : {
       "comment" : "Making a private map's link failed",
       "localizations" : {
         "de" : {
@@ -7174,7 +7115,7 @@
         }
       }
     },
-    "We couldn't start your map. Try again." : {
+    "We couldn’t start your map. Try again." : {
       "comment" : "Under the mind map maker box when the request didn't reach the server",
       "localizations" : {
         "de" : {
@@ -7233,7 +7174,7 @@
         }
       }
     },
-    "We couldn't stop sharing. Try again." : {
+    "We couldn’t stop sharing. Try again." : {
       "comment" : "Stopping a map's link failed",
       "localizations" : {
         "de" : {
@@ -7292,7 +7233,7 @@
         }
       }
     },
-    "We haven't drawn this one yet" : {
+    "We haven’t drawn this one yet" : {
       "comment" : "Title when the learner's maps are used up and no map like theirs exists yet",
       "localizations" : {
         "de" : {
@@ -7392,7 +7333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przygotowujemy lekcje, a potem mapę myśli…"
+            "value" : "Przygotowujemy lekcje, a potem mapę myśli…"
           }
         },
         "pt" : {
@@ -7582,7 +7523,7 @@
         }
       }
     },
-    "You've made all the maps you can without an account." : {
+    "You’ve made all the maps you can without an account." : {
       "comment" : "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.",
       "localizations" : {
         "de" : {
@@ -7641,7 +7582,7 @@
         }
       }
     },
-    "You've used your mind maps. Subscribe to make this one now." : {
+    "You’ve used your mind maps. Subscribe to make this one now." : {
       "comment" : "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.",
       "localizations" : {
         "de" : {
@@ -7759,7 +7700,7 @@
         }
       }
     },
-    "Your plan's chapters show here once they're ready, each with its mind map." : {
+    "Your plan’s chapters show here once they’re ready, each with its mind map." : {
       "comment" : "Why the mind maps page has no chapters yet",
       "localizations" : {
         "de" : {
@@ -7801,7 +7742,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy rozdziały z twojego planu będą gotowe, pojawią się tutaj wraz ze swoimi mapami myśli."
+            "value" : "Gdy rozdziały z twojego planu będą gotowe, pojawią się tutaj wraz ze swoimi mapami myśli."
           }
         },
         "pt" : {
@@ -7877,7 +7818,7 @@
         }
       }
     },
-    "The file this map came from isn't in your library anymore. Add it again to make the map." : {
+    "The file this map came from isn’t in your library anymore. Add it again to make the map." : {
       "comment" : "Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words.",
       "localizations" : {
         "de" : {
@@ -7919,7 +7860,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
+            "value" : "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
           }
         },
         "pt" : {

@@ -15,6 +15,12 @@ data class MatchSpot(
 ) {
     /** Its place on a board of [count] cards a side, the left column first, as its number key counts ([MatchNumberKeys]). */
     fun place(count: Int): Int = if (side == MatchSide.Left) index else count + index
+
+    fun partnerInRows(rows: List<Pair<Int, Int>>?): Int? =
+        when (side) {
+            MatchSide.Left -> rows?.firstOrNull { it.first == index }?.second
+            MatchSide.Right -> rows?.firstOrNull { it.second == index }?.first
+        }
 }
 
 /**

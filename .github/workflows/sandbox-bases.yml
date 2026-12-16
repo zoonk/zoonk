@@ -6,6 +6,12 @@ name: Code Runner Bases
 # passed once isn't checked again, so a run without recipe changes only looks the bases up.
 # `sandbox-run-error.unit.test.ts` covers each language's error parsing without a fork.
 #
+# After a push to `main` it removes the bases and leftover forks nothing can fork any more
+# (`sandbox:prune`): a base is kept while production, the three releases before it, a newer release
+# tag, a `main` commit since production, staging or an open PR's head names it. A base's snapshot
+# never expires (`snapshotExpiration: 0`) and is billed until deleted, so each recipe change would
+# otherwise add one per language for good.
+#
 # On any PR that touches the code runner, whatever branch it targets (a stacked PR included), so a
 # broken recipe fails before merge and a preview of that PR forks bases that exist; and from `ci.yml` on every push to `main` and on tags, so a release's
 # required CI covers the bases it forks.
@@ -20,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
@@ -41,7 +48,11 @@ jobs:
       VERCEL_PROJECT_ID_API: ${{ vars.VERCEL_PROJECT_ID_API }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
+      # The prune reads `main`'s history since production; without blobs it's a few MB.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -54,3 +65,11 @@ jobs:
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Build and check new code runner bases
         run: pnpm --filter @zoonk/core sandbox:build
+      # Queued with the builds, so it never removes a base one is building. A failed prune leaves
+      # CI green, since a release must never wait on it, and the next push to `main` retries it.
+      - name: Remove bases nothing can fork any more
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm --filter @zoonk/core sandbox:prune

@@ -11,17 +11,17 @@
   "activities_chart_description": "8b9756aa3fe27b62186ed9118eb325c57593bb60cb98e43ef0ad65b23fbaa4e2",
   "activities_chart_span": "c6893f1684024303131c96088d3469467bf7f79c2adc6bf8cca3b4ebd1d82d62",
   "activities_chart_spans": "5b398d2bbb2b525065212ad8200b908a5d4bc50fe148387fae67f11315fd7460",
-  "activities_correct_answer": "0b9f3cec4f7af6fba38736136b0fb6121690b29b855436ce9f42acb294284021",
-  "activities_dialogue_best_reply": "33351b7636a8b366645a9a4ef705ad130daeeb02df70a20abb14926490769e1f",
+  "activities_correct_answer": "4d791641dfe5f44874484e8c9159934dfa65fa5271649f726926d0fe292ac8fa",
+  "activities_dialogue_best_reply": "4946aab13a572b27e134b8ae55c6dd4e2ffe47cb5b75286e59a03de03e4e5be3",
   "activities_dialogue_conversation": "f348b6ff27eb0806505c46719a1438ad18c5a6acaedcbab05ccd8ce9c1a234dd",
   "activities_dialogue_hear_best": "c797ab949bccd19c48a0b0edf556ef519994055b8ee265d90425d1eedbe75a09",
   "activities_dialogue_hear_line": "cb030800714dcb12d0f0368ae733656d8433aa4226c39863b431a8d01b25204a",
   "activities_dialogue_they_say": "90d87863106b7a1bc011ff25746c9d283abdfca08d0f4902abd52333a5c8fbf8",
   "activities_dialogue_you_said": "73f5a25a384608ef96bf7c51c267cd1c08574f74214922ea8cac23ba0fb583b8",
   "activities_dialogue_your_reply": "c5deecf63aa4e8fb3691780330b968dd0810edbcb92b75dc81abe41b5850afe7",
-  "activities_find_error_ai_answer": "698afdc921b5a06073bb6433a970612aca46b1e2e0df2f1caaab5ee1375908d1",
+  "activities_find_error_ai_answer": "0c6103151aed069b57e347d5a8706ab457b4481202a381467a0d91a024d66507",
   "activities_find_error_ai_asked": "08967de7ad0102a4f8c76cb933b257ffaea056cf72dfcf50ac76249af4c3b8bc",
-  "activities_find_error_ai_note": "7b5a470fd0537c1283e275a3ac4ee260a50eff2707174bb050ca190dcb2066b1",
+  "activities_find_error_ai_note": "e5f19b41230978e395f4cfc063b198eb458092a103e8fb86ecc0fe991bbc1418",
   "activities_find_error_problem": "b295afed68c59fcd2a390a004e745cc35238747b24a1fa200f46d4cc2887075c",
   "activities_find_error_step": "97061d43f48baff666b48deaeb554c711532fbf4ad568b489df78c71744a6dda",
   "activities_find_error_the_wrong_step": "5d12f79255dd4edbc00008229ac7dfee2cb109b17a7c0a5dc13b3751c96018c8",
@@ -29,7 +29,7 @@
   "activities_find_error_wrong_step": "64ee155361ab7f0214f7e669ee97e3b498da809417d6f2c8513818706601eb20",
   "activities_find_error_your_pick": "bceed6cee56b4ee1ebf96862508ddb5dc291e10fda7c0c91a78a1df429c331ea",
   "activities_guess_close": "b2004a1cc5d9ee2f40213e3b77fa513331fe4b45a81a07e61433f72b9e7f3781",
-  "activities_guess_drag": "c91ac92813a125223fdf712b903638916a1ede052a5ff0640215f1f9361acc68",
+  "activities_guess_drag": "10b0e3a556c5f43b3001089863477a00136cd9f5aa464ff863b5a6c36eccf504",
   "activities_guess_none": "c460158a14631be729da5c8337276617e129cb4721f0dc2ecdfa94a02d7bf686",
   "activities_guess_off_by": "a556685954a9af459e93dcb1e0a7939fc8ba41f36f421604a1e3e08a97bcde47",
   "activities_guess_real_value": "ffdc542a873aa9eac5237c6cd75fbbcccf06e1d2385d7401190c96cb99f0b5b3",
@@ -43,8 +43,8 @@
   "activities_pattern_endings": "5f040783c4daec8c2f0a899fce17fb210e4213da25fe08328ea3cdadf4ca2188",
   "activities_pattern_which_ending": "f834917a7f3f00d949292623ff31b2a6411bfe282942536a437edeabe437eedb",
   "activities_solver_first_pick": "53945965ba6c3a9a8d1aa0567652795aeeb2b858ab0f28b1151b6e8fde5ab147",
-  "activities_solver_not_quite": "c3913b282c937811b9492ebe86325a71bec1f311d6a1d5a5fa8d4eb0718ca98e",
-  "activities_solver_right": "3d01da34bf6ce08fea97720457849d193e3bbfd5679ead2722f8a83726d18105",
+  "activities_solver_not_quite": "4ea5e20507ac21f783ee5e62507c28f6bf406c9a661a14bff6f6ed105b467044",
+  "activities_solver_right": "9ae80b40091ad0a2a7b9762c775dc93dc92fc7af3736078a34e0bfcaf7d837b8",
   "activities_solver_step_of": "13cba330bedc5f9897bd4a8da5f45e049cd2a18b0c9c70cc5b9481677b015eb0",
   "activities_solver_steps": "8a91a9ca9fbc7109f317b055600da075c76f3a4b07c2ad1e214a035d699f98f8",
   "activities_sortable_dropped": "4fb402dce5cb9c46f3c7eb7ee655a81c486cdfaece8551b3adfeb579b5697052",
@@ -53,7 +53,7 @@
   "activities_sortable_over": "dce472046eb5b53aa5539d0901ee69082018d8281c641e5a42f58f7b59d920e8",
   "activities_sortable_picked_up": "b83e511d51993d8bd8aa828ac22a4e25ca4d221a7f0b3955664e5b06b872f1f8",
   "activities_sortable_stopped": "503f6d3201f833a567a0c6bac19b10907043224087c626751896bd1461aa2371",
-  "activities_your_answer": "126105bab445a2e11323d9dd419efc1004b990935d0f5d2dc654b8c2bcd00343"
+  "activities_your_answer": "3e0b9198e40e5d782dd59c1b3525e46dc4e4bd3fae6a683e42bb3b8030e6cdac"
 }
 -->
 <resources>
@@ -64,7 +64,7 @@
     <string name="activities_guess_scale">Una scala da %1$s a %2$s.</string>
     <string name="activities_guess_scale_revealed">Una scala da %1$s a %2$s. Il valore reale è %3$s.</string>
     <string name="activities_guess_real_value">Valore reale: %1$s</string>
-    <string name="activities_guess_drag">Trascina per fare una stima</string>
+    <string name="activities_guess_drag">Sposta il cursore per indovinare</string>
     <string name="activities_guess_yours">La tua stima: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">La tua stima</string>
@@ -97,21 +97,21 @@
     <string name="activities_solver_steps">Passaggi</string>
     <string name="activities_solver_step_of">Passaggio %1$d di %2$d.</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_solver_not_quite">Non proprio:</string>
-    <string name="activities_solver_right">Corretto:</string>
+    <string name="activities_solver_not_quite">Non proprio: %1$s</string>
+    <string name="activities_solver_right">Corretto: %1$s</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">La tua prima scelta: %1$s</string>
     <string name="activities_pattern_which_ending">Quale desinenza si usa con %1$s?</string>
     <string name="activities_pattern_endings">Desinenze per %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, scegli la desinenza</string>
-    <string name="activities_correct_answer">Risposta corretta:</string>
-    <string name="activities_your_answer">La tua risposta:</string>
+    <string name="activities_correct_answer">Risposta corretta: %1$s</string>
+    <string name="activities_your_answer">La tua risposta: %1$s</string>
     <string name="activities_dialogue_conversation">La conversazione fin qui</string>
     <string name="activities_dialogue_they_say">L’altra persona dice:</string>
     <string name="activities_dialogue_you_said">Hai detto:</string>
     <string name="activities_dialogue_hear_line">Ascolta questa battuta</string>
     <string name="activities_dialogue_hear_best">Ascolta la risposta migliore</string>
-    <string name="activities_dialogue_best_reply">Risposta migliore:</string>
+    <string name="activities_dialogue_best_reply">Risposta migliore: %1$s</string>
     <string name="activities_dialogue_your_reply">La tua risposta</string>
     <string name="activities_sortable_picked_up">Hai sollevato %1$s dalla posizione %2$d.</string>
     <string name="activities_sortable_over">%1$s è sopra la posizione %2$d.</string>

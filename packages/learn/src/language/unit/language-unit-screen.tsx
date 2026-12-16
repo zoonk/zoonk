@@ -12,7 +12,6 @@ import { ListGroup, ListRowIcon } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { type TestOutStart, TestOutStartRow } from "../../_components/test-out-start-link";
 import { type AreaPracticeOutcome } from "../../_utils/use-practice-run";
-import { type CallStartOutcome } from "../conversation/use-call-start";
 import { PracticeConversation } from "./practice-conversation";
 import { UnitBar, UnitBottomBar, UnitHeader } from "./unit-header";
 import { UnitMistakes } from "./unit-mistakes";
@@ -20,13 +19,15 @@ import { UnitPracticeRows } from "./unit-rows";
 import { UnitGrammarTips, UnitObjectives, UnitWords } from "./unit-sections";
 
 type LanguageUnitActions = {
+  changeLessons?: (quote: string) => Promise<boolean>;
   practice: () => Promise<AreaPracticeOutcome>;
-  startConversation: (minutes: number) => Promise<CallStartOutcome>;
+
   startTestOut: () => Promise<TestOutStart>;
 };
 
 type LanguageUnitHrefs = {
   back: string;
+  call: string;
   lesson: (lessonId: string) => string;
   pattern: (patternId: string) => string;
   pronunciation: string;
@@ -125,10 +126,7 @@ function UnitPractice({
       </PageSectionHeader>
 
       <ListGroup>
-        <PracticeConversation
-          conversation={unit.conversation}
-          onStart={actions.startConversation}
-        />
+        <PracticeConversation conversation={unit.conversation} href={hrefs.call} />
         {unit.canTestOut && (
           <TestOutStartRow scope="unit" title={unit.unit.title} onStart={actions.startTestOut} />
         )}
@@ -191,7 +189,14 @@ export function LanguageUnitScreen({
 
       <DetailContent>
         {unit.lessons.length > 0 && (
-          <LessonList lessonHref={hrefs.lesson} lessons={unit.lessons} upNext={upNext} />
+          <LessonList
+            change={unit.lessonChange}
+            onChange={actions.changeLessons}
+            unit
+            lessonHref={hrefs.lesson}
+            lessons={unit.lessons}
+            upNext={upNext}
+          />
         )}
         <UnitObjectives view={unit} />
       </DetailContent>

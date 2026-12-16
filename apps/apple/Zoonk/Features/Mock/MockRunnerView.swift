@@ -89,7 +89,7 @@ struct MockRunnerView: View {
         verbatim: [
           MockSectionCounts(run: run).leftOpen,
           String(
-            localized: "After this, your answers can't change.", table: "Mock",
+            localized: "After this, your answers can’t change.", table: "Mock",
             comment: "Handing in is final"),
         ].joinedSentences()
       )
@@ -121,7 +121,10 @@ struct MockRunnerView: View {
   }
 
   private func spread(_ question: MockQuestion) -> some View {
-    QuestionSpread(readableWidth: 720, spacing: 16, note: run.barNote) {
+    QuestionSpread(
+      readableWidth: 720, spacing: 16, hasPassage: question.practice?.hasPassage == true,
+      note: run.barNote
+    ) {
       progress
     } stimulus: {
       MockQuestionMeta(run: run, view: view, question: question)
@@ -224,7 +227,10 @@ private struct MockQuestionMeta: View {
 
   var body: some View {
     AccessibilityStack {
-      if writtenTestPlace != nil, let area = question.area {
+      if question.format == .essay {
+        let area =
+          question.writing?.part ?? question.area
+          ?? String(localized: "Written part", table: "Mock")
         Chip(Text(verbatim: [MockLabels.title(number: view.number), area].joinedFacts()))
       } else if let area = question.area {
         Chip(Text(area))
@@ -235,11 +241,7 @@ private struct MockQuestionMeta: View {
         Text(
           "\(String(place.number)) of \(String(place.total))", tableName: "Mock",
           comment: "A written test question's place, like '1 of 2'")
-      } else if question.format == .essay {
-        if view.shape?.kind != .written {
-          Text("Written part", tableName: "Mock", comment: "A full mock's essay part")
-        }
-      } else {
+      } else if question.format != .essay {
         let place = sectionPlace
         Text("\(place.number) of \(place.total)", tableName: "Mock", comment: "Question place")
           .monospacedDigit()
@@ -263,14 +265,8 @@ private struct MockQuestionMeta: View {
   }
 
   private var accessibilityPlace: Text {
-    if let place = writtenTestPlace {
-      return Text("Question \(String(place.number)) of \(String(place.total))", tableName: "Mock")
-    }
-
     if question.format == .essay {
-      return question.area.map {
-        Text("Written part\u{00A0}· \($0)", tableName: "Mock", comment: "An essay's place")
-      } ?? Text("Written part", tableName: "Mock", comment: "A full mock's essay part")
+      return Text(verbatim: MockLabels.writtenPlace(question.writing, area: question.area))
     }
 
     let place = sectionPlace
@@ -295,9 +291,11 @@ private struct MockQuestionCard: View {
     let isLocked = run.timeUp || run.pending || !run.moves.canChange(run.position)
 
     if let practice = question.practice {
+      let allowsBlank =
+        view.scoring == .net && question.format == .trueFalse && !run.moves.mustAnswer
       let asked = PracticeQuestionView(
         question: practice, labels: view.trueFalseLabels,
-        allowsBlank: view.scoring == .net && question.format == .trueFalse, result: nil,
+        allowsBlank: allowsBlank,
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
         askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
         draft: run.answerBinding(for: question))
@@ -506,11 +504,11 @@ private struct MovesNote: View {
           comment: "A forward-only section's review")
       } else if moves.forwardOnly, moves.mustAnswer {
         Text(
-          "Answer each question to move on. You can't go back to it.", tableName: "Mock",
+          "Answer each question to move on. You can’t go back to it.", tableName: "Mock",
           comment: "A forward-only section that asks for an answer")
       } else if moves.forwardOnly {
         Text(
-          "You can't go back to a question once you move on.", tableName: "Mock",
+          "You can’t go back to a question once you move on.", tableName: "Mock",
           comment: "A forward-only section")
       } else if moves.mustAnswer {
         Text("Answer each question to move on.", tableName: "Mock", comment: "Answers required")
@@ -604,7 +602,7 @@ struct MockSectionCounts {
     if blank > 0, unsure > 0 {
       parts.append(
         String(
-          localized: "\(blank) questions are blank and you're not sure of \(unsure).",
+          localized: "\(blank) questions are blank and you’re not sure of \(unsure).",
           table: "Mock",
           locale: .appLanguage,
           comment:
@@ -621,7 +619,7 @@ struct MockSectionCounts {
     } else if unsure > 0 {
       parts.append(
         String(
-          localized: "You're not sure of \(unsure) answers.", table: "Mock",
+          localized: "You’re not sure of \(unsure) answers.", table: "Mock",
           locale: .appLanguage,
           comment:
             "Before handing in a mock exam: how many of its questions are blank, or marked with the \"Not sure\" button."
@@ -632,7 +630,7 @@ struct MockSectionCounts {
     if blank == 0, unsure == 0, total > essays {
       parts.append(
         String(
-          localized: "Every question is answered.", table: "Mock",
+          localized: "All questions answered", table: "Mock",
           comment: "Nothing left open when handing in"))
     }
 
@@ -691,7 +689,6 @@ private struct MockAnswerSheet: View {
             .monospacedDigit()
             .foregroundStyle(.mutedForeground)
         }
-        .listRowBackground(Color.clear)
       }
 
       Section {
@@ -719,7 +716,19 @@ private struct MockAnswerSheet: View {
               case .done:
                 Text("Handed in", tableName: "Mock", comment: "A section handed in")
               case .current, .upcoming:
-                Text(MockLabels.duration(minutes: section.minutes)).monospacedDigit()
+                let counts = section.status == .current ? MockSectionCounts(run: run) : nil
+                let answered = counts?.answered ?? 0
+                let total = counts?.total ?? (section.questions + section.essays)
+                Text(
+                  String(
+                    localized: "\(answered) of \(total)", table: "Mock", locale: .appLanguage,
+                    comment: "Answered questions of a section's total")
+                )
+                .monospacedDigit()
+                .accessibilityLabel(
+                  String(
+                    localized: "\(answered) of \(total) answered", table: "Practice",
+                    locale: .appLanguage))
               }
             } label: {
               Text(MockLabels.sectionTitle(section))
@@ -732,31 +741,31 @@ private struct MockAnswerSheet: View {
       }
     }
     .safeAreaBar(edge: .bottom) {
-      BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
-        Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")
+      if !isBeside || run.position < run.questions.count - 1 {
+        BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
+          Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.large)
+        .buttonSizing(.flexible)
+        .disabled(
+          run.busy != .submit
+            && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
+        )
+        .scenePadding(.horizontal)
+        .padding(.vertical, 10)
       }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
-      .disabled(
-        run.busy != .submit
-          && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
-      )
-      .scenePadding(.horizontal)
-      .padding(.vertical, 10)
     }
   }
 
   private func row(_ question: MockQuestion, at index: Int) -> some View {
     let draft = run.drafts[question.itemId]
 
-    let writtenNumber = run.writtenTestPlace(of: question)?.number
-
     return MockSheetRow(
-      name: question.format == .essay && writtenNumber == nil
-        ? String(localized: "Written part", table: "Mock", comment: "A full mock's essay part")
+      name: question.format == .essay
+        ? MockLabels.writtenPlace(question.writing, area: question.area)
         : String(
-          localized: "Question \(writtenNumber ?? question.number)", table: "Mock",
+          localized: "Question \(question.number)", table: "Mock",
           locale: .appLanguage,
           comment: "A question by number"),
       answered: run.isCountedAsAnswered(question.itemId),
@@ -771,11 +780,8 @@ private struct MockAnswerSheet: View {
 
 extension MockRun {
   func writtenTestPlace(of question: MockQuestion) -> (number: Int, total: Int)? {
-    guard question.format == .essay, let total = current?.questionTotal,
-      total > 1, question.number <= total
-    else { return nil }
-
-    return (question.number, total)
+    guard let place = question.writing?.place, place.total > 1 else { return nil }
+    return (place.number, place.total)
   }
 }
 

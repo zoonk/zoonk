@@ -32,7 +32,8 @@ const CARD_ACTIONS: Parameters<typeof getTutorCards>[0] = {
     getGoalRegion: () => null,
     getHomeCountry: () => null,
     hrefs: {
-      chooseFocus: "#",
+      call: () => "#",
+      chooseFocus: () => "#",
       chooseMock: "#",
       course: () => "#",
       logbook: "#",
@@ -46,7 +47,7 @@ const CARD_ACTIONS: Parameters<typeof getTutorCards>[0] = {
     setGoalContentCountry: () => Promise.resolve(false),
     setGoalRegion: () => Promise.resolve(false),
     setHomeCountry: () => Promise.resolve(false),
-    startConversation: () => Promise.resolve(false),
+
     startTestOut: () => Promise.resolve({ status: "failed" as const }),
   },
 };

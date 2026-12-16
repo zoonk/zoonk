@@ -387,7 +387,7 @@ const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
       title: "A queda da monarquia na França",
     },
     id: "pt-chapter-same-scope",
-    reuse: true,
+    reuse: false,
     subject: {
       item: {
         description: "Causas, fases e consequências da revolução de 1789",

@@ -11,12 +11,16 @@ class AppLinkTest {
         assertNull(AppLink.parse("/learn/lesson-1?goal=g&day=2026-09-30&ref=lesson:l1"))
     }
 
+    private val goal = "0b3c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
+    private val chapter = "d0000000-0000-4000-8000-000000000001"
+
     private val mainPages: List<Pair<String, AppRoute>> =
         listOf(
             "/" to AppRoute.Today,
             "/today" to AppRoute.Today,
             "/plan" to AppRoute.Plan(),
             "/plan?focus=choose" to AppRoute.Plan(focus = "choose"),
+            "/plan?focus=choose&goal=goal-1" to AppRoute.Plan(focus = "choose", focusGoalId = "goal-1"),
             "/buddy" to AppRoute.Buddy(),
             "/buddy?ask=What%20is%20osmosis%3F" to AppRoute.Buddy(ask = "What is osmosis?"),
             "/plan/biology" to AppRoute.Subject("biology"),
@@ -39,6 +43,11 @@ class AppLinkTest {
             "/certificates" to AppRoute.Certificates,
             "/c/K7QF2M9XHD4P" to AppRoute.Certificate("K7QF2M9XHD4P"),
             "/speaking" to AppRoute.Speaking(),
+            "/speaking#calls" to AppRoute.Speaking(history = true),
+            "/call?kind=practice&chapterId=$chapter" to AppRoute.Call("practice", chapterId = chapter),
+            "/call?kind=personal&goalId=$goal" to AppRoute.Call("personal", goal),
+            "/call?kind=examSpeaking&goalId=$goal&task=2" to AppRoute.Call("examSpeaking", goal, task = "2"),
+            "/call?kind=speakingMock&goalId=$goal" to AppRoute.Call("speakingMock", goal),
             "/speaking?task=2" to AppRoute.Speaking(task = "2"),
             "/buddy/earlier-questions?cursor=old" to AppRoute.Buddy(),
             "/buddy/new" to AppRoute.Buddy(startsNew = true),
@@ -206,15 +215,14 @@ class AppLinkTest {
 
     @Test
     fun webPagesOpenInTheAppsLanguage() {
-        assertEquals("https://www.zoonk.com/privacy", AppLink.webUrl(AppRoute.Privacy, "en"))
+        assertEquals("https://www.zoonk.com/en/privacy", AppLink.webUrl(AppRoute.Privacy, "en"))
         assertEquals("https://www.zoonk.com/pt/terms", AppLink.webUrl(AppRoute.Terms, "pt"))
-        assertEquals("https://www.zoonk.com/blog", AppLink.webUrl(AppRoute.Blog, "ar"))
+        assertEquals("https://www.zoonk.com/terms", AppLink.webUrl(AppRoute.Terms, "ar"))
+        assertEquals("https://blog.zoonk.com", AppLink.webUrl(AppRoute.Blog, "en"))
     }
 
     @Test
-    fun anyPageOfMainHasItsUrlInTheAppsLanguage() {
-        assertEquals("https://www.zoonk.com/plan-link/abc", AppLink.webUrl("/plan-link/abc", "en"))
-        assertEquals("https://www.zoonk.com/pt/plan-link/abc", AppLink.webUrl("/plan-link/abc", "pt"))
-        assertEquals("https://www.zoonk.com/plan-link/abc", AppLink.webUrl("/plan-link/abc", "ar"))
+    fun sharedLinksLeaveTheLanguageToTheReader() {
+        assertEquals("https://www.zoonk.com/plan-link/abc", AppLink.shareUrl("/plan-link/abc"))
     }
 }

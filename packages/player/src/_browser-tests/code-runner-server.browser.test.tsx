@@ -46,7 +46,14 @@ const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
+  routes: {
+    buddy: "/buddy",
+    journey: "/plan",
+    signUp: "/login",
+    speaking: "/speaking",
+    today: "/",
+    upgrade: "/plus",
+  },
 };
 
 function openJava(runCode: RunCode, content: ActivityContentFor<"codeRunner"> = javaRunner) {
@@ -237,7 +244,7 @@ describe("a code runner in a language our servers run", () => {
 
     await runButton().click();
 
-    await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
+    await expect.element(page.getByText("We couldn’t run your code.")).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
 

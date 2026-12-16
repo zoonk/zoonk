@@ -16,6 +16,7 @@ const ADAPTERS: LearnAdapters = {
     buddy: "/buddy",
     journey: "/plan",
     signUp: "/login",
+    speaking: "/speaking",
     today: "/today",
     upgrade: "/plus",
   },

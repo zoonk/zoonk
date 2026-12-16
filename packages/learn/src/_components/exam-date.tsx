@@ -103,16 +103,19 @@ export function ExamDateReadout({
 
   return (
     <span
-      className={cn("flex shrink-0 items-baseline gap-1.5", className)}
+      className={cn("flex max-w-full items-baseline gap-1.5", className)}
       data-estimated={estimated || undefined}
       data-slot="exam-date"
     >
-      <FlagIcon aria-hidden="true" className="text-muted-foreground size-3.5 self-center" />
+      <FlagIcon
+        aria-hidden="true"
+        className="text-muted-foreground size-3.5 shrink-0 self-center"
+      />
       <span className="sr-only">{examDateText({ date, estimated, namedMonth })}</span>
       <span
         aria-hidden="true"
         className={cn(
-          "text-readout flex items-baseline gap-1.5 text-2xl leading-none whitespace-nowrap",
+          "text-readout flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-2xl leading-none",
           estimated && "text-muted-foreground",
         )}
       >

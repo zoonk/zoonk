@@ -1,7 +1,7 @@
 "use client";
 
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
-import { BusyIcon } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { Play, Square } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -63,7 +63,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
 
       {failed && (
         <p className="text-muted-foreground text-sm">
-          {t("The music couldn't load. Check your connection and try again.")}
+          {t("The music couldn’t load. Check your connection and try again.")}
         </p>
       )}
 
@@ -75,22 +75,22 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
+        <Button
           aria-label={playback.isPlaying ? t("Stop") : t("Play the melody")}
-          className="bg-background text-foreground border-input focus-visible:ring-ring/50 flex size-11 shrink-0 items-center justify-center rounded-full border outline-none select-none focus-visible:ring-[3px] disabled:opacity-50"
+          className="keep-touch-size"
           disabled={!tune}
           onClick={playback.isPlaying ? playback.stop : playback.play}
           onKeyDown={keepArrowKeys}
+          size="icon-lg"
           type="button"
+          variant="outline"
         >
-          <BusyIcon>
-            {playback.isPlaying ? (
-              <Square aria-hidden="true" className="size-4 fill-current" />
-            ) : (
-              <Play aria-hidden="true" className="size-5 translate-x-px fill-current" />
-            )}
-          </BusyIcon>
-        </button>
+          {playback.isPlaying ? (
+            <Square aria-hidden="true" className="size-4 fill-current" />
+          ) : (
+            <Play aria-hidden="true" className="size-5 translate-x-px fill-current" />
+          )}
+        </Button>
 
         <div className="flex min-w-16 flex-1 flex-col gap-1.5">
           <div aria-hidden="true" className="bg-surface-3 h-1.5 overflow-hidden rounded-full">

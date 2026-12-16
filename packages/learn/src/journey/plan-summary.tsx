@@ -1,7 +1,6 @@
 "use client";
 
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PauseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -14,13 +13,13 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { ShareReadout } from "../_components/share-readout";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
-import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { LevelValue } from "../language/progress/level-value";
 import { PlanAudienceRow } from "../plan/plan-audience";
 import { usePlanScreen } from "../plan/plan-context";
 import { type PlanEditorSection } from "../plan/plan-editor-sections";
-import { PlanMeter, PlanTopEnd, READOUT_BUTTON_CLASS, READOUT_CLASS } from "./plan-top";
+import { PlanMeter, PlanTopEnd, READOUT_BUTTON_CLASS } from "./plan-top";
 import {
   type JourneyStanding,
   NumberSheet,
@@ -28,24 +27,23 @@ import {
   useStandingTitle,
 } from "./standing-sheet";
 
-/** How far: "3% done", "14% study progress", or a language's level "A1 → B1+". Opens what it counts. */
+/** How far: "3%", "14%", or a language plan’s lesson level and goal. Opens what it counts. */
 function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: JourneyStanding }) {
   const t = useExtracted();
   const formatShare = useFormatShare();
   const formatProgressShare = useFormatProgressShare();
-  const formatRanges = useLevelRangeFacts();
-  const { placementTest } = usePlanScreen().plan;
 
   const readout = (() => {
     if (standing.kind === "preparation" && standing.forExam) {
       return (
-        <BigQuantity>
-          {t({
+        <ShareReadout
+          said={t({
             description: 'The exam preparation readout. {percent} is like "14%".',
             message: "{percent} study progress",
             values: { percent: formatShare(standing.preparation.value) },
           })}
-        </BigQuantity>
+          share={formatShare(standing.preparation.value)}
+        />
       );
     }
 
@@ -54,15 +52,17 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
 
       return (
         <>
-          <BigQuantity>
-            {t({
+          <ShareReadout
+            said={t({
               description: 'How much of the plan is done. {percent} is like "3%".',
               message: "{percent} done",
               values: { percent: formatProgressShare(getLessonShare(lessons)) },
             })}
-          </BigQuantity>
-          {lessons.done > 0 && (
+            share={formatProgressShare(getLessonShare(lessons))}
+          />
+          {lessons.total > 0 && (
             <span className="sr-only">
+              {", "}
               {t(
                 "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}",
                 { done: lessons.done, total: lessons.total },
@@ -73,17 +73,7 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
       );
     }
 
-    const result = placementTest?.kind === "language" ? placementTest.result : null;
-    const ranges = result ? formatRanges(result.ranges) : [];
-    const { level } = standing.language;
-
-    if (ranges.length > 0) {
-      return <span className="text-2xl">{ranges.join(" · ")}</span>;
-    }
-
-    return (
-      <LevelValue label={level?.label ?? t("Not tested yet")} target={level?.target ?? null} />
-    );
+    return <LevelValue progress={standing.language} />;
   })();
 
   return (
@@ -94,7 +84,7 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
       onClick={onOpen}
       type="button"
     >
-      <span className={READOUT_CLASS}>{readout}</span>
+      <span className="text-readout">{readout}</span>
     </button>
   );
 }
@@ -125,12 +115,14 @@ function PausedRow() {
 export function PlanSummary({
   className,
   examHref,
+  levelTest,
   onAdjust,
   standing,
   suggestion,
 }: {
   className?: string;
   examHref: string | null;
+  levelTest: React.ReactNode;
   onAdjust: (section: PlanEditorSection) => void;
   standing: JourneyStanding | null;
   /** What the plan suggests now, as the first thing to answer. */
@@ -163,6 +155,9 @@ export function PlanSummary({
 
       {standing && title && (
         <NumberSheet onOpenChange={setOpen} open={open} title={title}>
+          {standing.kind === "language" && !standing.language.level && levelTest && (
+            <ListGroup>{levelTest}</ListGroup>
+          )}
           <StandingBody examHref={examHref} standing={standing} />
         </NumberSheet>
       )}

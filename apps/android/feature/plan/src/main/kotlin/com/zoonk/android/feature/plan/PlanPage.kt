@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -29,11 +30,9 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.app.LocalNavigationSuiteType
-import com.zoonk.android.data.LoadState
+import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.conversation.CallStarter
-import com.zoonk.android.feature.conversation.OpenStartedCall
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
@@ -43,17 +42,19 @@ import com.zoonk.android.feature.goalcontent.hasSubjectPages
 import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.language.AlphabetRow
 import com.zoonk.android.feature.language.alphabetSkip
-import com.zoonk.android.feature.speaking.speakingMockStart
+import com.zoonk.android.feature.tutor.TutorPlanChange
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LocalClock
+import com.zoonk.android.ui.components.OpeningDay
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.rememberOpeningDay
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -69,8 +70,7 @@ import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
-import kotlinx.datetime.toJavaLocalDate
-import java.time.LocalDate
+import kotlin.time.toJavaInstant
 
 class PlanLinks(
     private val navigator: AppNavigator,
@@ -164,7 +164,7 @@ internal fun PlanPage(
             app.languageProgress.progress[page.goal.id]
                 .collectShown()
                 .value.value
-                ?.let { Standing.Language(it, app.conversations) }
+                ?.let { Standing.Language(it) }
         } else {
             standingOf(
                 page,
@@ -200,11 +200,6 @@ internal fun PlanPage(
     VisitOf(claim.visit)
     val skip = if (isLanguage) alphabetSkip(page.goal.id, app.alphabet) else null
     skip?.let { VisitOf(it.visit) }
-    (standing as? Standing.Language)?.takeIf { it.progress.speakingMock != null }?.let { language ->
-        OpenStartedCall(
-            speakingMockStart(language.progress.goal.id, language.startCall),
-        ) { navigator.open(AppRoute.Conversation(it.toString())) }
-    }
     ActOn(claim.opened, navigator::open)
     val focusTest = page.plan.focusTest
     val editorPage = remember(page.goal, page.plan) { page.editorState() }
@@ -251,6 +246,7 @@ internal fun PlanPage(
         isSaving = isSaving,
         onSetStatus = viewModel::setStatus,
         resumeFailure = viewModel.resumeFailure,
+        onSwitchGoal = rememberGoalSelection(app),
         rename = GoalRename(renameDialog, viewModel::openRename, viewModel::closeRename, viewModel::rename),
         report = report,
         onAdjust =
@@ -314,7 +310,10 @@ internal fun PlanPage(
         editorPage,
         edits,
         choosingFocus = choosingFocus,
-        closeFocus = { choosingFocus = false },
+        closeFocus = {
+            choosingFocus = false
+            if (focus == CHOOSE_FOCUS) navigator.open(AppRoute.Plan())
+        },
         onFocusTest = {
             editing = false
             links.focusTest()
@@ -344,6 +343,7 @@ internal fun PlanContent(
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     resumeFailure: ResumeFailure? = null,
+    onSwitchGoal: (LearnerSummaryGoal) -> Unit = {},
     rename: GoalRename? = null,
     report: FeedbackSheet? = null,
     onAdjust: ((PlanSection?) -> Unit)? = null,
@@ -374,7 +374,10 @@ internal fun PlanContent(
         }
 
     val hasSuggestion = hasSlotItem(page, edits, slot, slotState)
-    val examOver = isExamOver(page, LocalDate.now(LocalClock.current))
+    val exam = page.plan.examDate
+    val examOver =
+        page.isExam && page.plan.state == null && page.plan.keepsStudying != true &&
+            (exam?.over == true || rememberOpeningDay(exam?.overAt?.toJavaInstant()) == OpeningDay.Open)
     // The drawer lists them where there's one, as main's sidebar does from `lg`.
     val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
     val lessonsRow = links.hasLessons && withoutDrawer
@@ -395,18 +398,36 @@ internal fun PlanContent(
                             PlanHeader(
                                 page = page,
                                 links = links,
-                                resume = resume,
+                                resume = if (resumeFailure == ResumeFailure.GoalLimit) Resume.Pending else resume,
                                 isSaving = isSaving,
                                 onSetStatus = onSetStatus,
                                 rename = rename,
                                 report = report,
                                 onAdjust = adjust,
-                                examInMenu = asideBeside,
+                                examInMenu = asideBeside && !withoutDrawer,
                             )
                         }
                         countryRebuild?.let { rebuild ->
                             item(key = "country-rebuild", contentType = "notice") {
                                 CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
+                            }
+                        }
+                        val decisions =
+                            edits.outcomes.proposals.value
+                                .orEmpty()
+                        val answers = decisions.values.map { it.change }
+                        (answers + page.plan.buddyProposals.orEmpty()).distinctBy { it.id }.forEach { proposal ->
+                            item(key = proposal.id, contentType = "buddy-proposal") {
+                                val state = decisions[proposal.id]
+                                TutorPlanChange(
+                                    change = proposal,
+                                    deciding = state?.deciding == true,
+                                    failed = state?.failed == true,
+                                    repriced = state?.repriced == true,
+                                    live = true,
+                                    lessonId = null,
+                                    onDecide = { edits.decideProposal(proposal, it) },
+                                )
                             }
                         }
                         val testedOut =
@@ -442,35 +463,49 @@ internal fun PlanContent(
                                 )
                             }
                         }
+                        if (!page.plan.pendingRedos.isNullOrEmpty()) {
+                            item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
+                        }
+                        page.plan.productCourses.orEmpty().filter { it.chapters.isNotEmpty() }.forEach { product ->
+                            item(key = "product-${product.courseId}", contentType = "product") { ProductCourseSection(product, links) }
+                        }
                         if (structure != null) {
-                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                            }
                             item(key = "structure", contentType = "structure") {
-                                PlanSyllabusSection(structure, onOpenSubject = links::subject, modifier = Modifier.bleed(LIST_ITEM_INSET))
+                                PlanSyllabusSection(
+                                    structure,
+                                    onOpenSubject = links::subject,
+                                    choices = page.plan.examChoices,
+                                    modifier = Modifier.bleed(LIST_ITEM_INSET),
+                                )
                             }
                         } else {
-                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                            }
                             item(key = "path", contentType = "path") {
                                 PathSection(page, links, alphabet = alphabet, course = page.libraryCourse)
                             }
                         }
-                        item(key = "more", contentType = "more") {
-                            MoreSection(
-                                links::open,
-                                lessons = lessonsRow,
-                                mindMaps = mindMapsRow,
-                                exam = !asideBeside && links.hasExam,
-                                tests = focusTest,
-                            )
+                        if (!asideBeside) {
+                            item(key = "more", contentType = "more") {
+                                MoreSection(
+                                    links::open,
+                                    lessons = lessonsRow,
+                                    mindMaps = mindMapsRow,
+                                    exam = withoutDrawer && links.hasExam,
+                                    tests = focusTest,
+                                )
+                            }
                         }
                         barNoteInPage(noteRoom)
                     }
                 }
                 if (page.isPaused) {
-                    ResumeGoalBar(enabled = resume != Resume.Pending, busy = isSaving, failure = resumeFailure, noteRoom = noteRoom) {
+                    ResumeGoalBar(
+                        goals = page.summary.goals,
+                        onSwitchGoal = onSwitchGoal,
+                        enabled = resume != Resume.Pending,
+                        busy = isSaving,
+                        failure = resumeFailure,
+                        noteRoom = noteRoom,
+                    ) {
                         onSetStatus(LearnerSummaryGoal.Status.ACTIVE)
                     }
                 } else if (examOver) {
@@ -496,23 +531,18 @@ internal fun PlanContent(
                         onExamDate = onExamDate,
                         suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
                     )
+                    MoreSection(
+                        links::open,
+                        lessons = lessonsRow,
+                        mindMaps = mindMapsRow,
+                        exam = withoutDrawer && links.hasExam,
+                        tests = focusTest,
+                    )
                 }
             }
         },
         mainPane = main,
     )
-}
-
-/** Main's `useExamOver`: the exam's day passed and the learner hasn't said whether the plan goes on. */
-internal fun isExamOver(
-    page: PlanPageState,
-    today: LocalDate,
-): Boolean {
-    val date =
-        page.plan.examDate
-            ?.date
-            ?.toJavaLocalDate() ?: return false
-    return page.isExam && page.plan.state == null && page.plan.keepsStudying != true && date.isBefore(today)
 }
 
 @Composable
@@ -537,7 +567,6 @@ internal sealed interface Standing {
 
     data class Language(
         val progress: LanguageProgress,
-        val startCall: CallStarter,
     ) : Standing
 }
 
@@ -571,9 +600,34 @@ private fun ExamOverBar(
     }
 }
 
+@Composable
+fun ActiveGoalsMenu(
+    goals: List<LearnerSummaryGoal>,
+    onSwitchGoal: (LearnerSummaryGoal) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Box {
+        Button(onClick = { expanded = true }, modifier = modifier) { Text(stringResource(R.string.goal_switcher_your_goals)) }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            goals.filter { it.status == LearnerSummaryGoal.Status.ACTIVE && it.kind != LearnerSummaryGoal.Kind.EXPLAIN }.forEach { goal ->
+                DropdownMenuItem(
+                    text = { Text(goal.displayName) },
+                    onClick = {
+                        expanded = false
+                        onSwitchGoal(goal)
+                    },
+                )
+            }
+        }
+    }
+}
+
 /** Main's `ResumeGoalBar`: a paused goal's Resume as the page's main action, and why it didn't save over it. */
 @Composable
 private fun ResumeGoalBar(
+    goals: List<LearnerSummaryGoal>,
+    onSwitchGoal: (LearnerSummaryGoal) -> Unit,
     enabled: Boolean,
     busy: Boolean,
     failure: ResumeFailure?,
@@ -592,7 +646,11 @@ private fun ResumeGoalBar(
             },
     ) {
         TaskActions { main ->
-            Button(onClick = onResume, modifier = main, enabled = enabled, busy = busy) { Text(stringResource(R.string.plan_resume)) }
+            if (failure == ResumeFailure.GoalLimit) {
+                ActiveGoalsMenu(goals, onSwitchGoal, main)
+            } else {
+                Button(onClick = onResume, modifier = main, enabled = enabled, busy = busy) { Text(stringResource(R.string.plan_resume)) }
+            }
         }
     }
 }

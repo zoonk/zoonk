@@ -12,7 +12,7 @@ internal data class IdeaSlot(
 
 /**
  * With three or more ideas the first two sit above the center, the rest below in pairs, and a last
- * idea without a pair is centered. The strip's drawing, the opening map and the end mind map all
+ * idea without a pair is centered. The strip's drawing and the end mind map both
  * place ideas this way, so an idea keeps its place from the first screen to the last.
  */
 internal fun ideaSlots(count: Int): List<IdeaSlot> {

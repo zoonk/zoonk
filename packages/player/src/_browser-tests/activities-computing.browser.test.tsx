@@ -240,19 +240,29 @@ describe("computing activities", () => {
     await expect.element(explain.getByText("A query that works")).toBeVisible();
   });
 
-  it("SQL playground: a join without its condition returns too many rows to check", async () => {
+  it.each([
+    {
+      message: "The query returned too many rows. Is a join missing its condition?",
+      query: "SELECT a.name FROM countries a, countries b, countries c, countries d;",
+      reason: "too many rows",
+    },
+    {
+      message: "Select fewer columns or give them shorter names.",
+      query: `SELECT ${Array.from({ length: 67 }, () => "*").join(",")} FROM countries`,
+      reason: "too many columns",
+    },
+    {
+      message: "Select fewer columns or give them shorter names.",
+      query: `SELECT 1 AS "${"x".repeat(2001)}" WHERE 0`,
+      reason: "a long column name even with no rows",
+    },
+  ])("SQL playground: a result with $reason cannot be checked", async ({ message, query }) => {
     openActivity({ template: "sqlPlayground" });
 
-    await page
-      .getByRole("textbox", { name: "Query" })
-      .fill("SELECT a.name FROM countries a, countries b, countries c, countries d;");
-
+    await page.getByRole("textbox", { name: "Query" }).fill(query);
     await page.getByRole("button", { name: "Run" }).click();
 
-    await expect
-      .element(page.getByText("The query returned too many rows. Is a join missing its condition?"))
-      .toBeVisible();
-
+    await expect.element(page.getByText(message)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
   });
 
@@ -266,10 +276,12 @@ describe("computing activities", () => {
     await formula.fill("5(p + 2");
 
     await expect.element(page.getByText("Close the bracket to see your results.")).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     await formula.fill("5(x + 2)");
 
-    await expect.element(page.getByText("There's no x in this task. Use p.")).toBeVisible();
+    await expect.element(page.getByText("There’s no x in this task. Use p.")).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     await formula.fill("5(p + 2)");
 
@@ -336,7 +348,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     const pattern = page.getByRole("textbox", { name: "Your pattern" });
     const shouldNotMatch = page.getByRole("region", { name: "Should not match" });
-    const cantRun = page.getByText("Don't repeat a repeating group");
+    const cantRun = page.getByText("Don’t repeat a repeating group");
 
     await pattern.fill(BACKTRACKS_WITHOUT_END);
     await pattern.fill("^a+b$");
@@ -353,6 +365,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     await pattern.fill(BACKTRACKS_WITHOUT_END);
 
     await expect.element(cantRun, { timeout: REGEX_TIME_LIMIT_MS * 3 }).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     const started = performance.now();
     await pattern.fill("^a+b$");

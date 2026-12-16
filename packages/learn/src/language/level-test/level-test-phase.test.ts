@@ -4,7 +4,7 @@ import {
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { describe, expect, it } from "vitest";
-import { toListeningOut, toOpenedLevelTestPhase } from "./level-test-phase";
+import { sendLevelAnswer, toListeningOut, toOpenedLevelTestPhase } from "./level-test-phase";
 
 const ATTEMPT_ID = "0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a71";
 
@@ -62,7 +62,7 @@ describe(toOpenedLevelTestPhase, () => {
     });
   });
 
-  it("shows onboarding the result of the test it ran, and offers the test again from the Plan", () => {
+  it("reopens the finished test from setup and Plan without starting a retake", () => {
     const view = ready({ attemptId: ATTEMPT_ID, next: { kind: "done" }, result: RESULT });
 
     expect(toOpenedLevelTestPhase({ surface: "onboarding", view })).toStrictEqual({
@@ -72,8 +72,19 @@ describe(toOpenedLevelTestPhase, () => {
     });
 
     expect(toOpenedLevelTestPhase({ surface: "plan", view })).toStrictEqual({
-      kind: "offer",
+      kind: "result",
+      nextTestOutLevel: null,
       offer: OFFER,
+      result: RESULT,
+    });
+  });
+
+  it("resumes a retake even while the previous result is available", () => {
+    const view = ready({ attemptId: "new", result: RESULT });
+
+    expect(toOpenedLevelTestPhase({ surface: "plan", view })).toMatchObject({
+      attemptId: "new",
+      kind: "test",
     });
   });
 
@@ -105,23 +116,52 @@ describe(toOpenedLevelTestPhase, () => {
 
 describe(toListeningOut, () => {
   it("skips one question for as long as the recording was never delivered", () => {
-    expect(toListeningOut({ audioPending: true, heard: false, playFailed: false })).toBe("skip");
-    expect(toListeningOut({ audioPending: false, heard: false, playFailed: true })).toBe("skip");
+    expect(toListeningOut({ hasRecording: false, heard: false, playFailed: false })).toBe("skip");
+    expect(toListeningOut({ hasRecording: true, heard: false, playFailed: true })).toBe("skip");
   });
 
   it("ends the test's listening only for a learner who has a recording to play", () => {
-    expect(toListeningOut({ audioPending: false, heard: false, playFailed: false })).toBe(
+    expect(toListeningOut({ hasRecording: true, heard: false, playFailed: false })).toBe(
       "cantListen",
     );
   });
 
   it("counts a miss once the message has played to its end", () => {
-    expect(toListeningOut({ audioPending: false, heard: true, playFailed: false })).toBe(
+    expect(toListeningOut({ hasRecording: true, heard: true, playFailed: false })).toBe(
       "notUnderstood",
     );
 
-    expect(toListeningOut({ audioPending: true, heard: true, playFailed: false })).toBe(
+    expect(toListeningOut({ hasRecording: false, heard: true, playFailed: false })).toBe(
       "notUnderstood",
     );
+  });
+});
+
+describe(sendLevelAnswer, () => {
+  it("resends after a lost reply only while that question is still open", async () => {
+    const view = ready({ attemptId: ATTEMPT_ID });
+    const sent: string[] = [];
+
+    const actions = {
+      answer: async ({ questionId }: { questionId: string }) => {
+        sent.push(questionId);
+        return null;
+      },
+      get: async () => view,
+    };
+
+    const input = {
+      answerIndex: 1,
+      attemptId: ATTEMPT_ID,
+      durationMs: 1000,
+      questionId: "reading-1",
+    };
+
+    await expect(sendLevelAnswer({ actions, input, retry: true })).resolves.toBe(view);
+    expect(sent).toStrictEqual([]);
+
+    await sendLevelAnswer({ actions, input: { ...input, questionId: "listening-1" }, retry: true });
+
+    expect(sent).toStrictEqual(["listening-1"]);
   });
 });

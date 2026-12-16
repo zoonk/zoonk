@@ -3,6 +3,7 @@ import {
   firstAssignments,
 } from "@zoonk/core/library/activities/activity-answer-schema";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
+import { timelineHits } from "@zoonk/core/library/activities/templates/_utils/timeline";
 import { type LessonPlayerAnswer, type LessonStepResult } from "../lesson-player-types";
 
 export type VerdictCount = { right: number; total: number };
@@ -21,6 +22,13 @@ function countArrangement({
     return {
       right: pairs.filter(([item, place]) => placed.pairs[item] === place).length,
       total: pairs.length,
+    };
+  }
+
+  if (answer.kind === "timeline" && expected.kind === "timeline") {
+    return {
+      right: timelineHits({ placements: answer.placements, targets: expected.targets }).size,
+      total: expected.targets.length,
     };
   }
 
@@ -44,7 +52,7 @@ function countArrangement({
 }
 
 /**
- * How much was right on the first try, where it has parts the learner can count: a written
+ * How much of a missed answer was right, where it has parts the learner can count: a written
  * answer's key points, an arrangement's tiles, pairs or links. Null when it's all or nothing, or when
  * every part was right and the miss is in the form.
  */
@@ -55,16 +63,11 @@ export function getVerdictCount({
   answer: LessonPlayerAnswer | undefined;
   result: Pick<LessonStepResult, "expected" | "isCorrect" | "keyPoints">;
 }): VerdictCount | null {
-  if (result.isCorrect && answer?.kind === "matchColumns" && answer.mistakes === 1) {
-    const total = answer.userPairs.length;
-    return { right: total - 1, total };
+  if (result.isCorrect) {
+    return null;
   }
 
   const expected = result.expected?.kind === "interaction" ? result.expected.answer : null;
-
-  if (result.isCorrect && expected?.kind !== "assignment") {
-    return null;
-  }
 
   const count = result.keyPoints
     ? {

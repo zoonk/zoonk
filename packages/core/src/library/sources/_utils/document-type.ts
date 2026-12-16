@@ -1,5 +1,5 @@
 import { normalizeContentType } from "@zoonk/utils/upload";
-import { PDF_CONTENT_TYPE } from "../source-contract";
+import { PDF_CONTENT_TYPE } from "../source-limits";
 
 const GENERIC_TYPES = new Set(["", "application/octet-stream", "binary/octet-stream"]);
 const PDF_HEADER = Buffer.from("%PDF-");
