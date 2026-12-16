@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -148,7 +147,7 @@ internal fun PlanStep(
     ) {
         if (!prepared && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
-            preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
+            preparation != null -> PreparationReadout(preparation)
             pending -> PendingReadout(stringResource(R.string.mock_result_your_preparation), style = MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
             else -> question?.let { StepTitle(offerTitle(it, adapt)) }
@@ -179,9 +178,9 @@ internal fun MovedTopics(
 
 /** A readout's place while its value is still being measured: the line it takes, about half as wide. */
 @Composable
-internal fun ReadoutSkeleton(style: TextStyle) {
+internal fun ReadoutSkeleton() {
     Box(Modifier.fillMaxWidth(READOUT_SKELETON_WIDTH).clearAndSetSemantics {}) {
-        Readout("0", Modifier.alpha(0f), style = style)
+        Readout("0", Modifier.alpha(0f))
         Skeleton(Modifier.matchParentSize())
     }
 }
@@ -193,10 +192,7 @@ private fun StepLabel(text: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PreparationReadout(
-    preparation: MockResultPreparation,
-    style: TextStyle,
-) {
+internal fun PreparationReadout(preparation: MockResultPreparation) {
     val locale = currentLocale()
     val before = formatPercent(preparation.before, locale)
     val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
@@ -217,7 +213,7 @@ internal fun PreparationReadout(
                 style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
             )
         }
-        Readout(shown, Modifier.alignByBaseline(), style = style)
+        Readout(shown, Modifier.alignByBaseline())
     }
 }
 

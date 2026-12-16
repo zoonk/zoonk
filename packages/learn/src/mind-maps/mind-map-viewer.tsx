@@ -14,7 +14,6 @@ import {
   ZoomDialogDescription,
   ZoomDialogHeader,
   ZoomDialogPopup,
-  ZoomDialogTitle,
 } from "../_components/zoom-dialog";
 import { downloadMindMapPng } from "./_utils/mind-map-png";
 import { toMindMapDownloadHref, toMindMapFileName, toMindMapSrc } from "./_utils/mind-map-urls";
@@ -232,9 +231,7 @@ export function MindMapViewer({
         data-slot="mind-map-viewer"
         onKeyDown={image && !asText ? zoom.onKeyDown : undefined}
       >
-        <ZoomDialogHeader>
-          <ZoomDialogTitle>{title}</ZoomDialogTitle>
-
+        <ZoomDialogHeader title={title}>
           {image && outline && <AsTextToggle onChange={setAsText} pressed={asText} />}
           {save && <MindMapSaveButton {...save} labelled={false} size="icon-bar" variant="ghost" />}
           {image && <MindMapDownloadLink className={barButton} image={image} title={title} />}

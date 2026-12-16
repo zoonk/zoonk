@@ -20,7 +20,7 @@ function Leaf({ caption, date }: { caption: string; date: string }) {
 function Row() {
   return (
     <div className="flex items-end justify-between gap-4">
-      <BigQuantity className="text-[2.75rem] leading-none">352 days left</BigQuantity>
+      <BigQuantity>352 days left</BigQuantity>
       <span className="flex gap-2">
         <Leaf caption="Day 1" date={DAY_ONE} />
         <Leaf caption="Day 2" date={DAY_TWO} />
@@ -40,7 +40,7 @@ function Page({ soon = false }: { soon?: boolean }) {
         </span>
       ) : (
         <span className="flex flex-col gap-1">
-          <BigQuantity className="text-[2.75rem] leading-none">23 days</BigQuantity>
+          <BigQuantity>23 days</BigQuantity>
           <span className="text-muted-foreground font-mono text-xs">Opens 1:30 PM</span>
         </span>
       )}

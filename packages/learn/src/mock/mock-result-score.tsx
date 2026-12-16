@@ -131,7 +131,7 @@ function RangeHeading({
   return (
     <StepHeader className="@container w-full gap-4">
       <ScoreTitle title={title}>
-        <BigQuantity className="text-[min(3rem,16cqw)] sm:text-[min(3.75rem,16cqw)]">
+        <BigQuantity className="[--readout-max:16cqw]">
           {t({
             description:
               'A mock exam\'s estimated score range, like "450–570 estimated": the range large, the word small after it.',

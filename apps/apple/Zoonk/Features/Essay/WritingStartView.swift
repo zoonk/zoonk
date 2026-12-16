@@ -54,7 +54,7 @@ struct WritingStartView: View {
       }
     }
     .studySkipOptions(asking.isRunning ? nil : .task(blockID: blockId))
-    .navigationTitle(WritingLabels.header(shownUnit))
+    .taskTitle(Text(WritingLabels.header(shownUnit)))
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         Button(role: .close) { dismiss() }
