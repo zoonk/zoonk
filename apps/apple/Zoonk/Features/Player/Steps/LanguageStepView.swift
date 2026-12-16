@@ -16,7 +16,7 @@ struct LanguageStepView: View {
     case (.multipleChoice, _):
       MultipleChoiceView(exercise: exercise, context: context, part: part)
     case (.translation, _):
-      TranslationView(exercise: exercise, context: context, part: part)
+      TranslationView(exercise: exercise, context: context, part: part, cantListen: cantListen)
     case (.fillBlank, .screen):
       if let question = exercise.content.question {
         LessonQuestionText(text: question)
@@ -24,9 +24,7 @@ struct LanguageStepView: View {
     case (.fillBlank, .turn):
       FillBlankView(exercise: exercise, context: context)
     case (.reading, _), (.listening, _):
-      ArrangeWordsView(exercise: exercise, context: context, part: part, cantListen: $cantListen) {
-        EmptyView()
-      }
+      ArrangeWordsView(exercise: exercise, context: context, part: part, cantListen: $cantListen)
     case (.matchColumns, .screen):
       LessonQuestionText(
         text: exercise.content.question
@@ -59,7 +57,6 @@ struct LessonAudioButton: View {
   var body: some View {
     if let url {
       let isPlaying = prompt.isPlaying(url, slow: slow)
-      let icon = slow ? "tortoise" : "speaker.wave.2"
       let button = Button {
         prompt.toggle(url, slow: slow, audio: audio)
       } label: {
@@ -78,8 +75,12 @@ struct LessonAudioButton: View {
           // Pause is narrower than the speaker, so keeping the speaker's room leaves the word and
           // the bar where they are while it plays.
           ZStack {
-            Image(systemName: icon).hidden()
-            Image(systemName: isPlaying ? "pause.fill" : icon)
+            if slow {
+              SnailIcon().opacity(isPlaying ? 0 : 1)
+            } else {
+              Image(systemName: "speaker.wave.2").opacity(isPlaying ? 0 : 1)
+            }
+            if isPlaying { Image(systemName: "pause.fill") }
           }
         }
         .labelStyle(.iconOnly)
@@ -142,12 +143,13 @@ struct LessonPromptControls: View {
   var body: some View {
     let normal = prompt.isPlaying(url, slow: false)
     let slow = prompt.isPlaying(url, slow: true)
+    let idleIcon = prompt.failed == url ? "exclamationmark.circle" : "speaker.wave.2"
 
     HStack(spacing: 12) {
       Button {
         prompt.toggle(url, slow: false, audio: audio)
       } label: {
-        Image(systemName: normal ? "pause.fill" : "speaker.wave.2")
+        Image(systemName: normal ? "pause.fill" : idleIcon)
           .imageScale(.large)
       }
       .accessibilityLabel(normal ? Self.pause : Text("Play again", tableName: "Player"))
@@ -155,7 +157,7 @@ struct LessonPromptControls: View {
       Button {
         prompt.toggle(url, slow: true, audio: audio)
       } label: {
-        Image(systemName: slow ? "pause.fill" : "tortoise")
+        if slow { Image(systemName: "pause.fill") } else { SnailIcon() }
       }
       .accessibilityLabel(slow ? Self.pause : Text("Play slowly", tableName: "Player"))
     }
@@ -174,6 +176,7 @@ struct LessonPromptControls: View {
 @Observable
 final class LessonPromptAudio {
   private(set) var playing: URL?
+  private(set) var failed: URL?
   private(set) var isSlow = false
   private(set) var prompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
@@ -183,6 +186,7 @@ final class LessonPromptAudio {
   func enter(prompt: URL?, audio: LessonAudio) {
     stop(audio: audio)
     self.prompt = prompt
+    failed = nil
 
     if let prompt {
       play(prompt, audio: audio, autoplay: true)
@@ -215,10 +219,11 @@ final class LessonPromptAudio {
     isSlow = slow
     task = Task {
       guard !Task.isCancelled else { return }
-      await audio.play(url, rate: slow ? LessonAudio.slowRate : 1, autoplay: autoplay)
+      let result = await audio.play(url, rate: slow ? LessonAudio.slowRate : 1, autoplay: autoplay)
 
       if !Task.isCancelled {
         playing = nil
+        if prompt == url { failed = result == .failed ? url : nil }
       }
     }
   }
@@ -392,6 +397,7 @@ private struct TranslationView: View {
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
+  let cantListen: Bool
 
   var body: some View {
     if let word = exercise.word {
@@ -423,39 +429,57 @@ private struct TranslationView: View {
       isLocked: context.isLocked
     ) { id in
       context.select(.translation(selectedOptionId: id))
-      audio.playWord(exercise.translationOptions.first { $0.id == id }?.audioUrl)
+      audio.playWord(
+        exercise.translationOptions.first { $0.id == id }?.audioUrl, cantListen: cantListen)
     }
   }
 }
 
 extension LessonAudio {
   @MainActor
-  fileprivate func playWord(_ audioUrl: String?) {
-    if let url = audioUrl.flatMap(URL.init(string:)) {
-      Task { await play(url) }
-    }
+  fileprivate func playWord(_ audioUrl: String?, cantListen: Bool) {
+    guard !cantListen, let url = audioUrl.flatMap(URL.init(string:)) else { return }
+    Task { await play(url) }
   }
 }
 
 /// Where the stage gives the turn spare height (one column), the bank sits at its bottom, so it
 /// stays put while the answer grows.
 struct LessonWordBank<Tiles: View>: View {
+  @Environment(\.stacksContent) private var isStacked
+  let isChecked: Bool
   @ViewBuilder let tiles: Tiles
 
   var body: some View {
-    FlowLayout(spacing: 8) {
-      tiles
+    if !isChecked || !isStacked {
+      FlowLayout(spacing: 8) {
+        tiles
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Text("Word bank", tableName: "Player"))
+      .frame(maxHeight: .infinity, alignment: .bottom)
     }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      Text("Word bank", tableName: "Player")
-    )
-    .frame(maxHeight: .infinity, alignment: .bottom)
+  }
+}
+
+extension LanguageExercise.WordOption {
+  fileprivate var label: String { tileWord ?? word }
+}
+
+extension View {
+  fileprivate func revealsAnswer(_ context: LessonStepContext) -> some View {
+    background {
+      if context.result != nil { Color.clear.scrollsIntoSightWhenShown().id(context.isLocked) }
+    }
   }
 }
 
 /// A tile fills the first empty blank, and a filled blank empties on a tap.
 private struct FillBlankView: View {
+  @ActivityState("slots") private var picked: [Int?] = []
+
+  private var placed: [Int?] { exercise.fillBlankOptions.slots(for: blanks, picked: picked) }
+
   let exercise: LanguageExercise
   let context: LessonStepContext
 
@@ -485,16 +509,16 @@ private struct FillBlankView: View {
         }
       }
     }
+    .revealsAnswer(context)
 
-    LessonWordBank {
-      ForEach(Array(exercise.fillBlankOptions.enumerated()), id: \.offset) { _, option in
+    let slots = placed
+    LessonWordBank(isChecked: context.isLocked && context.result != nil) {
+      ForEach(Array(exercise.fillBlankOptions.enumerated()), id: \.offset) { index, option in
         LessonWordTile(
-          word: option.word, romanization: option.romanization,
-          isUsed: blanks.filter { $0 == option.word }.count
-            >= exercise.fillBlankOptions.filter { $0.word == option.word }.count
-            || context.isLocked
+          word: option.label, romanization: option.romanization,
+          isUsed: slots.contains(index), isLocked: context.isLocked
         ) {
-          fill(option)
+          fill(index)
         }
       }
     }
@@ -502,10 +526,11 @@ private struct FillBlankView: View {
 
   @ViewBuilder
   private func blank(_ index: Int) -> some View {
-    let word = blanks[index]
+    let raw = blanks[index]
+    let word = placed[index].map { exercise.fillBlankOptions[$0].label } ?? raw
     let isRight = context.result.map { _ in
       (exercise.content.answers ?? []).indices.contains(index)
-        && exercise.content.answers?[index].lowercased() == word.lowercased()
+        && exercise.content.answers?[index].lowercased() == raw.lowercased()
     }
 
     if let isRight, context.isLocked {
@@ -522,6 +547,8 @@ private struct FillBlankView: View {
       Button {
         var answers = blanks
         answers[index] = ""
+        picked = placed
+        picked[index] = nil
         context.select(answers.allSatisfy(\.isEmpty) ? nil : .fillBlank(userAnswers: answers))
       } label: {
         blankWord(word, line: isRight.map { $0 ? .success : .destructive } ?? .mutedForeground)
@@ -554,19 +581,21 @@ private struct FillBlankView: View {
       }
   }
 
-  private func fill(_ option: LanguageExercise.WordOption) {
+  private func fill(_ index: Int) {
     var answers = blanks
 
     guard let empty = answers.firstIndex(of: "") else {
       return
     }
 
-    answers[empty] = option.word
+    picked = placed
+    picked[empty] = index
+    answers[empty] = exercise.fillBlankOptions[index].word
     context.select(.fillBlank(userAnswers: answers))
   }
 }
 
-struct ArrangeWordsView<WayOut: View>: View {
+struct ArrangeWordsView: View {
   private enum WordFocus: Hashable {
     case placed(Int)
     case tile(Int)
@@ -574,35 +603,25 @@ struct ArrangeWordsView<WayOut: View>: View {
 
   @Environment(\.lessonAudio) private var audio
   @AccessibilityFocusState private var focus: WordFocus?
+  @ActivityState("slots") private var picked: [Int?] = []
+  @Environment(LessonPromptAudio.self) private var prompt
 
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
   @Binding var cantListen: Bool
-  @ViewBuilder let wayOut: () -> WayOut
 
   private var isListening: Bool { exercise.kind == .listening }
 
-  private var arranged: [Int] {
-    bankIndices(of: arrangedWords ?? [])
-  }
-
-  private func bankIndices(of words: [String]) -> [Int] {
-    var used = Set<Int>()
-    return words.compactMap { word in
-      let index = exercise.wordBankOptions.indices.first {
-        !used.contains($0) && exercise.wordBankOptions[$0].word == word
-      }
-      if let index { used.insert(index) }
-      return index
-    }
-  }
-
-  private var arrangedWords: [String]? {
+  private var arranged: [String] {
     switch context.answer {
     case .reading(let words), .listening(let words): words
-    default: nil
+    default: []
     }
+  }
+
+  private var slots: [Int?] {
+    exercise.wordBankOptions.slots(for: arranged, picked: picked)
   }
 
   var body: some View {
@@ -627,6 +646,29 @@ struct ArrangeWordsView<WayOut: View>: View {
 
           if let url = exercise.promptAudio(cantListen: cantListen) {
             LessonPromptControls(url: url)
+            if prompt.failed == url {
+              if sentence.readsItself {
+                ListeningFailedNote(limit: nil)
+              } else {
+                let intro = String(
+                  localized: "Here’s what it says:", table: "Player",
+                  comment: "Introduces the sentence when the listening clip fails")
+                VStack(alignment: .leading, spacing: 4) {
+                  Text([ListeningFailedNote.audioDidntPlay, intro].joinedSentences())
+                    .typeStyle(.note)
+                    .foregroundStyle(.mutedForeground)
+                  Text(sentence.sentence)
+                    .typeStyle(.body)
+                }
+              }
+              Button {
+                prompt.toggle(url, slow: false, audio: audio)
+              } label: {
+                Text("Play again", tableName: "Player")
+              }
+              .buttonStyle(.outline)
+              .disabled(prompt.isPlaying(url))
+            }
           }
         } else {
           VStack(alignment: .leading, spacing: 8) {
@@ -637,11 +679,9 @@ struct ArrangeWordsView<WayOut: View>: View {
             LessonQuestionText(text: sentence.sentence)
           }
         }
-        FlowLayout {
-          if !context.isLocked, exercise.promptAudio != nil {
-            CantListenButton(cantListen: cantListen) { cantListen.toggle() }
-          }
-          wayOut()
+        if exercise.promptAudio != nil {
+          CantListenButton(cantListen: cantListen) { cantListen.toggle() }
+            .modifier(LessonWayOut(isLocked: context.isLocked))
         }
       }
     } else {
@@ -655,20 +695,31 @@ struct ArrangeWordsView<WayOut: View>: View {
   }
 
   private var marks: [Bool]? {
-    guard let result = context.result, let expected = LessonGrading.arrangedWords(exercise) else {
+    guard let result = context.result,
+      let expected = LessonGrading.arrangedWords(exercise, correctAnswer: result.correctAnswer)
+    else {
       return nil
     }
-
     return LessonGrading.arrangedWordMarks(
-      arranged.map { exercise.wordBankOptions[$0].word }, expected: expected,
-      isCorrect: result.isCorrect)
+      arranged, expected: expected, isCorrect: result.isCorrect)
   }
 
   @ViewBuilder
   private var turn: some View {
+    let slots = self.slots
+    let arranged = self.arranged
+    let marks = self.marks
     FlowLayout(spacing: 8) {
-      ForEach(Array(arranged.enumerated()), id: \.element) { position, index in
-        let word = exercise.wordBankOptions[index].word
+      if arranged.isEmpty && !context.isLocked {
+        Text(
+          "Pick words to build your answer", tableName: "Player",
+          comment: "Hint in an empty answer made from word tiles"
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+      }
+      ForEach(arranged.indices, id: \.self) { position in
+        let word = slots[position].map { exercise.wordBankOptions[$0].label } ?? arranged[position]
 
         if let marks, context.isLocked {
           CheckedWord(word: word, isRight: marks[position])
@@ -679,7 +730,7 @@ struct ArrangeWordsView<WayOut: View>: View {
             CheckedWord(word: word, isRight: marks[position])
           }
           .buttonStyle(.plain)
-          .accessibilityFocused($focus, equals: .placed(index))
+          .accessibilityFocused($focus, equals: .placed(position))
         } else {
           Button {
             remove(at: position)
@@ -689,24 +740,26 @@ struct ArrangeWordsView<WayOut: View>: View {
           .buttonStyle(.outline)
           .tint(.primary)
           .disabled(context.isLocked)
-          .accessibilityFocused($focus, equals: .placed(index))
+          .accessibilityFocused($focus, equals: .placed(position))
         }
       }
     }
     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     .padding(8)
     .panel()
+    .revealsAnswer(context)
 
-    LessonWordBank {
+    LessonWordBank(isChecked: context.isLocked && context.result != nil) {
       ForEach(exercise.wordBankOptions.indices, id: \.self) { index in
         let option = exercise.wordBankOptions[index]
 
         LessonWordTile(
-          word: option.word, romanization: option.romanization,
-          isUsed: arranged.contains(index) || context.isLocked
+          word: option.label, romanization: option.romanization,
+          isUsed: slots.contains(index), isLocked: context.isLocked
         ) {
-          set(arranged + [index])
-          audio.playWord(option.audioUrl)
+          picked = slots + [index]
+          set(arranged + [option.word])
+          audio.playWord(option.audioUrl, cantListen: cantListen)
         }
         .accessibilityFocused($focus, equals: .tile(index))
       }
@@ -716,20 +769,17 @@ struct ArrangeWordsView<WayOut: View>: View {
   /// The removed word's button goes away, so VoiceOver moves to the next placed word, else the
   /// previous one, else the tile that came back, as on main.
   private func remove(at position: Int) {
-    let placed = arranged
-    var words = placed.map { exercise.wordBankOptions[$0].word }
-    words.remove(at: position)
-    let rest = bankIndices(of: words)
+    var rest = arranged
+    rest.remove(at: position)
+    var slots = self.slots
+    let removed = slots.remove(at: position)
+    picked = slots
     set(rest)
-    focus =
-      rest.indices.contains(position)
-      ? .placed(rest[position]) : rest.last.map(WordFocus.placed) ?? .tile(placed[position])
+    focus = rest.isEmpty ? removed.map(WordFocus.tile) : .placed(min(position, rest.count - 1))
   }
 
-  private func set(_ indices: [Int]) {
-    let words = indices.map { exercise.wordBankOptions[$0].word }
-
-    if words.isEmpty {
+  private func set(_ words: [String]) {
+    if words.isEmpty && !isListening {
       context.select(nil)
     } else {
       context.select(

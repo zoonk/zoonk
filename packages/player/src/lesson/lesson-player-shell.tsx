@@ -8,10 +8,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
-import { PlayerAudioProvider } from "../player-audio-context";
-import { getPlayerStepAudioUrl } from "../player-step";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
-import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
+import { isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
@@ -25,6 +23,7 @@ import {
 } from "./lesson-player-context";
 import { LessonPlayerHeader } from "./lesson-player-header";
 import { type PlayableLibraryStep } from "./lesson-player-types";
+import { LessonPrompt } from "./lesson-prompt";
 import { LessonSounds } from "./lesson-sounds";
 import { LessonStage } from "./lesson-stage";
 import { getScreenRef, useKeptScreens } from "./use-kept-screens";
@@ -32,18 +31,12 @@ import { useLessonKeyboard } from "./use-lesson-keyboard";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
-import { useIsQuietListening } from "./use-today-choice";
 
 const LessonCompletionMoment = lazy(() =>
   import("./completion/lesson-completion-moment").then((mod) => ({
     default: mod.LessonCompletionMoment,
   })),
 );
-
-function usePromptAudioUrl(step: PlayableLibraryStep): string | null {
-  const isQuiet = useIsQuietListening(step.kind);
-  return isLanguageStep(step) && !isQuiet ? getPlayerStepAudioUrl(step.exercise) : null;
-}
 
 function LessonCompletion() {
   const { slots, soundsEnabled } = useLessonPlayerConfig();
@@ -142,7 +135,6 @@ function LessonScreen({
   const runtime = useLessonPlayer();
   const [left, setLeft] = useState(runtime);
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
-  const audioUrl = usePromptAudioUrl(step);
 
   if (isShown && left !== runtime) {
     setLeft(runtime);
@@ -151,7 +143,7 @@ function LessonScreen({
   return (
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
-        <PlayerAudioProvider audioUrl={audioUrl}>
+        <LessonPrompt step={step}>
           <MainActionSlotProvider>
             <div className="flex flex-1 flex-col" data-screen={screenKey}>
               <LessonStage
@@ -163,7 +155,7 @@ function LessonScreen({
             </div>
             {isShown && <LessonActionBar boardMisses={boardMisses} />}
           </MainActionSlotProvider>
-        </PlayerAudioProvider>
+        </LessonPrompt>
       </LessonPlayerRuntimeContext>
     </Activity>
   );
@@ -224,7 +216,7 @@ function LessonPlayerFrame() {
   return (
     <div
       className={cn(
-        "ph-no-rageclick bg-background flex h-dvh flex-col overflow-hidden",
+        "ph-no-rageclick bg-background flex h-dvh flex-col overflow-clip",
         "with-aside:data-keyboard:fixed with-aside:data-keyboard:inset-x-0 with-aside:data-keyboard:top-(--task-top) with-aside:data-keyboard:bottom-(--task-bottom) with-aside:data-keyboard:h-auto",
         asideRoot?.className,
       )}

@@ -1,5 +1,6 @@
 import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { hideMatchPairs } from "../../player/contracts/match-order";
+import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
 import { showChoices } from "../../sessions/_utils/choice-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
@@ -11,16 +12,20 @@ import {
 
 type Exercise = PlayableLanguageStep["exercise"];
 
+type Lesson = { language: string; targetLanguage: string | null };
+
 function showExercise({
   exercise,
-  language,
+  lesson,
   seed,
 }: {
   exercise: Exercise;
-  language: string;
+  lesson: Lesson;
   seed: string;
 }): Exercise {
   const { content } = exercise;
+  const { language } = lesson;
+  const shown = withTileWords({ exercise, lesson });
 
   const right = showInOrder({
     items: exercise.matchColumnsRightItems,
@@ -49,7 +54,7 @@ function showExercise({
       seed: `${seed}:translation`,
     }),
     wordBankOptions: hideAnswerOrder({
-      bank: showInOrder({ items: exercise.wordBankOptions, seed: `${seed}:wordBank` }),
+      bank: showInOrder({ items: shown.wordBankOptions, seed: `${seed}:wordBank` }),
       screen: exercise,
     }),
   };
@@ -85,19 +90,13 @@ function showActivity({
   return { ...step, content: { ...content, fields: { ...content.fields, replies } } };
 }
 
-function showScreen({
-  language,
-  opener,
-  seed,
-  step,
-}: {
-  language: string;
-  opener: boolean;
-  seed: string;
-  step: PlayableLibraryStep;
-}) {
+type Showing = { lesson: Lesson; opener?: boolean; seed: string; step: PlayableLibraryStep };
+
+function showScreen({ lesson, opener = false, seed, step }: Showing) {
+  const { language } = lesson;
+
   if ("exercise" in step) {
-    return { ...step, exercise: showExercise({ exercise: step.exercise, language, seed }) };
+    return { ...step, exercise: showExercise({ exercise: step.exercise, lesson, seed }) };
   }
 
   if (step.kind === "activity") {
@@ -116,7 +115,7 @@ function showScreen({
   if (step.kind === "spokenAnswer" && step.listening) {
     return {
       ...step,
-      listening: showExercise({ exercise: step.listening, language, seed: `${seed}:listening` }),
+      listening: showExercise({ exercise: step.listening, lesson, seed: `${seed}:listening` }),
     };
   }
 
@@ -149,32 +148,20 @@ export function showLessonSteps({
   userId,
 }: {
   finishedAt: Date | null;
-  lesson: { id: string; language: string; steps: readonly { id: string }[]; visibility: string };
+  lesson: Lesson & { id: string; steps: readonly { id: string }[]; visibility: string };
   steps: readonly PlayableLibraryStep[];
   userId: string;
 }) {
   const seed = `lesson:${userId}:${lesson.id}:${finishedAt?.getTime() ?? "first"}`;
   const opener = lesson.visibility === "public" ? lesson.steps[0]?.id : undefined;
 
-  return steps.map((step) =>
-    showStepOptions({ language: lesson.language, opener: step.id === opener, seed, step }),
-  );
+  return steps.map((step) => showStepOptions({ lesson, opener: step.id === opener, seed, step }));
 }
 
 /**
  * Lays out what a screen offers to pick from in the order one sitting shows it. Answers name an
  * option or a word, never a place, so a sitting can move them and a replay tests what they say.
  */
-export function showStepOptions({
-  language = "en",
-  opener = false,
-  seed,
-  step,
-}: {
-  seed: string;
-  step: PlayableLibraryStep;
-  language?: string;
-  opener?: boolean;
-}): PlayableLibraryStep {
-  return showScreen({ language, opener, seed: `${seed}:${step.id}`, step: showScreenVisual(step) });
+export function showStepOptions({ lesson, opener, seed, step }: Showing): PlayableLibraryStep {
+  return showScreen({ lesson, opener, seed: `${seed}:${step.id}`, step: showScreenVisual(step) });
 }

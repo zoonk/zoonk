@@ -31,6 +31,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.SetPlace
+import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -44,37 +46,47 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 
-/** Where a wrong answer cancels a right one: this visit's count and what leaving blank is for. */
+private fun String.scoreFact() = replace(' ', '\u00A0')
+
 @Composable
-fun SwipeScore(tally: NetTally) {
-    val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right)
-    val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong)
-    val net = stringResource(R.string.practice_net, tally.right - tally.wrong)
+fun SwipeScore(
+    tally: NetTally,
+    words: TrueFalseWords,
+) {
+    val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right).scoreFact()
+    val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong).scoreFact()
+    val net = stringResource(R.string.practice_net, tally.right - tally.wrong).scoreFact()
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val tally = stringResource(R.string.practice_net_tally, right, wrong, net)
+        val score = stringResource(R.string.practice_net_tally, right, wrong, net)
+        val scope = if (tally.mixed) "${trueFalseLabel(true, words)}/${trueFalseLabel(false, words)}" else null
+        val text = factsLine(scope, score)
         val emphasis = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
         Text(
             text =
                 buildAnnotatedString {
-                    append(tally)
-                    tally.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
+                    append(text)
+                    text.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
                 },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            style = MaterialTheme.zoonkType.data.withTabularFigures(),
         )
-        Text(
-            text = stringResource(R.string.practice_net_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (tally.first) {
+            Text(
+                text = stringResource(R.string.exam_rule_net_cancels),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 

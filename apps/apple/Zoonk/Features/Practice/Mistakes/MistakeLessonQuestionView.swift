@@ -121,11 +121,14 @@ struct MistakeLessonQuestionView: View {
     audio.owned(by: soundOwner)
   }
 
-  private var shownPrompt: URL? {
-    let mode = replay.step.spokenAnswerMode(
+  private var mode: SpokenAnswerMode? {
+    replay.step.spokenAnswerMode(
       canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: state.phase == .playing ? nil : state.currentAnswer,
+      answer: state.currentAnswer,
       heard: state.currentResult?.heard)
+  }
+
+  private var shownPrompt: URL? {
     return replay.step.shownPromptAudio(spokenMode: mode, cantListen: cantListen)
   }
 
@@ -165,7 +168,8 @@ struct MistakeLessonQuestionView: View {
     PracticeTaskLayout(
       segments: segments, index: index,
       note: recordInBar.note ?? dispute?.barNote,
-      band: band, fillsHeight: replay.step.keepsBankAtBottom()
+      band: band,
+      fillsHeight: replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
     ) {
       if !entry.drill.isIdeaFirst {
         DrillNoteView(drill: entry.drill)
@@ -321,6 +325,9 @@ struct MistakeLessonQuestionView: View {
   private func show(_ feedback: MistakePracticeGrade) {
     var result = feedback
     if case .typedAnswer(let text) = sent { result.lessonResult?.answerText = text }
+    if sentDontKnow, let sample = replay.step.spokenSampleAnswer(mode: mode) {
+      result.lessonResult?.correctAnswer = sample
+    }
     grade = result
     if let lessonResult = result.lessonResult {
       state.showReplayResult(replay.step.id, result: lessonResult)

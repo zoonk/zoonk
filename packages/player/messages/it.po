@@ -2929,6 +2929,12 @@ msgid "What do you hear?"
 msgstr "Cosa senti?"
 
 #: src/components/listening-step.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr "Riproduci di nuovo"
+
+#: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
 msgctxt "wCy_Tc"
@@ -2969,11 +2975,6 @@ msgstr "Riproduci"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "Riproduci lentamente"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "B4oZhQ"
-msgid "Play again"
-msgstr "Riproduci di nuovo"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3279,6 +3280,11 @@ msgstr "Questa domanda torna alla fine della lezione"
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "Commenti sulla risposta"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "Ascolta di nuovo"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"

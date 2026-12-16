@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.allVerticalHingeBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
@@ -121,7 +123,7 @@ import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -131,7 +133,9 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -205,21 +209,35 @@ fun rememberBoardMisses(screen: Any): MutableState<(@Composable () -> Unit)?> = 
 /**
  * A word bank's screen. In one narrow column the bank sits at the bottom of the view, just above the
  * actions, so it stays under the learner's thumb while the answer grows; once the screen outgrows the
- * view, the bank follows its content. A wide layout ([isWideLayout]) keeps it under the answer.
+ * view, the bank follows its content. A wide window without a hinge keeps it under the answer.
  */
 @Composable
 internal fun WordBankScene(
+    checked: Boolean,
     question: @Composable ColumnScope.() -> Unit,
     bank: @Composable () -> Unit,
 ) {
-    val wide = isWideLayout()
+    val window = windowAdaptiveInfo()
+    val wide =
+        window.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) &&
+            window.windowPosture.allVerticalHingeBounds.isEmpty()
 
-    Column(
-        Modifier.fillMaxWidth().then(if (wide) Modifier else Modifier.layoutId(FillsView)),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
+    val content: @Composable () -> Unit = {
         QuestionScene(question)
         Box(Modifier.padding(top = QUESTION_SPACING, bottom = 8.dp)) { bank() }
+    }
+    val modifier = Modifier.fillMaxWidth().then(if (wide) Modifier else Modifier.layoutId(FillsView))
+    Layout(content, modifier) { parts, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val answer = parts.first().measure(loose)
+        val tiles = parts.last().measure(loose)
+        val combined = answer.height + tiles.height
+        val fits = !checked || constraints.minHeight == 0 || combined <= constraints.minHeight
+        val height = constraints.constrainHeight(if (fits) combined else answer.height)
+        layout(constraints.constrainWidth(maxOf(answer.width, tiles.width)), height) {
+            answer.placeRelative(0, 0)
+            if (fits) tiles.placeRelative(0, height - tiles.height)
+        }
     }
 }
 
@@ -673,10 +691,16 @@ internal fun SpokenAnswerView(
     val listening = state.shownStep(step, actions.cantTalk, actions.cantListen).content as? StepContent.Language
 
     if (listening != null) {
-        val leavesUnheard = remember(actions) { ListeningLeavesUnheard(actions) }
-        val canTalkNow: (@Composable () -> Unit)? =
-            if (locked) null else ({ StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) } })
-        LanguageStepView(listening, answer, state.results[step.id], locked, language, leavesUnheard, part, canTalkNow)
+        LanguageStepView(
+            listening,
+            answer,
+            state.results[step.id] ?: state.missedTry,
+            locked,
+            language,
+            actions,
+            part,
+            spokenFallback = true,
+        )
         return
     }
 
@@ -698,14 +722,12 @@ internal fun SpokenAnswerView(
 
                 SpokenMode.Speak -> {
                     if (!locked || state.phase == LessonPhase.Checking) VoiceAnswerLimit(voice, navigator)
-                    if (!locked) {
-                        val listensInstead = content.listening != null && !actions.cantListen
-                        StepWayOut(
-                            R.drawable.ic_mic_off,
-                            stringResource(R.string.player_cant_talk_now),
-                            leadsTo = stringResource(R.string.player_listen).takeIf { listensInstead },
-                        ) { switchTo(true) }
-                    }
+                    StepWayOut(
+                        R.drawable.ic_mic_off,
+                        stringResource(R.string.player_cant_talk_now),
+                        leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
+                        hidden = locked,
+                    ) { switchTo(true) }
                 }
 
                 SpokenMode.Listen, null -> {
@@ -713,16 +735,6 @@ internal fun SpokenAnswerView(
                 }
             }
         }
-    }
-}
-
-/** A spoken screen heard instead has nothing left to answer once the learner can't listen either, so the words placed so far go. */
-private class ListeningLeavesUnheard(
-    private val actions: StepActions,
-) : StepActions by actions {
-    override fun setCantListen(chosen: Boolean) {
-        actions.select(null)
-        actions.setCantListen(chosen)
     }
 }
 
@@ -897,15 +909,18 @@ internal fun GhostAction(
     }
 }
 
-/** A screen's way around what it asks ("I can't talk now", "I can't listen now"), as main's `StepWayOut`, under what it's about. */
+/** A screen's way around what it asks ("I can't talk now", "I can't listen now"), as main's `StepWayOut`. */
 @Composable
 internal fun StepWayOut(
     icon: Int,
     label: String,
     leadsTo: String? = null,
     enabled: Boolean = true,
+    hidden: Boolean = false,
     onClick: () -> Unit,
 ) {
+    if (hidden && isLargeText()) return
+
     val click = onClick
     // TalkBack reads where the tap leads ("double-tap to listen"), as main's label does.
     val says =
@@ -917,7 +932,13 @@ internal fun StepWayOut(
                 }
             }
         } ?: Modifier
-    OutlinedButton(onClick = onClick, modifier = says, enabled = enabled, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = if (hidden) Modifier.reservesRoom() else says,
+        enabled = enabled && !hidden,
+        size = ButtonSize.Large,
+        leadingIcon = { ButtonIcon(icon) },
+    ) {
         Text(label)
     }
 }

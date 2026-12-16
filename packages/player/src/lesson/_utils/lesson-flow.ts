@@ -276,7 +276,7 @@ export function resolveCheck(
   if (
     isMiss &&
     step &&
-    canSelfCorrect(step) &&
+    canSelfCorrect({ answer: state.answers[stepId], step }) &&
     !state.quickCheck &&
     !state.selfCorrected.includes(stepId)
   ) {

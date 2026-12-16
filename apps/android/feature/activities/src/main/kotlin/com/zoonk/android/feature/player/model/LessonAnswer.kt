@@ -147,9 +147,10 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
         }
 
         is LessonAnswer.Listening -> {
-            LessonStepAnswer.LessonStepAnswerListeningValue(
-                LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING),
-            )
+            LessonStepAnswer
+                .LessonStepAnswerListeningValue(
+                    LessonStepAnswerListening(arrangedWords, LessonStepAnswerListening.Kind.LISTENING),
+                ).takeIf { arrangedWords.isNotEmpty() }
         }
 
         is LessonAnswer.MatchColumns -> {

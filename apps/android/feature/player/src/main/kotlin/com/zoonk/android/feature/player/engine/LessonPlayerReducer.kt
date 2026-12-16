@@ -306,7 +306,7 @@ private fun LessonPlayerState.startRun(
         val protected = action.workedStepIds + listOfNotNull(currentStep?.id)
         return started.fillUntouched(answers, action.workedStepIds).restorePlace(action.place, protected)
     }
-    if (action.place == null && resumedPlace == null && firstVerdicts == runVerdicts(answers)) {
+    if (missedTry == null && action.place == null && resumedPlace == null && firstVerdicts == runVerdicts(answers)) {
         return started.fillUntouched(answers, action.workedStepIds)
     }
 
