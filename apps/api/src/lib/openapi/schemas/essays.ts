@@ -32,6 +32,7 @@ export const essayViewResponseSchema = z
       .describe(
         "Extra writing starts left today. An essay the goal's plan holds, or an answer already admitted, can still be submitted.",
       ),
+    itemId: uuidSchema().describe("The question, as a problem report names it"),
     pacing: writingPacingSchema,
     question: z.string(),
     sessionId: uuidSchema(),

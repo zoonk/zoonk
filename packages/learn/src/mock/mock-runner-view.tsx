@@ -20,6 +20,7 @@ import { TaskHeaderProgress } from "../_components/task-header";
 import { TASK_COLUMN_CLASS } from "../_components/task-layout";
 import { deviceStorage } from "../_utils/device-storage";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
+import { WritingFeedbackMenu } from "../writing/writing-feedback-menu";
 import { MockAnswerSheet, MockQuestionMap, useMockSheetAside } from "./mock-answer-sheet";
 import { ClockTitle } from "./mock-clock";
 import { useMockScreen } from "./mock-context";
@@ -288,7 +289,14 @@ function RunnerScreen({
           title: t("Leave the mock exam?"),
         }}
         footer={<RunnerFooter onHandIn={handIn} />}
-        headerEnd={<MockAnswerSheet onHandIn={handIn} />}
+        headerEnd={
+          <>
+            <MockAnswerSheet onHandIn={handIn} />
+            {question.format === "essay" && (
+              <WritingFeedbackMenu itemId={question.itemId} screen="mock-question" />
+            )}
+          </>
+        }
         headerTitle={<ClockTitle clockBeside deadline={deadline} />}
         progress={{ bar: <RunnerProgress question={question} total={total} /> }}
       >

@@ -22,6 +22,8 @@ export type StepsItem = {
   beside?: boolean;
   content: React.ReactNode;
   id: string;
+  /** The step's own "…", which ends the header while the step shows. */
+  menu?: React.ReactNode;
   /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
   nextLabel?: string;
   skippable?: boolean;
@@ -254,7 +256,12 @@ export function Steps({
           {item.option}
         </StepsShownContext>
       }
-      headerEnd={headerEnd}
+      headerEnd={
+        <>
+          {headerEnd}
+          {item.menu}
+        </>
+      }
       headerTitle={
         <StepsTitle after={after} phone={phone} split={split} title={title} wide={wide} />
       }

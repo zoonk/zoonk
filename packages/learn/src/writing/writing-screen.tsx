@@ -10,10 +10,11 @@ import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { EssaySkipButton } from "../essay/essay-skip-button";
 import { useFinishTask } from "../essay/use-finish-essay";
-import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
+import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { getNextStep } from "./next-step";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
+import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingQuestionScreen } from "./writing-question";
 import { WritingRefused } from "./writing-refused";
@@ -36,6 +37,7 @@ function ResultScreen({
   firstDraft,
   graded,
   hrefs,
+  itemId,
   onRewrite,
   rewriting,
   unsent,
@@ -46,6 +48,7 @@ function ResultScreen({
   firstDraft?: EssayDraft;
   graded: EssayDraft;
   hrefs: { exit: string };
+  itemId: string;
   onRewrite: () => void;
   rewriting: boolean;
   /** Changes made after a send whose answer was lost: the grade is the first text's. */
@@ -94,6 +97,7 @@ function ResultScreen({
           )
         )
       }
+      headerEnd={<WritingFeedbackMenu itemId={itemId} screen="writing-result" />}
       headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
       <WritingResultView
@@ -130,7 +134,11 @@ function QuestionScreen({
           </TaskMainButton>
         </TaskActions>
       }
-      headerEnd={<TaskStudyBlockSkipMenu beforeSkip={draft.flush} />}
+      headerEnd={
+        <WritingFeedbackMenu itemId={essay.itemId} screen="writing-question">
+          <TaskStudyBlockSkipItem beforeSkip={draft.flush} />
+        </WritingFeedbackMenu>
+      }
       headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
       <WritingQuestionScreen question={essay} />
@@ -207,6 +215,7 @@ export function WritingScreen({
           firstDraft={results.length > 1 ? results.at(-1) : undefined}
           graded={latest}
           hrefs={hrefs}
+          itemId={essay.itemId}
           onRewrite={() => void rewrite()}
           rewriting={rewriting}
           unsent={unsent}

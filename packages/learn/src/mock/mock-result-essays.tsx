@@ -8,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { type StepsItem } from "../_components/steps";
+import { WritingFeedbackMenu } from "../writing/writing-feedback-menu";
 import { WritingResultView } from "../writing/writing-result";
 import { useMockScreen } from "./mock-context";
 import { UnsureFact, useWrittenPlace } from "./mock-labels";
@@ -93,6 +94,7 @@ export function useEssayItems(): StepsItem[] {
           />
         ),
         id,
+        menu: <WritingFeedbackMenu itemId={essay.itemId} screen="mock-result" />,
       },
     ];
   });

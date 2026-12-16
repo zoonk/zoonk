@@ -56,6 +56,7 @@ function essayView(q: URLSearchParams): Props["essay"] {
       },
     ],
     gradesLeft: 2,
+    itemId: "00000000-0000-4000-8000-000000000007",
     pacing: { minutes: 60, source: "practice" },
     question: "",
     sessionId: "00000000-0000-4000-8000-000000000006",

@@ -6,7 +6,7 @@ import { settleWithin } from "@zoonk/utils/timeout";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailsDrawer } from "../_components/details-drawer";
-import { TaskHeaderMenu, TaskHeaderTitle } from "../_components/task-header";
+import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions, TaskAsideContent, TaskBody } from "../_components/task-layout";
 import { type EssayStatus, GRADING_BOUNDS, StatusLine } from "../essay/essay-status-line";
 import { StudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
@@ -15,6 +15,7 @@ import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { type WritingDraftState } from "./use-writing-draft";
 import { WritingConflictDialog } from "./writing-conflict-dialog";
 import { WritingEditor } from "./writing-editor";
+import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingCriteriaSection, WritingQuestionBody } from "./writing-question";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
@@ -152,11 +153,11 @@ export function WriteScreen({
               </div>
             </DetailsDrawer>
           </span>
-          {skip && status !== "pending" && (
-            <TaskHeaderMenu>
+          <WritingFeedbackMenu itemId={essay.itemId} screen="writing-answer">
+            {skip && status !== "pending" && (
               <StudyBlockSkipItem noun={skip.noun} onSelect={() => leaveWith(skip.skip)} />
-            </TaskHeaderMenu>
-          )}
+            )}
+          </WritingFeedbackMenu>
         </>
       }
       headerTitle={<TaskHeaderTitle title={label} />}

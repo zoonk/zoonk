@@ -17,6 +17,7 @@ export const writingAttemptSchema = z
   .object({ grade: writingResultSchema, text: z.string() })
   .extend({
     attemptId: uuidSchema(),
+    itemId: uuidSchema().describe("The question this answers, as a problem report names it"),
     submittedAt: z.iso.datetime(),
     writing: writingPromptSchema,
     writingTask: writingTaskSchema.optional(),
@@ -50,6 +51,7 @@ export type EssayView = {
   context: string | null;
   drafts: EssayDraft[];
   gradesLeft: number;
+  itemId: string;
   pacing: WritingPacing;
   question: string;
   sessionId: string;

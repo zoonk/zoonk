@@ -32,6 +32,7 @@ export async function getWritingAttempt(attemptId: string) {
   const result = writingAttemptSchema.parse({
     attemptId,
     grade: answer.grade,
+    itemId: answer.itemId,
     submittedAt: attempt.answeredAt.toISOString(),
     text: answer.text,
     writing: readWritingPrompt(answer.writing),

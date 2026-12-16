@@ -63,6 +63,7 @@ export async function getEssay({
       draft: admissionId && writing?.draft && !submitted ? { ...writing.draft, admissionId } : null,
       drafts,
       gradesLeft,
+      itemId: item.id,
       pacing: { minutes: block.estimatedMinutes ?? 1, source: writingPacing ?? "practice" },
       question: content.question,
       sessionId,

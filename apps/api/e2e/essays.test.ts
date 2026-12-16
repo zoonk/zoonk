@@ -216,6 +216,7 @@ test.describe("Essays API", () => {
         draft: null,
         drafts: [],
         gradesLeft: DAILY_EXTRA_WRITES - 1,
+        itemId,
         pacing: { minutes: MINUTES, source: "practice" },
         question: essay.question,
         sessionId,

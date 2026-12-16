@@ -39,7 +39,7 @@ export default function AnswerPage(props: Props) {
   return (
     <Suspense
       fallback={
-        <TaskSkeleton title={<Skeleton className="h-4 w-40" />}>
+        <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>
           <Skeleton className="h-24 w-full" />
         </TaskSkeleton>
       }
