@@ -5,9 +5,9 @@ import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
+import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
-import { useActivityNames, useAreaNames } from "./use-operation-names";
-import { useShortList } from "./use-short-list";
+import { useActivityNames, useAreaNames, useBalancedPractice } from "./use-operation-names";
 import { useToolSentence } from "./use-tool-sentence";
 import { useWrittenCadenceWords } from "./written-cadence";
 
@@ -43,7 +43,7 @@ function useFollowsGuideSentence() {
 function useAreaStatement() {
   const t = useExtracted();
   const areaNames = useAreaNames();
-  const shortList = useShortList();
+  const topicNames = useTopicNames();
 
   return function areaStatement(operation: PathOperation): string | null {
     if (operation.kind === "addSkills") {
@@ -51,10 +51,7 @@ function useAreaStatement() {
         "{count, plural, one {{topics} added to your plan.} other {{topics} added to your plan.}}",
         {
           count: operation.skills.length,
-          topics: shortList(
-            operation.skills.map((skill) => skill.name),
-            "topics",
-          ),
+          topics: topicNames(operation.skills.map((skill) => skill.name)),
         },
       );
     }
@@ -155,6 +152,7 @@ function useDateStatement() {
 }
 
 function useLessonsStatement() {
+  const balanced = useBalancedPractice();
   const t = useExtracted();
   const activityNames = useActivityNames();
   const difficultySentence = useDifficultySentence();
@@ -170,6 +168,10 @@ function useLessonsStatement() {
     }
 
     if (operation.kind === "setPracticeBias") {
+      if (operation.bias === "balanced") {
+        return balanced;
+      }
+
       return operation.bias === "morePractice"
         ? t("More practice from now on.")
         : t("More explanation from now on.");

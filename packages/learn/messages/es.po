@@ -3338,6 +3338,13 @@ msgid "A newer suggestion replaced this one."
 msgstr "Una sugerencia más reciente reemplazó esta."
 
 #: src/conversation/tutor-plan-change.tsx
+#: src/plan/use-change-sentence.ts
+#: src/plan/use-operation-statement.ts
+msgctxt "5m7gA2"
+msgid "Your plan changed."
+msgstr "Tu plan cambió."
+
+#: src/conversation/tutor-plan-change.tsx
 msgctxt "Md3Sb7"
 msgid "Use my date"
 msgstr "Usar mi fecha"
@@ -7080,6 +7087,7 @@ msgstr "Se eliminó de la memoria"
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
+#: src/plan/use-undo-change.ts
 msgctxt "ohAwVi"
 msgid "Couldn’t undo. Try again."
 msgstr "No se pudo deshacer. Inténtalo de nuevo."
@@ -10189,8 +10197,13 @@ msgctxt "HYkp5w"
 msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "Hasta {count, plural, one {# pregunta} other {# preguntas}}"
 
+#. One topic title in a list of topics affected by a plan change
 #: src/plan-diff/change-names.ts
-#: src/plan/use-short-list.ts
+msgctxt "eVrt5h"
+msgid "“{topic}”"
+msgstr "“{topic}”"
+
+#: src/plan-diff/change-names.ts
 msgctxt "v5V1P2"
 msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names} y {count, plural, one {# tema más} other {# temas más}}"
@@ -10631,11 +10644,6 @@ msgid "Set your exam date to around {date}?"
 msgstr "¿Fijar tu fecha de examen alrededor del {date}?"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "r84WhO"
-msgid "Done."
-msgstr "Listo."
-
-#: src/plan/use-change-sentence.ts
 msgctxt "hDHAZM"
 msgid "Change your plan?"
 msgstr "¿Cambiar tu plan?"
@@ -10652,12 +10660,6 @@ msgid "Your Focus test suggests starting with {subjects}."
 msgstr "La Prueba de enfoque sugiere empezar por {subjects}."
 
 #: src/plan/use-change-sentence.ts
-#: src/plan/use-operation-statement.ts
-msgctxt "5m7gA2"
-msgid "Your plan changed."
-msgstr "Tu plan cambió."
-
-#: src/plan/use-change-sentence.ts
 msgctxt "R9Q5Zp"
 msgid "That’s after the official exam date, {date}."
 msgstr "Esa fecha es posterior a la fecha oficial del examen, {date}."
@@ -10666,6 +10668,13 @@ msgstr "Esa fecha es posterior a la fecha oficial del examen, {date}."
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "La fecha oficial del examen es el {date}."
+
+#. [noun] Names the practice phase of the plan.
+#: src/plan/use-operation-names.ts
+#: src/plan/use-phase-name.ts
+msgctxt "planPhases.KV-O0y"
+msgid "Practice"
+msgstr "Práctica"
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -10956,21 +10965,10 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "Cubrir lo que falta"
 
-#. [noun] Names the practice phase of the plan.
-#: src/plan/use-phase-name.ts
-msgctxt "planPhases.KV-O0y"
-msgid "Practice"
-msgstr "Práctica"
-
 #: src/plan/use-relearn-sentence.ts
 msgctxt "U1dGge"
 msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 msgstr "{count, plural, one {Volvimos a incluir {topics} en tu plan: te equivocaste en una pregunta sobre ese tema.} other {Volvimos a incluir {topics} en tu plan: te equivocaste en preguntas sobre esos temas.}}"
-
-#: src/plan/use-short-list.ts
-msgctxt "WeWUAR"
-msgid "{names} and {count, number} more"
-msgstr "{names} y {count, number} más"
 
 #: src/plan/use-skipped-lessons-sentences.ts
 msgctxt "KUuKmG"
