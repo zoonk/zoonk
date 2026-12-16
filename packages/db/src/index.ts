@@ -1,6 +1,6 @@
 import { databaseUrl } from "#database-url";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { attachDatabasePool } from "@vercel/functions/db-connections";
+import { attachDatabasePool } from "@vercel/functions";
 import { Prisma, PrismaClient, UsageKind as StoredUsageKind } from "./generated/prisma/client";
 import { createDatabasePool } from "./pool";
 

@@ -2,8 +2,6 @@ generator client {
   provider        = "prisma-client"
   output          = "../generated/prisma"
   previewFeatures = ["partialIndexes"]
-  // Half the bytes a fresh server reads and compiles before its first query; each query shape is compiled once.
-  compilerBuild   = "small"
 }
 
 generator metadata {
