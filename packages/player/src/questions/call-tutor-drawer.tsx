@@ -29,7 +29,7 @@ function useCallQuestion() {
         return t({
           description:
             "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.",
-          message: "Why didn't I get every goal across?",
+          message: "Why didn’t I get every goal across?",
         });
       case "otherWay":
         return t({

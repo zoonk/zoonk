@@ -21,7 +21,7 @@ export function PlacementDone({
       busy={pending}
       note={
         failed && (
-          <ChangeSaveError>{t("That didn't go through. Try again in a moment.")}</ChangeSaveError>
+          <ChangeSaveError>{t("That didn’t go through. Try again in a moment.")}</ChangeSaveError>
         )
       }
       onContinue={onContinue}
@@ -49,7 +49,7 @@ export function PlacementUnavailable({
       continueLabel={continueLabel}
       failed={failed}
       onContinue={onContinue}
-      title={t("Let's start with your lessons")}
+      title={t("Let’s start with your lessons")}
     />
   );
 }

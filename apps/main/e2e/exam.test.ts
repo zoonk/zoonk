@@ -3,7 +3,7 @@ import { playMock, readRunningMock } from "./exam-fixtures";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 
-const NOT_THROUGH = "That didn't go through. Your answers are saved. Try again in a moment.";
+const NOT_THROUGH = "That didn’t go through. Your answers are saved. Try again in a moment.";
 
 async function holdPosts(page: Page, matches: (request: Request) => boolean) {
   const held: Route[] = [];

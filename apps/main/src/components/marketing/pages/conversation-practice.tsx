@@ -17,7 +17,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
   return {
     closing: goals["language-learning"],
     description: t(
-      "Talk out loud with a character in the situations you'll be in, and get feedback on what you said. Start free.",
+      "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free.",
     ),
     example: goals["language-learning"],
     headline: t.rich({
@@ -31,7 +31,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.32, side: "left", text: t("A situation you'll be in") },
+            { at: 0.32, side: "left", text: t("A situation you’ll be in") },
             { at: 0.8, side: "left", text: t("What to get across") },
             { at: 0.32, side: "right", text: t("What went well") },
             { at: 0.68, side: "right", text: t("Phrases you said well") },
@@ -41,7 +41,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
             {[
               <Plate
                 alt={t(
-                  "A practice call about renting a flat, with the landlord's name and what to get across.",
+                  "A practice call about renting a flat, with the landlord’s name and what to get across.",
                 )}
                 key="call"
                 name="callHeroCall"
@@ -58,7 +58,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
     ),
     ideas: [
       {
-        headline: t("Your exam's speaking tasks too."),
+        headline: t("Your exam’s speaking tasks too."),
         label: t({
           description: "The word beside an idea's number: language exams with a speaking part.",
           message: "Exams",
@@ -69,7 +69,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         scene: (
           <IdeaPlate
             alt={t(
-              "A speaking task's result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band.",
+              "A speaking task’s result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band.",
             )}
             name="callSpeakingTask"
           />
@@ -84,7 +84,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         lead: t("After a few lessons on a situation, a call puts them to use."),
         scene: (
           <IdeaPlate
-            alt={t("Today's language lessons, with a practice call after them.")}
+            alt={t("Today’s language lessons, with a practice call after them.")}
             name="callPlan"
           />
         ),
@@ -99,7 +99,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
       },
       {
         answer: t(
-          "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City.",
+          "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City.",
         ),
         id: "languages",
         question: t("Which languages can I practice?"),

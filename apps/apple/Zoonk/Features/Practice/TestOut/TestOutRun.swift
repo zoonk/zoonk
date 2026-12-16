@@ -66,7 +66,7 @@ struct TestOutRun: View {
         let picked = question.answerToSubmit(draft)
         PracticeActionRow {
           QuestionDontKnowButton(
-            title: LocalizedStringResource("I don't know yet", table: "Practice"),
+            title: LocalizedStringResource("I don’t know yet", table: "Practice"),
             isBusy: isPending && saving == .notSure,
             isDisabled: locked
           ) { answer(.dontKnow, to: question, by: .notSure) }

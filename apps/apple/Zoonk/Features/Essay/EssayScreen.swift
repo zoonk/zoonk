@@ -61,7 +61,7 @@ private struct EssayLoader: View {
       case .failed:
         PageLoadFailure {
           Label {
-            Text("The question didn't load", tableName: "Essay", comment: "Loading failed")
+            Text("The question didn’t load", tableName: "Essay", comment: "Loading failed")
           } icon: {
             Image(systemName: "wifi.exclamationmark")
           }
@@ -282,7 +282,7 @@ private struct EssayContent: View {
         }
       }
       .alert(
-        Text("Your answer isn't saved yet", tableName: "Essay"),
+        Text("Your answer isn’t saved yet", tableName: "Essay"),
         isPresented: $asksToLeave
       ) {
         Button(role: .cancel) {
@@ -295,7 +295,7 @@ private struct EssayContent: View {
           Text("Leave", tableName: "Essay")
         }
       } message: {
-        Text("It's kept on this device and saves when you're back online.", tableName: "Essay")
+        Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
       .onDisappear { finishing.leave() }
@@ -428,7 +428,7 @@ private struct EssayContent: View {
 
     return BarNote(
       LocalizedStringResource(
-        "That didn't go through. Try again in a moment.", table: "Essay",
+        "That didn’t go through. Try again in a moment.", table: "Essay",
         comment: "Finishing or rewriting a written task failed"),
       action: .init(
         label: Text("Report", tableName: "Essay", comment: "Reports a save that keeps failing"),
@@ -564,7 +564,7 @@ struct WritingEditorPage: View {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "That didn't go through. Your text is still here. Try again in a moment.",
+          "That didn’t go through. Your text is still here. Try again in a moment.",
           table: "Essay", comment: "Grading failed"))
     case .grading:
       BarNote(
@@ -578,7 +578,7 @@ struct WritingEditorPage: View {
         tone: .status)
     case .idle where writer.saveFailed:
       BarNote(
-        LocalizedStringResource("Not saved yet. It's kept on this device.", table: "Essay"),
+        LocalizedStringResource("Not saved yet. It’s kept on this device.", table: "Essay"),
         tone: .status)
     case .idle:
       nil

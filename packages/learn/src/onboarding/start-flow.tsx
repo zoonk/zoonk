@@ -283,7 +283,7 @@ function GoalStartFlow({
   return (
     <OnboardingRailProvider rail={rail}>
       <OnboardingFrame
-        bar={{ ...bar, backLabel: t("What's your goal?") }}
+        bar={{ ...bar, backLabel: t("What’s your goal?") }}
         notice={state.kind === "entry" && entryNotice}
       >
         {state.kind === "entry" && (
