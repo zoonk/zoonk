@@ -11,6 +11,7 @@ import { withoutRepeatedTitles } from "../path/repeated-titles";
 import { orderExamLessons } from "./exam-order";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey } from "./path-item";
+import { putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
 export type BuildPathInput = Omit<TeachingInput, "items"> & {
@@ -224,11 +225,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
 
   const { ordered, units, prerequisites } = buildTeachingQueue({
     examPriority: isExam,
-    input: {
-      ...selected,
-      lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
-      ...(isExam && { startLessonId: null }),
-    },
+    input: { ...selected, lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)) },
     preserveCourseOrder: !isExam,
   });
 
@@ -245,7 +242,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
 
   const subjects = subjectsBySkill(input.graph);
 
-  const teach = lessons
+  const teach = putOpeningFirst({ lessonId: input.startLessonId, units: lessons })
     .filter(
       (unit) =>
         !chosenKeys.has(unit.key) &&

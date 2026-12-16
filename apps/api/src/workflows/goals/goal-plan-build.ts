@@ -5,7 +5,7 @@ import { resolveGoalAudience } from "./goal-audience";
 import { waitForGraphInputs } from "./goal-content-inputs";
 import { type GoalContentInput } from "./goal-content-workflow";
 import { type BuiltCurriculum, buildCurriculum } from "./goal-curriculum";
-import { hasOpening, openGoal, stageAudienceOpening } from "./goal-opening";
+import { hasOpening, openGoal, readOwnOpening, stageAudienceOpening } from "./goal-opening";
 import { type GoalRunContext } from "./goal-run-context";
 import { prepareWarmUp } from "./goal-warm-up";
 import {
@@ -13,12 +13,13 @@ import {
   decideGoalScopeStep,
   keepMaterialPrivate,
 } from "./steps/goal-curriculum-steps";
-import { readSavedGoalOpeningStep } from "./steps/goal-opening-steps";
 
 type BuiltPlan = {
   curriculum: BuiltCurriculum;
-  /** Settles once the learner's first lesson is ready, or once nothing more will report it. */
+  /** Settles once the first lesson picked before the plan is ready, or nothing more will report it. */
   firstLesson: Promise<unknown>;
+  /** That lesson; null when the plan picks the first one. */
+  firstLessonId: string | null;
   inputs: GoalCurriculumInputs;
   researchId: string | null;
   scope: CurriculumScope;
@@ -68,17 +69,22 @@ async function buildScopedPlan({
       ? openGoal({ context, inputs: scopedInputs, scope })
       : null;
 
+  const { goalId } = input;
+
+  const toPlan =
+    inputs.goal.kind === "language"
+      ? { readOwnOpening: () => readOwnOpening({ goalId, opening, scope }) }
+      : {
+          opening:
+            replacement?.skill ??
+            (rebuild ? readOwnOpening({ goalId, opening: null, scope }) : opening?.skill),
+        };
+
   const curriculum = await buildCurriculum({
     context,
     followUp: input.followUp,
     inputs: scopedInputs,
-    opening:
-      replacement?.skill ??
-      (rebuild
-        ? readSavedGoalOpeningStep(input.goalId, scope.country ?? null, scope.audience).then(
-            (saved) => saved?.skill ?? null,
-          )
-        : opening?.skill),
+    ...toPlan,
     rebuild,
     replacementOpening: replacement?.playable,
     researchId,
@@ -93,6 +99,7 @@ async function buildScopedPlan({
   return {
     curriculum,
     firstLesson: opening?.settled ?? Promise.resolve(),
+    firstLessonId: (await opening?.lessonId) ?? null,
     inputs,
     researchId,
     scope,

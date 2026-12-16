@@ -95,6 +95,24 @@ describe(findOpening, () => {
     await expect(findLessonId(goal)).resolves.toBeNull();
   });
 
+  it("opens a course started from its page on its first chapter, the chosen one or the stated level's", async () => {
+    const { chapters, course } = await openingCourseFixture({
+      chapters: [{ level: "overview" }, { level: "beginner" }, { level: "advanced" }],
+      title: `Started ${randomUUID()}`,
+    });
+
+    const open = (chapterId: string | null, level = "none") =>
+      findLessonId({
+        details: { courseStart: { chapterId }, level },
+        primaryCourseId: course.id,
+        title: course.title,
+      });
+
+    await expect(
+      Promise.all([open(null), open(chapters[1]?.chapter.id ?? ""), open(null, "advanced")]),
+    ).resolves.toStrictEqual(chapters.map(({ lessons }) => lessons[0]?.id));
+  });
+
   it("names a lesson nobody wrote yet without calling it ready, and passes over a set-aside one", async () => {
     const [unwritten, held] = await Promise.all([
       openingCourseFixture({ chapters: [{ written: false }], title: `Unwritten ${randomUUID()}` }),

@@ -17,8 +17,8 @@ import { getLevelFloor } from "./level-bands";
 import { loadPlanMockMisses } from "./mock-misses";
 import { loadExamFacts } from "./planner-exam-facts";
 import { loadGoalPlannerLessons } from "./planner-lessons";
+import { findStartLessonId } from "./start-lesson-id";
 import { loadStrongAreas } from "./strong-areas";
-import { findWrittenStartLessonId } from "./written-start";
 
 export async function resolveMergedSkills({
   from = prisma,
@@ -149,17 +149,7 @@ export async function loadPlannerInputs({
 }: {
   difficultyBias: DifficultyBias;
   examPicks?: ExamPicks;
-  goal: Pick<
-    Goal,
-    | "details"
-    | "examBlueprintId"
-    | "id"
-    | "kind"
-    | "language"
-    | "planRevealedAt"
-    | "primaryCourseId"
-    | "targetLanguage"
-  >;
+  goal: Parameters<typeof findStartLessonId>[0] & Pick<Goal, "examBlueprintId">;
   graph: PlanGraph;
   languageFocus: LanguageFocus;
   mockReplan: PlanSettings["mockReplan"];
@@ -209,7 +199,7 @@ export async function loadPlannerInputs({
           languageFocus: goal.kind === "language" ? languageFocus : "balanced",
           skillIds,
         }),
-    findWrittenStartLessonId(goal),
+    findStartLessonId(goal),
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
   ]);

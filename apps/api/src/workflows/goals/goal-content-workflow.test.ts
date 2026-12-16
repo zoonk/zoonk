@@ -1582,6 +1582,50 @@ describe(goalContentWorkflow, () => {
     ).resolves.toMatchObject({ position: 0 });
   });
 
+  it("names an exam's first lesson from its own plan, and says when it can be played", async () => {
+    const { goal } = await newGoal({
+      details: { answered: ["level"], examName: `Nursing board ${crypto.randomUUID()}` },
+      kind: "exam",
+      title: "Nursing board",
+    });
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      if (workflow === courseOutlineWorkflow) {
+        await courseOutlineWorkflow(...(args as Parameters<typeof courseOutlineWorkflow>));
+      }
+
+      return workflow === lessonContentWorkflow
+        ? ({ returnValue: Promise.resolve({ status: "ready" }), runId: "lesson-run" } as never)
+        : runPlacementInline(workflow, args);
+    });
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    const [first] = await loadPlanLessons(goal.id);
+    const lesson = await prisma.lesson.findUniqueOrThrow({ where: { id: first?.lessonId ?? "" } });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      openingLessonId: lesson.id,
+      openingSkill: null,
+    });
+
+    expect(
+      getStreamedEvents().filter(
+        ({ step }) => step === "writeFirstLesson" || step === "firstLessonReady",
+      ),
+    ).toStrictEqual([
+      {
+        entityId: goal.id,
+        lessonId: lesson.id,
+        lessonMinutes: lesson.estimatedMinutes,
+        lessonTitle: lesson.title,
+        status: "started",
+        step: "writeFirstLesson",
+      },
+      { entityId: goal.id, lessonId: lesson.id, status: "completed", step: "firstLessonReady" },
+    ]);
+  });
+
   it("writes only the plan's first lesson ahead for a guest", async () => {
     const { goal, user } = await newGoal();
     const [phase] = graph.phases;

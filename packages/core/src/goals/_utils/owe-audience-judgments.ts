@@ -10,7 +10,6 @@ import {
 const GOAL_PAGE_SIZE = 50;
 
 const AUDIENCE_PAGE_SELECT = {
-  audienceBuildStartedAt: true,
   details: true,
   id: true,
   kind: true,
@@ -30,13 +29,11 @@ async function forEachAudienceGoalPage({
   onPage,
   tx,
   userId,
-  waitingAt,
 }: {
   afterId?: string;
   onPage: (goals: AudiencePageGoal[]) => Promise<void>;
   tx: TransactionClient;
   userId: string;
-  waitingAt?: Date;
 }): Promise<void> {
   const goals = await tx.goal.findMany({
     orderBy: { id: "asc" },
@@ -44,17 +41,7 @@ async function forEachAudienceGoalPage({
     take: GOAL_PAGE_SIZE,
     where: {
       ...AUDIENCE_GOALS,
-      AND: [
-        {
-          OR: [
-            { audienceBuildStartedAt: { not: null } },
-            { planRevealedAt: { not: null } },
-            ...(waitingAt
-              ? [{ audienceWaitReleasedAt: null, audienceWaitUntil: { gt: waitingAt } }]
-              : []),
-          ],
-        },
-      ],
+      AND: [{ OR: [{ audienceBuildStartedAt: { not: null } }, { planRevealedAt: { not: null } }] }],
       audienceChoice: null,
       ...(afterId && { id: { gt: afterId } }),
       userId,
@@ -70,11 +57,15 @@ async function forEachAudienceGoalPage({
   await onPage(goals.filter((goal) => supportsGoalAudience(goal)));
 
   if (goals.length === GOAL_PAGE_SIZE) {
-    await forEachAudienceGoalPage({ afterId: last.id, onPage, tx, userId, waitingAt });
+    await forEachAudienceGoalPage({ afterId: last.id, onPage, tx, userId });
   }
 }
 
-export async function releaseGoalAudienceWaits({
+/**
+ * A goal whose build already started reads a late work or studies answer here: one answer is
+ * enough, since a learner who left for their first lesson may never reach the other.
+ */
+export async function oweAudienceJudgments({
   tx,
   userId,
 }: {
@@ -87,53 +78,32 @@ export async function releaseGoalAudienceWaits({
     return;
   }
 
-  const now = new Date();
+  const answered = state.answers.some(
+    ({ outcome, question }) => outcome === "answered" && changesAudienceAnswers([question]),
+  );
 
   await forEachAudienceGoalPage({
-    onPage: async (goals) => {
-      const ready = goals.filter((goal) => !hasAudienceQuestions({ goal, state }));
-
-      if (ready.length > 0) {
-        await tx.goal.updateMany({
-          data: { audienceWaitReleasedAt: now },
-          where: {
-            audienceWaitReleasedAt: null,
-            audienceWaitUntil: { gt: now },
-            id: { in: ready.map(({ id }) => id) },
-          },
-        });
-      }
-
-      await oweFollowUps({
+    onPage: (goals) =>
+      oweFollowUps({
         db: tx,
-        followUps: ready.flatMap((goal) =>
-          goal.audienceBuildStartedAt || goal.planRevealedAt
-            ? [{ input: { goalId: goal.id }, kind: "judgeGoalAudience" as const }]
-            : [],
-        ),
+        followUps: goals
+          .filter((goal) => answered || !hasAudienceQuestions({ goal, state }))
+          .map(({ id }) => ({ input: { goalId: id }, kind: "judgeGoalAudience" })),
         userId,
-      });
-    },
+      }),
     tx,
     userId,
-    waitingAt: now,
   });
 }
 
-export async function releaseGoalAudienceWaitsForMemoryOff({
+/** Memory turned off: a judgment under way can't save, and one already made is dropped. */
+export async function dropAudienceJudgments({
   tx,
   userId,
 }: {
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const now = new Date();
-
-  await tx.goal.updateMany({
-    data: { audienceWaitReleasedAt: now },
-    where: { audienceWaitReleasedAt: null, audienceWaitUntil: { gt: now }, userId },
-  });
-
   await tx.goal.updateMany({
     data: { audienceClaimId: null },
     where: { audienceClaimId: { not: null }, userId },

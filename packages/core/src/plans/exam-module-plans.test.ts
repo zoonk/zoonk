@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -14,7 +14,8 @@ import {
   moduleBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
 import { choosePathExamOption } from "../exams/choices/choose-exam-option";
-import { loadUnpickedChoices } from "../exams/choices/load-exam-choices";
+import { findUnpickedChoices } from "../exams/choices/exam-choice-views";
+import { loadExamChoiceViews, loadExamPicks } from "../exams/choices/load-exam-choices";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { parsePlanGraph } from "./path/plan-state";
@@ -50,6 +51,11 @@ async function loadStudiedAreas(planId: string): Promise<string[]> {
   return AREAS.filter((area) => studied.has(area));
 }
 
+async function asksModules(goal: Goal): Promise<boolean> {
+  const views = await loadExamChoiceViews({ goal, picks: await loadExamPicks(goal.id) });
+  return findUnpickedChoices(views).hasUnpickedChoice;
+}
+
 function pickModules({ goalId, subjects }: { goalId: string; subjects: string[] }) {
   return choosePathExamOption({ goalId, input: { group: MODULES, subjects, timeZone: TIME_ZONE } });
 }
@@ -68,7 +74,7 @@ describe("plans of an exam whose candidates take two of its modules", () => {
     const { goal, plan } = await setup();
 
     await expect(loadStudiedAreas(plan.id)).resolves.toStrictEqual([READING_ES]);
-    await expect(loadUnpickedChoices(goal)).resolves.toMatchObject({ hasUnpickedChoice: true });
+    await expect(asksModules(goal)).resolves.toBe(true);
   });
 
   it("study exactly the modules picked, and swap them when the pick changes", async () => {
@@ -84,7 +90,7 @@ describe("plans of an exam whose candidates take two of its modules", () => {
       READING_ES,
     ]);
 
-    await expect(loadUnpickedChoices(goal)).resolves.toMatchObject({ hasUnpickedChoice: false });
+    await expect(asksModules(goal)).resolves.toBe(false);
 
     await pickModules({ goalId: goal.id, subjects: [PREMED] });
 

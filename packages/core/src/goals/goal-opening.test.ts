@@ -14,7 +14,10 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
+import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { createGoalPath } from "../plans/create-goal-plan";
 import {
   findOpeningStart,
   readSavedGoalOpening,
@@ -360,5 +363,52 @@ describe(readSavedGoalOpening, () => {
     await expect(readSavedGoalOpening(goal.id, "PT")).resolves.toMatchObject({
       skill: { course: { countrySpecific: true } },
     });
+  });
+});
+
+describe("a first lesson the plan doesn't hold", () => {
+  it("gives way to the plan's own first lesson, unless the learner already opened it", async () => {
+    const user = await userFixture();
+
+    const library = await planLibraryFixture({
+      skills: [
+        { area: "Biology", lessons: 2 },
+        { area: "Biology", lessons: 1 },
+      ],
+    });
+
+    const setup = async () => {
+      const [{ goal }, lesson] = await Promise.all([
+        unplannedGoalFixture({ planRevealedAt: null, userId: user.id }),
+        libraryLessonFixture({ contentStatus: "completed" }),
+      ]);
+
+      await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
+      return { goalId: goal.id, lessonId: lesson.id };
+    };
+
+    const planOpening = async (goalId: string) => {
+      await createGoalPath({ goalId, graph: library.graph });
+
+      const [goal, first] = await Promise.all([
+        prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+        prisma.planItem.findFirst({
+          orderBy: { position: "asc" },
+          where: { kind: "lesson", plan: { goalId } },
+        }),
+      ]);
+
+      return { first: first?.lessonId, opening: goal.openingLessonId };
+    };
+
+    const [waiting, opened] = [await setup(), await setup()];
+    await lessonRunFixture({ lessonId: opened.lessonId, userId: user.id });
+
+    const replaced = await planOpening(waiting.goalId);
+
+    expect(replaced.opening).not.toBe(waiting.lessonId);
+    expect(replaced.opening).toBe(replaced.first);
+
+    await expect(planOpening(opened.goalId)).resolves.toMatchObject({ opening: opened.lessonId });
   });
 });

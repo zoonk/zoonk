@@ -8,7 +8,8 @@ import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { markProductCheckedStep } from "./steps/product-steps";
 
 const PURPOSE_POLL = "3s";
-const MAX_PURPOSE_POLLS = 60;
+/** No longer than the plan's build waits for the same answer, since the build waits for this research. */
+const MAX_PURPOSE_POLLS = 10;
 
 async function waitForPurpose(goal: ResearchGoal): Promise<ReferenceSyllabusNeed> {
   if (goal.referenceSyllabi !== "awaitingPurpose") {

@@ -39,6 +39,7 @@ export type TeachingInput = {
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */
   spokenSkillIds?: ReadonlySet<string>;
+  /** The goal's first lesson, until its plan is shown. */
   startLessonId?: string | null;
   strongAreas?: ReadonlySet<string>;
 };
@@ -269,7 +270,7 @@ export function buildTeachingQueue({
         });
 
   const lessonUnits = putStartLessonFirst({
-    lessonId: input.startLessonId ?? findTalkFirstLesson({ input, units: inProgressFirst }),
+    lessonId: input.startLessonId ? null : findTalkFirstLesson({ input, units: inProgressFirst }),
     prerequisites: input.prerequisites,
     units: inProgressFirst,
   });

@@ -56,16 +56,22 @@ export function isBiographyQuestion(question: ProfileQuestion): boolean {
   return BIOGRAPHY_QUESTIONS.some((id) => id === question);
 }
 
-export function getProfileSteps({
+type ProfileQuestionsInput = {
+  answered: Partial<Record<ProfileQuestion, number>>;
+  goal: Pick<Goal, "kind" | "details" | "language" | "replacesGoalId">;
+  memoryEnabled: boolean;
+};
+
+/**
+ * What About you still asks for a goal, in order. A language's lessons have no example about the
+ * learner to fill, so a language goal asks nothing.
+ */
+export function getUnansweredProfileQuestions({
   goal,
   answered,
   memoryEnabled,
-}: {
-  goal: Pick<Goal, "kind" | "details" | "language" | "replacesGoalId" | "planRevealedAt">;
-  answered: Partial<Record<ProfileQuestion, number>>;
-  memoryEnabled: boolean;
-}): ProfileQuestion[] {
-  if (goal.kind === "explain" || goal.replacesGoalId || goal.planRevealedAt) {
+}: ProfileQuestionsInput): ProfileQuestion[] {
+  if (goal.kind === "explain" || goal.kind === "language" || goal.replacesGoalId) {
     return [];
   }
 
@@ -79,4 +85,12 @@ export function getProfileSteps({
       (memoryEnabled || !isBiographyQuestion(question)) &&
       (question !== "addressForm" || ADDRESS_FORM_LANGUAGES.has(goal.language)),
   );
+}
+
+/** Setup's About you, which ends once the learner pressed the plan reveal's action. */
+export function getProfileSteps({
+  goal,
+  ...input
+}: ProfileQuestionsInput & { goal: Pick<Goal, "planRevealedAt"> }): ProfileQuestion[] {
+  return goal.planRevealedAt ? [] : getUnansweredProfileQuestions({ ...input, goal });
 }

@@ -20,7 +20,9 @@ const MAX_RESEARCH_POLLS: Partial<Record<GoalKind, number>> = {
 };
 
 const ANSWERS_POLL = "3s";
-const MAX_ANSWERS_POLLS = 60;
+/** 30 seconds: a learner answers the level and the purpose in well under it, or left them. */
+const MAX_ANSWERS_POLLS = 10;
+const MAX_COUNTRY_POLLS = 60;
 
 const LATE_RESEARCH_POLL = "30s";
 const MAX_LATE_RESEARCH_POLLS = 60;
@@ -76,7 +78,7 @@ export async function waitForContentCountry(
   const waited = await repeatUntil({
     done: (inputs) => !inputs || !inputs.unansweredQuestions.includes("contentCountry"),
     run: () => loadGoalCurriculumStep(initial.goal.id),
-    times: MAX_ANSWERS_POLLS,
+    times: MAX_COUNTRY_POLLS,
     wait: () => sleep(ANSWERS_POLL),
   });
 

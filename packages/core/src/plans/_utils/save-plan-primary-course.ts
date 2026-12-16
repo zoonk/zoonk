@@ -3,6 +3,7 @@ import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { courseContentLanguage } from "../../courses/_utils/course-edition-family";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { isOpeningStarted } from "../../goals/_utils/ready-opening";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
 import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type AudienceOpening } from "../../library/curriculum/opening-graph";
@@ -59,6 +60,32 @@ async function getLocalizedCourseGoalName({
   };
 }
 
+/** Nothing once the learner opened their first lesson: no later plan replaces it. */
+async function getNewOpening({
+  changesStart,
+  goal,
+  replacementAudience,
+  replacementOpening,
+  tx,
+}: {
+  changesStart: boolean;
+  goal: Goal;
+  replacementAudience: Goal["audience"];
+  replacementOpening?: AudienceOpening;
+  tx: TransactionClient;
+}) {
+  if (!(changesStart || replacementOpening) || (await isOpeningStarted(tx, goal))) {
+    return {};
+  }
+
+  return replacementOpening
+    ? {
+        openingLessonId: replacementOpening.lessonId,
+        openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
+      }
+    : { openingLessonId: null, openingSkill: DbNull };
+}
+
 export async function savePlanPrimaryCourse({
   goal,
   graph,
@@ -104,16 +131,16 @@ export async function savePlanPrimaryCourse({
                 Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
               )
             : undefined,
-          openingLessonId: null,
-          openingSkill: DbNull,
           warmUpId: null,
         }),
-        ...(replacementOpening && {
-          openingLessonId: replacementOpening.lessonId,
-          openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
-          sourceCourseId: null,
-          warmUpId: null,
-        }),
+        ...(replacementOpening && { sourceCourseId: null, warmUpId: null }),
+        ...(await getNewOpening({
+          changesStart: Boolean(changesStart),
+          goal,
+          replacementAudience,
+          replacementOpening,
+          tx,
+        })),
       },
       where: { id: goal.id },
     });

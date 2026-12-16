@@ -135,12 +135,18 @@ export function getGraphQuestions({
   return ["purpose", "level"];
 }
 
+/** The build waits only for what decides the plan's shape; any other answer it reads rebuilds it. */
+const AWAITED_QUESTIONS: ReadonlySet<OnboardingQuestion> = new Set(["level", "purpose"]);
+
 export function isAwaitingGraphAnswers(input: {
   inputs: GoalCurriculumInputs;
   scope: Pick<CurriculumScope, "ownerId">;
 }): boolean {
-  const questions = getGraphQuestions(input);
-  return input.inputs.unansweredQuestions.some((question) => questions.includes(question));
+  const read = new Set(getGraphQuestions(input));
+
+  return input.inputs.unansweredQuestions.some(
+    (question) => AWAITED_QUESTIONS.has(question) && read.has(question),
+  );
 }
 
 function toSharedGoal({ generalGoal }: Pick<CurriculumScope, "generalGoal">): string {

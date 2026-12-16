@@ -8,6 +8,7 @@ import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
+import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
   createGoalGenerationManifestStep,
   readPlanOpeningTokenStep,
@@ -61,7 +62,7 @@ async function writeLessons({
   lessonIds: string[];
   wait?: CallWait;
   writer: LessonWriter;
-}): Promise<string[]> {
+}): Promise<{ lessonId: string; run: LessonRun }[]> {
   const planManifest =
     lessonIds.length > 0
       ? await retryPlanConflicts(createGoalGenerationManifestStep, { goalId, lessonIds })
@@ -69,24 +70,32 @@ async function writeLessons({
 
   const admitted = planManifest?.targets.map((target) => target.lessonId) ?? [];
 
-  await Promise.all(
-    admitted.map((lessonId) =>
-      start(lessonContentWorkflow, [
+  return Promise.all(
+    admitted.map(async (lessonId) => ({
+      lessonId,
+      run: await start(lessonContentWorkflow, [
         { ...writer, lessonId, planGoalId: goalId, planManifest, wait },
       ]),
-    ),
+    })),
   );
-
-  return admitted;
 }
+
+export type LikelyLessons = {
+  /** Settles once the first lesson this plan picked is ready, or nothing more will report it. */
+  firstLesson: Promise<unknown>;
+  started: string[];
+};
 
 export async function startLikelyLessons({
   context,
   inputs,
+  reportedLessonId,
 }: {
   context: { analytics: ContentAnalytics };
   inputs: GoalCurriculumInputs;
-}): Promise<string[]> {
+  /** A first lesson the run picked before the plan, and reports itself. */
+  reportedLessonId: string | null;
+}): Promise<LikelyLessons> {
   const { id: goalId, userId } = inputs.goal;
   const writer = toWriter({ context, inputs });
   const preparation = await waitForOpening({ goalId, userId });
@@ -99,12 +108,17 @@ export async function startLikelyLessons({
     writer,
   });
 
+  const firstLesson = reportPlanLesson({ goalId, reportedLessonId, writing: opening[0] });
+
   const [current, following] = await Promise.all([
     writeLessons({ goalId, lessonIds: preparation.lessonIds.filter((id) => id !== first), writer }),
     writeLessons({ goalId, lessonIds: preparation.laterLessonIds, wait: "later", writer }),
   ]);
 
-  return [...opening, ...current, ...following];
+  return {
+    firstLesson,
+    started: [...opening, ...current, ...following].map(({ lessonId }) => lessonId),
+  };
 }
 
 export async function followPlanStart({
@@ -149,7 +163,10 @@ export async function followPlanStart({
         writer,
       });
 
-      return { openingToken, started: [...previous.started, ...written] };
+      return {
+        openingToken,
+        started: [...previous.started, ...written.map(({ lessonId }) => lessonId)],
+      };
     },
     times: FOLLOW_POLLS,
     wait: () => sleep(OUTLINE_POLL),

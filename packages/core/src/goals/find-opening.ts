@@ -144,10 +144,13 @@ async function findCourseStart({
 }) {
   const { userId } = goal;
   const from = { client, skipFinished: true, userId };
-  const chapterId = readCourseStart(details)?.chapterId;
+  const started = readCourseStart(details);
 
-  if (chapterId) {
-    return findChapterStart({ ...from, where: { chapterId, courseId: course.id } });
+  if (started?.chapterId) {
+    return findChapterStart({
+      ...from,
+      where: { chapterId: started.chapterId, courseId: course.id },
+    });
   }
 
   const currentLevel = await loadCurrentLanguageLevel(goal, { db: client });
@@ -156,6 +159,11 @@ async function findCourseStart({
     details: { ...details, ...(currentLevel && { level: currentLevel }) },
     kind: goal.kind,
   });
+
+  // A course started whole is studied from its own first chapter, whatever band that is.
+  if (started && goal.kind === "learn" && level === "beginner") {
+    return findChapterStart({ ...from, where: { courseId: course.id } });
+  }
 
   return findBandOpening({
     ...from,

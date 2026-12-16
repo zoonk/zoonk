@@ -70,12 +70,14 @@ function toGraphPlan({
 export async function createGoalPlanStep({
   followUp,
   initialCourseStart,
+  primaryCourseId,
   replacementOpening,
   waitsForNotice,
   ...input
 }: GraphPlanInput & {
   followUp?: GoalRebuildFollowUp;
   initialCourseStart?: boolean;
+  primaryCourseId?: string;
   replacementOpening?: AudienceOpening;
   waitsForNotice: boolean;
 }): Promise<PlanStepOutcome<PlanSetupTask[]>> {
@@ -86,6 +88,7 @@ export async function createGoalPlanStep({
 
     const { setupTasks, status } = await createGoalPath({
       ...plan,
+      ...(primaryCourseId && { primaryCourseId }),
       followUp,
       graph: initialCourseStart ? { ...plan.graph, editionCandidate: true } : plan.graph,
       replacementOpening,

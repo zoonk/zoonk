@@ -84,8 +84,10 @@ model Goal {
   audienceJudgedPractitioner Boolean?                @map("audience_judged_practitioner")
   audienceEvidenceHash       String?                 @map("audience_evidence_hash")
   audienceClaimId            String?                 @map("audience_claim_id")
-  audienceWaitUntil          DateTime?               @map("audience_wait_until")
-  audienceWaitReleasedAt     DateTime?               @map("audience_wait_released_at")
+  /// Unused. Kept until a release containing this mark is published.
+  audienceWaitUntil          DateTime?               @ignore @map("audience_wait_until")
+  /// Unused. Kept until a release containing this mark is published.
+  audienceWaitReleasedAt     DateTime?               @ignore @map("audience_wait_released_at")
   /// Once opening generation starts, an inferred change needs a replacement curriculum.
   audienceBuildStartedAt     DateTime?               @map("audience_build_started_at")
   subjectIsDiscipline        Boolean                 @map("subject_is_discipline")

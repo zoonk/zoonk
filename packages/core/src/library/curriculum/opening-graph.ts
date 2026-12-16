@@ -147,3 +147,56 @@ export function keepOpeningFirst({
     idsByKey: { [skill.key]: skill.id },
   };
 }
+
+function findKey(idsByKey: Readonly<Record<string, string>>, id: string): string | undefined {
+  return Object.entries(idsByKey).find(([, value]) => value === id)?.[0];
+}
+
+/**
+ * Puts a goal's first lesson's skill at the front of the goal's own copy of a finished graph, such
+ * as a language's, which learners who start elsewhere share as it was stored. A skill the graph
+ * has moves and keeps what it teaches; one it lacks joins with its course.
+ */
+export function openCurriculum<
+  Curriculum extends {
+    courseIdsByKey: Record<string, string>;
+    graph: GoalSkillGraph;
+    idsByKey: Record<string, string>;
+  },
+>({
+  curriculum,
+  opening,
+}: {
+  curriculum: Curriculum;
+  opening: GoalOpeningSkill | null;
+}): Curriculum {
+  if (!opening) {
+    return curriculum;
+  }
+
+  const { courseIdsByKey, graph, idsByKey } = curriculum;
+  const courseKey = findKey(courseIdsByKey, opening.course.id) ?? `opening:${opening.course.id}`;
+  const skillKey = findKey(idsByKey, opening.skill.id) ?? `opening:${opening.skill.id}`;
+  const saved = graph.skills.find((skill) => skill.key === skillKey);
+
+  const opened = keepOpeningFirst({
+    graph,
+    opening: {
+      ...opening,
+      course: { ...opening.course, key: courseKey },
+      skill: { ...opening.skill, key: skillKey },
+    },
+  });
+
+  return {
+    ...curriculum,
+    courseIdsByKey: { ...courseIdsByKey, ...opened.courseIdsByKey },
+    graph: {
+      ...opened.graph,
+      skills: opened.graph.skills.map((skill) =>
+        skill.key === skillKey && saved ? { ...saved, course: courseKey, phase: 1 } : skill,
+      ),
+    },
+    idsByKey: { ...idsByKey, ...opened.idsByKey },
+  };
+}

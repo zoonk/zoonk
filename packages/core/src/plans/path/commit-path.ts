@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { settlePlanOpening } from "../../goals/_utils/plan-opening";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
 import { writeOpenLessonStates } from "../../sets/_utils/open-lesson-states";
@@ -202,6 +203,7 @@ export async function commitPath({
     }
 
     await extraWrites?.(tx);
+    await settlePlanOpening(tx, { goal: context.goal, items: computed.built.items });
 
     if (held.length > 0) {
       const goalId = context.goal.id;
