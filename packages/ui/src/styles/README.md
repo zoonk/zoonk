@@ -4,7 +4,7 @@ Shared styles for all our applications.
 
 ## Usage
 
-`globals.css` holds the theme and scans no files. Each app imports it from its own stylesheet and lists only its own folder and the packages it renders, so a page never downloads another app's classes:
+`globals.css` holds the tokens and plain rules, imports the theme (`theme.css`: Tailwind's theme, our variants and utilities, which write no rule of their own) and scans no files. Each app imports it from its own stylesheet and lists only its own folder and the packages it renders, so a page never downloads another app's classes:
 
 ```css
 @import "@zoonk/ui/styles/globals.css";
@@ -13,7 +13,11 @@ Shared styles for all our applications.
 @source "../../../../packages/ui/src";
 ```
 
-Import the app stylesheet once in its root layout. `prose` (`typography.css`) is not in `globals.css`, since every page would block on it: import it where a long document is read, from the app stylesheet of an app made of documents (the blog) or from the stylesheet of the one component that renders one (Main's `legal-document.css`, with `@reference`). `pnpm perf:styles` checks the sources and gzipped size of each app’s CSS. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.
+Import the app stylesheet once in its root layout. `prose` (`typography.css`) is not in `globals.css`, since every page would block on it: import it where a long document is read, from the app stylesheet of an app made of documents (the blog) or from the stylesheet of the one component that renders one (Main's `legal-document.css`, with `@reference`).
+
+An app whose pages need very different classes splits the sheet so each page blocks only on its own, as Main does for its public site: every page blocks on `globals.css` with nothing to scan (`apps/main/src/app/base.css`), and a second sheet imports `theme.css` and generates the classes for its pages. Main has two: `utilities.css` for the app and `public-site.css` for the public pages, whose `@source` list is written before each build from what those pages import (`writeSheetSources` in `sheet-sources.ts`). Both can be loaded at once, so the app's classes sit in the later layer and decide every style, and the public site's are some of the app's in the same order.
+
+`pnpm perf:styles` checks the sources and gzipped size of each app’s CSS, that every page of Main loads one of its two sheets, and that those two agree. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.
 
 ## Themes
 

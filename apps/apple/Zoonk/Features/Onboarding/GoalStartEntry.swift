@@ -330,13 +330,12 @@ struct GoalEntrySections: View {
       }
       .layoutBlock(.card)
       .keepsOffFold()
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
       if let composer {
         MaterialBoxNotes(composer: composer)
           .listRowSeparator(.hidden)
-          .listRowInsets(.top, 4)
+          .rowInsets(.top, 4)
       }
     } header: {
       if isSection {

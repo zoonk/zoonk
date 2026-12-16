@@ -54,11 +54,15 @@ struct ExamDateSheet: View {
         if let noticeDay = examDate.noticeDay {
           Section {
             VStack(alignment: .leading, spacing: 8) {
-              planNoticeDayText(date: noticeDay.date, estimated: noticeDay.estimated)
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
+              planNoticeDayText(
+                date: noticeDay.date, dayNumber: noticeDay.dayNumber, estimated: noticeDay.estimated
+              )
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
 
-              UseDateButton(size: .large) { save(noticeDay.date) }
+              UseDateButton(date: noticeDay.dayNumber == nil ? nil : noticeDay.date, size: .large) {
+                save(noticeDay.date)
+              }
             }
           }
         }

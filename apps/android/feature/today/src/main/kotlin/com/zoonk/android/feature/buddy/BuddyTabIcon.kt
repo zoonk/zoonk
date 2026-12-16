@@ -13,6 +13,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -32,8 +33,9 @@ fun BuddyTabIcon(
         if (missions == null) {
             Buddy(buddy.look(), Modifier.fillMaxSize(), crop = BuddyCrop.Face)
         } else {
-            MissionsRing(missions.done.toInt(), missions.total.toInt(), Modifier.requiredSize(RING_SIZE)) {
-                Buddy(buddy.look(), Modifier.size(RINGED_FACE_SIZE), crop = BuddyCrop.Face)
+            val diameter = (RING_SIZE * glyphScale()).coerceAtMost(MAX_RING_SIZE)
+            MissionsRing(missions.done.toInt(), missions.total.toInt(), Modifier.requiredSize(diameter)) {
+                Buddy(buddy.look(), Modifier.size(diameter * 24 / 32), crop = BuddyCrop.Face)
             }
         }
     }
@@ -57,4 +59,4 @@ private val ICON_SIZE = 24.dp
 
 // Main's ring (32 px) reaches past its tab glyph's box (28 px) so the face in it (24 px) stays big.
 private val RING_SIZE = ICON_SIZE * 32 / 28
-private val RINGED_FACE_SIZE = ICON_SIZE * 24 / 28
+private val MAX_RING_SIZE = 30.dp

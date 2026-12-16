@@ -89,7 +89,7 @@ export const findWrittenTaskSubjectsTask: Task<
     first: "quality",
     reads: "The planner uses these links to choose what to teach for the written exam",
     reason: "A missing or invented link sends learners to the wrong subjects",
-    waits: "Prepared from the exam notice before learners practice",
+    waits: "A learner setting up a new exam waits for the written subjects",
   },
   score: scoreTaskSubjects,
   testCases: TEST_CASES,

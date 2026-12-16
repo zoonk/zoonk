@@ -1,4 +1,4 @@
-/** The sizes live in `packages/ui/src/styles/globals.css` (`@utility text-*`) and Tailwind's scale. */
+/** The sizes live in `packages/ui/src/styles/theme.css` (`@utility text-*`) and Tailwind's scale. */
 
 export type TypeRole = {
   className?: string;

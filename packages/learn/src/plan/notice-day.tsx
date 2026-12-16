@@ -21,10 +21,14 @@ export function useNoticeDayText() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return ({ date, estimated }: NoticeDay): string =>
-    estimated
-      ? t("The exam's likely date is {date}.", { date: formatDate(date, "sentence") })
-      : t("The official exam date is {date}. Use it?", { date: formatDate(date, "sentence") });
+  return ({ date, dayNumber, estimated }: NoticeDay): string => {
+    const day = formatDate(date, "sentence");
+    const label = dayNumber ? `${t("Day {number, number}", { number: dayNumber })} · ${day}` : day;
+
+    return estimated
+      ? t("The exam's likely date is {date}.", { date: label })
+      : t("The official exam date is {date}. Use it?", { date: label });
+  };
 }
 
 export function NoSittingWords({
@@ -70,16 +74,20 @@ export function NoSittingWords({
 
 export function UseDateButton({
   busy = false,
+  date,
   disabled = false,
   onUse,
   size = "sm",
 }: {
   busy?: boolean;
+  date?: string;
   disabled?: boolean;
   onUse: () => void;
   size?: "sm" | "lg";
 }) {
   const t = useExtracted();
+
+  const formatDate = useFormatIsoDate();
 
   return (
     <Button
@@ -91,7 +99,13 @@ export function UseDateButton({
       onClick={onUse}
       variant="outline"
     >
-      {t("Use this date")}
+      {date
+        ? t({
+            description: "[date-button] Button that chooses the suggested exam date.",
+            message: "Use {date}",
+            values: { date: formatDate(date, "sentence") },
+          })
+        : t("Use this date")}
     </Button>
   );
 }
@@ -131,7 +145,7 @@ function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<bo
       <NoticeCardContent>
         <NoticeCardTitle>{text(day)}</NoticeCardTitle>
         <NoticeCardActions>
-          <UseDateButton busy={isPending} onUse={use} />
+          <UseDateButton date={day.dayNumber ? day.date : undefined} busy={isPending} onUse={use} />
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>

@@ -20,6 +20,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { mockSearchTerms } from "../identity/_test-utils/identity-mocks";
+import { createStepImage, createStepOptionPicture } from "./_test-utils/create-step-image";
 import {
   TEST_IMAGE_HEIGHT,
   TEST_IMAGE_WIDTH,
@@ -30,12 +31,7 @@ import {
   resetImageModels,
   testScene,
 } from "./_test-utils/image-mocks";
-import {
-  createStepImage,
-  createStepOptionPicture,
-  listLessonImageSteps,
-  listLessonOptionPictures,
-} from "./lesson-images";
+import { listLessonImageSteps, listLessonOptionPictures } from "./lesson-images";
 
 const image = { alt: "A price tag before and after a discount", prompt: "A discounted price tag" };
 

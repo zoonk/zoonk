@@ -25,7 +25,7 @@ import { type WrittenPractice } from "./written-practice-contract";
 
 export type PlanChangeView = PathChangeView & { deepen?: DeepenCard; examDocument: ExamDocument };
 
-export type NoticeDay = { date: string; estimated: boolean };
+export type NoticeDay = { date: string; dayNumber?: number; estimated: boolean };
 
 export type NoSitting = { closest: string[]; month: string };
 

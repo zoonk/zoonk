@@ -22,7 +22,6 @@
   "testout_stopped": "fb7bcee7f7260d0fc61bab56ccd9834b9af022af486869a1dc5650ce18baae29",
   "testout_title": "d71b50bed0ecadade31482370ef199029edb7fe06c638ffdf25229979d10d16d",
   "testout_writing": "17e1d9c3c89cbaa887313d91f71d89a6dda951f171f50486b225c233033aac9e",
-  "testout_writing_line": "9d8d92d156b7de056e63d88a08641ecdf5b47dcc7ee8e3a4137f3fec837d5fc4",
   "testout_writing_title": "c0fba7436295404af98e9e3094b49466a634713d01beacf0827321ad2dc804b1"
 }
 -->
@@ -34,7 +33,6 @@
     <string name="testout_intro_detail">%1$s konusundaki sorular. Planında zaten bildiğin konular atlanır.</string>
     <string name="testout_start">Teste başla</string>
     <string name="testout_writing">Sorularını hazırlıyoruz</string>
-    <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
     <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
     <plurals name="testout_skips_lessons">

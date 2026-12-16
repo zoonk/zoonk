@@ -38,6 +38,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LanguageCheckpointCall
@@ -299,7 +300,7 @@ private fun CheckpointPreparing(
     ) {
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(call.unitTitle, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                StepTitle(call.unitTitle)
                 Text(
                     stringResource(R.string.conversation_get_ready_description),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

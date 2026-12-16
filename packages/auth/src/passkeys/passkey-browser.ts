@@ -1,4 +1,7 @@
-import { startAuthentication } from "@simplewebauthn/browser";
+import {
+  type PublicKeyCredentialRequestOptionsJSON,
+  startAuthentication,
+} from "@simplewebauthn/browser";
 import { safeAsync } from "@zoonk/utils/error";
 import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
 
@@ -12,8 +15,11 @@ export async function signWithPasskey(
   // The check loads while the browser's prompt is open; awaiting it first could cost the prompt its tap.
   const contract = safeAsync(() => import("./passkey-approval-contract"));
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- v13 types only known transports but forwards the server's transport strings unchanged to the browser.
+  const optionsJSON = options as PublicKeyCredentialRequestOptionsJSON;
+
   // oxlint-disable-next-line zoonk/no-silent-catch -- A person who cancels or has no passkey here answers null, as documented above.
-  const { data } = await safeAsync(() => startAuthentication({ optionsJSON: options }));
+  const { data } = await safeAsync(() => startAuthentication({ optionsJSON }));
   const { data: schemas } = await contract;
 
   const assertion = schemas?.passkeyAssertionSchema.safeParse(data);

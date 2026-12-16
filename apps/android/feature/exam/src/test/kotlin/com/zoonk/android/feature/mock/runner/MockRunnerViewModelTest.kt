@@ -121,11 +121,17 @@ class MockRunnerViewModelTest {
             val kept = MockDraft(ITEM_ONE, Answer.Choice(2), durationMs = 4000, unsure = true).nextEdit()
             store.unsent(ana, RUN_BLOCK).save(listOf(kept))
 
+            api.saveGate = CompletableDeferred()
             val viewModel = store.runner()
+            runCurrent()
+            assertFalse(viewModel.state.value.isCountedAsAnswered(ITEM_ONE))
+            assertEquals(0, viewModel.state.value.counts.answered)
+            api.saveGate?.complete(Unit)
             advanceTimeBy(1_000)
             runCurrent()
 
             // A forward-only section's visit to the question on screen never goes out ahead of its kept answer.
+            assertEquals(1, viewModel.state.value.counts.answered)
             assertEquals(listOf(kept), api.saved)
             assertEquals(kept, viewModel.state.value.drafts[ITEM_ONE])
             assertTrue(store.kept().isEmpty())
@@ -193,12 +199,24 @@ class MockRunnerViewModelTest {
                     changedItemIds = listOf(ITEM_TWO),
                 )
             val store = store()
-            store.unsent(ana, RUN_BLOCK).save(listOf(MockDraft(ITEM_TWO, Answer.Choice(2)), MockDraft(ITEM_ONE, Answer.Choice(1))))
+            store.unsent(ana, RUN_BLOCK).save(
+                listOf(
+                    MockDraft(ITEM_TWO, Answer.Choice(2)),
+                    MockDraft(ITEM_ONE, Answer.Choice(1)),
+                    MockDraft(ITEM_THREE, Answer.Choice(0), unsure = true),
+                ),
+            )
 
-            val moves =
-                store
-                    .runner()
-                    .state.value.moves
+            api.saveGate = CompletableDeferred()
+            val viewModel = store.runner()
+            runCurrent()
+            val run = viewModel.state.value
+            val moves = run.moves
+            assertTrue(run.isCountedAsAnswered(ITEM_THREE))
+            assertEquals(1, run.counts.answered)
+            api.saveGate?.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(3, viewModel.state.value.counts.answered)
 
             // Question 2 was already charged on the server, so only question 1 uses a change.
             assertEquals(1, moves.changesLeft)
@@ -249,6 +267,11 @@ class MockRunnerViewModelTest {
             api.saveGate = CompletableDeferred()
             viewModel.retrySaves()
             runCurrent()
+            assertEquals(DraftSaveStatus.Resending, viewModel.saveStatus.value)
+            assertEquals(0, viewModel.state.value.counts.answered)
+            viewModel.answer(Answer.Choice(2))
+            assertEquals(1, viewModel.state.value.counts.answered)
+            viewModel.answer(Answer.Choice(1))
             assertEquals(0, viewModel.state.value.counts.answered)
 
             api.saveGate?.complete(Unit)

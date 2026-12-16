@@ -16,6 +16,7 @@
   "memory_empty": "1f4c26dabe5dbc740f42fee913548224bbf49ad32258345838258b33618aae39",
   "memory_fact_options": "2e606799b894e94beefa8176ad6717d44b0af8345fcc3735ef5033b044dfc760",
   "memory_fact_source": "94b8dc4cce9ab293bbc2cfb8c0af6400a2c661f566403f9d4a71a4e9347d1a7c",
+  "memory_removed": "4d55c56603f9c2606559476ac11c56d5f249f75fec1ee7610c8a39e0020a9dcf",
   "memory_save_failed": "2527ad064bc705744237c50baee045ec4be37b8b9bf3ab1f627d38846f194f1a",
   "memory_source_call": "5ea07bf0aca7b9c900e210d64f0300a1420c2fb58c90234fb0a1afb43c4c6fef",
   "memory_source_chat": "dc54baef04e4ce5fba23115c12660f37c639c1c6232a8772b1038a336deb9e39",
@@ -58,6 +59,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Seni doğru yansıtacak şekilde yaz.</string>
     <string name="memory_edit_label">Zoonk’un hatırladıkları</string>
+    <string name="memory_removed">Bellekten kaldırıldı</string>
     <string name="memory_updated">Bellek güncellendi:</string>
     <plurals name="memory_updated_more">
         <item quantity="one">ve %d değişiklik daha</item>

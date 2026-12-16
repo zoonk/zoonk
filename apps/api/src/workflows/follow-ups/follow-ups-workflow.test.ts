@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { FREE_LESSON_LIMIT } from "@zoonk/core/entitlements/limits";
+import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
+import { settleMock } from "@zoonk/core/exams/mocks/settle-mock";
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { catchUpMockReplan } from "@zoonk/core/plans/replan-after-mock";
 import { prisma } from "@zoonk/db";
@@ -33,8 +35,13 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
+
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
+vi.mock("@zoonk/core/exams/mocks/grade-mock-essays", () => ({ gradeOwedMockEssay: vi.fn() }));
+vi.mock("@zoonk/core/exams/mocks/settle-mock", () => ({ settleMock: vi.fn() }));
 
 // Force a competing plan write after core's quick retry without timing real database writers.
 vi.mock("@zoonk/core/plans/replan-after-mock", () => ({ catchUpMockReplan: vi.fn() }));
@@ -345,6 +352,36 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
+  it("keeps grading visible through dispatch, then releases a failed essay for learner retry", async () => {
+    const { id: userId } = await userFixture();
+    const mockId = randomUUID();
+    const itemIds = [randomUUID(), randomUUID()];
+    const input = { goalId: randomUUID(), itemIds, mockId, timeZone: "UTC" };
+    const task = { input, key: mockId, kind: "gradeMockEssays" as const, userId };
+    const { id, revision } = await prisma.followUp.create({ data: task });
+
+    await followUpsWorkflow({ userId });
+
+    expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
+      backgroundTaskWorkflow,
+      [{ ...task, id, revision }],
+      { hook: { token: `gradeMockEssays:${userId}:${mockId}` } },
+    );
+
+    await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeTruthy();
+
+    vi.mocked(gradeOwedMockEssay).mockRejectedValueOnce(new Error("Grading failed"));
+
+    await expect(backgroundTaskWorkflow({ ...task, id, revision })).rejects.toThrow(
+      "Grading failed",
+    );
+
+    expect(ensureGoalExamWordsStep).toHaveBeenCalledWith(input.goalId, userId);
+    expect(ensureGoalExamWordsStep).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
+    expect(gradeOwedMockEssay).toHaveBeenCalledTimes(2);
+    await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeNull();
+  });
+
   it("keeps mock supply owed until the writer finishes", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
@@ -449,6 +486,37 @@ describe(followUpsWorkflow, () => {
 
     expect(catchUpMockReplan).toHaveBeenCalledTimes(2);
     expect(catchUpMockReplan).toHaveBeenLastCalledWith({ ...input, userId: user.id });
+    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("settles a learner's mocks one at a time, oldest hand-in first", async () => {
+    const user = await userFixture();
+    const [first, second] = [randomUUID(), randomUUID()];
+    const finished: string[] = [];
+
+    await prisma.followUp.createMany({
+      data: [second, first].map((mockId) => ({
+        input: { mockId, timeZone: "UTC" },
+        key: mockId,
+        kind: "settleMock" as const,
+        requestedAt: new Date(mockId === first ? "2026-12-14T23:59:50Z" : "2026-12-15T00:00:05Z"),
+        userId: user.id,
+      })),
+    });
+
+    vi.mocked(settleMock).mockImplementation(async ({ mockId }) => {
+      const started = [...finished];
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, mockId === first ? 20 : 0);
+      });
+
+      finished.push(mockId, `after ${started.length}`);
+    });
+
+    await followUpsWorkflow({ userId: user.id });
+
+    expect(finished).toStrictEqual([first, "after 0", second, "after 2"]);
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 

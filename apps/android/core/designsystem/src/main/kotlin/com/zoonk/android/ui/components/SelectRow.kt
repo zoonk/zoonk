@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.wrappedAs
 
 /**
  * Main's `SelectRow`: a setting as one of a list's rows, its [icon] and [label], the pick [shown] at its end, and
@@ -75,5 +76,6 @@ fun SettingValue(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
 ) {
-    Text(text, modifier, color = color, style = MaterialTheme.typography.bodySmall.withTabularFigures())
+    val typography = MaterialTheme.typography
+    Text(text, modifier, color = color, style = typography.bodySmall.withTabularFigures().wrappedAs(typography.labelLarge))
 }

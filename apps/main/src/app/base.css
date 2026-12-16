@@ -1,0 +1,18 @@
+/*
+ * What every page of Main blocks on: the theme's tokens and plain rules, with no classes (it scans
+ * nothing). A page's classes come from one of two sheets: `public-site.css` for a page in the public
+ * frame, in the `site` layer, or `utilities.css` for the rest. Next.js preloads the second when a
+ * public page prefetches a link into the app, so both are often loaded at once: `utilities` is the
+ * later layer, so the app's rules decide wherever both set a style, and
+ * `scripts/perf/check-styles.mts` holds the site's rules to be some of the app's.
+ */
+@layer theme, base, components, site, utilities;
+
+@import "@zoonk/ui/styles/globals.css";
+@import "@zoonk/player/questions/streamdown.css";
+
+/* Recharts keeps the first and last axis labels inside the chart by measuring them in `#recharts_measurement_span`, which it gives only their size and letter spacing, so both get one face here; otherwise a long last date runs past the edge (https://github.com/recharts/recharts/issues/8187). */
+.recharts-cartesian-axis-tick-value,
+#recharts_measurement_span {
+  @apply font-mono;
+}

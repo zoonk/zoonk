@@ -2,6 +2,7 @@
 
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { User } from "lucide-react";
 
@@ -19,12 +20,11 @@ export function UserAvatar({ image, name }: { image?: string | null; name?: stri
 
 export function PendingAccountAvatar({ className }: { className?: string }) {
   return (
-    <span
+    <Skeleton
+      as="span"
       aria-hidden="true"
       className={cn("signed-in:flex hidden shrink-0 overflow-hidden rounded-full", className)}
-    >
-      <UserAvatar />
-    </span>
+    />
   );
 }
 

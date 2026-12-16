@@ -6,6 +6,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LibraryLessonCompletion
 import kotlin.time.Instant
 
@@ -156,6 +157,8 @@ data class LessonPlayerState(
     val unavailableStepIds: List<String> = emptyList(),
     /** While [notice] is [LessonNotice.SkillSkipped]: how to put the skill's screens back. */
     val skillRestore: SkillRestore? = null,
+    val resumedPlace: LessonPlace? = null,
+    val localPlace: LessonPlace? = null,
 ) {
     val currentStep: LessonStep? get() = queue.getOrNull(position)?.let(steps::get)
 

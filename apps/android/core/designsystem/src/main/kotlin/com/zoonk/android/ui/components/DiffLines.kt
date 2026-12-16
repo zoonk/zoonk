@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
@@ -26,7 +27,7 @@ import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
-enum class DiffKind { Added, Context, Removed }
+enum class DiffKind { Added, Context, Removed, Result }
 
 enum class DiffTone { Good, Bad, Neutral }
 
@@ -62,11 +63,11 @@ fun DiffLines(
             .clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
     ) {
-        lines.forEach { line ->
+        lines.forEachIndexed { index, line ->
             val (container, content) = line.colors()
             val label =
                 when (line.kind) {
-                    DiffKind.Added -> added
+                    DiffKind.Added, DiffKind.Result -> added
                     DiffKind.Removed -> removed
                     DiffKind.Context -> null
                 }?.takeIf { line.labeled }
@@ -76,15 +77,22 @@ fun DiffLines(
                 Modifier
                     .fillMaxWidth()
                     .background(container)
-                    .padding(horizontal = 12.dp, vertical = 3.dp),
+                    .padding(
+                        start = 12.dp,
+                        end = 12.dp,
+                        top = if (index == 0) 5.dp else 1.dp,
+                        bottom = if (index == lines.lastIndex) 5.dp else 1.dp,
+                    ),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
                 Row(Modifier.weight(1f).clearAndSetSemantics { text = spoken }) {
                     val style = MaterialTheme.typography.bodySmall.withTabularFigures()
-                    Box(Modifier.width(20.dp)) {
+                    val markWidth = with(LocalDensity.current) { style.lineHeight.toDp().coerceAtLeast(20.dp) }
+                    Box(Modifier.width(markWidth)) {
                         when (line.kind) {
                             DiffKind.Added -> Text("+", style = style, color = content)
                             DiffKind.Removed -> Text("−", style = style, color = content)
+                            DiffKind.Result -> Text("✓", style = style, color = content)
                             DiffKind.Context -> Unit
                         }
                     }
@@ -109,7 +117,7 @@ private fun DiffLine.colors(): Pair<Color, Color> {
     return when {
         kind == DiffKind.Context -> Color.Transparent to colors.onSurfaceVariant
 
-        tone == null && kind == DiffKind.Added -> good
+        kind == DiffKind.Result || (tone == null && kind == DiffKind.Added) -> good
 
         tone == null -> colors.errorContainer to colors.onErrorContainer
 
