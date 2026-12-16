@@ -49,15 +49,13 @@ struct PlanSummary: View {
       Button {
         context.show(.standing)
       } label: {
-        VStack(alignment: .leading, spacing: 8) {
-          standing
-          lessonsDone?.font(.subheadline).foregroundStyle(.mutedForeground)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        standing
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.plain)
       .accessibilityElement(children: .combine)
+      .accessibilityValue(lessonsDone ?? Text(verbatim: ""))
     }
   }
 

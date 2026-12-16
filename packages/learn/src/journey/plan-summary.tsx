@@ -61,7 +61,8 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
             share={formatProgressShare(getLessonShare(lessons))}
           />
           {lessons.total > 0 && (
-            <span className="text-muted-foreground mt-2 block text-sm font-normal tracking-normal tabular-nums">
+            <span className="sr-only">
+              {", "}
               {t(
                 "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}",
                 { done: lessons.done, total: lessons.total },

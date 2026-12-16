@@ -142,16 +142,9 @@ private fun StandingReadout(
 
             is Standing.Progress -> {
                 val share = if (standing.total > 0) min(1.0, (standing.done + standing.known).toDouble() / standing.total) else 0.0
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    formatProgressShare(share, locale).let { ShareReadout(it, stringResource(R.string.plan_readout_done, it), style) }
-                    lessonsDone?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                val shown = formatProgressShare(share, locale)
+                val said = listOfNotNull(stringResource(R.string.plan_readout_done, shown), lessonsDone).joinToString()
+                ShareReadout(shown, said, style)
             }
 
             is Standing.Language -> {
