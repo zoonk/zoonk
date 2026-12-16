@@ -21,7 +21,10 @@ function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
           <LessonIconImage className="-ms-1 size-9 shrink-0" icon={idea.icon} size={36} />
         )}
         <span className="flex min-w-0 flex-col">
-          <span aria-hidden="true" className="text-faint font-mono text-xs tabular-nums">
+          <span
+            aria-hidden="true"
+            className="text-foreground font-mono text-sm font-semibold tabular-nums"
+          >
             {number}
           </span>
           {idea.label && (
