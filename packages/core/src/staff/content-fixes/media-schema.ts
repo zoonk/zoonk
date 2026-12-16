@@ -69,8 +69,8 @@ const needSchema = z.discriminatedUnion("kind", [
     language: z.string(),
     numberedParts: z.array(z.string()).optional(),
     request: z.string(),
-    /** False in a language course, whose pictures carry no words; fixes stored before it have none. */
-    textAllowed: z.boolean().default(false),
+    /** Set only in a language course, whose pictures carry no words. */
+    withoutText: z.literal(true).optional(),
   }),
   z.object({ key, kind: z.literal("ideaIcon"), need: iconNeedSchema }),
   z.object({

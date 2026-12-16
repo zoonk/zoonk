@@ -1,4 +1,5 @@
 import { type ContentFixMediaNeed } from "@zoonk/core/staff/content-fixes/media-schema";
+import { discardUnshownFileStep } from "../_shared/media-check-steps";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";
 import {
@@ -21,6 +22,10 @@ async function drawAndCheck({ findings, need }: { findings: string[]; need: Pict
   const scene = await planFixPictureStep({ findings, need });
   const drawn = await drawFixPictureStep({ findings, need, scene });
   const review = await checkFixPictureStep({ drawn, need, scene });
+
+  if (!review.usable) {
+    await discardUnshownFileStep({ url: drawn.file.url });
+  }
 
   return { drawn, review, scene };
 }

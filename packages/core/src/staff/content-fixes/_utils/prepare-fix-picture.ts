@@ -24,12 +24,12 @@ export function planFixPicture({
 }): Promise<ImageScene> {
   return planLibraryImageScene({
     alt: need.alt,
-    context: need.context,
     findings,
     language: need.language,
     numberedParts: need.numberedParts,
     request: need.request,
-    textAllowed: need.textAllowed,
+    screenText: need.context,
+    textAllowed: !need.withoutText,
   });
 }
 

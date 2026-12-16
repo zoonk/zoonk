@@ -108,13 +108,7 @@ function storeUploads() {
   }));
 }
 
-const picture = {
-  key: "picture",
-  kind: "picture",
-  language: "en",
-  request: "A wax seal",
-  textAllowed: true,
-} as const;
+const picture = { key: "picture", kind: "picture", language: "en", request: "A wax seal" } as const;
 
 function mockPictureCheck(passed: boolean) {
   vi.mocked(uploadImage).mockImplementation(async ({ fileName }) => ({
