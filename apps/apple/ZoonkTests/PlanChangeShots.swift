@@ -44,9 +44,11 @@ final class PlanChangeShots: XCTestCase {
       }
     }
 
-    let next = try XCTUnwrap(try SetFixtures.next("dated-mock").open)
-    try await shoot("up-next-dated-mock", in: folder) { _ in
-      NavigationStack { UpNextScreen(goalID: PageServer.goalID, read: next) }
+    for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
+      let next = try XCTUnwrap(try SetFixtures.next(name).open)
+      try await shoot("up-next-\(name)", in: folder) { _ in
+        NavigationStack { UpNextScreen(goalID: PageServer.goalID, read: next) }
+      }
     }
 
     for (kind, steering) in [(LearnerGoal.Kind.exam, true), (.learn, false)] {

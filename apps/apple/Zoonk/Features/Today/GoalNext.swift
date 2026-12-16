@@ -52,7 +52,12 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
 
   /// The goal's set, or the mock the learner dated on its own while the goal has none.
   var shown: NextSet? {
-    if case .set(let next) = self { next } else { datedMock.map { NextSet(only: $0, exam: exam) } }
+    switch self {
+    case .set(let next): next
+    case .preparing(_, let exam, let mock):
+      mock.map { NextSet(only: $0, exam: exam, preparesMore: true) }
+    case .finished(_, let exam, let mock): mock.map { NextSet(only: $0, exam: exam) }
+    }
   }
 
   /// What's shown while a stop of it, or the day's review, is free to start.
@@ -102,6 +107,10 @@ struct NextSet: Decodable, Hashable, Sendable {
     }
   }
 
+  private enum CodingKeys: String, CodingKey {
+    case datedMock, exam, following, nextKey, review, set
+  }
+
   let datedMock: DatedMock?
   /// In its last 30 days; nil outside them.
   let exam: Exam?
@@ -109,6 +118,10 @@ struct NextSet: Decodable, Hashable, Sendable {
   let nextKey: String?
   let review: Review?
   let set: GoalSet
+  /// The goal's next lessons are on their way, not named yet, behind a dated mock on its own.
+  var preparesMore = false
+
+  var goesOn: Bool { following != nil || preparesMore }
 
   /// Every stop the learner can meet now, the dated mock first.
   var stops: [GoalStop] {
@@ -161,10 +174,11 @@ struct NextSet: Decodable, Hashable, Sendable {
 }
 
 extension NextSet {
-  fileprivate init(only mock: DatedMock, exam: Exam?) {
+  fileprivate init(only mock: DatedMock, exam: Exam?, preparesMore: Bool = false) {
     self.init(
       datedMock: nil, exam: exam, following: nil, nextKey: mock.stop.key, review: nil,
-      set: GoalSet(id: mock.turnId, kind: .mock, stops: [mock.stop], title: nil))
+      set: GoalSet(id: mock.turnId, kind: .mock, stops: [mock.stop], title: nil),
+      preparesMore: preparesMore)
   }
 }
 
