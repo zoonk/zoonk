@@ -169,6 +169,76 @@ describe(keepStoredFacts, () => {
     ]);
   });
 
+  it("pairs parts only by kind, name and day in the same place, so reordered parts keep their own grading", () => {
+    const [objective, written] = PAPER;
+    const second = { ...written!, day: 2, name: "Paper 2" };
+    const stored = content({ conditions: mock([objective!, written!, second]) });
+
+    const read = content({
+      conditions: mock([
+        { ...objective!, minutes: null },
+        { ...second, tasks: second.tasks?.map((task) => ({ ...task, grading: undefined })) },
+        written!,
+      ]),
+    });
+
+    expect(keepStoredFacts({ isCited: () => true, read, stored }).structure.mock).toBe(
+      stored.structure.mock,
+    );
+  });
+
+  it("takes a re-read's corrected grading over a richer stored one with other maxima", () => {
+    const corrected = {
+      ...sheet([0, 1, 2]),
+      criteria: [{ ...sheet([0, 1, 2]).criteria[0]!, points: 2 }],
+    };
+
+    const stored = content({ conditions: mock(PAPER) });
+
+    const read = content({
+      conditions: mock([
+        PAPER[0]!,
+        { ...PAPER[1]!, tasks: [writtenTask("21", { grading: corrected, points: 2 })] },
+      ]),
+    });
+
+    const [task] =
+      keepStoredFacts({ isCited: () => true, read, stored }).structure.mock?.sections[1]?.tasks ??
+      [];
+
+    expect(task?.grading).toStrictEqual(corrected);
+  });
+
+  it("keeps an adaptive exam adaptive when a re-read of the same notice didn't confirm it", () => {
+    const stored = content({ conditions: { ...mock(PAPER), adaptive: true } });
+    const read = content({ conditions: mock([{ ...PAPER[0]!, minutes: null }, PAPER[1]!]) });
+
+    expect(keepStoredFacts({ isCited: () => true, read, stored }).structure.mock?.adaptive).toBe(
+      true,
+    );
+  });
+
+  it("keeps the keys of unnumbered essays carried from the stored mock when the rest of it changes", () => {
+    const stored = content({ conditions: mock([LISTENING, WRITING]) });
+    const conditions = mock([LISTENING, { ...WRITING, tasks: [] }]);
+    const scale = { fromPercent: null, max: 100, min: 0, name: null, passScore: null, step: null };
+
+    const read = content({
+      conditions: { ...conditions, scoring: { ...conditions.scoring, scale } },
+    });
+
+    const merged = mergeBlueprintContent({
+      current: stored,
+      next: keepStoredFacts({ isCited: () => true, read, stored }),
+    });
+
+    expect(merged.content.structure.mock?.scoring.scale).toStrictEqual(scale);
+
+    expect(
+      merged.content.structure.mock?.sections[1]?.tasks?.map((task) => task.key),
+    ).toStrictEqual(["written-a", "written-b"]);
+  });
+
   it("keeps a re-read's own values where both readings of the same notice state one", () => {
     const stored = content({ conditions: mock(PAPER) });
     const read = content({ conditions: mock([{ ...PAPER[0]!, minutes: 240 }, PAPER[1]!]) });

@@ -52,11 +52,31 @@ function toIdentifiers(tasks: MockTask[]): string[] | null {
   return ids.every((id) => id !== undefined) && new Set(ids).size === ids.length ? ids : null;
 }
 
+function toMaxima(grading: MockTask["grading"]): string {
+  return JSON.stringify(
+    (grading?.criteria ?? [])
+      .map((criterion) => criterion.points ?? 0)
+      .toSorted((first, second) => first - second),
+  );
+}
+
+/** A sheet whose criteria give other maxima is a correction, so only the same scale picks the richer. */
+function keepStoredGrading({
+  read,
+  stored,
+}: {
+  read: MockTask["grading"];
+  stored: MockTask["grading"];
+}) {
+  if (!read?.criteria.length || !stored) {
+    return read?.criteria.length ? read : (stored ?? read);
+  }
+
+  return toMaxima(read) === toMaxima(stored) ? saysMore({ read, stored }) : read;
+}
+
 function keepStoredTask({ read, stored }: { read: MockTask; stored: MockTask }): MockTask {
-  const grading =
-    read.grading && stored.grading
-      ? saysMore({ read: read.grading, stored: stored.grading })
-      : (read.grading ?? stored.grading);
+  const grading = keepStoredGrading({ read: read.grading, stored: stored.grading });
 
   return { ...fillGaps({ read, stored }), ...(grading && { grading }) };
 }
@@ -94,7 +114,10 @@ function isSameLayout({ read, stored }: { read: MockSection[]; stored: MockSecti
   return (
     read.length > 0 &&
     read.length === stored.length &&
-    read.every((section, index) => section.kind === stored[index]?.kind)
+    read.every(({ day, kind, name }, index) => {
+      const other = stored[index];
+      return other?.kind === kind && other.name === name && other.day === day;
+    })
   );
 }
 
@@ -118,7 +141,7 @@ function keepStoredScoring({ read, stored }: { read: Mock["scoring"]; stored: Mo
 
 /**
  * Each check drops some claims it should keep, and a different few each run, so two readings of one
- * notice each miss what the other confirmed. With the same parts in the same order, each part and
+ * notice each miss what the other confirmed. With the same parts (kind, name and day) in the same order, each part and
  * task keeps what this reading confirmed and takes what it missed from the stored one; parts that
  * don't line up come whole from the reading that confirmed more.
  */
@@ -129,6 +152,8 @@ function keepStoredMock({ read, stored }: { read: Mock | null; stored: Mock | nu
 
   return {
     ...fillGaps({ read, stored }),
+    // An adaptive claim the check didn't confirm is stored as false.
+    adaptive: read.adaptive || stored.adaptive,
     scoring: keepStoredScoring({ read: read.scoring, stored: stored.scoring }),
     sections: read.sections.map((section, index) => {
       const storedSection = stored.sections[index] ?? section;
