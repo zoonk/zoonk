@@ -148,11 +148,12 @@ private struct LessonMapMark: View {
   @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 14
 
   var body: some View {
+    let canvas = size / 0.57
     HStack(spacing: 4) {
       Image("Brands/zoonk")
         .resizable()
+        .frame(width: canvas, height: canvas)
         .frame(width: size, height: size)
-        .scaleEffect(1 / 0.57)
       Text(verbatim: "Zoonk")
         .typeStyle(.mapMark)
     }
@@ -312,15 +313,15 @@ private struct LessonMindMapIdea: View {
 
         VStack(alignment: .leading, spacing: 0) {
           Text(number, format: .number)
-            .typeStyle(.data)
-            .foregroundStyle(.faint)
+            .typeStyle(.body.monospaced().weight(.semibold))
+            .accessibilityHidden(true)
 
           if let label = idea.label {
             Text(label)
               .typeStyle(.body.weight(.semibold))
-              .foregroundStyle(Color(.foreground))
           }
         }
+        .foregroundStyle(Color(.foreground))
       }
       .frame(minHeight: 36)
 

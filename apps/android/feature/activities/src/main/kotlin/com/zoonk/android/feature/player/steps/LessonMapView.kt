@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -44,7 +43,9 @@ import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -102,9 +103,9 @@ private fun MapMark() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painterResource(R.drawable.ic_launcher_foreground),
+            painterResource(R.drawable.ic_stat_zoonk),
             contentDescription = null,
-            modifier = Modifier.size(14.dp).scale(2f),
+            modifier = Modifier.size(textIconSize(16.dp)),
             tint = faint,
         )
         Text(
@@ -230,7 +231,11 @@ private fun MindMapIdea(
         ) {
             idea.icon?.let { LessonIconImage(it, CARD_ICON) }
             Column {
-                Text(count(index + 1), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
+                Text(
+                    count(index + 1),
+                    Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.zoonkType.sectionTitle.copy(fontFamily = GeistMono),
+                )
                 idea.label?.let { Text(it, style = MaterialTheme.zoonkType.sectionTitle) }
             }
         }
