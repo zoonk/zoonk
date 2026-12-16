@@ -46,7 +46,7 @@ struct BuddyGoalStart<Header: View>: View {
       .scenePadding(.vertical)
     }
     .scrollDismissesKeyboard(.interactively)
-    .safeAreaBar(edge: .bottom) {
+    .bottomSafeAreaBar {
       // The typed words share the button's line, and stay level with it as the field grows.
       AccessibilityStack(alignment: .lastTextBaseline, spacing: 8, stackedSpacing: 0) {
         // A long paste or a lone link goes to Start with the words, whole.
