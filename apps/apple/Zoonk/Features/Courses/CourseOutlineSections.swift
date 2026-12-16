@@ -432,27 +432,9 @@ private struct OutlineChapterRows: View {
 
     ForEach(folds && !showsAll.wrappedValue ? Array(chapters.prefix(Self.shown)) : chapters) {
       chapter in
-      let reference = ChapterReference((course, chapter))
-      NavigationLink(value: CourseDestination.chapter(reference)) {
+      NavigationLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
         OutlineChapterRow(chapter: chapter, isHere: learner.isHere(chapterID: chapter.id))
       }
-      ForEach(Array(chapter.lessons.enumerated()), id: \.element.id) { index, lesson in
-        NavigationLink(
-          value: CourseDestination.lesson(
-            LessonReference(
-              chapter: reference, chapterNumber: chapter.position + 1, id: lesson.id,
-              lessonCount: chapter.lessons.count, number: index + 1, title: lesson.title))
-        ) {
-          Text(verbatim: lesson.title)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .fixedSize(horizontal: false, vertical: true)
-            .layoutPart(.label, text: Text(verbatim: lesson.title))
-            .padding(.leading, numberWidth + OutlineChapterRow.spacing)
-            .layoutRow(.listGroup)
-        }
-      }
-      .layoutNest()
     }
 
     if folds {
@@ -501,6 +483,13 @@ private struct OutlineChapterRow: View {
 
         if isHere {
           YouAreHere()
+        }
+
+        if !chapter.lessons.isEmpty {
+          Text(verbatim: chapter.lessons.map(\.title).joinedFacts())
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .layoutPart(.note)
         }
       }
     }

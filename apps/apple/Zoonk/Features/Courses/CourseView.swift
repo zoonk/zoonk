@@ -175,7 +175,7 @@ private struct CourseHeroSection: View {
         }
 
         if let subject = detail.course.subject {
-          Chip(Text(subject.localizedTitle))
+          CourseSubjectLabel(subject: subject)
         }
 
         HeroTitle(detail.course.title)

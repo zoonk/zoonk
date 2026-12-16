@@ -161,7 +161,7 @@ export async function LibraryCoursePage({
   const crumbs: Crumb[] = [
     { href: "/courses", label: t("Courses") },
     ...(subjectName && subject !== "general"
-      ? [{ href: `/courses/${subject}` as const, label: subjectName, subject: true }]
+      ? [{ href: `/courses/${subject}` as const, label: subjectName }]
       : []),
   ];
 

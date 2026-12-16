@@ -35,9 +35,9 @@ import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Subject
+import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -211,8 +211,8 @@ private fun CourseHero(
         }
         Spacer(Modifier.size(20.dp))
 
-        subject.label?.let { label ->
-            Eyebrow(stringResource(label))
+        if (subject.label != null) {
+            SubjectLabel(subject)
             Spacer(Modifier.size(12.dp))
         }
 

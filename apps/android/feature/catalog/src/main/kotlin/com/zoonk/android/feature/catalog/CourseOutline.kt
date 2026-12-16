@@ -38,7 +38,6 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
@@ -329,22 +328,21 @@ private fun OutlineChapterRow(
     val locale = currentLocale()
     val chapterId = chapter.id.toString()
 
-    Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        ListRow(
-            headline = { Text(chapter.title, modifier = Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold) },
-            lead = { Text(formatNumber(number.toDouble(), locale), style = MaterialTheme.zoonkType.data) },
-            supporting = if (isHere) ({ HereMark() }) else null,
-            onClick = { navigator.open(AppRoute.CatalogChapter(chapterId, courseId)) },
-        )
-        chapter.lessons.forEach { lesson ->
-            ListRow(
-                headline = { Text(lesson.title, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                headlineStyle = MaterialTheme.typography.bodyMedium,
-                indent = listRowWordsStart() - LIST_ITEM_INSET,
-                onClick = { navigator.open(AppRoute.CatalogLesson(lesson.id.toString(), chapterId, courseId)) },
-            )
-        }
-    }
+    ListRow(
+        headline = { Text(chapter.title, modifier = Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        lead = { Text(formatNumber(number.toDouble(), locale), style = MaterialTheme.zoonkType.data) },
+        supporting =
+            if (isHere || chapter.lessons.isNotEmpty()) {
+                {
+                    if (isHere) HereMark()
+                    if (chapter.lessons.isNotEmpty()) Text(chapter.lessons.map { it.title }.factsLine())
+                }
+            } else {
+                null
+            },
+        onClick = { navigator.open(AppRoute.CatalogChapter(chapterId, courseId)) },
+    )
 }
 
 /** Main's `CourseHere`: the chapter of the next lesson in the learner's plan, or its level while no chapter holds it. */
