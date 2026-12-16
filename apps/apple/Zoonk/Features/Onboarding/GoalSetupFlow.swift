@@ -76,7 +76,9 @@ final class GoalSetupFlow {
   @ObservationIgnored private let send: Send
   @ObservationIgnored private let deadline: Duration
   @ObservationIgnored private var isSending = false
-  @ObservationIgnored private var touchedAt: ContinuousClock.Instant?
+  /// The last touch not yet spent by a press: a busy phone can receive it long after it began.
+  @ObservationIgnored private var touch:
+    (beganAt: ContinuousClock.Instant, receivedAt: ContinuousClock.Instant)?
   @ObservationIgnored private var waitingTouch: Int?
   /// Start over drops the answers not sent, and a reply still on its way changes nothing.
   @ObservationIgnored private var round = 0
@@ -121,20 +123,30 @@ final class GoalSetupFlow {
     sendNext()
   }
 
-  /// A touch began on setup's screen, maybe a while ago on a busy phone.
-  func touched(at began: ContinuousClock.Instant = .now) {
-    touchedAt = began
+  /// A touch began on setup's screen.
+  func touched(
+    at beganAt: ContinuousClock.Instant = .now, receivedAt: ContinuousClock.Instant? = nil
+  ) {
+    touch = (beganAt, receivedAt ?? beganAt)
   }
 
-  /// The touch behind the press that answers, gone once it did, so the next press needs its own.
+  /// Whether a touch made this press. It's spent either way, so a key pressed next isn't taken for it.
   private func takeTouch(at now: ContinuousClock.Instant) -> Bool {
-    defer { touchedAt = nil }
-    return SecondTap.isTouchPress(touchedAt: touchedAt, at: now)
+    defer { touch = nil }
+    return SecondTap.isTouchPress(receivedAt: touch?.receivedAt, at: now)
   }
 
   /// A press on the bar that's the second touch of a tap that just moved the screen on.
   func ignoresBarPress(at now: ContinuousClock.Instant = .now) -> Bool {
-    SecondTap.ignores(touchedAt: touchedAt, shownByTouchAt: shownByTouchAt, at: now)
+    guard let touch, let shownByTouchAt,
+      SecondTap.isTouchPress(receivedAt: touch.receivedAt, at: now),
+      touch.beganAt - shownByTouchAt < SecondTap.window
+    else {
+      return false
+    }
+
+    self.touch = nil
+    return true
   }
 
   func retry() {
@@ -312,28 +324,17 @@ final class GoalSetupFlow {
 /// delivers it; a keyboard, Switch Control or VoiceOver press always counts.
 enum SecondTap {
   static let window = Duration.milliseconds(400)
-  /// A press longer than this after its touch began came from somewhere else, such as a keyboard.
+  /// A press longer than this after its touch arrived came from somewhere else, such as a keyboard.
   static let pressLength = Duration.seconds(2)
 
   static func isTouchPress(
-    touchedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+    receivedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
   ) -> Bool {
-    guard let touchedAt else {
+    guard let receivedAt else {
       return false
     }
 
-    return now - touchedAt < pressLength
-  }
-
-  static func ignores(
-    touchedAt: ContinuousClock.Instant?, shownByTouchAt: ContinuousClock.Instant?,
-    at now: ContinuousClock.Instant
-  ) -> Bool {
-    guard isTouchPress(touchedAt: touchedAt, at: now), let touchedAt, let shownByTouchAt else {
-      return false
-    }
-
-    return touchedAt - shownByTouchAt < window
+    return now - receivedAt < pressLength
   }
 }
 

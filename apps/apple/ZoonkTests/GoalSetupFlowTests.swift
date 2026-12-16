@@ -375,8 +375,9 @@ final class GoalSetupFlowTests: XCTestCase {
     let shown = try XCTUnwrap(flow.shownByTouchAt)
     flow.touched(at: shown)
     XCTAssertTrue(flow.ignoresBarPress(at: shown))
-    XCTAssertTrue(
-      flow.ignoresBarPress(at: shown + .seconds(1)), "A busy phone delivered the same tap late")
+    XCTAssertFalse(flow.ignoresBarPress(at: shown), "A key pressed after an ignored tap counts")
+    flow.touched(at: shown, receivedAt: shown + .seconds(3))
+    XCTAssertTrue(flow.ignoresBarPress(at: shown + .seconds(3)), "A busy phone got the tap late")
     flow.touched(at: shown + .seconds(1))
     XCTAssertFalse(flow.ignoresBarPress(at: shown + .seconds(1)))
   }

@@ -20,8 +20,8 @@ struct TouchDownRecorder: UIViewRepresentable {
   final class RecorderView: UIView {
     var touched: (ContinuousClock.Instant) -> Void = { _ in }
 
-    private lazy var recognizer = TouchDownRecognizer { [weak self] began in
-      self?.touched(began)
+    private lazy var recognizer = TouchDownRecognizer { [weak self] beganAt in
+      self?.touched(beganAt)
     }
 
     override func didMoveToWindow() {
