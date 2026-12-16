@@ -293,7 +293,7 @@ export const goalNextSchema = z
 
 export type StopKind = z.infer<typeof stopKindSchema>;
 export type GoalStop = z.infer<typeof stopSchema>;
-export type GoalSetView = z.infer<typeof goalSetSchema>;
+type GoalSetView = z.infer<typeof goalSetSchema>;
 export type NextLevelOffer = z.infer<typeof nextLevelOfferSchema>;
 export type GoalNext = z.infer<typeof goalNextSchema>;
 

@@ -6,7 +6,7 @@ import { AREA_STARTS, LANGUAGE_ACTIVITIES, WRITTEN_CADENCES } from "../plans/nor
  * What the buddy can change in a plan, one kind per thing the learner asked. Core checks each
  * against the plan and answers each one, so nothing is folded into a nearby kind or dropped.
  */
-export const PLAN_CHANGE_KINDS = [
+const PLAN_CHANGE_KINDS = [
   "focusAreas",
   "reduceAreas",
   "skipAreas",
@@ -30,7 +30,7 @@ export const PLAN_CHANGE_KINDS = [
   "setAim",
 ] as const;
 
-export type PlanChangeKind = (typeof PLAN_CHANGE_KINDS)[number];
+type PlanChangeKind = (typeof PLAN_CHANGE_KINDS)[number];
 
 const PRACTICE_AMOUNTS = ["off", "less", "usual", "more"] as const;
 const MOCK_CADENCES = ["usual", "weekly", "off"] as const;
@@ -105,7 +105,7 @@ export const planChangeRequestSchema = z.object({
 export type PlanChangeRequest = z.infer<typeof planChangeRequestSchema>;
 
 /** Why one change of the request isn't on the card. */
-export const PLAN_CHANGE_REASONS = [
+const PLAN_CHANGE_REASONS = [
   "alreadySet",
   "afterDeepening",
   "notExam",

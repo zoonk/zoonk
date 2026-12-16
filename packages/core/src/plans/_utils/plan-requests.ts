@@ -26,7 +26,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
  * The learner's own date for a day the buddy passed on: `today`, `tomorrow`, the next weekday of
  * that name (today included) or a date. Null for anything else.
  */
-export function resolveRequestDay({ day, today }: { day: string; today: Date }): string | null {
+function resolveRequestDay({ day, today }: { day: string; today: Date }): string | null {
   const word = day.trim().toLowerCase();
 
   if (word === "today") {
