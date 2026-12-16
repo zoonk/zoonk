@@ -109,18 +109,20 @@ class StudyReminderStore(
         emailOn: Boolean? = null,
         pushOn: Boolean? = null,
         learner: AuthenticatedSession? = this.learner,
-    ): MutationResult<StudyReminder> {
-        if (pushOn != null) pushChoices++
-        return settings.withLock { patch(learner, time = time, emailOn = emailOn, pushOn = pushOn) }
-    }
+    ): MutationResult<StudyReminder> =
+        cache.save {
+            if (pushOn != null) pushChoices++
+            settings.withLock { patch(learner, time = time, emailOn = emailOn, pushOn = pushOn) }
+        }
 
     /** Push goes to this phone from now on; whether it's on doesn't change. Ask for notifications first. */
-    suspend fun useThisPhone(learner: AuthenticatedSession? = this.learner): MutationResult<StudyReminder> {
-        val token = push.register() ?: return MutationResult.Failed(ApiError.Unavailable)
-        return save(learner) { session -> api.selectPhone(session, phone(token)) }.also {
-            if (it is MutationResult.Done) push.save(token)
+    suspend fun useThisPhone(learner: AuthenticatedSession? = this.learner): MutationResult<StudyReminder> =
+        cache.save {
+            val token = push.register() ?: return@save MutationResult.Failed(ApiError.Unavailable)
+            save(learner) { session -> api.selectPhone(session, phone(token)) }.also {
+                if (it is MutationResult.Done) push.save(token)
+            }
         }
-    }
 
     /**
      * "Remind me": this phone, then push on at [time]. Done only once both saved. Push turned off or
@@ -129,14 +131,15 @@ class StudyReminderStore(
     suspend fun turnOnPush(
         time: String? = null,
         learner: AuthenticatedSession? = this.learner,
-    ): MutationResult<StudyReminder> {
-        val choice = ++pushChoices
-        val selected = useThisPhone(learner)
-        if (selected !is MutationResult.Done) return selected
-        return settings.withLock {
-            if (choice != pushChoices) MutationResult.Obsolete else patch(learner, time = time, pushOn = true)
+    ): MutationResult<StudyReminder> =
+        cache.save {
+            val choice = ++pushChoices
+            val selected = useThisPhone(learner)
+            if (selected !is MutationResult.Done) return@save selected
+            settings.withLock {
+                if (choice != pushChoices) MutationResult.Obsolete else patch(learner, time = time, pushOn = true)
+            }
         }
-    }
 
     /**
      * FCM gave this installation [token]: when the token it replaced is the learner's phone, the new one

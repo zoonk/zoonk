@@ -208,8 +208,7 @@ struct AboutYouQuestionView: View {
   @Environment(SettingsStore.self) private var settings
   @Environment(\.dismiss) private var dismiss
   @State private var draft: ProfileDraft?
-  @State private var isSaving = false
-  @State private var failed = false
+  @State private var saving = VisitRequest<Bool>()
 
   var body: some View {
     let state = settings.profileQuestions.freshState
@@ -235,7 +234,7 @@ struct AboutYouQuestionView: View {
             draft: draft
           )
           .onSubmit {
-            if canSave, !isSaving {
+            if canSave, !saving.isRunning {
               save(draft.wrappedValue)
             }
           }
@@ -248,7 +247,7 @@ struct AboutYouQuestionView: View {
             save(draft.wrappedValue)
           }
         }
-        .sendsAnswer(isSaving: isSaving, failed: failed)
+        .sendsAnswer(isSaving: saving.isRunning, failed: saving.outcome == false)
       } else {
         SettingsLoadingState(state: state) {
           Task {
@@ -257,23 +256,17 @@ struct AboutYouQuestionView: View {
         }
       }
     }
+    .onDisappear { saving.leave() }
     // The question heads the screen, so the bar doesn't repeat its row's name over it.
     .barName(AboutYouCopy.rowName(question))
     .loads(settings.profileQuestions)
   }
 
   private func save(_ draft: ProfileDraft) {
-    isSaving = true
-    failed = false
-
-    Task {
-      defer { isSaving = false }
-
-      if await settings.answerProfileQuestion(draft) {
-        dismiss()
-      } else {
-        failed = true
-      }
+    saving.run {
+      await settings.answerProfileQuestion(draft)
+    } then: { saved in
+      if saved == true { dismiss() }
     }
   }
 }

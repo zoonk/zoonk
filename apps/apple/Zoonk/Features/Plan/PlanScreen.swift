@@ -298,7 +298,7 @@ private struct PlanContent: View {
         .zoonkSheet()
     }
     .onChange(of: opening) { slotChecks.leave(except: opening) }
-    .onDisappear {
+    .onVisitEnd {
       slotAnswer?.editor.cancel()
       slotAnswer = nil
       decisions.leave()

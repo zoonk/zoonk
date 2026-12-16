@@ -23,6 +23,7 @@ final class OwnMindMapsStore {
   @ObservationIgnored private let api: any OwnMindMapsAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let poll: Duration
+  @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var listResource: Resource<OwnMindMapList>?
   @ObservationIgnored private var maps: [String: Resource<OwnMindMap>] = [:]
   @ObservationIgnored private var publicMaps: [String: Resource<PublicMindMap>] = [:]
@@ -35,6 +36,7 @@ final class OwnMindMapsStore {
     self.api = api
     self.cache = cache
     self.poll = poll
+    saves = LearnerSaves(cache: cache)
   }
 
   var list: Resource<OwnMindMapList> {
@@ -209,19 +211,24 @@ final class OwnMindMapsStore {
   }
 
   func delete(id: String) async -> Bool {
-    let api = api
-    let result = await cache.mutate(invalidating: [.ownMindMaps]) { identity in
-      try await api.delete(token: identity.bearerToken, id: id)
+    let result = await saves.save { [self] in
+      let result = await cache.mutate(invalidating: [.ownMindMaps]) { [api] identity in
+        try await api.delete(token: identity.bearerToken, id: id)
+      }
+
+      if case .done = result {
+        listResource?.update { OwnMindMapList(mindMaps: $0.mindMaps.filter { $0.id != id }) }
+
+        for save in librarySaves.values where save.value?.mindMapID == id {
+          save.update { _ in LibraryMindMapSave(mindMapID: nil) }
+        }
+      }
+
+      return result
     }
 
     guard case .done = result else {
       return false
-    }
-
-    listResource?.update { OwnMindMapList(mindMaps: $0.mindMaps.filter { $0.id != id }) }
-
-    for save in librarySaves.values where save.value?.mindMapID == id {
-      save.update { _ in LibraryMindMapSave(mindMapID: nil) }
     }
 
     return true
@@ -230,45 +237,63 @@ final class OwnMindMapsStore {
   /// The address to share: a public map's page at once, a private map's link made once and kept
   /// until sharing stops.
   func share(id: String) async -> MindMapShare? {
-    let api = api
-    let result = await cache.mutate { identity in
-      try await api.share(token: identity.bearerToken, id: id)
+    let result = await saves.save { [self] in
+      let result = await cache.mutate { [api] identity in
+        try await api.share(token: identity.bearerToken, id: id)
+      }
+
+      if case .done(let share) = result {
+        showSharing(share.shareCode, id: id)
+      }
+
+      return result
     }
 
     guard case .done(let share) = result else {
       return nil
     }
 
-    showSharing(share.shareCode, id: id)
     return share
   }
 
   func stopSharing(id: String) async -> Bool {
-    let api = api
-    let result = await cache.mutate { identity in
-      try await api.stopSharing(token: identity.bearerToken, id: id)
+    let result = await saves.save { [self] in
+      let result = await cache.mutate { [api] identity in
+        try await api.stopSharing(token: identity.bearerToken, id: id)
+      }
+
+      if case .done = result {
+        showSharing(nil, id: id)
+      }
+
+      return result
     }
 
     guard case .done = result else {
       return false
     }
 
-    showSharing(nil, id: id)
     return true
   }
 
   /// Keeps a public map in the learner's list; saving it again changes nothing.
   func save(slug: String) async -> Bool {
-    let api = api
-    let result = await cache.mutate(invalidating: [.ownMindMaps]) { identity in
-      try await api.save(token: identity.bearerToken, slug: slug)
+    let result = await saves.save { [self] in
+      let result = await cache.mutate(invalidating: [.ownMindMaps]) { [api] identity in
+        try await api.save(token: identity.bearerToken, slug: slug)
+      }
+
+      if case .done(let map) = result {
+        librarySave(slug: slug).update { _ in LibraryMindMapSave(mindMapID: map.id) }
+      }
+
+      return result
     }
 
-    guard case .done(let map) = result else {
+    guard case .done = result else {
       return false
     }
 
-    librarySave(slug: slug).update { _ in LibraryMindMapSave(mindMapID: map.id) }
     return true
   }
 

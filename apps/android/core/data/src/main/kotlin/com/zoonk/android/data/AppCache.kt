@@ -1,6 +1,8 @@
 package com.zoonk.android.data
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.serialization.json.JsonElement
 import java.lang.ref.WeakReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -69,14 +71,34 @@ class AppCache(
     }
 
     /**
+     * Runs a learner's whole save in the app scope: its wait in a queue, its writes and what it changes here. Leaving
+     * the screen that asked ends only that screen's wait for it.
+     */
+    internal suspend fun <T> save(block: suspend () -> T): T = scope.async(start = CoroutineStart.UNDISPATCHED) { block() }.await()
+
+    /**
+     * A write the learner made, which [save] finishes even once its screen is gone.
+     *
      * After success it applies [replacing]'s values, then revalidates every other resource reading
      * [invalidating]. [MutationResult.Obsolete] when there's no session or it changed during the
-     * write; `Unauthorized` signs that session out. Run it in `viewModelScope`.
+     * write; `Unauthorized` signs that session out.
      *
      * A failure is reported as what the learner is shown ([shows]; null for a write whose failure shows nothing), unless
      * the screen explains it ([explained], such as a refusal it names).
      */
     suspend fun <T> mutate(
+        invalidating: Set<DataDomain> = emptySet(),
+        replacing: (T) -> List<Replacement> = { emptyList() },
+        shows: ShownFailure? = ShownFailure.ChangeNotSaved,
+        explained: (MutationResult.Failed) -> Boolean = { false },
+        write: suspend (AuthenticatedSession) -> T,
+    ): MutationResult<T> = save { request(invalidating, replacing, shows, explained, write) }
+
+    /**
+     * A start (a call, a practice, generation) or a read a screen asks for, dropped with its caller: nothing the learner
+     * entered is lost. Otherwise as [mutate].
+     */
+    suspend fun <T> request(
         invalidating: Set<DataDomain> = emptySet(),
         replacing: (T) -> List<Replacement> = { emptyList() },
         shows: ShownFailure? = ShownFailure.ChangeNotSaved,
@@ -92,6 +114,8 @@ class AppCache(
             invalidate(invalidating, except = replacements.map { it.resource }.toSet())
             MutationResult.Done(value)
         } catch (e: CancellationException) {
+            // The server may have taken it before it was dropped.
+            invalidate(invalidating)
             throw e
         } catch (e: Exception) {
             val error = e.toApiError()

@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.mindmaps
 
 import android.net.Uri
+import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -617,6 +618,7 @@ class MindMapViewModelTest {
             val (maps) = setUp(files = { file })
             api.picture = {
                 maps.visit.end()
+                ViewModelStore().apply { put("maps", maps) }.clear()
                 byteArrayOf(1, 2, 3)
             }
 

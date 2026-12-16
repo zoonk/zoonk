@@ -280,7 +280,7 @@ struct PatternScreen: View {
   }
 
   private func dismissTypos() async {
-    _ = await practice.write(.patternDone) { identity in
+    _ = await practice.write(.patternDone, onPurpose: true) { identity in
       try await practice.api.dismissPattern(token: identity.bearerToken, patternId: patternId)
     }
   }

@@ -14,7 +14,6 @@ import com.zoonk.android.feature.session.keepGoing
 import com.zoonk.android.feature.story.StoryHost
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.FinishedChapter
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 @Composable
@@ -40,12 +39,8 @@ fun rememberStoryHost(
             sounds = app.sounds,
             markMilestoneShown = { id -> app.scope.launch { app.milestoneViews.markShown(id) } },
             markCertificateShown = { code -> app.scope.launch { app.certificates.markShown(code) } },
-            // The app's scope, so the write outlives the screen that asked for it.
             wearGlasses = { glasses ->
-                app.scope
-                    .async {
-                        app.learningProfile.setBuddyGlasses(Buddy.Glasses.entries.first { it.value == glasses.key })
-                    }.await()
+                app.learningProfile.setBuddyGlasses(Buddy.Glasses.entries.first { it.value == glasses.key })
             },
             reminders = app.reminders,
             keepGoing = app.plans::keepGoing,

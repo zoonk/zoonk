@@ -74,7 +74,7 @@ class MockStarter(
         shape: MockShape,
     ): MutationResult<MockStartOutcome> {
         val result =
-            cache.mutate { session ->
+            cache.request { session ->
                 try {
                     outcome(api.start(session, goalId, shape))
                 } catch (e: ApiException) {

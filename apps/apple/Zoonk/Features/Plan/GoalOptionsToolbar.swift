@@ -21,14 +21,16 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
       .pageOptions(inHeader: inPageHeader, label: label) { items }
       .environment(
         \.resumeGoal,
-        ResumeGoal(isBusy: changes.isSaving, failure: changes.resumeFailure, action: resume)
+        ResumeGoal(
+          isBusy: changes.isSaving, failure: changes.resumeFailure, goalSwitch: changes.goalSwitch,
+          action: resume)
       )
       .archiveGoalConfirmation(isPresented: $isArchiving) {
         set(.archived)
       }
       .editTextSheet($renaming)
       .saveFailedAlert(isPresented: hasFailed, reports: changes.failure == .failed)
-      .onDisappear { changes.leave() }
+      .onVisitEnd { changes.leave() }
   }
 
   private var label: Text {
@@ -132,6 +134,7 @@ final class GoalChanges {
   var failure: GoalStatusOutcome?
   /// Said over the paused page's bar, where its Resume is.
   private(set) var resumeFailure: GoalStatusOutcome?
+  let goalSwitch = VisitRequest<GoalSwitcher.Outcome>()
   @ObservationIgnored private let tasks = ScreenTasks()
 
   func set(_ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter) {
@@ -142,6 +145,7 @@ final class GoalChanges {
 
   func leave() {
     tasks.cancel()
+    goalSwitch.leave()
     isSaving = false
     failure = nil
     resumeFailure = nil
@@ -209,6 +213,7 @@ extension View {
 struct ResumeGoal {
   var isBusy = false
   var failure: GoalStatusOutcome?
+  var goalSwitch: VisitRequest<GoalSwitcher.Outcome>?
   var action: () -> Void = {}
 }
 
@@ -240,9 +245,12 @@ private struct ResumeGoalBar: ViewModifier {
     content
       .holdsMainActionInBar(isShown)
       .bottomBar(note: isShown ? note : nil) {
-        if isShown, resumeGoal.failure == .limitReached, let summary = learner.summary.value {
+        if isShown, resumeGoal.failure == .limitReached, let summary = learner.summary.value,
+          let goalSwitch = resumeGoal.goalSwitch
+        {
           GoalSwitcher(
-            summary: summary, isCompact: false, maxTitleWidth: .infinity, activeOnly: true)
+            request: goalSwitch, summary: summary, isCompact: false, maxTitleWidth: .infinity,
+            activeOnly: true)
         } else if isShown {
           BusyButton(isBusy: resumeGoal.isBusy, action: resumeGoal.action) {
             Text("Resume", tableName: "Plan", comment: "Resumes the paused goal")
@@ -332,7 +340,7 @@ private struct ExamOverBar: ViewModifier {
             keepStudying: { save(.keepStudying) })
         }
       }
-      .onDisappear { saving.leave() }
+      .onVisitEnd { saving.leave() }
   }
 
   private var saveFailure: LocalizedStringResource {

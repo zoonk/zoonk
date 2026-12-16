@@ -154,7 +154,7 @@ private struct CollectionContent: View {
         TrophySheet(trophy: trophy)
       }
     }
-    .onDisappear {
+    .onVisitEnd {
       wearing.leave()
       opening.leave()
     }

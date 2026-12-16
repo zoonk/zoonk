@@ -19,11 +19,8 @@ struct AppTabView: View {
           .environment(\.sidebarHasFeedback, tabBarPlacement == .sidebar)
       }
       .onChange(of: session.account?.user.id) { previous, current in
-        // Signing in keeps a visitor's place, and a guest's: their plan and progress move to the
-        // account.
-        if previous != nil, previous != current, previous != guestID {
-          router.popToRoots()
-        }
+        router.accountChanged(
+          from: previous, to: current, guestID: guestID, isSigningIn: session.isWorking)
         learner.rememberBuddyTabName()
       }
       .onChange(of: learner.summary.value, initial: true) { _, summary in

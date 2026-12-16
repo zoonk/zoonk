@@ -475,8 +475,13 @@ private struct UnderstoodCard: View {
       ].compactMap(\.self)
   }
 
-  /// False when it couldn't be saved, so the editor stays open to try again.
+  /// False when it couldn't be saved, so the editor stays open to try again. It goes on when the
+  /// editor or the sheet that asked closes first: an edit may have to undo the goals made before it.
   private func save(field: UnderstoodField?, goal: Int, value: String?) async -> Bool {
+    await Task { await edit(field: field, goal: goal, value: value) }.value
+  }
+
+  private func edit(field: UnderstoodField?, goal: Int, value: String?) async -> Bool {
     guard let field else {
       return false
     }
@@ -498,7 +503,12 @@ private struct UnderstoodCard: View {
         return true
       }
       try await onboarding.revise(draftID: draft.id, field: field, goal: goal, value: value)
-      editing = nil
+
+      // The learner may be fixing another row by now, whose editor stays open.
+      if editing == FieldEdit(goal: goal, field: field) {
+        editing = nil
+      }
+
       return true
     } catch is CancellationError {
       return true

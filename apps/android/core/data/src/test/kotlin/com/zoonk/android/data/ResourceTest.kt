@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -13,6 +14,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration.Companion.minutes
@@ -278,6 +280,54 @@ class ResourceTest {
             assertEquals(LoadState.Loaded("today for bia"), today.state.value)
             assertEquals(listOf("ana", "bia"), fetchedFor)
             screen.cancel()
+        }
+
+    @Test
+    fun leavingEndsTheWaitButStillAppliesTheSavedValueAndInvalidatesOtherScreens() =
+        runTest {
+            val cache = cache(FakeSession(ana))
+            var reads = 0
+            val summary = cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { ++reads }
+            val name = cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { "old" }
+            summary.load()
+            name.load()
+            val reply = CompletableDeferred<String>()
+            val screen =
+                launch {
+                    cache.mutate(setOf(DataDomain.Goals), replacing = { listOf(name.replacing(it)) }) { reply.await() }
+                    error("A closed screen acted on the reply")
+                }
+            runCurrent()
+            screen.cancel()
+            reply.complete("new")
+            advanceUntilIdle()
+            summary.load()
+            name.load()
+            assertEquals(LoadState.Loaded("new"), name.state.value)
+            assertEquals(2, reads)
+        }
+
+    @Test
+    fun leavingDropsAStartAndReadsAgainWhatItMayHaveChanged() =
+        runTest {
+            val cache = cache(FakeSession(ana))
+            var reads = 0
+            val summary = cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { ++reads }
+            summary.load()
+            var finished = false
+            val screen =
+                launch {
+                    cache.request(setOf(DataDomain.Goals)) {
+                        delay(1.minutes)
+                        finished = true
+                    }
+                }
+            runCurrent()
+            screen.cancel()
+            advanceUntilIdle()
+            summary.load()
+            assertFalse(finished)
+            assertEquals(2, reads)
         }
 
     @Test

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -149,7 +150,7 @@ class MockRunnerViewModel(
 ) : ViewModel() {
     private val owner: AuthenticatedSession? = sessions.current
     private val unsent = owner?.let { store.unsent(it, blockId) }
-    private val queue = MockSaveQueue(scope = viewModelScope, send = ::send, onPendingChange = ::keepOnDevice)
+    private val queue = MockSaveQueue(scope = store.saveScope, send = ::send, onPendingChange = ::keepOnDevice)
     private var questionTimeUp = isLastQuestionExpired(opened.view)
     private val kept = opened.keptHere
     private val run = MutableStateFlow(start(opened.view, kept))
@@ -161,6 +162,7 @@ class MockRunnerViewModel(
     private var heldRead: MockExam? = null
     private var timedOutDuringStep = false
     private var away = false
+    private var left = false
     private val grading = MutableStateFlow(EssayGrading.Idle)
     private var rereads: Job? = null
 
@@ -248,6 +250,11 @@ class MockRunnerViewModel(
     fun timeOutQuestion() = move(run.value.position + 1, timedOut = true)
 
     fun retrySaves() = queue.retryNow()
+
+    override fun onCleared() {
+        left = true
+        queue.finish()
+    }
 
     private var leavingOn: Int? = null
 
@@ -601,6 +608,7 @@ class MockRunnerViewModel(
 
     /** What isn't stored yet stays on the device, typing included, so a closed app sends it the next time the mock opens. */
     private fun keepOnDevice() {
+        if (left) return
         unsent?.saveDebounced((queue.pending + listOfNotNull(unsavedText)).associateBy(MockDraft::itemId).values.toList())
     }
 
@@ -717,7 +725,16 @@ class MockRunnerViewModel(
                 }
             }
         }
+        if (left && (outcome == SendResult.Stored || outcome == SendResult.Refused)) dropFromDevice(draft)
         return outcome
+    }
+
+    /** Only this version: the mock may be open again, keeping newer answers on the device. */
+    private suspend fun dropFromDevice(draft: MockDraft) {
+        val unsent = unsent ?: return
+        unsent.flush()
+        val kept = unsent.value.first()
+        unsent.replace(expected = kept, next = kept?.minus(draft))
     }
 
     private companion object {

@@ -79,7 +79,7 @@ struct ExamList: View {
   var body: some View {
     panes
       .bottomBar { bar }
-      .onDisappear {
+      .onVisitEnd {
         dateChange.leave()
         resultSave.leave()
       }

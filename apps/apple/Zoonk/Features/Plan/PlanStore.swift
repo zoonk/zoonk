@@ -230,10 +230,12 @@ final class PlanStore {
     -> MutationResult<TodayView.PlanChange?>
   {
     let api = api
-    return await cache.mutate(invalidating: [.goals, .learnerModel, .userSession]) { identity in
-      try await api.decide(
-        token: identity.bearerToken, goalId: goalId, changeId: change.id, decision: decision,
-        quote: change.quote)
+    return await saves.save { [cache] in
+      await cache.mutate(invalidating: [.goals, .learnerModel, .userSession]) { identity in
+        try await api.decide(
+          token: identity.bearerToken, goalId: goalId, changeId: change.id, decision: decision,
+          quote: change.quote)
+      }
     }
   }
 

@@ -101,7 +101,7 @@ class SpeakingStore(
         val cursor =
             resource.state.value.value
                 ?.nextCursor ?: return true
-        val response = cache.mutate(shows = null) { api.history(it, goalId, cursor) }
+        val response = cache.request(shows = null) { api.history(it, goalId, cursor) }
         if (resource.revision != revision) return true
         if (response is MutationResult.Done) {
             resource.update { current ->

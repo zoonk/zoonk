@@ -564,13 +564,16 @@ final class TutorConversationTests: XCTestCase {
       return .done(())
     }
     decisions.decide(.declined, id: "other") { _ in .done(()) }
+    decisions.apply(turnID: "turn") { false }
     held.release()
     try await waitForTestCondition {
       decisions["change"]?.outcome == .failed && decisions["other"]?.outcome == .saved(.declined)
+        && decisions["turn"]?.outcome == .failed
     }
     decisions.leave()
     XCTAssertNil(decisions["change"])
     XCTAssertNil(decisions["other"])
+    XCTAssertNil(decisions["turn"])
   }
 
   func testLeavingPlanKeepsTheDecisionButDropsItsResult() async throws {

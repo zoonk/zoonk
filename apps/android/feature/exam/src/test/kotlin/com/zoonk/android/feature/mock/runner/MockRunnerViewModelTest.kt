@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.mock.runner
 
+import androidx.lifecycle.ViewModelStore
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -279,6 +280,29 @@ class MockRunnerViewModelTest {
             assertEquals(Answer.Choice(1), api.saved.last { it.itemId == ITEM_ONE }.answer)
             assertEquals(1, viewModel.state.value.counts.answered)
             assertTrue(store.kept().isEmpty())
+        }
+
+    @Test
+    fun aSlowAnswerFromBeforeTheMockOpenedAgainKeepsItsCorrectionOnTheDevice() =
+        runTest(dispatcher) {
+            val store = store()
+            val slow = CompletableDeferred<Unit>()
+            api.saveGate = slow
+            val left = ViewModelStore().apply { put("mock", store.runner().apply { answer(Answer.Choice(1)) }) }
+            runCurrent()
+            left.clear()
+            store.unsent(ana, RUN_BLOCK).flush()
+
+            api.saveGate = CompletableDeferred()
+            val reopened = store.runner()
+            reopened.answer(Answer.Choice(2))
+            runCurrent()
+            slow.complete(Unit)
+            runCurrent()
+            store.unsent(ana, RUN_BLOCK).flush()
+
+            assertEquals(Answer.Choice(1), api.saved.single().answer)
+            assertEquals(Answer.Choice(2), store.kept().single().answer)
         }
 
     @Test
