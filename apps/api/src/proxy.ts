@@ -25,9 +25,9 @@ function isBetterAuthRoute({ nextUrl: { pathname } }: NextRequest): boolean {
  * A bearer token is the request's only credential. Better Auth's answers set session cookies, and a
  * client that keeps them would be asked for an Origin, or signed in by them when its token is invalid.
  */
-function ignoresCookies(request: NextRequest): boolean {
+function hasIgnoredCookies(request: NextRequest): boolean {
   const hasBearerToken = /^bearer /iu.test(request.headers.get("authorization") ?? "");
-  return hasBearerToken && !isBetterAuthRoute(request);
+  return request.headers.has("cookie") && hasBearerToken && !isBetterAuthRoute(request);
 }
 
 function requiresSameOrigin(request: NextRequest): boolean {
@@ -35,12 +35,12 @@ function requiresSameOrigin(request: NextRequest): boolean {
     request.headers.has("cookie") &&
     !SAFE_METHODS.has(request.method) &&
     !isBetterAuthRoute(request) &&
-    !ignoresCookies(request)
+    !hasIgnoredCookies(request)
   );
 }
 
 function passToRoute(request: NextRequest): NextResponse {
-  if (!ignoresCookies(request)) {
+  if (!hasIgnoredCookies(request)) {
     return NextResponse.next();
   }
 

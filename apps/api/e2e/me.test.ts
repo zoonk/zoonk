@@ -226,7 +226,7 @@ test.describe("Current User API", () => {
     expect(getBody.user.name).toBe(nextName);
     expect(getBody.user.username).toBe(nextUsername);
 
-    // The context keeps the session cookies Better Auth set on the update above, as most HTTP clients do.
+    // Better Auth's answer to the update set session cookies, which the context sends back.
     const secondUpdate = await apiContext.patch("/v1/me", { data: { name } });
 
     expect(secondUpdate.status()).toBe(200);
