@@ -14,6 +14,7 @@ import { finishStudyBlock } from "../../sessions/finish-study-block";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { CGU } from "../mocks/_test-utils/cgu-written";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
+import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { createWritingBlock } from "./create-writing-block";
 import { getEssay } from "./get-essay";
 import { getWritingAttempt } from "./get-writing-attempt";
@@ -391,7 +392,9 @@ describe("CGU written exam preparation", () => {
 
     await expect(getWritingAttempt(first.id)).resolves.toMatchObject({
       attempt: {
+        blockId: block.id,
         grade: { estimatedLines: 22 },
+        question: expect.any(String),
         writing: { partMinimum: { max: 100, minimum: { unit: "points", value: 50 } } },
         writingTask: currentTask,
       },
@@ -426,6 +429,8 @@ describe("CGU written exam preparation", () => {
     const originalSession = await prisma.studySession.findUniqueOrThrow({
       where: { id: sessionId },
     });
+
+    vi.setSystemTime(new Date(NOW.getTime() + 3 * MS_PER_DAY));
 
     const rewrite = await startWriting({ blockId: block.id, previousAttemptId: first.id });
 
@@ -479,6 +484,20 @@ describe("CGU written exam preparation", () => {
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(3);
     await expect(prisma.attempt.count({ where: { itemId, userId: user.id } })).resolves.toBe(2);
+
+    const latestId = getWritingAttemptId({ admissionId: rewrite.admissionId, itemId });
+
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+      syllabus: {
+        writtenPractice: { subjects: [{ answers: [{ attemptId: latestId, versions: 2 }] }] },
+      },
+    });
+
+    await expect(getWritingAttempt(latestId)).resolves.toMatchObject({
+      attempt: { blockId: block.id },
+    });
+
+    await expect(getWritingAttempt(first.id)).resolves.not.toHaveProperty("attempt.blockId");
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: sessionId } }),

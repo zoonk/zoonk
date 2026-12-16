@@ -17,7 +17,14 @@ export const writingAttemptSchema = z
   .object({ grade: writingResultSchema, text: z.string() })
   .extend({
     attemptId: uuidSchema(),
+    blockId: uuidSchema()
+      .optional()
+      .describe(
+        "The writing block a rewrite of this answer starts from; set while this is the block's latest graded answer",
+      ),
+    context: z.string().nullable().describe("The question's support text, when it has one"),
     itemId: uuidSchema().describe("The question this answers, as a problem report names it"),
+    question: z.string().nullable().describe("Null when the question no longer exists"),
     submittedAt: z.iso.datetime(),
     writing: writingPromptSchema,
     writingTask: writingTaskSchema.optional(),

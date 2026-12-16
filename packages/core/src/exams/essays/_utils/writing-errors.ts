@@ -9,6 +9,29 @@ function exactStart(text: string, quote: string | null): number | null {
   return start !== -1 && !text.includes(quote, start + 1) ? start : null;
 }
 
+const ENGLISH_KIND =
+  /\b(?:agreement|capitali[sz]ation|comma|grammar|missing|punctuation|spelling|tense|word|wrong)\b/iu;
+
+/**
+ * The grader sometimes names an error as its English prompt does, whatever the learner's language.
+ * The correction stands without its name, so one the learner can't read is left out.
+ */
+export function withReadableKinds<Grade extends { errors: { kind: string }[] }>(
+  grade: Grade,
+  language: string,
+): Grade {
+  if (language === "en") {
+    return grade;
+  }
+
+  return {
+    ...grade,
+    errors: grade.errors.map((error) =>
+      ENGLISH_KIND.test(error.kind) ? { ...error, kind: "" } : error,
+    ),
+  };
+}
+
 export function verifyWritingErrors(eligible: string, errors: WritingEvidence["errors"]) {
   const candidates = errors.flatMap((error) => {
     const start = exactStart(eligible, error.quote);

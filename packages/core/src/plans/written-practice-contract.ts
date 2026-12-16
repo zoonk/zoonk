@@ -22,7 +22,7 @@ const writtenVersionSchema = z.object({
 const writtenSubjectSchema = z.object({
   answers: z.array(
     writtenVersionSchema.extend({
-      attemptId: uuidSchema(),
+      attemptId: uuidSchema().describe("The answer's latest version"),
       date: z.iso.date(),
       estimatedLines: z.int().nonnegative().optional(),
       latestRewrite: writtenVersionSchema

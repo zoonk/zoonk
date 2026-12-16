@@ -44,7 +44,7 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
 
     return {
       ...versionResult(first),
-      attemptId: first.id,
+      attemptId: (latest ?? first).id,
       date: toIsoDate(first.localDate),
       estimatedLines: first.answer.conditions.estimatedLines,
       ...(latest && versions.size > 1 && { latestRewrite: versionResult(latest) }),

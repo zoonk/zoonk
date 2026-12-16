@@ -13,7 +13,7 @@ import { countWritingExtrasLeft } from "./writing-admission";
 import { readWritingPrompt } from "./writing-contract";
 
 export type EssayViewResult =
-  | { essay: EssayView; status: "ready" }
+  | { essay: EssayView; goalId: string | null; status: "ready" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -71,6 +71,7 @@ export async function getEssay({
       writing: readWritingPrompt(content.writing),
       ...(writingTask && { writingTask }),
     },
+    goalId: goal?.id ?? null,
     status: "ready",
   };
 }

@@ -471,6 +471,23 @@ describe("writing grades", () => {
         zeroQuote: "repeat repeat",
       }),
     ).toMatchObject({ total: { high: 0.18, low: 0.05 }, zeroReason: null });
+
+    const start = { example: "The claim is…", text: "Open with the claim." };
+
+    const zeroed = assess({
+      ...evidence,
+      nextStep: { ...start, criterionId: "claim", quote: null, title: "Open with the claim" },
+      zeroKind: "offTopic",
+      zeroQuote: "repeat repeat",
+    });
+
+    expect(zeroed).toMatchObject({
+      nextStep: { ...start, kind: "zero", title: null },
+      zeroQuote: "repeat repeat",
+      zeroReason: "Off topic",
+    });
+
+    expect(zeroed.criteria[0]?.items?.[0]).not.toHaveProperty("points");
   });
 
   it.each([
@@ -672,6 +689,11 @@ describe("writing grades", () => {
 
     expect(request?.rows[0]).not.toHaveProperty("kind");
     expect(request).not.toHaveProperty("previousNextSteps");
+
+    const inPortuguese = { content, language: "pt", previousNextSteps: [], text: original };
+
+    expect(grade.errors).toMatchObject([{ kind: "spelling" }]);
+    await expect(gradeWriting(inPortuguese)).resolves.toMatchObject({ errors: [{ kind: "" }] });
   });
 
   it("honors the issued drill's shorter word floor", async () => {

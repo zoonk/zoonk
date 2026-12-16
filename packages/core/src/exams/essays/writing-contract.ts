@@ -1,10 +1,11 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { pointsMinimumSchema } from "../../library/exams/blueprint-contract";
-import { writingZeroKindSchema, writtenGradingSchema } from "../../library/exams/written-grading";
+import { writtenGradingSchema } from "../../library/exams/written-grading";
 import { getWritingRowDecimals } from "./_utils/writing-decimals";
 import { withSavedNextStep } from "./_utils/writing-next-step";
 import { MAX_ESSAY_CHARACTERS } from "./essay-limits";
+import { writingFeedbackSchema } from "./writing-feedback-contract";
 import { WRITING_CHARACTERS_PER_LINE, WRITING_MAX_CHARACTERS_PER_LINE } from "./writing-lines";
 
 const taskKey = z.string().min(1);
@@ -208,60 +209,10 @@ export const writingRangeSchema = z
 export const writingScaleSchema = z.enum(["points", "levels"]);
 export const writingDecimalsSchema = z.int().nonnegative();
 
-const feedback = z.object({
-  criteria: z.array(
-    z.object({
-      comment: z.string(),
-      id: z.string(),
-      level: z.enum(["missing", "partial", "strong", "complete"]),
-      name: z.string(),
-      quote: z.string().nullable(),
-    }),
-  ),
-  errors: z.array(
-    z.object({
-      correction: z.string(),
-      kind: z.string(),
-      quote: z.string().min(1),
-      start: z
-        .int()
-        .nonnegative()
-        .describe("UTF-16 code units from the start of the submitted text"),
-    }),
-  ),
-  estimatedLines: z
-    .int()
-    .nonnegative()
-    .optional()
-    .describe("Approximate lines in the submitted text"),
-  ignoredFrom: z
-    .int()
-    .nonnegative()
-    .nullable()
-    .describe("UTF-16 offset where text exceeds the line limit"),
-  nextStep: z
-    .object({
-      criterionId: z.string(),
-      example: z.string().nullable(),
-      kind: z.enum(["criterion", "limit", "short", "zero"]).optional(),
-      quote: z.string().nullable(),
-      text: z.string(),
-      title: z.string().nullable().optional(),
-    })
-    .nullable(),
-  progress: z.object({ fixed: z.array(z.string()), persists: z.array(z.string()) }).nullable(),
-  zeroKind: writingZeroKindSchema.optional(),
-  zeroReason: z
-    .string()
-    .nullable()
-    .optional()
-    .describe("The exam's rule that gives this answer a zero, in the notice's words"),
-});
-
 export const writingResultSchema = z
   .discriminatedUnion("kind", [
-    feedback.extend({ kind: z.literal("levels") }),
-    feedback.extend({
+    writingFeedbackSchema.extend({ kind: z.literal("levels") }),
+    writingFeedbackSchema.extend({
       content: writingRangeSchema,
       decimals: writingDecimalsSchema.optional(),
       deduction: writingRangeSchema.describe("Nonnegative points deducted for language"),

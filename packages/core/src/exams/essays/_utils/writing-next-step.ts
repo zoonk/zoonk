@@ -9,6 +9,20 @@ export function writingRuleNextStep(kind: "limit" | "short" | "zero") {
   return { criterionId: "", example: null, kind, quote: null, text: "", title: null };
 }
 
+/**
+ * A zeroed answer's step is the rule it broke. Where the grader read the answer and found it on
+ * another topic or in another form, its own step says how to start on what was asked.
+ */
+export function zeroNextStep(
+  { nextStep }: Pick<WritingEvidence, "nextStep">,
+  zeroQuote: string | null,
+) {
+  return {
+    ...writingRuleNextStep("zero"),
+    ...(zeroQuote && nextStep && { example: nextStep.example, text: nextStep.text.trim() }),
+  };
+}
+
 export function withSavedNextStep(grade: WritingResult): WritingResult {
   const { nextStep, ignoredFrom } = grade;
 
