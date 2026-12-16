@@ -16,6 +16,7 @@ import { deferMock } from "./defer-mock";
 import { ensureOpenSetFor } from "./ensure-open-set-for";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
+import { startStop } from "./start-stop";
 
 const TUESDAY = new Date("2026-09-29T12:00:00Z");
 const THURSDAY = new Date("2026-10-01T12:00:00Z");
@@ -262,5 +263,86 @@ describe("mocks a learner dates through the buddy", () => {
 
     await expect(readTurns(plan.id)).resolves.toStrictEqual([]);
     await expect(readNext(goal.id)).resolves.toMatchObject({ datedMock: null });
+  });
+
+  it("keeps a started dated mock through a skip and an undo, so its day gets no second paper", async () => {
+    freezeClock();
+    const { goal, plan } = await examGoal({ days: 1, targetDate: "2026-11-15" });
+    const today = [{ day: null, from: "2026-09-29" }];
+
+    // The paper the sitting asks is written: its questions are kept for mocks.
+    await prisma.item.updateMany({
+      data: { mockOnly: true },
+      where: { examBlueprintId: goal.examBlueprintId },
+    });
+
+    const dated = await changeGoalPath({
+      goalId: goal.id,
+      input: { operations: [{ kind: "addMockTurns", turns: today }] },
+    });
+
+    if (dated.status !== "applied") {
+      throw new Error(`Expected the change to apply, got ${dated.status}`);
+    }
+
+    const next = await readNext(goal.id);
+    const turnId = next.datedMock?.turnId ?? "";
+    const input = { goalId: goal.id, setId: turnId, stopKey: `mock:${turnId}`, timeZone: SET_ZONE };
+
+    await expect(startStop(input)).resolves.toMatchObject({ status: "started" });
+
+    await expect(
+      decidePathChange({
+        changeId: dated.changeId,
+        decision: { status: "undone", timeZone: SET_ZONE },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(readTurns(plan.id)).resolves.toMatchObject([{ blockId: expect.any(String) }]);
+    await expect(skipStop(input)).resolves.toMatchObject({ status: "skipped" });
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ kind: "addMockTurns", turns: today }] },
+      }),
+    ).resolves.toMatchObject({ status: "unchanged" });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ datedMock: null });
+    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(1);
+  });
+
+  it("refuses a paper day the exam doesn't have, and a move into the exam's last days", async () => {
+    freezeClock();
+    const { goal, plan } = await examGoal({ days: 1, targetDate: "2026-10-03" });
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ kind: "addMockTurns", turns: [{ day: 7, from: "2026-09-29" }] }] },
+      }),
+    ).resolves.toStrictEqual({ error: "badMockDay", status: "invalid" });
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: {
+          operations: [{ kind: "addMockTurns", turns: [{ day: null, from: "2026-09-29" }] }],
+        },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    const next = await readNext(goal.id);
+
+    expect(next.datedMock).toMatchObject({ paper: { canDefer: false } });
+
+    await deferMock({
+      day: null,
+      goalId: goal.id,
+      setId: next.datedMock?.turnId ?? "",
+      timeZone: SET_ZONE,
+    });
+    await expect(readTurns(plan.id)).resolves.toMatchObject([{ from: "2026-09-29" }]);
   });
 });

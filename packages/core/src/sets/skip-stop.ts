@@ -105,8 +105,16 @@ async function skipTurn(
     await skipBlock(tx, { blockId: turn.blockId, now });
   }
 
+  // A started one stays, over once its block is skipped, so its day can't be dated again.
   await tx.plan.update({
-    data: { settings: withTurn({ change: () => null, settings: facts.settings, turnId: turn.id }) },
+    data: {
+      inputVersion: { increment: 1 },
+      settings: withTurn({
+        change: (saved) => (saved.blockId ? saved : null),
+        settings: facts.settings,
+        turnId: turn.id,
+      }),
+    },
     where: { id: facts.planId },
   });
 

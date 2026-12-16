@@ -56,19 +56,25 @@ async function evaluatePathEdit({
     operation.kind === "addMockTurns" ? operation.turns : [],
   );
 
-  const refused =
-    turns.length > 0
-      ? await checkMockTurns({ goal: context.goal, today: context.today, turns })
-      : null;
-
-  if (refused) {
-    return { error: refused, status: "invalid" } as const;
-  }
-
   const applied = await applyChangeOperations({ context, operations });
 
   if ("error" in applied) {
     return { error: applied.error, status: "invalid" } as const;
+  }
+
+  // Checked against the exam date the same change sets, so a new date can't let one into its rest.
+  const refused =
+    turns.length > 0
+      ? await checkMockTurns({
+          goal: context.goal,
+          state: applied.state,
+          today: context.today,
+          turns,
+        })
+      : null;
+
+  if (refused) {
+    return { error: refused, status: "invalid" } as const;
   }
 
   const now = new Date();

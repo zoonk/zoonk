@@ -22,6 +22,7 @@ import { computePath } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isPathProposal } from "./path-operations";
 import { type PlanState } from "./plan-state";
+import { getMockTurnId } from "./study-operations";
 
 function restorePathStatuses({
   context,
@@ -88,7 +89,7 @@ async function restoreTestedOutItems({
 
 /**
  * The mocks a learner dated move on their own after the change (one taken, skipped or moved), so
- * undoing a change that didn't date one keeps them as they are now.
+ * undoing keeps them as they are now, less the unstarted ones the undone change dated.
  */
 function keepLiveTurns({
   live,
@@ -99,15 +100,19 @@ function keepLiveTurns({
   operations: readonly PlanOperation[];
   restored: PlanState;
 }): PlanState {
-  return operations.some((operation) => operation.kind === "addMockTurns")
-    ? restored
-    : {
-        ...restored,
-        settings: {
-          ...restored.settings,
-          mocks: { ...restored.settings.mocks, turns: live.settings.mocks.turns },
-        },
-      };
+  const added = new Set(
+    operations.flatMap((operation) =>
+      operation.kind === "addMockTurns" ? operation.turns.map((turn) => getMockTurnId(turn)) : [],
+    ),
+  );
+
+  // A dated mock whose sitting started stays, even when the change that dated it is undone.
+  const turns = live.settings.mocks.turns.filter((turn) => turn.blockId || !added.has(turn.id));
+
+  return {
+    ...restored,
+    settings: { ...restored.settings, mocks: { ...restored.settings.mocks, turns } },
+  };
 }
 
 export async function undoPathChange({

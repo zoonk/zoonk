@@ -59,6 +59,11 @@ function setExtras({
     : { state: { ...state, settings: { ...state.settings, extras } } };
 }
 
+/** A dated mock's id: one per day the learner named, so a day never gets a second. */
+export function getMockTurnId({ day, from }: { day: number | null; from: string }): string {
+  return getHashedUuid(`mockTurn:${from}:${day ?? 0}`);
+}
+
 /**
  * A day the learner named again replaces the turn it had, unless that one's sitting already started:
  * it keeps its place, and the day gets no second one.
@@ -74,9 +79,9 @@ function addMockTurns({
   const kept = mocks.turns.filter((turn) => !named.has(turn.from) || turn.blockId);
   const taken = new Set(kept.map((turn) => turn.from));
 
-  const added = turns
+  const added = [...new Map(turns.map((turn) => [turn.from, turn])).values()]
     .filter((turn) => !taken.has(turn.from))
-    .map(({ day, from }) => ({ day, from, id: getHashedUuid(`mockTurn:${from}:${day ?? 0}`) }));
+    .map(({ day, from }) => ({ day, from, id: getMockTurnId({ day, from }) }));
 
   return { ...mocks, turns: [...kept, ...added].toSorted((a, b) => a.from.localeCompare(b.from)) };
 }

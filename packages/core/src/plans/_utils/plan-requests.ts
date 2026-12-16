@@ -164,6 +164,8 @@ function resolveSetting(facts: Facts, request: PlanChangeRequest): Promise<Resol
   return (findSettingResolver(request.kind) ?? resolveTyped)(facts, request);
 }
 
+const MAX_WORDS_CHANGES = 3;
+
 function once<T>(load: () => Promise<T>): () => Promise<T> {
   const memo: { value?: Promise<T> } = {};
   return () => (memo.value ??= load());
@@ -197,6 +199,11 @@ export async function resolvePlanRequests({
   open?: OpenDeepening;
   requests: readonly PlanChangeRequest[];
 }): Promise<ResolvedRequests> {
+  // Words cost a model call each, so one answer reads only the first few.
+  const wordy = new Set(
+    requests.filter((request) => needsWords(request)).slice(0, MAX_WORDS_CHANGES),
+  );
+
   const facts: Facts = { context, paperDays: once(() => loadPaperDays(context.goal)) };
 
   type Answer = { request: PlanChangeRequest; resolved: Resolved; words?: ResolvedWords };
@@ -206,6 +213,10 @@ export async function resolvePlanRequests({
 
     if (!kind) {
       return { request, resolved: await resolveSetting(facts, request) };
+    }
+
+    if (!wordy.has(request)) {
+      return { request, resolved: { reason: "unresolved" } };
     }
 
     const words = await resolveWords({ context, lesson, open, request: { ...request, kind } });

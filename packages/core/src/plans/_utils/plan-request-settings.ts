@@ -129,9 +129,16 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
     .filter((date) => date >= today)
     .toSorted();
 
+  const paperDays = await facts.paperDays();
+  const [firstDay = null] = paperDays;
+
   const checks = await Promise.all(
     dates.map((from) =>
-      checkMockTurns({ goal: context.goal, today: context.today, turns: [{ from }] }),
+      checkMockTurns({
+        goal: context.goal,
+        today: context.today,
+        turns: [{ day: firstDay, from }],
+      }),
     ),
   );
 
@@ -144,8 +151,6 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
   if (allowed.length === 0) {
     return { reason: checks.includes("plusRequired") ? "plusRequired" : "tooCloseToExam" };
   }
-
-  const paperDays = await facts.paperDays();
 
   const left = dates.filter((date) => !allowed.includes(date));
 

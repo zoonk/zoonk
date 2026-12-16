@@ -1,7 +1,7 @@
 import "server-only";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
-import { findShownTurn, getDatedMockKey } from "./dated-mocks";
+import { canDeferTurn, findShownTurn, getDatedMockKey } from "./dated-mocks";
 import { loadEssayTask } from "./essay-block";
 import { lessonStopProgress } from "./lesson-stop-progress";
 import { type NextContext, type ShownSet } from "./load-goal-next";
@@ -311,7 +311,11 @@ export async function loadDatedMockStop({
       size: {
         minutes: paper.minutes,
         number: paper.number,
-        paper: { canDefer: !block, day: paper.identity.day, requested: !block && paper.requested },
+        paper: {
+          canDefer: !block && canDeferTurn({ goal, today: facts.today }),
+          day: paper.identity.day,
+          requested: !block && paper.requested,
+        },
         questions: paper.questions || null,
         summary: paper.summary,
         title: paper.title,

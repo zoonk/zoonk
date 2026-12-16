@@ -40,7 +40,10 @@ export async function dropClosingStop(
   }
 }
 
-/** The papers of mocks the learner just dated are written ahead, so each is ready on its day. */
+/**
+ * The paper of the first mock the learner just dated is written ahead, so it's ready on its day. A
+ * goal asks for one paper at a time, so the next one's is asked for once this one's sitting starts.
+ */
 export async function oweDatedPapers(
   tx: TransactionClient,
   {
@@ -53,15 +56,14 @@ export async function oweDatedPapers(
     goal: Parameters<typeof oweMockPaper>[0]["goal"];
   },
 ): Promise<void> {
-  const added = after.mocks.turns.filter(
-    (turn) => !before.mocks.turns.some((old) => old.id === turn.id),
+  const first = after.mocks.turns.find(
+    (turn) => !turn.blockId && !before.mocks.turns.some((old) => old.id === turn.id),
   );
 
-  for (const turn of added) {
-    // oxlint-disable-next-line no-await-in-loop -- each request reads the one the last one saved
+  if (first) {
     await oweMockPaper({
       goal,
-      paper: { area: null, day: turn.day, kind: "full" },
+      paper: { area: null, day: first.day, kind: "full" },
       planned: true,
       tx,
     });

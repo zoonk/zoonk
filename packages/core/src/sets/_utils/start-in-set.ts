@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
+import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type PathItem } from "../../plans/path/path-items";
 import { isReviewOff } from "../../plans/path/study-choices";
@@ -301,6 +302,7 @@ export async function startDatedMock(
 
   await tx.plan.update({
     data: {
+      inputVersion: { increment: 1 },
       settings: withTurn({
         change: (saved) => ({ ...saved, afterSets, blockId }),
         settings: facts.settings,
@@ -309,6 +311,17 @@ export async function startDatedMock(
     },
     where: { id: facts.planId },
   });
+
+  const next = facts.turns.find((other) => other.id !== turn.id && other.status !== "over");
+
+  if (next && !next.blockId) {
+    await oweMockPaper({
+      goal: start.goal,
+      paper: { area: null, day: next.day, kind: "full" },
+      planned: true,
+      tx,
+    });
+  }
 
   return startBlock(tx, { blockId, facts, record, start });
 }

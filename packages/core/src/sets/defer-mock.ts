@@ -6,7 +6,7 @@ import { countFinishedMocksBefore } from "../exams/mocks/_utils/mock-number";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { addDays, toIsoDate } from "../plans/path/plan-date";
-import { withTurn } from "./_utils/dated-mocks";
+import { canDeferTurn, withTurn } from "./_utils/dated-mocks";
 import { loadGoalNext } from "./_utils/load-goal-next";
 import { canDeferMock, deferredDay, loadMockPaper } from "./_utils/long-task-size";
 import { ensureOpenSet } from "./_utils/open-set";
@@ -56,6 +56,7 @@ async function movePaper(
 
   await tx.plan.update({
     data: {
+      inputVersion: { increment: 1 },
       settings: {
         ...facts.settings,
         deferredMock: { afterSet: lessons.number, day: input.day ?? null },
@@ -88,7 +89,11 @@ async function deferTurn({
 
     const turn = current?.turns.find((candidate) => candidate.id === input.setId);
 
-    if (!current || turn?.status !== "due") {
+    if (
+      !current ||
+      turn?.status !== "due" ||
+      !canDeferTurn({ goal: locked, today: current.today })
+    ) {
       return null;
     }
 
@@ -96,6 +101,7 @@ async function deferTurn({
 
     await tx.plan.update({
       data: {
+        inputVersion: { increment: 1 },
         settings: withTurn({
           change: (saved) => ({ ...saved, from }),
           settings: current.settings,

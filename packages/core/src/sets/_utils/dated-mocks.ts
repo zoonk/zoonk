@@ -1,9 +1,13 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
-import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
-import { type MockTurn, type PlanSettings } from "../../plans/path/plan-state";
+import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { type MockTurn, type PlanSettings, type PlanState } from "../../plans/path/plan-state";
 import { NO_MOCK_DAYS } from "./due-long-task";
+import { loadPaperDays } from "./long-task-size";
+
+/** Mocks dated and not yet started that a plan keeps at once: a week of them. */
+const MAX_WAITING_TURNS = 7;
 
 /**
  * Where a mock the learner dated stands today: `waiting` before its day, `due` from it, `active`
@@ -117,24 +121,42 @@ export function withTurn({
  */
 export async function checkMockTurns({
   goal,
+  state,
   today,
   turns,
 }: {
-  goal: Pick<Goal, "targetDate" | "userId">;
+  goal: Goal;
+  /** The plan as the change leaves it, with the exam date it sets. */
+  state?: Pick<PlanState, "goal" | "settings">;
   today: Date;
-  turns: readonly { from: string }[];
-}): Promise<"pastDate" | "plusRequired" | "tooCloseToExam" | null> {
+  turns: readonly { day: number | null; from: string }[];
+}): Promise<"badMockDay" | "pastDate" | "plusRequired" | "tooCloseToExam" | "tooManyMocks" | null> {
   if (turns.some((turn) => turn.from < toIsoDate(today))) {
     return "pastDate";
   }
 
+  const date = state?.goal.targetDate;
+  const targetDate = date ? fromIsoDate(date) : goal.targetDate;
+
   const tooClose = turns.some((turn) => {
-    const left = getDaysToExam({ targetDate: goal.targetDate, today: fromIsoDate(turn.from) });
+    const left = getDaysToExam({ targetDate, today: fromIsoDate(turn.from) });
     return left !== null && left <= NO_MOCK_DAYS;
   });
 
   if (tooClose) {
     return "tooCloseToExam";
+  }
+
+  const waiting = state?.settings.mocks.turns.filter((turn) => !turn.blockId).length ?? 0;
+
+  if (waiting > MAX_WAITING_TURNS) {
+    return "tooManyMocks";
+  }
+
+  const days = await loadPaperDays(goal);
+
+  if (turns.some((turn) => !days.includes(turn.day))) {
+    return "badMockDay";
   }
 
   const subscription = await findActiveSubscriptionForUser({
@@ -144,4 +166,16 @@ export async function checkMockTurns({
   });
 
   return subscription ? null : "plusRequired";
+}
+
+/** "Later" moves a dated mock to the learner's next day, never into the exam's last days. */
+export function canDeferTurn({
+  goal,
+  today,
+}: {
+  goal: Pick<Goal, "targetDate">;
+  today: Date;
+}): boolean {
+  const left = getDaysToExam({ targetDate: goal.targetDate, today: addDays(today, 1) });
+  return left === null || left > NO_MOCK_DAYS;
 }
