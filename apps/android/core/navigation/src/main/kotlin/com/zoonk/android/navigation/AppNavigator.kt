@@ -197,14 +197,16 @@ class AppNavigator(
         isSwitchingTabs = false
     }
 
+    /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at its calls. */
     private fun push(
         stack: NavBackStack<NavKey>,
         route: AppRoute,
     ) {
-        val index = stack.indexOf(route)
+        val index = stack.indexOfFirst { (it as AppRoute).isSamePage(route) }
 
         if (index >= 0) {
             popTo(stack, size = index + 1)
+            if (stack[index] != route) stack[index] = route
         } else {
             stack.add(route)
         }
@@ -227,14 +229,13 @@ fun rememberAppNavigator(): AppNavigator {
     val language by rememberUpdatedState(LocalConfiguration.current.locales[0].language)
     val today = rememberNavBackStack(AppTab.Today.root)
     val plan = rememberNavBackStack(AppTab.Plan.root)
-    val speaking = rememberNavBackStack(AppTab.Speaking.root)
     val buddy = rememberNavBackStack(AppTab.Buddy.root)
     val tasks = rememberNavBackStack()
     val selected = rememberSaveable { mutableStateOf(AppTab.Today) }
 
-    return remember(today, plan, speaking, buddy, tasks, selected, context) {
+    return remember(today, plan, buddy, tasks, selected, context) {
         AppNavigator(
-            stacks = mapOf(AppTab.Today to today, AppTab.Plan to plan, AppTab.Speaking to speaking, AppTab.Buddy to buddy),
+            stacks = mapOf(AppTab.Today to today, AppTab.Plan to plan, AppTab.Buddy to buddy),
             selected = selected,
             tasks = tasks,
             openWebPage = { page -> openWebPage(context, AppLink.webUrl(page, language)) },
@@ -284,3 +285,6 @@ private fun rememberStackEntries(
         entryProvider = scopedProvider,
     )
 }
+
+/** Speaking opened at a task or at its calls is still the one Speaking page. */
+private fun AppRoute.isSamePage(other: AppRoute): Boolean = this == other || (this is AppRoute.Speaking && other is AppRoute.Speaking)

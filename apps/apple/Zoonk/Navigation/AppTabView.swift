@@ -33,7 +33,7 @@ struct AppTabView: View {
         if !isStudyShown {
           // Let TabView finish writing back Today's old path before moving the place onto it.
           Task { @MainActor in
-            if !isStudyShown, router.selectedTab != .speaking {
+            if !isStudyShown {
               router.leaveStudyTab(keepingPlace: true)
             }
           }
@@ -44,7 +44,7 @@ struct AppTabView: View {
           router.leaveStudyTab(keepingPlace: false)
         }
       }
-      .onChange(of: availablePlaces, initial: true) {
+      .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
   }
@@ -67,14 +67,6 @@ struct AppTabView: View {
         TabLabel(tab: .plan)
       }
 
-      if studyTabs.contains(.speaking), tabBarPlacement != .sidebar {
-        Tab(value: AppTab.speaking) {
-          TabRoot(tab: .speaking, tabBarPlacement: $tabBarPlacement)
-        } label: {
-          TabLabel(tab: .speaking)
-        }
-      }
-
       Tab(value: AppTab.buddy) {
         TabRoot(tab: .buddy, tabBarPlacement: $tabBarPlacement)
       } label: {
@@ -92,8 +84,7 @@ struct AppTabView: View {
 
       if isStudyShown {
         TabSection {
-          ForEach(studyTabs.filter { $0 != .speaking || tabBarPlacement == .sidebar }, id: \.self) {
-            tab in
+          ForEach(studyTabs, id: \.self) { tab in
             Tab(value: tab) {
               TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
             } label: {
@@ -144,11 +135,6 @@ struct AppTabView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-  }
-
-  private var availablePlaces: Set<AppTab> {
-    if isStudyShown { return Set(studyTabs + AppTab.stats) }
-    return studyTabs.contains(.speaking) ? [.speaking] : []
   }
 
   private func badge(for tab: AppTab) -> Text? {

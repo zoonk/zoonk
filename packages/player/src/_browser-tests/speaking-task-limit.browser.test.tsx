@@ -47,6 +47,7 @@ describe("a speaking task that cannot start", () => {
   it("explains a pause at the opened task and leaves the last result available", async () => {
     renderLearnScreen(
       <SpeakingPracticeScreen
+        backHref="/today"
         calls={{
           call: {
             character: null,

@@ -39,13 +39,23 @@ struct SpeakingHub: View {
     } secondary: {
       ZoonkList { past }
     } single: {
-      ZoonkList {
-        choices(paper)
-        past
+      ScrollViewReader { scroll in
+        ZoonkList {
+          choices(paper)
+          past
+        }
+        .task(id: history.value?.items.first?.conversationId) {
+          guard router.speakingShowsCalls, let first = history.value?.items.first else { return }
+          router.speakingShowsCalls = false
+          scroll.scrollTo(first.conversationId, anchor: .center)
+        }
       }
     }
     .loads(resources)
-    .onDisappear { more.leave() }
+    .onDisappear {
+      more.leave()
+      router.speakingShowsCalls = false
+    }
   }
 
   @ViewBuilder private func choices(_ paper: Resource<Components.Schemas.SpeakingPaper>?)

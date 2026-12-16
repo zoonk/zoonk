@@ -505,12 +505,11 @@ private fun AppNavigationSuite(
 ) {
     val route = navigator.currentRoute
     val missions = buddyTabMissions(summary?.missions)
-    val tabs = AppTab.entries.filter { it != AppTab.Speaking || summary?.places?.speaking == true }
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
             NavigationBar {
-                tabs.forEach { tab ->
+                AppTab.entries.forEach { tab ->
                     val isSelected = tab == navigator.selectedTab
 
                     NavigationBarItem(
@@ -526,7 +525,7 @@ private fun AppNavigationSuite(
 
         NavigationSuiteType.NavigationRail -> {
             NavigationRail {
-                tabs.forEach { tab ->
+                AppTab.entries.forEach { tab ->
                     val isSelected = tab == navigator.selectedTab
 
                     NavigationRailItem(
@@ -553,7 +552,7 @@ private fun AppNavigationSuite(
                             .fadingVerticalScroll(rememberScrollState())
                             .padding(vertical = 12.dp),
                 ) {
-                    tabs.filterNot { it == AppTab.Speaking }.forEach { tab ->
+                    AppTab.entries.forEach { tab ->
                         val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
                         DrawerItem(
                             label = tab.title(summary),
