@@ -55,10 +55,6 @@ extension HookContent {
 }
 
 extension LessonStep {
-  public var opensLesson: Bool {
-    if case .hook(let hook) = content { !hook.asksGuess } else { false }
-  }
-
   /// Text that teaches, which the buddy can explain another way, as main's aside offers beside it.
   public var teachesInText: Bool {
     switch content {

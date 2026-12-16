@@ -190,7 +190,7 @@ private struct ListenButtons: View {
         } else {
           FailureLine(
             message: LocalizedStringResource(
-              "The sound didn't play. Try again.", table: "Voice",
+              "The sound didn’t play. Try again.", table: "Voice",
               comment: "Playing a word's sound failed")
           )
           .typeStyle(.note)

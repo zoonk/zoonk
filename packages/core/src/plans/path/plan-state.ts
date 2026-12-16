@@ -117,6 +117,9 @@ const planSettingsSchema = z.object({
     )
     .optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
+  deferredMock: z
+    .object({ afterSet: z.int().positive(), day: z.int().positive().nullable() })
+    .optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),

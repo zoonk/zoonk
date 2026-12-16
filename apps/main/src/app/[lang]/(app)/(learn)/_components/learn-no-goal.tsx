@@ -34,7 +34,7 @@ export async function LearnNoGoal({
       {bar}
       <GatedPage
         description={t(
-          "Tell us what you want to learn, and we'll plan your lessons until you get there.",
+          "Tell us what you want to learn, and we’ll plan your lessons until you get there.",
         )}
         title={title}
       >

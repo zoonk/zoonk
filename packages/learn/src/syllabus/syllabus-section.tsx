@@ -14,9 +14,11 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { useFormatProgressShare } from "../_utils/percent";
 import { useExamQuestionCount } from "../exam/use-exam-question-count";
+import { writtenTaskFacts } from "../writing/written-task-facts";
 import { namesModules } from "./names-modules";
 import { SharedExamsNote, useAlsoIn } from "./shared-exams";
 import { SubjectGroups } from "./subject-groups";
+import { findWrittenSubject } from "./subject-written-score";
 import { CourseWeightsNote, QuestionsSourceNote } from "./syllabus-notes";
 import { type SyllabusSectionSubject, type SyllabusSectionView } from "./syllabus-section-view";
 import { type SyllabusView } from "./syllabus-types";
@@ -55,17 +57,25 @@ function SubjectRow({
   sharedExams,
   showQuestions,
   subject,
+  practice,
 }: {
   href: string;
   isModule: boolean;
   sharedExams: SyllabusView["sharedExams"];
   showQuestions: boolean;
   subject: SyllabusSectionSubject;
+  practice: SyllabusView["writtenPractice"];
 }) {
   const formatShare = useFormatProgressShare();
   const questionCount = useExamQuestionCount();
   const progress = useSubjectProgress({ isModule })(subject);
   const alsoIn = useAlsoIn({ sharedExams, sharedWith: subject.sharedWith });
+
+  const tasks =
+    subject.questions === null
+      ? writtenTaskFacts(findWrittenSubject({ practice, subject })?.tasks).join(" · ")
+      : null;
+
   const notPlanned = subject.notPlannedReason !== null;
   const share = progress.bar ? getSubjectShare(progress.bar) : subject.preparation;
 
@@ -82,6 +92,7 @@ function SubjectRow({
             {subject.shortName ?? subject.name}
           </ListRowTitle>
 
+          {tasks && <ListRowDescription>{tasks}</ListRowDescription>}
           {alsoIn && <ListRowDescription>{alsoIn}</ListRowDescription>}
         </span>
 
@@ -137,9 +148,11 @@ export function SyllabusSection({
   const t = useExtracted();
   const title = useSectionTitle(syllabus);
 
-  const showQuestions = syllabus.subjects.every(
-    (subject) => subject.questions !== null && subject.questions > 0,
-  );
+  const showQuestions =
+    syllabus.subjects.some(({ questions }) => (questions ?? 0) > 0) &&
+    syllabus.subjects.every(
+      ({ questions, writtenPart }) => writtenPart !== undefined || (questions ?? 0) > 0,
+    );
 
   const isModule = namesModules(syllabus.goal.kind);
 
@@ -162,6 +175,7 @@ export function SyllabusSection({
           <SubjectRow
             href={subjectHref(subject.key)}
             isModule={isModule}
+            practice={syllabus.writtenPractice}
             sharedExams={syllabus.sharedExams}
             showQuestions={showQuestions}
             subject={subject}

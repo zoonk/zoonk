@@ -100,18 +100,18 @@ function CodeStatus({ resendStatus, status }: { resendStatus: ResendStatus; stat
   const t = useExtracted();
 
   const resendMessages: Partial<Record<ResendStatus, string>> = {
-    failed: t("We couldn't send a new code. Try again."),
+    failed: t("We couldn’t send a new code. Try again."),
     rateLimited: t("Wait a minute, then ask for a new code."),
     sent: t("We emailed you again."),
   };
 
   const codeMessages: Partial<Record<OTPStatus, string>> = {
-    disposableEmail: t("Temporary emails don't work. Use another."),
+    disposableEmail: t("Temporary emails don’t work. Use another."),
     error: t("Something went wrong. Try again in a moment."),
     expired: t("This code expired. Get a new one."),
     rateLimited: t("Too many tries. Try again in a minute."),
     tooManyAttempts: t("Too many wrong tries. Get a new code."),
-    wrongCode: t("That code isn't right. Try again."),
+    wrongCode: t("That code isn’t right. Try again."),
   };
 
   const resendMessage = resendMessages[resendStatus];
@@ -267,7 +267,7 @@ export function OTPForm({
       <OTPLinks>
         {!isCodeGone && (
           <>
-            {t("Didn't get it?")}
+            {t("Didn’t get it?")}
             {/* Not while a code is checked: its answer would land on the new code's empty box. */}
             <button
               aria-busy={resendCode.status === "sending" || undefined}

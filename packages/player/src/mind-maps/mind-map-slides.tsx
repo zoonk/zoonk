@@ -80,7 +80,7 @@ export function ChapterMapSlide({
     return (
       <div className={COLUMN_CLASS} data-slot="chapter-map-slide">
         <p className={NOTE_CLASS}>
-          {t("Its picture had mistakes, so here's the mind map as text.")}
+          {t("Its picture had mistakes, so here’s the mind map as text.")}
         </p>
         <MindMapOutline outline={outline} />
       </div>
@@ -191,7 +191,7 @@ export function LessonMapSlide({
     return (
       <div className={cn(COLUMN_CLASS, "items-start")} data-slot="lesson-map-slide">
         <p className={NOTE_CLASS} role="status">
-          {t("We couldn't reach the server. Check your connection.")}
+          {t("We couldn’t reach the server. Check your connection.")}
         </p>
         <Button onClick={onRetry} size="sm" variant="outline">
           {t("Try again")}
@@ -203,7 +203,7 @@ export function LessonMapSlide({
   if (lessons === "gone" || !lesson?.map) {
     return (
       <div className={COLUMN_CLASS} data-slot="lesson-map-slide">
-        <p className={NOTE_CLASS}>{t("This map isn't available anymore.")}</p>
+        <p className={NOTE_CLASS}>{t("This map isn’t available anymore.")}</p>
       </div>
     );
   }

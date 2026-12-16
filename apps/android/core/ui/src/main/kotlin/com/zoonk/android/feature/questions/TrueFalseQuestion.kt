@@ -45,12 +45,12 @@ data class TrueFalseCheck(
     val correct: Boolean?,
 )
 
-val statementOptions = listOf(Answer.TrueFalse(false), Answer.TrueFalse(true))
-private val withBlank = listOf(statementOptions.first(), Answer.DontKnow, statementOptions.last())
+val statementOptions = listOf(Answer.TrueFalse(true), Answer.TrueFalse(false))
+private val withBlank = statementOptions + Answer.DontKnow
 
 /**
  * A statement to judge (main's `TrueFalseQuestion`): a card swiped toward the end for true or the
- * start for false, and its options in the exam's words in reading order, false first. Where a
+ * start for false, and its options in the exam's words in reading order, true first. Where a
  * wrong answer cancels a right one, [allowBlank] adds "Leave blank", which is never red. [picked]
  * is the screen's answer before it's checked, so across a spread the card on the screen's page
  * ([StepPart.Screen]) and the options on the turn's ([StepPart.Turn]) show the same pick.

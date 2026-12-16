@@ -60,7 +60,7 @@
         }
       }
     },
-    "%@'s Energy" : {
+    "%@’s Energy" : {
       "comment" : "The buddy's Energy; the argument is its name",
       "localizations" : {
         "de" : {
@@ -1734,7 +1734,7 @@
         }
       }
     },
-    "Couldn't load more conversations. Try again." : {
+    "Couldn’t load more conversations. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1792,7 +1792,7 @@
         }
       }
     },
-    "Couldn't load more wins. Try again." : {
+    "Couldn’t load more wins. Try again." : {
       "comment" : "Earlier challenge wins didn't load",
       "localizations" : {
         "de" : {
@@ -1969,7 +1969,7 @@
         }
       }
     },
-    "Do today's missions" : {
+    "Do today’s missions" : {
       "comment" : "Opens Today, with its missions",
       "localizations" : {
         "de" : {
@@ -3385,7 +3385,7 @@
         }
       }
     },
-    "Hi! I'm %@, your AI study buddy. Ask me anything, or tell me what to change in your plan." : {
+    "Hi! I’m %@, your AI study buddy. Ask me anything, or tell me what to change in your plan." : {
       "comment" : "The buddy's hello at the top of its conversation; the argument is its name",
       "localizations" : {
         "de" : {
@@ -3444,7 +3444,7 @@
         }
       }
     },
-    "Hi! I'm %@, your AI study buddy. Tell me what you want to learn, and I'll build your plan." : {
+    "Hi! I’m %@, your AI study buddy. Tell me what you want to learn, and I’ll build your plan." : {
       "comment" : "The buddy's hello before the learner has a goal; the argument is its name",
       "localizations" : {
         "de" : {
@@ -5804,7 +5804,7 @@
         }
       }
     },
-    "We couldn't save your answer. Try again." : {
+    "We couldn’t save your answer. Try again." : {
       "comment" : "Answering an insight failed",
       "localizations" : {
         "de" : {
@@ -5863,7 +5863,7 @@
         }
       }
     },
-    "We couldn't save your buddy. Try again." : {
+    "We couldn’t save your buddy. Try again." : {
       "comment" : "Saving the buddy failed",
       "localizations" : {
         "de" : {
@@ -6335,7 +6335,7 @@
         }
       }
     },
-    "Win your plan's last challenge" : {
+    "Win your plan’s last challenge" : {
       "comment" : "How the monocle is earned",
       "localizations" : {
         "de" : {

@@ -78,7 +78,7 @@ test.describe("Presses made before the page hydrates", () => {
     await release();
 
     await expect(
-      page.getByText("Message sent successfully! We'll get back to you soon."),
+      page.getByText("Message sent successfully! We’ll get back to you soon."),
     ).toBeVisible();
 
     await expect(message).toHaveValue(typedAfter);

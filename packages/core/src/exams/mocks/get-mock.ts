@@ -2,6 +2,7 @@ import "server-only";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
+import { sharedWrittenNames } from "../../library/exams/words/written-part-word";
 import {
   NO_RESULT_MOMENTS,
   loadResultMoments,
@@ -9,7 +10,8 @@ import {
 } from "../../milestones/load-ceremony";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
-import { colorExamAreas } from "../exam-area-colors";
+import { type SubjectLabel } from "../_utils/subject-labels";
+import { type ExamAreaColor, colorExamAreas } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { formatExamName } from "../exam-name";
 import { getPointsScope } from "../scoring/mock-points";
@@ -28,7 +30,9 @@ import { MOCK_CHECKLIST } from "./mock-checklist";
 import { type MockConditions, type MockResult, type MockView } from "./mock-contract";
 import { type MockTypedPart, listSatMockLeftOut } from "./mock-left-out";
 import { getMockDays } from "./mock-plan";
+import { nameMockResult, nameMockShape } from "./mock-result-names";
 import { getMockVerdict } from "./mock-verdict";
+import { mockWritingPlace } from "./mock-writing-place";
 
 export type MockViewResult =
   | { mock: MockView; status: "ready" }
@@ -117,6 +121,41 @@ function describeOwner({
   };
 }
 
+function presentResult({
+  writtenName,
+  colorFor,
+  nameOf,
+  owned,
+  result,
+}: {
+  writtenName: SubjectLabel;
+  colorFor: ExamAreaColor;
+  nameOf: SubjectLabel;
+  owned: OwnedMock;
+  result: MockResult | null;
+}) {
+  if (!result) {
+    return { result: null, verdict: null };
+  }
+
+  const named = nameMockResult({ nameOf, result });
+  const points = result.points;
+  const written = points?.written?.map((part) => ({ ...part, name: writtenName(part.name) }));
+
+  return {
+    result: {
+      ...named.result,
+      ...(points && written && { points: { ...points, written } }),
+      areas: colorExamAreas({ areas: named.result.areas, colorFor }),
+    },
+    verdict: getMockVerdict({
+      nameOf: named.label,
+      result,
+      subjects: owned.structure?.subjects ?? [],
+    }),
+  };
+}
+
 /** The parts that need the exam's areas, read once the areas are. */
 async function loadAreaParts({
   breakUntil,
@@ -160,7 +199,7 @@ export async function buildMockView({
     running && running.sectionStartedAt.getTime() > Date.now() ? running.sectionStartedAt : null;
 
   const [
-    { colorFor, current, finished, year },
+    { colorFor, current, finished, nameOf, year },
     number,
     typed,
     speaking,
@@ -179,6 +218,10 @@ export async function buildMockView({
     loadMockWeek(mock),
   ]);
 
+  const names = sharedWrittenNames({ day: conditions.day, structure: owned.structure });
+  const writtenName = (name: string) => names.get(name) ?? name;
+  const place = mockWritingPlace({ conditions, writtenName });
+
   return {
     ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
     adapt: finished.adapt,
@@ -187,9 +230,9 @@ export async function buildMockView({
     breakUntil: breakUntil?.toISOString() ?? null,
     ...moments,
     checklist: [...MOCK_CHECKLIST],
-    current,
+    current: current && { ...current, questions: current.questions.map(place) },
     day: conditions.day,
-    essays: finished.essays,
+    essays: finished.essays.map(place),
     examQuestions: conditions.examQuestions,
     fullLength: conditions.fullLength,
     minutes: conditions.sections.reduce((sum, section) => sum + section.minutes, 0),
@@ -202,10 +245,7 @@ export async function buildMockView({
     purpose: conditions.purpose,
     questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
     reached: finished.reached,
-    result: finished.result && {
-      ...finished.result,
-      areas: colorExamAreas({ areas: finished.result.areas, colorFor }),
-    },
+    ...presentResult({ colorFor, nameOf, owned, result: finished.result, writtenName }),
     reusedQuestions: conditions.reused,
     review: finished.review,
     scoring: conditions.scoring,
@@ -214,16 +254,14 @@ export async function buildMockView({
       conditions,
       current: running ? running.sectionIndex : null,
       finished: isHandedIn(mock),
+      writtenName,
     }),
     settling: mock.status === "handedIn",
-    shape: conditions.shape,
+    shape: nameMockShape(conditions.shape, nameOf),
     speaking,
     startTime: conditions.startTime,
     status: getStatus(mock),
     timeZone: conditions.timeZone,
-    verdict:
-      finished.result &&
-      getMockVerdict({ result: finished.result, subjects: owned.structure?.subjects ?? [] }),
     week,
   };
 }

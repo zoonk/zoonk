@@ -147,12 +147,12 @@ struct AccountFailureMessage: View {
     switch failure {
     case .emailCodeDelivery:
       LocalizedStringResource(
-        "We couldn't send the code. Try again or email hello@zoonk.com.",
+        "We couldn’t send the code. Try again or email hello@zoonk.com.",
         table: "Account",
         comment: "Generic email verification code delivery failure")
     case .accountDeletion:
       LocalizedStringResource(
-        "We couldn't delete your account. Try again or email hello@zoonk.com.",
+        "We couldn’t delete your account. Try again or email hello@zoonk.com.",
         table: "Account")
     case .accountMismatch:
       LocalizedStringResource(
@@ -161,7 +161,7 @@ struct AccountFailureMessage: View {
         comment: "Error shown when an account deletion code belongs to a different account")
     case .invalidCode:
       LocalizedStringResource(
-        "That code isn't right. Try again.",
+        "That code isn’t right. Try again.",
         table: "Account",
         comment: "Error shown when an email verification code is invalid or expired")
     case .invalidEmail:
@@ -171,7 +171,7 @@ struct AccountFailureMessage: View {
         comment: "Error shown when an email address is invalid")
     case .disposableEmail:
       LocalizedStringResource(
-        "Temporary email addresses don't work here. Use another email.",
+        "Temporary email addresses don’t work here. Use another email.",
         table: "Account",
         comment: "Temporary inbox rejection; persistent privacy aliases remain supported")
     case .network:
@@ -195,7 +195,7 @@ struct AccountFailureMessage: View {
         comment: "Error shown when profile information is invalid")
     case .signIn:
       LocalizedStringResource(
-        "We couldn't log you in. Try again or email hello@zoonk.com.",
+        "We couldn’t log you in. Try again or email hello@zoonk.com.",
         table: "Account",
         comment: "Generic sign-in failure message")
     }

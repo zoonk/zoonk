@@ -30,8 +30,7 @@ const TWO_OPTIONS = STATEMENT_SIDES.map((isTrue): Option => ({
 
 const BLANK_OPTION: Option = { answer: { dontKnow: true }, key: "blank" };
 
-/** In reading order, so the number keys follow them: false, blank, true. */
-const THREE_OPTIONS = TWO_OPTIONS.toSpliced(1, 0, BLANK_OPTION);
+const THREE_OPTIONS = [...TWO_OPTIONS, BLANK_OPTION];
 
 function isSameAnswer(a: TrueFalseAnswer | null, b: TrueFalseAnswer): boolean {
   if (!a) {
@@ -91,6 +90,7 @@ function useSwipe({ enabled, onSwipe }: { enabled: boolean; onSwipe: (isTrue: bo
 export function TrueFalseQuestion({
   allowBlank,
   blankDetail,
+  initialPick = null,
   disabled,
   onChange,
   result,
@@ -101,6 +101,7 @@ export function TrueFalseQuestion({
 }: {
   allowBlank: boolean;
   blankDetail?: string;
+  initialPick?: TrueFalseAnswer | null;
   disabled: boolean;
   onChange: (answer: TrueFalseAnswer | null) => void;
   result: TrueFalseResult | null;
@@ -112,7 +113,7 @@ export function TrueFalseQuestion({
   const t = useExtracted();
   const spoken = useSpokenText();
   const { answerLabel } = useTrueFalseLabels(trueFalseLabels);
-  const [picked, setPicked] = useState<TrueFalseAnswer | null>(null);
+  const [picked, setPicked] = useState<TrueFalseAnswer | null>(initialPick);
   const locked = disabled || result !== null;
 
   const scrollsSideways = parseRichBlocks(statement).some(

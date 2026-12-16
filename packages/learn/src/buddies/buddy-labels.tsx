@@ -113,7 +113,7 @@ export function BuddyGlassesHowToEarn({
     case "retro":
       return t("Finish 50 reviews");
     case "monocle":
-      return t("Win your plan's last challenge");
+      return t("Win your plan’s last challenge");
     case "diamond":
       return t("Ask {buddy} your first question", { buddy: buddyName });
     case "heart":

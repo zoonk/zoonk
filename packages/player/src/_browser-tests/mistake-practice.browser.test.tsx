@@ -83,9 +83,7 @@ describe("exact lesson mistake practice", () => {
     await field.fill("Where the electron is likely to be");
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That didn't go through. Your answers are kept. Try again");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Not saved yet Try again");
 
     await expect.element(field).toHaveValue("Where the electron is likely to be");
 
@@ -93,6 +91,37 @@ describe("exact lesson mistake practice", () => {
 
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(answer.mock.calls[0]?.[0]).toStrictEqual(answer.mock.calls[1]?.[0]);
+  });
+
+  it("sends the held answer once on reconnect and never submits an untried draft", async () => {
+    const answer = vi
+      .fn<Actions["answer"]>()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue(feedback());
+
+    openPractice(teachingStep("typedAnswer"), { answer });
+    await page.getByRole("textbox").fill("Where the electron is likely to be");
+    globalThis.dispatchEvent(new Event("online"));
+
+    expect(answer).not.toHaveBeenCalled();
+
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+
+    try {
+      await page.getByRole("button", { name: /^Check/u }).click();
+
+      await expect.element(page.getByRole("alert")).toHaveTextContent("Connection lost Try again");
+
+      online.mockReturnValue(true);
+      globalThis.dispatchEvent(new Event("online"));
+      globalThis.dispatchEvent(new Event("online"));
+
+      await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+      expect(answer).toHaveBeenCalledTimes(2);
+      expect(answer.mock.calls[1]).toStrictEqual(answer.mock.calls[0]);
+    } finally {
+      online.mockRestore();
+    }
   });
 
   it("uses a new attempt when the learner edits a failed typed answer", async () => {
@@ -184,7 +213,7 @@ describe("exact lesson mistake practice", () => {
       }),
     });
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
     await expect.element(page.getByText(sample)).toBeVisible();
 
@@ -203,9 +232,9 @@ describe("exact lesson mistake practice", () => {
       .mockResolvedValue({ ...feedback(false), answerId: "reveal" });
 
     openPractice(step, { answer });
-    await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+    await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
-    await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+    await expect.element(verdict().getByText("Here’s a good answer")).toBeVisible();
 
     expect(answer).toHaveBeenCalledWith(
       expect.objectContaining({ answer: { dontKnow: true }, stepId: step.id }),
@@ -220,9 +249,9 @@ describe("exact lesson mistake practice", () => {
     openPractice(languageStep("matchColumns"), { answer });
     await matchCard("Electron").click();
     await matchCard("Negative charge").click();
-    await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+    await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
-    await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+    await expect.element(verdict().getByText("Here’s a good answer")).toBeVisible();
     await expect.element(matchCard("Proton, matched with Positive charge")).toBeVisible();
 
     expect(answer).toHaveBeenCalledExactlyOnceWith(
@@ -254,9 +283,9 @@ describe("exact lesson mistake practice", () => {
 
     await expect.element(note).toBeVisible();
 
-    await page.getByRole("button", { name: "I'm not sure" }).click();
+    await page.getByRole("button", { name: "I’m not sure" }).click();
 
-    await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+    await expect.element(verdict().getByText("Here’s a good answer")).toBeVisible();
     await expect.element(verdict().getByText("The cloud shows probability.")).toBeVisible();
     await expect.element(note).toBeVisible();
     expect(answer).toHaveBeenCalledOnce();
@@ -270,7 +299,7 @@ describe("exact lesson mistake practice", () => {
     await expect.element(page.getByText("2 / 2", { exact: true })).toBeVisible();
 
     await expect
-      .element(page.getByRole("button", { name: "I don't know yet" }))
+      .element(page.getByRole("button", { name: "I don’t know yet" }))
       .not.toBeInTheDocument();
 
     await page.getByRole("radio").first().click();
@@ -381,7 +410,7 @@ describe("exact lesson mistake practice", () => {
 
   it("offers no typing for a speaking mistake the learner can't say, keeping the way back to Record", async () => {
     openPractice(spokenAnswerStep(), { record: vi.fn<NonNullable<Actions["record"]>>() });
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
@@ -475,9 +504,7 @@ describe("the end of a mistake practice run", () => {
 
     await page.getByRole("button", { name: /^Practice again/u }).click();
 
-    await expect
-      .element(page.getByText("That didn't go through. Your answers are kept."))
-      .toBeVisible();
+    await expect.element(page.getByText("Not saved yet")).toBeVisible();
 
     await page.getByRole("button", { name: /^Practice again/u }).click();
 
@@ -589,7 +616,7 @@ describe("the end of a mistake practice run", () => {
     await expect.element(page.getByRole("heading", { name: "Already fixed" })).toBeVisible();
 
     await expect
-      .element(page.getByText("We couldn't mark it done. Check your connection."))
+      .element(page.getByText("We couldn’t mark it done. Check your connection."))
       .toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();

@@ -170,6 +170,9 @@ async function readPlan(goalId: string) {
       questions: row.questions,
       shortName: row.shortName,
       source: row.source,
+      writtenTasks: syllabus.writtenPractice?.subjects?.find(
+        ({ points }) => points.name === row.writtenPart,
+      )?.tasks,
     })),
   };
 }
@@ -335,9 +338,15 @@ describe("placing pre-existing exam plans after their first wording", () => {
       ...(written ? ["Part 2: Extended-Response Problems"] : []),
     ]);
 
-    expect(
-      after.subjects?.find((row) => row.name === "Part 2: Extended-Response Problems")?.questions,
-    ).toBe(written ? 6 : undefined);
+    const problems = after.subjects?.find(
+      (row) => row.name === "Part 2: Extended-Response Problems",
+    );
+
+    expect(problems?.questions).toBe(written ? null : undefined);
+
+    expect(problems?.writtenTasks?.map((task) => task.count)).toStrictEqual(
+      written ? [6] : undefined,
+    );
 
     expect(
       after.subjects

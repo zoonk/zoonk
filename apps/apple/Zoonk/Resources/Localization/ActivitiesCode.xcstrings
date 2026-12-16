@@ -60,7 +60,7 @@
         }
       }
     },
-    "%@ didn't load. Check your connection and try again." : {
+    "%@ didn’t load. Check your connection and try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1264,7 +1264,7 @@
         }
       }
     },
-    "Doesn't match the expected output" : {
+    "Doesn’t match the expected output" : {
       "comment" : "VoiceOver: the program printed something else",
       "localizations" : {
         "de" : {
@@ -3335,7 +3335,7 @@
         }
       }
     },
-    "Step forward to see if you're right." : {
+    "Step forward to see if you’re right." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3758,7 +3758,7 @@
         }
       }
     },
-    "That's the whole run." : {
+    "That’s the whole run." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3816,7 +3816,7 @@
         }
       }
     },
-    "That's the whole run. Check your predictions when you're ready." : {
+    "That’s the whole run. Check your predictions when you’re ready." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3874,7 +3874,7 @@
         }
       }
     },
-    "The query ran but didn't return a table. Use SELECT to get rows." : {
+    "The query ran but didn’t return a table. Use SELECT to get rows." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4407,7 +4407,7 @@
         }
       }
     },
-    "We couldn't run your code." : {
+    "We couldn’t run your code." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4465,7 +4465,7 @@
         }
       }
     },
-    "We'll stop for you to predict a value." : {
+    "We’ll stop for you to predict a value." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

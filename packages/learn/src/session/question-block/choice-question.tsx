@@ -33,6 +33,7 @@ function getOptionResult({ index, result }: { index: number; result: ChoiceResul
 
 /** The host gets the answer once it's complete, null before. `describedBy` names a line read with the options. */
 export function ChoiceQuestion({
+  initialPicks,
   describedBy,
   disabled,
   onChange,
@@ -40,6 +41,7 @@ export function ChoiceQuestion({
   result,
   select,
 }: {
+  initialPicks?: number[];
   describedBy?: string;
   disabled: boolean;
   onChange: (answer: ChoicePick | null) => void;
@@ -47,7 +49,7 @@ export function ChoiceQuestion({
   result: ChoiceResult | null;
   select: OptionSelect | null;
 }) {
-  const [picks, setPicks] = useState<number[]>([]);
+  const [picks, setPicks] = useState<number[]>(initialPicks ?? []);
   const groupRef = useRef<HTMLDivElement>(null);
   const locked = disabled || result !== null;
   const multi = isMultiPick(select);

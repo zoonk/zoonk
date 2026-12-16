@@ -27,11 +27,11 @@ describe(getReviewedOptions, () => {
     ]);
   });
 
-  it("reads a statement's false as the first option and true as the second", () => {
+  it("keeps True before False when showing a missed statement", () => {
     expect(
       getReviewedOptions({
-        correctAnswer: { isTrue: false },
-        given: { isTrue: true },
+        correctAnswer: { isTrue: true },
+        given: { isTrue: false },
         isCorrect: false,
         optionCount: 2,
       }),

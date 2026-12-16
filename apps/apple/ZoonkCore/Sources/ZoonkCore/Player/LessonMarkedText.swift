@@ -45,17 +45,9 @@ public struct LessonTextParts: Equatable {
   }
 }
 
-extension LessonSummary {
-  public var isTagged: Bool {
-    ideas.contains { $0.icon != nil || $0.about != nil }
-  }
-}
-
 /// Where a lesson-map idea sits around the map's center, as main's `getIdeaSlots` places it: with
 /// three or more ideas the first two sit above the center, the rest below in pairs, and a last idea
-/// without a pair is centered. The strip's mini map, the opening map and the end map all place ideas
-/// this way, so an idea keeps its place from the first screen to the last, and the slots run in
-/// reading order, which is the order VoiceOver reads them by their position.
+/// without a pair is centered. The strip's mini map and the end map both follow this order.
 public struct LessonIdeaSlot: Equatable, Sendable {
   /// -1 leading, 0 centered, 1 trailing.
   public let column: Int

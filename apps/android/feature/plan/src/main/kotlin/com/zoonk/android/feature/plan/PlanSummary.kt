@@ -69,7 +69,7 @@ internal fun PlanSummary(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.Bottom,
         ) {
-            standing?.let { StandingReadout(page, it) { open = true } }
+            standing?.let { StandingReadout(it) { open = true } }
             ExamDay(page, onExamDate)
         }
         PlanMeter(page, standing)
@@ -98,14 +98,12 @@ internal fun PlanSummary(
         DetailsSheet(standingTitle(standing), onDismiss = { open = false }) {
             when (standing) {
                 is Standing.Language -> {
-                    val test = page.plan.placementTest
-                    if (standing.progress.level == null && test is PlanPlacementTest.PlanPlacementTestLanguageValue &&
-                        test.value.result == null &&
-                        test.isShown()
-                    ) {
+                    val test = page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue
+                    val result = test?.value?.result
+                    if (standing.progress.level == null && result == null && test?.isShown() == true) {
                         PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(true) }
                     }
-                    LanguageDetails(standing, links)
+                    LanguageDetails(standing, links, result?.ranges.orEmpty())
                 }
 
                 else -> {
@@ -121,7 +119,6 @@ fun planReadoutStyle() = MaterialTheme.typography.displayLarge
 
 @Composable
 private fun StandingReadout(
-    page: PlanPageState,
     standing: Standing,
     onOpen: () -> Unit,
 ) {
@@ -158,14 +155,7 @@ private fun StandingReadout(
             }
 
             is Standing.Language -> {
-                val result = (page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue)?.value?.result
-                val ranges = result?.let { levelRangeFacts(it.ranges) }.orEmpty()
-                val level = standing.progress.level
-                if (ranges.isNotEmpty()) {
-                    Text(ranges.joinToString(" · "), style = MaterialTheme.typography.headlineSmall)
-                } else {
-                    LevelValue(level?.label ?: stringResource(R.string.plan_not_yet), level?.target, style)
-                }
+                LevelValue(standing.progress, style)
             }
         }
     }

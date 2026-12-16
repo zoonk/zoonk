@@ -700,6 +700,7 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
     var minutes: Int?
     var name: String
     var questions: Int?
+    var tasks: [WrittenTaskFact]?
     /// When it's held ("Morning"), as the notice says.
     var session: String?
   }

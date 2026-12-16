@@ -1014,7 +1014,7 @@
         }
       }
     },
-    "Couldn't load this page" : {
+    "Couldn’t load this page" : {
       "comment" : "Title shown when a settings page couldn't load",
       "localizations" : {
         "de" : {
@@ -1073,7 +1073,7 @@
         }
       }
     },
-    "Couldn't undo. It changed since." : {
+    "Couldn’t undo. It changed since." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1131,7 +1131,7 @@
         }
       }
     },
-    "Couldn't undo. Try again." : {
+    "Couldn’t undo. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2132,60 +2132,60 @@
         }
       }
     },
-    "Memory updated:" : {
+    "Memory updated: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedächtnis aktualisiert:"
+            "value" : "Gedächtnis aktualisiert: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memoria actualizada:"
+            "value" : "Memoria actualizada: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mémoire mise à jour :"
+            "value" : "Mémoire mise à jour : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memoria aggiornata:"
+            "value" : "Memoria aggiornata: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモリを更新しました："
+            "value" : "メモリを更新しました：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모리 업데이트:"
+            "value" : "메모리 업데이트: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizowano pamięć:"
+            "value" : "Zaktualizowano pamięć: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memória atualizada:"
+            "value" : "Memória atualizada: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bellek güncellendi:"
+            "value" : "Bellek güncellendi: %@"
           }
         }
       }
@@ -2760,7 +2760,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięto z pamięci"
+            "value" : "Usunięto z pamięci"
           }
         },
         "pt" : {
@@ -2954,7 +2954,7 @@
         }
       }
     },
-    "Say it the way it's true for you." : {
+    "Say it the way it’s true for you." : {
       "comment" : "\"It\" is the note Zoonk keeps about the learner, edited in this dialog.",
       "localizations" : {
         "de" : {
@@ -3306,7 +3306,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3482,7 +3482,7 @@
         }
       }
     },
-    "We couldn't prepare the download. Try again." : {
+    "We couldn’t prepare the download. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

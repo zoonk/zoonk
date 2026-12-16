@@ -7,7 +7,7 @@
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Beat the Trickster</string>
     <string name="challenge_weekly_detail">Questions on what you studied.</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="challenge_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
@@ -33,11 +33,11 @@
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">What it asked</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="challenge_topics_will_ask">What it\'ll ask</string>
+    <string name="challenge_topics_will_ask">What it’ll ask</string>
 
 
 
-    <string name="challenge_call_title">The unit\'s call</string>
+    <string name="challenge_call_title">The unit’s call</string>
     <string name="challenge_call_detail">A live call where you get your point across. Speak or type.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Level %2$s</string>
@@ -63,7 +63,7 @@
     <string name="challenge_mock_gate">Mock exams need a subscription</string>
     <string name="challenge_call_gate">This call needs a subscription</string>
     <string name="challenge_call_gate_line">Your plan goes on without it.</string>
-    <string name="challenge_start_failed">That didn\'t go through. Try again in a moment.</string>
+    <string name="challenge_start_failed">That didn’t go through. Try again in a moment.</string>
     <string name="challenge_start_slow">Still starting. This is taking longer than usual.</string>
     <string name="challenge_continue">Continue</string>
     <string name="challenge_see_result">See result</string>

@@ -9,6 +9,27 @@ import { completionStorySchema } from "../sessions/completion-story-contract";
 import { type LessonBlockRefusal } from "../sessions/start-study-block";
 import { type GoalNext, goalNextSchema, stopSchema } from "./set-contract";
 
+export const deferMockBodySchema = z
+  .object({
+    day: z
+      .int()
+      .positive()
+      .nullable()
+      .optional()
+      .describe(
+        "The exam day being moved. Omit or send null only for a paper without a numbered day.",
+      ),
+    setId: uuidSchema(),
+    timeZone: answerTimeZoneSchema.meta({
+      description:
+        "The device's IANA time zone for the day shown. Moving a paper does not change the saved zone.",
+    }),
+  })
+  .strict()
+  .meta({ id: "GoalMockDeferralInput" });
+
+export type DeferMockInput = z.infer<typeof deferMockBodySchema> & { goalId: string };
+
 export const skipStopBodySchema = z
   .object({
     setId: uuidSchema().meta({ description: "The `id` of the set the stop was read with" }),

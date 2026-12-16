@@ -58,6 +58,30 @@ class SpeechPlayerTest {
     private fun isPrivate(url: HttpUrl) = url.encodedPath.startsWith("/v1/files/")
 
     @Test
+    fun anotherTapCancelsTheTakeAndItsFollowUpWithoutAskingForSpeech() =
+        runTest {
+            val player = player()
+            val take = VoiceRecording(byteArrayOf(1, 2), 900)
+            val finished = mutableListOf<String>()
+            player.playTake("panel", take, 0, 300) { finished += "first" }
+            advanceUntilIdle()
+            player.playTake("panel", take, 300, 750) { finished += "second" }
+            advanceUntilIdle()
+            output.finish(PlaybackEnd.Ended)
+            advanceUntilIdle()
+
+            player.playTake("panel", take, 600, 900) { finished += "left" }
+            advanceUntilIdle()
+            player.stop("panel")
+            advanceUntilIdle()
+
+            assertEquals(listOf(0L to 300L, 300L to 750L, 600L to 900L), output.cuts)
+            assertEquals(listOf("second"), finished)
+            assertEquals(emptyList<String>(), asked)
+            assertNull(player.playback.value)
+        }
+
+    @Test
     fun speakingForAnotherOwnerStopsTheSoundBefore() =
         runTest {
             repeat(2) { http.enqueue() }
@@ -285,6 +309,17 @@ class SpeechPlayerTest {
     }
 
     private class FakeOutput : AudioOutput {
+        val cuts = mutableListOf<Pair<Long, Long>>()
+
+        override suspend fun playTake(
+            bytes: ByteArray,
+            startMs: Long,
+            endMs: Long,
+        ): PlaybackEnd {
+            cuts += startMs to endMs
+            return CompletableDeferred<PlaybackEnd>().also { playing = it }.await()
+        }
+
         val rates = mutableListOf<Float>()
         val stops = mutableListOf<Unit>()
         private var playing: CompletableDeferred<PlaybackEnd>? = null

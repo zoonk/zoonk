@@ -88,7 +88,7 @@ struct ShellGate<Content: View>: View {
 
   private var goalDescription: Text {
     Text(
-      "Tell us what you want to learn, and we'll plan your lessons until you get there.",
+      "Tell us what you want to learn, and we’ll plan your lessons until you get there.",
       tableName: "Navigation",
       comment: "Explains what starting a goal does, on a page that needs one")
   }
@@ -172,7 +172,7 @@ private struct GoalLoading: View {
       PageLoadFailure {
         Label {
           Text(
-            "Your goals didn't load. Try again", tableName: "Navigation",
+            "Your goals didn’t load. Try again", tableName: "Navigation",
             comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
           )
         } icon: {
@@ -198,7 +198,7 @@ struct SignInGate: View {
       Label {
         sessionEnded
           ? Text(
-            "You've been logged out", tableName: "Navigation",
+            "You’ve been logged out", tableName: "Navigation",
             comment:
               "Title shown instead of a page that needs an account, to someone whose session ended")
           : Text(

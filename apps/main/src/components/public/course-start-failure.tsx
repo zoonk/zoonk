@@ -94,7 +94,7 @@ export function CourseStartFailureNote({
       role="alert"
     >
       <p className={cn("text-muted-foreground text-sm", limitText.hidden && "invisible")}>
-        {failure.status === "limitReached" ? limitText.text : t("We couldn't start this course.")}
+        {failure.status === "limitReached" ? limitText.text : t("We couldn’t start this course.")}
       </p>
 
       <div className="flex flex-wrap gap-2 empty:hidden">
