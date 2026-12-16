@@ -17,7 +17,7 @@ function useCreateError() {
   return (outcome: Exclude<CreateGoalsOutcome, { status: "created" }>): LimitText =>
     outcome.status === "limitReached"
       ? limitWords(outcome)
-      : t("We couldn't save your goal. Try again in a moment.");
+      : t("We couldn’t save your goal. Try again in a moment.");
 }
 
 /** A goal made while its screen was hidden (the learner went to another page) opens when they're back on it. */

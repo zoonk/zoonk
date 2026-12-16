@@ -27,7 +27,7 @@
     <string name="activities_math_formula_readout">%1$s: %2$s.</string>
     <!-- One result, its value and how it changed, for TalkBack, like "Monthly profit: $1,000, $1,500 before." -->
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
-    <string name="activities_math_formula_comparison">For comparison, at %1$s it\'s %2$s.</string>
+    <string name="activities_math_formula_comparison">For comparison, at %1$s it’s %2$s.</string>
     <string name="activities_math_formula_what_if_events">What-if events</string>
     <!-- The chart legend's solid line when what-ifs are on. -->
     <string name="activities_math_formula_with_what_ifs">With the what-ifs</string>

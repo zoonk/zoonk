@@ -9,9 +9,9 @@ export function useDrillLine() {
   return function drillLine(drill: Drill): string | null {
     switch (drill.kind) {
       case "spotTheTrap":
-        return t("There's a trap in here. Find it before you answer.");
+        return t("There’s a trap in here. Find it before you answer.");
       case "noGuessing":
-        return t("Only answer when you're sure. Saying you're not sure is fine.");
+        return t("Only answer when you’re sure. Saying you’re not sure is fine.");
       case "readCarefully":
       case "reteach":
       case "retry":

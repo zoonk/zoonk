@@ -122,7 +122,7 @@ test.describe("Mocks whenever the learner wants", () => {
     await continueToStep(page, "Controle externo");
 
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Grading it with the exam's rubric/u)).toBeVisible();
+    await expect(page.getByText(/Grading it with the exam’s rubric/u)).toBeVisible();
     await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
 
     const essay = await prisma.item.findFirstOrThrow({

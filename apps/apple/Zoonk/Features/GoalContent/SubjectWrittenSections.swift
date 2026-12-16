@@ -26,7 +26,7 @@ private struct SubjectWrittenLevels: View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         Text(
-          "Your answers are graded by level. A points estimate isn't available for this test yet.",
+          "Your answers are graded by level. A points estimate isn’t available for this test yet.",
           tableName: "Plan")
         if let minimum = points.minimum {
           Text(minimumText(minimum, max: points.max))

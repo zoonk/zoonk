@@ -4894,7 +4894,7 @@
         }
       }
     },
-    "The sound couldn't load. You can still see every note." : {
+    "The sound couldn’t load. You can still see every note." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5010,7 +5010,7 @@
         }
       }
     },
-    "These notes don't fit in one hand shape on the guitar." : {
+    "These notes don’t fit in one hand shape on the guitar." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5068,7 +5068,7 @@
         }
       }
     },
-    "This music couldn't be drawn." : {
+    "This music couldn’t be drawn." : {
       "comment" : "When a melody's notation can't be read",
       "localizations" : {
         "de" : {
@@ -5185,7 +5185,7 @@
         }
       }
     },
-    "We couldn't match enough taps to the clicks. Try again, tapping with each one." : {
+    "We couldn’t match enough taps to the clicks. Try again, tapping with each one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

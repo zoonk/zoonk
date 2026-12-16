@@ -68,7 +68,7 @@ struct PatternScreen: View {
           )
           .typeStyle(.heroTitle)
           Text(
-            "Your recent mistakes were typos, not a rule you're missing. There's nothing to practice.",
+            "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice.",
             tableName: "Practice"
           )
           .foregroundStyle(.mutedForeground)
@@ -111,7 +111,7 @@ struct PatternScreen: View {
                 "Practice done", table: "Practice"),
               detail: result.correct == result.total
                 ? LocalizedStringResource(
-                  "You've got this rule.", table: "Practice")
+                  "You’ve got this rule.", table: "Practice")
                 : nil)
             PracticeResultNumbers(
               correct: result.correct, total: result.total, brainPower: result.brainPower)
