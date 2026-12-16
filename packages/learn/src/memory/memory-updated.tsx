@@ -60,7 +60,7 @@ function UndoResult({ status }: { status: "conflict" | "undone" }) {
     return <span>{t("Change undone")}</span>;
   }
 
-  return <span className="text-destructive-text">{t("Couldn't undo. It changed since.")}</span>;
+  return <span className="text-destructive-text">{t("Couldn’t undo. It changed since.")}</span>;
 }
 
 export function MemoryUpdated({
@@ -118,7 +118,7 @@ export function MemoryUpdated({
               {t("Undo")}
             </Button>
             {status === "failed" && (
-              <span className="text-destructive-text block">{t("Couldn't undo. Try again.")}</span>
+              <span className="text-destructive-text block">{t("Couldn’t undo. Try again.")}</span>
             )}
           </>
         ) : (

@@ -83,7 +83,7 @@ test.describe("Refreshing mid-onboarding", () => {
     const confirm = page.getByRole("alertdialog", { name: "Start over?" });
     await confirm.getByRole("button", { name: "Start over" }).click();
 
-    await expect(page.getByRole("heading", { name: "What's your goal?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
 
     await expect
       .poll(async () => {
@@ -219,7 +219,7 @@ test.describe("When a wait can't go on", () => {
     // for the run's id some 20 times at once.
     await page.clock.fastForward(RUN_START_LIMIT_MS);
 
-    const notice = page.getByRole("alert").filter({ hasText: "Your plan didn't start" });
+    const notice = page.getByRole("alert").filter({ hasText: "Your plan didn’t start" });
 
     await expect(notice).toBeVisible();
     await expect(nextQuestion).toBeVisible();

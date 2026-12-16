@@ -88,7 +88,7 @@ function iSaidItRight() {
 }
 
 const FAILED_NOTE =
-  "We couldn't take this answer back. Wait a moment and try “I said it right” again.";
+  "We couldn’t take this answer back. Wait a moment and try “I said it right” again.";
 
 const COUNTED_NOTE = "This answer already counted as a mistake.";
 
@@ -565,7 +565,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await page.getByRole("button", { name: "See result" }).click();
 
-    await expect.element(page.getByText("That didn't go through.", { exact: false })).toBeVisible();
+    await expect.element(page.getByText("That didn’t go through.", { exact: false })).toBeVisible();
     expect(finish).toHaveBeenCalledOnce();
     expect(segments()).toStrictEqual(["right"]);
   });

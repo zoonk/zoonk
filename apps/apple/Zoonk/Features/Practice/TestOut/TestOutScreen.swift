@@ -188,7 +188,7 @@ private struct TestOutResultView: View {
       if undo == .failed {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't put the lessons back. Try again.", table: "Practice",
+            "We couldn’t put the lessons back. Try again.", table: "Practice",
             comment: "Undoing a test-out's skip failed.")
         )
         .typeStyle(.body)
@@ -227,7 +227,7 @@ private struct TestOutResultView: View {
       ? LocalizedStringResource(
         "Your answers are saved", table: "Practice",
         comment: "A test's result after the learner stopped it early.")
-      : LocalizedStringResource("Not yet, and that's fine", table: "Practice")
+      : LocalizedStringResource("Not yet, and that’s fine", table: "Practice")
   }
 
   /// A test stopped early counts against all its questions, so a right answer never reads as all.

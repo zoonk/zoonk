@@ -25,7 +25,7 @@ struct ChapterScreen: View {
           PageLoadFailure {
             Label {
               Text(
-                "Couldn't load this chapter", tableName: "Plan",
+                "Couldn’t load this chapter", tableName: "Plan",
                 comment: "Title shown when a chapter failed to load")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
@@ -65,7 +65,7 @@ struct ChapterScreen: View {
     StateMessage {
       Label {
         Text(
-          "This chapter isn't in your plan", tableName: "Plan",
+          "This chapter isn’t in your plan", tableName: "Plan",
           comment: "Shown for a chapter that isn't in the learner's plan")
       } icon: {
         Image(systemName: "book")
@@ -147,19 +147,7 @@ private struct ChapterContent: View {
   private var done: Int { lessons.filter { $0.state == .done }.count }
 
   private var header: some View {
-    Section {
-      PageHeader(chapter.chapter.title)
-
-      if !lessons.isEmpty {
-        LessonsMeter(lessons: lessons, place: place)
-          .listRowSeparator(.hidden)
-      } else {
-        Text(verbatim: place)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
-    }
+    LessonListHeader(title: chapter.chapter.title, lessons: lessons, place: place)
   }
 
   @ViewBuilder

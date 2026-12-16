@@ -101,7 +101,7 @@ extension FeedbackFormStore {
         ? nil : session.account?.user.email,
       token: session.authenticatedSession?.bearerToken, asksTopic: asksTopic,
       initialMessage: context?.reportType == .saveFailure
-        ? String(localized: "I couldn't save my answers.", table: "Feedback") : "")
+        ? String(localized: "I couldn’t save my answers.", table: "Feedback") : "")
   }
 
   var asksForEmail: Bool {
@@ -181,7 +181,6 @@ private struct FeedbackForm: View {
 
             FeedbackTopics(topic: $store.topic)
           }
-          .listRowBackground(Color.clear)
         }
       } else if !isReport {
         Section {
@@ -190,7 +189,6 @@ private struct FeedbackForm: View {
             tableName: "Feedback"
           )
           .foregroundStyle(.mutedForeground)
-          .listRowBackground(Color.clear)
         }
       }
 
@@ -206,7 +204,7 @@ private struct FeedbackForm: View {
           if !store.isSaveReport {
             SectionFooter {
               Text(
-                "We'll use this email to contact you.",
+                "We’ll use this email to contact you.",
                 tableName: "Feedback",
                 comment: "Explains why the feedback form asks for an email address.")
             }
@@ -300,7 +298,7 @@ private struct FeedbackForm: View {
   private var emailLabel: Text {
     store.isSaveReport
       ? Text(
-        "Your email, if you'd like a reply", tableName: "Feedback")
+        "Your email, if you’d like a reply", tableName: "Feedback")
       : Text(
         "Email address", tableName: "Feedback",
         comment: "Email field label in the feedback form.")
@@ -335,7 +333,7 @@ private struct FeedbackForm: View {
     switch failure {
     case .network, .unavailable:
       LocalizedStringResource(
-        "We couldn't send your message. Try again, or email us at hello@zoonk.com.",
+        "We couldn’t send your message. Try again, or email us at hello@zoonk.com.",
         table: "Feedback")
     case .validation:
       LocalizedStringResource(

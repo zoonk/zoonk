@@ -102,7 +102,7 @@ export default async function HomePage() {
             {t.rich({
               description:
                 "The home page's one question. <em> marks the highlighted word, drawn in the accent color. Portuguese says “objetivo” for goal.",
-              message: "What's your <em>goal?</em>",
+              message: "What’s your <em>goal?</em>",
               values: { em },
             })}
           </h1>
@@ -129,7 +129,7 @@ export default async function HomePage() {
             description:
               "The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
             message:
-              "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you're ready: that's the hard part. <ink>We do that part.</ink>",
+              "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you’re ready: that’s the hard part. <ink>We do that part.</ink>",
             values: { ink },
           })}
         </Statement>
@@ -138,7 +138,7 @@ export default async function HomePage() {
       </main>
 
       <PublicBand
-        closing={<SiteClosing example={example} question={t("So, what's your goal?")} />}
+        closing={<SiteClosing example={example} question={t("So, what’s your goal?")} />}
         pathname="/"
       />
 

@@ -74,7 +74,6 @@ private struct CatalogLessonList: View {
           }
         }
       }
-      .listRowBackground(Color.clear)
 
       if case .choice(let screen) = value.firstScreen {
         Section {
@@ -117,7 +116,7 @@ private struct CatalogLessonList: View {
             ForEach(ideas, id: \.self) { idea in CheckLine { LessonRichText(idea) } }
           } label: {
             Text(
-              "What you'll learn", tableName: "Courses",
+              "What you’ll learn", tableName: "Courses",
               comment: "Header of what a lesson teaches")
           }
         }

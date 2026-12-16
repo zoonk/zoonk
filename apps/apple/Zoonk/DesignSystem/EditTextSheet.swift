@@ -80,11 +80,10 @@ private struct EditTextSheet: View {
             if editing.saving.outcome == false {
               FailureLine(
                 message: LocalizedStringResource(
-                  "That didn't save. Try again.", table: "DesignSystem",
+                  "That didn’t save. Try again.", table: "DesignSystem",
                   comment: "Under a field in a sheet: the text edited there didn't save"))
             }
           }
-          .listRowBackground(Color.clear)
         }
       }
       .sheetListHeight($listHeight)

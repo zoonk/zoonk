@@ -36,17 +36,39 @@ const TOAST_VIEWPORT_CLASS = cn(
   "max-lg:in-[body:has([data-bottom-bar])]:[--toast-over-tabs:calc(4rem+env(safe-area-inset-bottom))]",
 );
 
-/** `action` is the one thing to do about what just happened, such as Undo. */
-function showSuccessToast(title: ReactNode, action?: { label: ReactNode; onClick: () => void }) {
-  return toast.add({
-    actionProps: action && { children: action.label, onClick: action.onClick },
+type ToastActionOptions = { label: ReactNode; onClick: () => void };
+
+function showToast({
+  action,
+  title,
+  type,
+}: {
+  action?: ToastActionOptions;
+  title: ReactNode;
+  type: "success" | "error";
+}) {
+  const id = toast.add({
+    actionProps: action && {
+      children: action.label,
+      onClick: () => {
+        toast.close(id);
+        action.onClick();
+      },
+    },
+    priority: type === "error" && !action ? "high" : "low",
     title,
-    type: "success",
+    type,
   });
+
+  return id;
 }
 
-function showErrorToast(title: ReactNode) {
-  return toast.add({ priority: "high", title, type: "error" });
+function showSuccessToast(title: ReactNode, action?: ToastActionOptions) {
+  return showToast({ action, title, type: "success" });
+}
+
+function showErrorToast(title: ReactNode, action?: ToastActionOptions) {
+  return showToast({ action, title, type: "error" });
 }
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
@@ -200,7 +222,7 @@ function ToastList() {
           <ToastTitle />
           <ToastDescription />
         </div>
-        <ToastAction />
+        <ToastAction disabled={toastItem.transitionStatus === "ending"} />
         <ToastClose />
       </ToastContent>
     </Toast>

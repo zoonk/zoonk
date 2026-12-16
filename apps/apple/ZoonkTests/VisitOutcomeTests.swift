@@ -29,7 +29,7 @@ final class VisitOutcomeTests: XCTestCase {
   }
 
   private static let didntSave = String(
-    localized: "That didn't save. Try again.", table: "Settings")
+    localized: "That didn’t save. Try again.", table: "Settings")
   private static let email = String(localized: "Email reminders", table: "Reminders")
 
   /// Shows the page once what it reads has loaded.

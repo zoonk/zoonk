@@ -204,7 +204,7 @@ export function CompletedLessonsView({
             <div className="flex flex-col items-start gap-2">
               {more.failed && (
                 <p className="text-muted-foreground text-sm" role="alert">
-                  {t("Couldn't load the list.")}
+                  {t("Couldn’t load the list.")}
                 </p>
               )}
               <Button busy={more.busy} onClick={more.show} variant="outline">

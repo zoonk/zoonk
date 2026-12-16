@@ -86,7 +86,7 @@ function CallsPausedMessage({ className }: { className: string }) {
         {t({
           description:
             'Under the title "Calls are paused": the pause applies to every learner, not only this one.',
-          message: "It's the same for everyone right now. Try again later.",
+          message: "It’s the same for everyone right now. Try again later.",
         })}
       </p>
     </CallReason>
@@ -113,7 +113,7 @@ function CallSetup({
   if (call.writing) {
     return (
       <WritingWait
-        hint={t("Your call opens as soon as it's ready.")}
+        hint={t("Your call opens as soon as it’s ready.")}
         kind="conversationCall"
         writing={call.writing}
       />
@@ -162,7 +162,7 @@ function CallSetup({
       </div>
       {call.failed && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("The call didn't start. Try again in a moment.")}
+          {t("The call didn’t start. Try again in a moment.")}
         </p>
       )}
       {call.paused && <CallsPausedMessage className="py-0" />}

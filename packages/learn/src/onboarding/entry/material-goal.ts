@@ -48,7 +48,7 @@ export function useStartMaterial({
   const clear = () => {
     void storage?.save([], "").then((saved) => {
       if (!saved) {
-        showErrorToast(t("We couldn't save your material."));
+        showErrorToast(t("We couldn’t save your material."));
       }
     });
   };

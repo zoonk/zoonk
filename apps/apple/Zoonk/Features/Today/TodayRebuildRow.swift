@@ -39,7 +39,7 @@ struct TodayRebuildRow: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(
           failed
-            ? String(localized: "Your new plan couldn't be made", table: "Plan")
+            ? String(localized: "Your new plan couldn’t be made", table: "Plan")
             : String(localized: "Getting your new plan ready", table: "Plan")
         )
         .layoutPart(.label)

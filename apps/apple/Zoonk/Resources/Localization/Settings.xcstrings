@@ -1014,7 +1014,7 @@
         }
       }
     },
-    "Couldn't load this page" : {
+    "Couldn’t load this page" : {
       "comment" : "Title shown when a settings page couldn't load",
       "localizations" : {
         "de" : {
@@ -1073,7 +1073,7 @@
         }
       }
     },
-    "Couldn't undo. It changed since." : {
+    "Couldn’t undo. It changed since." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1131,7 +1131,7 @@
         }
       }
     },
-    "Couldn't undo. Try again." : {
+    "Couldn’t undo. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2719,6 +2719,64 @@
         }
       }
     },
+    "Removed from memory" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Gedächtnis entfernt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminó de la memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimé de la mémoire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimosso dalla memoria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリから削除しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리에서 삭제했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięto z pamięci"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removido da memória"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bellekten kaldırıldı"
+          }
+        }
+      }
+    },
     "Retro glasses" : {
       "comment" : "What the buddy wears: retro glasses",
       "localizations" : {
@@ -2896,7 +2954,7 @@
         }
       }
     },
-    "Say it the way it's true for you." : {
+    "Say it the way it’s true for you." : {
       "comment" : "\"It\" is the note Zoonk keeps about the learner, edited in this dialog.",
       "localizations" : {
         "de" : {
@@ -3248,7 +3306,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3424,7 +3482,7 @@
         }
       }
     },
-    "We couldn't prepare the download. Try again." : {
+    "We couldn’t prepare the download. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

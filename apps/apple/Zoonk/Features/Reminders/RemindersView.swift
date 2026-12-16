@@ -37,14 +37,13 @@ struct RemindersView: View {
             canChange: reminder.emailOn || reminder.pushOn
           )
           .layoutBlock(.readout)
-          .listRowBackground(Color.clear)
         }
 
         if reminder.quiet {
           Section {
             Label {
               Text(
-                "Paused while you're away. Studying turns them back on.", tableName: "Reminders")
+                "Paused while you’re away. Studying turns them back on.", tableName: "Reminders")
             } icon: {
               Image(systemName: "pause")
             }
