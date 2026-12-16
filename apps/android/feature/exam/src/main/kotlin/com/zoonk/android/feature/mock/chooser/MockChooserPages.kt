@@ -51,7 +51,6 @@ import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.writing.choiceAction
 import com.zoonk.android.feature.writing.choiceLine
 import com.zoonk.android.feature.writing.gradingReturnsLine
-import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -68,9 +67,7 @@ import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.isMainKey
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
@@ -356,23 +353,8 @@ private fun mockOptionDetail(
     option: MockOption,
     severalDays: Boolean,
 ): String? {
-    if (option.kind == MockOption.Kind.AREA) return null
-    val sections = option.sections.orEmpty()
-    val facts = mutableListOf<String>()
-    if (severalDays && (option.kind == MockOption.Kind.OBJECTIVE || option.kind == MockOption.Kind.WRITTEN)) {
-        facts += stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt())
-    }
-    facts += sections.mapNotNull { it.session }.distinct()
-    if (option.areas.isNotEmpty()) facts += formatList(option.areas, currentLocale())
-    for (name in option.written) {
-        if (option.kind != MockOption.Kind.WRITTEN) {
-            facts += name
-            continue
-        }
-        val part = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }
-        facts += writtenTaskFacts(part?.tasks, currentLocale())
-    }
-    return facts.factsLine().ifEmpty { null }
+    val partial = option.kind == MockOption.Kind.OBJECTIVE || option.kind == MockOption.Kind.WRITTEN
+    return if (severalDays && partial) stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt()) else null
 }
 
 @Composable

@@ -14,12 +14,7 @@ import { DurationBar } from "./duration-bar";
 import { ChooserLastMock } from "./mock-chooser-last-mock";
 import { ChooserBar, ChooserHeader, ChooserLayout } from "./mock-chooser-page";
 import { type MockChooserStatus, getMockOptionKey, getPreparingKey } from "./mock-chooser-parts";
-import {
-  getExamTests,
-  useMockOptionDetail,
-  useMockOptionName,
-  useOptionSubjects,
-} from "./mock-option-labels";
+import { getExamTests, useMockOptionDay, useMockOptionName } from "./mock-option-labels";
 import { OptionSize } from "./mock-option-parts";
 import { type MockWriting } from "./mock-preparing";
 
@@ -122,12 +117,10 @@ function useMockChoices({
   tests?: number;
 }) {
   const name = useMockOptionName();
-  const detail = useMockOptionDetail();
-  const subjects = useOptionSubjects();
+  const day = useMockOptionDay();
 
   return options.map((option) => ({
-    description:
-      [detail(option, severalDays), subjects(option)].filter(Boolean).join(" · ") || undefined,
+    description: day(option, severalDays),
     figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
     label: name({ option, severalDays, tests }),
     ...rowLimit(option),

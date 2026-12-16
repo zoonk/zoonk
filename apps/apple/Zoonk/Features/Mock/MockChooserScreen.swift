@@ -416,27 +416,8 @@ private struct MockChooser: View {
   }
 
   private func optionFacts(_ option: MockOption) -> [String] {
-    guard option.kind != .area else { return [] }
-    let sections = option.sections ?? []
-    var facts: [String] = []
-    if severalDays, option.kind == .objective || option.kind == .written {
-      facts.append(MockLabels.daySize(fullLength: true, day: option.day ?? 1))
-    }
-    for session in sections.compactMap(\.session) where !facts.contains(session) {
-      facts.append(session)
-    }
-    if !option.areas.isEmpty {
-      facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
-    }
-    for name in option.written {
-      guard option.kind == .written else {
-        facts.append(name)
-        continue
-      }
-      let section = sections.first { $0.kind == .written && $0.name == name }
-      facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
-    }
-    return facts
+    guard severalDays, option.kind == .objective || option.kind == .written else { return [] }
+    return [MockLabels.daySize(fullLength: true, day: option.day ?? 1)]
   }
 
   private func start() {
