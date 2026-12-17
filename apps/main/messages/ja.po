@@ -1759,6 +1759,7 @@ msgstr "{minutes, plural, =1 {1分後} other {#分後}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/c/[code]/page.tsx
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.qBLsIO"
 msgid "Start at your level."

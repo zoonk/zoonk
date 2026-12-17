@@ -2397,32 +2397,6 @@ msgctxt "8Rm1i0"
 msgid "Can do"
 msgstr "Cosa sa fare"
 
-#: src/certificates/certificate-meaning.tsx
-msgctxt "NnlD8J"
-msgid "Learn {course} on Zoonk"
-msgstr "Impara {course} su Zoonk"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "1h_6la"
-msgid "Learn {language} on Zoonk"
-msgstr "Impara {language} su Zoonk"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "vEuXWH"
-msgid "A plan of short lessons, starting from what you already know."
-msgstr "Un piano di lezioni brevi, che parte da ciò che già sai."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "VJA_YD"
-msgid "Start this course"
-msgstr "Inizia questo corso"
-
-#: src/certificates/certificate-meaning.tsx
-#: src/onboarding/free-start-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Inizia gratis, non serve un account."
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -9388,6 +9362,11 @@ msgstr "Non siamo riusciti a salvare il tuo obiettivo. Riprova tra poco."
 msgctxt "l5pR0E"
 msgid "{exam, select, abitur {Pass the Abitur} bac {Pass the bac} enem {Pass the ENEM} exani {Pass the EXANI-II} kyotsu {Do well on the Common Test} matura {Pass the matura} maturita {Pass the maturità} suneung {Do well on the CSAT} yks {Do well on the YKS} other {Pass the SAT}}"
 msgstr "{exam, select, abitur {Superare l’Abitur} bac {Superare il bac} enem {Superare l’ENEM} exani {Superare l’EXANI-II} kyotsu {Andare bene al Common Test} matura {Superare la matura} maturita {Superare la Maturità} suneung {Andare bene al CSAT} yks {Andare bene allo YKS} other {Superare il SAT}}"
+
+#: src/onboarding/free-start-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Inizia gratis, non serve un account."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"

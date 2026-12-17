@@ -2043,7 +2043,8 @@
   }
 }
 
-.st-band[data-bare] .st-foot {
+/* A closing can render nothing, such as a certificate page for its owner. */
+.st-band:not(:has(> .st-close)) .st-foot {
   border-top: 0;
 }
 

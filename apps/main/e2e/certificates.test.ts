@@ -94,7 +94,7 @@ test.describe("Course certificates", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const [{ goal, lesson }, name] = await Promise.all([
+    const [{ course, goal, lesson }, name] = await Promise.all([
       createLastLessonGoal(noProgressUser.id),
       prisma.user.findUniqueOrThrow({ select: { name: true }, where: { id: noProgressUser.id } }),
       prisma.subscription.create({
@@ -131,6 +131,10 @@ test.describe("Course certificates", () => {
       ).toBeVisible();
 
       await expect(visitorPage.getByRole("button", { name: "Share" })).toBeHidden();
+
+      await expect(
+        visitorPage.getByRole("link", { exact: true, name: "Start course" }),
+      ).toHaveAttribute("href", new RegExp(`/start/course/${course.id}`, "u"));
     } finally {
       await visitor.close();
     }
