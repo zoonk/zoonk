@@ -193,21 +193,20 @@ internal fun ColumnScope.PlanWait(
             else -> null
         }
     SetupContent {
-        val own: @Composable ColumnScope.() -> Unit = { OwnProgress(wait, run, reading, subject, strip, onRetry) }
-        if (opened == "lessonReady") own() else WaitLessons(strip, subject, context.lessons, own)
+        // The announcement sits on what shows from the start, so its words change rather than appear with the bar.
+        val own: @Composable ColumnScope.() -> Unit = { OwnProgress(wait, run, reading, subject, arrived, strip, onRetry) }
+        if (opened == "lessonReady") own() else WaitLessons({ Announced(arrived, strip) }, subject, context.lessons, own)
         if (ready) {
             PageActions {
                 val lesson = (wait as? SetupWait.LessonReady)?.lesson
-                Announced(arrived) {
-                    Button(
-                        onClick =
-                            guard.guarded {
-                                if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
-                            },
-                        modifier = Modifier.fillMaxWidth().pressGuard(guard),
-                    ) {
-                        Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
-                    }
+                Button(
+                    onClick =
+                        guard.guarded {
+                            if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
+                        },
+                    modifier = Modifier.fillMaxWidth().pressGuard(guard),
+                ) {
+                    Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
                 }
             }
         }
@@ -221,6 +220,7 @@ private fun ColumnScope.OwnProgress(
     run: GenerationRun,
     notice: WaitNotice?,
     subject: String,
+    arrived: String?,
     strip: @Composable () -> Unit,
     onRetry: (() -> Unit)?,
 ) {
@@ -236,9 +236,11 @@ private fun ColumnScope.OwnProgress(
             SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
             is SetupWait.Stopped -> stringResource(R.string.onboarding_plan_stopped)
         }
-    androidx.compose.foundation.layout.Column {
-        Eyebrow(subject)
-        OnboardingHeading(title)
+    Announced(arrived) {
+        androidx.compose.foundation.layout.Column {
+            Eyebrow(subject)
+            OnboardingHeading(title)
+        }
     }
     when {
         wait !is SetupWait.Lesson && wait !is SetupWait.Plan -> {

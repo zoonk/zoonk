@@ -308,6 +308,22 @@ class PlanRevealStepFlowTest {
     }
 
     @Test
+    fun thePlansWaitTellsTalkBackOnceThePlanIsReadyFromARegionThereSinceItOpened() {
+        planApi.shownPlan = planOf(ready = false)
+        show()
+        // TalkBack reads a polite region when its words change, never one that only appears with them.
+        val region = rule.onNode(announcement("")).fetchSemanticsNode().id
+
+        planApi.shownPlan = planOf()
+        rule.mainClock.advanceTimeBy(POLL_MILLIS)
+
+        assertEquals(region, rule.onNode(announcement(appString(R.string.wait_plan_ready))).fetchSemanticsNode().id)
+    }
+
+    private fun announcement(words: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite) and hasContentDescription(words)
+
+    @Test
     fun anExamsDocumentsKeepBeingWaitedForPastTenMinutes() {
         planApi.shownPlan = planOf(notice = "reading")
         show()
