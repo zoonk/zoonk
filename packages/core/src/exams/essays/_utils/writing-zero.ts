@@ -72,14 +72,12 @@ function shortEnough(text: string, maxLines: number | null | undefined) {
 function matchesNominatedRule({
   context,
   maxLines,
-  onTopicQuote,
   text,
   zeroKind,
   zeroQuote,
 }: {
   context: string | null;
   maxLines: Rule["maxLines"];
-  onTopicQuote: string | null;
   text: string;
   zeroKind: NonNullable<WritingEvidence["zeroKind"]>;
   zeroQuote: string;
@@ -100,7 +98,6 @@ function matchesNominatedRule({
       );
     }
     case "offTopic":
-      return !(onTopicQuote?.trim() && text.includes(onTopicQuote));
     case "wrongForm":
       return true;
     default:
@@ -129,20 +126,13 @@ function matchesRule({
     return { kind: "tooFewLines", quote: null };
   }
 
-  const { onTopicQuote, zeroKind, zeroQuote } = evidence;
+  const { zeroKind, zeroQuote } = evidence;
 
   if (!zeroKind || !kinds?.includes(zeroKind) || !zeroQuote?.trim() || !text.includes(zeroQuote)) {
     return null;
   }
 
-  const matches = matchesNominatedRule({
-    context,
-    maxLines,
-    onTopicQuote,
-    text,
-    zeroKind,
-    zeroQuote,
-  });
+  const matches = matchesNominatedRule({ context, maxLines, text, zeroKind, zeroQuote });
 
   return matches ? { kind: zeroKind, quote: zeroQuote } : null;
 }

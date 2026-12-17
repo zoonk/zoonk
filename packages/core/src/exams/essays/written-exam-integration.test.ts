@@ -139,7 +139,6 @@ function useModelFixtures(skillId: string) {
       errors: [],
       limits: [],
       nextStep: null,
-      onTopicQuote: null,
       zeroKind: null,
       zeroQuote: null,
     },

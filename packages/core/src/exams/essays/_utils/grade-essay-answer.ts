@@ -65,7 +65,6 @@ export async function gradeWriting({
       errors: [],
       limits: [],
       nextStep: null,
-      onTopicQuote: null,
       zeroKind: signedLine ? "identification" : null,
       zeroQuote: signedLine,
     };
