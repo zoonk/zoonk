@@ -377,16 +377,14 @@ private struct Meanwhile: View {
   @Environment(SampleLessonsStore.self) private var store
 
   var body: some View {
-    let except = WaitingGoal(primaryCourseID: nil, targetLanguage: goal.targetLanguage)
-
-    if store.lessons(except: except).isEmpty {
+    if store.shown(exceptLanguage: goal.targetLanguage).isEmpty {
       Section {
         ChoicePlanLine()
       }
       .listRowSeparator(.hidden)
     } else {
       SampleLessonsSection(
-        tried: .entry, except: except, play: play, playing: playing
+        tried: .entry, exceptLanguage: goal.targetLanguage, play: play, playing: playing
       )
       .disabled(isDisabled)
     }

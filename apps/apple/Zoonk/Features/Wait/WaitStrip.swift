@@ -17,9 +17,17 @@ struct WaitPanel<Content: View>: View {
 /// Main's `getMinutesLeft`: what's left of a wait that usually takes `seconds`; nil once the
 /// estimate is nearly spent, where another minute would be a promise.
 enum WaitEstimate {
-  static func minutesLeft(seconds: Double, share: Double) -> Int? {
+  /// Main's `useMinutesLeft`: what's left of a wait that usually takes `seconds`, read from its
+  /// ring's share. The ring only eases toward its end, so once the usual time since the wait began
+  /// has passed by the clock, no time is shown.
+  static func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Int? {
     let left = seconds * (1 - share)
-    return left < 15 ? nil : Int((left / 60).rounded(.up))
+
+    guard date < since.addingTimeInterval(seconds), left >= 15 else {
+      return nil
+    }
+
+    return Int((left / 60).rounded(.up))
   }
 
   /// Main's `useAnimatedProgress`: toward almost done over the wait's usual time.
@@ -77,8 +85,8 @@ struct WaitStrip: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if context.date < since.addingTimeInterval(seconds),
-            let minutes = WaitEstimate.minutesLeft(seconds: seconds, share: shown)
+          if let minutes = WaitEstimate.minutesLeft(
+            seconds: seconds, share: shown, since: since, at: context.date)
           {
             Text(
               "about \(studyDuration(minutes: minutes))", tableName: "Onboarding",

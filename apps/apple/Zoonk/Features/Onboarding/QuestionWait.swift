@@ -152,7 +152,6 @@ struct SetupLessonsPage: View {
   let run: FollowedRun
   let subject: String
   let goalID: String
-  let except: WaitingGoal
   let startLesson: (GenerationWait.FirstLesson) -> Void
 
   @Environment(SampleLessonsStore.self) private var sampleLessons
@@ -172,7 +171,7 @@ struct SetupLessonsPage: View {
 
       Section {
         SampleLessonRows(
-          lessons: sampleLessons.lessons(except: except), tried: .wait(goalId: goalID))
+          lessons: sampleLessons.shown(goalID: goalID), tried: .wait(goalId: goalID))
       } header: {
         WaitLessonsTitle(subject: subject)
       }

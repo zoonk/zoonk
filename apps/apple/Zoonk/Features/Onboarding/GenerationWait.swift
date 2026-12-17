@@ -15,6 +15,8 @@ struct GenerationWait: Equatable, Sendable {
     case levelTestBank
     case lesson
     case challenge
+    case challengeQuestions
+    case writingPrompt
     /// The run writing the paper of a mock the learner waits to start.
     case mockPaper
   }
@@ -223,8 +225,8 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   mutating func apply(_ event: GenerationEvent, receivedAt: Date = .now) {
-    if let offset = event.clockOffset {
-      clockOffset = offset
+    if clockOffset == nil {
+      clockOffset = event.clockOffset
     }
 
     recordFirstLesson(event)
@@ -301,6 +303,7 @@ struct GenerationWait: Equatable, Sendable {
       if event.status == "completed",
         ([.curriculum, .firstLesson].contains(kind) && event.step == "createPlan")
           || (kind == .explanation && event.step == "writeExplanation")
+          || (kind == .writingPrompt && event.step == "writeWritingPrompt")
       {
         finish(at: at)
       }
@@ -410,6 +413,10 @@ struct GenerationWait: Equatable, Sendable {
         "recheckChallenge": .phase("fix"), "redraftChallenge": .phase("fix"),
         "lessonReady": .done,
       ]
+    case .challengeQuestions:
+      ["writeChallengeQuestions": .phase("questions"), "challengeQuestionsReady": .done]
+    case .writingPrompt:
+      ["writeWritingPrompt": .phase("question"), "ready": .done, "signUpRequired": .done]
     case .mockPaper:
       [
         "writeMockTexts": .phase("texts"), "writeMockQuestions": .phase("questions"),
@@ -586,8 +593,23 @@ struct GenerationWait: Equatable, Sendable {
           ),
           isOptional: true, seconds: 25),
       ]
+    case .challengeQuestions:
+      [
+        Phase(
+          id: "questions",
+          label: LocalizedStringResource(
+            "Writing questions on what you studied", table: "Session",
+            comment: "The step of the wait while a challenge's questions are written"),
+          isOptional: false, seconds: 32)
+      ]
+    case .writingPrompt:
+      [Phase(id: "question", label: writingQuestion, isOptional: false, seconds: 45)]
     }
   }
+
+  fileprivate static let writingQuestion = LocalizedStringResource(
+    "Writing your question", table: "Session",
+    comment: "The wait while an essay's question is written")
 }
 
 enum GenerationFailure: Equatable, Sendable {
@@ -698,7 +720,8 @@ struct GenerationFollower<Content: View>: View {
     wait = current
 
     do {
-      for try await event in onboarding.events(generationID: id, namespace: namespace) {
+      for try await var event in onboarding.events(generationID: id, namespace: namespace) {
+        event.clockOffset = onboarding.clockOffset(run: id, measured: event.clockOffset)
         let wasDone = current.isDone
         current.apply(event)
         wait = current
@@ -713,11 +736,15 @@ struct GenerationFollower<Content: View>: View {
       }
 
       return current.isDone ? .ended : .ready
-    } catch is GenerationStopped {
-      return .stopped
     } catch {
-      return .lost
+      return Self.endsRun(error) ? .stopped : .lost
     }
+  }
+
+  /// A run that stopped, or one the API can't find, won't come back by reconnecting: its way on is
+  /// starting it again.
+  static func endsRun(_ error: any Error) -> Bool {
+    error is GenerationStopped || error as? APIError == .notFound
   }
 
   private func finish(_ ending: Ending) async {
@@ -1073,9 +1100,11 @@ extension GenerationWait.Kind {
     case .lesson:
       LocalizedStringResource(
         "Writing your lesson", table: "Player")
-    case .challenge:
+    case .challenge, .challengeQuestions:
       LocalizedStringResource(
         "Writing your challenge", table: "Player")
+    case .writingPrompt:
+      GenerationWait.writingQuestion
     case .mockPaper:
       LocalizedStringResource("Getting your mock exam ready", table: "Mock")
     }

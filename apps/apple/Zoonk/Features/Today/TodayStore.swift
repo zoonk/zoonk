@@ -301,7 +301,7 @@ final class TodayStore {
       for lessonID in lessonIDs {
         group.addTask {
           _ = try? await api.followWriting(
-            token: owner.bearerToken, lessonID: lessonID, run: nil)
+            token: owner.bearerToken, lessonID: lessonID, run: nil, progress: { _, _ in })
           await self.lessonSettled(owner: owner)
         }
       }

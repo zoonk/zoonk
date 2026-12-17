@@ -353,7 +353,7 @@ private struct GoalSteps: View {
     let wait = isQuestion ? questionWait(setupWait) : nil
     let readyLesson: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson)? = wait, !answersFirst { lesson } else { nil }
-    let lessons = sampleLessons.lessons(except: view.waitingGoal)
+    let lessons = sampleLessons.shown(goalID: view.goal.id)
 
     return Group {
       if flow.answers.waitsForAnswers {
@@ -418,7 +418,7 @@ private struct GoalSteps: View {
     .navigationDestination(isPresented: $showsLessons) {
       SetupLessonsPage(
         wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.subject,
-        goalID: view.goal.id, except: view.waitingGoal, startLesson: startLesson)
+        goalID: view.goal.id, startLesson: startLesson)
     }
     .sheet(isPresented: $showsSteps) {
       DetailsSheet(title: Text(SetupStrip<EmptyView>.building)) {
@@ -440,7 +440,7 @@ private struct GoalSteps: View {
     .onChange(of: readyLesson != nil) { _, isReady in
       readyArrivedAt = isReady && !openedReady ? .now : nil
     }
-    .loadsSampleLessons()
+    .loadsSampleLessons(goalID: view.goal.id)
     .navigationBarBackButtonHidden()
     // The dashes or a test's progress take the title's place; without either, no title shows.
     .onPreferenceChange(TestTopKey.self) { testTop = $0 }

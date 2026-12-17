@@ -77,13 +77,11 @@ struct PlanStep: View {
   }
 
   private func wait(_ read: GoalPlan) -> SetupWait {
-    let stop: GenerationFailure? =
-      if read.ready { shownRun.isStopped ? shownRun.failure : nil } else { shownRun.failure }
-
-    return SetupWait(
+    SetupWait(
       firstLesson: firstLesson,
       plan: SetupWait.PlanReadiness(readingNotice: read.notice == .reading, ready: read.ready),
-      stop: stop, tailor: tailor)
+      stop: shownRun.failure,
+      tailor: tailor)
   }
 
   private func startLesson(_ lesson: GenerationWait.FirstLesson) {
@@ -114,7 +112,7 @@ private struct PlanWaitView: View {
     let arrives = !Self.sameKind(wait, opened)
 
     WaitScreen(
-      subject: view.subject, except: view.waitingGoal, tried: .wait(goalId: view.goal.id),
+      subject: view.subject, tried: .wait(goalId: view.goal.id),
       showsLessons: !Self.isLessonReady(opened), stepsTitle: title, ready: ready
     ) {
       SetupStrip(

@@ -68,16 +68,20 @@ struct SampleLessonRows: View {
 }
 
 /// Main's `SampleLessons`: "Try a lesson" over the rows. With no lesson to show, nothing is drawn.
+/// A goal's wait shows the goal's own list.
 struct SampleLessonsSection: View {
   let tried: TriedLesson
-  var except: WaitingGoal?
+  /// The choice's: a lesson in the language the goal is about isn't offered.
+  var exceptLanguage: String?
   var play: ((String) -> Void)?
   var playing: String?
 
   @Environment(SampleLessonsStore.self) private var store
 
   var body: some View {
-    let lessons = store.lessons(except: except)
+    let lessons =
+      tried.goalID == nil
+      ? store.shown(exceptLanguage: exceptLanguage) : store.shown(goalID: tried.goalID)
 
     if !lessons.isEmpty {
       Section {
@@ -91,16 +95,18 @@ struct SampleLessonsSection: View {
 
 extension View {
   /// For a screen that may show lessons to try: a section with none draws nothing, so it can't read
-  /// them itself.
-  func loadsSampleLessons() -> some View {
-    modifier(SampleLessonsLoading())
+  /// them itself. A goal's wait reads the goal's own list.
+  func loadsSampleLessons(goalID: String? = nil) -> some View {
+    modifier(SampleLessonsLoading(goalID: goalID))
   }
 }
 
 private struct SampleLessonsLoading: ViewModifier {
+  let goalID: String?
+
   @Environment(SampleLessonsStore.self) private var store
 
   func body(content: Content) -> some View {
-    content.loads(store.lessons, refreshable: false)
+    content.loads(store.lessons(goalID: goalID), refreshable: false)
   }
 }

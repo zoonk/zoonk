@@ -1,22 +1,59 @@
 import SwiftUI
 
-/// "Try again" starts the run again only from the learner's tap.
+/// "Try again" starts the run again only from the learner's tap. A goal still in setup whose run
+/// can't be found goes on from its setup, never from an error: setup is where its build starts.
 struct PlanBuildingView: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var store
-  @State private var wait = GenerationWait(kind: .curriculum).started
-  @State private var generationID: String?
-  @State private var failure: GenerationFailure?
-  @State private var attempt = 0
-  @State private var isRestarting = false
 
   let goal: LearnerGoal
+  var inSetup = false
   let onReady: () async -> Void
 
   var body: some View {
+    GenerationFollower(
+      generationID: nil, kind: .curriculum,
+      readGenerationID: { [store, goalId = goal.id] in
+        guard let token = store.cache.session.authenticatedSession?.bearerToken else { return nil }
+        return try? await store.api.goalGenerationId(token: token, goalId: goalId)
+      },
+      restart: { [store, goalId = goal.id] in
+        guard let token = store.cache.session.authenticatedSession?.bearerToken else { return nil }
+        return try await store.api.restartGeneration(token: token, goalId: goalId)
+      },
+      readResult: {
+        await onReady()
+        await learner.summary.refresh()
+        return true
+      },
+      content: { run in
+        content(run)
+      }
+    )
+  }
+
+  @ViewBuilder
+  private func content(_ run: FollowedRun) -> some View {
+    if inSetup, run.failure == .notStarted {
+      ZoonkList {
+        StepHeader(title: Text(verbatim: goal.displayName))
+      }
+      .bottomBar {
+        Button(action: continueSetup) {
+          Text(Self.continueSetup)
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    } else {
+      building(run)
+    }
+  }
+
+  private func building(_ run: FollowedRun) -> some View {
     ZoonkList {
-      if failure == nil {
+      if run.failure == nil {
         StepHeader(
           title: Text(
             "\(goal.displayName)\u{00A0}· Building your plan", tableName: "Plan",
@@ -25,88 +62,26 @@ struct PlanBuildingView: View {
 
       Section {
         GenerationTimeline(
-          wait: wait, failure: failure, isActing: isRestarting,
-          act: {
-            if failure == .connection {
-              attempt += 1
-            } else {
-              Task { await restart() }
-            }
-          })
+          wait: run.wait, failure: run.failure, isActing: run.isRestarting, act: run.retry)
       }
       .listRowSeparator(.hidden)
 
-      if failure == .notStarted {
+      if run.failure == .notStarted {
         Section {
-          Button {
-            router.open(.goalSetup(goalId: goal.id))
-          } label: {
-            Text(
-              "Continue setup", tableName: "Plan",
-              comment: "Opens the goal's setup where the learner left it")
+          Button(action: continueSetup) {
+            Text(Self.continueSetup)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .contentShape(.rect)
           }
         }
       }
     }
-    .announcesStatus(failure == nil ? wait.workingLabel : nil)
-    .task(id: attempt) {
-      await follow()
-    }
   }
 
-  private func follow() async {
-    guard let session = store.cache.session.authenticatedSession else {
-      return
-    }
-
-    let token = session.bearerToken
-    let goalId = goal.id
-
-    failure = nil
-    do {
-      if generationID == nil {
-        generationID = try await store.api.goalGenerationId(token: token, goalId: goalId)
-      }
-      guard let id = generationID else {
-        failure = .notStarted
-        return
-      }
-      for try await event in store.api.generationEvents(id: id, token: token) {
-        wait.apply(event)
-        if wait.isDone {
-          await onReady()
-          await learner.summary.refresh()
-          return
-        }
-      }
-    } catch is CancellationError {
-      return
-    } catch is GenerationStopped {
-      failure = .generation
-    } catch {
-      failure = .connection
-    }
-
-    guard !Task.isCancelled else { return }
-    await onReady()
-    if !Task.isCancelled && failure == nil { failure = .generation }
+  private func continueSetup() {
+    router.open(.goalSetup(goalId: goal.id))
   }
 
-  private func restart() async {
-    guard let session = store.cache.session.authenticatedSession else {
-      return
-    }
-
-    isRestarting = true
-    defer { isRestarting = false }
-
-    if let id = try? await store.api.restartGeneration(token: session.bearerToken, goalId: goal.id)
-    {
-      wait = GenerationWait(kind: .curriculum).started
-      generationID = id
-      attempt += 1
-    } else {
-      await onReady()
-    }
-  }
+  private static let continueSetup = LocalizedStringResource(
+    "Continue setup", table: "Plan", comment: "Opens the goal's setup where the learner left it")
 }

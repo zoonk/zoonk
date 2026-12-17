@@ -41,7 +41,7 @@ enum SetupWait: Equatable {
       self = .planReady
     } else if let firstLesson, status == .ready {
       self = .lessonReady(firstLesson)
-    } else if let stop, !plan.isDone {
+    } else if let stop {
       self = .stopped(stop)
     } else if status == .done || status == .stopped {
       self = .plan(plan.readingNotice ? .notice : .building)
