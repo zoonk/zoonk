@@ -31,7 +31,13 @@ type TutorConversationProps = ConversationLogProps & {
   draft?: string;
   onAnswered?: () => void;
   onAsked?: () => void;
-  onConversationState?: (value: { id: string; busy: boolean; populated: boolean }) => void;
+  /** `asking` while a question of it is on its way, `busy` while that or an answer is. */
+  onConversationState?: (value: {
+    asking: boolean;
+    busy: boolean;
+    id: string;
+    populated: boolean;
+  }) => void;
   placeholder: string;
   suggestions: readonly { id: string; label: string }[];
 };
@@ -108,10 +114,11 @@ function ConversationBody({
     state.questions.some(isLessonQuestionAnswerInProgress);
 
   const populated = ready && !empty;
+  const asking = state.creating !== null;
 
   useEffect(() => {
-    onConversationState?.({ busy, id: conversationId, populated });
-  }, [busy, conversationId, onConversationState, populated]);
+    onConversationState?.({ asking, busy, id: conversationId, populated });
+  }, [asking, busy, conversationId, onConversationState, populated]);
 
   const offersSuggestions = useOffersSuggestions();
   const waiting = canAskQuestions && state.loadStatus === "idle" && state.error !== "load";

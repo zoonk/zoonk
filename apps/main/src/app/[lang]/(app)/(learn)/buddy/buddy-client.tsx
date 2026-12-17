@@ -32,6 +32,8 @@ const HREFS: BuddyHrefs = {
 
 type ThreadPage = ReturnType<ReturnType<typeof useBuddyPages>["readOf"]>;
 
+type ConversationState = { asking: boolean; busy: boolean; id: string; populated: boolean };
+
 const NOTHING_ASKED: NonNullable<ThreadPage> = { hasMore: false, nextCursor: null, questions: [] };
 
 /** A question from search (`?ask=`) waits in the composer: only the learner's own send asks it. */
@@ -46,7 +48,7 @@ function BuddyConversation({
   canAsk: boolean;
   conversationId: string;
   goalId: string;
-  onConversationState: (value: { id: string; busy: boolean; populated: boolean }) => void;
+  onConversationState: (value: ConversationState) => void;
   onQuestionSaved: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: ThreadPage;
 }) {
@@ -96,21 +98,16 @@ export function BuddyClient({
 
   const pages = useBuddyPages(null);
 
-  const [conversation, setConversation] = useState<{
-    id: string;
-    busy: boolean;
-    populated: boolean;
-  }>();
+  const [conversation, setConversation] = useState<ConversationState>();
 
   const { list, noteConversation, open, questionSaved, remove } = useBuddyConversations({
     goalId,
     isOfAnotherGoal: pages.isOfAnotherGoal,
     read: conversations,
-    readAt,
   });
 
   const reportConversation = useCallback(
-    (state: { id: string; busy: boolean; populated: boolean }) => {
+    (state: ConversationState) => {
       setConversation(state);
       noteConversation(state);
     },

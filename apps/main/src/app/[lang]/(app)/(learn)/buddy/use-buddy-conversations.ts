@@ -118,19 +118,18 @@ function useNamedConversation({
   return misplaced ? null : address;
 }
 
-type ConversationState = { id: string; busy: boolean };
-
 /**
  * A blank one's id is retired the moment its first question is sent. The page that sent it keeps
  * showing it until the learner goes elsewhere, however late its save and the router's take on its
- * address come, and it's the newest one until it saves or another question is sent. Ids are made
- * outside the updates, so an update React applies again keeps them.
+ * address come. The one asked in last here stays `/buddy`'s, so a save landing late, or another
+ * device's question, never swaps the conversation under the learner. Ids are made outside the
+ * updates, so an update React applies again keeps them.
  */
 function useBlankConversation() {
   const [state, setState] = useState(() => ({
     blankId: crypto.randomUUID(),
+    latest: null as string | null,
     sent: null as string | null,
-    unsaved: null as string | null,
   }));
 
   useEffect(() => {
@@ -145,18 +144,16 @@ function useBlankConversation() {
     };
   }, []);
 
-  const noteConversation = useCallback(({ busy, id }: ConversationState) => {
+  const noteConversation = useCallback(({ asking, id }: { asking: boolean; id: string }) => {
     const next = crypto.randomUUID();
 
-    if (busy) {
+    if (asking) {
       setState((current) => {
         if (current.blankId === id) {
-          return { blankId: next, sent: id, unsaved: id };
+          return { blankId: next, latest: id, sent: id };
         }
 
-        return current.unsaved === null || current.unsaved === id
-          ? current
-          : { ...current, unsaved: null };
+        return current.latest === id ? current : { ...current, latest: id };
       });
     }
   }, []);
@@ -164,24 +161,16 @@ function useBlankConversation() {
   const forget = (id: string) =>
     setState((current) => ({
       ...current,
+      latest: current.latest === id ? null : current.latest,
       sent: current.sent === id ? null : current.sent,
-      unsaved: current.unsaved === id ? null : current.unsaved,
     }));
-
-  const noteSaved = (id: string) =>
-    setState((current) => (current.unsaved === id ? { ...current, unsaved: null } : current));
 
   const startAnother = () => {
     const next = crypto.randomUUID();
     setState((current) => ({ ...current, blankId: next }));
   };
 
-  return { ...state, forget, noteConversation, noteSaved, startAnother };
-}
-
-function newestAsked({ asked, readAt }: { asked: readonly BuddyConversation[]; readAt: number }) {
-  const [newest] = asked;
-  return newest && Date.parse(newest.lastAskedAt) > readAt ? newest.id : null;
+  return { ...state, forget, noteConversation, startAnother };
 }
 
 /** The address the router lands on wins over the one sent here, unless it names a deleted one. */
@@ -203,27 +192,24 @@ function pickOpen({
 }
 
 /**
- * `/buddy` opens the conversation the learner asked in today, as the server read it or as asked
- * here since (`readAt` tells which is newer), and a blank one otherwise, as `/buddy/new` always
- * does. A blank one's id is made here: its first question creates it under that id.
+ * `/buddy` opens the conversation the learner asked in last here, or else the one they asked in
+ * today as the server read it, and a blank one otherwise, as `/buddy/new` always does. A blank
+ * one's id is made here: its first question creates it under that id.
  */
 export function useBuddyConversations({
   goalId,
   isOfAnotherGoal,
   read,
-  readAt,
 }: {
   goalId: string;
   isOfAnotherGoal: (conversationId: string) => boolean;
   /** Null for a guest, who can't ask and so has none. */
   read: BuddyConversations | null;
-  readAt: number;
 }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const { blankId, forget, noteConversation, noteSaved, sent, startAnother, unsaved } =
-    useBlankConversation();
+  const { blankId, forget, latest, noteConversation, sent, startAnother } = useBlankConversation();
 
   const [older, setOlder] = useState<OlderConversations | null>(null);
   const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
@@ -234,7 +220,7 @@ export function useBuddyConversations({
   const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
 
   const openId = pickOpen({
-    currentId: unsaved ?? newestAsked({ asked, readAt }) ?? read?.currentId ?? null,
+    currentId: latest ?? read?.currentId ?? null,
     isBlankPage: pathname === NEW_CONVERSATION,
     named,
     removed,
@@ -250,11 +236,9 @@ export function useBuddyConversations({
     );
 
   const questionSaved = ({ conversationId, question }: SavedQuestion) => {
-    noteSaved(conversationId);
-
     // A conversation older than the pages read has a title this visit never saw: the list read again
     // brings its row.
-    if (conversationId !== sent && conversationId !== unsaved && !isListed(conversationId)) {
+    if (conversationId !== latest && !isListed(conversationId)) {
       router.refresh();
       return;
     }
