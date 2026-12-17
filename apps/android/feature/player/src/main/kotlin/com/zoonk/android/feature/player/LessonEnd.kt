@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -68,6 +69,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LessonFit
 import java.time.Instant
@@ -417,38 +419,40 @@ internal fun WhereItFits(fit: LessonFit) {
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    chapter.title,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    pluralStringResource(
-                        R.plurals.player_lesson_of,
-                        chapter.lessonCount.toInt(),
-                        count(chapter.lessonNumber.toInt()),
-                        count(chapter.lessonCount.toInt()),
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        chapter.title,
+                        modifier = Modifier.weight(1f).alignByBaseline(),
+                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        pluralStringResource(
+                            R.plurals.player_lesson_of,
+                            chapter.lessonCount.toInt(),
+                            count(chapter.lessonNumber.toInt()),
+                            count(chapter.lessonCount.toInt()),
+                        ),
+                        modifier = Modifier.alignByBaseline(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.zoonkType.data,
+                    )
+                }
+                MeterParts(
+                    List(lessons) { index ->
+                        MeterPart(
+                            if (index < chapter.lessonNumber) {
+                                MeterPart.Fill.Solid(MaterialTheme.colorScheme.tertiary)
+                            } else {
+                                MeterPart.Fill.Track
+                            },
+                        )
+                    },
                 )
             }
-            MeterParts(
-                List(lessons) { index ->
-                    MeterPart(
-                        if (index <
-                            chapter.lessonNumber
-                        ) {
-                            MeterPart.Fill.Solid(MaterialTheme.colorScheme.tertiary)
-                        } else {
-                            MeterPart.Fill.Track
-                        },
-                    )
-                },
-            )
         }
     }
 }
