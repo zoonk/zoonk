@@ -32,14 +32,9 @@ export function WritingCorrections({ errors }: { errors: WritingResult["errors"]
             <span aria-hidden="true" className="min-w-0 flex-1 wrap-break-word">
               <AnswerDiffParts parts={diffCorrection(error)} />
             </span>
-            {error.kind && (
-              <span
-                aria-hidden="true"
-                className="text-muted-foreground max-w-2/5 text-xs leading-5"
-              >
-                {error.kind}
-              </span>
-            )}
+            <span aria-hidden="true" className="text-muted-foreground max-w-2/5 text-xs leading-5">
+              {error.kind}
+            </span>
             <span className="sr-only">
               {t({
                 description:
@@ -47,7 +42,7 @@ export function WritingCorrections({ errors }: { errors: WritingResult["errors"]
                 message: "You wrote “{quote}”. Correct: “{correction}”",
                 values: { correction: error.correction, quote: error.quote },
               })}
-              {error.kind && ` (${error.kind})`}
+              {` (${error.kind})`}
             </span>
           </StepRow>
         ))}

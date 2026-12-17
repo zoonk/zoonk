@@ -59,9 +59,7 @@ export const writingFeedbackSchema = z.object({
   errors: z.array(
     z.object({
       correction: z.string(),
-      kind: z
-        .string()
-        .describe("The error's name in the learner's language; empty when it has none"),
+      kind: z.string().describe("The error's name in the learner's language"),
       quote: z.string().min(1),
       start: z
         .int()

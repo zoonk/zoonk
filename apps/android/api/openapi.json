@@ -68474,7 +68474,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "description": "The error's name in the learner's language; empty when it has none"
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -68670,7 +68670,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "description": "The error's name in the learner's language; empty when it has none"
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -96349,7 +96349,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "description": "The error's name in the learner's language; empty when it has none"
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -96548,7 +96548,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "description": "The error's name in the learner's language; empty when it has none"
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",

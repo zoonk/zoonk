@@ -695,14 +695,12 @@ private fun WritingCorrections(
                 )
             }
             val kind: @Composable (Modifier) -> Unit = { modifier ->
-                if (error.kind.isNotBlank()) {
-                    Text(
-                        error.kind,
-                        modifier,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+                Text(
+                    error.kind,
+                    modifier,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             if (LocalDensity.current.fontScale > 1.3f) {
                 Column(row, verticalArrangement = Arrangement.spacedBy(4.dp)) {

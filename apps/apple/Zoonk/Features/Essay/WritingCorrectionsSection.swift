@@ -40,8 +40,7 @@ struct WritingCorrectionsSection: View {
         "Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage."
     )
 
-    return error.kind.isEmpty
-      ? correction : Text("\(correction) \(Text(verbatim: "(\(error.kind))"))")
+    return Text("\(correction) \(Text(verbatim: "(\(error.kind))"))")
   }
 }
 
@@ -87,13 +86,11 @@ private struct WritingCorrectionRow: View {
       .wholeWords(of: text, in: .body)
   }
 
-  @ViewBuilder private var name: some View {
-    if !kind.isEmpty {
-      Text(kind)
-        .typeStyle(.meta)
-        .capitalsLevel(.meta, with: .body)
-        .foregroundStyle(.mutedForeground)
-    }
+  private var name: some View {
+    Text(kind)
+      .typeStyle(.meta)
+      .capitalsLevel(.meta, with: .body)
+      .foregroundStyle(.mutedForeground)
   }
 
   private var widestPiece: CGFloat {
