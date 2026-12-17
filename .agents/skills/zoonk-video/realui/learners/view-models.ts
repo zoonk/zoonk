@@ -210,7 +210,7 @@ export function revealedPlan(learner: SampleLearner): RevealedPlan {
   };
 }
 
-/** Today on the plan's first day, before any lesson: the first set, the missions and the week. */
+/** The first day, before any lesson counts toward a mission. */
 export function todayView(learner: SampleLearner): GoalTodayView {
   const next = firstBlock(learner);
   const first = next.block.stops[0]!;
@@ -219,7 +219,7 @@ export function todayView(learner: SampleLearner): GoalTodayView {
 
   const opens = { goalId: learner.goalId, kind: "stop", stopKey: first.key } as const;
   // A new learner's day as core picks it (pickGoalMissions): the lesson, as finishing a chapter when
-  // the set holds that chapter's last lessons, then the buddy, which they've never asked.
+  // the block holds that chapter's last lessons, then the buddy, which they've never asked.
   const lesson: GoalMission = learner.finishesChapter
     ? {
         detail: {

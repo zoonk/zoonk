@@ -32,13 +32,13 @@ export type SampleLearner = {
   subjects: Subject[];
   /** An exam option the learner picked, such as ENEM's foreign language. */
   choice: { group: string; options: string[]; picked: string } | null;
-  /** The path's first lessons, in order; the first three are the first set. */
+  /** The capture uses the first three lesson titles in this order. */
   lessons: Lesson[];
-  /** The first set's name: what its lessons share, else its first lesson's chapter. */
+  /** The chapter title above the first block. */
   set: string;
-  /** The chapter the first set finishes, when its last lessons are all in the set (two at most). */
+  /** The first day can offer finishing a chapter with at most two lessons left. */
   finishesChapter: { title: string; lessons: number } | null;
-  /** The next set's name and size, the muted row under the first set. */
+  /** The next block in Today's muted row. */
   following: { lessons: number; title: string } | null;
 };
 
@@ -214,9 +214,8 @@ const ana: SampleLearner = {
     { title: "Gráficos combinados em painéis", minutes: 3 },
     { title: "Amplitude e comprimento de onda", minutes: 5 },
   ],
-  // Lessons, minutes and chapters are the seeded library's: "Porcentagem" holds the first two, and
-  // "Painéis visuais e representações de ondas" the third and the next set's three. The set spans
-  // two areas, so it keeps its first lesson's chapter as its name and finishes "Porcentagem".
+  // The seeded library gives "Porcentagem" two lessons. The third title in the capture belongs to
+  // "Painéis visuais e representações de ondas".
   set: "Porcentagem",
   finishesChapter: { title: "Porcentagem", lessons: 2 },
   following: { lessons: 3, title: "Painéis visuais e representações de ondas" },

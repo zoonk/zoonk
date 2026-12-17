@@ -1,4 +1,4 @@
-// The Trickster phase challenge: its intro (/challenge), a question mid-duel and the win (/checkpoint).
+// The stage fight opens on /challenge and ends on /checkpoint.
 import { ChallengeScreen } from "@repo/packages/learn/src/challenge/challenge-screen.tsx";
 import { CheckpointScreen } from "@repo/packages/learn/src/checkpoints/checkpoint-screen.tsx";
 import { type ComponentProps, useEffect } from "react";

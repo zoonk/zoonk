@@ -12,7 +12,7 @@ const PHONE = 430;
 const RISE: [number, number, number, number] = [0, 0, 18, 0];
 /** Today's missions and week rows. */
 export const STATUS_ROWS = '[data-slot="today-status"]';
-/** The reveal's path beside the first set: a stage or subject per row. */
+/** The reveal's path beside the first block: a stage or subject per row. */
 const REVEAL_PATH = '[data-slot="page-aside"] [data-slot="reveal-path"]';
 
 type Screen = "goal" | "reveal" | "today";
@@ -73,7 +73,7 @@ export const pieces = {
       hide: CHROME,
       radius: 0,
     }),
-    /** The plan's first screen: its line of stops, "Your plan is ready" and the set's lessons, the first one large. */
+    /** The reveal crop keeps the line of stops with the first block. */
     set: (who, o) => ({
       ...base("reveal", who, o, 660),
       crop: ['[data-slot="stops-line"]', '[data-slot="first-set"]'],
@@ -83,7 +83,7 @@ export const pieces = {
     }),
     /**
      * The rest of the plan: a language goal's stages with their chapters, or an exam's subjects with
-     * their topics, as the wide layout lists them beside the first set (from 72rem, 1152 px).
+     * their topics, as the wide layout lists them beside the first block (from 72rem, 1152 px).
      */
     structure: (who, o) => ({
       ...base("reveal", who, { ...o, w: undefined, wide: true }, 1240),
@@ -94,7 +94,7 @@ export const pieces = {
     }),
   },
   today: {
-    /** "Today" and the open block: its name, its meter, its lessons and the next block's row. */
+    /** The Today header, the current block and the row for what comes next. */
     day: (who, o) => ({
       ...base("today", who, o, PHONE),
       crop: ['[data-slot="page-header"]', '[data-slot="today-set"]'],
