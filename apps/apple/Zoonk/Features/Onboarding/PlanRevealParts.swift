@@ -41,6 +41,8 @@ struct RevealFirstSet: Equatable {
 extension GoalNext {
   /// Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A set
   /// that gains stops while the learner looks keeps the ones they saw, so nothing moves under them.
+  /// Start follows the latest next stop, so a lesson finished elsewhere meanwhile is never the one
+  /// it opens; with none of the shown stops left to start, the reveal continues to Today.
   static func keepingShown(_ shown: GoalNext?, read: GoalNext?) -> GoalNext? {
     guard case .set(let was)? = shown else { return read }
     guard case .set(let now)? = read, now.set.id == was.set.id else { return shown }
@@ -50,7 +52,7 @@ extension GoalNext {
 
     return .set(
       NextSet(
-        datedMock: was.datedMock, exam: was.exam, following: was.following, nextKey: was.nextKey,
+        datedMock: was.datedMock, exam: was.exam, following: was.following, nextKey: now.nextKey,
         review: was.review,
         set: GoalSet(id: was.set.id, kind: was.set.kind, stops: stops, title: was.set.title),
         preparesMore: was.preparesMore))
