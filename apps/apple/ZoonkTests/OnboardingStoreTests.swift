@@ -503,6 +503,15 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertNil(reopened.read.value)
   }
 
+  /// A wait drawn again, or Reconnect, follows the run on a new connection: its clock is the first's.
+  func testARunsLaterConnectionsKeepItsFirstClock() {
+    let store = makeStore(transport: ReleaseTransport(status: .ok))
+
+    XCTAssertEqual(store.clockOffset(run: "run", measured: 2), 2)
+    XCTAssertEqual(store.clockOffset(run: "run", measured: 8), 2)
+    XCTAssertEqual(store.clockOffset(run: "other", measured: 8), 8)
+  }
+
   private func makeStore(
     transport: some ClientTransport, session: SessionStore = .preview(account: .onboardingStoreTest)
   ) -> OnboardingStore {

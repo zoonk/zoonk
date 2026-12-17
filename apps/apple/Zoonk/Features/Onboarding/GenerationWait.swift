@@ -227,8 +227,8 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   mutating func apply(_ event: GenerationEvent, receivedAt: Date = .now) {
-    if let offset = event.clockOffset {
-      clockOffset = offset
+    if clockOffset == nil {
+      clockOffset = event.clockOffset
     }
 
     recordFirstLesson(event)
@@ -722,7 +722,8 @@ struct GenerationFollower<Content: View>: View {
     wait = current
 
     do {
-      for try await event in onboarding.events(generationID: id, namespace: namespace) {
+      for try await var event in onboarding.events(generationID: id, namespace: namespace) {
+        event.clockOffset = onboarding.clockOffset(run: id, measured: event.clockOffset)
         let wasDone = current.isDone
         current.apply(event)
         wait = current

@@ -127,7 +127,8 @@ struct PlacementWaitScreen: View {
 
     if let generationID {
       do {
-        for try await event in store.events(generationID: generationID) {
+        for try await var event in store.events(generationID: generationID) {
+          event.clockOffset = store.clockOffset(run: generationID, measured: event.clockOffset)
           apply(event)
 
           guard await isWaiting() else {

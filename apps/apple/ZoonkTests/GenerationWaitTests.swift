@@ -20,6 +20,21 @@ final class GenerationWaitTests: XCTestCase {
     XCTAssertTrue(wait.isDone)
   }
 
+  /// Main's finding: a reconnect's own `Date` moved when the run began, and the time shown with it.
+  func testAReconnectsClockNeverMovesWhenTheRunBegan() {
+    let began = Date(timeIntervalSince1970: 1_760_000_000)
+    var wait = GenerationWait(kind: .curriculum)
+
+    wait.apply(
+      GenerationEvent(at: began, status: "started", step: "understandGoal", clockOffset: 0))
+    wait.apply(
+      GenerationEvent(
+        at: began.addingTimeInterval(20), status: "started", step: "buildSkillGraph",
+        clockOffset: 6))
+
+    XCTAssertEqual(wait.runStartedAt, began)
+  }
+
   /// Onboarding's plan wait and Today's wait for the first lessons both end once the plan is saved.
   func testAPlanIsReadyOnceItIsSavedWhileOutlinesGoOn() {
     for (kind, last) in [(GenerationWait.Kind.curriculum, "plan"), (.firstLesson, "day")] {

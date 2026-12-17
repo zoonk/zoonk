@@ -18,6 +18,7 @@ final class OnboardingStore {
   @ObservationIgnored private var onboardings: [String: Resource<GoalOnboarding>] = [:]
   @ObservationIgnored private var planLinks: [String: Resource<Components.Schemas.PlanLink>] = [:]
   @ObservationIgnored private var revealNexts: [String: Resource<GoalNext>] = [:]
+  @ObservationIgnored private var clockOffsets: [String: TimeInterval] = [:]
   /// What the learner answered or finished, which saves even when they leave while it's on its way.
   @ObservationIgnored private let saves: LearnerSaves
 
@@ -146,6 +147,17 @@ final class OnboardingStore {
     if isOutdated {
       card.invalidate()
     }
+  }
+
+  /// A run's clock offset as its first connection measured it: a later connection, or a wait drawn
+  /// again, never moves when the run began, so a wait's time ends when it first said.
+  func clockOffset(run: String, measured: TimeInterval?) -> TimeInterval? {
+    if let pinned = clockOffsets[run] {
+      return pinned
+    }
+
+    clockOffsets[run] = measured
+    return measured
   }
 
   func events(generationID: String, namespace: String? = nil) -> AsyncThrowingStream<
