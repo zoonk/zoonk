@@ -468,14 +468,13 @@ struct WritingStartWire: Decodable {
   let runId: String?
   let status: String
   let task: WritingStart.Task?
-  let unit: WritingPrompt.Unit?
 
   static func recode(_ payload: some Encodable) throws -> WritingStart {
     let wire: Self = try PracticeJSON.recode(payload)
 
     switch (wire.status, wire.admissionId, wire.runId, wire.returnsOn) {
     case ("ready", let id?, _, _): return .ready(admissionId: id)
-    case ("writing", _, let run?, _): return .writing(generationId: run, unit: wire.unit)
+    case ("writing", _, let run?, _): return .writing(generationId: run)
     case ("limitReached", _, _, let day?): return .limitReached(returnsOn: day, task: wire.task)
     default: throw APIError.unavailable
     }

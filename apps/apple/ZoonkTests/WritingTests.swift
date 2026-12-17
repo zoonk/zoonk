@@ -283,8 +283,8 @@ final class WritingResultDecodingTests: XCTestCase {
       try WritingStartWire.recode(Wire(status: "ready", admissionId: "a1")),
       .ready(admissionId: "a1"))
     XCTAssertEqual(
-      try WritingStartWire.recode(Wire(status: "writing", runId: "wrun_1", unit: "drill")),
-      .writing(generationId: "wrun_1", unit: .drill))
+      try WritingStartWire.recode(Wire(status: "writing", runId: "wrun_1")),
+      .writing(generationId: "wrun_1"))
     XCTAssertEqual(
       try WritingStartWire.recode(Wire(status: "limitReached", returnsOn: "2026-11-21")),
       .limitReached(returnsOn: "2026-11-21", task: nil))
@@ -307,7 +307,6 @@ final class WritingResultDecodingTests: XCTestCase {
     var admissionId: String?
     var runId: String?
     var returnsOn: String?
-    var unit: String?
   }
 }
 
@@ -662,7 +661,7 @@ final class WritingDraftTests: XCTestCase {
     "sessionId":"01a1fac7-1f46-7548-a88d-e54152b01cad","status":"active",\
     "writing":{"charactersPerLine":55,"criteria":[{"id":"c1","name":"Content","points":null}],\
     "keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,\
-    "points":30,"taskKey":"short","title":"Internal and external control","unit":"answer"}}
+    "points":30,"taskKey":"short","title":"Internal and external control"}}
     """
   }
 }
