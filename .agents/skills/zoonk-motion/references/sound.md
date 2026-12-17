@@ -10,7 +10,7 @@ One set of thirteen sounds, the same on web, iOS and Android, each with its hapt
 | `right`, `miss`     | A check lands; `miss` is softer than `right` and never scolds                                     |
 | `done`              | A task's Done screen, or a result's own page, opens                                               |
 | `mission`           | A mission's screen, the week's rings, or a tenth of Energy                                        |
-| `level`             | A level, a finished chapter or set, the next level                                                |
+| `level`             | A level, a finished block or stage, the next level                                                |
 | `fanfare`           | A milestone or a certificate                                                                      |
 | `theme`             | The Trickster's intro, on a fight the learner can start                                           |
 | `crack`, `knock`    | A hit on his shield; his block                                                                    |

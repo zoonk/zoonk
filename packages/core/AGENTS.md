@@ -14,7 +14,7 @@
 ## Reads, caching, and invalidation
 
 - How a read is cached (`"use cache"`, `"use cache: private"`), deduplicated within a request, kept fresh after a write and kept free of clocks and randomness: [caching and reads in core](../../.agents/guides/core-caching.md). Read it before adding or changing a read, a cache tag or a mutation's invalidation.
-- A page render, a prefetch or a read endpoint makes no write a crawler, link preview or prefetch could trigger, such as saving a rebuilt path, opening a goal's next set or creating a call because a page opened; the learner's POST makes those. Writes a request needs are fine on a GET (Better Auth's session refresh, rate limits, sign-in callbacks, the Stripe checkout return).
+- A page render, a prefetch or a read endpoint makes no write a crawler, link preview or prefetch could trigger, such as saving a rebuilt path, starting a goal's next stop or creating a call because a page opened; the learner's POST makes those. Writes a request needs are fine on a GET (Better Auth's session refresh, rate limits, sign-in callbacks, the Stripe checkout return).
 
 ## Admission
 
