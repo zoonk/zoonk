@@ -6,13 +6,11 @@ struct BuddyGoalStart<Header: View>: View {
   @Environment(\.tutorPlaces) private var places
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(\.stacksContent) private var isStacked
+  @Environment(LearnerSummaryStore.self) private var learner
 
   let name: String
   @Binding var goal: String
   @ViewBuilder var header: Header
-
-  @State private var isFocused = false
 
   var body: some View {
     ScrollView {
@@ -35,47 +33,31 @@ struct BuddyGoalStart<Header: View>: View {
     }
     .scrollDismissesKeyboard(.interactively)
     .bottomSafeAreaBar {
-      // The typed words share the button's line, and stay level with it as the field grows.
-      AccessibilityStack(alignment: .lastTextBaseline, spacing: 8, stackedSpacing: 0) {
-        // A long paste or a lone link goes to Start with the words, whole.
-        MaterialWords(
-          text: $goal, isFocused: $isFocused,
-          prompt: Text(
-            "What you want to learn", tableName: "Buddy", comment: "Placeholder of the goal field"
-          ),
-          label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
-          maxLines: isStacked ? 1 : 4,
-          paste: { router.carriesPaste($0, words: goal, onboarding: onboarding) },
-          onSubmit: start)
-
-        Button(action: start) {
-          Text(
-            "Build my plan", tableName: "Onboarding",
-            comment: "Sends the typed goal to start building a plan")
-        }
-        .buttonStyle(.mainAction)
-        .buttonSizing(isStacked ? .flexible : .automatic)
+      // Main's `GoalBox`, as on every screen where a goal is typed. A long paste or a lone link
+      // goes to Start with the words, whole.
+      let label = Text(
+        "I want to", tableName: "Onboarding",
+        comment: "The goal box's label, before the learner's words")
+      MaterialBox(
+        words: $goal, composer: nil, lead: label,
+        prompt: Text(GoalEntrySections.placeholder), label: label,
+        carries: { router.carriesPaste($0, words: goal, onboarding: onboarding) },
+        onSubmit: start
+      ) {
+        GoalEntrySubmit(words: goal, onSubmit: send)
+          .controlSize(.large)
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 8)
-      .inputPanel(isFocused: isFocused)
       .listRowEdges()
       .padding(.vertical, 8)
     }
   }
 
-  private var trimmedGoal: String {
-    goal.trimmingCharacters(in: .whitespacesAndNewlines)
+  private func start() {
+    router.submitGoal(goal, composer: nil, learner: learner, onboarding: onboarding, send: send)
   }
 
-  /// Pressed with nothing typed, it puts the caret in the words, as main's does.
-  private func start() {
-    guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: false) else {
-      isFocused = true
-      return
-    }
-
-    places.open(.sendGoal(trimmedGoal))
+  private func send(_ goal: String) {
+    places.open(.sendGoal(goal))
   }
 }
 
