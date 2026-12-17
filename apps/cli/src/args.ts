@@ -95,6 +95,18 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
+    "staff repair-language-plan-bands",
+    {
+      arguments: 0,
+      build: (_args, { apply }) => ({
+        apply: apply === true,
+        name: "repair",
+        path: "/staff/language-plan-bands-repair",
+      }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff repair-language-plan-sizes",
     { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],
