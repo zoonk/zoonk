@@ -143,9 +143,11 @@ struct LessonCompletionView: View {
         id: id)
   }
 
+  /// A plan that's ready needs no page of its own: as on main, the story's last screen has "See
+  /// plan". One still being built says so on the page after.
   private var hasLeads: Bool {
     (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
-      || planReveal != nil || guestEnding?.fit != nil || triedGoalID != nil
+      || planReveal?.planReady == false || guestEnding?.fit != nil || triedGoalID != nil
   }
 
   /// The page after the story when the lesson leads somewhere: its offers over the way on.
@@ -334,33 +336,22 @@ struct LessonCompletionView: View {
     completion.status == .saved ? completion.summary?.planReveal : nil
   }
 
-  /// Main's `LessonCompletionPlan`: what the goal's first lesson leads to before its plan was seen.
+  /// Main's `LessonCompletionPlan`: the plan lesson 1 leads to, while it's still being built.
   @ViewBuilder
   private var planRevealRow: some View {
-    if let planReveal {
+    if let planReveal, !planReveal.planReady {
       VStack(alignment: .leading, spacing: 8) {
         SectionLabel(
           Text("What’s next", tableName: "Player"))
 
-        ListRow(planRevealTitle(planReveal), description: Text(planReveal.goalTitle)) {
-          if planReveal.planReady {
-            StatusMark(status: .done)
-          } else {
-            Image(systemName: "map")
-          }
+        ListRow(
+          Text("Building your plan", tableName: "Player"),
+          description: Text(planReveal.goalTitle)
+        ) {
+          Image(systemName: "map")
         }
         .accessibilityElement(children: .combine)
       }
-    }
-  }
-
-  private func planRevealTitle(_ planReveal: PlanRevealLead) -> Text {
-    if planReveal.planReady {
-      Text(
-        "Your plan is ready", tableName: "Player")
-    } else {
-      Text(
-        "Building your plan", tableName: "Player")
     }
   }
 
