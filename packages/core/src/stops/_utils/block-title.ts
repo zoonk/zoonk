@@ -1,19 +1,25 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type PathItem } from "../../plans/path/path-item";
+import { type PathBlock } from "../../plans/path/path-stages";
 import { type PathFacts } from "./path-facts";
 
-/** What a block taught: its chapter, else its topic, else its first lesson. */
+/** The lesson a block is named by: its first one the learner didn't skip. */
+export function findShownLesson({ lessons }: PathBlock<PathItem>): PathItem | undefined {
+  return lessons.find((item) => item.status !== "skipped") ?? lessons[0];
+}
+
+/** A block is named by its chapter, or by its topic where lessons have no chapter yet. */
 export async function loadBlockTitle({
+  block,
   client,
   facts,
-  lessons,
 }: {
+  block: PathBlock<PathItem>;
   client: Pick<TransactionClient, "chapter">;
   facts: Pick<PathFacts, "graph">;
-  lessons: readonly PathItem[];
 }): Promise<string | null> {
-  const first = lessons.find((item) => item.status !== "skipped") ?? lessons[0];
+  const first = findShownLesson(block);
 
   const chapter = first?.chapterId
     ? await client.chapter.findUnique({ select: { title: true }, where: { id: first.chapterId } })

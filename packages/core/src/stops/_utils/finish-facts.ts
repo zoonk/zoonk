@@ -123,7 +123,7 @@ async function toBlockBeat({
         ? []
         : [{ kind: toStopKind({ facts, item: row }), status: OVER[row.status] }],
     ),
-    title: await loadBlockTitle({ client: tx, facts, lessons: place.block.lessons }),
+    title: await loadBlockTitle({ block: place.block, client: tx, facts }),
   };
 }
 
@@ -131,7 +131,7 @@ async function toWonStage({ facts, goal, place: { stage }, tx }: Ended) {
   const stages = listPathStages(facts.items).filter((other) => other.number !== null);
   const next = stages.find((_, index) => stages[index - 1]?.id === stage.id);
   const open = next?.blocks.find(({ lessons }) => lessons.some((item) => item.status === "todo"));
-  const title = open && (await loadBlockTitle({ client: tx, facts, lessons: open.lessons }));
+  const title = open && (await loadBlockTitle({ block: open, client: tx, facts }));
 
   return {
     brainPower: await sumBrainPower({ goalId: goal.id, items: stage.items, tx }),

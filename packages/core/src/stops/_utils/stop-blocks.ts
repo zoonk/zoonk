@@ -174,7 +174,7 @@ async function planPractice({
     goal.kind === "language"
       ? buildUnitPractice({ ...input, lessons })
       : buildBlockPractice({ facts, goal, now, readBlueprint, skillIds }),
-    loadBlockTitle({ client: prisma, facts, lessons: block.lessons }),
+    loadBlockTitle({ block, client: prisma, facts }),
   ]);
 
   return practice
