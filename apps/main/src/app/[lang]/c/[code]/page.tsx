@@ -166,15 +166,15 @@ async function CertificateClosing({ params }: Props) {
   const { code } = await params;
   const read = await readCertificate(code);
 
-  if (!read || read.owner) {
+  if (read?.owner) {
     return null;
   }
 
-  const { facts } = read;
+  const facts = read?.facts;
 
   const [t, course, goals] = await Promise.all([
     getExtracted("marketing"),
-    facts.courseId ? getPublicLibraryCourse({ courseId: facts.courseId }) : null,
+    facts?.courseId ? getPublicLibraryCourse({ courseId: facts.courseId }) : null,
     getExampleGoals(),
   ]);
 
@@ -184,8 +184,10 @@ async function CertificateClosing({ params }: Props) {
 
   return (
     <SiteClosing
-      example={facts.kind === "course" ? goals["learn-anything"] : goals["language-learning"]}
-      mood="proud"
+      example={
+        facts?.kind === "languageLevel" ? goals["language-learning"] : goals["learn-anything"]
+      }
+      mood={facts ? "proud" : "think"}
     />
   );
 }
@@ -199,6 +201,7 @@ export default function CertificatePage(props: Props) {
           <CertificateClosing {...props} />
         </Suspense>
       }
+      ownStart
     >
       <ClientMessagesProvider scope="learn">
         <MainLearnProvider>
