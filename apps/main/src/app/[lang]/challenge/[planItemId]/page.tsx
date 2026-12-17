@@ -4,7 +4,7 @@ import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
-import { readBlockSkip } from "@/lib/session/read-stop-skip";
+import { readStopSkip } from "@/lib/session/read-stop-skip";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
@@ -69,7 +69,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
   }
 
   const [skip, profile] = await Promise.all([
-    readBlockSkip(challenge.blockId),
+    readStopSkip((stop) => stop.planItemId === planItemId),
     getLearningProfile(),
   ]);
 

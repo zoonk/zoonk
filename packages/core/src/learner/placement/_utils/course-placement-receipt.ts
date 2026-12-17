@@ -8,33 +8,22 @@ export type PlacementReceipt = ReturnType<typeof makeReceipt>["receipt"];
 
 export async function storeFinishedResult({
   attempt,
-  attemptQuestions,
   current,
   finish,
   now,
   tx,
 }: {
   attempt: PlacementAttempt;
-  attemptQuestions: ReturnType<typeof readAttemptQuestions>;
   current: Goal;
   finish: PlacementReceipt["finish"];
   now: Date;
   tx: TransactionClient;
 }) {
-  const first = attempt.search.topics?.find(
-    (topic) => !attemptQuestions.startedPastSkillIds.includes(topic.id),
-  );
-
   await savePlacementAttempt({
     goal: current,
     record: {
       attempt: null,
-      result: {
-        attemptId: attempt.id,
-        chapter: first?.chapter ?? null,
-        finish,
-        finishedAt: now.toISOString(),
-      },
+      result: { attemptId: attempt.id, finish, finishedAt: now.toISOString() },
     },
     tx,
   });

@@ -28,7 +28,7 @@ struct CompletedLessonGroup: Equatable, Identifiable, Sendable {
 /// most first. The same whichever group is shown.
 struct CompletedLessonsFilter: Equatable, Sendable {
   enum Kind: String, Sendable {
-    case subjects, modules, phases
+    case subjects, modules
   }
 
   let groups: [CompletedLessonGroup]

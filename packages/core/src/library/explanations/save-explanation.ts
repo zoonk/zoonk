@@ -183,20 +183,17 @@ export async function linkExplanationToGoal({
   goalId,
   relatedQuestions,
   skill,
-  title,
 }: {
   courseId: string | null;
   goalId: string;
   relatedQuestions: string[];
   skill: { id: string; name: string };
-  title: string;
 }): Promise<void> {
   await createGoalPath({
     goalId,
     graph: {
-      phases: [{ milestone: null, name: title }],
       skills: [
-        { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+        { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
       ],
     },
   });

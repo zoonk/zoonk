@@ -27,8 +27,8 @@ async function setup(subjectIsDiscipline = false) {
   ]);
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Advanced"],
-    skills: [{ lessons: 2 }, { lessons: 1, phase: 1 }],
+    rounds: ["Basics", "Advanced"],
+    skills: [{ lessons: 2 }, { lessons: 1, round: 1 }],
   });
 
   const secret = await skillFixture({
@@ -46,14 +46,13 @@ async function setup(subjectIsDiscipline = false) {
   });
 
   const graph = {
-    phases: [...library.graph.phases, { milestone: null, name: "Acme review" }],
     skills: [
       // What a skill settles in the owner's question isn't the visitor's question.
       ...library.graph.skills.map((skill) => ({
         ...skill,
         goalConnection: "Settles Acme's review.",
       })),
-      { area: null, lessons: 2, name: secret.name, phase: 2, skillId: secret.id, weight: null },
+      { area: null, lessons: 2, name: secret.name, round: 2, skillId: secret.id, weight: null },
     ],
   };
 
@@ -82,11 +81,6 @@ describe("plan links", () => {
       outline: {
         goalKind: "learn",
         language: "en",
-        phases: [
-          { milestone: "Can do Basics", name: "Basics" },
-          { milestone: "Can do Advanced", name: "Advanced" },
-        ],
-        skillCount: 2,
         subject: { description: "How markets set prices", title: "How the stock market works" },
         targetLanguage: null,
       },
@@ -100,55 +94,25 @@ describe("plan links", () => {
     expect(text).not.toContain(secret.id);
   });
 
-  it("shows the published course length even when the plan counts more lessons across skills", async () => {
-    const [{ goal, plan }, { course, lessons }] = await Promise.all([
-      setup(),
-      catalogCourseFixture({ lessonCounts: [2] }),
-    ]);
-
-    await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: goal.id } });
-    mockSession(null);
-
-    await expect(getPathLink(plan.id)).resolves.toMatchObject({
-      outline: { estimatedMinutes: 8, lessons: 2 },
-    });
-
-    await prisma.lesson.update({
-      data: { estimatedMinutes: 9 },
-      where: { id: lessons[0]![0]!.id },
-    });
-
-    await expect(getPathLink(plan.id)).resolves.toMatchObject({
-      outline: { estimatedMinutes: 13, lessons: 2 },
-    });
-  });
-
-  it("keeps an unwritten course at zero instead of counting the plan's skills", async () => {
-    const { course, plan } = await setup();
-    await prisma.course.update({ data: { isPublished: true }, where: { id: course.id } });
-    mockSession(null);
-
-    await expect(getPathLink(plan.id)).resolves.toMatchObject({
-      outline: { estimatedMinutes: 0, lessons: 0 },
-    });
-  });
-
-  it("does not present the length of a single subject as the whole exam", async () => {
+  it("counts the lessons and the time of the stages it lists, whatever the course or exam has written", async () => {
     const [{ goal, plan }, { course }, exam] = await Promise.all([
       setup(),
-      catalogCourseFixture(),
+      catalogCourseFixture({ lessonCounts: [5] }),
       examBlueprintFixture({ visibility: "public" }),
     ]);
+
+    mockSession(null);
+    const outline = { estimatedMinutes: 12, lessons: 3, stages: [{ lessons: 3 }] };
+
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({ outline });
 
     await prisma.goal.update({
       data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: course.id },
       where: { id: goal.id },
     });
 
-    mockSession(null);
-
     await expect(getPathLink(plan.id)).resolves.toMatchObject({
-      outline: { estimatedMinutes: null, lessons: 3, subject: { title: exam.name } },
+      outline: { ...outline, subject: { title: exam.name } },
     });
   });
 
@@ -282,13 +246,7 @@ describe("plan links", () => {
 
     await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Trading Costs" }],
-        skills: plannedSkills([skill]),
-      },
-    });
+    await createGoalPath({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
     const input = { audience: "general", timeZone: "UTC" } as const;
     mockSession(owner.id);
@@ -370,30 +328,23 @@ describe("plan links", () => {
       visibility: "private",
     });
 
-    await Promise.all([
-      prisma.goal.update({
-        data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: null },
-        where: { id: goal.id },
-      }),
-      prisma.plan.update({
-        data: { phases: [{ kind: "foundations" }, { kind: "gaps" }, { kind: "finalStretch" }] },
-        where: { id: plan.id },
-      }),
-    ]);
+    await prisma.goal.update({
+      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: null },
+      where: { id: goal.id },
+    });
 
     const visitor = await userFixture();
     mockSession(visitor.id);
 
     const link = await getPathLink(plan.id);
 
-    // The link shows the curriculum's phases, never the owner's calendar stretches before the exam.
-    expect(link).toMatchObject({
-      outline: { estimatedMinutes: null, goalKind: "exam", lessons: 3, subject: null },
-    });
+    expect(link).toMatchObject({ outline: { goalKind: "exam", lessons: 3, subject: null } });
 
-    expect(link.status === "ready" && link.outline.phases).toStrictEqual([
-      { lessons: 2, milestone: "Can do Basics", name: "Basics" },
-      { lessons: 1, milestone: "Can do Advanced", name: "Advanced" },
+    expect(link.status === "ready" && link.outline.stages).toStrictEqual([
+      {
+        lessons: 3,
+        topics: [expect.objectContaining({ lessons: 2 }), expect.objectContaining({ lessons: 1 })],
+      },
     ]);
 
     expect(JSON.stringify(link)).not.toContain("Acme");

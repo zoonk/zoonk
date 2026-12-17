@@ -302,6 +302,16 @@ class FakePlanApi : PlanApi {
         return writeOutline()
     }
 
+    val addedBack = mutableListOf<String>()
+
+    override suspend fun addBack(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        key: String,
+    ) {
+        addedBack += key
+    }
+
     override suspend fun end(
         session: AuthenticatedSession,
         goalId: UUID,

@@ -1,6 +1,7 @@
 import { changeChapterLessonsSchema } from "@zoonk/core/plans/chapter-lessons-contract";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
@@ -40,7 +41,7 @@ export const planPaths = {
   "/goals/{goalId}/plan": {
     get: {
       description:
-        "The learning path by phase, including chapter progress, the next lesson, areas of study and changes awaiting a decision.",
+        "The learning path by stage, including chapter progress, what closes each block, what the learner skipped, the next lesson, areas of study and changes awaiting a decision.",
       operationId: "getGoalPlan",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -55,10 +56,30 @@ export const planPaths = {
       tags: ["Plans"],
     },
   },
+  "/goals/{goalId}/plan/additions": {
+    post: {
+      description:
+        "Brings back one row of the plan's `skipped`, or one lesson of a row: what the learner skipped, what a test found known, a subject or a basic left out. Its lessons go back to the chapter they came from. A key the plan no longer lists changes nothing.",
+      operationId: "addBackToPlan",
+      requestBody: {
+        content: { "application/json": { schema: planAdditionSchema } },
+        required: true,
+      },
+      requestParams: { path: goalPathParamsSchema },
+      responses: {
+        ...planErrors,
+        "204": { description: "It's back in the plan" },
+        "409": planChangedWhileSavingResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Add back what the plan left out",
+      tags: ["Plans"],
+    },
+  },
   "/goals/{goalId}/plan/changes": {
     post: {
       description:
-        "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next sets.",
+        "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next blocks.",
       operationId: "createPlanChange",
       requestBody: {
         content: { "application/json": { schema: pathChangeInputSchema } },

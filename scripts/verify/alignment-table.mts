@@ -128,21 +128,15 @@ const PIECES: Piece[] = [
       rows: "[data-slot=sidebar-item], a, button",
     },
   },
+  // The Plan's stages, those folded behind a finished run or the far count with those that aren't.
+  // No gap: a stage's row holds its open chapters under it.
   {
     name: "journey-path",
-    // No gap: a phase row holds its open chapters under it. No type: a word stands in a date's
-    // place on purpose ("Won", "Today", "Date to be confirmed").
     relations: ["label-start", "mark-axis", "end-edge", "line", "helper"],
     web: {
-      group: "[data-slot=journey-path-list], [data-slot=path-nested]",
-      parts: {
-        end: "svg.lucide-chevron-right, svg.lucide-bookmark, svg.lucide-ellipsis, [data-slot=fold-chevron]",
-        label: "[data-slot=path-row-words] > :first-child",
-        mark: "[data-slot=path-row-mark], [data-slot=status-mark]",
-        note: "[data-slot=path-row-words] > :not(:first-child)",
-        value: "[data-slot=path-row-value]",
-      },
-      rows: "[data-slot=path-row]",
+      group: "[data-slot=journey-path-list]",
+      parts: LIST_PARTS,
+      rows: "[data-slot=path-stage-row], [data-slot=path-fold-row]",
     },
   },
   // A top bar's buttons and text links that are actions share one type. The back link is its own

@@ -47,7 +47,6 @@ export function buildChapterLessons({
   /** The plan's items, in its order. */
   items: readonly ChapterItem[];
   lessons: readonly ChapterLessonRow[];
-  /** The active set's lessons, in the order they open. */
   activeLessonIds: readonly string[];
   studied: ReadonlySet<string>;
 }): ChapterView["lessons"] {

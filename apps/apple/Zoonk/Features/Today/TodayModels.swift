@@ -108,14 +108,12 @@ struct TodayView: Decodable, Equatable, Sendable {
   }
 
   var writtenLessonIDs: [String] {
-    guard case .set(let next) = next else { return [] }
-    return next.set.stops.compactMap(writtenLessonID)
+    next.stops.compactMap(writtenLessonID)
   }
 
-  /// The set's lessons being written now, which Today follows.
+  /// The next lessons being written now, which Today follows.
   var writingLessonIDs: [String] {
-    guard case .set(let next) = next else { return [] }
-    return next.set.stops.compactMap { $0.wait == .writing ? $0.lessonId : nil }
+    next.stops.compactMap { $0.wait == .writing ? $0.lessonId : nil }
   }
 }
 
@@ -170,4 +168,11 @@ struct LanguageTodayView: Decodable, Equatable, Sendable {
 
   let pronunciation: Pronunciation?
   let speaking: Speaking?
+}
+
+/// A lesson the learner skipped, which leaves the path for the Plan's "Skipped": one tap on Undo
+/// brings it back.
+struct SkippedLesson: Equatable {
+  let owner: AuthenticatedSession
+  let place: StopPlace
 }

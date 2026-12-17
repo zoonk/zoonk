@@ -7,7 +7,7 @@ import { handOverWritingStart } from "@/lib/essays/writing-start-handoff";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { LESSON_GENERATION_PARAM } from "@/lib/lessons/lesson-writing-href";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
-import { type GoalNext } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getUpNext } from "@zoonk/learn/session/set-stops";
 import { useCallback } from "react";

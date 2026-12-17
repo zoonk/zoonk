@@ -21,7 +21,7 @@ export const PATTERNS: readonly Pattern[] = [
       "Between the title and the main action: one sentence (20 words at most) and one line of facts (three at most). More becomes a step, or goes behind one Details link.",
       "A list row is a title and at most one short line. A result leads with one number or one sentence.",
       "A button is a verb the learner already knows, in one to three words: Start, Continue, Skip, Save, Try again.",
-      "A product term (plan, focus, phase, Brain Power) appears only on or after the screen that shows what it is.",
+      "A product term (plan, focus, stage, Brain Power) appears only on or after the screen that shows what it is.",
       "This budget is for the product's own screens. Marketing pages (the landing, the catalog, public course pages, pricing, the blog) are read by someone deciding whether to start, and follow their own standard: more text in order, one action repeated, no insider words.",
       "The full rules are in the `zoonk-design` skill: Words, Marketing pages and The first-glance test.",
     ],
@@ -143,7 +143,7 @@ export const PATTERNS: readonly Pattern[] = [
     follow: [
       "One big number per block (`BigQuantity`), its unit small and muted.",
       "Under it a meter of parts sized by what they measure (`MeterParts`): progress blue, the learner's place as a blue ring, a kind in its hue, the rest on the track.",
-      "A set's stops are equal parts (`SetMeter`), the same meter on Today and over a task: done filled, the next a ring that fills as it's answered, later ones on the track.",
+      "A stage's lessons are equal parts (`PathStageBar`), the same bar on Today and after a lesson, ending in what ends the stage: done filled, the next a ring that fills as it's answered, later ones on the track.",
       "At a task's end, under its title (`MomentHeader`), `MomentReadouts`: the score and the Brain Power earned (`BrainPowerReadout`, its violet number large and its words small).",
     ],
     id: "readouts",

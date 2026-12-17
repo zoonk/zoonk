@@ -185,6 +185,7 @@ fun narrowGoalChapter(): PathGoalChapter =
         """
         {"chapter":{"chapterId":"${chapterId(3)}","level":"beginner","position":3,"state":"current",
           "subject":{"key":"hematology","name":"Hematology"},"title":"Iron studies in heart failure"},
+         "closers":[],
          "counts":{"fading":0,"learning":1,"mastered":0,"new":2,"solid":0,"total":3},
          "goal":{"id":"$GOAL","kind":"learn","title":"Spot iron deficiency in heart failure","displayName":"Iron deficiency in heart failure"},
          "lessons":[${lesson(1, "What ferritin measures", "done", minutes = 4)},

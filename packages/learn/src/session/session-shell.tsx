@@ -12,7 +12,7 @@ import {
 import { TaskBody, TaskHeaderMiddle } from "../_components/task-layout";
 import { SessionFrame } from "./session-frame";
 
-/** The session's frame while what's next loads: what it holds depends on the learner's set. */
+/** The session's frame while what's next loads: what it holds depends on what comes next in the goal. */
 export function SessionShell({
   children,
   exitHref,

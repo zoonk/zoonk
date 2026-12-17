@@ -48,15 +48,11 @@ async function jeeGoal() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [
-        { milestone: null, name: "Foundations" },
-        { milestone: null, name: "Exam practice" },
-      ],
       skills: skills.map((skill, index) => ({
         area: null,
         lessons: 1,
         name: skill.name,
-        phase: index < 4 ? 0 : 1,
+        round: index < 4 ? 0 : 1,
         skillId: skill.id,
         weight: weights[index] ?? null,
       })),
@@ -91,15 +87,11 @@ describe(pickExamFormatSkills, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [
-              { milestone: null, name: "Chemistry" },
-              { milestone: null, name: "Physics" },
-            ],
             skills: skills.map((skill, index) => ({
               area: index < 4 ? "Chemistry" : "Physics",
               lessons: 1,
               name: skill.name,
-              phase: index < 4 ? 0 : 1,
+              round: index < 4 ? 0 : 1,
               skillId: skill.id,
               weight: 1,
             })),
@@ -139,14 +131,13 @@ describe(pickExamFormatSkills, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ milestone: null, name: "Basics" }],
             skills: skills
               .slice(0, 4)
               .map((skill, index) => ({
                 area: index < 3 ? "Quantitative" : "Verbal",
                 lessons: 1,
                 name: skill.name,
-                phase: 0,
+                round: 0,
                 skillId: skill.id,
                 weight: 10 - index,
               })),
@@ -193,14 +184,13 @@ describe(pickExamFormatSkills, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ milestone: null, name: "Basics" }],
             skills: skills
               .slice(0, 2)
               .map((skill, index) => ({
                 area: index === 0 ? "Verbal" : "Quantitative",
                 lessons: 1,
                 name: skill.name,
-                phase: 0,
+                round: 0,
                 skillId: skill.id,
                 weight: 1,
               })),

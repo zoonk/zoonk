@@ -134,11 +134,6 @@ data class MeterPart(
             val color: Color,
             val share: Float = 1f,
         ) : Fill
-
-        /** A plan's phase, [share] (0 to 1) of it done: at least a dot once any of it is. */
-        data class Phase(
-            val share: Float,
-        ) : Fill
     }
 }
 
@@ -238,14 +233,6 @@ private fun PartsCanvas(
                     if (filled > 0f) {
                         val filledLeft = if (rtl) left + width - filled else left
                         drawRoundRect(fill.color, Offset(filledLeft, 0f), Size(filled, size.height), radius)
-                    }
-                }
-
-                is MeterPart.Fill.Phase -> {
-                    drawRoundRect(track, Offset(left, 0f), partSize, radius)
-                    if (fill.share > 0f) {
-                        val done = (width * fill.share.coerceAtMost(1f)).coerceAtLeast(size.height).coerceAtMost(width)
-                        drawRoundRect(place, Offset(if (rtl) left + width - done else left, 0f), Size(done, size.height), radius)
                     }
                 }
             }

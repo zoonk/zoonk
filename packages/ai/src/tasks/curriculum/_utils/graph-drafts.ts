@@ -16,7 +16,7 @@ type DraftParams = BoundedPathParams &
   };
 
 /**
- * Normalization repairs these, but evals still report them as the model's flaws. A name or title is
+ * Normalization repairs these, but evals still report them as the model's flaws. A skill name or description is
  * plain text, so what Markdown normalization leaves (a tag like `<p>`) shows as written.
  */
 const REPAIRED_CODES: ReadonlySet<SkillGraphProblem["code"]> = new Set([
@@ -29,7 +29,7 @@ const REPAIRED_CODES: ReadonlySet<SkillGraphProblem["code"]> = new Set([
 
 /** The graph is never failed for what code repaired (`repaired`), but evals report it. */
 export function normalizeDraft({ params, raw }: { params: DraftParams; raw: RawSkillGraph }) {
-  const repaired = findSkillGraphProblems({ exam: false, phases: raw.phases, skills: raw.skills });
+  const repaired = findSkillGraphProblems({ exam: false, skills: raw.skills });
 
   const skills = writesExamExtras(params) ? raw.skills : raw.skills.filter((skill) => !skill.extra);
 
@@ -42,14 +42,12 @@ export function normalizeDraft({ params, raw }: { params: DraftParams; raw: RawS
 type GraphDraft = ReturnType<typeof normalizeDraft>;
 
 /**
- * Targets the prompt sets, not worth a new draft: how deep or textbook-ordered prerequisites run, a
- * skill beyond the notice ranked before the notice's (the planner ranks it after), and one phase's
- * name would each cost a whole new graph. Evals still count them.
+ * Targets the prompt sets, not worth a new draft: how deep or textbook-ordered prerequisites run, or
+ * a skill beyond the notice ranked before the notice's (the planner ranks it after).
  */
 const KEPT_CODES: ReadonlySet<SkillGraphProblem["code"]> = new Set([
   "deepChain",
   "offNoticeFirst",
-  "repeatedPhaseName",
   "textbookChain",
 ]);
 
@@ -63,7 +61,6 @@ export function findRedraftProblems({
   return findSkillGraphProblems({
     courseLevel: getGraphCourseLevel(params),
     exam: params.goalKind === "exam",
-    phases: data.phases,
     skills: data.skills,
   }).filter((problem) => !KEPT_CODES.has(problem.code) && !REPAIRED_CODES.has(problem.code));
 }

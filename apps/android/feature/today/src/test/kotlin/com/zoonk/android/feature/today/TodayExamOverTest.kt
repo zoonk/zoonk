@@ -233,6 +233,6 @@ class TodayExamOverTest {
         val EXAM_OVER: Today = todayResponse("mock-next")
 
         /** Today after an answer saved: the plan goes on. */
-        val AFTER_ANSWER: Today = todayResponse("mid-set")
+        val AFTER_ANSWER: Today = todayResponse("mid-block")
     }
 }

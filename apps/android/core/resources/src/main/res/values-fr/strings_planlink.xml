@@ -5,7 +5,6 @@
   "planlink_failed": "e69375f7620ce51f0efda181110cc31a27a7979b25cfb3883ac8e2050a95fbb9",
   "planlink_make_it_yours": "eeb00dd85c1a8f9a3e3c8e223ede0a011f67c2e2b3f173acb978cec14872451e",
   "planlink_make_room": "dcf8eb05ac0cd81f8d2bf20c223c736efd399e2e66e2ac721e224c85494301f0",
-  "planlink_phases": "1066b418f2c9513346aca7764d459c12d0d63324a6d682498276366e2a0fb6d1",
   "planlink_signed_out": "314097abc8287046df82641cdc8884dfbc2ecb24cbf740448b349a97ae15fe08",
   "planlink_start": "87f13c2a578273b650c8cecda0b8e276348496073f4c1c18f9abe730ac98bc52",
   "planlink_study_plan": "634c0c0d3e44b08d1ba155d8eb596cc2de64592b261b31a4e9bc94eddbc80459",
@@ -24,11 +23,6 @@
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">Nous préparons ton propre plan d’étude pour le même objectif, en partant de ce que tu connais déjà. Commence gratuitement, sans compte.</string>
     <string name="planlink_failed">Ça n’a pas marché. Réessaie dans un instant.</string>
-    <plurals name="planlink_phases">
-        <item quantity="one">%d phase</item>
-        <item quantity="many">%d phases</item>
-        <item quantity="other">%d phases</item>
-    </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">Contenu du plan</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

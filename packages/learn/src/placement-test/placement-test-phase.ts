@@ -20,11 +20,11 @@ export type PlacementQuestionPhase = {
 type Finished = Extract<PlacementFinishOutcome, { status: "finished" }>;
 
 /**
- * Where the test starts the learner. `course` draws the course's line and is null when the result
+ * Where the test starts the learner. `course` draws the course's bar and is null when the result
  * exists before the plan does; `changeId` is null when nothing was skipped, so there is no Undo.
  * `saved`: a past test's result opened from the Plan, whose main action only goes back.
  */
-export type PlacementResultPhase = Pick<PlacementResult, "chapter" | "course" | "nextLesson"> & {
+export type PlacementResultPhase = Pick<PlacementResult, "course" | "nextLesson" | "stage"> & {
   attemptId: string;
   changeId: string | null;
   heldUntilTomorrow: boolean;
@@ -98,12 +98,12 @@ function toResultPhase({
   return {
     attemptId: result.attemptId,
     changeId: result.lessonsSkipped > 0 ? (changeId ?? null) : null,
-    chapter: result.chapter,
     course: result.course,
     heldUntilTomorrow,
     kind: "result",
     lessonsSkipped: result.lessonsSkipped,
     nextLesson: result.nextLesson,
+    stage: result.stage,
   };
 }
 
@@ -239,11 +239,11 @@ export function toFinishedPhase({
   return {
     attemptId,
     changeId: finished.lessonsSkipped > 0 ? finished.changeId : null,
-    chapter: null,
     course: null,
     heldUntilTomorrow,
     kind: "result",
     lessonsSkipped: finished.lessonsSkipped,
     nextLesson: null,
+    stage: null,
   };
 }

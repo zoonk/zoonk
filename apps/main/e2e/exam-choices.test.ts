@@ -71,7 +71,7 @@ async function createChoiceGoal(userId: string) {
     userId,
   });
 
-  await planFixture({ goalId: goal.id, phases: [] });
+  await planFixture({ goalId: goal.id });
   return goal;
 }
 

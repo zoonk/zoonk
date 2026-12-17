@@ -14,7 +14,7 @@ import {
   type ConversationScenario,
   conversationScenarioSchema,
 } from "../../language/conversations/conversation-contract";
-import { getCheckpointMinutes } from "../../language/conversations/conversation-rules";
+import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { type BlockCheckpoint } from "../../sessions/block-payload";
 import { type ChallengeCall } from "../challenge-contract";
 import { type OwnedChallenge } from "./owned-challenge";
@@ -90,10 +90,10 @@ export async function loadChallengeCall({
     return opened;
   }
 
-  const chapterId = checkpoint?.unitCall?.chapterId ?? checkpoint?.chapterId;
+  const chapterId = checkpoint?.unitCall?.chapterId ?? checkpoint?.chapterId ?? item.chapterId;
 
   const [unit, level] = await Promise.all([
-    findCheckpointUnit({ chapterId, goal, planItemId: item.id }),
+    findCheckpointUnit({ chapterId, goal }),
     checkpoint?.callLevel ?? getSpeakingLevel({ goal, targetLanguage, userId }),
   ]);
 
@@ -109,7 +109,7 @@ export async function loadChallengeCall({
     ...(chapterId && scenario && { characterName: scenario.character.name }),
     goals: toGoals(scenario),
     level,
-    minutes: checkpoint?.unitCall?.minutes ?? getCheckpointMinutes(level),
+    minutes: checkpoint?.unitCall?.minutes ?? getUnitCallMinutes(level),
     targetLanguage,
     ...describeUnit(unit, scenario),
   };

@@ -10,8 +10,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
-import { pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
+import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
+import { loadGoalNext } from "../../stops/_utils/goal-agenda";
 import { loadGoalMissions, loadMissionDocument } from "./goal-missions";
 import { settleMissions } from "./settle-missions";
 
@@ -21,8 +21,8 @@ const TODAY = new Date("2026-12-10T00:00:00Z");
 const TOMORROW = new Date("2026-12-11T00:00:00Z");
 
 async function learner() {
-  const fixture = await setGoalFixture({
-    chapters: [{ lessons: 3, title: "Share prices" }],
+  const fixture = await pathGoalFixture({
+    chapters: [{ lessons: 9, title: "Share prices" }],
     goal: { timezone: TIME_ZONE },
   });
 
@@ -62,8 +62,8 @@ async function learner() {
 async function readNext(goal: Goal) {
   const next = await loadGoalNext({ goal, now: new Date() });
 
-  if (next?.status !== "set") {
-    throw new Error("Expected the goal's next set");
+  if (next?.status !== "study") {
+    throw new Error("Expected the goal's next block");
   }
 
   return next;

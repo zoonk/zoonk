@@ -1,6 +1,6 @@
 "use client";
 
-import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
+import { type NextLevelOffer } from "@zoonk/core/goals/next-level-offer-contract";
 import { LibraryIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -15,7 +15,7 @@ import {
 
 type CourseLink = Extract<NextLevelOffer, { kind: "related" }>["courses"][number];
 
-export function getOfferedCourses(offer: NextLevelOffer | null): CourseLink[] {
+function getOfferedCourses(offer: NextLevelOffer | null): CourseLink[] {
   if (offer?.kind === "related") {
     return offer.courses;
   }

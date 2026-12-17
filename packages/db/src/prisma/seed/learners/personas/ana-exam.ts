@@ -17,7 +17,6 @@ function lastSunday(now: Date): number {
 }
 
 /** Unnamed, since apps name an exam's windows by kind. */
-const EXAM_PHASES = [{ name: "" }, { name: "" }, { name: "" }, { name: "" }];
 
 const anaAttempts: SeedAttempt[] = [
   {
@@ -361,16 +360,15 @@ function anaGoal({ edition, now }: { edition: EnemEdition; now: Date }): SeedGoa
       focusAreas: [ENEM_AREAS.sciences],
       graph: anaGraph,
       items: [
-        { day: -13, kind: "lesson", lesson: "what-a-percent-is", phase: 0, status: "done" },
-        { day: -12, kind: "lesson", lesson: "main-idea", phase: 0, status: "done" },
-        { day: -10, kind: "lesson", lesson: "first-republic", phase: 0, status: "done" },
-        { day: -8, kind: "lesson", lesson: "rule-of-three", phase: 0, status: "done" },
-        { day: 0, kind: "lesson", lesson: "percent-discount", phase: 0, status: "todo" },
-        { day: 1, kind: "lesson", lesson: "raise-then-discount", phase: 0, status: "todo" },
-        { day: 2, kind: "lesson", lesson: "food-chain-energy", phase: 0, status: "todo" },
-        { day: 3, kind: "lesson", lesson: "ohms-law", phase: 0, status: "todo" },
+        { day: -13, kind: "lesson", lesson: "what-a-percent-is", round: 0, status: "done" },
+        { day: -12, kind: "lesson", lesson: "main-idea", round: 0, status: "done" },
+        { day: -10, kind: "lesson", lesson: "first-republic", round: 0, status: "done" },
+        { day: -8, kind: "lesson", lesson: "rule-of-three", round: 0, status: "done" },
+        { day: 0, kind: "lesson", lesson: "percent-discount", round: 0, status: "todo" },
+        { day: 1, kind: "lesson", lesson: "raise-then-discount", round: 0, status: "todo" },
+        { day: 2, kind: "lesson", lesson: "food-chain-energy", round: 0, status: "todo" },
+        { day: 3, kind: "lesson", lesson: "ohms-law", round: 0, status: "todo" },
       ],
-      phases: EXAM_PHASES,
     },
     prompt: t(
       `I want to get into med school at a federal university, so I’m taking the ENEM in ${edition.year}`,

@@ -21,7 +21,7 @@ describe("mistake notebook and practice availability", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 
@@ -103,7 +103,7 @@ describe("mistake notebook and practice availability", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-13T02:30:00Z"));
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
-    const { goal, skills, items } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const { goal, skills, items } = await learnerGoalFixture({ rounds: [1], userId: user.id });
     await prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } });
     mockSession(user.id);
 
@@ -151,7 +151,7 @@ describe("mistake notebook and practice availability", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 

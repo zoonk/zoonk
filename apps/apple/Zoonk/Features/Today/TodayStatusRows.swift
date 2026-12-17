@@ -23,6 +23,8 @@ struct TodayStatusSection<Lead: View>: View {
   let busy: TodayGoalView.Tap?
   let failed: TodayGoalView.Tap?
   let uploadDismissed: Bool
+  /// Beside the block on a wide screen, the missions and the week are drawn in full.
+  var isBeside = false
   let openMission: (StudyMission) -> Void
   @ViewBuilder let lead: Lead
 
@@ -32,6 +34,20 @@ struct TodayStatusSection<Lead: View>: View {
   @AccessibilityFocusState private var voiceOver: Row?
 
   var body: some View {
+    Group {
+      sections
+    }
+    .onChange(of: uploadDismissed) { _, dismissed in
+      guard dismissed, !isCovered else { return }
+      let first: Row =
+        view.allowance?.shown("lessonStart") != nil
+        ? .allowance : view.missions.isEmpty ? .week : .missions
+      keyboard = first
+      voiceOver = first
+    }
+  }
+
+  @ViewBuilder private var sections: some View {
     PageSection {
       lead
 
@@ -46,7 +62,7 @@ struct TodayStatusSection<Lead: View>: View {
         .accessibilityFocused($voiceOver, equals: .allowance)
       }
 
-      if !view.missions.isEmpty {
+      if !view.missions.isEmpty, !isBeside {
         MissionsRow(
           missions: view.missions, isOpen: $disclosures.missions, busy: mission(busy),
           startsEnabled: busy == nil,
@@ -58,23 +74,38 @@ struct TodayStatusSection<Lead: View>: View {
         .accessibilityFocused($voiceOver, equals: .missions)
       }
 
-      WeekRow(week: view.week, isOpen: $disclosures.week, onDismiss: finishSheet) {
-        TodayWeekSheet(week: view.week) {
-          close(\.week, then: .open(.logbook))
+      if !isBeside {
+        WeekRow(week: view.week, isOpen: $disclosures.week, onDismiss: finishSheet) {
+          weekSheet
         }
+        .focused($keyboard, equals: .week)
+        .accessibilityFocused($voiceOver, equals: .week)
       }
-      .focused($keyboard, equals: .week)
-      .accessibilityFocused($voiceOver, equals: .week)
     } header: {
       EmptyView()
     }
-    .onChange(of: uploadDismissed) { _, dismissed in
-      guard dismissed, !isCovered else { return }
-      let first: Row =
-        view.allowance?.shown("lessonStart") != nil
-        ? .allowance : view.missions.isEmpty ? .week : .missions
-      keyboard = first
-      voiceOver = first
+
+    if isBeside {
+      if !view.missions.isEmpty {
+        TodayMissionsSection(
+          missions: view.missions, busy: mission(busy), startsEnabled: busy == nil,
+          failed: mission(failed), open: openMission
+        )
+        .focused($keyboard, equals: .missions)
+        .accessibilityFocused($voiceOver, equals: .missions)
+      }
+
+      WeekSection(week: view.week, isOpen: $disclosures.week, onDismiss: finishSheet) {
+        weekSheet
+      }
+      .focused($keyboard, equals: .week)
+      .accessibilityFocused($voiceOver, equals: .week)
+    }
+  }
+
+  private var weekSheet: some View {
+    TodayWeekSheet(week: view.week) {
+      close(\.week, then: .open(.logbook))
     }
   }
 
@@ -101,6 +132,53 @@ struct TodayStatusSection<Lead: View>: View {
       router.open(route)
     case .subscribe:
       router.present(.subscription)
+    }
+  }
+}
+
+/// Main's `MissionsSection`: the day's missions in full, where there's room for them.
+private struct TodayMissionsSection: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+  @ScaledMetric(relativeTo: .body) private var faceSize = 20.0
+
+  let missions: [StudyMission]
+  let busy: StudyMission.Kind?
+  let startsEnabled: Bool
+  let failed: StudyMission.Kind?
+  let open: (StudyMission) -> Void
+
+  var body: some View {
+    Section {
+      ForEach(missions, id: \.kind) { mission in
+        MissionRow(
+          mission: mission, buddyName: learner.buddyDisplayName, isBusy: busy == mission.kind,
+          failed: failed == mission.kind
+        ) {
+          open(mission)
+        }
+        .disabled(
+          !startsEnabled && busy != mission.kind && mission.opens?.stop != nil && !mission.isDone)
+      }
+    } header: {
+      HStack(alignment: .firstTextBaseline) {
+        Label {
+          Text("Missions", tableName: "Today", comment: "Today's row of the day's missions")
+        } icon: {
+          BuddyCharacter(
+            look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
+          )
+          .frame(width: faceSize, height: faceSize)
+          .accessibilityHidden(true)
+        }
+        .labelStyle(.titleAndIcon)
+        .sectionTitleStyle()
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        Text("\(missions.count(where: \.isDone)) of \(missions.count)", tableName: "DesignSystem")
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+      }
+      .textCase(nil)
     }
   }
 }

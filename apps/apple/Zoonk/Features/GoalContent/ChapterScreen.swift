@@ -154,7 +154,8 @@ private struct ChapterContent: View {
   private var lessonsSection: some View {
     if !lessons.isEmpty {
       LessonListSection(
-        lessons: lessons, showsLeftOut: $showsLeftOut, change: chapter.lessonChange,
+        lessons: lessons, closers: chapter.closers, showsLeftOut: $showsLeftOut,
+        change: chapter.lessonChange,
         goalId: goal.id, chapterId: chapter.chapter.chapterId, changing: changingLessons)
     }
   }

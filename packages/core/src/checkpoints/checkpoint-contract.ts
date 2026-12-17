@@ -9,8 +9,6 @@ import { type CheckpointReward } from "./checkpoint-reward";
 
 export type CheckpointQuestion = StudyBlockQuestion;
 
-export type CheckpointPhase = { index: number; name: string };
-
 export type DuelDecision = "lost" | "won";
 
 export function getDuelDecision({
@@ -49,9 +47,7 @@ export type CheckpointView = Pick<
   /** This attempt ended neutrally because none of its remaining questions could be asked. */
   endedWithoutQuestions?: boolean;
   checklist: ExamDayChecklistItem[];
-  nextPhase: CheckpointPhase | null;
   passMark: number;
-  phase: CheckpointPhase | null;
   planItemId: string | null;
   questions: CheckpointQuestion[];
   reinforcementLessons: number;
@@ -67,6 +63,7 @@ export type CheckpointView = Pick<
   retry: "open" | "passed" | null;
   reward: CheckpointReward;
   sessionId: string;
+  stage: number | null;
   status: StudySessionBlock["status"];
   title: string | null;
   trueFalseLabels: TrueFalseLabels;

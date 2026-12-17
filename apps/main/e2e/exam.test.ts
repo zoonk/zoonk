@@ -49,7 +49,7 @@ test.describe("Exam goal", () => {
 
     await asPersona(browser, { persona: "exam", state: "mock-ready" }, async ({ page, user }) => {
       await page.goto("/today");
-      await page.getByRole("link", { name: "View test" }).click();
+      await page.getByRole("link", { exact: true, name: "Start" }).click();
 
       const start = page.getByRole("button", { exact: true, name: "Start" });
       const timer = page.getByRole("timer", { name: "Time left" });

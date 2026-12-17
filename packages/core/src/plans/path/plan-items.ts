@@ -8,13 +8,9 @@ export type ExistingPlanItem = {
   kind: PlanItemKind;
   lessonId: string | null;
   lessons?: number | null;
-  phase: number;
   position: number;
   skillId: string | null;
+  stage: number | null;
   status: PlanItemStatus;
   titleSnapshot: string;
 };
-
-export function getUnitCallKey(chapterId: string): string {
-  return `call:${chapterId}`;
-}

@@ -62,7 +62,7 @@ export function withTopicPart({
   request: string;
 }): FocusOperation {
   const { graph } = context.state;
-  const areas = new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })));
+  const areas = new Set(graph.skills.map((skill) => getSkillArea(skill)));
   const [area] = operation.areas;
 
   if (areas.size !== 1 || !area || !areas.has(area) || (operation.parts ?? []).length > 0) {

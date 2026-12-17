@@ -1,0 +1,185 @@
+import "server-only";
+import { trackPlanEdited } from "../analytics/track-plan-edited";
+import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
+import { type OwnedPlan, findOwnedPlan } from "./_utils/owned-plan";
+import { type PlanContext } from "./_utils/plan-context";
+import { readPathItem } from "./path/build-path";
+import { commitPath } from "./path/commit-path";
+import { computePath, hasSavedPath } from "./path/compute-path";
+import { applyPathEdit } from "./path/edit-path";
+import { loadSkippedEntries } from "./path/load-skipped-entries";
+import { type PlanState } from "./path/plan-state";
+import { type AddBack } from "./path/skipped-rows";
+import { withPlanRetry } from "./plan-conflict";
+import { type PlanOperation } from "./plan-contract";
+import { refreshGoalPath } from "./refresh-goal-path";
+
+type AddBackResult = { status: "applied" | "conflict" | "notFound" | "unauthorized" };
+
+async function findAddBack({
+  context,
+  key,
+}: {
+  context: PlanContext;
+  key: string;
+}): Promise<AddBack | null> {
+  const { goal, state } = context;
+  const items = context.items.flatMap((item) => readPathItem(item) ?? []);
+  const { graph, settings } = state;
+  const entries = await loadSkippedEntries({ goal, graph, items, settings });
+  const row = entries.find((entry) => entry.row.key === key);
+
+  if (row) {
+    return row.addBack;
+  }
+
+  const grouped = entries.some((entry) => entry.row.items.some((item) => item.key === key));
+  return grouped ? { itemKeys: [key], kind: "items" } : null;
+}
+
+/** Keeps lessons on the path that its own rules leave out, such as ones below the learner's level. */
+function includeLessons({
+  lessons,
+  state,
+}: {
+  lessons: readonly { chapterId: string; lessonId: string }[];
+  state: PlanState;
+}): PlanState {
+  const added = Map.groupBy(lessons, (lesson) => lesson.chapterId);
+  const choices = state.settings.chapterLessons ?? [];
+
+  const included = [...added].map(([chapterId, rows]) => {
+    const before = choices.find((choice) => choice.chapterId === chapterId && choice.included);
+
+    return {
+      chapterId,
+      included: true,
+      lessonIds: [
+        ...new Set([...(before?.lessonIds ?? []), ...rows.map(({ lessonId }) => lessonId)]),
+      ],
+    };
+  });
+
+  return {
+    ...state,
+    settings: {
+      ...state.settings,
+      chapterLessons: [...choices.filter((choice) => !added.has(choice.chapterId)), ...included],
+    },
+  };
+}
+
+async function addItemsBack({
+  context,
+  itemKeys,
+}: {
+  context: PlanContext;
+  itemKeys: readonly string[];
+}): Promise<void> {
+  const keys = new Set(itemKeys);
+
+  const left = context.items.filter((item) => keys.has(readPathItem(item)?.key ?? ""));
+  const ids = new Set(left.map((item) => item.id));
+
+  const items = context.items.map((item) =>
+    ids.has(item.id) ? { ...item, completedAt: null, status: "todo" as const } : item,
+  );
+
+  const restored = { ...context, items };
+  const planned = await computePath({ context: restored });
+  const onPath = new Set(planned.built.items.map((item) => item.lessonId));
+
+  const leftOut = left.flatMap(({ chapterId, lessonId }) =>
+    chapterId && lessonId && !onPath.has(lessonId) ? [{ chapterId, lessonId }] : [],
+  );
+
+  const computed =
+    leftOut.length > 0
+      ? await computePath({
+          context: restored,
+          state: includeLessons({ lessons: leftOut, state: context.state }),
+        })
+      : planned;
+
+  const { id: goalId, userId } = context.goal;
+
+  await commitPath({
+    computed,
+    context,
+    extraWrites: (tx) => oweGoalLessons({ db: tx, goalId, userId }),
+  });
+
+  trackPlanEdited({ changeKind: "addBack", goalId, userId });
+}
+
+function toOperation(addBack: Exclude<AddBack, { kind: "items" }>): PlanOperation {
+  switch (addBack.kind) {
+    case "area":
+      return { areas: [addBack.area], kind: "restoreAreas" };
+    case "base":
+      return {
+        choices: [{ choice: "essential", skillId: addBack.skillId }],
+        kind: "setBaseChoices",
+      };
+    case "basics":
+      return { areas: [addBack.area], kind: "setAreaStart", start: "basics" };
+    default:
+      return addBack satisfies never;
+  }
+}
+
+async function applyAddBack({
+  addBack,
+  context,
+}: {
+  addBack: AddBack;
+  context: PlanContext;
+}): Promise<AddBackResult> {
+  if (addBack.kind === "items") {
+    await addItemsBack({ context, itemKeys: addBack.itemKeys });
+    return { status: "applied" };
+  }
+
+  const { status } = await applyPathEdit({ context, operations: [toOperation(addBack)] });
+
+  if (status === "notFound") {
+    return { status };
+  }
+
+  return { status: status === "invalid" ? "conflict" : "applied" };
+}
+
+async function findSavedPlan(goalId: string): Promise<OwnedPlan> {
+  const owned = await findOwnedPlan({ goalId });
+
+  if (owned.status !== "ready" || hasSavedPath(owned.context.plan.inputsKey)) {
+    return owned;
+  }
+
+  await refreshGoalPath({ goalId });
+  return findOwnedPlan({ goalId });
+}
+
+/**
+ * Brings back one row of what the signed-in learner's plan leaves out, or one lesson of it. A key
+ * that is no longer left out changes nothing, so the same request twice adds it once.
+ */
+export async function addBackToPlan({
+  goalId,
+  key,
+}: {
+  goalId: string;
+  key: string;
+}): Promise<AddBackResult> {
+  return withPlanRetry(async () => {
+    const owned = await findSavedPlan(goalId);
+
+    if (owned.status !== "ready") {
+      return owned;
+    }
+
+    const { context } = owned;
+    const addBack = await findAddBack({ context, key });
+    return addBack ? applyAddBack({ addBack, context }) : { status: "applied" };
+  });
+}

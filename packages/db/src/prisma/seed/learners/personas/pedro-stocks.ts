@@ -126,20 +126,14 @@ export const pedroStocks: SeedLearner = {
     kind: "learn",
     plan: {
       items: [
-        { day: -5, kind: "lesson", lesson: "own-a-share", phase: 0, status: "done" },
-        { day: -3, kind: "lesson", lesson: "why-companies-sell", phase: 0, status: "done" },
-        { day: -1, kind: "lesson", lesson: "dividends", phase: 0, status: "done" },
-        { day: 0, kind: "lesson", lesson: "where-price-comes-from", phase: 1, status: "todo" },
-        { day: 1, kind: "lesson", lesson: "brokers-exchanges", phase: 1, status: "todo" },
-        { day: 3, kind: "lesson", lesson: "indexes", phase: 1, status: "todo" },
-        { chapter: "why-prices-move", kind: "chapter", phase: 2, status: "todo" },
-        { chapter: "long-run", kind: "chapter", phase: 3, status: "todo" },
-      ],
-      phases: [
-        { name: t("What a share is", "O que é uma ação") },
-        { name: t("How trading works", "Como funcionam as negociações") },
-        { name: t("Why prices move", "Por que os preços se mexem") },
-        { name: t("Investing for the long run", "Investir no longo prazo") },
+        { day: -5, kind: "lesson", lesson: "own-a-share", round: 0, status: "done" },
+        { day: -3, kind: "lesson", lesson: "why-companies-sell", round: 0, status: "done" },
+        { day: -1, kind: "lesson", lesson: "dividends", round: 0, status: "done" },
+        { day: 0, kind: "lesson", lesson: "where-price-comes-from", round: 1, status: "todo" },
+        { day: 1, kind: "lesson", lesson: "brokers-exchanges", round: 1, status: "todo" },
+        { day: 3, kind: "lesson", lesson: "indexes", round: 1, status: "todo" },
+        { chapter: "why-prices-move", kind: "chapter", round: 2, status: "todo" },
+        { chapter: "long-run", kind: "chapter", round: 3, status: "todo" },
       ],
     },
     prompt: t(

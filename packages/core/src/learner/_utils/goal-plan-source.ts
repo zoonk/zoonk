@@ -3,15 +3,10 @@ import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 
 export type PlanItemRow = Pick<
   PlanItem,
-  "chapterId" | "id" | "kind" | "lessonId" | "phase" | "skillId" | "status" | "titleSnapshot"
+  "chapterId" | "id" | "kind" | "lessonId" | "skillId" | "status" | "titleSnapshot"
 >;
 
-export type GoalPlanSource = {
-  graph: unknown;
-  items: PlanItemRow[];
-  phases: unknown;
-  settings: unknown;
-};
+export type GoalPlanSource = { graph: unknown; items: PlanItemRow[]; settings: unknown };
 
 export function loadSavedGoalPlanSource(
   goalId: string,
@@ -27,13 +22,11 @@ export function loadSavedGoalPlanSource(
           id: true,
           kind: true,
           lessonId: true,
-          phase: true,
           skillId: true,
           status: true,
           titleSnapshot: true,
         },
       },
-      phases: true,
       settings: true,
     },
     where: { goalId },

@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { revalidateTag } from "next/cache";
@@ -22,7 +22,6 @@ import { recordTestOutChange } from "../record-test-out-change";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
 import { previewPathChange, proposePathChange } from "./edit-path";
-import { getItemKey } from "./path-item";
 
 describe("path content changes", () => {
   it("previews lesson counts without a write, saves a content choice, and undoes it to a path", async () => {
@@ -44,7 +43,7 @@ describe("path content changes", () => {
       throw new Error("The persona has no topic to adjust.");
     }
 
-    const area = getSkillArea({ graph, skill });
+    const area = getSkillArea(skill);
     const input = { operations: [{ areas: [area], kind: "reduceAreas" as const }] };
 
     const quote = await countDatabaseStatements(() => previewPathChange({ goalId, input }));
@@ -106,7 +105,7 @@ describe("path content changes", () => {
       where: { goalId },
     });
 
-    expect(restored.inputsKey).toMatch(/^path:/u);
+    expect(restored.inputsKey).toMatch(/^stages:/u);
     expect(restored.settings).toMatchObject({ reducedAreas: [] });
 
     await flushDeferred();
@@ -305,68 +304,20 @@ describe("path content changes", () => {
     ).resolves.toMatchObject({ change: { status: "proposed" }, status: "updated" });
   });
 
-  it("returns a tested-out lesson to its place in an open set when undo restores it", async () => {
+  it("returns a tested-out lesson to its place when undo restores it", async () => {
     const { goalId, userId } = await seedPathPersonaCopy({
-      copyKey: "undo-open-set",
-      email: "undo-open-set@zoonk.test",
+      copyKey: "undo-test-out",
+      email: "undo-test-out@zoonk.test",
       persona: "stocks",
     });
 
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
     await refreshGoalPath({ goalId });
 
-    const [lesson, nextLesson] = await prisma.planItem.findMany({
+    const lesson = await prisma.planItem.findFirstOrThrow({
       orderBy: { position: "asc" },
-      take: 2,
       where: { kind: "lesson", lessonId: { not: null }, plan: { goalId }, status: "todo" },
     });
-
-    if (!lesson || !nextLesson) {
-      throw new Error("Expected two remaining lessons");
-    }
-
-    const lessonId = lesson.lessonId!;
-    const key = getItemKey({ ...lesson, kind: "lesson" });
-    const nextKey = getItemKey({ ...nextLesson, kind: "lesson" });
-
-    // The seeded learner already has sets; this test opens its own.
-    await prisma.goalSet.deleteMany({ where: { goalId } });
-
-    const set = await prisma.goalSet.create({
-      data: {
-        goalId,
-        number: 1,
-        phase: lesson.phase,
-        stops: {
-          create: [
-            { key, kind: "lesson", lessonId, planItemId: lesson.id, position: 0 },
-            {
-              key: nextKey,
-              kind: "lesson",
-              lessonId: nextLesson.lessonId,
-              planItemId: nextLesson.id,
-              position: 1,
-            },
-          ],
-        },
-      },
-    });
-
-    const sync = vi.fn(
-      async (
-        tx: TransactionClient,
-        input: { lessons: readonly { key: string; status: "known" | "skipped" | "todo" }[] },
-      ) => {
-        const [state] = input.lessons;
-
-        if (state) {
-          await tx.goalSetStop.update({
-            data: { status: state.status },
-            where: { setKey: { key: state.key, setId: set.id } },
-          });
-        }
-      },
-    );
 
     const now = new Date();
 
@@ -380,17 +331,11 @@ describe("path content changes", () => {
         goalId,
         itemIds: [lesson.id],
         now,
-        onLessonStates: sync,
         receipt: "chapter/placement-receipt",
         timeZone: "UTC",
         tx,
         userId,
       });
-    });
-
-    expect(sync).toHaveBeenCalledWith(expect.anything(), {
-      goalId,
-      lessons: expect.arrayContaining([{ key, lessonId, status: "known" }]),
     });
 
     const change = await prisma.planChange.findFirstOrThrow({
@@ -407,15 +352,6 @@ describe("path content changes", () => {
     await expect(
       decidePathChange({ changeId: change.id, decision: { status: "undone" }, goalId }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
-
-    await expect(
-      prisma.goalSet.findUnique({ include: { stops: true }, where: { id: set.id } }),
-    ).resolves.toMatchObject({
-      finishedAt: null,
-      stops: expect.arrayContaining([
-        expect.objectContaining({ key, planItemId: lesson.id, position: 0, status: "todo" }),
-      ]),
-    });
 
     await expect(prisma.planItem.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
       position: lesson.position,

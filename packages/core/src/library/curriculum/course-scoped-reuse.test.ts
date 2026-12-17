@@ -342,14 +342,13 @@ describe("planning a skill from its own course", () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Fundamentos" }],
         skills: [
           {
             area: "Língua Portuguesa",
             courseIds: [portuguese.id],
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },

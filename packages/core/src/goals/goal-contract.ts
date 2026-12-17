@@ -240,13 +240,11 @@ export type GoalView = GoalCountryFields &
     /** A `flag-icons` code: the goal's country's flag, else its language's; null without one. */
     languageFlag: string | null;
     plan: {
-      /** False until the planner has written the plan's phases. */
+      /** False until the planner has written the plan's lessons. */
       ready: boolean;
-      currentPhase: number | null;
       lessonsDone: number;
       lessonsKnown?: number;
       lessonsTotal: number;
-      phaseCount: number;
     } | null;
     primaryCourseId: string | null;
     prompt: string;

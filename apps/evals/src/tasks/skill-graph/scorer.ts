@@ -22,7 +22,7 @@ import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
 type SkillGraphResult = Awaited<ReturnType<typeof generateSkillGraph>>;
 
-export type SkillGraphOutput = SkillGraphResult["data"] &
+export type SkillGraphOutput = Omit<SkillGraphResult["data"], "phases"> &
   Partial<Pick<SkillGraphResult, "repaired">>;
 
 type GraphCheck =
@@ -38,12 +38,11 @@ const CHECKS: readonly GraphCheck[] = [
   "offNoticeFirst",
   "nearDuplicate",
   "pastCourseLevel",
-  "repeatedPhaseName",
   "uncoveredTopic",
   "writing",
 ];
 
-/** Only a bounded goal's graph marks supporting skills and answers its ask in phase 1. */
+/** Only a bounded goal's graph marks supporting skills and answers its ask in round 1. */
 const BOUNDED_CHECKS: readonly GraphCheck[] = ["lateOutcome", "orphanSupport"];
 
 const CHECK_CRITERIA: Record<GraphCheck, string> = {
@@ -54,7 +53,6 @@ const CHECK_CRITERIA: Record<GraphCheck, string> = {
   offNoticeFirst: "goalFit",
   orphanSupport: "noFiller",
   pastCourseLevel: "goalFit",
-  repeatedPhaseName: "noFiller",
   textbookChain: "orderAndPrerequisites",
   uncoveredTopic: "coverage",
   writing: "goalFit",
@@ -559,6 +557,7 @@ function checkExpected({
 }) {
   const outline = input.examBlueprint;
   const section = expected?.writtenOptionSection;
+  const later = expected?.laterSubject;
 
   const checks = [
     ...(expected
@@ -567,6 +566,16 @@ function checkExpected({
           ...checkCourses({ expected, graph }),
           ...checkNarrowShape({ expected, graph }),
           ...checkLevels({ expected, graph }),
+        ]
+      : []),
+    ...(later
+      ? [
+          {
+            criterion: "orderAndPrerequisites",
+            problem: graph.skills.some((skill) => skill.area === later && skill.phase === 1)
+              ? `The exam starts ${later} in round 1 before its foundations.`
+              : null,
+          },
         ]
       : []),
     ...checkFirstSkill({ expected, graph, input }),
@@ -595,7 +604,6 @@ function checkGraph({
     ...findSkillGraphProblems({
       courseLevel: getGraphCourseLevel(input),
       exam: input.goalKind === "exam",
-      phases: graph.phases,
       skills: graph.skills,
     }),
     ...(graph.repaired ?? []),

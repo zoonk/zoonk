@@ -41,14 +41,7 @@ async function setup(kind: "checkpoint" | "practice" = "checkpoint") {
     payload: toBlockPayload({
       checkpoint:
         kind === "checkpoint"
-          ? {
-              kind: "boss",
-              mock: false,
-              passMark: 1,
-              phase: 0,
-              rematch: false,
-              timeLimitMinutes: null,
-            }
+          ? { kind: "boss", mock: false, passMark: 1, rematch: false, timeLimitMinutes: null }
           : null,
       itemIds: [item.id],
     }),
@@ -231,24 +224,10 @@ describe("checkpoint answer recording", () => {
     ).resolves.toMatchObject({ cause: "trap", evidence: "independent" });
   });
 
-  it.each([
-    { kind: "checkpoint", overlappingBlocks: false },
-    { kind: "checkpoint", overlappingBlocks: true },
-    { kind: "practice", overlappingBlocks: false },
-  ] as const)(
-    "records parallel submissions once: $kind, overlapping blocks: $overlappingBlocks",
-    async ({ kind, overlappingBlocks }) => {
+  it.each(["checkpoint", "practice"] as const)(
+    "records parallel submissions once: %s",
+    async (kind) => {
       const { block, item, session, skill, submit, user } = await setup(kind);
-
-      const otherBlock = overlappingBlocks
-        ? await studySessionBlockFixture({
-            kind: "checkpoint",
-            payload: readBlockPayload(block),
-            sessionId: session.id,
-            startedAt: new Date(),
-            status: "active",
-          })
-        : block;
 
       const ready = Promise.withResolvers<number>();
       const release = Promise.withResolvers<null>();
@@ -291,9 +270,9 @@ describe("checkpoint answer recording", () => {
         startSubmissions.promise.then(() => submit(true)),
         startSubmissions.promise.then(() =>
           answerStudyQuestion({
-            blockId: otherBlock.id,
+            blockId: block.id,
             input: {
-              answer: pickInBlock({ blockId: otherBlock.id, item, right: false }),
+              answer: pickInBlock({ blockId: block.id, item, right: false }),
               durationMs: 1000,
               itemId: item.id,
             },

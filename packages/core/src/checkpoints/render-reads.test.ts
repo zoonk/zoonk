@@ -26,7 +26,7 @@ describe("checkpoint render reads", () => {
       where: { id: { in: [first!.id, second!.id] } },
     });
 
-    await prisma.planItem.update({ data: { phase: 1, position: 5 }, where: { id: third!.id } });
+    await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third!.id } });
 
     const boss = await checkpointItemFixture({
       kind: "boss",

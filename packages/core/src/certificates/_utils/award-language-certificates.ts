@@ -79,25 +79,12 @@ async function loadPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promis
     ...plan.items.flatMap((item) => item.skillId ?? []),
   ]);
 
-  const skippedLessonIds = plan.items.flatMap((item) =>
-    item.status === "skipped" && item.lessonId ? item.lessonId : [],
-  );
-
   const skills = await tx.skill.findMany({
     select: { cefrLevel: true, id: true, level: true },
     where: { id: { in: [...skillIds] } },
   });
 
-  const heldBack =
-    skippedLessonIds.length > 0
-      ? await tx.lesson.findMany({
-          select: { id: true },
-          where: { id: { in: skippedLessonIds }, setAsideAt: { not: null } },
-        })
-      : [];
-
   return listPlanLevels({
-    heldBackLessonIds: new Set(heldBack.map((lesson) => lesson.id)),
     items: plan.items,
     scope,
     skills: new Map(skills.map((skill) => [skill.id, skill])),

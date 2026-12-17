@@ -23,14 +23,14 @@ async function settledLearner(
 
   const [library, blueprint] = await Promise.all([
     planLibraryFixture({
-      phases: ["Basics", "Deeper"],
+      rounds: ["Basics", "Deeper"],
       skills: [
-        { area: "Listening", lessons: 2, phase: 0 },
-        { area: "Listening", lessons: 2, phase: 0 },
-        { area: "Listening", builds: 0, lessons: 2, phase: 1 },
-        { area: "Listening", builds: 1, lessons: 2, phase: 1 },
-        { area: "Reading", lessons: 2, phase: 0 },
-        { area: "Reading", builds: 4, lessons: 2, phase: 1 },
+        { area: "Listening", lessons: 2, round: 0 },
+        { area: "Listening", lessons: 2, round: 0 },
+        { area: "Listening", builds: 0, lessons: 2, round: 1 },
+        { area: "Listening", builds: 1, lessons: 2, round: 1 },
+        { area: "Reading", lessons: 2, round: 0 },
+        { area: "Reading", builds: 4, lessons: 2, round: 1 },
       ],
     }),
     listeningBlueprintFixture({ language: "en", name: `IELTS ${crypto.randomUUID()}` }),
@@ -150,16 +150,16 @@ async function placedLearner({
 
   const [library, blueprint] = await Promise.all([
     planLibraryFixture({
-      phases: ["Basics", "Deeper"],
+      rounds: ["Basics", "Deeper"],
       skills: [
-        { area: "Listening", lessons: 2, level: listeningLevel, phase: 0 },
-        { area: "Listening", lessons: 2, level: listeningLevel, phase: 0 },
-        { area: "Listening", builds: 0, lessons: 2, level: "intermediate", phase: 1 },
-        { area: "Listening", builds: 1, lessons: 2, level: "intermediate", phase: 1 },
-        { area: "Reading", lessons: 2, level: "beginner", phase: 0 },
-        { area: "Reading", lessons: 2, level: "beginner", phase: 0 },
-        { area: "Reading", builds: 4, lessons: 2, level: "intermediate", phase: 1 },
-        { area: "Reading", builds: 5, lessons: 2, level: "intermediate", phase: 1 },
+        { area: "Listening", lessons: 2, level: listeningLevel, round: 0 },
+        { area: "Listening", lessons: 2, level: listeningLevel, round: 0 },
+        { area: "Listening", builds: 0, lessons: 2, level: "intermediate", round: 1 },
+        { area: "Listening", builds: 1, lessons: 2, level: "intermediate", round: 1 },
+        { area: "Reading", lessons: 2, level: "beginner", round: 0 },
+        { area: "Reading", lessons: 2, level: "beginner", round: 0 },
+        { area: "Reading", builds: 4, lessons: 2, level: "intermediate", round: 1 },
+        { area: "Reading", builds: 5, lessons: 2, level: "intermediate", round: 1 },
       ],
     }),
     listeningBlueprintFixture({ name: `DELE ${crypto.randomUUID()}` }),

@@ -4,8 +4,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "./_test-utils/answer-block";
+import { dailyReviewFixture } from "./_test-utils/block-questions";
 import { SESSION_NOW, dueSkillFixture, sessionGoalFixture } from "./_test-utils/session-goal";
-import { dailyReviewFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
@@ -13,7 +13,7 @@ import { startStudyBlock } from "./start-study-block";
 
 async function setup() {
   const user = await userFixture();
-  const fixture = await sessionGoalFixture({ challengesDone: true, lessons: 2, userId: user.id });
+  const fixture = await sessionGoalFixture({ fightsDone: true, lessons: 2, userId: user.id });
   const [firstSkill] = fixture.skills;
 
   await Promise.all([

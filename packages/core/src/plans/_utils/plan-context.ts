@@ -8,13 +8,8 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type SavedPlan } from "../../learner/facts/saved-plan";
 import { fromIsoDate, toIsoDate } from "../path/plan-date";
 import { type ExistingPlanItem } from "../path/plan-items";
-import {
-  type PlanState,
-  parsePlanGraph,
-  parsePlanPhases,
-  parsePlanSettings,
-} from "../path/plan-state";
-import { readSelectedItemFacts } from "./selected-item-contract";
+import { type PlanState, parsePlanGraph, parsePlanSettings } from "../path/plan-state";
+import { readPlanItemFacts } from "./plan-item-facts";
 
 export type ContextPlanItem = ExistingPlanItem & { facts?: PlanItem["facts"] };
 
@@ -26,6 +21,7 @@ export type PlanContext = {
     | "buildFailedAt"
     | "id"
     | "inputsKey"
+    | "lastStage"
     | "lessonsAskedAt"
     | "inputVersion"
     | "noticeWaitUntil"
@@ -33,7 +29,6 @@ export type PlanContext = {
     | "sourceSkillIds"
     | "version"
   >;
-  phases: ReturnType<typeof parsePlanPhases>;
   state: PlanState;
   timeZone: string;
   today: Date;
@@ -47,9 +42,9 @@ const itemSelect = {
   kind: true,
   lessonId: true,
   lessons: true,
-  phase: true,
   position: true,
   skillId: true,
+  stage: true,
   status: true,
   titleSnapshot: true,
 } as const;
@@ -59,14 +54,14 @@ function toContextItem(item: Pick<PlanItem, keyof typeof itemSelect>): ContextPl
   return {
     chapterId: item.chapterId,
     completedAt: item.completedAt,
-    facts: readSelectedItemFacts(item.facts),
+    facts: readPlanItemFacts(item.facts),
     id: item.id,
     kind: item.kind,
     lessonId: item.lessonId,
     lessons: item.lessons,
-    phase: item.phase,
     position: item.position,
     skillId: item.skillId,
+    stage: item.stage,
     status: item.status,
     titleSnapshot: item.titleSnapshot,
   };
@@ -129,12 +124,12 @@ export async function loadPlanContext({
   return {
     goal,
     items: plan.items.map((item) => toContextItem(item)),
-    phases: parsePlanPhases(plan.phases),
     plan: {
       buildFailedAt: plan.buildFailedAt,
       id: plan.id,
       inputVersion: plan.inputVersion,
       inputsKey: plan.inputsKey,
+      lastStage: plan.lastStage,
       lessonsAskedAt: plan.lessonsAskedAt,
       noticeWaitUntil: plan.noticeWaitUntil,
       sourceSkillIds: plan.sourceSkillIds,

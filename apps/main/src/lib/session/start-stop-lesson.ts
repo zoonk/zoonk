@@ -3,12 +3,12 @@ import {
   type LibraryLessonStartOutcome,
   startLibraryLesson,
 } from "@zoonk/core/lesson-player/start-library-lesson";
-import { startStop } from "@zoonk/core/sets/start-stop";
-import { type StartStopInput } from "@zoonk/core/sets/stop-action-contract";
+import { startStop } from "@zoonk/core/stops/start-stop";
+import { type StartStopInput } from "@zoonk/core/stops/stop-action-contract";
 
 /**
  * Starts the stop a lesson's page was opened for, then the lesson inside it. A stop that's over, or
- * gone from its set, sends the learner to Today instead of starting the lesson on its own.
+ * gone from its path, sends the learner to Today instead of starting the lesson on its own.
  */
 export async function startStopLesson({
   lessonId,

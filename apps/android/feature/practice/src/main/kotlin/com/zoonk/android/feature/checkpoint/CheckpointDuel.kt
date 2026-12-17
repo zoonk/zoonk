@@ -17,7 +17,7 @@ data class CheckpointRead(
 ) {
     val words: TrueFalseWords get() = checkpoint.trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>()
 
-    /** A phase's fight or the week's: the Trickster's (main's `isTricksterDuel`). An older weekly question set has no duel. */
+    /** A stage's fight or the week's: the Trickster's (main's `isTricksterDuel`). An older weekly question set has no duel. */
     val isDuel: Boolean
         get() = checkpoint.kind != Checkpoint.Kind.WEEKLY || checkpoint.weeklyActivity == Checkpoint.WeeklyActivity.TRICKSTER
     val passMark: Int get() = checkpoint.passMark.toInt()

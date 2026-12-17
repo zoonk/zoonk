@@ -104,7 +104,7 @@ describe(createLookUpTool, () => {
     const output = await tool.toModelOutput?.({
       input: { area: null, query: null, what: "challenges" },
       output: {
-        challenges: [{ link: null, locked: false, phase: null }],
+        challenges: [{ link: null, stage: 1 }],
         done: { challenges: 0, mocks: 0 },
         status: "found",
         what: "challenges",
@@ -115,7 +115,7 @@ describe(createLookUpTool, () => {
     expect(toLink).not.toHaveBeenCalled();
 
     expect(output?.type === "text" && JSON.parse(output.value)).toMatchObject({
-      challenges: [{ link: null, locked: false }],
+      challenges: [{ link: null }],
     });
   });
 });

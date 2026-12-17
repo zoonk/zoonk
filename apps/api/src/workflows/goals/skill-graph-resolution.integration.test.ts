@@ -128,14 +128,13 @@ describe("skill graph retries and course resolution", () => {
         examBlueprintId: otherBlueprint.id,
         generatedAt: new Date(),
         graph: {
-          phases: [{ milestone: "Base", name: "Base" }],
           skills: [
             {
               area: title,
               courseIds: [listed.id],
               lessons: 4,
               name: taught.name,
-              phase: 0,
+              round: 0,
               skillId: taught.id,
               topics: [],
               weight: 1,

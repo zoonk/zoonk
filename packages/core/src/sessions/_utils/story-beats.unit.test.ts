@@ -6,7 +6,7 @@ import { inStoryOrder } from "./story-beats";
 const STORIES = [
   fixtures["next-level"],
   fixtures["reminder-ask"],
-  fixtures["chapter-end"],
+  fixtures["stage-won-by-practice"],
   fixtures.certificate,
   fixtures["belt-milestone"],
   fixtures["all-missions"],
@@ -14,7 +14,7 @@ const STORIES = [
 ];
 
 describe(inStoryOrder, () => {
-  it("plays the week right after the opening, and the finished set and next level last", () => {
+  it("plays the week right after the opening, and the finished block, the stage and the next level last", () => {
     const beats = STORIES.flatMap(({ story }) => completionStorySchema.parse(story).beats);
     const oneOfEach = [...new Map(beats.map((beat) => [beat.kind, beat])).values()];
 
@@ -26,8 +26,8 @@ describe(inStoryOrder, () => {
       "missions",
       "milestone",
       "certificate",
-      "chapter",
-      "setDone",
+      "block",
+      "stageWon",
       "nextLevel",
     ]);
   });

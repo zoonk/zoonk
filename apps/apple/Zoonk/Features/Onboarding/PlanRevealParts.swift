@@ -20,25 +20,25 @@ struct RevealHeading: View {
   }
 }
 
-/// Main's `getFirstSet`: the plan's first set and the stop Start opens; nil while its lessons are
+/// Main's `getFirstSet`: the plan's first block and the stop Start opens; nil while its lessons are
 /// being chosen.
 struct RevealFirstSet: Equatable {
-  let next: NextSet
+  let next: StudyNext
   let stop: GoalStop
 
   init?(_ next: GoalNext?) {
-    guard case .set(let set) = next,
-      let stop = set.set.stops.first(where: { $0.key == set.nextKey })
+    guard case .study(let study) = next,
+      let stop = study.block.stops.first(where: { $0.key == study.nextKey })
     else {
       return nil
     }
 
-    self.next = set
+    self.next = study
     self.stop = stop
   }
 }
 
-/// Main's `FirstSetRows`: the set's lessons, the one Start opens as the highlighted tile, which
+/// Main's `FirstSetRows`: the block's lessons, the one Start opens as the highlighted tile, which
 /// does what the bar's Start does. "Start here" before any of them is done, "Up next" after.
 struct RevealFirstSetSection: View {
   let first: RevealFirstSet
@@ -46,10 +46,10 @@ struct RevealFirstSetSection: View {
   let start: () -> Void
 
   var body: some View {
-    let isUntouched = first.next.set.stops.first?.key == first.stop.key
+    let isUntouched = first.next.block.stops.first?.key == first.stop.key
 
     Section {
-      ForEach(first.next.set.stops) { stop in
+      ForEach(first.next.block.stops) { stop in
         if stop.key == first.stop.key {
           Button(action: start) {
             StopTile(stop: stop, isBusy: isBusy, showsSummary: false)
@@ -75,21 +75,21 @@ struct RevealFirstSetSection: View {
   }
 }
 
-/// Main's `RevealPathRow`: what the rest of the plan holds behind one row, by its subjects or its
-/// chapters, opening the path.
+/// Main's `RevealPathRow`: the rest of the plan behind one row, by its stages, opening the path.
 struct RevealPathRow: View {
-  let context: PlanContext
-  let syllabus: Resource<GoalSyllabus>
+  let plan: GoalPlan
   let open: () -> Void
 
   var body: some View {
-    if let count {
+    if !plan.stages.isEmpty {
       Section {
         Button(action: open) {
           ListRow(Text("Your path", tableName: "Plan", comment: "Opens the plan's phases")) {
             Image(systemName: "map")
           } trailing: {
-            Text(verbatim: count)
+            Text(
+              "\(plan.stages.count) stages", tableName: "Plan",
+              comment: "How many numbered parts a learning plan holds, each about ten lessons long")
           }
           .disclosureChevron()
           .contentShape(.rect)
@@ -97,26 +97,6 @@ struct RevealPathRow: View {
         .tint(.primary)
       }
     }
-  }
-
-  /// "6 chapters", or an exam's "5 subjects".
-  private var count: String? {
-    guard let subjects = syllabus.revealSubjects else { return nil }
-    if !subjects.isEmpty {
-      return String(
-        localized: "\(subjects.count) subjects", table: "Plan", locale: .appLanguage,
-        comment: "How many subjects a plan's path holds")
-    }
-
-    let chapters = context.plan.walkedPhases.reduce(0) { total, phase in
-      total + phase.revealChapters.count
-    }
-
-    return chapters > 0
-      ? String(
-        localized: "\(chapters) chapters", table: "Plan", locale: .appLanguage,
-        comment: "How many chapters a subject has")
-      : nil
   }
 }
 

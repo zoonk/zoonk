@@ -7,7 +7,7 @@ import { followsCourse } from "../../../goals/_utils/follows-course";
 import { type loadGoalCountryViews } from "../../../goals/_utils/goal-country-views";
 import { getGoalLanguageFlag } from "../../../goals/_utils/goal-language-flag";
 import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
-import { type PlanPhaseFacts } from "../../../goals/_utils/plan-phase-facts";
+import { type PlanNextFacts } from "../../../goals/_utils/plan-next-facts";
 import {
   type ReadingScripts,
   getReaderScriptView,
@@ -40,7 +40,7 @@ export async function toSummaryGoals({
   activeGoalId,
   countries,
   now,
-  phaseFacts,
+  nextFacts,
   courseStarts,
   scripts,
 }: {
@@ -48,7 +48,7 @@ export async function toSummaryGoals({
   activeGoalId: string | null;
   countries: Awaited<ReturnType<typeof loadGoalCountryViews>>;
   now: Date;
-  phaseFacts: readonly PlanPhaseFacts[];
+  nextFacts: readonly PlanNextFacts[];
   scripts: ReadingScripts;
 }): Promise<LearnerSummaryGoal[]> {
   const blueprintIds = [
@@ -68,7 +68,7 @@ export async function toSummaryGoals({
 
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));
 
-  const phasesByGoal = new Map(phaseFacts.map((facts) => [facts.goalId, facts]));
+  const nextByGoal = new Map(nextFacts.map((facts) => [facts.goalId, facts]));
   const startsByGoal = Map.groupBy(courseStarts, ([, goalId]) => goalId);
 
   return Promise.all(
@@ -76,7 +76,7 @@ export async function toSummaryGoals({
       .filter(({ goal }) => goal.status !== "archived")
       .toSorted((a, b) => Number(b.goal.id === activeGoalId) - Number(a.goal.id === activeGoalId))
       .map(async ({ audience, countries: countryView, goal }) => {
-        const next = followsCourse(goal) ? phasesByGoal.get(goal.id) : undefined;
+        const next = followsCourse(goal) ? nextByGoal.get(goal.id) : undefined;
 
         const row = goal.examBlueprintId ? byId.get(goal.examBlueprintId) : null;
 

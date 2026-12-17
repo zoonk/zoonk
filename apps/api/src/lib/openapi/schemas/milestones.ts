@@ -53,10 +53,12 @@ export const weeklyRecapResponseSchema = z
     days: z.array(studiedDaySchema),
     lastWeek: weekNumbersSchema,
     nextFocus: z.object({ title: z.string() }).nullable(),
-    phasesFinished: z.array(z.object({ name: z.string(), phase: countSchema })),
     ready: z
       .boolean()
       .meta({ description: "True from Sunday, when the week's logbook is complete" }),
+    stagesCompleted: z
+      .array(z.int().positive())
+      .meta({ description: "The numbers of the plan's stages completed in the week" }),
     turnaround: z
       .object({
         from: z.number().min(0).max(1),

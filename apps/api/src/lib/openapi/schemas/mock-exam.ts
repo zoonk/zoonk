@@ -84,7 +84,7 @@ export const mockPurposeSchema = z
   .enum(MOCK_PURPOSES)
   .meta({
     description:
-      "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time",
+      "`planned`: a mock the goal's plan holds between two blocks of lessons. `practice`: one taken any time",
   });
 
 export const mockViewResponseSchema = z

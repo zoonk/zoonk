@@ -43,6 +43,8 @@ struct LessonListSection: View {
   @Environment(AppRouter.self) private var router
 
   let lessons: [GoalChapter.Lesson]
+  /// What closes the lessons' blocks on the plan's path, each after the lessons it closes.
+  var closers: [GoalChapter.Closer] = []
   /// Whether the next lesson stands out as the learner's place, as on main.
   var upNext = true
   @Binding var showsLeftOut: Bool?
@@ -56,7 +58,7 @@ struct LessonListSection: View {
     let parts = LessonListParts(lessons)
 
     Section {
-      rows(parts.listed, upNext: upNext, endsList: !parts.leftOut.isEmpty)
+      rows(parts.listed, upNext: upNext, closers: closers, endsList: !parts.leftOut.isEmpty)
 
       if !parts.leftOut.isEmpty {
         DisclosureGroup(
@@ -95,24 +97,38 @@ struct LessonListSection: View {
   }
 
   private func rows(
-    _ rows: [GoalChapter.Lesson], upNext: Bool, endsList: Bool = false,
-    startsUnderLabel: Bool = false
+    _ rows: [GoalChapter.Lesson], upNext: Bool, closers: [GoalChapter.Closer] = [],
+    endsList: Bool = false, startsUnderLabel: Bool = false
   ) -> some View {
     ForEach(rows) { lesson in
-      let isNext = upNext && lesson.state == .next
+      lessonRow(
+        lesson, in: rows, upNext: upNext, endsList: endsList, startsUnderLabel: startsUnderLabel)
 
-      Button {
-        router.open(.lesson(lessonId: lesson.lessonId))
-      } label: {
-        LessonRow(lesson: lesson, isNext: isNext)
+      ForEach(
+        Array(closers.filter { $0.afterLessonId == lesson.lessonId }.enumerated()), id: \.offset
+      ) { _, closer in
+        PathCloserRow(kind: closer.kind, state: closer.state)
       }
-      .currentRow(isNext)
-      .modifier(
-        RowSeparators(hidden: [
-          endsList && lesson.id == rows.last?.id ? .bottom : [],
-          startsUnderLabel && lesson.id == rows.first?.id ? .top : [],
-        ]))
     }
+  }
+
+  private func lessonRow(
+    _ lesson: GoalChapter.Lesson, in rows: [GoalChapter.Lesson], upNext: Bool, endsList: Bool,
+    startsUnderLabel: Bool
+  ) -> some View {
+    let isNext = upNext && lesson.state == .next
+
+    return Button {
+      router.open(.lesson(lessonId: lesson.lessonId))
+    } label: {
+      LessonRow(lesson: lesson, isNext: isNext)
+    }
+    .currentRow(isNext)
+    .modifier(
+      RowSeparators(hidden: [
+        endsList && lesson.id == rows.last?.id ? .bottom : [],
+        startsUnderLabel && lesson.id == rows.first?.id ? .top : [],
+      ]))
   }
 
   private func title(_ title: LessonListParts.Title) -> Text {

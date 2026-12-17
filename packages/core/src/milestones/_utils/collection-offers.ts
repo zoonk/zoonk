@@ -22,8 +22,8 @@ import { hasChapterMindMaps } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { listStopsLeft } from "../../sessions/missions/pick-goal-missions";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
-import { type GoalNext, type GoalStop } from "../../sets/set-contract";
+import { loadGoalNext } from "../../stops/_utils/goal-agenda";
+import { type GoalStop } from "../../stops/goal-next-contract";
 import { type CollectionOpens } from "../collection-contract";
 
 type Offer = { opens?: CollectionOpens; actionable?: boolean };
@@ -41,26 +41,13 @@ type GoalScope = {
 
 const SECONDS_PER_MINUTE = 60;
 
-type OpenSet = Extract<GoalNext, { status: "set" }>;
-
 /** A stop's own start, as Today's row starts it; one that opens later is offered with no door. */
-function stopOffer({
-  goalId,
-  next,
-  stop,
-}: {
-  goalId: string;
-  next: OpenSet;
-  stop: GoalStop | undefined;
-}): Offer {
+function stopOffer({ goalId, stop }: { goalId: string; stop: GoalStop | undefined }): Offer {
   if (!stop || stop.status === "later") {
     return {};
   }
 
-  return {
-    actionable: stop.hold === null,
-    opens: { goalId, kind: "stop", setId: next.set.id, stopKey: stop.key },
-  };
+  return { actionable: stop.hold === null, opens: { goalId, kind: "stop", stopKey: stop.key } };
 }
 
 async function loadLanguageOffers(
@@ -161,31 +148,32 @@ async function loadEssayOffer({ goal, owned }: GoalScope): Promise<Offer | undef
   return structure?.formats.some(({ kind }) => kind === "essay") ? {} : undefined;
 }
 
-/** The pairs the open set's stops earn, each opening its stop as Today's row does. */
-async function loadSetOffers(scope: GoalScope): Promise<Offers> {
+async function loadStopOffers(scope: GoalScope): Promise<Offers> {
   const { goal, now, owned } = scope;
   const [next, essay] = await Promise.all([loadGoalNext({ goal, now }), loadEssayOffer(scope)]);
 
-  if (next?.status !== "set") {
+  if (next?.status !== "study") {
     return { halfMoon: essay };
   }
 
   const left = listStopsLeft(next);
-  const offer = (stop: GoalStop | undefined) => stopOffer({ goalId: goal.id, next, stop });
-  const big = left.find((stop) => stop.kind === "trickster" && stop.big);
+  const offer = (stop: GoalStop | undefined) => stopOffer({ goalId: goal.id, stop });
   const writing = left.find((stop) => stop.kind === "essay");
   const upNext = left.find((stop) => stop.key === next.nextKey);
 
+  const today: Offer = upNext ? { actionable: upNext.hold === null, opens: { kind: "today" } } : {};
+
+  // A language has no fights: studying a stage to its end earns the same pairs.
+  const stageEnd =
+    goal.kind === "language" ? today : offer(left.find((stop) => stop.kind === "trickster"));
+
   return {
-    aviator: offer(left.find((stop) => stop.kind === "trickster" && !stop.big)),
-    catEye:
-      upNext && !owned.includes("catEye")
-        ? { actionable: upNext.hold === null, opens: { kind: "today" } }
-        : {},
+    aviator: stageEnd,
+    catEye: owned.includes("catEye") ? {} : today,
     halfMoon: essay && writing ? offer(writing) : essay,
-    monocle: next.following ? {} : offer(big),
+    monocle: next.following ? {} : stageEnd,
     retro: offer(left.find((stop) => stop.kind === "review")),
-    star: offer(big),
+    star: stageEnd,
   };
 }
 
@@ -269,7 +257,7 @@ export async function loadCollectionOffers({
   const scope = { goal, now, owned, tier, timeZone: getAnswerTimeZone({ goal }), userId };
 
   const [day, language, examHeart, flipUp, goggles, hexagon] = await Promise.all([
-    loadSetOffers(scope),
+    loadStopOffers(scope),
     loadLanguageOffers(scope, canUse),
     loadExamHeartOffer(scope, canUse),
     loadMistakeOffer(scope),

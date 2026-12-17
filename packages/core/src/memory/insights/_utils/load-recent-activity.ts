@@ -7,7 +7,7 @@ import { getLocalDateInstants } from "../../../learner/_utils/local-time";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { type RecentActivity } from "./activity-signals";
-import { type InsightSet } from "./insight-set";
+import { type InsightBlock } from "./insight-block";
 
 const WINDOW_DAYS = 7;
 
@@ -32,13 +32,13 @@ function toStudyDays(
 
 export async function loadRecentActivity({
   goal,
-  set,
+  block,
   now,
   timeZone,
 }: {
   goal: Pick<Goal, "id" | "userId">;
   now: Date;
-  set?: InsightSet | null;
+  block?: InsightBlock | null;
   timeZone: string;
 }): Promise<RecentActivity> {
   const userId = goal.userId;
@@ -56,7 +56,7 @@ export async function loadRecentActivity({
         studySessionId: true,
       },
       where: {
-        ...(set?.answers ?? {
+        ...(block?.answers ?? {
           answeredAt: { ...getLocalDateInstants({ from: since }), lte: now },
           localDate: { gte: since },
         }),
@@ -68,8 +68,8 @@ export async function loadRecentActivity({
       select: { cause: true, skillId: true, snapshot: true },
       where: {
         ...visibleMistakeWhere,
-        ...(set
-          ? { attempt: set.answers }
+        ...(block
+          ? { attempt: block.answers }
           : { createdAt: { gte: new Date(now.getTime() - WINDOW_DAYS * MS_PER_DAY), lte: now } }),
         userId,
       },
@@ -77,7 +77,7 @@ export async function loadRecentActivity({
     prisma.learningEvent.findMany({
       select: { kind: true, localDate: true, seconds: true },
       where: {
-        ...(set ? { OR: set.ledger, goalId: goal.id } : { localDate: { gte: since } }),
+        ...(block ? { OR: block.ledger, goalId: goal.id } : { localDate: { gte: since } }),
         endedAt: { lte: now, not: null },
         userId,
       },
@@ -92,7 +92,7 @@ export async function loadRecentActivity({
 
   return {
     attempts,
-    ...(set && { scope: "set" as const }),
+    ...(block && { scope: "block" as const }),
     mistakes: mistakes.map((mistake) => ({
       ...mistake,
       snapshot: readMistakeSnapshot(mistake.snapshot),

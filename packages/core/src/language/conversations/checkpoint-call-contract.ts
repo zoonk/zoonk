@@ -47,7 +47,7 @@ export const languageCheckpointCallSchema = z
       .object({
         challenge: checkpointChallengeSchema.meta({
           description:
-            "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or a language unit's call (`weekly`, a name kept from an older plan's weekly call)",
+            "What the call is: a language unit's call (`weekly`, a name kept from older clients), or one an older plan ended its parts with (`boss`, `finalBoss`)",
         }),
         status: z.literal("preparing"),
         topics: z.array(z.string()).optional(),
@@ -63,7 +63,7 @@ export const languageCheckpointCallSchema = z
       .object({ status: z.literal("plusRequired") })
       .meta({
         description:
-          "The learner's plan leaves phase challenges to Plus, so the call can't start; the challenge's intro is `GET /v1/challenges/{planItemId}`",
+          "The call needs Plus, so it can't start; its intro is `GET /v1/challenges/{planItemId}`",
         id: "LanguageCheckpointCallPlusRequired",
       }),
     z

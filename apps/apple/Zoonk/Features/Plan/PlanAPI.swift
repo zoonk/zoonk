@@ -54,6 +54,9 @@ protocol PlanAPIClient: Sendable {
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool
   func skipAlphabet(token: String, goalId: String) async throws -> Bool
+  /// Brings back one row of the plan's `skipped`, or one lesson of a row. False when the plan
+  /// changed while it saved.
+  func addBack(token: String, goalId: String, key: String) async throws -> Bool
   func goalGenerationId(token: String, goalId: String) async throws -> String?
   func restartGeneration(token: String, goalId: String) async throws -> String?
   func generationEvents(id: String, token: String) -> AsyncThrowingStream<GenerationEvent, Error>
@@ -338,6 +341,20 @@ struct PlanAPI: PlanAPIClient {
       switch try await client.skipAlphabetIntro(path: .init(goalId: goalId)) {
       case .noContent: return true
       case .unprocessableContent: return false
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func addBack(token: String, goalId: String, key: String) async throws -> Bool {
+    try await clients.perform(token: token) { client in
+      switch try await client.addBackToPlan(
+        path: .init(goalId: goalId), body: .json(.init(key: key)))
+      {
+      case .noContent: return true
+      case .conflict: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable

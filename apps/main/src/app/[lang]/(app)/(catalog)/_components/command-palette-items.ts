@@ -46,12 +46,7 @@ type GoalPaletteItem = PaletteRow & { goalId: string; kind: "goal" };
 type ExplanationPaletteItem = PaletteRow & { goalId: string; kind: "explanation" };
 
 /** The active goal's next stop, started as a tap on Today starts it. */
-type ContinuePaletteItem = PaletteRow & {
-  goalId: string;
-  kind: "continue";
-  setId: string;
-  stopKey: string;
-};
+type ContinuePaletteItem = PaletteRow & { goalId: string; kind: "continue"; stopKey: string };
 
 type AskPaletteItem = PaletteRow & { kind: "ask"; question: string };
 
@@ -182,13 +177,11 @@ export function createContinuePaletteItem({
   goalId,
   label,
   meta,
-  setId,
   stopKey,
 }: {
   goalId: string;
   label: string;
   meta?: string;
-  setId: string;
   stopKey: string;
 }): ContinuePaletteItem {
   return {
@@ -199,7 +192,6 @@ export function createContinuePaletteItem({
     label,
     meta,
     searchValue: label,
-    setId,
     stopKey,
   };
 }

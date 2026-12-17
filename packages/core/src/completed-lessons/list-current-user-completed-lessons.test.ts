@@ -340,8 +340,9 @@ describe(listCurrentUserCompletedLessons, () => {
   });
 
   it("narrows a long list to one of the plan's groups, counting every group", async () => {
-    const [{ goal, user }, planSkill, lessons] = await Promise.all([
+    const [{ goal, user }, arriving, rentingFlat, lessons] = await Promise.all([
       learnerWithGoals(),
+      skillFixture(),
       skillFixture(),
       Promise.all(Array.from({ length: 12 }, () => libraryLessonFixture())),
     ]);
@@ -349,13 +350,23 @@ describe(listCurrentUserCompletedLessons, () => {
     await Promise.all([
       planFixture({
         goalId: goal.id,
+        graph: {
+          skills: [
+            { ...arriving, area: "Arriving" },
+            { ...rentingFlat, area: "Renting a flat" },
+          ].map(({ area, id, name }) => ({
+            area,
+            lessons: 8,
+            name,
+            round: 0,
+            skillId: id,
+            weight: null,
+          })),
+        },
         items: lessons.map((lesson, index) => ({
           lessonId: lesson.id,
-          phase: isRenting(index) ? 1 : 0,
-          // Only the plan says which skill the first lesson is taught for.
-          skillId: index === 0 ? planSkill.id : undefined,
+          skillId: isRenting(index) ? rentingFlat.id : arriving.id,
         })),
-        phases: [{ name: "Arriving" }, { name: "Renting a flat" }],
       }),
       ...lessons.map((lesson, index) =>
         finishedRun({

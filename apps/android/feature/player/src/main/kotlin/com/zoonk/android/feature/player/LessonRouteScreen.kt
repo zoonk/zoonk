@@ -210,7 +210,7 @@ internal fun PlayingLesson(
                 tapped = navigator.takeLessonTap(route),
                 openStop =
                     route.stop?.let {
-                        val ref = StopRef(UUID.fromString(it.goalId), UUID.fromString(it.setId), it.key)
+                        val ref = StopRef(UUID.fromString(it.goalId), it.key)
                         suspend { app.goalStops.start(ref) }
                     },
                 store = app.lessonPlayer,

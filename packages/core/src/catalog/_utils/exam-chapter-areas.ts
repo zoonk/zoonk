@@ -36,7 +36,7 @@ export async function readExamChapterAreas(courseId: string) {
     cacheTag(getExamBlueprintCacheTag(exam.blueprint.id));
   }
 
-  const graph = exam ? joinOptionSkills(exam.graph) : { phases: [], skills: [] };
+  const graph = exam ? joinOptionSkills(exam.graph) : { skills: [] };
   const skillAreas = new Map(graph.skills.map((skill) => [skill.skillId, skill.area]));
 
   const labels = getCourseEstimateAreas({

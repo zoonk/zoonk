@@ -37,7 +37,7 @@ struct SectionTitle<Trailing: View>: View {
         ViewThatFits(in: .horizontal) {
           HStack(alignment: alignment) {
             heading.fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-            detail.fixedSize()
+            detail.fixedSize().capitalsLevel(.data, with: role)
           }
           stacked
         }

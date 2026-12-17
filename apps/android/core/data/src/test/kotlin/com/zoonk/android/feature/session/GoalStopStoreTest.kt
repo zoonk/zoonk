@@ -33,13 +33,13 @@ class GoalStopStoreTest {
     private val signedIn = FakeSession(ana)
     private val api = FakeGoalStopApi()
     private lateinit var today: TodayStore
-    private val shown = onSet("mid-set-review-later")
-    private val lesson = shown.next!!.let { shown.ref(TODAY_GOAL, it) }
+    private val shown = studyNext("mid-block-review-later")
+    private val lesson = shown.next!!.let { it.ref(TODAY_GOAL) }
 
     private fun test(body: suspend TestScope.(GoalStopStore) -> Unit) =
         runTest(UnconfinedTestDispatcher()) {
             val cache = AppCache(signedIn, backgroundScope)
-            today = TodayStore(FakeTodayApi(listOf(todayResponse("mid-set"))), cache, backgroundScope, { "UTC" })
+            today = TodayStore(FakeTodayApi(listOf(todayResponse("mid-block"))), cache, backgroundScope, { "UTC" })
             today.today.refresh()
             body(GoalStopStore(api, cache, today) { "UTC" })
         }
@@ -47,11 +47,11 @@ class GoalStopStoreTest {
     private fun shownNext() = (today.today.state.value.value as TodayRead.Day).next
 
     @Test
-    fun aStartNamesTheSetTheScreenReadAndOpensItsScreen() =
+    fun aStartNamesItsStopAndOpensItsScreen() =
         test { stops ->
             val result = stops.start(lesson)
 
-            assertEquals(TODAY_GOAL to GoalStopStartInput(shown.set.id, lesson.key, "UTC"), api.starts.single())
+            assertEquals(TODAY_GOAL to GoalStopStartInput(lesson.key, "UTC"), api.starts.single())
             val route = AppRoute.QuestionBlock(SESSION.toString(), FakeGoalStopApi.BLOCK.toString())
             assertEquals(MutationResult.Done(StopStart.Open(route)), result)
         }
@@ -61,8 +61,8 @@ class GoalStopStoreTest {
         test { stops ->
             api.start = { FakeGoalStopApi.startChanged(goalNextJson("review-next")) }
 
-            assertEquals(MutationResult.Done(StopStart.Changed(onSet("review-next"))), stops.start(lesson))
-            assertEquals(onSet("review-next"), shownNext())
+            assertEquals(MutationResult.Done(StopStart.Changed(studyNext("review-next"))), stops.start(lesson))
+            assertEquals(studyNext("review-next"), shownNext())
         }
 
     @Test
@@ -106,9 +106,9 @@ class GoalStopStoreTest {
         }
 
     @Test
-    fun aSkipShowsWhatComesNextAndHandsOverTheStoryOfTheSetItEnded() =
+    fun aSkipShowsWhatComesNextAndHandsOverTheStoryOfTheBlockItEnded() =
         test { stops ->
-            val story = """{"beats":[],"completionId":"${shown.set.id}","version":1}"""
+            val story = """{"beats":[],"completionId":"$TODAY_GOAL","version":1}"""
             api.skip =
                 {
                     FakeGoalStopApi.skipped(
@@ -118,8 +118,8 @@ class GoalStopStoreTest {
                 }
 
             val skipped = (stops.skip(lesson) as MutationResult.Done).value
-            assertEquals(TODAY_GOAL to GoalStopSkipInput(shown.set.id, lesson.key, "UTC"), api.skips.single())
-            assertEquals(onSet("mock-next"), shownNext())
+            assertEquals(TODAY_GOAL to GoalStopSkipInput(lesson.key, "UTC"), api.skips.single())
+            assertEquals(studyNext("mock-next"), shownNext())
 
             val told: StudyCompletionStory = skipped.story!!
             val route = stops.tell(TODAY_GOAL, told) as AppRoute.Session
@@ -134,32 +134,14 @@ class GoalStopStoreTest {
         test { stops ->
             stops.prepare(TODAY_GOAL)
             assertEquals(listOf(TODAY_GOAL), api.prepared)
-            assertEquals(GoalNextView.Preparing(writing = true), shownNext())
+            assertEquals(true, (shownNext() as? GoalNextView.Preparing)?.writing)
         }
 
     @Test
-    fun aClosingStopOpensOnceItsLessonsAreOver() {
-        val practice = { next: GoalNextView.OnSet -> next.set.stops.last() }
-        assertEquals(false, shown.canStart(practice(shown)))
-        assertEquals(false, shown.canStart(shown.review!!))
-
-        val over =
-            shown.copy(
-                set =
-                    shown.set.copy(
-                        stops =
-                            shown.set.stops.map {
-                                if (it.kind ==
-                                    StopKind.Lesson
-                                ) {
-                                    it.copy(status = StopStatus.Skipped)
-                                } else {
-                                    it
-                                }
-                            },
-                    ),
-            )
-        assertEquals(true, over.canStart(practice(over)))
-        assertNotNull(onSet("review-next").let { next -> next.review?.takeIf(next::canStart) })
+    fun everyStopOfABlockIsFreeToStartAndTheDaysReviewWaitsForItsLesson() {
+        val open = shown.block.stops.filter { it.status != StopStatus.Done }
+        assertEquals(true, open.all { it.canStart })
+        assertEquals(false, shown.review!!.canStart)
+        assertNotNull(studyNext("review-next").review?.takeIf { it.canStart })
     }
 }

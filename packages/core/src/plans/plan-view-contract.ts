@@ -32,7 +32,6 @@ export type NoSitting = { closest: string[]; month: string };
 export type PlanUnitCallView = {
   block?: { blockId: string; sessionId: string };
   characterName?: string;
-  locked: boolean;
   minutes: number;
   planItemId: string | null;
   scenarioTitle?: string;

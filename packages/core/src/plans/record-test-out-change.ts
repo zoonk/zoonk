@@ -1,19 +1,17 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
-import { writeOpenLessonStates } from "../sets/_utils/open-lesson-states";
 import { listChangeTopics } from "./_utils/living-plan-change";
 import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
 import { countLessons } from "./_utils/stand-in-lessons";
-import { type OnPathLessonStates, readOpenPathLessonStates } from "./path/open-lesson-states";
+import { exemptKnownClosers } from "./path/known-closers";
 
 type Input = {
   goalId: string;
   itemIds: readonly string[];
   now: Date;
-  onLessonStates?: OnPathLessonStates;
   receipt: string;
   lineSkillIds?: readonly string[];
   startedPastSkillIds?: readonly string[];
@@ -104,12 +102,9 @@ export async function recordTestOutChange(input: Input): Promise<void> {
 
       await savePlanSnapshot({ changeId: change.id, context, tx });
 
-      const write = input.onLessonStates ?? writeOpenLessonStates;
-      await write(tx, { goalId: goal.id, lessons: await readOpenPathLessonStates(tx, goal.id) });
+      await exemptKnownClosers(tx, { goalId: goal.id });
 
-      if (goal.id !== goalId) {
-        await owePlanStartLessons({ db: tx, goalId: goal.id, userId });
-      }
+      await owePlanStartLessons({ db: tx, goalId: goal.id, userId });
     }),
   );
 }

@@ -6,159 +6,196 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
-import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ChapterMark } from "../_components/chapter-mark";
-import { LearnLink } from "../learn-link";
+import {
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListGroup,
+  ListRow,
+  ListRowBody,
+  ListRowContent,
+  ListRowTitle,
+} from "../_components/list-group";
+import { DoneMark } from "../_components/status-mark";
 import { usePlanScreen } from "../plan/plan-context";
-import { usePhaseName } from "../plan/use-phase-name";
-import { ChapterCells } from "./chapter-cells";
 import { JourneyChapters } from "./journey-chapters";
 import { type JourneyPathLinks } from "./journey-links";
+import { PathListProvider } from "./path-list-context";
 import {
-  CheckpointRow,
-  PATH_ROW_CLASS,
-  PATH_ROW_LEADING_CLASS,
-  PathRowBody,
-} from "./journey-phase-events";
-import { PhaseName } from "./path-phase-row";
+  PathStageRowContent,
+  STAGE_MARK_CLASS,
+  STAGE_ROWS_CLASS,
+  usePathStagesName,
+} from "./path-stage-row";
 import {
-  type PathChapterView,
-  type PathPhaseView,
-  findOwnChapter,
-  getPhaseMark,
-  isNamedLikeAChapter,
-  listWalkedPhases,
-} from "./path-phases";
-import { PhaseNode, RailProvider, findPlacePhase, railProps, usePhaseRail } from "./rail";
+  type PathStageRow,
+  type PathStageView,
+  foldFinishedStages,
+  listPathStageRows,
+} from "./path-stages";
 
-type PhaseItemProps = { edge?: "start"; links: JourneyPathLinks; phase: PathPhaseView };
+/** What a fold opens: its rows under a hairline, the fold's own row above it. */
+const FOLD_CONTENT_CLASS = "-mx-bleed px-bleed";
 
-/** A phase that is one chapter: its row opens the chapter, and its challenge follows it. */
-function ChapterPhase({
-  chapter,
-  edge,
-  links,
-  phase,
-}: PhaseItemProps & { chapter: PathChapterView & { chapterId: string } }) {
-  const isNext = chapter.state === "current";
-  const rail = usePhaseRail(phase);
-  const isCurrent = phase.state === "current";
-  const checkpoint = isCurrent ? phase.checkpoint : null;
-  const passed = rail === "place" && !isNext;
+function StageItem({ stage }: { stage: PathStageView }) {
+  const current = stage.state === "current";
+
+  if (stage.chapters.length === 0) {
+    return (
+      <li data-state={stage.state}>
+        <ListRow>
+          <PathStageRowContent stage={stage} />
+        </ListRow>
+      </li>
+    );
+  }
 
   return (
-    <li aria-current={isCurrent ? "step" : undefined} data-state={phase.state}>
-      <LearnLink
-        className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
-        data-bleed={isNext || undefined}
-        data-highlighted={isNext || undefined}
-        data-slot="path-row"
-        href={links.chapter(chapter.chapterId)}
-        {...railProps(passed ? "walked" : rail, edge)}
-      >
-        <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          {isNext ? (
-            <ChapterMark chapter={chapter} isNext />
-          ) : (
-            <PhaseNode mark={getPhaseMark(phase)} />
-          )}
-        </span>
-        <PathRowBody value={chapter.cells && <ChapterCells cells={chapter.cells} />}>
-          <PhaseName phase={phase} />
-        </PathRowBody>
-        <RowChevron />
-      </LearnLink>
-
-      {checkpoint && <CheckpointRow checkpoint={checkpoint} links={links} phaseRail={rail} />}
-    </li>
-  );
-}
-
-function ChaptersPhase({ byPlace, edge, links, phase }: PhaseItemProps & { byPlace: boolean }) {
-  const rail = usePhaseRail(phase);
-  const isCurrent = phase.state === "current";
-
-  return (
-    <li aria-current={isCurrent ? "step" : undefined} data-state={phase.state}>
-      {/* The key remounts the phase when the plan goes on elsewhere, so one opened or shut by
+    <li data-state={stage.state}>
+      {/* The key remounts the stage when the plan goes on elsewhere, so one opened or shut by
           hand keeps it until then. */}
-      <Collapsible defaultOpen={isCurrent} key={isCurrent ? "open" : "shut"}>
-        <CollapsibleTrigger
-          className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
-          data-slot="path-row"
-          {...railProps(rail === "place" ? "walked" : rail, edge)}
-        >
-          <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-            <PhaseNode mark={getPhaseMark(phase)} />
-          </span>
-          <PathRowBody>
-            <PhaseName byPlace={byPlace} phase={phase} />
-          </PathRowBody>
+      <Collapsible defaultOpen={current} key={current ? "open" : "shut"}>
+        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} data-slot="path-stage-row">
+          <PathStageRowContent stage={stage} />
           <FoldChevron />
         </CollapsibleTrigger>
 
-        <CollapsibleContent className="-mx-bleed px-bleed">
-          <JourneyChapters links={links} phase={phase} />
+        <CollapsibleContent className={FOLD_CONTENT_CLASS}>
+          <div className={`border-t ${STAGE_ROWS_CLASS}`}>
+            <JourneyChapters stage={stage} />
+          </div>
         </CollapsibleContent>
       </Collapsible>
     </li>
   );
 }
 
-function PhaseItem(props: PhaseItemProps) {
-  const { phase } = props;
-  const name = usePhaseName()(phase);
-  const own = findOwnChapter({ name, phase });
-
-  return own ? (
-    <ChapterPhase {...props} chapter={own} />
-  ) : (
-    <ChaptersPhase {...props} byPlace={isNamedLikeAChapter({ name, phase })} />
-  );
-}
-
-function FinishItem() {
-  const { goal, plan } = usePlanScreen();
-
+function FoldItem({
+  children,
+  label,
+  mark,
+}: {
+  children: React.ReactNode;
+  label: string;
+  mark: React.ReactNode;
+}) {
   return (
-    <li data-state="finish">
-      <div
-        className={PATH_ROW_CLASS}
-        data-slot="path-row"
-        {...railProps(plan.state === "finished" ? "walked" : "ahead", "end")}
-      >
-        <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          <FlagIcon aria-hidden="true" className="bg-background size-4" />
-        </span>
-        <PathRowBody>
-          <span className="font-semibold tracking-[-0.01em]">{goal.displayName}</span>
-        </PathRowBody>
-      </div>
+    <li>
+      <Collapsible>
+        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} data-slot="path-fold-row">
+          {/* Open, its stages carry their own checks, so the fold's would count one more; its label
+              stays where it was. */}
+          <span
+            aria-hidden="true"
+            className={`${STAGE_MARK_CLASS} [[data-panel-open]>&]:invisible`}
+          >
+            {mark}
+          </span>
+          <ListRowBody>
+            <ListRowContent>
+              <ListRowTitle className="text-muted-foreground">{label}</ListRowTitle>
+            </ListRowContent>
+          </ListRowBody>
+          <FoldChevron />
+        </CollapsibleTrigger>
+
+        <CollapsibleContent className={FOLD_CONTENT_CLASS}>
+          <ListGroup as="ol" className="border-t">
+            {children}
+          </ListGroup>
+        </CollapsibleContent>
+      </Collapsible>
     </li>
   );
 }
 
-export function JourneyPathList({ links }: { links: JourneyPathLinks }) {
+function getRowKey(row: PathStageRow<PathStageView>): string {
+  return row.kind === "stage" ? String(row.stage.number) : `${row.kind}:${row.stages[0]?.number}`;
+}
+
+function StageRowItem({ row }: { row: PathStageRow<PathStageView> }) {
   const t = useExtracted();
-  const { plan } = usePlanScreen();
-  const phases = listWalkedPhases(plan.phases);
+  const stagesName = usePathStagesName();
+
+  if (row.kind === "stage") {
+    return <StageItem stage={row.stage} />;
+  }
+
+  if (row.kind === "finished") {
+    return (
+      <FoldItem label={stagesName(row.stages)} mark={<DoneMark />}>
+        {row.stages.map((stage) => (
+          <StageItem key={stage.number} stage={stage} />
+        ))}
+      </FoldItem>
+    );
+  }
 
   return (
-    <RailProvider value={{ place: findPlacePhase(phases) }}>
-      <ol aria-label={t("Your path")} className="flex flex-col" data-slot="journey-path-list">
-        {phases.map((phase, position) => (
-          <PhaseItem
-            edge={position === 0 ? "start" : undefined}
-            key={phase.index}
-            links={links}
-            phase={phase}
-          />
-        ))}
+    <FoldItem
+      label={t("{count, plural, one {# more stage} other {# more stages}}", {
+        count: row.stages.length,
+      })}
+      mark={null}
+    >
+      {foldFinishedStages(row.stages).map((farRow) => (
+        <StageRowItem key={getRowKey(farRow)} row={farRow} />
+      ))}
+    </FoldItem>
+  );
+}
+
+function FinishItem() {
+  const { goal } = usePlanScreen();
+
+  return (
+    <li data-state="finish">
+      <ListRow>
+        <span aria-hidden="true" className={STAGE_MARK_CLASS}>
+          <FlagIcon className="size-4" />
+        </span>
+        <ListRowBody>
+          <ListRowContent>
+            <ListRowTitle>{goal.displayName}</ListRowTitle>
+          </ListRowContent>
+        </ListRowBody>
+      </ListRow>
+    </li>
+  );
+}
+
+/**
+ * The path's stages as the Plan draws them: finished runs folded where they sit, the learner's stage
+ * open on its chapters, the next two, then the rest behind their count. `children` end the list.
+ */
+export function PathStageList({
+  children,
+  stages,
+}: {
+  children?: React.ReactNode;
+  stages: readonly PathStageView[];
+}) {
+  const t = useExtracted();
+
+  return (
+    <ListGroup aria-label={t("Your path")} as="ol" data-slot="journey-path-list">
+      {listPathStageRows(stages).map((row) => (
+        <StageRowItem key={getRowKey(row)} row={row} />
+      ))}
+      {children}
+    </ListGroup>
+  );
+}
+
+/** The plan as one run of numbered stages, ending at the goal's flag. */
+export function JourneyPathList({ links }: { links: JourneyPathLinks }) {
+  const { plan } = usePlanScreen();
+
+  return (
+    <PathListProvider value={{ links }}>
+      <PathStageList stages={plan.stages}>
         <FinishItem />
-      </ol>
-    </RailProvider>
+      </PathStageList>
+    </PathListProvider>
   );
 }

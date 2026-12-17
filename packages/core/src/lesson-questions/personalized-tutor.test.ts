@@ -47,7 +47,7 @@ async function questionWithNeeds(task: "goal" | "lesson") {
   }
 
   const goal = await goalFixture({ userId: fixture.user.id });
-  await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+  await planFixture({ goalId: goal.id, graph: { skills: [] } });
 
   const created = await createLessonQuestion({
     input: { context: { kind: "plan" }, question: "What comes next?", requestId: randomUUID() },

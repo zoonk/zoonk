@@ -52,19 +52,17 @@ async function createToolGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: "Clean real data", name: "Basics" }],
       skills: [
         {
           area: null,
           lessons: LESSONS,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },
       ],
     },
-    phases: [{ kind: "learn", milestone: "Clean real data", minutes: 0, name: "Basics" }],
   });
 
   await Promise.all(

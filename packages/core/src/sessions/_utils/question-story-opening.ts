@@ -71,6 +71,7 @@ export async function settleQuestionStoryOpening(
       answered: checkpoint.total,
       badgeId: win?.badgeId ?? null,
       brainPower,
+      completes: null,
       correct: checkpoint.correct,
       id: `duelOutcome:${block.id}`,
       kind: "duelOutcome",

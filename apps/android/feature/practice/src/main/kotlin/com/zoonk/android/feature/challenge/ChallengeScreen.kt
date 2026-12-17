@@ -305,9 +305,13 @@ private fun IntroScreen(
             bottomBar = { TaskActionBar { ChallengeFooter(challenge, ui, actions) } },
             aside = beside?.let { TaskAside(title = it.title) { it.content(false) } },
         ) { padding ->
-            CenteredColumn(Modifier.padding(padding)) {
-                Intro(challenge, onTheme)
-                if (!taskAsideBeside() && !challenge.isDuel) aside?.content?.invoke(true)
+            if (challenge.isDuel) {
+                DuelIntro(challenge, onTheme, Modifier.padding(padding))
+            } else {
+                CenteredColumn(Modifier.padding(padding)) {
+                    Intro(challenge)
+                    if (!taskAsideBeside()) aside?.content?.invoke(true)
+                }
             }
         }
     }
@@ -409,10 +413,7 @@ private fun topicsTitle(challenge: Challenge): String? =
     }
 
 @Composable
-private fun Intro(
-    challenge: Challenge,
-    onTheme: () -> Unit,
-) {
+private fun Intro(challenge: Challenge) {
     val locale = currentLocale()
     val prize = formatNumber(challenge.reward.brainPower.toDouble(), locale)
     val questions =
@@ -455,10 +456,6 @@ private fun Intro(
                 ),
                 prize,
             )
-        }
-
-        challenge.isDuel -> {
-            DuelIntro(challenge, onTheme)
         }
 
         else -> {
@@ -604,10 +601,6 @@ private fun ChallengeFooter(
             SeeResult(challenge, actions)
         }
 
-        Challenge.Status.UPCOMING -> {
-            StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
-        }
-
         Challenge.Status.PLUS_REQUIRED -> {
             StartActions(ui, actions) { gated = true }
         }
@@ -633,7 +626,7 @@ private fun StartActions(
     }
     when {
         ui.problem == StartProblem.Failed -> ErrorLine(stringResource(R.string.challenge_start_failed))
-        ui.slow -> StatusLine(null, stringResource(R.string.challenge_start_slow))
+        ui.slow -> StatusLine(stringResource(R.string.challenge_start_slow))
     }
     TaskActions { width ->
         Button(
@@ -683,23 +676,11 @@ private fun ErrorLine(text: String) {
 
 /** Where it stands, read out when it changes. */
 @Composable
-private fun StatusLine(
-    @DrawableRes icon: Int?,
-    text: String,
-) {
-    Row(
+private fun StatusLine(text: String) {
+    Text(
+        text,
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        icon?.let {
-            Icon(
-                painterResource(it),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-    }
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

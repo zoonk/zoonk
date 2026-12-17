@@ -1,5 +1,4 @@
 import { CourseLevel } from "@zoonk/db/enums";
-import { getCourseLevelNames } from "@zoonk/utils/course-level-names";
 import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 import { getChapterAreaFromEvidence } from "./chapter-area-evidence";
 
@@ -113,7 +112,6 @@ export function toCoursePlanGraph({
     ownTags,
   } = getCoursePlanOutline({ chapters, startChapterId });
 
-  const names = getCourseLevelNames(course.language, course.audience);
   const examSkills = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill]));
   const skillAreas = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill.area]));
   const extras = new Set(examGraph?.extraSkills?.map((skill) => skill.skillId));
@@ -139,7 +137,7 @@ export function toCoursePlanGraph({
           name: skill.name,
           outcome: evidence?.outcome,
           outlined: true,
-          phase: levels.indexOf(chapter.level),
+          round: levels.indexOf(chapter.level),
           skillId: skill.id,
           topics: examGraph && !evidence ? [] : evidence?.topics,
           weight: evidence?.weight ?? null,
@@ -153,10 +151,9 @@ export function toCoursePlanGraph({
     ...(examGraph?.extraSkills && {
       extraSkills: examGraph.extraSkills.map((skill) => ({
         ...skill,
-        phase: Math.max(0, levels.length - 1),
+        round: Math.max(0, levels.length - 1),
       })),
     }),
-    phases: levels.map((level) => ({ milestone: null, name: names[level] })),
     skills: skills.filter(
       (skill, index) =>
         !extras.has(skill.skillId) &&

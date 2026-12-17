@@ -118,7 +118,6 @@ async function readFieldMap(input: { goalId?: string }): Promise<FieldMapViewRes
       courses: areaCourses.map(({ courseId, title }) => ({ courseId, title })),
       goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
       next: map.finished ? buildStudyNext({ course, courses, goalKind: goal.kind }) : null,
-      phases: map.phases,
       refresh: { emphasized: isRefreshGoal(goal.details), skills: listFadingSkills(skills) },
     },
     status: "ready",

@@ -10,9 +10,9 @@ export type SessionPlanItem = Pick<
   | "lessonId"
   | "lessons"
   | "minutes"
-  | "phase"
   | "position"
   | "skillId"
+  | "stage"
   | "status"
   | "titleSnapshot"
 > & { id: string | null; key?: string };

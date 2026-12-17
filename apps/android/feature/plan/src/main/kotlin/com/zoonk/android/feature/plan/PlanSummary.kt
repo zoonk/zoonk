@@ -166,23 +166,24 @@ private fun ExamDay(
     if (examDate.date != null) ExamDateReadout(examDate, opens) else AddExamDateButton(opens)
 }
 
-/** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
+/** An exam's preparation, or the share of any other plan's lessons, as one bar. */
 @Composable
 private fun PlanMeter(
     page: PlanPageState,
     standing: Standing?,
 ) {
     if (standing is Standing.Preparation) {
-        PreparationBar(standing.progress.preparation?.value ?: 0.0, Modifier.padding(top = 12.dp).fillMaxWidth())
+        DoneBar(standing.progress.preparation?.value ?: 0.0, Modifier.padding(top = 12.dp).fillMaxWidth())
         return
     }
     if (page.isExam) return
-    val phases = page.plan.walkedPhases
-    if (phases.isNotEmpty()) PhasesMeter(phases, Modifier.padding(top = 12.dp).fillMaxWidth())
+    val lessons = page.plan.numbers
+    if (lessons.total == 0L) return
+    DoneBar((lessons.known + lessons.studied).toDouble() / lessons.total, Modifier.padding(top = 12.dp).fillMaxWidth())
 }
 
 @Composable
-private fun PreparationBar(
+private fun DoneBar(
     share: Double,
     modifier: Modifier,
 ) {

@@ -36,15 +36,8 @@ final class PlacementTestRenderTests: XCTestCase {
   /// A result that starts the learner in the third of four chapters, past four of nine lessons.
   static let startedPast = PlacementTestEnd(
     lessonsSkipped: 4, changeId: "00000000-0000-4000-8000-0000000000a1",
-    chapter: "Why prices move",
-    course: PlacementCourse(
-      lessons: 9,
-      chapters: [
-        .init(lessons: 2, done: 0, skipped: 2, start: false),
-        .init(lessons: 2, done: 0, skipped: 2, start: false),
-        .init(lessons: 2, done: 0, skipped: 0, start: true),
-        .init(lessons: 3, done: 0, skipped: 0, start: false),
-      ]),
+    stage: 1,
+    course: PlacementCourse(done: 0, lessons: 9, skipped: 4),
     nextLesson: .init(
       id: "00000000-0000-4000-8000-0000000000a1", title: "News, results and expectations",
       chapter: "Why prices move"),

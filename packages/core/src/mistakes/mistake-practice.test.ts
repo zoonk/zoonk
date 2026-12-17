@@ -205,7 +205,7 @@ describe(getMistakePractice, () => {
 
   it("practices one skill's mistakes, only from the goal's skills", async () => {
     const { original, skill, user } = await setup();
-    const { goal, skills } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const { goal, skills } = await learnerGoalFixture({ rounds: [1], userId: user.id });
     const [goalSkill] = skills as [(typeof skills)[number]];
     const goalItem = await itemFixture({ content: choiceItemContent(), skillId: goalSkill.id });
 

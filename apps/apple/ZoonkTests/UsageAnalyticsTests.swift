@@ -23,7 +23,7 @@ final class UsageAnalyticsTests: XCTestCase {
     LearnerSummary(
       activeGoalID: nil,
       analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "plus", planPhase: nil, usageDataSharing: sharing,
+        disabled: false, goalKind: nil, plan: "plus", planStage: nil, usageDataSharing: sharing,
         username: nil),
       buddy: BuddyLook(),
       buddyName: nil,

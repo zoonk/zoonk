@@ -34,7 +34,7 @@ function matchOptionAreas({
   names: ReadonlySet<string>;
   structure: ExamStructure;
 }) {
-  const areas = [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))];
+  const areas = [...new Set(graph.skills.map((skill) => getSkillArea(skill)))];
   const sectionNames = new Set(getWrittenTaskOptions(structure).map((task) => task.section));
 
   return findSubjectAreas({
@@ -73,7 +73,7 @@ async function addTakenFromSharedGraph({
   const subjectsByArea = matchOptionAreas({ graph, names: taken, structure });
 
   const taught = new Set(
-    graph.skills.map((skill) => getOptionSkillSubject({ graph, skill, subjectsByArea })),
+    graph.skills.map((skill) => getOptionSkillSubject({ skill, subjectsByArea })),
   );
 
   const missing = new Set([...taken].filter((name) => !taught.has(name)));

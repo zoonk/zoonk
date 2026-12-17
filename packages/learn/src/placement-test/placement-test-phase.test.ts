@@ -29,14 +29,7 @@ const ATTEMPT: PlacementAttemptView = {
   questions: 8,
 };
 
-const COURSE = {
-  chapters: [
-    { done: 0, lessons: 3, skipped: 3, start: false },
-    { done: 1, lessons: 4, skipped: 2, start: true },
-    { done: 0, lessons: 2, skipped: 0, start: false },
-  ],
-  lessons: 9,
-};
+const COURSE = { done: 1, lessons: 9, skipped: 5 };
 
 const QUESTION: PlacementQuestion = {
   context: null,
@@ -54,22 +47,22 @@ const QUESTION: PlacementQuestion = {
 const RESULT: PlacementResult = {
   attemptId: ATTEMPT_ID,
   changeId: CHANGE_ID,
-  chapter: "Loops",
   course: COURSE,
   finishedAt: "2026-11-26T12:00:00.000Z",
   lessonsSkipped: 5,
   nextLesson: NEXT_LESSON,
+  stage: 1,
 };
 
 const RESULT_PHASE = {
   attemptId: ATTEMPT_ID,
   changeId: CHANGE_ID,
-  chapter: "Loops",
   course: COURSE,
   heldUntilTomorrow: false,
   kind: "result",
   lessonsSkipped: 5,
   nextLesson: NEXT_LESSON,
+  stage: 1,
 };
 
 function ready({
@@ -242,12 +235,12 @@ describe(toFinishedPhase, () => {
     expect(phase).toStrictEqual({
       attemptId: ATTEMPT_ID,
       changeId: CHANGE_ID,
-      chapter: null,
       course: null,
       heldUntilTomorrow: false,
       kind: "result",
       lessonsSkipped: 2,
       nextLesson: null,
+      stage: null,
     });
   });
 

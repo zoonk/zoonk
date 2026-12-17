@@ -75,7 +75,7 @@ export const KIT_PIECES = [
     id: "story",
     states: STORY_STATES,
     summary:
-      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, a finished set, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
+      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, a finished block or stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
     title: "Story",
   },
   {
@@ -88,14 +88,12 @@ export const KIT_PIECES = [
       { id: "last", label: "Last stop" },
       { id: "first", label: "First stop" },
       { id: "waiting", label: "Waiting" },
-      { id: "failed", label: "Failed" },
-      { id: "locked", label: "Locked" },
       { id: "marks", label: "Known and skipped" },
-      { id: "onward", label: "A plan's first set" },
+      { id: "onward", label: "A plan's first block" },
       { id: "many", label: "Many stops" },
     ],
     summary:
-      "A set as a line of stops. Done stops are blue checks, a known one a pale check, a skipped one a hollow ring, the next one is large with its kind's mark and later ones are small outlines. With no next stop, the finished ones are large.",
+      "A block as a line of stops. Done stops are blue checks, a known one a pale check, a skipped one a hollow ring, the next one is large with its kind's mark and later ones are small outlines. With no next stop, the finished ones are large.",
     title: "Line of stops",
   },
   {
@@ -169,24 +167,23 @@ export const KIT_PIECES = [
     title: "The bar's second choice",
   },
   {
-    file: "packages/learn/src/_components/set-meter.tsx",
+    file: "packages/learn/src/_components/path-stage-bar.tsx",
     id: "set",
     states: [
-      { id: "mid", label: "Mid-set" },
-      { id: "first", label: "A goal's first set" },
+      { id: "mid", label: "Mid-block" },
+      { id: "first", label: "A goal's first block" },
       { id: "review", label: "The review next" },
       { id: "active", label: "Under way" },
       { id: "writing", label: "Being written" },
       { id: "skipped", label: "One skipped" },
-      { id: "capped", label: "Free lessons used" },
       { id: "mock", label: "A mock next" },
       { id: "test", label: "A test next" },
       { id: "call", label: "Ends in a call" },
-      { id: "challenges", label: "Challenges left" },
+      { id: "returning", label: "A lesson came back" },
     ],
     summary:
-      "The learner's next few lessons: a meter with one part per stop, the next stop as the large tile, the rest as rows with their kind and minutes, and what comes after them. Then the missions and the week as rows.",
-    title: "A set",
+      "The learner's stage of the plan (its number, its count and a bar with a part per lesson, ending in what ends it), then their next few lessons: the next stop as the large tile, the rest as rows with their kind, and what comes after them. Then the missions and the week as rows.",
+    title: "A stage and its block",
   },
   {
     file: "packages/learn/src/_components/week-days-row.tsx",
@@ -214,19 +211,6 @@ export const KIT_PIECES = [
     title: "Exam date",
   },
   {
-    file: "packages/learn/src/_components/phases-meter.tsx",
-    id: "phases-meter",
-    states: [
-      { id: "plan", label: "A plan" },
-      { id: "exam", label: "Mid-plan" },
-      { id: "done", label: "Done" },
-      { id: "many", label: "Many phases" },
-    ],
-    summary:
-      "A plan's phases as one meter: a part per phase, sized by its lessons and filled as far as it's done.",
-    title: "Phases meter",
-  },
-  {
     file: "packages/ui/src/components/date-leaf.tsx",
     id: "date-leaf",
     states: [
@@ -243,7 +227,7 @@ export const KIT_PIECES = [
     file: "packages/learn/src/checkpoints/checkpoint-duel-view.tsx",
     id: "duel",
     states: [
-      { id: "live", label: "Play a phase fight" },
+      { id: "live", label: "Play a stage's fight" },
       { id: "weekly", label: "Play a short fight" },
       { id: "hit", label: "A hit" },
       { id: "miss", label: "A block" },
@@ -268,16 +252,15 @@ export const KIT_PIECES = [
     file: "packages/learn/src/challenge/duel-intro.tsx",
     id: "duel-intro",
     states: [
-      { id: "phase", label: "A phase's fight" },
+      { id: "stage", label: "A stage's fight" },
       { id: "weekly", label: "A short fight" },
       { id: "rematch", label: "A rematch" },
       { id: "weekly-rematch", label: "Short, a rematch" },
       { id: "listening", label: "On recordings" },
-      { id: "upcoming", label: "Not open yet" },
       { id: "won", label: "Won" },
     ],
     summary:
-      "The Trickster's own screen before a fight: him, the title, his shield as the plates it takes to break and the prize. The short fight every third set and a phase's fight are one screen, told apart by the plates and the prize. What he'll ask sits behind the header's menu on a phone and beside the screen from a laptop up.",
+      "The Trickster's own screen before a fight: him, the title, his shield as the plates it takes to break and the prize. The weekly fight and a stage's fight are one screen, told apart by the plates and the prize. What he'll ask sits behind the header's menu on a phone and beside the screen from a laptop up.",
     title: "The duel's intro",
   },
   {

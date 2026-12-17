@@ -29,7 +29,6 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
     let areaId: String?
     let chapterId: String?
     let goalId: String?
-    let setId: String?
     let stopKey: String?
   }
 

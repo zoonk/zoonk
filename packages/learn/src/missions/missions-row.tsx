@@ -3,6 +3,7 @@
 import { countDoneMissions } from "@zoonk/core/sessions/missions";
 import { useExtracted } from "next-intl";
 import { SheetRow } from "../_components/sheet-row";
+import { useCountOf } from "../_utils/count-of";
 import { BuddyArt } from "../buddies/buddy-art";
 import { MissionsRing } from "../buddies/missions-ring";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -23,6 +24,7 @@ export function MissionsRow({
   missions: readonly GoalMission[];
 }) {
   const t = useExtracted();
+  const countOf = useCountOf();
   const done = countDoneMissions(missions);
 
   if (missions.length === 0) {
@@ -41,11 +43,7 @@ export function MissionsRow({
         </MissionsRing>
       }
       title={t("Missions")}
-      trailing={t({
-        description: "Beside “Missions”: how many of today's missions are done, such as “1 of 3”.",
-        message: "{done, number} of {total, number}",
-        values: { done, total: missions.length },
-      })}
+      trailing={countOf(done, missions.length)}
     >
       <MissionRows buddy={buddy} links={links} missions={missions} />
     </SheetRow>

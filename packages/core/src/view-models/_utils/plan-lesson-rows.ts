@@ -35,7 +35,6 @@ export function buildPlanLessonRows({
   items: readonly RowItem[];
   /** The page's lessons, in its order. */
   lessons: readonly RowLesson[];
-  /** The active set's lessons, in the order they open. */
   activeLessonIds: readonly string[];
   /** Skills the learner studied, which finish a whole-chapter item's lessons while it's ahead. */
   studiedSkillIds?: ReadonlySet<string>;

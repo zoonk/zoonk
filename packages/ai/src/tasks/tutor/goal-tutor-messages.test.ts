@@ -10,9 +10,9 @@ const CONTEXT = {
   goal: { cutoff: null, kind: "exam", target: null, targetDate: "2026-11-08", title: "ENEM" },
   language: "pt",
   mistakes: [],
-  phase: null,
   scope: { kind: "plan" },
   setup: null,
+  stage: null,
   today: null,
   version: 1,
 } satisfies PlanScopeContext;
@@ -85,8 +85,8 @@ describe(createGoalTutorMessages, () => {
     const linked = {
       ...CONTEXT,
       challenges: [
-        { link: { kind: "challenge", planItemId: "item-1" }, locked: false },
-        { link: { kind: "page", page: "today" }, locked: true },
+        { link: { kind: "challenge", planItemId: "item-1" } },
+        { link: { kind: "page", page: "today" } },
       ],
     } satisfies PlanScopeContext;
 
@@ -100,7 +100,7 @@ describe(createGoalTutorMessages, () => {
     );
 
     expect(context?.text[0]).toContain(
-      '"challenges":[{"link":"/challenge/item-1","locked":false},{"link":"/today","locked":true}]',
+      '"challenges":[{"link":"/challenge/item-1"},{"link":"/today"}]',
     );
   });
 });

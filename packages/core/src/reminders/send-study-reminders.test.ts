@@ -11,9 +11,8 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
-import { readSetId } from "../sets/_test-utils/play-stop";
-import { finishedSets, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
-import { startStop } from "../sets/start-stop";
+import { pathGoalFixture, pick, studiedLessonsFixture } from "../stops/_test-utils/path-goal";
+import { startStop } from "../stops/start-stop";
 import { turnOffStudyReminderEmail } from "./email-unsubscribe";
 import {
   claimStudyReminder,
@@ -37,7 +36,7 @@ async function learnerWithReminder({
 }: { exam?: boolean; pushToken?: string; time?: string; timezone?: string } = {}) {
   const blueprint = exam ? await examBlueprintFixture({ name: "Maths" }) : null;
 
-  const fixture = await setGoalFixture({
+  const fixture = await pathGoalFixture({
     chapters: [{ lessons: 3, title: "What shares are" }],
     goal: {
       createdAt: GOAL_CREATED_AT,
@@ -346,7 +345,7 @@ describe("reading a study reminder's delivery", () => {
       userId: user.id,
     });
 
-    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "path:reminder" });
+    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "stages:reminder" });
     await planItemFixture({ lessonId: first.id, planId: otherPlan.id, titleSnapshot: first.title });
 
     const startedAt = new Date(AT_SEVEN_TEN.getTime() - 40 * MS_PER_MINUTE);
@@ -357,7 +356,6 @@ describe("reading a study reminder's delivery", () => {
 
       const started = await startStop({
         goalId: goal.id,
-        setId: await readSetId(goal.id),
         stopKey: `lesson:${first.id}`,
         timeZone: "UTC",
       });
@@ -370,8 +368,7 @@ describe("reading a study reminder's delivery", () => {
         prisma.subscription.create({
           data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
         }),
-        // Five sets the learner studied, which is when a goal's first mock comes up.
-        finishedSets({ count: 5, goalId: goal.id }),
+        studiedLessonsFixture({ count: 15, goalId: goal.id }),
       ]);
     }
 

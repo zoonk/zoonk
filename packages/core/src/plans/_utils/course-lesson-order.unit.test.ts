@@ -40,9 +40,8 @@ describe(withCourseLessonOrder, () => {
     const plan = buildPath({
       goal: { kind: "learn" },
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
         skills: [
-          { area: null, lessons: 3, name: TAG.name, phase: 0, skillId: TAG.id, weight: null },
+          { area: null, lessons: 3, name: TAG.name, round: 0, skillId: TAG.id, weight: null },
         ],
       },
       items: [],
@@ -128,21 +127,21 @@ describe("a course level whose chapters only repeat earlier skills", () => {
 
     return {
       levels: plan.items.flatMap((item) =>
-        item.kind === "lesson" || item.kind === "boss" ? [`${item.key}@${item.phase}`] : [],
+        item.kind === "lesson" || item.kind === "boss" ? [`${item.key}@${item.stage}`] : [],
       ),
     };
   }
 
-  it("keeps each level's lessons and challenge in it", () => {
+  it("keeps each level's lessons and fight in a stage of its own", () => {
     expect(planCourseStart()).toStrictEqual({
       levels: [
-        "lesson:b-0@0",
-        "lesson:b-1@0",
-        "boss:0@0",
-        "lesson:i-0@1",
+        "lesson:b-0@1",
+        "lesson:b-1@1",
         "boss:1@1",
-        "lesson:a-0@2",
+        "lesson:i-0@2",
         "boss:2@2",
+        "lesson:a-0@3",
+        "boss:3@3",
       ],
     });
   });

@@ -14,6 +14,7 @@ struct TodayGoalView: View {
     case keepGoing
     case main
     case mission(StudyMission.Kind)
+    case practiceInstead
     case prepare
     case skip
     case stop(String)
@@ -41,6 +42,7 @@ struct TodayGoalView: View {
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var rereadForLessonsAt: Date?
+  @State private var undoSkip = VisitRequest<Bool>()
 
   private var failed: Tap? { tapTask.outcome }
 
@@ -60,7 +62,7 @@ struct TodayGoalView: View {
         }
         notice
         UnfinishedGoalSection()
-        status
+        status(isBeside: isBeside)
         TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
       }
       .bottomBar(note: isBeside ? nil : barNote) {
@@ -143,6 +145,7 @@ struct TodayGoalView: View {
       rebuildRetry.leave()
       insightAnswer.leave()
       uploadDismissal.leave()
+      undoSkip.leave()
     }
     // Files on their way keep going under a lesson.
     .onDisappear { uploadComposer.leave() }
@@ -159,23 +162,52 @@ struct TodayGoalView: View {
 
   @ViewBuilder
   private var next: some View {
-    if let next = view.next.shown {
+    if let mock = view.next.datedMock {
+      TodayDatedMockSection(
+        stop: mock, isNext: view.next.upNext?.key == mock.key, goalID: view.goal.id,
+        missions: view.missions, busy: busy, failed: failed
+      ) { stop in
+        start(stop, as: .stop(stop.key))
+      }
+    }
+
+    if let stage = view.next.stage, stage.lessonsTotal > 0 {
+      TodayPathStageSection(stage: stage, share: lessonShare)
+    }
+
+    // A dated mock takes the place of the wait for lessons and of the finished plan.
+    switch view.next {
+    case .study(let next):
       TodaySetSection(
         next: next, goalID: view.goal.id, missions: view.missions, busy: busy, failed: failed
       ) { stop in
         start(stop, as: .stop(stop.key))
       }
-    } else if case .finished(let offer, _, _) = view.next {
-      TodayFinished(offer: offer)
-    } else {
+    case .preparing(_, _, _, nil):
       TodayNextWait(isWriting: view.next.isWriting)
+    case .finished(let next, _) where next.datedMock == nil:
+      TodayFinished(next: next, busy: busy, failed: failed) { stop in
+        start(stop, as: .stop(stop.key))
+      }
+    case .finished, .preparing:
+      EmptyView()
     }
   }
 
-  private var status: some View {
+  /// How far the learner got in the lesson that comes next.
+  private var lessonShare: Double {
+    guard case .study(let next) = view.next, let stop = next.next, stop.kind == .lesson else {
+      return 0
+    }
+
+    return stop.answeredShare
+  }
+
+  private func status(isBeside: Bool) -> some View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
-      uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
+      uploadDismissed: uploadDismissal.outcome == true, isBeside: isBeside,
+      openMission: openMission
     ) {
       if noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
@@ -200,7 +232,7 @@ struct TodayGoalView: View {
     }
 
     switch failed {
-    case .main:
+    case .main, .practiceInstead:
       return BarNote(
         LocalizedStringResource(
           "We couldn’t open the next step. Try again.", table: "Today",
@@ -208,7 +240,7 @@ struct TodayGoalView: View {
     case .keepGoing, .prepare, .skip:
       return BarNote(SuggestionSaveError.message)
     case .mission, .stop, nil:
-      return nil
+      return SkipUndo.note(today: store, plans: plans, undo: undoSkip)
     }
   }
 
@@ -234,7 +266,7 @@ struct TodayGoalView: View {
 
   /// A mock as the next stop is the tile above, so "Take a mock exam" doesn't say it twice.
   private var mockIsNext: Bool {
-    view.next.open?.next?.kind == .mock
+    view.next.upNext?.kind == .mock
   }
 
   private var isFinished: Bool {
@@ -327,10 +359,12 @@ struct TodayGoalView: View {
   private func act(_ tap: Tap) {
     switch tap {
     case .keepGoing:
-      guard case .finished(let offer?, _, _) = view.next else { return }
+      guard case .finished(let next, _) = view.next, let offer = next.offer else { return }
       save(tap) { await offer.accept(plans: plans, learner: learner) }
     case .main:
-      if let stop = view.next.open?.next { start(stop, as: tap) }
+      if let stop = view.next.upNext { start(stop, as: tap) }
+    case .practiceInstead:
+      if let practice = view.next.upNext?.practiceInstead { start(practice, as: tap) }
     case .prepare:
       save(tap) {
         if case .failed = await store.prepareNext(goalID: view.goal.id) { false } else { true }
@@ -343,8 +377,6 @@ struct TodayGoalView: View {
   }
 
   private func start(_ stop: GoalStop, as tap: Tap) {
-    guard let next = view.next.shown else { return }
-
     // Past the free lessons, the stop's own screen says so, with no request to be refused.
     if stop.hold != nil || stop.needsIntro {
       tapTask.outcome = nil
@@ -352,11 +384,12 @@ struct TodayGoalView: View {
       return
     }
 
-    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    let request = StopPlace(stop, goalID: view.goal.id)
 
     // Main links a written lesson: it opens at once, and its stop starts with its run.
     if let lessonID = view.writtenLessonID(for: stop) {
       tapTask.outcome = nil
+      store.forgetSkip()
       router.openLesson(lessonID, startingStop: request)
       return
     }
@@ -371,7 +404,7 @@ struct TodayGoalView: View {
 
   /// A tap whose screen went (another tab, a task over it) or whose learner left is cancelled: it
   /// opens nothing and says nothing.
-  private func start(_ request: StopRequest, as tap: Tap) {
+  private func start(_ request: StopPlace, as tap: Tap) {
     guard busy == nil else { return }
 
     busy = tap
@@ -391,12 +424,12 @@ struct TodayGoalView: View {
   }
 
   private func skip() {
-    guard busy == nil, let next = view.next.open, let stop = next.next else { return }
+    guard busy == nil, let stop = view.next.upNext else { return }
 
-    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    let request = StopPlace(stop, goalID: view.goal.id)
     busy = .skip
     tapTask.run {
-      let result = await store.skip(request)
+      let result = await store.skip(request, kind: stop.kind)
       busy = nil
       guard !Task.isCancelled else { return nil }
 
@@ -440,11 +473,9 @@ struct TodayGoalView: View {
       return
     }
 
-    if let next = view.next.shown,
-      let stop = next.stops.first(where: {
-        StopRequest($0, in: next, goalID: view.goal.id) == request
-      })
-    {
+    if let stop = view.next.stops.first(where: {
+      StopPlace($0, goalID: view.goal.id) == request
+    }) {
       start(stop, as: .mission(mission.kind))
     } else {
       start(request, as: .mission(mission.kind))

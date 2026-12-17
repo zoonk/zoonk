@@ -808,7 +808,7 @@ describe("OpenAPI response schemas", () => {
     const mission = {
       done: 0,
       kind: "somethingNew",
-      opens: { goalId: UUID, kind: "stop", setId: UUID, stopKey: `lesson:${UUID}` },
+      opens: { goalId: UUID, kind: "stop", stopKey: `lesson:${UUID}` },
       status: "todo",
       total: 1,
     };

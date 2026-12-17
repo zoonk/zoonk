@@ -97,12 +97,7 @@ export async function readPlanPlacementTest(
   const placement = readPlacementAttempt(goal);
 
   const plan = await loadCoursePlacementPlan(goal.id, {
-    source: {
-      graph: context.state.graph,
-      items: context.items,
-      phases: context.phases,
-      settings: context.state.settings,
-    },
+    source: { graph: context.state.graph, items: context.items, settings: context.state.settings },
   });
 
   return readCourseRow({ context, placement, plan });

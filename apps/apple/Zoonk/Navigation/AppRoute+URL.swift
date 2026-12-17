@@ -98,13 +98,13 @@ enum AppLink: Equatable {
     case (1, "logbook", _, _): return .route(.logbook)
     case (1, "collection", _, _): return .route(.collection)
     case (2, "learn", let lessonId, _):
-      // A lesson linked as a stop of a set is started with it, never on its own.
-      if let goal = value("goal"), let set = value("set"), let stop = value("stop") {
+      // A lesson linked as a stop of a goal is started with it, never on its own.
+      if let goal = value("goal"), let stop = value("stop") {
         return .route(
-          .lesson(lessonId: lessonId, stop: StopRequest(goalID: goal, setID: set, stopKey: stop)))
+          .lesson(lessonId: lessonId, stop: StopPlace(goalID: goal, stopKey: stop)))
       }
 
-      guard !query.contains(where: { ["goal", "set", "stop"].contains($0.name) }),
+      guard !query.contains(where: { ["goal", "stop"].contains($0.name) }),
         value("block") != nil || !query.contains(where: { $0.name == "block" })
       else {
         return nil

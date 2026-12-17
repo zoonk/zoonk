@@ -322,10 +322,7 @@ describe(createGoalPath, () => {
       request: await request(goal.id),
     });
 
-    const again = {
-      ...library.graph,
-      phases: [...library.graph.phases, { milestone: null, name: "Again" }],
-    };
+    const again = { ...library.graph };
 
     await createGoalPath({ goalId: goal.id, graph: again });
 

@@ -35,7 +35,7 @@ async function setup() {
   const blueprint = await examBlueprintFixture({ structure: toStructure(["Discursiva"]) });
 
   const library = await planLibraryFixture({
-    phases: ["Preparação"],
+    rounds: ["Preparação"],
     skills: [
       { area: "Português", lessons: 6 },
       { area: "Discursiva", lessons: 6 },

@@ -7,7 +7,7 @@ import {
   unshownCertificatesSchema,
 } from "../certificates/certificate-contract";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
-import { type GoalNext, goalNextSchema } from "../sets/set-contract";
+import { type GoalNext, goalNextSchema } from "../stops/goal-next-contract";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
 import { missionSchema } from "./mission-contract";

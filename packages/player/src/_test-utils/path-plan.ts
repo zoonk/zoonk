@@ -28,10 +28,8 @@ export const PATH_PLAN: PlanPathView = {
     ],
     knownCount: 0,
   },
-  challengesLeft: 0,
   changes: [],
   course: null,
-  currentPhase: null,
   examChoices: [],
   examDate: null,
   examDocument: "notice",
@@ -44,9 +42,10 @@ export const PATH_PLAN: PlanPathView = {
   numbers: { known: 0, studied: 0, total: 40 },
   ownLevel: null,
   pendingRedos: [],
-  phases: [],
   planId: "01a11014-0000-7000-8000-0000000000f2",
   ready: true,
+  skipped: { lessons: 0, rows: [] },
+  stages: [],
   state: null,
   steering: {
     difficultyBias: "standard",
@@ -80,6 +79,7 @@ export function holdPlanChange(overrides: Partial<PlanActions> = {}) {
   const change = vi.fn<PlanActions["change"]>(() => held.promise);
 
   const actions: PlanActions = {
+    addBack: async () => true,
     adviseOnBases: async () => null,
     change,
     chooseExamOption: async () => null,

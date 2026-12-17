@@ -81,8 +81,8 @@ function answer(output: unknown) {
 const FRAME = {
   courses: [{ key: "concurso", levels: ["intermediate"], title: "Concurso" }],
   phases: [
-    { milestone: "Ler e interpretar", title: "Fundamentos" },
-    { milestone: "Aplicar as regras", title: "Aplicação" },
+    { milestone: "[Inserir marco]", title: "Fundamentos" },
+    { milestone: "Aplicar as regras", title: "Fundamentos" },
   ],
   sections: SUBJECTS.map((area, index) => ({
     area,
@@ -192,6 +192,11 @@ describe(generateSkillGraph, () => {
 
     // The frame, then one call per subject: four subjects, each with the frame to follow.
     expect(prompts).toHaveLength(5);
+
+    expect(data.phases.map(({ milestone, title }) => [milestone, title])).toStrictEqual([
+      ["", ""],
+      ["", ""],
+    ]);
 
     expect(data.skills.map((skill) => [skill.area, skill.topics, skill.phase])).toStrictEqual([
       ["Português", ["Tópico de Português"], 1],

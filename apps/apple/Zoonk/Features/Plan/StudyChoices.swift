@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How much practice closes the learner's sets, as the API names it.
+/// How much practice closes the learner's blocks, as the API names it.
 enum PracticeAmount: String, CaseIterable, Codable, Sendable {
   case off
   case less
@@ -31,7 +31,7 @@ enum PracticeAmount: String, CaseIterable, Codable, Sendable {
   }
 }
 
-/// When mock exams come on their own between sets, as the API names it.
+/// When mock exams come on their own between blocks, as the API names it.
 enum MockCadence: String, CaseIterable, Codable, Sendable {
   case usual
   case weekly

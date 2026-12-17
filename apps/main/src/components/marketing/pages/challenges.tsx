@@ -30,7 +30,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
   return {
     closing: example,
     description: t(
-      "Every Zoonk plan has challenges along the way: a few questions against the Trickster on what you just learned. Start free.",
+      "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free.",
     ),
     example,
     headline: t.rich({
@@ -61,7 +61,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
               />,
               <Plate
                 alt={t(
-                  "The challenge won: you beat the Trickster, with the Brain Power and the answers it took.",
+                  "The challenge won: a stage of the plan complete, with its lessons, the Brain Power and the stage that comes next.",
                 )}
                 key="won"
                 name="duelHeroWon"
@@ -73,15 +73,19 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
     ),
     ideas: [
       {
-        headline: t("Every few lessons, and after each part."),
+        headline: t("At the end of each stage."),
         label: t({
           description: "The word beside an idea's number: where challenges come in a study plan.",
           message: "Along the way",
         }),
-        lead: t("The Trickster waits in your plan, after the lessons it asks about."),
+        lead: t(
+          "Your plan comes in short stages of about ten lessons. The Trickster waits at the end of each one and asks about its lessons.",
+        ),
         scene: (
           <IdeaPlate
-            alt={t("Today’s lessons in a plan about light, with the Trickster after them.")}
+            alt={t(
+              "The last lessons of a stage in a plan about light, with the Trickster after them.",
+            )}
             name="challengesPlan"
           />
         ),
@@ -90,11 +94,16 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
     mood: "cheer",
     questions: [
       {
-        answer: t(
-          "Along your plan, after a few lessons, and a bigger one at the end of each part.",
-        ),
+        answer: t("At the end of each stage of your plan, after the lessons it asks about."),
         id: "when",
         question: t("When is there a challenge?"),
+      },
+      {
+        answer: t(
+          "Your plan goes on, and nothing is locked. Take the challenge again whenever you like.",
+        ),
+        id: "lose",
+        question: t("What if I lose?"),
       },
       {
         answer: t("Someone who’d like you to lose. You’ll meet them in your first challenge."),

@@ -1,6 +1,8 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { hasUnitCalls } from "../../checkpoints/_utils/call-access";
 import { getExamCalendar, getGoalDateKind, toStageDates } from "../../exams/_utils/exam-calendar";
 import { loadNoticeDates } from "../../exams/_utils/notice-day";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
@@ -9,7 +11,7 @@ import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
-import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
+import { readActiveSubscription } from "../../learner/facts/subscription";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
@@ -32,19 +34,21 @@ import {
   buildAreas,
   buildSteeringView,
   loadChapterTitles,
-  readPhaseChallengeAccess,
   readPlanFocusTest,
 } from "../_utils/plan-view";
+import { countLessonProgress } from "../_utils/work-progress";
 import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
 import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
-import { loadSavedPathBases } from "./load-path-inputs";
+import { loadSavedPathBases, loadStartedItemIds } from "./load-path-inputs";
+import { loadSkippedEntries } from "./load-skipped-entries";
 import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
-import { pathPhasesView } from "./path-phases-view";
-import { getPathPhaseStates, isPathFinished } from "./path-progress";
+import { isPathFinished, isPathLesson } from "./path-stages";
+import { toPlanStages } from "./plan-stages-view";
+import { listHiddenPractices, passHiddenPractices } from "./practice-choice";
 
 async function readExamDate(
   context: PlanContext,
@@ -159,28 +163,29 @@ export async function buildPathView({
     state: { settings },
   } = context;
 
-  const [
-    { bases: projectedBases, graph, items, phases },
-    phaseChallengesRequired,
-    openSetKey,
-    blueprint,
-  ] = await Promise.all([
-    loadPlanPathData({ context, now }),
-    readPhaseChallengeAccess(goal),
-    readOpenSetLessonKey(goal.userId, goal.id),
-    goal.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
-  ]);
+  const [{ bases: projectedBases, graph, items: saved }, calls, blueprint, started] =
+    await Promise.all([
+      loadPlanPathData({ context, now }),
+      hasUnitCalls({
+        goalKind: goal.kind,
+        readSubscription: readActiveSubscription,
+        userId: goal.userId,
+      }),
+      goal.examBlueprintId
+        ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+        : null,
+      loadStartedItemIds(prisma, goal.id),
+    ]);
 
-  const { current } = getPathPhaseStates({
-    items,
-    openSetKey,
-    phaseChallengesRequired,
-    phases: phases.length,
+  const hidden = listHiddenPractices({
+    items: saved,
+    settings,
+    startedItemIds: new Set(started),
+    today: context.today,
   });
 
-  const finished = isPathFinished({ items, phaseChallengesRequired });
+  const items = passHiddenPractices({ hidden, items: saved });
+  const finished = isPathFinished(items);
   const planCourse = loadPlanCourse({ goal, items });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
 
@@ -193,7 +198,7 @@ export async function buildPathView({
   const [
     access,
     bases,
-    calls,
+    unitCalls,
     planChanges,
     chapterTitles,
     { course },
@@ -206,41 +211,29 @@ export async function buildPathView({
     noticeFacts,
     products,
     tools,
+    skipped,
   ] = await Promise.all([
-    getPlanAccess({ goalKind: goal.kind, phaseChallengesRequired }),
+    getPlanAccess({ calls, goalKind: goal.kind }),
     readPathBases({ blueprint, context, now, projectedBases }),
-    readPlanUnitCalls({ goal, items, session: null }),
+    readPlanUnitCalls({ calls, goal, items }),
     readPathChangeViews(context),
     loadChapterTitles(chapterIds),
     planCourse,
     loadExamChoiceViews({ blueprint, goal, picks: settings }),
     readExamDate(context, blueprint),
-    finished
-      ? getNextLevelOffer({ goal, graph, items, phaseChallengesRequired, planCourse })
-      : null,
+    finished ? getNextLevelOffer({ goal, graph, items, planCourse }) : null,
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
     readNoticeFacts(context, goal.kind === "exam" ? blueprint : null),
     loadLearnerReleases({ goal, graph: context.state.graph }),
-    loadPlanTools({ blueprint, currentPhase: current, goal, items }),
+    loadPlanTools({ blueprint, goal, items }),
+    loadSkippedEntries({ goal, graph, items, settings }),
   ]);
-
-  const path = pathPhasesView({
-    calls,
-    chapterTitles,
-    goalKind: goal.kind,
-    items,
-    locked: access.callsRequirePlus ?? false,
-    openSetKey,
-    phaseChallengesRequired,
-    phases,
-  });
 
   const state = goal.status === "paused" || goal.status === "archived" ? "paused" : null;
 
   return {
-    ...path,
     access,
     areas: buildAreas({ graph, isExam: goal.kind === "exam", partAreas, settings }),
     bases,
@@ -260,6 +253,7 @@ export async function buildPathView({
     languageFocus: readGoalLanguageFocus(goal),
     next,
     notice: getNoticeWaitState({ noticeWaitUntil: context.plan.noticeWaitUntil, now }),
+    numbers: countLessonProgress(items.filter((item) => isPathLesson(item))),
     ownLevel: getOwnLevel({ goal }),
     pendingRedos,
     placementTest,
@@ -273,7 +267,19 @@ export async function buildPathView({
         release,
       })),
     }),
-    ready: phases.length > 0 && (goal.planRevealedAt !== null || !context.plan.buildFailedAt),
+    ready: items.length > 0 && (goal.planRevealedAt !== null || !context.plan.buildFailedAt),
+    skipped: {
+      lessons: skipped.reduce((sum, { row }) => sum + row.lessons, 0),
+      rows: skipped.map(({ row }) => row),
+    },
+    stages: toPlanStages({
+      calls,
+      chapterTitles,
+      hidden,
+      isExam: goal.kind === "exam",
+      items,
+      unitCalls,
+    }),
     state: finished ? "finished" : state,
     steering: buildSteeringView({
       items,

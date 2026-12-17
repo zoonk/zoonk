@@ -16,9 +16,7 @@ export function withoutSkippedAreas({
   const skipped = new Set(settings.skippedAreas);
 
   const takenOut = new Set(
-    graph.skills
-      .filter((skill) => skipped.has(getSkillArea({ graph, skill })))
-      .map((skill) => skill.skillId),
+    graph.skills.filter((skill) => skipped.has(getSkillArea(skill))).map((skill) => skill.skillId),
   );
 
   return [...new Set(skillIds)].filter((skillId) => !takenOut.has(skillId));
@@ -54,9 +52,7 @@ export async function findTestedOutItemIds({
       (item.lessonId !== null && teaching.has(item.lessonId)),
   );
 
-  const phases = new Set(lessons.map((item) => item.phase));
-  const challenges = testedOut.filter((item) => item.kind === "boss" && phases.has(item.phase));
-  return new Set([...lessons, ...challenges].map((item) => item.id));
+  return new Set(lessons.map((item) => item.id));
 }
 
 export function restorePlanItems({

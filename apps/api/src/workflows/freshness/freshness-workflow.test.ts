@@ -522,10 +522,8 @@ describe(freshnessWorkflow, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
-        skills: [{ lessons: 2, name: skill.name, phase: 0, skillId: skill.id }],
+        skills: [{ area: "Reading", lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
       },
-      phases: [],
     });
 
     const current = withExamDate({ extraction, line: OLD_DATE_LINE });
@@ -765,10 +763,8 @@ describe(freshnessWorkflow, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
-        skills: [{ lessons: 2, name: skill.name, phase: 0, skillId: skill.id }],
+        skills: [{ area: "Reading", lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
       },
-      phases: [],
     });
 
     serveNotice(`${notice}\n${NEXT_EDITION_LINE}`);
@@ -948,13 +944,13 @@ describe(freshnessWorkflow, () => {
       courseIds: [course.id],
       lessons: 5,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: knownTopics,
       weight: 3,
     };
 
-    const graph = { phases: [{ milestone: null, name: "Basics" }], skills: [original] };
+    const graph = { skills: [original] };
     const user = await userFixture();
 
     const goal = await goalFixture({
@@ -1044,21 +1040,18 @@ describe(freshnessWorkflow, () => {
       skillFixture(),
     ]);
 
-    const phases = [{ milestone: null, name: "Foundations" }];
-
     await prisma.examSkillGraph.create({
       data: {
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: {
-          phases,
           skills: [
             {
               area: "Introduction",
               courseIds: [course.id],
               lessons: 5,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
             },
           ],

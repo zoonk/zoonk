@@ -55,12 +55,10 @@ function unwritten(skillId: string, count: number): UnwrittenLessons {
 
 /** The plan counts each item's lesson at the item's skill unless `taught` says what it teaches. */
 function levels({
-  heldBackLessonIds,
   items,
   missing = [],
   taught = [],
 }: {
-  heldBackLessonIds?: Set<string>;
   items: LevelItem[];
   missing?: UnwrittenLessons[];
   taught?: CountedLesson[];
@@ -80,7 +78,6 @@ function levels({
   );
 
   return listPlanLevels({
-    heldBackLessonIds,
     items,
     scope: {
       graphSkillIds: [...new Set(items.flatMap((item) => item.skillId ?? []))],
@@ -180,15 +177,14 @@ describe(listPlanLevels, () => {
     expect(earned(list)).toStrictEqual(["B1"]);
   });
 
-  it("leaves a level with a lesson set aside uncertified, but not the levels above it", () => {
-    const skipped = lessons("A1", 1, { status: "skipped" });
-    const items = [...lessons("A1", 2), ...skipped, ...lessons("A2", 2)];
+  it("leaves a level with a skipped lesson uncertified, but not the levels above it", () => {
+    const items = [
+      ...lessons("A1", 2),
+      ...lessons("A1", 1, { status: "skipped" }),
+      ...lessons("A2", 2),
+    ];
 
     expect(earned(levels({ items }))).toStrictEqual(["A2"]);
-
-    const heldBack = new Set(skipped.flatMap((item) => item.lessonId ?? []));
-
-    expect(earned(levels({ heldBackLessonIds: heldBack, items }))).toStrictEqual(["A1", "A2"]);
   });
 
   it("certifies no level of a band while one of its skills is untagged", () => {

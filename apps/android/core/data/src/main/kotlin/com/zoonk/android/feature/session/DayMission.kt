@@ -66,7 +66,7 @@ fun GoalMission.toDayMission(): DayMission? {
 
 private fun GoalMissionOpens.toMissionOpens(): MissionOpens? =
     when (this) {
-        is GoalMissionOpens.GoalMissionOpensStopValue -> MissionOpens.Stop(StopRef(value.goalId, value.setId, value.stopKey))
+        is GoalMissionOpens.GoalMissionOpensStopValue -> MissionOpens.Stop(StopRef(value.goalId, value.stopKey))
         is GoalMissionOpens.GoalMissionOpensPronunciationValue -> MissionOpens.Pronunciation
         is GoalMissionOpens.GoalMissionOpensCallValue -> MissionOpens.Call(value.chapterId)
         is GoalMissionOpens.GoalMissionOpensBuddyValue -> MissionOpens.Buddy

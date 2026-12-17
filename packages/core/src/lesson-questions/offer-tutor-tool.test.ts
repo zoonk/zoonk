@@ -43,11 +43,11 @@ async function setup({ skippedAreas = [] }: { skippedAreas?: string[] } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Deeper", "Practice"],
+    rounds: ["Basics", "Deeper", "Practice"],
     skills: [
-      { area: "English", lessons: 4, phase: 0 },
-      { area: "English", lessons: 4, phase: 1 },
-      { area: "Law", lessons: 1, phase: 2 },
+      { area: "English", lessons: 4, round: 0 },
+      { area: "English", lessons: 4, round: 1 },
+      { area: "Law", lessons: 1, round: 2 },
     ],
   });
 
@@ -66,10 +66,7 @@ async function learnSetup() {
   const user = await userFixture();
   const goal = await goalFixture({ timezone: "UTC", userId: user.id });
 
-  await planFixture({
-    goalId: goal.id,
-    graph: { phases: [{ milestone: null, name: "Basics" }], skills: [] },
-  });
+  await planFixture({ goalId: goal.id, graph: { skills: [] } });
 
   mockSession(user.id);
 
@@ -138,12 +135,11 @@ async function examSetup({
     planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
         skills: skills.map((skill, index) => ({
           area: areas[index] ?? "",
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -640,10 +636,7 @@ describe("every feature the buddy can suggest", () => {
       userId: learner.id,
     });
 
-    await planFixture({
-      goalId: language.id,
-      graph: { phases: [{ milestone: null, name: "A1" }], skills: [] },
-    });
+    await planFixture({ goalId: language.id, graph: { skills: [] } });
 
     const organization = await organizationFixture();
     const word = await wordFixture({ organizationId: organization.id, targetLanguage: "en" });
@@ -689,10 +682,7 @@ describe("every feature the buddy can suggest", () => {
       userId: learner.id,
     });
 
-    await planFixture({
-      goalId: spanish.id,
-      graph: { phases: [{ milestone: null, name: "A1" }], skills: [] },
-    });
+    await planFixture({ goalId: spanish.id, graph: { skills: [] } });
 
     mockSession(learner.id);
     const spanishAsked = await askBuddy(spanish.id, "Can I learn Argentine Spanish?");

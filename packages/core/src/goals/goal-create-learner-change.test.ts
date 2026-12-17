@@ -66,7 +66,7 @@ describe("new goal plan marks", () => {
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: created.id } }),
-    ).resolves.toMatchObject({ inputVersion: 0, phases: [] });
+    ).resolves.toMatchObject({ inputVersion: 0 });
   });
 
   it("opens the first study plan when a card also starts a quick explanation", async () => {

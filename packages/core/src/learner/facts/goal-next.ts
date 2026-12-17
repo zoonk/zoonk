@@ -13,8 +13,8 @@ import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprin
 import { readPathItems } from "../../plans/path/path-items";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissionPicks } from "../../sessions/missions/goal-missions";
-import { completeGoalNext, loadSetAgenda, sizeSetAgenda } from "../../sets/_utils/load-goal-next";
-import { loadSetFacts } from "../../sets/_utils/set-facts";
+import { completeGoalNext, loadPathAgenda, sizePathAgenda } from "../../stops/_utils/goal-agenda";
+import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
@@ -53,7 +53,7 @@ function readGoalBlueprint({
     : Promise.resolve(null);
 }
 
-async function readGoalSetContext(userId: string, goalId: string, timeZone: string) {
+async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
   tagGoalDay(userId);
@@ -75,8 +75,7 @@ async function readGoalSetContext(userId: string, goalId: string, timeZone: stri
     readActiveSubscription(userId),
   ]);
 
-  const facts = await loadSetFacts({
-    currentOnly: true,
+  const facts = await loadPathFacts({
     goal,
     known: { path, plan, subscribed: subscription !== null },
     now,
@@ -90,7 +89,7 @@ async function readGoalSetContext(userId: string, goalId: string, timeZone: stri
 function toAgendaContext(
   userId: string,
   goalId: string,
-  context: NonNullable<Awaited<ReturnType<typeof readGoalSetContext>>>,
+  context: NonNullable<Awaited<ReturnType<typeof readGoalPathContext>>>,
 ) {
   return {
     ...context,
@@ -113,10 +112,10 @@ export async function readGoalStops(userId: string, goalId: string, timeZone: st
 
   tagGoalDay(userId);
 
-  const context = await readGoalSetContext(userId, goalId, timeZone);
+  const context = await readGoalPathContext(userId, goalId, timeZone);
 
   return context
-    ? loadSetAgenda({ ...toAgendaContext(userId, goalId, context), sized: false })
+    ? loadPathAgenda({ ...toAgendaContext(userId, goalId, context), sized: false })
     : null;
 }
 
@@ -126,7 +125,7 @@ export async function readGoalNext(userId: string, goalId: string, timeZone: str
   tagGoalDay(userId);
 
   const [context, stops] = await Promise.all([
-    readGoalSetContext(userId, goalId, timeZone),
+    readGoalPathContext(userId, goalId, timeZone),
     readGoalStops(userId, goalId, timeZone),
   ]);
 
@@ -135,7 +134,7 @@ export async function readGoalNext(userId: string, goalId: string, timeZone: str
   }
 
   const input = toAgendaContext(userId, goalId, context);
-  return completeGoalNext(input, sizeSetAgenda(input, stops));
+  return completeGoalNext(input, sizePathAgenda(input, stops));
 }
 
 /** The day's mission picks with how much of each was done; they rest only on which stops are left. */

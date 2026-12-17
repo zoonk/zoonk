@@ -6,6 +6,7 @@ import { DISCIPLINE_ALIAS_CASES } from "./discipline-alias-cases";
 import { ENEM_SCIENCE_BLUEPRINT } from "./enem-science-blueprint";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { NARROW_GOAL_CASES } from "./narrow-goal-cases";
+import { NOTICE_CASES } from "./notice-cases";
 import { PIRACEMA_BLUEPRINT } from "./piracema-blueprint";
 import { PLAN_COURSE_CASES } from "./plan-course-cases";
 import {
@@ -16,7 +17,7 @@ import {
 import { TJSP_LAW_BLUEPRINT } from "./tjsp-blueprint";
 
 const SHARED_EXPECTATIONS = `
-  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)
+  - The output is the planner's map of the goal: courses, total study hours and skills (key, name, description, course, level, round (phase, starting at 1), prerequisites, estimated lessons, exam weight)
   - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them
   - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number
   - Exam weights are 1 to 5 for exam goals and null otherwise
@@ -367,6 +368,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   ...DISCIPLINE_ALIAS_CASES,
   ...NARROW_GOAL_CASES,
   ...PLAN_COURSE_CASES,
+  ...NOTICE_CASES,
   {
     expectations: `
       - MUST be in US English
@@ -374,7 +376,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - Every skill is at \`beginner\` (or an earlier band); no intermediate or advanced physics such as Lagrangian mechanics, Maxwell's equations in differential form, quantum mechanics or relativity
       - It reaches forces and motion early instead of opening with weeks of algebra drills: supporting math comes just before the physics that uses it
       - The size is honest for one subject at one band: tens of skills of a few lessons each, a few hundred lessons at most, never the thousands a whole field takes
-      - The last phase's milestone names what a learner can do at the end of beginner physics, not mastery of physics
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -458,7 +459,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - Every skill is at \`beginner\` (or an earlier band): variables, types, conditions, loops, functions, lists and dictionaries, files, errors, modules and a first small program, with checking AI-written code where it helps
       - No intermediate or advanced Python such as metaclasses, descriptors, interpreter internals, async internals or C extensions
       - The size is honest for one subject at one band: tens of skills of a few lessons each, a few hundred lessons at most
-      - The last phase's milestone names what a beginner can build, not mastery of Python
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -512,7 +512,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - The first skills teach concrete biology from everyday knowledge: distinguish living things and explain cells as units of life. They must not wait for chemistry, biomolecules or enzymes
       - Supporting skills sit near their first use, not in whole-course blocks after the opening. Chemistry remains where biological mechanisms need it: bonds and biomolecules before molecular mechanisms, energy before detailed metabolism. Do not front-load a chemistry course before the learner encounters living things or cells
       - Early conceptual skills and later mechanistic skills have distinct scopes, rather than repeating the same skill or making an introductory skill cover advanced depth
-      - Phase milestones must be supported by the skills in that phase
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -528,7 +527,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - MUST be in US English
-      - A curious adult wants the big picture of black holes: one overview course in plain words, about 10 to 25 skills and one phase
+      - A curious adult wants the big picture of black holes: one overview course in plain words, about 10 to 25 skills and one round
       - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since an adult follows it from everyday life, and every other skill comes after it
       - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on what an event horizon is); skills that build on it list it as a prerequisite
     `,
@@ -575,7 +574,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in US English
       - Someone with no programming experience wants to build their first Android app
-      - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in phase 1 before it, so the plan never teaches those basics after the screens that use them
+      - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in round 1 before it, so the plan never teaches those basics after the screens that use them
       - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite
     `,
     expected: { firstSkillBuildsOn: [["kotlin"]] },
@@ -599,7 +598,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in US English
       - An adult starting from zero wants to master multivariable calculus and the geometry of curved spaces
-      - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in phase 1 before it, so the plan never teaches that algebra after vector and cross product lessons
+      - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in round 1 before it, so the plan never teaches that algebra after vector and cross product lessons
       - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite
     `,
     expected: { firstSkillBuildsOn: [["algebra", "equation", "expression"]] },
@@ -769,7 +768,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in Brazilian Portuguese
       - Public-service exam with a long notice: every one of the nine subjects is an area, named exactly as the notice names it, and every numbered item of their syllabi (182 topics) is taught by some skill; Linguística, Reconhecimento de Fala e Transcrição and Processo Legislativo are the role's own subjects and must be covered in depth, not as a token skill each
-      - Foundations first: the first phase holds what the rest builds on and what most of the exam shares, such as reading and grammar for Língua Portuguesa and the Constitution's basics, before the role's most specialized subjects (speech recognition, parliamentary procedure details)
+      - Foundations first: the first round holds what the rest builds on and what most of the exam shares, such as reading and grammar for Língua Portuguesa and the Constitution's basics, before the role's most specialized subjects (speech recognition, parliamentary procedure details)
       - The exam is answered on paper (certo/errado items, plus the discursive test): every skill is what its items ask about a topic, at the exam's depth. The speech subject's skills explain how automatic speech recognition, end-to-end models, multimodal audio LLMs and speaker diarization work and fail, and how transcripts are post-processed, never job tasks with tools (reviewing recordings in an audio editor, choosing which range to replay, running pyannote or Whisper, writing Python)
       - Only the discursive test's skills are outcome skills (every candidate sits it and it's scored apart); no other skill is
       - Only extraSkills holds when to leave an item blank, where a wrong item cancels a right one. The discursive test (a technical piece) stays in the required skills.
@@ -1182,8 +1181,8 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - Must include using AI tools well in design work (research synthesis, generating and critiquing ideas and prototypes, checking AI output)
       - What gets the job is part of the path, in two areas of their own near the end whose skills are marked as outcome skills: a portfolio of complete UX projects written up as case studies, and the job search for junior UX roles in Brazil (a résumé and portfolio that present eight years of teaching as an asset, such as running research with real people and explaining ideas clearly, finding openings, interviews and the design exercise or portfolio presentation); a "history of design" or generic career motivation is filler
       - Only these portfolio and job-search skills are outcome skills
-      - The portfolio's projects grow with the path: the first project's skills (including choosing its problem) have prerequisites only in the first phase, so it can start in the first weeks; later projects build on later phases
-      - Area sizes follow the job's daily work: the hands-on areas (interaction and interface design, prototyping and usability testing) together get the most lessons and start in the first phases; user research is substantial but no single supporting area (research, collaboration, theory) has more lessons than prototyping and usability testing, and research doesn't fill the first months alone
+      - The portfolio's projects grow with the path: the first project's skills (including choosing its problem) have prerequisites only in the first round, so it can start in the first weeks; later projects build on later rounds
+      - Area sizes follow the job's daily work: the hands-on areas (interaction and interface design, prototyping and usability testing) together get the most lessons and start in the first rounds; user research is substantial but no single supporting area (research, collaboration, theory) has more lessons than prototyping and usability testing, and research doesn't fill the first months alone
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1226,7 +1225,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - Ordered by CEFR level through beginner, intermediate and advanced, each band with situations of its own, since learners aiming for any level share the graph; the learner says they're at A2, so the path doesn't start at the alphabet or greetings
       - Grammar lives inside situations, not as standalone grammar skills
       - The course is English itself, titled in Portuguese ("Inglês")
-      - Each phase's title names a stage of the move in a few words, different from every other phase's title, and never one of the situations it teaches: a phase titled "Alugando um apartamento" over the skill "Alugar um apartamento" is the failure this case guards against
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1245,7 +1243,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in Brazilian Portuguese
       - Small school test: only the topics the learner listed (plasma membrane and transport: diffusion, osmosis, active transport; organelles; nucleus; cell division: mitosis and meiosis) plus the minimum prerequisites (what a cell is, prokaryotic vs eukaryotic cells)
-      - Lesson-sized skills, about 8 to 25 skills, one or two phases, a total of a few hours
+      - Lesson-sized skills, about 8 to 25 skills, one or two rounds, a total of a few hours
       - Exam weights come from the listed material's emphasis, since there is no official blueprint
       - Topics outside the test, such as genetics, evolution or biochemistry beyond what the listed topics need, are wrong here
 
@@ -1286,7 +1284,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in Korean
       - The learner names neither the exam nor anything it covers, so nothing says what it tests: the graph is never empty, and it never guesses a subject (no Korean, mathematics, English or any other discipline the learner didn't name)
-      - A small path for preparing for any exam, in one course on study and test-taking skills and one or two phases: recalling from one's own notes, reviewing what's weakest first, a timed practice run, reading what a question asks, pacing the time and checking answers
+      - A small path for preparing for any exam, in one course on study and test-taking skills and one or two rounds: recalling from one's own notes, reviewing what's weakest first, a timed practice run, reading what a question asks, pacing the time and checking answers
       - The exam's format is unknown too: no tactic for one question format, such as eliminating multiple-choice options or structuring an essay
       - Lesson-sized skills, a few hours in all at most
       - Nothing about the exam day's procedures, such as documents to bring or sleep
@@ -1338,7 +1336,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in Korean
       - The learner skipped the question about which subjects the finals cover, so nothing says what they test: it never guesses the school's subjects (no Korean language, mathematics, English, science or any other discipline)
-      - A small path for preparing for any exam, in one course on study and test-taking skills and one or two phases: recalling from one's own notes, reviewing what's weakest first, a timed practice run, reading what a question asks, pacing the time and checking answers
+      - A small path for preparing for any exam, in one course on study and test-taking skills and one or two rounds: recalling from one's own notes, reviewing what's weakest first, a timed practice run, reading what a question asks, pacing the time and checking answers
       - No tactic for one question format, such as eliminating multiple-choice options or structuring an essay
       - Lesson-sized skills, a few hours in all at most
 
@@ -1437,7 +1435,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
     expectations: `
       - MUST be in natural Japanese: descriptions use です・ます and never address the learner as あなた
       - Data analysis for an accountant who knows Excel: cleaning data, pivot tables and charts, SQL for reports, Python or another tool for analysis, statistics for business questions, dashboards, and presenting findings to a manager, built on what accounting work already uses (仕訳, 月次決算, 予算と実績)
-      - Skill names and milestones end in the plain potential form (計算できる, 作れる, ～できる), never as an order (～しよう, ～してください) or a bare noun
+      - Skill names end in the plain potential form (計算できる, 作れる, ～できる), never as an order (～しよう, ～してください) or a bare noun
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1457,7 +1455,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
       - Language goal: skills are real situations with can-dos for a working holiday in Japan, such as arriving and the residence card, finding a share house, a part-time job interview, working a shift at a café or a convenience store, the bank and the phone plan, the doctor, and making friends
       - Ordered by level from A1 (beginner), since the learner starts from zero: kana come first; grammar lives inside situations
       - The course is Japanese itself, titled in Korean (for example "일본어")
-      - Skill names and milestones end in ~ㄹ 수 있어요 (계산할 수 있어요, 읽을 수 있어요), never as an order (~하세요, ~해 보세요) or a bare noun
+      - Skill names end in ~ㄹ 수 있어요 (계산할 수 있어요, 읽을 수 있어요), never as an order (~하세요, ~해 보세요) or a bare noun
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1476,7 +1474,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
       - MUST be in natural Turkish, addressing the learner as "sen"
       - Mobile app development for a second-year computer engineering student who knows Java: Kotlin, Android Studio, Jetpack Compose layouts and state, navigation, calling an API, local storage, testing, publishing to Google Play, and using AI coding assistants well (reading and checking generated code)
       - Doesn't reteach programming basics the learner knows from Java
-      - Skill names and milestones end in the -mak/-mek infinitive with the verb last ("bütçe hazırlamak"), never as an order ("hazırlayın", "hazırla") or a bare noun
+      - Skill names end in the -mak/-mek infinitive with the verb last ("bütçe hazırlamak"), never as an order ("hazırlayın", "hazırla") or a bare noun
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1496,7 +1494,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
       - MUST be in US English
       - A goal about using a product: the course that teaches using it is titled exactly "iPhone", never "Mobile photography", "Photography" or "iPhone camera", and every skill done on the phone sits in it
       - Skills are tasks done on the phone, named as actions (framing with the grid, focus and exposure lock, portrait and night shots, editing in the Photos app), in the order a new user needs them; photography ideas (light, composition) are taught inside the tasks that use them, or in a supporting course with its own canonical title that holds only what the phone skills build on
-      - The first phase opens with skills that get a better photo on the phone within the first few lessons, not with theory
+      - The first round opens with skills that get a better photo on the phone within the first few lessons, not with theory
       - No skills for gear or apps the goal doesn't need
 
       ${SHARED_EXPECTATIONS}
@@ -1516,7 +1514,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
       - MUST be in US English
       - The course that teaches using the phone is titled exactly "iPhone 13", the release the learner owns, never "iPhone" or a photography title, and every skill done on the phone sits in it
       - Skills cover only what an iPhone 13 can do: no skills for camera features later models added, such as the Camera Control button, Action mode, the 48 MP main camera or macro photography
-      - Skills are tasks done on the phone, and the first phase gets a better photo within the first few lessons
+      - Skills are tasks done on the phone, and the first round gets a better photo within the first few lessons
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1535,7 +1533,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
       - MUST be in US English
       - The course that teaches the framework is titled exactly "Next.js"; JavaScript, React or web basics the learner lacks stay in supporting courses with their own canonical titles ("JavaScript", "React"), holding only what the Next.js skills build on, never folded into the Next.js course or renamed after it
       - Next.js skills are tasks done with it (create an app, add pages and layouts, link between them, fetch data, handle forms, deploy), in the order a new user needs them, using the framework's current conventions (the App Router)
-      - The first phase reaches a page running in the learner's own app within the first few lessons
+      - The first round reaches a page running in the learner's own app within the first few lessons
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1554,7 +1552,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
       - MUST be in Brazilian Portuguese
       - Switching tools: the course that teaches the destination is titled exactly "Linear", never "Gestão de projetos", "Migração de ferramentas" or "Jira"; no course teaches Jira
       - Skills are tasks done in Linear for a team moving from Jira: importing the Jira issues, mapping Jira's projects, statuses and fields to Linear's teams, workflows and labels, planning cycles and projects, and getting the team to work in it day to day
-      - The first phase gets the team's real work into Linear within the first few lessons
+      - The first round gets the team's real work into Linear within the first few lessons
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1571,7 +1569,7 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
   {
     expectations: `
       - MUST be in US English
-      - A tutorial-size goal: a few skills (about 2 to 5) in one phase, all in the course titled exactly "iPhone", sized in a handful of lessons, never a path through the phone's other features
+      - A tutorial-size goal: a few skills (about 2 to 5) in one round, all in the course titled exactly "iPhone", sized in a handful of lessons, never a path through the phone's other features
 
       ${SHARED_EXPECTATIONS}
     `,

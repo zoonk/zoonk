@@ -6,10 +6,8 @@ import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ExamDateReadout } from "../_components/exam-date";
-import { PhasesMeter, getPhaseParts } from "../_components/phases-meter";
 import { usePlanScreen } from "../plan/plan-context";
 import { ExamDateSheet } from "../plan/plan-exam-date";
-import { listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
 /**
@@ -65,22 +63,24 @@ export function PlanTopEnd() {
   return goal.kind === "exam" ? <ExamDay /> : null;
 }
 
-/** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
+/** An exam's preparation, or the share of any other plan's lessons, as one bar. */
 export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
   const { goal, plan } = usePlanScreen();
+  const { known, studied, total } = plan.numbers;
 
-  if (standing?.kind === "preparation" && standing.forExam) {
-    return (
+  const share = (() => {
+    if (standing?.kind === "preparation" && standing.forExam) {
+      return standing.preparation.value;
+    }
+
+    return goal.kind === "exam" || total === 0 ? null : (known + studied) / total;
+  })();
+
+  return (
+    share !== null && (
       <Meter className="mt-3">
-        <MeterFill className="bg-success" share={standing.preparation.value} />
+        <MeterFill className="bg-success" share={share} />
       </Meter>
-    );
-  }
-
-  if (goal.kind === "exam") {
-    return null;
-  }
-
-  const parts = getPhaseParts(listWalkedPhases(plan.phases));
-  return parts.length > 0 ? <PhasesMeter className="mt-3" parts={parts} /> : null;
+    )
+  );
 }

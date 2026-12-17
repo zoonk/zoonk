@@ -5,7 +5,7 @@ import {
   getChallengeQuestionsToken,
 } from "@/workflows/goals/challenge-questions-workflow";
 import { ensureWritingPrompts } from "@/workflows/sessions/writing-prompt-workflow";
-import { type StopWriting } from "@zoonk/core/sets/stop-action-contract";
+import { type StopWriting } from "@zoonk/core/stops/stop-action-contract";
 import { NextResponse } from "next/server";
 import { errors, httpStatus } from "./api-errors";
 import { lessonSetAsideError, usageDecisionError } from "./lesson-player-errors";

@@ -51,15 +51,8 @@ final class PlacementTestShots: XCTestCase {
       goalId: id, changeId: id, lessons: 4, request: VisitRequest<Bool>(), plans: store,
       disabled: false)
     let nothingSkipped = PlacementTestEnd(
-      lessonsSkipped: 0, chapter: "What a stock is",
-      course: PlacementCourse(
-        lessons: 9,
-        chapters: [
-          .init(lessons: 2, done: 0, skipped: 0, start: true),
-          .init(lessons: 2, done: 0, skipped: 0, start: false),
-          .init(lessons: 2, done: 0, skipped: 0, start: false),
-          .init(lessons: 3, done: 0, skipped: 0, start: false),
-        ]),
+      lessonsSkipped: 0, stage: 1,
+      course: PlacementCourse(done: 0, lessons: 9, skipped: 0),
       nextLesson: .init(
         id: id, title: "Why companies sell shares",
         chapter: "What a stock is"))
@@ -197,16 +190,8 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           PlacementTestResultView(
             end: PlacementTestEnd(
-              lessonsSkipped: 5, chapter: "Reading a balance sheet",
-              course: PlacementCourse(
-                lessons: 14,
-                chapters: [
-                  .init(lessons: 2, done: 0, skipped: 2, start: false),
-                  .init(lessons: 3, done: 0, skipped: 0, start: true),
-                  .init(lessons: 3, done: 0, skipped: 3, start: false),
-                  .init(lessons: 2, done: 0, skipped: 0, start: false),
-                  .init(lessons: 4, done: 0, skipped: 0, start: false),
-                ]),
+              lessonsSkipped: 5, stage: 1,
+              course: PlacementCourse(done: 0, lessons: 14, skipped: 5),
               nextLesson: .init(
                 id: id, title: "Assets and liabilities",
                 chapter: "Reading a balance sheet")),
@@ -217,16 +202,8 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           PlacementTestResultView(
             end: PlacementTestEnd(
-              lessonsSkipped: 2, chapter: "Why prices move",
-              course: PlacementCourse(
-                lessons: 11,
-                chapters: [
-                  .init(lessons: 2, done: 2, skipped: 0, start: false),
-                  .init(lessons: 2, done: 2, skipped: 0, start: false),
-                  .init(lessons: 2, done: 0, skipped: 2, start: false),
-                  .init(lessons: 2, done: 0, skipped: 0, start: true),
-                  .init(lessons: 3, done: 0, skipped: 0, start: false),
-                ]),
+              lessonsSkipped: 2, stage: 1,
+              course: PlacementCourse(done: 4, lessons: 11, skipped: 2),
               nextLesson: .init(
                 id: id, title: "News, results and expectations",
                 chapter: "Why prices move")),
@@ -237,16 +214,8 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           PlacementTestResultView(
             end: PlacementTestEnd(
-              lessonsSkipped: 4, chapter: "Reading the news",
-              course: PlacementCourse(
-                lessons: 12,
-                chapters: [
-                  .init(lessons: 2, done: 0, skipped: 2, start: false),
-                  .init(lessons: 2, done: 0, skipped: 2, start: false),
-                  .init(lessons: 2, done: 2, skipped: 0, start: false),
-                  .init(lessons: 3, done: 1, skipped: 0, start: true),
-                  .init(lessons: 3, done: 0, skipped: 0, start: false),
-                ]),
+              lessonsSkipped: 4, stage: 1,
+              course: PlacementCourse(done: 3, lessons: 12, skipped: 4),
               nextLesson: .init(
                 id: id, title: "What earnings mean",
                 chapter: "Reading the news"),
@@ -270,7 +239,7 @@ final class PlacementTestShots: XCTestCase {
           PlacementTestResultView(
             end: {
               var end = PlacementTestRenderTests.startedPast
-              end.chapter = nil
+              end.stage = nil
               return end
             }(), onboarding: false, pressed: nil, failed: false, undo: undo, onDone: {}))
       ),
@@ -278,7 +247,7 @@ final class PlacementTestShots: XCTestCase {
         "11-result-no-course", false,
         AnyView(
           PlacementTestResultView(
-            end: PlacementTestEnd(lessonsSkipped: 0, chapter: "What a stock is"),
+            end: PlacementTestEnd(lessonsSkipped: 0, stage: 1),
             onboarding: true, pressed: nil, failed: false, onDone: {}))
       ),
       (

@@ -60,20 +60,19 @@ export function pinPlanGraphToCourse({
 }): PlanGraph {
   const skills = getExamCourseSkills({ course, examGraph: graph });
 
-  const phaseIndexes = [...new Set(skills.map((skill) => skill.phase))].toSorted((a, b) => a - b);
-  const phases = phaseIndexes.map((index) => graph.phases[index] ?? { milestone: null, name: "" });
+  const roundIndexes = [...new Set(skills.map((skill) => skill.round))].toSorted((a, b) => a - b);
 
   const pinned = skills
     .filter(
       (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
     )
-    .map(({ area, lessons, name, outcome, phase, skillId, topics, weight }) => ({
+    .map(({ area, lessons, name, outcome, round, skillId, topics, weight }) => ({
       area: area || course.title,
       courseIds: [course.id],
       lessons,
       name,
       ...(outcome ? { outcome } : {}),
-      phase: phaseIndexes.indexOf(phase),
+      round: roundIndexes.indexOf(round),
       skillId,
       ...(topics ? { topics } : {}),
       weight,
@@ -99,7 +98,7 @@ export function pinPlanGraphToCourse({
     const anchor = pinned.find((item) => item.area === area);
 
     return !present.has(skill.skillId) && area && anchor
-      ? [{ ...skill, area, phase: anchor.phase, weight: skill.weight ?? anchor.weight }]
+      ? [{ ...skill, area, round: anchor.round, weight: skill.weight ?? anchor.weight }]
       : [];
   });
 
@@ -120,10 +119,9 @@ export function pinPlanGraphToCourse({
     ...(graph.extraSkills && {
       extraSkills: graph.extraSkills.map((skill) => ({
         ...skill,
-        phase: Math.max(0, phases.length - 1),
+        round: Math.max(0, roundIndexes.length - 1),
       })),
     }),
-    phases: phases.map((phase) => ({ milestone: phase.milestone ?? "", name: phase.name })),
     skills: withOutline,
   };
 }

@@ -265,7 +265,6 @@ async function answer({
       ...goFurther,
       goalId,
       skill: { id: skill.skillId, name: goal.question },
-      title: goal.title,
     });
 
     const result = { goalId, lessonId, status: "reused" } as const;

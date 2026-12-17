@@ -3,7 +3,7 @@ import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { finishChallengesFixture } from "../../plans/_test-utils/finish-challenges";
+import { finishFightsFixture } from "../../plans/_test-utils/finish-fights";
 
 export const SESSION_NOW = new Date("2026-09-30T12:00:00Z");
 export const SESSION_TODAY = new Date("2026-09-30T00:00:00Z");
@@ -15,13 +15,13 @@ export function daysAgo(days: number): Date {
 }
 
 export async function sessionGoalFixture({
-  challengesDone = false,
+  fightsDone = false,
   goal,
   itemsPerSkill = 3,
   lessons = 3,
   userId,
 }: {
-  challengesDone?: boolean;
+  fightsDone?: boolean;
   goal?: Omit<Parameters<typeof goalFixture>[0], "userId">;
   itemsPerSkill?: number;
   lessons?: number;
@@ -37,8 +37,8 @@ export async function sessionGoalFixture({
 
   const fixture = await studySessionPlanFixture({ goal: created, itemsPerSkill, lessons });
 
-  if (challengesDone) {
-    await finishChallengesFixture(fixture.plan.id);
+  if (fightsDone) {
+    await finishFightsFixture(fixture.plan.id);
   }
 
   return fixture;
@@ -67,16 +67,16 @@ export function dueSkillFixture({
 
 export function checkpointItemFixture({
   kind,
-  phase = 0,
   planId,
   position,
+  stage = 1,
 }: {
   kind: PlanItem["kind"];
-  phase?: number;
   planId: string;
   position: number;
+  stage?: number;
 }) {
-  return planItemFixture({ kind, phase, planId, position, titleSnapshot: `Test ${kind}` });
+  return planItemFixture({ kind, planId, position, stage, titleSnapshot: `Test ${kind}` });
 }
 
 export const NET_SCORED_EXAM_STRUCTURE = {

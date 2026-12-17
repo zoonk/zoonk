@@ -3,7 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import "server-only";
 import { getAllowanceCacheTag } from "../cache/tags";
-import { isPhaseChallengeLocked } from "../checkpoints/_utils/phase-challenge-access";
+import { isCallLocked } from "../checkpoints/_utils/call-access";
 import { type UsageDecision } from "../entitlements/contract";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
@@ -65,10 +65,7 @@ export async function startStudyBlock({
     return { status: "blockFinished" };
   }
 
-  if (
-    session.goal &&
-    (await isPhaseChallengeLocked({ block, goalKind: session.goal.kind, userId }))
-  ) {
+  if (session.goal && (await isCallLocked({ block, goalKind: session.goal.kind, userId }))) {
     return { status: "plusRequired" };
   }
 

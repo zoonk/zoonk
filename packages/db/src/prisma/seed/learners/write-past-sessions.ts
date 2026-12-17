@@ -46,23 +46,11 @@ function pastBlockId(scope: LearnerScope, { day, position }: { day: number; posi
   return seedId(`learner:${scope.learner.key}:session:past:${day}:block:${position}`);
 }
 
-/** A mock has no plan item, so no phase. */
-function findItemPhase(scope: LearnerScope, event: HistoryEvent): number | null {
-  if (event.kind === "mock") {
-    return null;
-  }
-
-  return (
-    scope.learner.goal.plan.items.find(
-      (item) => (item.kind === "boss" || item.kind === "checkpoint") && item.day === event.day,
-    )?.phase ?? null
-  );
-}
-
-function toBlock(
-  scope: LearnerScope,
-  event: HistoryEvent,
-): { kind: StudyBlockKind; lessonId: string | null; payload: Prisma.InputJsonObject } {
+function toBlock(event: HistoryEvent): {
+  kind: StudyBlockKind;
+  lessonId: string | null;
+  payload: Prisma.InputJsonObject;
+} {
   const { chapterId = null, lessonId = null, planItemId = null } = event.contentIds;
   const title = event.title || null;
 
@@ -89,7 +77,6 @@ function toBlock(
         kind: mock || weekly ? "weekly" : "boss",
         mock,
         passMark: 0,
-        phase: findItemPhase(scope, event),
         rematch: false,
         timeLimitMinutes: null,
         ...(weekly && { weeklyActivity: "trickster" }),
@@ -161,7 +148,7 @@ async function writeStudyDay(
   const sessionId = pastSessionId(scope, day);
 
   const blocks = timed.map((event, position) => ({
-    ...toBlock(scope, event),
+    ...toBlock(event),
     brainPower: getBrainPower(event.kind),
     completedAt: event.endedAt,
     createdAt: event.startedAt,

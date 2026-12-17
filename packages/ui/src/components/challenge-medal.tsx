@@ -1,7 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 import { buddyDefId, buddyDefUrl } from "./_buddy/buddy-parts";
-import { BeatenTricksterFace } from "./_trickster/trickster-head";
+import { TricksterFace } from "./trickster-face";
 
 export type MedalTier = "bronze" | "silver" | "gold";
 
@@ -126,7 +126,10 @@ function ChallengeMedal({
         <Rim outline={outline} tier={tier} uid={uid} />
       </svg>
       {!outline && (
-        <BeatenTricksterFace className="absolute top-[7.6%] left-[13.8%] size-[72.3%] shrink-0 overflow-visible" />
+        <TricksterFace
+          className="absolute top-[7.6%] left-[13.8%] size-[72.3%]"
+          expression="defeated"
+        />
       )}
     </span>
   );

@@ -11,12 +11,11 @@ function subject(name: string, questions: number | null): ExamStructure["subject
 
 function graphOf(areas: string[]): PlanGraph {
   return {
-    phases: [{ milestone: null, name: "Everything" }],
     skills: areas.map((area, index) => ({
       area,
       lessons: 4,
       name: `Skill ${index}`,
-      phase: 0,
+      round: 0,
       skillId: `skill-${index}`,
       weight: 3,
     })),

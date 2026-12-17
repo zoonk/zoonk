@@ -32,7 +32,7 @@ export const placementPaths = {
   "/goals/{goalId}/placement": {
     get: {
       description:
-        "Each phase's and each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
+        "Each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
       operationId: "getGoalPlacement",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -93,7 +93,7 @@ export const placementPaths = {
   "/goals/{goalId}/placement/completion": {
     post: {
       description:
-        "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every phase and area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the open set's lessons and the first lesson of each of the two sets after it are written too.",
+        "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the current block's lessons and the first lesson of each of the two blocks after it are written too.",
       operationId: "completeGoalPlacement",
       requestBody: {
         content: { "application/json": { schema: placementCompletionInputSchema } },
@@ -104,7 +104,7 @@ export const placementPaths = {
         ...learnerErrors,
         "200": {
           content: { "application/json": { schema: placementCompletionResponseSchema } },
-          description: "Where each phase and area starts",
+          description: "Where each area starts",
         },
         "409": conflictResponse,
         "422": unprocessableEntityResponse,

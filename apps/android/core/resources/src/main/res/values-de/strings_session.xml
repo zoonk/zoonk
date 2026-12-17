@@ -15,16 +15,16 @@
   "session_block_review": "c2705b7cac22c9e8c4aa845119260ec0f90399251aeea69c3b9ea406d84135a0",
   "session_block_what_you_know": "352c5bca9b3a0fa52154d3586a5f4a387e00d73f722343fce811a76d2ed1dc14",
   "session_day_done_caption": "57d46b3c58e753fd8d6db5f5366eac3ebafa6b07b216948d99b73fd4fe81d64a",
-  "session_defer_mock": "97beb7e73d38c6b38b0d669914d219b1f38e85fb107d3b00705e5f0cf30d431e",
+  "session_defer_dated_mock": "fcc23f4b3d2e185447e28e9e1d797adb0b2d3cb4af8c05e7267d04e25c3e51b4",
+  "session_defer_mock": "b93a16f3f9dc609d612a9540c95ce969f2df2ca2c2aa4136b8a99256feaf7d00",
   "session_next_continue": "dd797e6439ba7fbad564cbdd266684dba4e0ea9681d4727e2b1852815ce24974",
-  "session_next_lesson_failed": "a3957146bc8282731f456dd8f4e658acf31a6a8bc0cd940e708d09ed7f840cf0",
+  "session_next_lesson_failed": "c89a44d2daba74c802d72f38ac7aa07cddc68e81f9e52c2d589316b27c0daae8",
   "session_next_lesson_ready": "7a01d4ec2b9d495db83acd08b9257b7aee015cf4a62988295b67966c1c4a9c81",
   "session_next_review_now": "d1a06c1a827627ef71278af77db11f8b6ca0eff7be9f892d8cd0e287f69f8384",
   "session_next_start": "3f280bf14e2b4c501ae76d10fcb78c66a294c88572e588ce77b46c1069eeb7ae",
   "session_next_writing_note": "d170425a73e412cbbaaceae866f4ec84a869ba0b79bd57e4e8341644e2d06330",
   "session_opening_slow": "f9c63825fe3afdc0bf79b4929071f4b66028789e744f0b3fd5ea67fd0375f611",
   "session_opening_very_slow": "9d7957f65fa7f240b56c440ee15e9712735992b667a2d3313ee35a0945f273a8",
-  "session_review_intro_early": "3c7023588090de610380f634fba84a11bf1a5043fbf1f4df3f5f8c66027f3b94",
   "session_review_intro_forget": "de35bdc21b1340ea3c909cd2153e8a7e4e2232ff0ebec27eba5d2cdbbea29a1b",
   "session_review_intro_forget_title": "8a5a900009f4c377a2873bb2984b8daa96ae719fe95c97469369001a246098e8",
   "session_review_intro_short": "6a247762a7b9cb278ba974faa27c40347f97ecfaf06104e720da69866d3fb5bd",
@@ -77,7 +77,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Starten</string>
     <string name="session_next_continue">Weiter</string>
-    <string name="session_next_lesson_failed">Diese Lektion wurde nicht vollständig erstellt.</string>
+    <string name="session_next_lesson_failed">Wir konnten diese Lektion nicht vorbereiten</string>
     <string name="session_review_intro_title">So funktionieren Wiederholungen</string>
     <string name="session_review_intro_forget_title">Kurz bevor du es vergisst</string>
     <string name="session_review_intro_forget">Alles, was du lernst, kommt wieder dran, kurz bevor du anfängst, es zu vergessen.</string>
@@ -85,7 +85,6 @@
     <string name="session_review_intro_spacing">Antwortest du richtig, kommt der Inhalt nach Tagen, dann nach Wochen, dann nach Monaten wieder dran. Bei einer falschen Antwort kommt er früher wieder.</string>
     <string name="session_review_intro_short_title">Immer kurz</string>
     <string name="session_review_intro_short">Höchstens zehn Fragen, auch nach einer Lernpause.</string>
-    <string name="session_review_intro_early">Fragen zu dem, was du schon gelernt hast, damit du es behältst.</string>
     <string name="session_next_writing_note">Deine Lektion ist meist in wenigen Minuten fertig.</string>
     <string name="session_next_lesson_ready">Deine Lektion ist bereit.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
@@ -112,6 +111,7 @@
         <item quantity="one">%1$s Lektion</item>
         <item quantity="other">%1$s Lektionen</item>
     </plurals>
-    <!-- [button] Moves an unstarted mock exam to later: past the next lessons, or to tomorrow for one the learner dated. -->
-    <string name="session_defer_mock">Später</string>
+    <string name="session_defer_mock">Zuerst die nächsten Lektionen machen</string>
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">Später</string>
 </resources>

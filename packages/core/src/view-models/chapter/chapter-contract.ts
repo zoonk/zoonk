@@ -42,6 +42,21 @@ const chapterLessonSchema = z
   })
   .meta({ id: "ChapterLesson" });
 
+const chapterCloserSchema = z
+  .object({
+    afterLessonId: uuidSchema().meta({ description: "The last of the lessons it closes" }),
+    kind: z
+      .enum(["practice", "trickster"])
+      .meta({ description: "`trickster`: the fight that ends the lessons' stage" }),
+    state: z
+      .enum(["todo", "done", "skipped"])
+      .meta({
+        description:
+          "`done`: finished or won. `skipped`: passed over or lost, and it can still be played",
+      }),
+  })
+  .meta({ id: "ChapterCloser" });
+
 export const chapterViewSchema = z
   .object({
     chapter: z.object({
@@ -67,12 +82,20 @@ export const chapterViewSchema = z
         }),
       title: z.string(),
     }),
+    closers: z
+      .array(chapterCloserSchema)
+      .meta({
+        description:
+          "What closes the chapter's blocks on the plan's path, each after the lessons it closes. Empty without a plan",
+      }),
     counts: skillStateCountsSchema,
     goal: goalReferenceSchema,
     lessonChange: chapterLessonChangeSchema.optional(),
     lessons: z
       .array(chapterLessonSchema)
-      .meta({ description: "The plan's lessons in this chapter" }),
+      .meta({
+        description: "The chapter's lessons in the plan's order, then the ones the plan leaves out",
+      }),
     mistakes: z.object({
       open: z
         .int()

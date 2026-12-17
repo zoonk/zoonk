@@ -222,9 +222,6 @@ enum TestCopy {
   static let answersSaved = LocalizedStringResource(
     "Your answers are saved", table: "Onboarding")
 
-  static let upNext = LocalizedStringResource(
-    "Up next", table: "Onboarding", comment: "Over the lesson the plan goes on with")
-
   static let cantListen = LocalizedStringResource(
     "Skip listening", table: "Onboarding",
     comment:

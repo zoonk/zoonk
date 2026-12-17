@@ -26,28 +26,28 @@ const MISS = false;
 type LiveDuel = { answered: readonly boolean[]; quiet?: boolean; size: FightSize };
 
 const LIVE: Readonly<Record<string, LiveDuel>> = {
-  live: { answered: [], size: "phase" },
-  "near-loss": { answered: [HIT, MISS, HIT, MISS, HIT, HIT, MISS], size: "phase" },
-  "near-win": { answered: [HIT, HIT, MISS, HIT, HIT, HIT, HIT], size: "phase" },
-  quiet: { answered: [HIT, HIT, MISS, HIT, HIT, HIT, HIT], quiet: true, size: "phase" },
+  live: { answered: [], size: "stage" },
+  "near-loss": { answered: [HIT, MISS, HIT, MISS, HIT], size: "stage" },
+  "near-win": { answered: [HIT, HIT, MISS, HIT, HIT], size: "stage" },
+  quiet: { answered: [HIT, HIT, MISS, HIT, HIT], quiet: true, size: "stage" },
   weekly: { answered: [], size: "weekly" },
 };
 
 const BEATS: Readonly<Record<string, { size: FightSize; verdicts: readonly boolean[] }>> = {
-  deciding: { size: "phase", verdicts: [HIT, HIT, MISS, HIT, HIT, MISS, HIT, HIT, HIT] },
-  hit: { size: "phase", verdicts: [HIT, HIT, HIT] },
-  "last-chance": { size: "phase", verdicts: [HIT, MISS, HIT, MISS, HIT, HIT, MISS] },
-  miss: { size: "phase", verdicts: [HIT, HIT, HIT, MISS, HIT, MISS] },
-  tenth: { size: "phase", verdicts: [HIT, MISS, HIT, HIT, MISS, HIT, HIT, MISS, HIT, MISS] },
+  deciding: { size: "stage", verdicts: [HIT, HIT, MISS, HIT, MISS, HIT] },
+  hit: { size: "stage", verdicts: [HIT, HIT, HIT] },
+  "last-chance": { size: "stage", verdicts: [HIT, MISS, HIT, MISS] },
+  miss: { size: "stage", verdicts: [HIT, HIT, HIT, MISS] },
+  tenth: { size: "stage", verdicts: [HIT, MISS, HIT, HIT, MISS, HIT, MISS] },
   "weekly-hit": { size: "weekly", verdicts: [HIT, HIT] },
   "weekly-miss": { size: "weekly", verdicts: [HIT, MISS] },
 };
 
 const ENDED: Readonly<Record<string, DuelCheckpoint>> = {
   lost: duelCheckpoint({
-    result: { correct: 5, passed: false, total: 9 },
+    result: { correct: 3, passed: false, total: 6 },
     retry: "open",
-    size: "phase",
+    size: "stage",
   }),
   "weekly-lost": duelCheckpoint({
     result: { correct: 2, passed: false, total: 4 },
@@ -55,7 +55,7 @@ const ENDED: Readonly<Record<string, DuelCheckpoint>> = {
     size: "weekly",
   }),
   "weekly-won": duelCheckpoint({ result: { correct: 4, passed: true, total: 5 }, size: "weekly" }),
-  won: duelCheckpoint({ result: { correct: 7, passed: true, total: 8 }, size: "phase" }),
+  won: duelCheckpoint({ result: { correct: 5, passed: true, total: 6 }, size: "stage" }),
 };
 
 function ignoreMark() {

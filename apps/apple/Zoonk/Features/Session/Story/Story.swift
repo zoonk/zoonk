@@ -56,8 +56,8 @@ struct Story: View {
   var lastActions: (() -> AnyView)?
   /// A note over `lastActions`, such as one of them failing.
   var lastNote: BarNote?
-  /// A screen's own second action beside Continue, such as a duel's review of its answers.
-  var secondAction: ((StoryBeat) -> AnyView?)?
+  /// A screen's own options in the header's menu, such as a duel's answers.
+  var menu: ((StoryBeat) -> AnyView?)?
   /// The last Continue of a story with no `end` and no `lastActions`.
   var onDone: () -> Void = {}
 
@@ -204,6 +204,7 @@ struct Story: View {
       bar(beat, index: index, choice: choice)
     }
     .taskProgressBar(dots(at: lead + index))
+    .modifier(StoryMenu(options: menu?(beat)))
   }
 
   // MARK: - Bar
@@ -254,8 +255,22 @@ struct Story: View {
         .disabled(isChoosing)
       }
 
-      if let second = secondAction?(beat) {
-        second
+      if choice == nil, let rematch = openRematch(beat) {
+        PracticeSecondaryButton(
+          title: LocalizedStringResource(
+            "Later", table: "Session",
+            comment:
+              "[button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on."
+          ),
+          icon: nil, action: next)
+
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Rematch", table: "Today",
+            comment: "A second go at the Trickster, the character a stage's challenge is against")
+        ) {
+          router.open(.challenge(planItemId: rematch))
+        }
       }
 
       if case .certificate(let certificate) = beat {
@@ -273,6 +288,8 @@ struct Story: View {
         PracticeMainButton(title: choice.acceptTitle, isBusy: isChoosing) {
           accept(choice, on: beat, then: leave)
         }
+      } else if openRematch(beat) != nil {
+        EmptyView()
       } else if isLast, let lastActions {
         lastActions()
       } else {
@@ -283,6 +300,14 @@ struct Story: View {
       }
     }
     .id(beat.id)
+  }
+
+  /// A lost duel that can be fought again now: the bar offers it, or going on.
+  private func openRematch(_ beat: StoryBeat) -> String? {
+    guard case .duelOutcome(let duel) = beat, !duel.won, case .open(let planItemID)? = rematch
+    else { return nil }
+
+    return planItemID
   }
 
   /// What the screen asks, until the learner answers. Once the glasses are on, or the reminder is
@@ -475,6 +500,20 @@ extension StoryBeat {
   /// Its line stands under the header and its words start the column, as Up next's.
   fileprivate var startsAtTop: Bool {
     if case .nextLevel = self { true } else { false }
+  }
+}
+
+/// A screen's own options in the header's "…" menu.
+private struct StoryMenu: ViewModifier {
+  let options: AnyView?
+
+  func body(content: Content) -> some View {
+    content.taskOptions(
+      isShown: options != nil,
+      label: Text("More options", tableName: "Today")
+    ) {
+      options
+    }
   }
 }
 

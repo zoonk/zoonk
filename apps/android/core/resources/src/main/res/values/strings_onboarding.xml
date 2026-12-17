@@ -260,7 +260,6 @@
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Start lesson 1</string>
     <string name="onboarding_reveal_save_note">Save your plan so it’s here next time.</string>
-    <string name="onboarding_reveal_phases">Phases</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">No exam date in %1$s</string>
     <string name="onboarding_intent_label">What you want to do with your material</string>
@@ -413,11 +412,6 @@
     <string name="onboarding_reveal_start_here">Start here</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">Getting ready…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="one">%d subject</item>
-        <item quantity="other">%d subjects</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">Is this your exam date?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -432,4 +426,9 @@
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">I don’t know yet</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d stage</item>
+        <item quantity="other">%d stages</item>
+    </plurals>
 </resources>

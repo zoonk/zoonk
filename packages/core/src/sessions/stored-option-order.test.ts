@@ -51,7 +51,6 @@ describe("a checkpoint's saved option order", () => {
             kind: "boss",
             mock: false,
             passMark: 1,
-            phase: 0,
             rematch: false,
             timeLimitMinutes: null,
           },

@@ -61,7 +61,7 @@ export function getSkillAreaShares({
 
   return new Map(
     graph.skills.flatMap((skill) => {
-      const area = getSkillArea({ graph, skill });
+      const area = getSkillArea(skill);
       const share = shares.get(area);
 
       return share === undefined ? [] : [[skill.skillId, { area, share }] as const];
@@ -76,7 +76,7 @@ function matchSubjectShares({
   graph: PlanGraph;
   structure: ExamStructure;
 }): SubjectShare[] | null {
-  const areas = [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))].filter(
+  const areas = [...new Set(graph.skills.map((skill) => getSkillArea(skill)))].filter(
     (area) => area.length > 0,
   );
 

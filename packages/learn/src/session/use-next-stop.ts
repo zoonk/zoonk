@@ -4,7 +4,6 @@ import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { type LessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
-import { type NextStopState } from "../_components/stops-line";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
 import { useReadyHold } from "../wait/use-ready-hold";
@@ -33,26 +32,6 @@ function getLimit({
   refused: LessonNotWritten | null;
 }): LessonLimit | null {
   return (refused?.status === "refused" ? refused.limit : null) ?? toLessonLimit(availability);
-}
-
-function getStopState({
-  isReady,
-  locked,
-  shown,
-}: {
-  isReady: boolean;
-  locked: boolean;
-  shown: NextStopLesson;
-}): NextStopState {
-  if (locked) {
-    return "locked";
-  }
-
-  if (isReady) {
-    return "ready";
-  }
-
-  return shown === "failed" ? "failed" : "waiting";
 }
 
 /**
@@ -117,7 +96,6 @@ export function useNextStop({
     refused,
     shown,
     showsWait,
-    state: getStopState({ isReady, locked: Boolean(limit), shown }),
     written,
   };
 }

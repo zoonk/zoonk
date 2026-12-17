@@ -238,8 +238,10 @@ export function ConversationScreen({
     ...conversation,
     ceremony: null,
     certificates: [],
+    finishedBlock: null,
     missionMoment: null,
     reached: NOTHING_REACHED,
+    stageWon: null,
   });
 
   const [run, setRun] = useState<{ attempt: number; earlier: CallSoFar; startWith: RunStart }>(
@@ -267,9 +269,11 @@ export function ConversationScreen({
   const earned = getEarnedBeats({
     ceremony: view.ceremony,
     certificates: view.certificates,
+    finishedBlock: view.finishedBlock,
     id: view.id,
     missions: view.missionMoment,
     reached: view.reached,
+    stageWon: view.stageWon,
   });
 
   if (result && view.kind === "speakingMock") {

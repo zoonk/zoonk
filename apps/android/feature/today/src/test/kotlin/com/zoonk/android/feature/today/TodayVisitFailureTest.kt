@@ -38,8 +38,8 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayVisitFailureTest {
     private val dispatcher = StandardTestDispatcher()
-    private val todayApi = FakeTodayApi(listOf(todayResponse("mid-set")))
-    private val read = todayRead("mid-set")
+    private val todayApi = FakeTodayApi(listOf(todayResponse("mid-block")))
+    private val read = todayRead("mid-block")
     private val failure = ApiException(ApiError.Network)
     private val held = CompletableDeferred<Unit>()
     private var focusTestFails = false

@@ -4,10 +4,10 @@ import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certi
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
-import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
-import { openFinishDay } from "../../sets/_utils/day-record";
-import { getNextHold } from "../../sets/_utils/next-hold";
 import { type ProgressChange } from "../../stats/credit-activity";
+import { loadBlockGoalNext } from "../../stops/_utils/block-goal-next";
+import { openFinishDay } from "../../stops/_utils/day-record";
+import { getNextHold } from "../../stops/_utils/next-hold";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
@@ -110,7 +110,6 @@ export async function completeBlockMoment({
   const facts =
     stored ??
     basicStory({
-      chapter: result.finishedChapter,
       completionId: blockId,
       opening: doneBeat({ ...result, completionId: blockId, taskKind: block.kind }),
     });

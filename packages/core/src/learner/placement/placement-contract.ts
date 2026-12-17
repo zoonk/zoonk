@@ -52,26 +52,14 @@ export const placementResultSchema = z
   .object({
     attemptId: uuidSchema(),
     changeId: uuidSchema().nullable().optional(),
-    chapter: z
-      .string()
-      .nullable()
-      .meta({ description: "Name of the Plan phase where the course starts." }),
     course: z
       .object({
-        chapters: z
-          .array(
-            z.object({
-              done: z.int().nonnegative(),
-              lessons: z.int().nonnegative(),
-              skipped: z.int().nonnegative(),
-              start: z.boolean(),
-            }),
-          )
-          .meta({
-            description:
-              "One entry per Plan phase in Plan order, including phases with no lessons.",
-          }),
-        lessons: z.int().nonnegative(),
+        done: z
+          .int()
+          .nonnegative()
+          .meta({ description: "Lessons studied or known before this test" }),
+        lessons: z.int().nonnegative().meta({ description: "Every lesson of the course" }),
+        skipped: z.int().nonnegative().meta({ description: "Lessons this test left out" }),
       })
       .nullable(),
     finish: placementFinishSchema.optional(),
@@ -87,6 +75,11 @@ export const placementResultSchema = z
     nextLesson: z
       .object({ chapter: z.string().nullable(), id: uuidSchema(), title: z.string() })
       .nullable(),
+    stage: z
+      .int()
+      .positive()
+      .nullable()
+      .meta({ description: "The number of the stage the course goes on from" }),
   })
   .meta({ id: "PlacementResult" });
 
@@ -131,9 +124,7 @@ export const placementCompletionInputSchema = z
     fromScratch: z
       .boolean()
       .optional()
-      .meta({
-        description: '"I\'d rather start from scratch": start every phase at its beginning',
-      }),
+      .meta({ description: '"I\'d rather start from scratch": start the plan at its beginning' }),
     timeZone: answerTimeZoneSchema,
   })
   .strict()

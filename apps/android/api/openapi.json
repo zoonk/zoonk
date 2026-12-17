@@ -1210,7 +1210,7 @@
     },
     "/goals/{goalId}/certificates": {
       "post": {
-        "description": "Writes the goal's finished level and plan certificates the learner doesn't hold yet, and returns all of them. A learn or exam goal on a Library course earns one per course level its plan holds whole (every chapter the level had when the plan began), once every lesson of it is studied or tested out, at least one studied, and the challenges of its phases are won; an exam's mocks don't count. The plan earns one of its own once it's all finished with studied lessons no certified level covers: a plan without levels, a partial level, other courses' lessons. Use it while the goal map lists `certificates.unclaimed`; after a claim, the map read before it has a stale `certificates.unclaimed`, and a new read lists none of the claimed ones. A returned certificate whose `shownAt` is null hasn't had its award moment yet (POST /me/certificates/{code}/views closes it).",
+        "description": "Writes the goal's finished level and plan certificates the learner doesn't hold yet, and returns all of them. A learn or exam goal on a Library course earns one per course level its plan holds whole (every chapter the level had when the plan began), once every lesson of it is studied or tested out, at least one studied, and the fights of its stages are won; an exam's mocks don't count. The plan earns one of its own once it's all finished with studied lessons no certified level covers: a plan without levels, a partial level, other courses' lessons. Use it while the goal map lists `certificates.unclaimed`; after a claim, the map read before it has a stale `certificates.unclaimed`, and a new read lists none of the claimed ones. A returned certificate whose `shownAt` is null hasn't had its award moment yet (POST /me/certificates/{code}/views closes it).",
         "operationId": "claimCourseCertificate",
         "security": [
           {
@@ -1431,7 +1431,7 @@
     },
     "/challenges/{planItemId}": {
       "get": {
-        "description": "Returns a challenge by its plan item, with what it tests, what it earns and whether it is ready. Finish the phase’s lessons to open its challenge. A lost fight can be replayed immediately.",
+        "description": "Returns a challenge by its plan item, with what it tests, what it earns and whether it is ready. It can start at any time, whatever is left before it. A lost fight can be replayed immediately.",
         "operationId": "getChallenge",
         "security": [
           {
@@ -1524,7 +1524,7 @@
     },
     "/challenges/{planItemId}/generations": {
       "post": {
-        "description": "Writes the questions a challenge still lacks when the learner starts it (never on a screen view): `ready` when the bank holds its ten, otherwise a run writes what it lacks on the skills it asks with the fewest (shared with every learner of those skills, and with reviews and practice) and answers 202; a run already writing them is joined. Follow the run's stream until it ends (`challengeQuestionsReady`, or an error when no question could be written), then start the challenge again with `afterWriting`. Each start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`. A challenge the learner's plan leaves to Plus (a language phase/final call on Free) answers 402 `PLUS_REQUIRED` and nothing is written.",
+        "description": "Writes the questions a challenge still lacks when the learner starts it (never on a screen view): `ready` when the bank holds enough, otherwise a run writes what it lacks on the skills it asks with the fewest (shared with every learner of those skills, and with reviews and practice) and answers 202; a run already writing them is joined. Follow the run's stream until it ends (`challengeQuestionsReady`, or an error when no question could be written), then start the challenge again with `afterWriting`. Each start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`. A challenge the learner's plan leaves to Plus (a language unit's call on Free) answers 402 `PLUS_REQUIRED` and nothing is written.",
         "operationId": "createChallengeGeneration",
         "security": [
           {
@@ -1658,7 +1658,7 @@
     },
     "/challenges/{planItemId}/starts": {
       "post": {
-        "description": "Starts or resumes a challenge after the phase’s lessons are complete. A lost fight can start again immediately. The response names the block where the challenge is played.",
+        "description": "Starts or resumes a challenge, however many of its lessons are left. A lost fight can start again immediately. The response names the block where the challenge is played.",
         "operationId": "startChallenge",
         "security": [
           {
@@ -1728,7 +1728,7 @@
             }
           },
           "402": {
-            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses. Error code: PLUS_REQUIRED.",
+            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language unit's call on Free, or one not opened today after Plus lapses. Error code: PLUS_REQUIRED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1758,7 +1758,7 @@
             }
           },
           "409": {
-            "description": "The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED).",
+            "description": "The challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10575,7 +10575,7 @@
         }
       },
       "post": {
-        "description": "Asks the tutor about a Buddy conversation for one of the learner's goals. The first send creates a conversation at the supplied ID. `context` is `{ kind: \"plan\" }`: the buddy answers doubts about what the learner studies for the goal and questions about their plan (\"Why am I studying this today?\"), seeing the plan's status, current phase, today's items with the reason each one is there, what comes next, how the learner shaped the plan, their latest open mistakes and the outline of the course the plan is built from. When the learner asks to change the plan (\"1 hour a day\", \"no studying on Saturdays\", \"the exam moved\"), the answer proposes the change: the question's `planChange` holds it with its effect, waiting for `POST /v1/goals/{goalId}/plan/changes/{changeId}` (applied or declined); nothing changes before that. Only the latest proposal of the conversation waits: an earlier one still unanswered is declined. While the plan is still being written, the buddy answers doubts and says the plan is not ready for changes yet. The question counts against the learner's tutor allowance when it's asked, and its answer doesn't count again; a question the allowance refuses isn't saved (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SIGN_UP_REQUIRED`, `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), so the learner can send it again once the allowance is back. A first question about a lesson screen that someone already asked there doesn't count. Answer it with `POST /v1/questions/{questionId}/answers`.",
+        "description": "Asks the tutor about a Buddy conversation for one of the learner's goals. The first send creates a conversation at the supplied ID. `context` is `{ kind: \"plan\" }`: the buddy answers doubts about what the learner studies for the goal and questions about their plan (\"Why am I studying this today?\"), seeing the plan's status, current stage, today's items with the reason each one is there, what comes next, how the learner shaped the plan, their latest open mistakes and the outline of the course the plan is built from. When the learner asks to change the plan (\"1 hour a day\", \"no studying on Saturdays\", \"the exam moved\"), the answer proposes the change: the question's `planChange` holds it with its effect, waiting for `POST /v1/goals/{goalId}/plan/changes/{changeId}` (applied or declined); nothing changes before that. Only the latest proposal of the conversation waits: an earlier one still unanswered is declined. While the plan is still being written, the buddy answers doubts and says the plan is not ready for changes yet. The question counts against the learner's tutor allowance when it's asked, and its answer doesn't count again; a question the allowance refuses isn't saved (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SIGN_UP_REQUIRED`, `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), so the learner can send it again once the allowance is back. A first question about a lesson screen that someone already asked there doesn't count. Answer it with `POST /v1/questions/{questionId}/answers`.",
         "operationId": "createBuddyConversationQuestion",
         "security": [
           {
@@ -14511,7 +14511,7 @@
     },
     "/goals/{goalId}/placement": {
       "get": {
-        "description": "Each phase's and each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
+        "description": "Each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
         "operationId": "getGoalPlacement",
         "security": [
           {
@@ -14791,7 +14791,7 @@
     },
     "/goals/{goalId}/placement/completion": {
       "post": {
-        "description": "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every phase and area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the open set's lessons and the first lesson of each of the two sets after it are written too.",
+        "description": "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the current block's lessons and the first lesson of each of the two blocks after it are written too.",
         "operationId": "completeGoalPlacement",
         "security": [
           {
@@ -14831,7 +14831,7 @@
         },
         "responses": {
           "200": {
-            "description": "Where each phase and area starts",
+            "description": "Where each area starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -15839,7 +15839,7 @@
     },
     "/goals/{goalId}/map": {
       "get": {
-        "description": "The map of the field for a goal, drawn by code from its skill graph: every skill with its mastery (New, Learning, Solid, Mastered, fading) and prerequisites, grouped by chapter, phase and course, with where the learner is now. It also carries refresh mode (the skills fading now, first for refresh goals), the course the plan is built from with its levels, and, once the plan is finished (every lesson and every phase's challenge), what to study next.",
+        "description": "The map of the field for a goal, drawn by code from its skill graph: every skill with its mastery (New, Learning, Solid, Mastered, fading) and prerequisites, grouped by chapter and course, with where the learner is now. It also carries refresh mode (the skills fading now, first for refresh goals), the course the plan is built from with its levels, and, once the plan is finished (nothing on its path is left to do), what to study next.",
         "operationId": "getGoalMap",
         "security": [
           {
@@ -16249,7 +16249,7 @@
     },
     "/goals/{goalId}/mock-deferrals": {
       "post": {
-        "description": "Moves an unstarted full paper behind the next lesson set. A repeated request or a paper that has started or changed returns the current set without moving it.",
+        "description": "Moves an unstarted full paper behind the next block of lessons. A repeated request or a paper that has started or changed returns what comes next without moving it.",
         "operationId": "deferGoalMock",
         "security": [
           {
@@ -16259,9 +16259,9 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Move a mock exam after the next set of lessons",
+        "summary": "Move a mock exam after the next block of lessons",
         "tags": [
-          "Goal sets"
+          "Goal path"
         ],
         "parameters": [
           {
@@ -16353,7 +16353,7 @@
     },
     "/goals/{goalId}/next": {
       "get": {
-        "description": "What comes next in a goal: the set that's open or opens next with its stops, the day's review, and what follows. A set stays open across days until its stops are done or skipped. It only reads: starting or skipping a stop opens the set.",
+        "description": "What comes next in a goal: the stage the learner is in, the current block with its stops, the day's review, and what follows. The block is the one that holds the first stop left on the plan's path, so it stays the same across days until its stops are done or skipped. It only reads.",
         "operationId": "getGoalNext",
         "security": [
           {
@@ -16365,7 +16365,7 @@
         ],
         "summary": "Get what comes next in a goal",
         "tags": [
-          "Goal sets"
+          "Goal path"
         ],
         "parameters": [
           {
@@ -16468,7 +16468,7 @@
         ],
         "summary": "Prepare what comes next in a goal",
         "tags": [
-          "Goal sets"
+          "Goal path"
         ],
         "parameters": [
           {
@@ -16570,7 +16570,7 @@
     },
     "/goals/{goalId}/stop-skips": {
       "post": {
-        "description": "Skips a stop. A skipped lesson stays in the plan and comes back in a later set; a skipped practice, review or long task doesn't. Skipping a set's last open stop finishes the set and opens the next one.",
+        "description": "Skips a stop, anywhere on the plan's path. A skipped lesson leaves the plan's numbers and waits under the plan's `skipped` rows, where `POST /goals/{goalId}/plan/additions` brings it back; a skipped fight, call or practice can still be played from the plan.",
         "operationId": "skipGoalStop",
         "security": [
           {
@@ -16582,7 +16582,7 @@
         ],
         "summary": "Skip a stop",
         "tags": [
-          "Goal sets"
+          "Goal path"
         ],
         "parameters": [
           {
@@ -16684,7 +16684,7 @@
     },
     "/goals/{goalId}/stops": {
       "post": {
-        "description": "Starts a stop of the goal's set, or the day's review, and answers which screen opens it. A stop under way goes on where it was. When its content isn't written, nothing starts or counts: the answer is 202 with the run writing it, and the same request starts the stop once that run ends.",
+        "description": "Starts a stop, the current block's or any other on the plan's path, or the day's review, and answers which screen opens it. A stop under way goes on where it was. When its content isn't written, nothing starts or counts: the answer is 202 with the run writing it, and the same request starts the stop once that run ends.",
         "operationId": "startGoalStop",
         "security": [
           {
@@ -16696,7 +16696,7 @@
         ],
         "summary": "Start a stop",
         "tags": [
-          "Goal sets"
+          "Goal path"
         ],
         "parameters": [
           {
@@ -16794,7 +16794,7 @@
             }
           },
           "409": {
-            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE), a written test needs an exam choice first (`EXAM_CHOICE_REQUIRED` with `details.choiceGroups`), or the lesson was just withdrawn (LESSON_SET_ASIDE): what comes next no longer holds it.",
+            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE), a written test needs an exam choice first (`EXAM_CHOICE_REQUIRED` with `details.choiceGroups`), the stop has no questions and none could be written (QUESTIONS_NEEDED), so it stays due, or the lesson was just withdrawn (LESSON_SET_ASIDE): what comes next no longer holds it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16828,7 +16828,7 @@
     },
     "/goals/{goalId}/plan": {
       "get": {
-        "description": "The learning path by phase, including chapter progress, the next lesson, areas of study and changes awaiting a decision.",
+        "description": "The learning path by stage, including chapter progress, what closes each block, what the learner skipped, the next lesson, areas of study and changes awaiting a decision.",
         "operationId": "getGoalPlan",
         "security": [
           {
@@ -16910,9 +16910,106 @@
         }
       }
     },
+    "/goals/{goalId}/plan/additions": {
+      "post": {
+        "description": "Brings back one row of the plan's `skipped`, or one lesson of a row: what the learner skipped, what a test found known, a subject or a basic left out. Its lessons go back to the chapter they came from. A key the plan no longer lists changes nothing.",
+        "operationId": "addBackToPlan",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add back what the plan left out",
+        "tags": [
+          "Plans"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanAddition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "It's back in the plan"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PLAN_CHANGE_CONFLICT when other writes to the plan won while this was planned, such as a new goal's plan filling in with its lessons: nothing changed, and the same request can apply once they settle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/plan/changes": {
       "post": {
-        "description": "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next sets.",
+        "description": "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next blocks.",
         "operationId": "createPlanChange",
         "security": [
           {
@@ -18845,7 +18942,7 @@
     },
     "/me/weekly-recap": {
       "get": {
-        "description": "The week's logbook: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, phases finished and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
+        "description": "The week's logbook: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
         "operationId": "getCurrentUserWeeklyRecap",
         "security": [
           {
@@ -18864,12 +18961,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Adds the goal's phases finished that week and next week's focus",
+              "description": "Adds the goal's stages completed that week and next week's focus",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Adds the goal's phases finished that week and next week's focus"
+            "description": "Adds the goal's stages completed that week and next week's focus"
           },
           {
             "in": "query",
@@ -20895,7 +20992,7 @@
     },
     "/goals/{goalId}/skills/{skillId}/outline": {
       "get": {
-        "description": "A topic of the goal's plan as its lesson plan stands. The plan outlines a topic's lessons as the learner gets close (the open set of lessons and the two after it); a topic further away shows what the plan knows (its lesson count on the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
+        "description": "A topic of the goal's plan as its lesson plan stands. The plan outlines a topic's lessons as the learner gets close (the current block of lessons and the two after it); a topic further away shows what the plan knows (its lesson count on the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
         "operationId": "getSkillOutline",
         "security": [
           {
@@ -22187,7 +22284,7 @@
     },
     "/mocks/{blockId}": {
       "get": {
-        "description": "A mock exam in real conditions, by the id it opens by: the study block of the goal's plan that holds it (an exam goal's mock between lesson sets), or its own id for one taken any time. Before it starts, its sections in the exam's order with questions, minutes, scoring and when the real exam starts; while it runs, the current section's questions (never the answers), its deadline and the saved drafts; once finished, what it showed (the exam's own score, estimated where it's an estimate, time per question against the pace, IRT coherence or Cebraspe calibration), mistakes by cause and the questions to review.",
+        "description": "A mock exam in real conditions, by the id it opens by: the study block of the goal's plan that holds it (an exam goal's mock between two blocks of lessons), or its own id for one taken any time. Before it starts, its sections in the exam's order with questions, minutes, scoring and when the real exam starts; while it runs, the current section's questions (never the answers), its deadline and the saved drafts; once finished, what it showed (the exam's own score, estimated where it's an estimate, time per question against the pace, IRT coherence or Cebraspe calibration), mistakes by cause and the questions to review.",
         "operationId": "getMock",
         "security": [
           {
@@ -25975,7 +26072,7 @@
     },
     "/today": {
       "get": {
-        "description": "The open set or next work, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
+        "description": "What comes next, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
         "operationId": "getToday",
         "security": [
           {
@@ -28610,7 +28707,7 @@
             "maximum": 9007199254740991
           },
           "fromScratch": {
-            "description": "\"I'd rather start from scratch\": start every phase at its beginning",
+            "description": "\"I'd rather start from scratch\": start the plan at its beginning",
             "type": "boolean"
           },
           "timeZone": {
@@ -28879,10 +28976,10 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991
           },
-          "setId": {
+          "stopKey": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "minLength": 1,
+            "description": "The mock's `key`"
           },
           "timeZone": {
             "description": "The device's IANA time zone for the day shown. Moving a paper does not change the saved zone.",
@@ -28890,7 +28987,7 @@
           }
         },
         "required": [
-          "setId"
+          "stopKey"
         ],
         "additionalProperties": false
       },
@@ -28907,12 +29004,6 @@
       "GoalStopSkipInput": {
         "type": "object",
         "properties": {
-          "setId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The `id` of the set the stop was read with"
-          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -28924,7 +29015,6 @@
           }
         },
         "required": [
-          "setId",
           "stopKey"
         ],
         "additionalProperties": false
@@ -28932,12 +29022,6 @@
       "GoalStopStartInput": {
         "type": "object",
         "properties": {
-          "setId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The `id` of the set the stop was read with"
-          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -28953,8 +29037,22 @@
           }
         },
         "required": [
-          "setId",
           "stopKey"
+        ],
+        "additionalProperties": false
+      },
+      "PlanAddition": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A row of the plan's `skipped`, or one lesson of a row's `items`"
+          }
+        },
+        "required": [
+          "key"
         ],
         "additionalProperties": false
       },
@@ -33621,7 +33719,7 @@
           },
           "call": {
             "nullable": true,
-            "description": "A language goal's live call, a unit's or a phase's, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. Null for every other challenge",
+            "description": "A language unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. Null for every other challenge",
             "type": "object",
             "properties": {
               "characterName": {
@@ -33705,7 +33803,7 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
+            "description": "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
           },
           "locked": {
             "type": "boolean",
@@ -33720,18 +33818,10 @@
           },
           "passMark": {
             "nullable": true,
-            "description": "Right answers needed to win a duel, or goals needed to pass a phase call. Null while unknown or inapplicable.",
+            "description": "Right answers needed to win a duel. Null while unknown and for a call.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
-          },
-          "phase": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CheckpointPhase"
-              }
-            ]
           },
           "planItemId": {
             "type": "string",
@@ -33791,16 +33881,23 @@
           "reward": {
             "$ref": "#/components/schemas/CheckpointReward"
           },
+          "stage": {
+            "nullable": true,
+            "description": "The number of the stage it ends; null for a call and for a plan with no stages",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "status": {
             "type": "string",
             "enum": [
               "done",
               "plusRequired",
               "ready",
-              "started",
-              "upcoming"
+              "started"
             ],
-            "description": "upcoming until it's reached: a phase's challenge once the phase has no lesson left to study, a unit's call once the unit has none, or sooner while an open set holds it; ready once reached, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked"
+            "description": "ready at any time, however many of its lessons are left, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked"
           },
           "title": {
             "type": "string"
@@ -33834,7 +33931,7 @@
               "conversation",
               "mockExam"
             ],
-            "description": "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks"
+            "description": "Which `weekly` challenge it is: `trickster` for a short fight an older plan held, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a stage's fight, a language unit's call and older blocks"
           }
         },
         "required": [
@@ -33846,7 +33943,6 @@
           "locked",
           "minutes",
           "passMark",
-          "phase",
           "planItemId",
           "questions",
           "recordings",
@@ -33854,27 +33950,10 @@
           "rematch",
           "result",
           "reward",
+          "stage",
           "status",
           "title",
           "topics"
-        ],
-        "additionalProperties": false
-      },
-      "CheckpointPhase": {
-        "type": "object",
-        "properties": {
-          "index": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "index",
-          "name"
         ],
         "additionalProperties": false
       },
@@ -33894,7 +33973,7 @@
           },
           "glasses": {
             "nullable": true,
-            "description": "Glasses advertised for a first milestone. Aviator glasses are earned for finishing the first Trickster fight, win or loss. A finished legacy weekly quiz also qualifies. Star glasses and the monocle require a win",
+            "description": "Glasses this win would bring: star glasses with the first, aviator glasses with the fifth, the monocle with the fight that ends the plan's last stage",
             "type": "string",
             "enum": [
               "star",
@@ -33910,16 +33989,12 @@
               "hexagon",
               "flipUp"
             ]
-          },
-          "phaseComplete": {
-            "type": "boolean"
           }
         },
         "required": [
           "badge",
           "brainPower",
-          "glasses",
-          "phaseComplete"
+          "glasses"
         ],
         "additionalProperties": false,
         "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock, a language unit's call and an older plan's weekly quiz award Brain Power on completion"
@@ -34022,20 +34097,11 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
+            "description": "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
           },
           "mock": {
             "type": "boolean",
             "description": "A mock of the exam, in the exam's conditions"
-          },
-          "nextPhase": {
-            "nullable": true,
-            "description": "The phase after this one, which a lost boss never locks",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CheckpointPhase"
-              }
-            ]
           },
           "passMark": {
             "type": "integer",
@@ -34043,17 +34109,9 @@
             "maximum": 9007199254740991,
             "description": "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question."
           },
-          "phase": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CheckpointPhase"
-              }
-            ]
-          },
           "planItemId": {
             "nullable": true,
-            "description": "The plan item it plays: a phase's challenge or a language unit's call. Null for a mock, the Trickster's short fight and an older plan's weekly challenge",
+            "description": "The plan item it plays: the fight that ends a stage or a language unit's call. Null for a mock and an older plan's weekly challenge",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -34083,7 +34141,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
-                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
+                  "description": "The capsule this question belongs to. `wordMeanings` is a question made of the learner's own words and sentences, in their Review or a language practice. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -34172,7 +34230,7 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -34374,6 +34432,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "stage": {
+            "nullable": true,
+            "description": "The number of the stage its fight ends; null for any other checkpoint",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -34402,7 +34468,7 @@
               "conversation",
               "mockExam"
             ],
-            "description": "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks"
+            "description": "Which `weekly` challenge it is: `trickster` for a short fight an older plan held, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a stage's fight, a language unit's call and older blocks"
           }
         },
         "required": [
@@ -34410,9 +34476,7 @@
           "checklist",
           "kind",
           "mock",
-          "nextPhase",
           "passMark",
-          "phase",
           "planItemId",
           "questions",
           "reinforcementLessons",
@@ -34421,6 +34485,7 @@
           "retry",
           "reward",
           "sessionId",
+          "stage",
           "status",
           "timeLimitMinutes",
           "title",
@@ -34899,7 +34964,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
+            "description": "What a `checkpoint` call is: a language unit's call (`weekly`, a name kept from older clients), or one an older plan ended its parts with (`boss`, `finalBoss`). Finishing it ends its stop. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -35434,7 +35499,7 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or a language unit's call (`weekly`, a name kept from an older plan's weekly call)"
+            "description": "What the call is: a language unit's call (`weekly`, a name kept from older clients), or one an older plan ended its parts with (`boss`, `finalBoss`)"
           },
           "status": {
             "type": "string",
@@ -35482,7 +35547,7 @@
           "status"
         ],
         "additionalProperties": false,
-        "description": "The learner's plan leaves phase challenges to Plus, so the call can't start; the challenge's intro is `GET /v1/challenges/{planItemId}`"
+        "description": "The call needs Plus, so it can't start; its intro is `GET /v1/challenges/{planItemId}`"
       },
       "LanguageCheckpointCallNotLanguage": {
         "type": "object",
@@ -35930,10 +35995,9 @@
             "type": "string",
             "enum": [
               "subjects",
-              "modules",
-              "phases"
+              "modules"
             ],
-            "description": "What the plan groups its lessons by: an exam's `subjects`, another goal's `modules`, or its `phases` when it has fewer than two of those"
+            "description": "What the plan groups its lessons by: an exam's `subjects` or another goal's `modules`"
           },
           "total": {
             "type": "integer",
@@ -36355,12 +36419,6 @@
             "nullable": true,
             "type": "object",
             "properties": {
-              "currentPhase": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
               "lessonsDone": {
                 "type": "integer",
                 "minimum": 0,
@@ -36379,21 +36437,14 @@
                 "maximum": 9007199254740991,
                 "description": "Every lesson on the current path"
               },
-              "phaseCount": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "ready": {
                 "type": "boolean",
                 "description": "False while the planner is building the plan"
               }
             },
             "required": [
-              "currentPhase",
               "lessonsDone",
               "lessonsTotal",
-              "phaseCount",
               "ready"
             ],
             "additionalProperties": false
@@ -41958,7 +42009,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
+            "description": "What a `checkpoint` call is: a language unit's call (`weekly`, a name kept from older clients), or one an older plan ended its parts with (`boss`, `finalBoss`). Finishing it ends its stop. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -42734,7 +42785,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
+            "description": "What a `checkpoint` call is: a language unit's call (`weekly`, a name kept from older clients), or one an older plan ended its parts with (`boss`, `finalBoss`). Finishing it ends its stop. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -43041,6 +43092,154 @@
             "additionalProperties": false,
             "description": "The belt level and the tenth of Energy this work took the learner to, to celebrate on its result; nothing on a repeat, which celebrates none of it again"
           },
+          "finishedBlock": {
+            "nullable": true,
+            "description": "The block it left with nothing to do; null when it completed a stage",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "brainPower": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Brain Power the block's stops earned, added up"
+              },
+              "chapterId": {
+                "nullable": true,
+                "description": "The chapter the block finished, whose mind map is ready; null while it has lessons left",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "block"
+                ]
+              },
+              "lessonsDone": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Lessons studied in it, without the known ones"
+              },
+              "nextKind": {
+                "nullable": true,
+                "description": "The kind of the stop that comes next; null when nothing is left",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/GoalStopKind"
+                  }
+                ]
+              },
+              "stops": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StudyStoryStop"
+                }
+              },
+              "title": {
+                "nullable": true,
+                "description": "The chapter or topic it taught",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "brainPower",
+              "chapterId",
+              "kind",
+              "lessonsDone",
+              "nextKind",
+              "stops",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "stageWon": {
+            "nullable": true,
+            "description": "The stage it completed; null when it completed none",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "brainPower": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Brain Power the stage's stops earned, added up"
+              },
+              "lessonsDone": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Lessons studied in it, without the known ones"
+              },
+              "next": {
+                "nullable": true,
+                "description": "The stage that follows; null after the last one",
+                "type": "object",
+                "properties": {
+                  "lessons": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "number": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The first chapter or topic still to study in it"
+                  }
+                },
+                "required": [
+                  "lessons",
+                  "number",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "by": {
+                "type": "string",
+                "enum": [
+                  "call",
+                  "practice",
+                  "lesson"
+                ],
+                "description": "What completed it; a fight's win says it on its own beat"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "stageWon"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "brainPower",
+              "lessonsDone",
+              "next",
+              "number",
+              "by",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
           "missionMoment": {
             "nullable": true,
             "allOf": [
@@ -43082,7 +43281,44 @@
           "ceremony",
           "certificates",
           "reached",
+          "finishedBlock",
+          "stageWon",
           "missionMoment"
+        ],
+        "additionalProperties": false
+      },
+      "GoalStopKind": {
+        "type": "string",
+        "enum": [
+          "lesson",
+          "practice",
+          "trickster",
+          "call",
+          "mock",
+          "essay",
+          "test",
+          "review"
+        ],
+        "description": "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
+      },
+      "StudyStoryStop": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/GoalStopKind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "skipped",
+              "known"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "status"
         ],
         "additionalProperties": false
       },
@@ -44439,7 +44675,7 @@
           },
           "goal": {
             "nullable": true,
-            "description": "The active goal's kind and the plan phase it's in",
+            "description": "The active goal's kind and the plan stage it's in",
             "type": "object",
             "properties": {
               "kind": {
@@ -44451,7 +44687,7 @@
                   "exam"
                 ]
               },
-              "phase": {
+              "stage": {
                 "nullable": true,
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -44460,7 +44696,7 @@
             },
             "required": [
               "kind",
-              "phase"
+              "stage"
             ],
             "additionalProperties": false
           },
@@ -44754,7 +44990,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. It stays the same before and after its set opens. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -44779,12 +45015,6 @@
             "nullable": true,
             "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
             "type": "string"
-          },
-          "setId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The set holding it, for `POST /goals/{goalId}/stops`, the same before and after the set opens"
           }
         },
         "required": [
@@ -44792,24 +45022,9 @@
           "kind",
           "minutes",
           "number",
-          "title",
-          "setId"
+          "title"
         ],
         "additionalProperties": false
-      },
-      "GoalStopKind": {
-        "type": "string",
-        "enum": [
-          "lesson",
-          "practice",
-          "trickster",
-          "call",
-          "mock",
-          "essay",
-          "test",
-          "review"
-        ],
-        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
       },
       "LearnerSummaryWaitingGoal": {
         "type": "object",
@@ -45622,13 +45837,13 @@
             "$ref": "#/components/schemas/StudyStoryBeatCertificate"
           },
           {
-            "$ref": "#/components/schemas/StudyStoryBeatChapter"
-          },
-          {
             "$ref": "#/components/schemas/StudyStoryBeatWeek"
           },
           {
-            "$ref": "#/components/schemas/StudyStoryBeatSetDone"
+            "$ref": "#/components/schemas/StudyStoryBeatBlock"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatStageWon"
           },
           {
             "$ref": "#/components/schemas/StudyStoryBeatNextLevel"
@@ -45639,24 +45854,151 @@
         ],
         "type": "object"
       },
-      "StudyStorySetStop": {
+      "StudyStoryStage": {
+        "type": "object",
+        "properties": {
+          "end": {
+            "nullable": true,
+            "description": "What ends the stage; null when a test found all of it known",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathStageEnd"
+              }
+            ]
+          },
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its place among the plan's stages that hold a lesson, from 1"
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "`lessonsDone` before this activity"
+          }
+        },
+        "required": [
+          "end",
+          "lessonsDone",
+          "lessonsTotal",
+          "number",
+          "before"
+        ],
+        "additionalProperties": false
+      },
+      "PathStageEnd": {
         "type": "object",
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/GoalStopKind"
-          },
-          "status": {
             "type": "string",
             "enum": [
+              "trickster",
+              "call",
+              "practice"
+            ],
+            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: questions on the lessons it closes"
+          },
+          "planItemId": {
+            "nullable": true,
+            "description": "Opens a fight's or a call's intro; null until the plan is saved",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
               "done",
-              "skipped",
-              "known"
-            ]
+              "skipped"
+            ],
+            "description": "`done`: the fight is won, or the call or the practice finished. `skipped`: the learner passed it over or lost the fight, and it can still be played"
+          },
+          "stopKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Starts or skips it"
           }
         },
         "required": [
           "kind",
-          "status"
+          "planItemId",
+          "state",
+          "stopKey"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryWonStage": {
+        "type": "object",
+        "properties": {
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Brain Power the stage's stops earned, added up"
+          },
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied in it, without the known ones"
+          },
+          "next": {
+            "nullable": true,
+            "description": "The stage that follows; null after the last one",
+            "type": "object",
+            "properties": {
+              "lessons": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "title": {
+                "type": "string",
+                "description": "The first chapter or topic still to study in it"
+              }
+            },
+            "required": [
+              "lessons",
+              "number",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "brainPower",
+          "lessonsDone",
+          "next",
+          "number"
         ],
         "additionalProperties": false
       },
@@ -46104,7 +46446,7 @@
       "GoalNext": {
         "oneOf": [
           {
-            "$ref": "#/components/schemas/GoalNextSet"
+            "$ref": "#/components/schemas/GoalNextStudy"
           },
           {
             "$ref": "#/components/schemas/GoalNextPreparing"
@@ -46119,15 +46461,18 @@
         "description": "What comes next in a goal",
         "type": "object"
       },
-      "GoalNextSet": {
+      "GoalNextStudy": {
         "type": "object",
         "properties": {
+          "block": {
+            "$ref": "#/components/schemas/GoalBlock"
+          },
           "datedMock": {
             "nullable": true,
-            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the set and before it. Null when none is due",
+            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
             "allOf": [
               {
-                "$ref": "#/components/schemas/GoalDatedMockStop"
+                "$ref": "#/components/schemas/GoalStop"
               }
             ]
           },
@@ -46159,7 +46504,7 @@
           },
           "following": {
             "nullable": true,
-            "description": "What the next set of lessons teaches and how many it holds. Null when no lesson follows, or the lessons that do aren't outlined",
+            "description": "What the block after this one teaches and how many lessons it holds. Null when no lesson follows",
             "type": "object",
             "properties": {
               "lessons": {
@@ -46180,8 +46525,17 @@
           },
           "nextKey": {
             "nullable": true,
-            "description": "The `key` of the stop that comes next: the dated mock's, the set's or the review's. Null while none is free to start",
+            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
             "type": "string"
+          },
+          "returning": {
+            "nullable": true,
+            "description": "A lesson that came back: one the learner asked to redo, or a topic they keep missing taught another way. Offered beside the block, never `nextKey` and never counted",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
           },
           "review": {
             "nullable": true,
@@ -46192,29 +46546,75 @@
               }
             ]
           },
-          "set": {
-            "$ref": "#/components/schemas/GoalSet"
+          "stage": {
+            "nullable": true,
+            "description": "The stage the next stop is in; null for a goal with no stages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathStage"
+              }
+            ]
           },
           "status": {
             "type": "string",
             "enum": [
-              "set"
+              "study"
             ],
             "x-zoonk-closed-enum": true
           }
         },
         "required": [
+          "block",
           "datedMock",
           "exam",
           "following",
           "nextKey",
+          "returning",
           "review",
-          "set",
+          "stage",
           "status"
         ],
         "additionalProperties": false
       },
-      "GoalDatedMockStop": {
+      "GoalBlock": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lessons",
+              "longTask"
+            ],
+            "description": "`lessons`: up to four lessons of one chapter and the stop that closes them. `longTask`: one mock, test or essay"
+          },
+          "stops": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalStop"
+            },
+            "description": "In order, the closing one last. The day's review and a lesson that came back aren't among them"
+          },
+          "subject": {
+            "nullable": true,
+            "description": "An exam's subject, named as the plan's areas are; null otherwise",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "description": "The chapter or topic it teaches. Null for a long task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "stops",
+          "subject",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "GoalStop": {
         "type": "object",
         "properties": {
           "answeredShare": {
@@ -46222,10 +46622,6 @@
             "minimum": 0,
             "maximum": 1,
             "description": "How far the learner got in it, from 0 to 1: 0 until it's started, 1 once done or known"
-          },
-          "big": {
-            "type": "boolean",
-            "description": "The Trickster's fight that ends a phase; false for every other stop"
           },
           "blockId": {
             "nullable": true,
@@ -46236,7 +46632,21 @@
           },
           "canSkip": {
             "type": "boolean",
-            "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, and for a challenge the goal needs won to finish"
+            "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
+          },
+          "characterName": {
+            "nullable": true,
+            "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
+            "type": "string"
+          },
+          "closes": {
+            "nullable": true,
+            "description": "What ends with it; null for a stop that closes nothing",
+            "type": "string",
+            "enum": [
+              "block",
+              "stage"
+            ]
           },
           "fullPaper": {
             "type": "boolean",
@@ -46248,7 +46658,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. It stays the same before and after its set opens. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -46289,9 +46699,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "practiceKey": {
+            "nullable": true,
+            "description": "A call's: the `key` that starts a practice in its place. Finishing either one completes the stop. Null for every other stop",
+            "type": "string"
+          },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and when unknown",
+            "description": "How many questions it asks. Null for a lesson, and until they're chosen",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -46304,6 +46719,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "stage": {
+            "nullable": true,
+            "description": "The Trickster's fight's: the stage it ends. Null for every other stop",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -46314,7 +46737,7 @@
               "skipped",
               "known"
             ],
-            "description": "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `known`: a lesson a test or a placement found the learner knows, so it was never served"
+            "description": "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `skipped`: passed over, or a fight that was lost, and still free to start. `known`: a lesson a test or a placement found the learner knows, so it was never served"
           },
           "summary": {
             "nullable": true,
@@ -46333,19 +46756,14 @@
             "enum": [
               "writing"
             ]
-          },
-          "turnId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "Sent as `setId` to start, skip or move it"
           }
         },
         "required": [
           "answeredShare",
-          "big",
           "blockId",
           "canSkip",
+          "characterName",
+          "closes",
           "fullPaper",
           "hold",
           "key",
@@ -46354,13 +46772,14 @@
           "minutes",
           "number",
           "planItemId",
+          "practiceKey",
           "questions",
           "sessionId",
+          "stage",
           "status",
           "summary",
           "title",
-          "wait",
-          "turnId"
+          "wait"
         ],
         "additionalProperties": false
       },
@@ -46433,7 +46852,7 @@
         "properties": {
           "canDefer": {
             "type": "boolean",
-            "description": "Whether this unstarted paper can move behind the next lesson set"
+            "description": "Whether this unstarted paper can move behind the next block"
           },
           "day": {
             "nullable": true,
@@ -46464,10 +46883,6 @@
             "maximum": 1,
             "description": "How far the learner got in it, from 0 to 1: 0 until it's started, 1 once done or known"
           },
-          "big": {
-            "type": "boolean",
-            "description": "The Trickster's fight that ends a phase; false for every other stop"
-          },
           "blockId": {
             "nullable": true,
             "description": "The study block that serves it. Null until it's started",
@@ -46477,7 +46892,21 @@
           },
           "canSkip": {
             "type": "boolean",
-            "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, and for a challenge the goal needs won to finish"
+            "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
+          },
+          "characterName": {
+            "nullable": true,
+            "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
+            "type": "string"
+          },
+          "closes": {
+            "nullable": true,
+            "description": "What ends with it; null for a stop that closes nothing",
+            "type": "string",
+            "enum": [
+              "block",
+              "stage"
+            ]
           },
           "fullPaper": {
             "type": "boolean",
@@ -46489,7 +46918,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. It stays the same before and after its set opens. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -46530,9 +46959,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "practiceKey": {
+            "nullable": true,
+            "description": "A call's: the `key` that starts a practice in its place. Finishing either one completes the stop. Null for every other stop",
+            "type": "string"
+          },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and when unknown",
+            "description": "How many questions it asks. Null for a lesson, and until they're chosen",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -46545,6 +46979,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "stage": {
+            "nullable": true,
+            "description": "The Trickster's fight's: the stage it ends. Null for every other stop",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -46555,7 +46997,7 @@
               "skipped",
               "known"
             ],
-            "description": "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `known`: a lesson a test or a placement found the learner knows, so it was never served"
+            "description": "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `skipped`: passed over, or a fight that was lost, and still free to start. `known`: a lesson a test or a placement found the learner knows, so it was never served"
           },
           "summary": {
             "nullable": true,
@@ -46577,15 +47019,16 @@
           },
           "afterKey": {
             "nullable": true,
-            "description": "The set's stop it follows; null when it comes before all of them",
+            "description": "The block's stop it follows; null when it comes before all of them",
             "type": "string"
           }
         },
         "required": [
           "answeredShare",
-          "big",
           "blockId",
           "canSkip",
+          "characterName",
+          "closes",
           "fullPaper",
           "hold",
           "key",
@@ -46594,8 +47037,10 @@
           "minutes",
           "number",
           "planItemId",
+          "practiceKey",
           "questions",
           "sessionId",
+          "stage",
           "status",
           "summary",
           "title",
@@ -46604,187 +47049,43 @@
         ],
         "additionalProperties": false
       },
-      "GoalSet": {
+      "PathStage": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The same before and after starting or skipping one of its stops opens it, so a request read before it opened still names it"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "lessons",
-              "mock",
-              "essay",
-              "test"
-            ],
-            "description": "`lessons`: a few lessons of one chapter or topic and the stop that closes them, or the challenges a goal has left once its lessons are over. The others hold one long task"
-          },
-          "stops": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GoalStop"
-            },
-            "description": "In order. The day's review isn't one of them"
-          },
-          "title": {
+          "end": {
             "nullable": true,
-            "description": "The chapter or topic it teaches, or the phase its challenges end. Null for a long task, and for a phase with no name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "stops",
-          "title"
-        ],
-        "additionalProperties": false
-      },
-      "GoalStop": {
-        "type": "object",
-        "properties": {
-          "answeredShare": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "How far the learner got in it, from 0 to 1: 0 until it's started, 1 once done or known"
-          },
-          "big": {
-            "type": "boolean",
-            "description": "The Trickster's fight that ends a phase; false for every other stop"
-          },
-          "blockId": {
-            "nullable": true,
-            "description": "The study block that serves it. Null until it's started",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "canSkip": {
-            "type": "boolean",
-            "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, and for a challenge the goal needs won to finish"
-          },
-          "fullPaper": {
-            "type": "boolean",
-            "description": "A mock with the exam's real paper and clock; false for other stops"
-          },
-          "hold": {
-            "$ref": "#/components/schemas/StudyNextHold"
-          },
-          "key": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. It stays the same before and after its set opens. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/GoalStopKind"
-          },
-          "lessonId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "minutes": {
-            "nullable": true,
-            "description": "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          },
-          "number": {
-            "nullable": true,
-            "description": "A mock's or a test's place among the ones the goal has had, from 1. Null for other stops",
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          },
-          "paper": {
+            "description": "What ends the stage; null when a test found all of it known",
             "allOf": [
               {
-                "$ref": "#/components/schemas/GoalStopPaper"
+                "$ref": "#/components/schemas/PathStageEnd"
               }
             ]
           },
-          "planItemId": {
-            "nullable": true,
-            "description": "The plan item it stands for. Null for a stop the plan doesn't hold as an item",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
           },
-          "questions": {
-            "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and when unknown",
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "number": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          },
-          "sessionId": {
-            "nullable": true,
-            "description": "The study session that holds `blockId`. Null until it's started",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "later",
-              "todo",
-              "active",
-              "done",
-              "skipped",
-              "known"
-            ],
-            "description": "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `known`: a lesson a test or a placement found the learner knows, so it was never served"
-          },
-          "summary": {
-            "nullable": true,
-            "description": "What a lesson teaches, or the tasks on a written paper",
-            "type": "string"
-          },
-          "title": {
-            "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
-            "type": "string"
-          },
-          "wait": {
-            "nullable": true,
-            "description": "`writing`: its content is being written. Null when nothing is",
-            "type": "string",
-            "enum": [
-              "writing"
-            ]
+            "maximum": 9007199254740991,
+            "description": "Its place among the plan's stages that hold a lesson, from 1"
           }
         },
         "required": [
-          "answeredShare",
-          "big",
-          "blockId",
-          "canSkip",
-          "fullPaper",
-          "hold",
-          "key",
-          "kind",
-          "lessonId",
-          "minutes",
-          "number",
-          "planItemId",
-          "questions",
-          "sessionId",
-          "status",
-          "summary",
-          "title",
-          "wait"
+          "end",
+          "lessonsDone",
+          "lessonsTotal",
+          "number"
         ],
         "additionalProperties": false
       },
@@ -46793,10 +47094,10 @@
         "properties": {
           "datedMock": {
             "nullable": true,
-            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the set and before it. Null when none is due",
+            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
             "allOf": [
               {
-                "$ref": "#/components/schemas/GoalDatedMockStop"
+                "$ref": "#/components/schemas/GoalStop"
               }
             ]
           },
@@ -46825,6 +47126,15 @@
               "name"
             ],
             "additionalProperties": false
+          },
+          "stage": {
+            "nullable": true,
+            "description": "The stage the next stop is in; null for a goal with no stages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathStage"
+              }
+            ]
           },
           "status": {
             "type": "string",
@@ -46840,6 +47150,7 @@
         },
         "required": [
           "datedMock",
+          "stage",
           "status",
           "writing"
         ],
@@ -46851,10 +47162,10 @@
         "properties": {
           "datedMock": {
             "nullable": true,
-            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the set and before it. Null when none is due",
+            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
             "allOf": [
               {
-                "$ref": "#/components/schemas/GoalDatedMockStop"
+                "$ref": "#/components/schemas/GoalStop"
               }
             ]
           },
@@ -46884,11 +47195,27 @@
             ],
             "additionalProperties": false
           },
+          "fights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalStop"
+            },
+            "description": "The Trickster's fights the learner lost or put off, still to win, in order"
+          },
           "offer": {
             "nullable": true,
             "allOf": [
               {
                 "$ref": "#/components/schemas/NextLevelOffer"
+              }
+            ]
+          },
+          "returning": {
+            "nullable": true,
+            "description": "A studied lesson the learner asked to go over again",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
               }
             ]
           },
@@ -46902,11 +47229,13 @@
         },
         "required": [
           "datedMock",
+          "fights",
           "offer",
+          "returning",
           "status"
         ],
         "additionalProperties": false,
-        "description": "Every lesson is studied or known and every challenge the goal needs is won"
+        "description": "Nothing on the path is left to do"
       },
       "LessonFit": {
         "type": "object",
@@ -49000,7 +49329,7 @@
           },
           "areaId": {
             "nullable": true,
-            "description": "The area a chapter's \"Practice now\" practices: the chapter's id, or `phase:N` for skills not in a chapter yet. Null for every other block",
+            "description": "The area a chapter's \"Practice now\" practices: the chapter's id, or `skill:{id}` for a topic with no chapter yet. Null for every other block",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
@@ -49528,7 +49857,7 @@
               "rule"
             ],
             "additionalProperties": false,
-            "description": "\"Still needed to reach your goal\": the goal's skills below their bar by area (chapter, or plan phase before chapters exist), with the plan's time for them. Areas already at the bar have nothing left"
+            "description": "\"Still needed to reach your goal\": the goal's skills below their bar by area (chapter, or topic before chapters exist), with the plan's time for them. Areas already at the bar have nothing left"
           }
         },
         "required": [
@@ -49932,7 +50261,7 @@
           },
           "complete": {
             "type": "boolean",
-            "description": "Every area of every phase has a confident starting point. False while the plan has no skills yet"
+            "description": "Every area has a confident starting point. False while the plan has no skills yet"
           },
           "focusTest": {
             "nullable": true,
@@ -49970,12 +50299,6 @@
               }
             ]
           },
-          "phases": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PhaseStart"
-            }
-          },
           "result": {
             "nullable": true,
             "allOf": [
@@ -50003,7 +50326,6 @@
           "knownSkillIds",
           "needsItems",
           "next",
-          "phases",
           "started",
           "status",
           "trueFalseLabels"
@@ -50028,7 +50350,7 @@
           },
           "confident": {
             "type": "boolean",
-            "description": "Placement is at least 80% sure about this start in every phase"
+            "description": "Placement is at least 80% sure about this start"
           },
           "startSkillId": {
             "nullable": true,
@@ -50459,33 +50781,6 @@
         "description": "A placement question without its answer",
         "type": "object"
       },
-      "PhaseStart": {
-        "type": "object",
-        "properties": {
-          "confident": {
-            "type": "boolean",
-            "description": "Placement is at least 80% sure about this start"
-          },
-          "phase": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "startSkillId": {
-            "nullable": true,
-            "description": "Null when the whole phase is known",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "confident",
-          "phase",
-          "startSkillId"
-        ],
-        "additionalProperties": false
-      },
       "PlacementResult": {
         "type": "object",
         "properties": {
@@ -50500,58 +50795,33 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "chapter": {
-            "nullable": true,
-            "description": "Name of the Plan phase where the course starts.",
-            "type": "string"
-          },
           "course": {
             "nullable": true,
             "type": "object",
             "properties": {
-              "chapters": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "done": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    },
-                    "lessons": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    },
-                    "skipped": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    },
-                    "start": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "done",
-                    "lessons",
-                    "skipped",
-                    "start"
-                  ],
-                  "additionalProperties": false
-                },
-                "description": "One entry per Plan phase in Plan order, including phases with no lessons."
+              "done": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Lessons studied or known before this test"
               },
               "lessons": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Every lesson of the course"
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Lessons this test left out"
               }
             },
             "required": [
-              "chapters",
-              "lessons"
+              "done",
+              "lessons",
+              "skipped"
             ],
             "additionalProperties": false
           },
@@ -50632,15 +50902,23 @@
               "title"
             ],
             "additionalProperties": false
+          },
+          "stage": {
+            "nullable": true,
+            "description": "The number of the stage the course goes on from",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
           }
         },
         "required": [
           "attemptId",
-          "chapter",
           "course",
           "finishedAt",
           "lessonsSkipped",
-          "nextLesson"
+          "nextLesson",
+          "stage"
         ],
         "additionalProperties": false
       },
@@ -50754,7 +51032,7 @@
           },
           "complete": {
             "type": "boolean",
-            "description": "Every area of every phase had a confident start when placement finished. False when the plan had no skills yet: nothing was placed"
+            "description": "Every area had a confident start when placement finished. False when the plan had no skills yet: nothing was placed"
           },
           "finish": {
             "type": "object",
@@ -50823,12 +51101,6 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "phases": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PhaseStart"
-            }
-          },
           "result": {
             "nullable": true,
             "allOf": [
@@ -50853,7 +51125,6 @@
           "focusTest",
           "knownSkillIds",
           "lessonsSkipped",
-          "phases",
           "testedOutPlanItemIds"
         ],
         "additionalProperties": false
@@ -51470,6 +51741,13 @@
             ],
             "additionalProperties": false
           },
+          "closers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChapterCloser"
+            },
+            "description": "What closes the chapter's blocks on the plan's path, each after the lessons it closes. Empty without a plan"
+          },
           "counts": {
             "$ref": "#/components/schemas/SkillStateCounts"
           },
@@ -51592,6 +51870,7 @@
         },
         "required": [
           "chapter",
+          "closers",
           "counts",
           "goal",
           "lessons",
@@ -51600,6 +51879,40 @@
           "skills",
           "summaries",
           "testOut"
+        ],
+        "additionalProperties": false
+      },
+      "ChapterCloser": {
+        "type": "object",
+        "properties": {
+          "afterLessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The last of the lessons it closes"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "trickster"
+            ],
+            "description": "`trickster`: the fight that ends the lessons' stage"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "skipped"
+            ],
+            "description": "`done`: finished or won. `skipped`: passed over or lost, and it can still be played"
+          }
+        },
+        "required": [
+          "afterLessonId",
+          "kind",
+          "state"
         ],
         "additionalProperties": false
       },
@@ -51803,18 +52116,12 @@
           },
           "next": {
             "nullable": true,
-            "description": "What to study next, once the plan is finished: every lesson studied or tested out and every phase's challenge won (the plan's `end` is `finished`). Null before",
+            "description": "What to study next, once nothing on the plan is left to do (its `state` is `finished`). Null before",
             "allOf": [
               {
                 "$ref": "#/components/schemas/StudyNext"
               }
             ]
-          },
-          "phases": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MapPhase"
-            }
           },
           "refresh": {
             "type": "object",
@@ -51869,7 +52176,6 @@
           "courses",
           "goal",
           "next",
-          "phases",
           "refresh"
         ],
         "additionalProperties": false
@@ -51879,7 +52185,7 @@
         "properties": {
           "areaId": {
             "type": "string",
-            "description": "The chapter's id, or `phase:N` for skills not in a chapter yet"
+            "description": "The chapter's id, or `skill:` and the topic's id before its lessons have a chapter"
           },
           "chapterId": {
             "nullable": true,
@@ -51901,11 +52207,6 @@
           "current": {
             "type": "boolean",
             "description": "The learner is here: the plan's next lesson"
-          },
-          "phase": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
           },
           "skills": {
             "type": "array",
@@ -51931,7 +52232,6 @@
           "counts",
           "courseId",
           "current",
-          "phase",
           "skills",
           "state",
           "title"
@@ -52172,41 +52472,6 @@
         "required": [
           "nextLevel",
           "related"
-        ],
-        "additionalProperties": false
-      },
-      "MapPhase": {
-        "type": "object",
-        "properties": {
-          "counts": {
-            "$ref": "#/components/schemas/SkillStateCounts"
-          },
-          "index": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "name": {
-            "type": "string",
-            "description": "Empty for exam phases, which apps name by kind"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "done",
-              "unfinished",
-              "current",
-              "upcoming",
-              "leftOut"
-            ],
-            "description": "The same state as the plan's phase (`GET /v1/goals/{goalId}/plan`). `current` is the earliest phase with work left, and none is once nothing of the plan is left; one before it is `done` once the learner finished its work, `unfinished` while some of it was set aside (missed days the plan couldn't fit back), which isn't done. `leftOut`: the plan holds none of its work (a date too near for its topics), and it doesn't count among the phases done"
-          }
-        },
-        "required": [
-          "counts",
-          "index",
-          "name",
-          "state"
         ],
         "additionalProperties": false
       },
@@ -52890,7 +53155,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "How often the written tests come up between lesson sets: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
+            "description": "How often the written tests come up between blocks of lessons: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
           },
           "finalWeeksFrom": {
             "nullable": true,
@@ -53298,7 +53563,7 @@
           },
           "story": {
             "nullable": true,
-            "description": "What skipping the set's last stop finished; its `completionId` is the set's id. Null while the set has stops left, for a review, and for a set in which nothing was done",
+            "description": "What skipping the block's last stop finished. Null while the block has stops left, for a review, and for a block in which nothing was done",
             "allOf": [
               {
                 "$ref": "#/components/schemas/StudyCompletionStory"
@@ -53332,7 +53597,7 @@
           "status"
         ],
         "additionalProperties": false,
-        "description": "Nothing changed: the set or stop in the request is gone. `next` is what's there"
+        "description": "Nothing changed: the stop in the request is gone or over. `next` is what's there"
       },
       "GoalStopStart": {
         "oneOf": [
@@ -53680,7 +53945,7 @@
           "sessionId"
         ],
         "additionalProperties": false,
-        "description": "Open the challenge's intro by its plan item (`GET /v1/challenges/{planItemId}`): it isn't a language call, or it needs Plus"
+        "description": "Open the challenge's intro by its plan item (`GET /v1/challenges/{planItemId}`): the Trickster's fight before its first answer, so his rule and prize come first; its Start opens the fight"
       },
       "StudyBlockOpeningSession": {
         "type": "object",
@@ -53791,18 +54056,6 @@
               }
             ]
           },
-          "challengesLeft": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Challenges the goal still needs won once every lesson is done"
-          },
-          "currentPhase": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "examDate": {
             "nullable": true,
             "description": "Null for a goal that isn't an exam",
@@ -53856,18 +54109,22 @@
             },
             "description": "Finished lessons the learner asked to study again"
           },
-          "phases": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PathPhase"
-            }
-          },
           "productCourses": {
             "description": "Product courses this plan follows, when their taught releases are known",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PlanProductCourse"
             }
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/PlanSkipped"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanPathStage"
+            },
+            "description": "The whole plan in order. Empty for a quick explanation, which has none"
           },
           "state": {
             "nullable": true,
@@ -53881,7 +54138,7 @@
             "type": "object",
             "properties": {
               "callsRequirePlus": {
-                "description": "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+                "description": "Language goals only: whether the plan's unit calls need a subscription. Absent for other goals",
                 "type": "boolean"
               },
               "mocksRequirePlus": {
@@ -54145,7 +54402,7 @@
                   "until"
                 ],
                 "additionalProperties": false,
-                "description": "The practice that closes the learner's sets today (`setPractice`): off, less (every second set), usual or more (ten questions)"
+                "description": "The practice that closes the learner's blocks today (`setPractice`): off, less (every second block), usual or more (ten questions)"
               },
               "review": {
                 "type": "object",
@@ -54211,14 +54468,13 @@
         },
         "required": [
           "bases",
-          "challengesLeft",
-          "currentPhase",
           "examDate",
           "keepsStudying",
           "next",
           "numbers",
           "pendingRedos",
-          "phases",
+          "skipped",
+          "stages",
           "state",
           "access",
           "areas",
@@ -54544,294 +54800,6 @@
         "additionalProperties": false,
         "description": "The plan's lessons"
       },
-      "PathPhase": {
-        "type": "object",
-        "properties": {
-          "chapters": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PathChapter"
-            },
-            "description": "In path order"
-          },
-          "checkpoint": {
-            "nullable": true,
-            "description": "The challenge that ends the phase; null without one",
-            "type": "object",
-            "properties": {
-              "locked": {
-                "type": "boolean",
-                "description": "Starting it requires Plus"
-              },
-              "planItemId": {
-                "nullable": true,
-                "description": "Its intro is `GET /challenges/{planItemId}`; null until it's saved",
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "startable": {
-                "type": "boolean",
-                "description": "Every lesson of the phase is done and it isn't won yet"
-              },
-              "state": {
-                "type": "string",
-                "enum": [
-                  "done",
-                  "upcoming"
-                ]
-              }
-            },
-            "required": [
-              "locked",
-              "planItemId",
-              "startable",
-              "state"
-            ],
-            "additionalProperties": false
-          },
-          "index": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "learn",
-              "foundations",
-              "gaps",
-              "practice"
-            ],
-            "description": "What the phase is for; an exam's phases have a kind and no name"
-          },
-          "lessonShare": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "Its lessons over all of the plan's"
-          },
-          "lessonsDone": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Studied or known"
-          },
-          "lessonsTotal": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "milestone": {
-            "nullable": true,
-            "type": "string"
-          },
-          "name": {
-            "nullable": true,
-            "type": "string"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "current",
-              "done",
-              "upcoming"
-            ]
-          }
-        },
-        "required": [
-          "chapters",
-          "checkpoint",
-          "index",
-          "kind",
-          "lessonShare",
-          "lessonsDone",
-          "lessonsTotal",
-          "milestone",
-          "name",
-          "state"
-        ],
-        "additionalProperties": false
-      },
-      "PathChapter": {
-        "type": "object",
-        "properties": {
-          "cells": {
-            "nullable": true,
-            "description": "The current chapter's lessons in order; `next` is the one that comes next. Null for every other chapter",
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "done",
-                "known",
-                "next",
-                "todo"
-              ]
-            }
-          },
-          "chapterId": {
-            "nullable": true,
-            "description": "Null for topics whose lessons aren't outlined yet",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "deeper": {
-            "type": "boolean",
-            "description": "Its lessons go deeper into topics of an earlier phase"
-          },
-          "far": {
-            "type": "boolean",
-            "description": "Its lessons aren't outlined, and come after the sets the plan outlines ahead. `skillId` then names the topic"
-          },
-          "lessonsDone": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Studied or known"
-          },
-          "lessonsKnown": {
-            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "lessonsTotal": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "About how many while its lessons aren't outlined"
-          },
-          "skillId": {
-            "nullable": true,
-            "description": "A `far` row's first topic, whose lessons `POST /goals/{goalId}/skills/{skillId}/outline/generations` outlines now. Null for every other row",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "skills": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The names of the topics placement found known before their lessons were outlined. Empty for every other row"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "current",
-              "done",
-              "upcoming"
-            ]
-          },
-          "testedOut": {
-            "type": "boolean",
-            "description": "Every lesson in it is known, so it's done without being studied"
-          },
-          "title": {
-            "type": "string"
-          },
-          "unitCall": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PathUnitCall"
-              }
-            ]
-          },
-          "writing": {
-            "type": "boolean",
-            "description": "Its lessons aren't outlined yet"
-          }
-        },
-        "required": [
-          "cells",
-          "chapterId",
-          "deeper",
-          "far",
-          "lessonsDone",
-          "lessonsTotal",
-          "skillId",
-          "skills",
-          "state",
-          "testedOut",
-          "title",
-          "unitCall",
-          "writing"
-        ],
-        "additionalProperties": false
-      },
-      "PathUnitCall": {
-        "type": "object",
-        "properties": {
-          "block": {
-            "nullable": true,
-            "description": "The study block holding this call while it's under way",
-            "type": "object",
-            "properties": {
-              "blockId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "sessionId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              }
-            },
-            "required": [
-              "blockId",
-              "sessionId"
-            ],
-            "additionalProperties": false
-          },
-          "characterName": {
-            "nullable": true,
-            "type": "string"
-          },
-          "locked": {
-            "type": "boolean",
-            "description": "Starting it requires Plus"
-          },
-          "minutes": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Minutes the call lasts"
-          },
-          "planItemId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "scenarioTitle": {
-            "nullable": true,
-            "type": "string"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "done",
-              "skipped"
-            ]
-          }
-        },
-        "required": [
-          "block",
-          "characterName",
-          "locked",
-          "minutes",
-          "planItemId",
-          "scenarioTitle",
-          "state"
-        ],
-        "additionalProperties": false
-      },
       "PlanProductCourse": {
         "type": "object",
         "properties": {
@@ -54873,6 +54841,380 @@
         "required": [
           "chapterId",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "PlanSkipped": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanSkippedRow"
+            },
+            "description": "One for the largest thing left out whole, in plan order"
+          }
+        },
+        "required": [
+          "lessons",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "What the learner isn't studying: lessons they skipped, lessons a test found known, and the subjects and basics left out"
+      },
+      "PlanSkippedRow": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Its lessons, each of which can be added back alone. Empty for one lesson, and for lessons not outlined yet"
+          },
+          "key": {
+            "type": "string",
+            "description": "What `POST /goals/{goalId}/plan/additions` takes to bring it back"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stage",
+              "subject",
+              "chapter",
+              "lesson",
+              "basic"
+            ],
+            "description": "`basic`: foundations the plan starts past"
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "nullable": true,
+            "description": "A stage's number; null otherwise",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "nullable": true,
+            "description": "Null for a stage, which its number names",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "key",
+          "kind",
+          "lessons",
+          "number",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "PlanPathStage": {
+        "type": "object",
+        "properties": {
+          "end": {
+            "nullable": true,
+            "description": "What ends the stage; null when a test found all of it known",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathStageEnd"
+              }
+            ]
+          },
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its place among the plan's stages that hold a lesson, from 1"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathChapter"
+            },
+            "description": "In path order, each with its part in this stage"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "done",
+              "upcoming"
+            ],
+            "description": "`done`: its lessons are studied or known and everything that closes its blocks is over, a lost fight included. `current`: it holds what comes next"
+          }
+        },
+        "required": [
+          "end",
+          "lessonsDone",
+          "lessonsTotal",
+          "number",
+          "chapters",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "PathChapter": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "nullable": true,
+            "description": "The current chapter's lessons of this stage in order; `next` is the one that comes next. Null for every other chapter",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "done",
+                "known",
+                "next",
+                "todo"
+              ]
+            }
+          },
+          "chapterId": {
+            "nullable": true,
+            "description": "Null for topics whose lessons aren't outlined yet",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "closers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathCloser"
+            },
+            "description": "What closes its blocks in this stage, in path order, without the stage's own end"
+          },
+          "far": {
+            "type": "boolean",
+            "description": "Its lessons aren't outlined, and come after the blocks the plan outlines ahead. `skillId` then names the topic"
+          },
+          "key": {
+            "type": "string",
+            "description": "Unique in the plan: a chapter whose lessons sit in two stages is listed in both"
+          },
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Of this stage, studied or known"
+          },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Of this stage, without the skipped ones; about how many while not outlined"
+          },
+          "skillId": {
+            "nullable": true,
+            "description": "A `far` row's topic, whose lessons `POST /goals/{goalId}/skills/{skillId}/outline/generations` outlines now. Null for every other row",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the topics placement found known before their lessons were outlined. Empty for every other row"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "done",
+              "upcoming"
+            ]
+          },
+          "subject": {
+            "nullable": true,
+            "description": "An exam's subject, named as `areas` names it; null otherwise",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitCall": {
+            "nullable": true,
+            "description": "The call that ends a language's unit, on the unit's last part, for a learner with Plus; null otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathUnitCall"
+              }
+            ]
+          },
+          "writing": {
+            "type": "boolean",
+            "description": "Its lessons aren't outlined yet"
+          }
+        },
+        "required": [
+          "cells",
+          "chapterId",
+          "closers",
+          "far",
+          "key",
+          "lessonsDone",
+          "lessonsTotal",
+          "skillId",
+          "skills",
+          "state",
+          "subject",
+          "title",
+          "unitCall",
+          "writing"
+        ],
+        "additionalProperties": false
+      },
+      "PathCloser": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "call",
+              "practice"
+            ],
+            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: questions on the lessons it closes"
+          },
+          "planItemId": {
+            "nullable": true,
+            "description": "Opens a fight's or a call's intro; null until the plan is saved",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "skipped"
+            ],
+            "description": "`done`: the fight is won, or the call or the practice finished. `skipped`: the learner passed it over or lost the fight, and it can still be played"
+          },
+          "stopKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Starts or skips it"
+          }
+        },
+        "required": [
+          "kind",
+          "planItemId",
+          "state",
+          "stopKey"
+        ],
+        "additionalProperties": false
+      },
+      "PathUnitCall": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "nullable": true,
+            "description": "The study block holding this call while it's under way",
+            "type": "object",
+            "properties": {
+              "blockId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "sessionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "blockId",
+              "sessionId"
+            ],
+            "additionalProperties": false
+          },
+          "characterName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Minutes the call lasts"
+          },
+          "planItemId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "scenarioTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "skipped"
+            ]
+          }
+        },
+        "required": [
+          "block",
+          "characterName",
+          "minutes",
+          "planItemId",
+          "scenarioTitle",
+          "state"
         ],
         "additionalProperties": false
       },
@@ -55089,7 +55431,7 @@
           },
           "later": {
             "type": "boolean",
-            "description": "Only later phases use it; clients list it under More later instead of asking now"
+            "description": "Only later stages use it; clients list it under More later instead of asking now"
           },
           "name": {
             "type": "string",
@@ -55194,11 +55536,10 @@
             "type": "object",
             "properties": {
               "estimatedMinutes": {
-                "nullable": true,
-                "description": "Total lesson minutes of the published course, or null without a course outline",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "About how long `lessons` take, at a lesson's usual length"
               },
               "goalKind": {
                 "type": "string",
@@ -55216,18 +55557,14 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Lessons in the published course, or the plan's public skill estimates when there is no course outline"
+                "description": "Lessons in the plan a newcomer gets: the sum of `stages`' lessons"
               },
-              "phases": {
+              "stages": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/PlanLinkOutlinePhasesInner"
-                }
-              },
-              "skillCount": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+                  "$ref": "#/components/schemas/PlanLinkStage"
+                },
+                "description": "The plan's topics cut into numbered stages as a new plan's path is cut, the first stage first. A topic longer than a stage spans several"
               },
               "subject": {
                 "nullable": true,
@@ -55258,8 +55595,7 @@
               "goalKind",
               "language",
               "lessons",
-              "phases",
-              "skillCount",
+              "stages",
               "subject",
               "targetLanguage"
             ],
@@ -55288,18 +55624,36 @@
         ],
         "additionalProperties": false
       },
-      "PlanLinkOutlinePhasesInner": {
+      "PlanLinkStage": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanLinkTopic"
+            },
+            "description": "Its topics in the order it teaches them"
+          }
+        },
+        "required": [
+          "lessons",
+          "topics"
+        ],
+        "additionalProperties": false
+      },
+      "PlanLinkTopic": {
         "type": "object",
         "properties": {
           "lessons": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Phase weight in the skill graph. A lesson can teach several skills, so these weights need not add up to the course total"
-          },
-          "milestone": {
-            "nullable": true,
-            "type": "string"
+            "description": "Its lessons in the plan a newcomer gets"
           },
           "name": {
             "type": "string"
@@ -55307,7 +55661,6 @@
         },
         "required": [
           "lessons",
-          "milestone",
           "name"
         ],
         "additionalProperties": false
@@ -56289,30 +56642,19 @@
             ],
             "additionalProperties": false
           },
-          "phasesFinished": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "phase": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "name",
-                "phase"
-              ],
-              "additionalProperties": false
-            }
-          },
           "ready": {
             "type": "boolean",
             "description": "True from Sunday, when the week's logbook is complete"
+          },
+          "stagesCompleted": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            },
+            "description": "The numbers of the plan's stages completed in the week"
           },
           "turnaround": {
             "nullable": true,
@@ -56457,8 +56799,8 @@
           "days",
           "lastWeek",
           "nextFocus",
-          "phasesFinished",
           "ready",
+          "stagesCompleted",
           "turnaround",
           "week",
           "weekEnd",
@@ -57742,7 +58084,7 @@
                         "type": "string",
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                        "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
+                        "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
                       },
                       "key": {
                         "nullable": true,
@@ -58527,7 +58869,7 @@
                   "planned",
                   "practice"
                 ],
-                "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time"
+                "description": "`planned`: a mock the goal's plan holds between two blocks of lessons. `practice`: one taken any time"
               },
               "shape": {
                 "nullable": true,
@@ -59403,7 +59745,7 @@
               "planned",
               "practice"
             ],
-            "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time"
+            "description": "`planned`: a mock the goal's plan holds between two blocks of lessons. `practice`: one taken any time"
           },
           "questions": {
             "type": "integer",
@@ -62562,7 +62904,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
-                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
+                  "description": "The capsule this question belongs to. `wordMeanings` is a question made of the learner's own words and sentences, in their Review or a language practice. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -62651,7 +62993,7 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -63003,7 +63345,7 @@
           },
           "focusTest": {
             "nullable": true,
-            "description": "An exam goal's Focus test, until the goal's first set is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
+            "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TodayFocusTest"
@@ -63051,7 +63393,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/LessonGenerationStatus"
             },
-            "description": "Whether each lesson of the set is written, by the lesson's id"
+            "description": "Whether each lesson of the block is written, and the one that came back, by the lesson's id"
           },
           "missions": {
             "type": "array",
@@ -66129,7 +66471,7 @@
               "usual",
               "more"
             ],
-            "description": "The practice that closes the learner's sets: off (none, nor the Trickster's short fight), less (every second set), usual (every set) or more (every set, at ten questions). A phase's challenge always ends its phase",
+            "description": "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays",
             "x-zoonk-closed-enum": true
           },
           "kind": {
@@ -66193,7 +66535,7 @@
               "weekly",
               "off"
             ],
-            "description": "When mock exams come on their own between lesson sets: usual (by sets studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)",
+            "description": "When mock exams come on their own between blocks of lessons: usual (by lessons studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)",
             "x-zoonk-closed-enum": true
           },
           "kind": {
@@ -66322,7 +66664,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
+            "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
             "x-zoonk-closed-enum": true
           },
           "kind": {
@@ -69972,7 +70314,7 @@
               "usual",
               "more"
             ],
-            "description": "The practice that closes the learner's sets: off (none, nor the Trickster's short fight), less (every second set), usual (every set) or more (every set, at ten questions). A phase's challenge always ends its phase"
+            "description": "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays"
           },
           "kind": {
             "type": "string",
@@ -70035,7 +70377,7 @@
               "weekly",
               "off"
             ],
-            "description": "When mock exams come on their own between lesson sets: usual (by sets studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)"
+            "description": "When mock exams come on their own between blocks of lessons: usual (by lessons studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)"
           },
           "kind": {
             "type": "string",
@@ -70162,7 +70504,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
+            "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
           },
           "kind": {
             "type": "string",
@@ -70444,7 +70786,7 @@
                 "name": {
                   "type": "string"
                 },
-                "phase": {
+                "round": {
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
@@ -91133,6 +91475,16 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "stage": {
+            "default": null,
+            "description": "The stage the activity belongs to, as it stands after it. Null for a replay and for one opened outside a goal's path",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyStoryStage"
+              }
+            ]
+          },
           "taskKind": {
             "type": "string",
             "enum": [
@@ -91155,6 +91507,7 @@
           "correct",
           "kind",
           "netScore",
+          "stage",
           "taskKind",
           "total"
         ],
@@ -91181,6 +91534,16 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "completes": {
+            "default": null,
+            "description": "The stage this win completed; null for a loss and for one already over",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyStoryWonStage"
+              }
+            ]
           },
           "correct": {
             "type": "integer",
@@ -91217,6 +91580,7 @@
           "answered",
           "badgeId",
           "brainPower",
+          "completes",
           "correct",
           "kind",
           "outcome",
@@ -91459,41 +91823,6 @@
         ],
         "additionalProperties": false
       },
-      "StudyStoryBeatChapter": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "chapterId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "chapter"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "lessons": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "chapterId",
-          "kind",
-          "title"
-        ],
-        "additionalProperties": false
-      },
       "StudyStoryBeatWeek": {
         "type": "object",
         "properties": {
@@ -91560,7 +91889,7 @@
         ],
         "additionalProperties": false
       },
-      "StudyStoryBeatSetDone": {
+      "StudyStoryBeatBlock": {
         "type": "object",
         "properties": {
           "id": {
@@ -91570,12 +91899,19 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Brain Power the set's stops earned, added up"
+            "description": "Brain Power the block's stops earned, added up"
+          },
+          "chapterId": {
+            "nullable": true,
+            "description": "The chapter the block finished, whose mind map is ready; null while it has lessons left",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "kind": {
             "type": "string",
             "enum": [
-              "setDone"
+              "block"
             ],
             "x-zoonk-closed-enum": true
           },
@@ -91587,39 +91923,115 @@
           },
           "nextKind": {
             "nullable": true,
-            "description": "The kind of the stop that comes next; null when none is ready",
+            "description": "The kind of the stop that comes next; null when nothing is left",
             "allOf": [
               {
                 "$ref": "#/components/schemas/GoalStopKind"
               }
             ]
           },
-          "setId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "stops": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StudyStorySetStop"
+              "$ref": "#/components/schemas/StudyStoryStop"
             }
           },
           "title": {
             "nullable": true,
-            "description": "The set's `title`",
+            "description": "The chapter or topic it taught",
             "type": "string"
           }
         },
         "required": [
           "id",
           "brainPower",
+          "chapterId",
           "kind",
           "lessonsDone",
           "nextKind",
-          "setId",
           "stops",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatStageWon": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Brain Power the stage's stops earned, added up"
+          },
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied in it, without the known ones"
+          },
+          "next": {
+            "nullable": true,
+            "description": "The stage that follows; null after the last one",
+            "type": "object",
+            "properties": {
+              "lessons": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "title": {
+                "type": "string",
+                "description": "The first chapter or topic still to study in it"
+              }
+            },
+            "required": [
+              "lessons",
+              "number",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "call",
+              "practice",
+              "lesson"
+            ],
+            "description": "What completed it; a fight's win says it on its own beat"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stageWon"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "id",
+          "brainPower",
+          "lessonsDone",
+          "next",
+          "number",
+          "by",
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -91658,9 +92070,9 @@
               "missions",
               "milestone",
               "certificate",
-              "chapter",
               "week",
-              "setDone",
+              "block",
+              "stageWon",
               "nextLevel",
               "__unknown_api_union_tag__"
             ],
@@ -91703,7 +92115,7 @@
         "properties": {
           "status": {
             "enum": [
-              "set",
+              "study",
               "preparing",
               "finished",
               "__unknown_api_union_tag__"
@@ -92525,12 +92937,6 @@
               "weekly"
             ]
           },
-          "phase": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "rematch": {
             "type": "boolean"
           },
@@ -92620,7 +93026,6 @@
         },
         "required": [
           "kind",
-          "phase",
           "rematch",
           "mock",
           "mockIdentity",
@@ -92640,12 +93045,6 @@
               "finalBoss",
               "weekly"
             ]
-          },
-          "phase": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
           },
           "rematch": {
             "type": "boolean"
@@ -92710,7 +93109,6 @@
         },
         "required": [
           "kind",
-          "phase",
           "rematch",
           "mock",
           "call",
@@ -93543,12 +93941,6 @@
             ],
             "x-zoonk-closed-enum": true
           },
-          "setId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The stop's set, the same before and after it opens"
-          },
           "stopKey": {
             "type": "string",
             "minLength": 1
@@ -93557,7 +93949,6 @@
         "required": [
           "goalId",
           "kind",
-          "setId",
           "stopKey"
         ],
         "additionalProperties": false
@@ -93690,11 +94081,6 @@
             ],
             "x-zoonk-closed-enum": true
           },
-          "setId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "stopKey": {
             "type": "string",
             "minLength": 1
@@ -93703,11 +94089,10 @@
         "required": [
           "goalId",
           "kind",
-          "setId",
           "stopKey"
         ],
         "additionalProperties": false,
-        "description": "A stop of the goal's open set or its review, started as Today starts it"
+        "description": "A stop of the goal's path or its review, started as Today starts it"
       },
       "CollectionOpensCall": {
         "type": "object",

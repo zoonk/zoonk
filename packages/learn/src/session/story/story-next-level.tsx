@@ -1,6 +1,6 @@
 "use client";
 
-import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
+import { type NextLevelOffer } from "@zoonk/core/goals/next-level-offer-contract";
 import { useExtracted } from "next-intl";
 import { StageKicker, StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { type LineStop, StopsLine } from "../../_components/stops-line";

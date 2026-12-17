@@ -10,56 +10,54 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.io.File
-import java.util.UUID
 
 class GoalNextTest {
     private val scenarios = ApiJson.parseToJsonElement(File(System.getProperty("zoonk.goalNextFixtures").orEmpty()).readText()).jsonObject
 
     private fun next(name: String) = ApiJson.decodeFromJsonElement<GoalNext>(scenarios.getValue(name)).toView()
 
-    private fun onSet(name: String) = next(name) as GoalNextView.OnSet
+    private fun studyNext(name: String) = next(name) as GoalNextView.Study
 
     @Test
     fun readsEveryStopAndWhichOneIsNext() {
         scenarios.forEach { (name, json) ->
             val view = next(name)
             assertNotNull(name, view)
-            if (view is GoalNextView.OnSet) {
+            if (view is GoalNextView.Study) {
                 val stops =
                     json.jsonObject
-                        .getValue("set")
+                        .getValue("block")
                         .jsonObject
                         .getValue("stops")
                         .jsonArray
-                assertEquals(name, stops.size, view.set.stops.size)
+                assertEquals(name, stops.size, view.block.stops.size)
                 assertNotNull(name, view.next)
             }
         }
     }
 
     @Test
-    fun aDatedMockOpensItsOwnTurnWithOrWithoutASet() {
-        val turnId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601")
+    fun aDatedMockIsNextWithOrWithoutABlock() {
         for (name in listOf("dated-mock", "dated-mock-preparing", "dated-mock-finished")) {
             val view = requireNotNull(next(name))
             val mock = view.rows.first()
-            assertEquals(mock, view.next)
-            assertEquals(StopRef(TODAY_GOAL, turnId, "mock:$turnId"), view.ref(TODAY_GOAL, mock))
-            assertEquals(1L, mock.paper?.day)
+            assertEquals(name, mock, view.datedMock)
+            assertEquals(name, mock, view.next)
+            assertEquals(name, 1L, mock.paper?.day)
         }
-        val set = onSet("dated-mock")
-        val lesson = set.set.stops.first()
-        assertEquals(lesson, set.copy(nextKey = lesson.key).next)
-        assertEquals(set.set.id, set.ref(TODAY_GOAL, lesson).setId)
+        val study = studyNext("dated-mock")
+        val lesson = study.block.stops.first()
+        assertEquals(lesson, study.copy(nextKey = lesson.key).next)
+        assertEquals(study.block.stops, study.blockRows)
     }
 
     @Test
     fun onlyTheLessonsCoreHoldsAreHeld() {
-        val held = onSet("lesson-held")
-        assertEquals(listOf(false, true, true), held.set.stops.map { it.hold != null })
+        val held = studyNext("lesson-held")
+        assertEquals(listOf(false, true, true, false), held.block.stops.map { it.hold != null })
         assertEquals(
             LimitTier.Guest,
-            held.set.stops[1]
+            held.block.stops[1]
                 .hold
                 ?.tier,
         )
@@ -67,20 +65,33 @@ class GoalNextTest {
 
     @Test
     fun theDaysReviewTakesItsPlaceAfterTheStopItFollows() {
-        val later = onSet("mid-set-review-later")
+        val later = studyNext("mid-block-review-later")
         assertEquals(1, later.rows.indexOf(later.next))
         assertEquals(StopKind.Review, later.rows[2].kind)
         assertEquals(StopStatus.Later, later.rows[2].status)
-        assertEquals(later.set.stops, later.rows.filter { it.kind != StopKind.Review })
+        assertEquals(later.block.stops, later.rows.filter { it.kind != StopKind.Review })
 
-        val next = onSet("review-next")
+        val next = studyNext("review-next")
         assertEquals(StopKind.Review, next.next?.kind)
     }
 
     @Test
     fun aReviewThatFollowsNoStopComesFirst() {
-        val view = onSet("mid-set-review-later").copy(reviewAfterKey = null)
+        val view = studyNext("mid-block-review-later").copy(reviewAfterKey = null)
         assertEquals(StopKind.Review, view.rows.first().kind)
+    }
+
+    @Test
+    fun aLessonThatCameBackIsOfferedAfterTheBlockAndNeverCounted() {
+        val next = studyNext("returning-lesson")
+        assertEquals(next.returning, next.rows.last())
+        assertEquals(false, next.returning in next.block.stops)
+    }
+
+    @Test
+    fun aFinishedGoalKeepsTheFightsStillToWin() {
+        val fights = (next("finished-fights-left") as GoalNextView.Finished).rows
+        assertEquals(true, fights.isNotEmpty() && fights.all { it.kind == StopKind.Trickster && it.canStart })
     }
 
     @Test

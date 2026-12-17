@@ -131,7 +131,7 @@ describe("the Focus test on a plan whose time is short", () => {
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputsKey: expect.stringMatching(/^path:/u),
+      inputsKey: expect.stringMatching(/^stages:/u),
     });
   });
 });

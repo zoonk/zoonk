@@ -87,7 +87,7 @@ class TodayWaitTest {
     @Test
     fun aLessonBeingWrittenAsksItsReadinessAndReadsTodayAgainOnceItsWritingStopped() {
         val lesson = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102")
-        show(todayResponse("mid-set", "next" to goalNextJson("lesson-being-written")))
+        show(todayResponse("mid-block", "next" to goalNextJson("lesson-being-written")))
         val answer = { status: LessonReadiness.Status ->
             LessonReadiness(
                 alternative = null,

@@ -17,25 +17,12 @@ import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { startPlacementSitting } from "./start-placement-sitting";
 
-const PHASES = [{ name: "First equations" }, { name: "Checking solutions" }];
-
-async function readPlanView(goalId: string) {
-  const result = await getGoalPath(goalId);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the learner's plan");
-  }
-
-  const { currentPhase, phases } = result.plan;
-  return { currentPhase, phases };
-}
-
 async function readLessons(goalId: string) {
   const { graph, items } = await prisma.plan.findUniqueOrThrow({
     include: {
       items: {
         orderBy: { position: "asc" },
-        select: { lessonId: true, phase: true, skillId: true, status: true },
+        select: { lessonId: true, skillId: true, stage: true, status: true },
         where: { kind: "lesson" },
       },
     },
@@ -101,7 +88,7 @@ describe("placement Undo restores the plan", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [3, 2],
+      rounds: [3, 2],
       userId: user.id,
     });
 
@@ -150,30 +137,19 @@ describe("placement Undo restores the plan", () => {
   it.each([
     { length: "quick", surface: "result" },
     { length: "wholeCourse", surface: "result" },
-  ] as const)("restores both phases after $length Undo from $surface", async (scenario) => {
+  ] as const)("restores every stage after $length Undo from $surface", async (scenario) => {
     const user = await userFixture();
 
-    const { goal, plan, skills } = await learnerGoalFixture({
+    const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [3, 2],
+      rounds: [3, 2],
       userId: user.id,
-    });
-
-    const graph = parsePlanGraph(plan.graph);
-    const phases = PHASES.map(({ name }) => ({ milestone: null, name }));
-
-    await prisma.plan.update({
-      data: { graph: { ...graph, phases }, phases },
-      where: { id: plan.id },
     });
 
     await refreshGoalPath({ goalId: goal.id });
     mockSession(user.id);
 
-    const [before, shown] = await Promise.all([readLessons(goal.id), readPlanView(goal.id)]);
-
-    expect(shown.phases.map(({ name }) => name)).toStrictEqual(PHASES.map(({ name }) => name));
-    expect(shown.currentPhase).toBe(0);
+    const before = await readLessons(goal.id);
 
     const finished = await finishPart({
       goalId: goal.id,
@@ -203,7 +179,6 @@ describe("placement Undo restores the plan", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
-    await expect(readPlanView(goal.id)).resolves.toStrictEqual(shown);
     await expect(readLessons(goal.id)).resolves.toStrictEqual(before);
   });
 
@@ -212,7 +187,7 @@ describe("placement Undo restores the plan", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [3],
+      rounds: [3],
       userId: user.id,
     });
 

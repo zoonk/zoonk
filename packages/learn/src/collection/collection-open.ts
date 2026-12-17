@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
 /**
- * How the host opens a feature: a page by its address, or a stop of the goal's set, started as
+ * How the host opens a feature: a page by its address, or a stop of the goal's path, started as
  * Today starts it, which resolves to false when it couldn't open. Opening never starts AI work.
  */
 export type CollectionLinks = {
@@ -17,7 +17,7 @@ export type CollectionLinks = {
 
 type CollectionOpen = { href: string } | { open: () => void; pending: boolean };
 
-/** The feature's own door: its page, or the set's stop opened the way Today's row opens it. */
+/** The feature's own door: its page, or the stop opened the way Today's row opens it. */
 export function useCollectionOpen({
   links,
   opens,
@@ -36,12 +36,12 @@ export function useCollectionOpen({
     return { href: links.hrefOf(opens) };
   }
 
-  const { goalId, setId, stopKey } = opens;
+  const { goalId, stopKey } = opens;
 
   return {
     open: () => {
       startTransition(async () => {
-        const { data: opened } = await safeAsync(() => links.openStop({ goalId, setId, stopKey }));
+        const { data: opened } = await safeAsync(() => links.openStop({ goalId, stopKey }));
 
         if (!opened) {
           showErrorToast(t("We couldn’t open this step. Try again."));

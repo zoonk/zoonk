@@ -1,14 +1,17 @@
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import {
   type CompletionStory,
-  type StoryBeat,
+  type StoryBeat as SavedBeat,
 } from "@zoonk/core/sessions/completion-story-contract";
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { type Reached } from "@zoonk/core/sessions/reached";
 import { type SoundName } from "@zoonk/ui/lib/sounds";
 import { getEndingBeat } from "../../checkpoints/duel-ending";
 
-export type { StoryBeat } from "@zoonk/core/sessions/completion-story-contract";
+/** The chapter a result finished, where the result carries no story of its block. */
+type ChapterBeat = { chapterId: string; id: string; kind: "chapter"; title: string };
+
+export type StoryBeat = ChapterBeat | SavedBeat;
 
 type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
 
@@ -16,11 +19,14 @@ type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
 type EarnedResult = {
   ceremony: { id: string; key: string; kind: string; shownAt?: string | null } | null;
   certificates: readonly OwnedCertificateFacts[];
+  /** The block a call finished, when it didn't complete a stage. */
+  finishedBlock?: Extract<StoryBeat, { kind: "block" }> | null;
   finishedChapter?: { chapterId: string; title: string } | null;
   /** Keeps its screens apart from another result's. */
   id: string;
   missions: { completed: Mission["kind"][]; missions: Mission[] } | null;
   reached: Reached;
+  stageWon?: Extract<StoryBeat, { kind: "stageWon" }> | null;
   /** The week's rings, when the result made its day studied. */
   week?: Extract<StoryBeat, { kind: "week" }> | null;
 };
@@ -74,9 +80,10 @@ function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions
   ];
 }
 
-/** What those fields earned, in the story's order: week, level, Energy, missions, milestone, certificates, chapter. */
+/** What those fields earned, in the story's order: week, level, Energy, missions, milestone, certificates, chapter, block or stage. */
 function getAwardBeats(result: EarnedResult): StoryBeat[] {
   const { finishedChapter, id, reached, week } = result;
+  const ending = result.stageWon ?? result.finishedBlock;
 
   return [
     ...(week ? [week] : []),
@@ -103,6 +110,7 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
           },
         ]
       : []),
+    ...(ending ? [ending] : []),
   ];
 }
 
@@ -115,6 +123,7 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
       id: `done:${result.id}`,
       kind: "done",
       netScore: result.netScore,
+      stage: null,
       taskKind: result.taskKind,
       total: result.total,
     },
@@ -169,7 +178,8 @@ export function getBeatSound(beat: StoryBeat): SoundName {
       return getEndingBeat(beat.outcome === "won").sound;
     case "level":
     case "chapter":
-    case "setDone":
+    case "block":
+    case "stageWon":
     case "nextLevel":
       return "level";
     case "energy":

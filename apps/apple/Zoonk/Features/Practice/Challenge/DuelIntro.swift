@@ -1,13 +1,13 @@
 import SwiftUI
 
 extension Components.Schemas.Challenge {
-  /// A phase's fight or the week's, as main's `useIsDuelIntro`: a call has its own intro.
+  /// A stage's fight or the week's, as main's `useIsDuelIntro`: a call has its own intro.
   var isDuelIntro: Bool {
     call == nil && (kind != .weekly || weeklyActivity == .trickster)
   }
 }
 
-/// A weekly bout and a phase's fight are one screen, told apart by the plates and the prize. His
+/// A weekly bout and a stage's fight are one screen, told apart by the plates and the prize. His
 /// theme plays once, for the press that opened a fight the learner can start.
 struct DuelIntroStage: View {
   let challenge: Components.Schemas.Challenge
@@ -57,7 +57,8 @@ struct DuelIntroStage: View {
     {
       let landed = won ? passMark : 0
       let chances = questions - passMark + 1
-      let missed = challenge.result.map { min($0.total - $0.correct, chances) } ?? 0
+      // A fight still to win starts with every miss unspent, a rematch included.
+      let missed = won ? challenge.result.map { min($0.total - $0.correct, chances) } ?? 0 : 0
 
       VStack(spacing: 8) {
         HStack(spacing: 12) {

@@ -139,7 +139,7 @@ describe("onboarding a new goal", () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: { phases: [{ milestone: null, name: "Foundations" }], skills: plannedSkills([skill]) },
+      graph: { skills: plannedSkills([skill]) },
       placementPreparedAt: new Date(),
     });
 

@@ -32,7 +32,7 @@ import { type MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
 import { gradeSessionAnswer, parseSessionItem } from "../sessions/_utils/session-items";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
-import { loadMockPaper } from "../sets/_utils/long-task-size";
+import { loadMockPaper } from "../stops/_utils/long-task-size";
 import { draftOwnPrompts, sitOwnQuestions } from "./start-seeded-mock";
 
 const SECONDS_PER_MINUTE = 60;
@@ -151,11 +151,12 @@ async function fillBoss({
     return;
   }
 
-  const plan = await loadGoalPlan(goal.id);
+  const taught = await prisma.planItem.findMany({
+    select: { skillId: true },
+    where: { kind: "lesson", planId: item.planId, skillId: { not: null }, stage: item.stage },
+  });
 
-  const skillIds = plan.skills
-    .filter((skill) => skill.phase === item.phase)
-    .map((skill) => skill.id);
+  const skillIds = [...new Set(taught.flatMap(({ skillId }) => skillId ?? []))];
 
   const candidates = await loadCheckpointCandidates({
     examBlueprintId: goal.examBlueprintId,

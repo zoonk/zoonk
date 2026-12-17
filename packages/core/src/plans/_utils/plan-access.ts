@@ -4,14 +4,14 @@ import { getAllowance } from "../../entitlements/get-allowance";
 import { type PlanView } from "../plan-view-contract";
 
 export async function getPlanAccess({
+  calls,
   goalKind,
-  phaseChallengesRequired,
 }: {
+  calls: boolean;
   goalKind: GoalKind;
-  phaseChallengesRequired: boolean;
 }): Promise<PlanView["access"]> {
   if (goalKind === "language") {
-    return { callsRequirePlus: !phaseChallengesRequired, mocksRequirePlus: false };
+    return { callsRequirePlus: !calls, mocksRequirePlus: false };
   }
 
   if (goalKind !== "exam") {

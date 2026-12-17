@@ -12,7 +12,7 @@ import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
-import { type GoalAgenda } from "../../sets/set-contract";
+import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { type Mission } from "../missions";
 import { hasMissionAllowance } from "./candidate-allowance";
 import {

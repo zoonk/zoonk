@@ -8,12 +8,11 @@
   "recap_most_improved": "5926b4209da0246afe65d7424b8e790389a2e460c672d923270ebc5b22356e97",
   "recap_most_improved_value": "a82b5b82cd1c146ad814b2d32146d087e96e6f24425dd3bfc1ec313fda5d67d0",
   "recap_new_topics": "7839c963395e105f907645f7976c958f95c619b55dc4f88395941c67c1726320",
-  "recap_phase_finished": "06ac2d32b36cdcfaa687050f0110fb1d32aca8d44f00ce540ce5712954f3903b",
-  "recap_phase_finished_punctuated": "b196f92068beb93c754bb6924d402b98dff6f452ee684f231f4e4c193d6685e8",
   "recap_questions_count": "4c4a177d14014073c120ad1d9b8f1ba8f00cb0234e6186cc433523028a9a7d64",
   "recap_questions_more": "313d421a574dcb7e1a62d66210b787cc5e99f1437456259520bcd98762fbb074",
   "recap_quiet_week": "4d6565a5a3899f20dff61642d84a7fc7cfa42dc98838bb2366e208caa9caec0a",
   "recap_reviews_done": "3037afc6d41f7e3260e9c9309d9bc70420d7aad22f444c7412b525383fefcb55",
+  "recap_stage_finished": "4490b56d8341d7902d803aa5631660a9663013ec12273a0be4736a84401e58cc",
   "recap_start": "91de231fc622e36c9b811b6595305852754eb06c68f5f4257595c62e85e27c21",
   "recap_time_more": "cd4be00117d6ba10103b426dc816eda517408623ef676059d3c8f3fb28a5b638",
   "recap_up_next": "a4563bb0b70e059e215e4b60f67156c7589111b0c03115e4b23146e3a2b7c2c7",
@@ -37,9 +36,8 @@
         <item quantity="many">%1$s domande</item>
         <item quantity="other">%1$s domande</item>
     </plurals>
-    <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
-    <string name="recap_phase_finished">Hai completato %1$s.</string>
-    <string name="recap_phase_finished_punctuated">Hai completato %1$s</string>
+    <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Stage 4". -->
+    <string name="recap_stage_finished">Hai completato %1$s.</string>
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">Che settimana, %1$s!</string>
     <string name="recap_what_a_week">Che settimana!</string>

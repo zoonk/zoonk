@@ -17,34 +17,34 @@ import { loadGoalCutoff } from "./goal-cutoff";
 import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";
 import { loadPlanDayContext } from "./plan-day-context";
 
-const PHASE_CHAPTERS_AHEAD = 8;
+const STAGE_CHAPTERS_AHEAD = 8;
 
 const RECENT_MISTAKES = 3;
 const MAX_MISTAKE_TEXT = 300;
 
-function toPhase(plan: PlanPathView): PlanScopeContext["phase"] {
-  const phase = plan.phases.find((candidate) => candidate.state === "current");
+function toStage(plan: PlanPathView): PlanScopeContext["stage"] {
+  const stage = plan.stages.find((candidate) => candidate.state === "current");
 
-  if (!phase) {
+  if (!stage) {
     return null;
   }
 
-  const ahead = phase.chapters.filter((chapter) => chapter.state !== "done");
-  const shown = ahead.slice(0, PHASE_CHAPTERS_AHEAD);
+  const ahead = stage.chapters.filter((chapter) => chapter.state !== "done");
+  const shown = ahead.slice(0, STAGE_CHAPTERS_AHEAD);
 
   return {
-    chapters: shown.map((chapter) => ({
-      lessonsDone: chapter.lessonsDone - (chapter.lessonsKnown ?? 0),
-      lessonsKnown: chapter.lessonsKnown ?? 0,
-      lessonsTotal: chapter.lessonsTotal,
-      state: chapter.testedOut ? "testedOut" : chapter.state,
-      title: chapter.title,
+    chapters: shown.map(({ lessonsDone, lessonsKnown = 0, lessonsTotal, state, title }) => ({
+      lessonsDone: lessonsDone - lessonsKnown,
+      lessonsKnown,
+      lessonsTotal,
+      state: lessonsKnown === lessonsTotal ? "testedOut" : state,
+      title,
     })),
-    chaptersDone: phase.chapters.length - ahead.length,
+    chaptersDone: stage.chapters.length - ahead.length,
     chaptersLater: ahead.length - shown.length,
-    index: phase.index,
-    kind: phase.kind,
-    name: phase.name ?? "",
+    lessonsDone: stage.lessonsDone,
+    lessonsTotal: stage.lessonsTotal,
+    number: stage.number,
   };
 }
 
@@ -196,9 +196,9 @@ async function buildPlanBuildingSnapshot(goal: Goal): Promise<PlanScopeContext> 
     language: goal.language,
     ...(countries.learnerHomeCountry && { learnerHomeCountry: countries.learnerHomeCountry }),
     mistakes: [],
-    phase: null,
     scope: { kind: "plan" },
     setup: null,
+    stage: null,
     today: null,
     version: 1,
   };
@@ -253,11 +253,11 @@ export async function buildPlanContextSnapshot(
     language: goal.language,
     ...(countries.learnerHomeCountry && { learnerHomeCountry: countries.learnerHomeCountry }),
     mistakes,
-    phase: toPhase(plan),
     privateContent: ownCourse || exam?.fromMaterial === true,
     scope: { kind: "plan" },
     ...(scope.activeGoal && { selectedGoal: true as const }),
     setup: toSetup(plan),
+    stage: toStage(plan),
     version: 1,
   };
 }

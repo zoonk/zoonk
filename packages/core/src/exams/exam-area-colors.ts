@@ -69,7 +69,7 @@ export function getExamAreaColor({
   graph: PlanGraph;
   structure?: ExamStructure | null;
 }): ExamAreaColor {
-  const areas = [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))]
+  const areas = [...new Set(graph.skills.map((skill) => getSkillArea(skill)))]
     .filter(Boolean)
     .toSorted();
 

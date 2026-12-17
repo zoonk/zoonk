@@ -55,7 +55,7 @@ async function writtenGraph(country?: string) {
     courseIds: [course.id],
     lessons: 3,
     name: extra.name,
-    phase: 0,
+    round: 0,
     skillId: extra.id,
     topics: [],
     weight: null,
@@ -63,7 +63,6 @@ async function writtenGraph(country?: string) {
 
   const graph = {
     extraSkills: [strategy],
-    phases: [{ milestone: "Ler e calcular", name: "Base" }],
     skills: [
       { area: LANGUAGES, skill: reading, weight: 4 },
       { area: MATH, skill: math, weight: 5 },
@@ -72,7 +71,7 @@ async function writtenGraph(country?: string) {
       courseIds: [course.id],
       lessons: 3,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: [`Leitura: ${area}`],
       weight,
@@ -147,7 +146,6 @@ describe(saveReconciledExamGraph, () => {
 
     expect(repaired.skills[0]).toStrictEqual(stored);
     expect(repaired.skills[3]).toStrictEqual(storedMath);
-    expect(repaired.phases).toStrictEqual(graph.phases);
     expect(repaired.extraSkills ?? []).toStrictEqual([]);
 
     const added = repaired.skills.slice(1, 3);

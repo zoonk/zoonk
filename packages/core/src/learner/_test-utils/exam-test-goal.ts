@@ -121,12 +121,11 @@ export async function examTestGoalFixture({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Phase 1" }],
       skills: skills.map((skill) => ({
         area: skill.area,
         lessons: 1,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),
@@ -150,7 +149,7 @@ export async function examTestGoalFixture({
     ),
     Promise.all(
       skills.map((skill, position) =>
-        planItemFixture({ phase: 0, planId: plan.id, position, skillId: skill.id }),
+        planItemFixture({ planId: plan.id, position, skillId: skill.id, stage: 1 }),
       ),
     ),
   ]);
@@ -257,7 +256,7 @@ export async function shortPlanExamGoalFixture({
       },
     }),
     planLibraryFixture({
-      phases: ["Prova"],
+      rounds: ["Prova"],
       skills: SHORT_PLAN_SUBJECTS.toReversed().map((area) => ({ area, lessons })),
     }),
   ]);

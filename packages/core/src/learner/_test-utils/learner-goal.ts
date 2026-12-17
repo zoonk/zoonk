@@ -17,43 +17,38 @@ import {
   skillFixture,
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
-import { finishChallengesFixture } from "../../plans/_test-utils/finish-challenges";
+import { finishFightsFixture } from "../../plans/_test-utils/finish-fights";
 
 export async function learnerGoalFixture({
-  challengesDone = false,
+  fightsDone = false,
   itemsPerSkill = 2,
-  phases,
+  rounds,
   userId,
 }: {
-  challengesDone?: boolean;
+  fightsDone?: boolean;
   itemsPerSkill?: number;
-  /** Skills per phase, such as `[3, 2]`. */
-  phases: number[];
+  rounds: number[];
   userId: string;
 }) {
   const goal = await goalFixture({ details: { placementDeclined: true }, userId });
 
   const chapters = await Promise.all(
-    phases.map((_, index) => libraryChapterFixture({ title: `Chapter ${index + 1}` })),
+    rounds.map((_, index) => libraryChapterFixture({ title: `Chapter ${index + 1}` })),
   );
 
-  const total = phases.reduce((sum, count) => sum + count, 0);
+  const total = rounds.reduce((sum, count) => sum + count, 0);
 
   const skills: Skill[] = await Promise.all(
     Array.from({ length: total }, (_, index) => skillFixture({ name: `Skill ${index + 1}` })),
   );
 
-  const phaseOf = phases.flatMap((count, phase) => Array.from({ length: count }, () => phase));
-
-  const named = phases.map((_, index) => ({ milestone: null, name: `Phase ${index + 1}` }));
+  const roundOf = rounds.flatMap((count, round) => Array.from({ length: count }, () => round));
 
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: named,
-      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: phaseOf[index] }))),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, round: roundOf[index] }))),
     },
-    phases: named,
   });
 
   await Promise.all(
@@ -66,8 +61,8 @@ export async function learnerGoalFixture({
 
   const planItems = await Promise.all(
     skills.map(async (skill, position) => {
-      const phase = phaseOf[position] ?? 0;
-      const chapterId = chapters[phase]?.id ?? "";
+      const round = roundOf[position] ?? 0;
+      const chapterId = chapters[round]?.id ?? "";
       const lesson = await libraryLessonFixture({ homeChapterId: chapterId, title: skill.name });
 
       await Promise.all([
@@ -78,10 +73,10 @@ export async function learnerGoalFixture({
       return planItemFixture({
         chapterId,
         lessonId: lesson.id,
-        phase,
         planId: plan.id,
         position,
         skillId: skill.id,
+        stage: round + 1,
         titleSnapshot: lesson.title,
       });
     }),
@@ -95,8 +90,8 @@ export async function learnerGoalFixture({
     ),
   );
 
-  if (challengesDone) {
-    await finishChallengesFixture(plan.id);
+  if (fightsDone) {
+    await finishFightsFixture(plan.id);
   }
 
   return { chapters, goal, items, plan, planItems, skills };

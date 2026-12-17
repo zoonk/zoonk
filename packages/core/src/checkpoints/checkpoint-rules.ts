@@ -1,13 +1,11 @@
-import { type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
 import { interleave } from "@zoonk/utils/interleave";
 import { listCoreLessonItems } from "../plans/_utils/core-lessons";
-import { LEARN_KINDS } from "../plans/path/plan-item-rules";
+import { type PathItem } from "../plans/path/path-item";
 
-export const CHECKPOINT_QUESTIONS = 10;
+/** How many questions the Trickster's fight aims for. It asks what it has, down to the fewest. */
+export const FIGHT_QUESTIONS = 7;
 
-export const MIN_CHECKPOINT_QUESTIONS = 5;
-
-export const SHORT_TRICKSTER_QUESTIONS = 5;
+export const MIN_FIGHT_QUESTIONS = 5;
 
 export const PASS_SHARE = 0.7;
 
@@ -20,8 +18,8 @@ export function getPassMark(questions: number): number {
 }
 
 /** Reserves the full size when missing questions will be written on Start. */
-export function getPlannedQuestions(available: number, target = CHECKPOINT_QUESTIONS): number {
-  return available < MIN_CHECKPOINT_QUESTIONS ? target : available;
+export function getPlannedQuestions(available: number, target = FIGHT_QUESTIONS): number {
+  return available < MIN_FIGHT_QUESTIONS ? target : available;
 }
 
 export function hasPassedCheckpoint({
@@ -51,7 +49,7 @@ function rankCandidate(candidate: CheckpointItemCandidate): number {
 export function selectCheckpointItems({
   candidates,
   skillIds,
-  target = CHECKPOINT_QUESTIONS,
+  target = FIGHT_QUESTIONS,
 }: {
   candidates: readonly CheckpointItemCandidate[];
   target?: number;
@@ -68,106 +66,60 @@ export function selectCheckpointItems({
     .map((candidate) => candidate.id);
 }
 
-type BossPlanItem = {
-  id: string | null;
-  key?: string;
-  chapterId: string | null;
-  kind: PlanItemKind;
-  lessonId: string | null;
-  lessons?: number | null;
-  phase: number;
-  position: number;
-  skillId: string | null;
-  status?: PlanItemStatus;
-};
+type FightLesson = Pick<
+  PathItem,
+  "chapterId" | "id" | "kind" | "lessonId" | "lessons" | "skillId" | "stage"
+>;
 
-type BossItem = Pick<BossPlanItem, "phase" | "position">;
-
-type BossPlan = {
-  /** plannedLessons sizes the core when available; lessons is the graph's fallback estimate. */
-  graphSkills: readonly { lessons: number; plannedLessons?: number; skillId: string }[];
-  itemSkillIds: ReadonlyMap<string, readonly string[]>;
-  items: readonly BossPlanItem[];
-  /** Requires plan order, with excluded areas removed. */
-  skills: readonly { id: string }[];
-};
-
-type CoreLessons = ReadonlyMap<string, readonly BossPlanItem[]>;
-
-function isBossTeachingItem(item: Pick<BossPlanItem, "kind" | "status">): boolean {
-  return LEARN_KINDS.has(item.kind) && item.status !== "skipped" && item.status !== "testedOut";
-}
-
-function comesBy({ boss, item }: { boss: BossItem; item: BossPlanItem }): boolean {
-  return item.position < boss.position;
-}
-
-function listStudiedSkillIds({
-  boss,
-  phase,
-  plan,
+/**
+ * Leaves out a skill whose first lessons come after the fight's stage, so it never asks what nobody
+ * taught yet, unless that's every skill it could ask about.
+ */
+export function listTaughtSkills({
+  graphSkills,
+  items,
+  skillIds,
+  stage,
 }: {
-  boss: BossItem;
-  phase?: number;
-  plan: BossPlan;
+  graphSkills: readonly { lessons: number; skillId: string }[];
+  items: readonly FightLesson[];
+  skillIds: readonly string[];
+  stage: number | null;
 }): string[] {
-  const studied = new Set(
-    plan.items
-      .filter(
-        (item) =>
-          isBossTeachingItem(item) &&
-          (phase === undefined || item.phase === phase) &&
-          comesBy({ boss, item }),
-      )
-      .flatMap((item) => plan.itemSkillIds.get(item.id ?? item.key ?? "") ?? []),
+  const after = new Set(items.slice(items.findLastIndex((item) => item.stage === stage) + 1));
+  const core = listCoreLessonItems({ graphSkills, items });
+
+  const taught = skillIds.filter(
+    (skillId) => !(core.get(skillId) ?? []).some((item) => after.has(item)),
   );
 
-  return plan.skills.flatMap((skill) => (studied.has(skill.id) ? [skill.id] : []));
+  return taught.length > 0 ? taught : [...skillIds];
 }
 
-function firstWithSkills(lists: readonly (readonly string[])[]): string[] {
-  return [...(lists.find((list) => list.length > 0) ?? lists.at(-1) ?? [])];
-}
-
-function pickBossSkillIds({
-  asked,
-  boss,
-  core,
-  plan,
+/**
+ * The order a fight asks about skills in: a turn for each chapter, and in each one the skills with
+ * a mistake first, then the ones never asked.
+ */
+export function orderFightSkills({
+  chapters,
+  missed,
+  seen,
 }: {
-  asked: ReadonlySet<string>;
-  boss: BossItem;
-  core: CoreLessons;
-  plan: BossPlan;
+  chapters: readonly (readonly string[])[];
+  missed: ReadonlySet<string>;
+  seen: ReadonlySet<string>;
 }): string[] {
-  const isFinished = (skillId: string) =>
-    (core.get(skillId) ?? []).every((item) => comesBy({ boss, item }));
+  const rank = (skillId: string) => {
+    if (missed.has(skillId)) {
+      return 0;
+    }
 
-  const studied = listStudiedSkillIds({ boss, plan });
-  const phase = listStudiedSkillIds({ boss, phase: boss.phase, plan });
-  const ownPhase = new Set(phase);
-  const finished = studied.filter((skillId) => isFinished(skillId));
+    return seen.has(skillId) ? 2 : 1;
+  };
 
-  return firstWithSkills([
-    finished.filter((skillId) => ownPhase.has(skillId)),
-    finished.filter((skillId) => !asked.has(skillId)),
-    finished,
-  ]);
-}
-
-export function getBossSkillIds({ boss, ...plan }: BossPlan & { boss: BossItem }): string[] {
-  const core = listCoreLessonItems(plan);
-
-  const asked = plan.items
-    .filter((item) => item.kind === "boss" && item.position < boss.position)
-    .toSorted((a, b) => a.position - b.position)
-    .reduce<ReadonlySet<string>>(
-      (seen, earlier) =>
-        seen.union(new Set(pickBossSkillIds({ asked: seen, boss: earlier, core, plan }))),
-      new Set(),
-    );
-
-  return pickBossSkillIds({ asked, boss, core, plan });
+  return [
+    ...new Set(interleave(chapters.map((skills) => skills.toSorted((a, b) => rank(a) - rank(b))))),
+  ];
 }
 
 /** Write questionsPerSkill for each skillId until it holds target; skip skills already at target. */
@@ -180,7 +132,7 @@ export type ChallengeQuestionWrite = {
 /** Input order breaks ties between equally short skills. */
 export function planChallengeWrites(
   counts: readonly { questions: number; skillId: string }[],
-  target = CHECKPOINT_QUESTIONS,
+  target = FIGHT_QUESTIONS,
 ): ChallengeQuestionWrite[] {
   const total = counts.reduce((sum, count) => sum + count.questions, 0);
   const written = new Map(counts.map((count) => [count.skillId, 0]));

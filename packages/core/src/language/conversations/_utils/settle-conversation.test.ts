@@ -235,6 +235,7 @@ describe("conversation settlement during queue changes", () => {
           ? { conversationId: row.id, glasses: "heart" }
           : {
               conversationId: row.id,
+              ending: { finishedBlock: null, stageWon: null },
               glasses: "heart",
               planItemId: currentItem.id,
               studySessionBlockId: block.id,

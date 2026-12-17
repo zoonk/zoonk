@@ -11,7 +11,7 @@ type BlockScreenWork = Pick<StudySessionBlock, "kind" | "lessonId"> & {
 
 const MAX_AREA_ID_LENGTH = 100;
 
-/** An area of the goal's map: a chapter's id, or `phase:N` for skills not in a chapter yet. */
+/** An area of the goal's map: a chapter's id, or `skill:` and the topic's id before it has one. */
 export const areaIdSchema = z.string().min(1).max(MAX_AREA_ID_LENGTH).overwrite(lowercaseUuid);
 
 /** The identity of a mock paper saved in a block. */
@@ -19,13 +19,17 @@ export const mockIdentitySchema = z
   .object({ day: z.int().positive().nullable(), fullLength: z.boolean() })
   .strict();
 
+export const longTaskSchema = z.object({
+  kind: z.enum(["mock", "essay", "test"]),
+  lessons: z.int().nonnegative(),
+});
+
+export type LongTask = z.infer<typeof longTaskSchema>;
+export type LongTaskKind = LongTask["kind"];
+
 export const returningLessonSchema = z.enum(["again", "anotherWay", "asked", "missed"]);
 
-const checkpointRefShape = {
-  kind: z.enum(["boss", "finalBoss", "weekly"]),
-  phase: z.int().nullable(),
-  rematch: z.boolean(),
-};
+const checkpointRefShape = { kind: z.enum(["boss", "finalBoss", "weekly"]), rematch: z.boolean() };
 
 export const checkpointRefSchema = z
   .discriminatedUnion("mock", [

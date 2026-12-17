@@ -60,7 +60,6 @@ model StudySessionBlock {
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
   mockExam         MockExam?
   conversation     LanguageConversation?
-  stop             GoalSetStop?
 
   @@unique([sessionId, position], name: "sessionPosition")
   @@index([lessonId])

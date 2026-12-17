@@ -111,7 +111,7 @@ async function PracticeChapter({ names }: { names: Names }) {
       scene={
         <Scene>
           <Plate
-            alt={t("A challenge won against the Trickster, a rival along the way.")}
+            alt={t("A challenge won against the Trickster, which completes a stage of the plan.")}
             name="homeDuelWon"
           />
           <Stem />

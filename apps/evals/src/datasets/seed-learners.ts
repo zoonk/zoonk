@@ -56,9 +56,7 @@ function getAreas({ goal, language }: { goal: SeedGoal; language: SeedLanguage }
   );
 
   const areas =
-    chapterAreas.length > 0
-      ? chapterAreas
-      : goal.plan.phases.map(({ name }) => localizeText(name, language));
+    chapterAreas.length > 0 ? chapterAreas : [localizeText(goal.course.title, language)];
 
   return [...new Set(areas)];
 }

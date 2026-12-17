@@ -28,6 +28,7 @@ import { useStoryHost } from "./story-host";
 import { MissionsBeat } from "./story-missions";
 import { NextLevelScreen } from "./story-next-level";
 import { SetDoneScreen } from "./story-set-done";
+import { StageWonScreen } from "./story-stage-won";
 import { WeekScreen } from "./story-week";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
@@ -178,7 +179,7 @@ function ChapterScreen({
   return (
     <>
       <StageObject>
-        <StageChapter arrives={arrives} lessons={beat.lessons ?? null} />
+        <StageChapter arrives={arrives} lessons={null} />
       </StageObject>
       <StageTitle>{t("Chapter finished")}</StageTitle>
       <div className={cn("row-start-5 mt-3 flex w-full flex-col items-center gap-4 lg:mt-4")}>
@@ -211,7 +212,7 @@ function NextLevelBeat({ arrives, beat }: { arrives: boolean; beat: Beat<"nextLe
 export type StoryScreenFacts = {
   buddy: LearnBuddy | null;
   goalId: string | null;
-  /** When a lost duel comes back, said under its showdown. */
+  /** Where a lost duel can be fought again. */
   rematch?: DuelRematch | null;
   testedOut: boolean;
 };
@@ -251,6 +252,7 @@ export function BeatScreen({
             answered: beat.answered,
             badge: beat.badgeId !== null,
             brainPower: beat.brainPower,
+            completes: beat.completes,
             correct: beat.correct,
             outcome: beat.outcome,
             passMark: beat.passMark,
@@ -280,8 +282,10 @@ export function BeatScreen({
           reminded={answer}
         />
       );
-    case "setDone":
-      return <SetDoneScreen arrives={arrives} beat={beat} />;
+    case "block":
+      return <SetDoneScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
+    case "stageWon":
+      return <StageWonScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "nextLevel":
       return <NextLevelBeat arrives={arrives} beat={beat} />;
     default:

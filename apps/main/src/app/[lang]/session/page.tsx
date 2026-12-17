@@ -23,13 +23,13 @@ import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-war
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
-import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
-import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import { findShownStop, getShownStops, getUpNext } from "@zoonk/learn/session/set-stops";
+import { canStartStop, findSetStop, getNextStops, getUpNext } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -61,15 +61,15 @@ async function leaveToToday() {
   return null;
 }
 
-/** A link that names only the block finds its session among the goal's stops. */
+/** A link that names only the block finds its session in what the goal has next. */
 function findNamedBlock({ next, search }: { next: GoalNext | null; search: Search }) {
   const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
 
   const sessionId =
     readSessionBlockParam(search[STUDY_SESSION_PARAM]) ??
-    (next &&
-      findShownStop(next, (stop) => stop.blockId !== null && stop.blockId === blockId)?.stop
-        .sessionId);
+    (next && blockId
+      ? getNextStops(next).find((stop) => stop.blockId === blockId)?.sessionId
+      : null);
 
   return blockId && sessionId ? { blockId, sessionId } : null;
 }
@@ -127,17 +127,12 @@ async function NextView({
 }) {
   const stopKey = readSessionStopParam(search[SESSION_STOP_PARAM]);
 
-  const shown =
-    findShownStop(
-      next,
-      ({ key, status }) => key === stopKey && (status === "active" || status === "todo"),
-    ) ?? getUpNext(next);
+  const stop =
+    findSetStop(next, (row) => row.key === stopKey && canStartStop(row)) ?? getUpNext(next);
 
-  if (!shown) {
+  if (!stop) {
     return leaveToToday();
   }
-
-  const { setId, stop } = shown;
 
   const [facts, told, buddy] = await Promise.all([
     loadLessonFacts({ search, stop }),
@@ -157,10 +152,10 @@ async function NextView({
         {...(wait && { generationId: typeof generation === "string" ? generation : null })}
         buddy={buddy}
         goalId={goalId}
-        key={`${goalId}:${setId}:${stop.key}`}
+        key={`${goalId}:${stop.key}`}
         next={next}
         readback={told?.status === "ready" ? told.story : null}
-        shown={shown}
+        stop={stop}
         storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
         wait={wait}
       />
@@ -196,16 +191,18 @@ async function BlockView({
     );
   }
 
-  const shown = next && findShownStop(next, ({ blockId }) => blockId === block.id);
+  const stop = next
+    ? (getNextStops(next).find(({ blockId }) => blockId === block.id) ?? null)
+    : null;
 
   return (
     <SessionMain>
       <DrawnMath content={detail}>
         <SessionBlockClient
           detail={detail}
-          offer={shown?.stop.canSkip ? { ...shown, goalId } : null}
+          offer={stop?.canSkip ? { goalId, stop } : null}
           sessionId={sessionId}
-          stop={shown?.stop ?? null}
+          stop={stop}
           tutor={await getQuestionTutorViewer()}
         />
       </DrawnMath>
@@ -259,7 +256,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 
   const storyId = readSessionStopParam(search[SESSION_STORY_PARAM]);
 
-  if (!next || getShownStops(next).length === 0) {
+  if (!next || (next.status !== "study" && !next.datedMock)) {
     return storyId ? (
       <SessionMain>
         <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />

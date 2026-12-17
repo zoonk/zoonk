@@ -15,9 +15,7 @@ import { listKnownSkillIds } from "../placement-known";
 import {
   type AreaStart,
   type OwnLevel,
-  type PhaseStart,
   getAreaStarts,
-  getPhaseStarts,
   getUndecidedSkills,
   isPlacementSettled,
 } from "../placement-steps";
@@ -47,7 +45,6 @@ export type PlacementState = {
   knownSkillIds: string[];
   needsItems: string[];
   next: PlacementQuestionView | null;
-  phases: PhaseStart[];
   result?: PlacementResult | null;
   /** Resume at next rather than showing the start screen. */
   started: boolean;
@@ -312,7 +309,6 @@ async function loadLegacyPlacement({
         .filter((skill) => !found.askableSkillIds.has(skill.id))
         .map((skill) => skill.id),
       next,
-      phases: getPhaseStarts({ skills, statuses }),
       result: null,
       started: turn ? (turn.progress.sitting?.answered ?? 0) > 0 : answered > 0,
       status: getStatus({

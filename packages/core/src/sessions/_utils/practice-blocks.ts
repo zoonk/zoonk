@@ -2,7 +2,7 @@ import { type Goal } from "@zoonk/db";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { getSkillArea } from "../../plans/path/graph-areas";
 import { type PlanGraph } from "../../plans/path/plan-state";
-import { type PracticeItem } from "./load-practice";
+import { type PracticeItem } from "./practice-units";
 
 export type PracticeTopic = { area: string; name: string };
 
@@ -22,7 +22,7 @@ export function getPlanTopics({
   return new Map(
     graph.skills.map((skill) => [
       skill.skillId,
-      { area: language ?? getSkillArea({ graph, skill }), name: skill.name },
+      { area: language ?? getSkillArea(skill), name: skill.name },
     ]),
   );
 }

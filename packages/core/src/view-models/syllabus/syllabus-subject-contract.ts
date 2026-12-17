@@ -13,7 +13,7 @@ const notPlannedReasonSchema = z
   .nullable()
   .meta({
     description:
-      "Why it isn't in the plan: `skipped` (the learner took the subject out; `restoreAreas` with its `areas` brings it back), `pastBasics` (a subject's basics the plan starts past: the learner said they know them, or does well in the subject with harder lessons), `skippedBase` (a base the learner chose to skip; `setBaseChoices` with `learn` brings it back), `known` (the learner showed they know every skill of a phase), `missing` (no skill of the plan teaches it yet). Null when it's in the plan",
+      "Why it isn't in the plan: `skipped` (the learner took the subject out; `restoreAreas` with its `areas` brings it back), `pastBasics` (a subject's basics the plan starts past: the learner said they know them, or does well in the subject with harder lessons), `skippedBase` (a base the learner chose to skip; `setBaseChoices` with `learn` brings it back), `known` (the learner showed they know every skill of one of its topics), `missing` (no skill of the plan teaches it yet). Null when it's in the plan",
     id: "NotPlannedReason",
   });
 

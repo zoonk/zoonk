@@ -23,19 +23,10 @@ test.describe("Plan choices API", () => {
       prefix: "plan-choices",
     });
 
-    const {
-      bases,
-      goal,
-      plan: saved,
-    } = await goalWithBasesFixture({ days: 30, kind: "exam", userId: user.id });
+    const { bases, goal } = await goalWithBasesFixture({ days: 30, kind: "exam", userId: user.id });
 
     const [cells, living] = bases;
     const plan = `/v1/goals/${goal.id}/plan`;
-
-    await prisma.plan.update({
-      data: { phases: [{ kind: "practice", name: "Biology" }] },
-      where: { id: saved.id },
-    });
 
     const read = await apiContext.get(plan);
     const before = await readBody({ response: read, schema: planResponseSchema });

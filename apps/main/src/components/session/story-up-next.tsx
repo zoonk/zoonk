@@ -11,17 +11,17 @@ type UpNextInput = Parameters<NonNullable<StoryHost["renderUpNext"]>>[0];
  * next. The story draws it only for a stop with nothing to wait for (`SessionStory`).
  */
 export function StoryUpNext({ availability, extra, goalId, hosted, next, story }: UpNextInput) {
-  const shown = getUpNext(next);
+  const stop = getUpNext(next);
 
   return (
-    shown && (
+    stop && (
       <GoalUpNext
         availability={availability}
         extra={extra}
         goalId={goalId}
         hosted={hosted}
         next={next}
-        shown={shown}
+        stop={stop}
         story={story}
       />
     )

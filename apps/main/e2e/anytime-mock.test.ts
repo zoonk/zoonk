@@ -238,7 +238,7 @@ test.describe("Mocks whenever the learner wants", () => {
       );
 
       await page.goto("/today");
-      await page.getByRole("link", { name: "View test" }).click();
+      await page.getByRole("link", { exact: true, name: "Start" }).click();
       const start = page.getByRole("button", { exact: true, name: "Start" });
 
       await expect(start).toBeEnabled();
@@ -266,11 +266,11 @@ test.describe("Mocks whenever the learner wants", () => {
       await expect(page.getByText(/About .* left/u)).toBeHidden();
 
       await page.goto("/today");
-      await page.getByRole("link", { name: "View test" }).click();
+      await page.getByRole("link", { exact: true, name: "Start" }).click();
 
       await expect(page.getByText("Getting your mock exam ready", { exact: true })).toBeVisible();
       await expect(writing).toBeHidden();
-      await expect(start).toBeHidden();
+      await expect(start).toBeDisabled();
 
       const stream = page.waitForRequest(
         (request) =>
@@ -287,7 +287,7 @@ test.describe("Mocks whenever the learner wants", () => {
       await expect(page.getByText(/Writing the questions.*About .* left/u)).toBeVisible();
 
       await expect(page.getByRole("link", { name: "Leave" })).toBeVisible();
-      await expect(start).toBeHidden();
+      await expect(start).toBeDisabled();
 
       await Promise.all(
         skills.flatMap((skill) =>

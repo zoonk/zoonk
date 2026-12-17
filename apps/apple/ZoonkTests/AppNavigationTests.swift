@@ -6,18 +6,18 @@ import XCTest
 
 final class AppNavigationTests: XCTestCase {
   func testIncompleteLessonOpeningsNeverBecomeStandaloneStarts() {
-    for query in ["block=", "goal=g", "set=s&stop=lesson:l1", "goal=g&stop=lesson:l1"] {
+    for query in ["block=", "goal=g", "stop=lesson:l1"] {
       XCTAssertNil(AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?" + query)!))
     }
   }
 
-  /// Main's link to a set's lesson opens the lesson, whose stop starts with its run.
+  /// Main's link to a stop's lesson opens the lesson, whose stop starts with its run.
   func testALessonLinkedAsAStopOpensWithItsStop() {
     XCTAssertEqual(
-      AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?goal=g&set=s&stop=lesson:l1")!),
+      AppLink(url: URL(string: "https://www.zoonk.com/learn/l1?goal=g&stop=lesson:l1")!),
       .route(
         .lesson(
-          lessonId: "l1", stop: StopRequest(goalID: "g", setID: "s", stopKey: "lesson:l1"))))
+          lessonId: "l1", stop: StopPlace(goalID: "g", stopKey: "lesson:l1"))))
   }
 
   func testLinksToMainPagesOpenTheirRoutes() throws {

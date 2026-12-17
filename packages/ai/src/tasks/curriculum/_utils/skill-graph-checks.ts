@@ -2,7 +2,7 @@ import { findWritingFlaws } from "@zoonk/utils/text-flaws";
 import { findOrphanSupport } from "./bounded-graph-checks";
 import { type CourseLevel } from "./course-levels";
 import { findPastCourseLevel } from "./past-course-level";
-import { toSkillIdentityKey, toSkillNameKey } from "./skill-name-keys";
+import { toSkillIdentityKey } from "./skill-name-keys";
 
 export type CheckedGraphSkill = {
   area: string;
@@ -30,13 +30,8 @@ type SkillGraphProblemCode =
   | "orphanSupport"
   | "pastCourseLevel"
   | "placeholder"
-  | "repeatedPhaseName"
   | "textbookChain";
 
-/**
- * `keys` let a graph written in sections write again only the sections that hold them; a problem
- * in the phases has none.
- */
 export type SkillGraphProblem = { code: SkillGraphProblemCode; keys: string[]; problem: string };
 
 /** A physics path from zero builds about ten deep; deeper means invented dependencies. */
@@ -213,65 +208,15 @@ function findNearDuplicates(skills: readonly CheckedGraphSkill[]): SkillGraphPro
   );
 }
 
-type GraphPhase = { milestone: string; title: string };
-
-/**
- * The learner sees what a phase teaches under its title, so a title naming a skill or an area
- * shows the same name twice.
- */
-function findRepeatedPhaseNames({
-  phases,
-  skills,
-}: {
-  phases: readonly GraphPhase[];
-  skills: readonly CheckedGraphSkill[];
-}): SkillGraphProblem[] {
-  const taught = new Map([
-    ...skills.map((skill) => [toSkillNameKey(skill.area), `the area "${skill.area}"`] as const),
-    ...skills.map((skill) => [toSkillNameKey(skill.name), `the skill "${skill.name}"`] as const),
-  ]);
-
-  return phases.flatMap((phase, index) => {
-    const key = toSkillNameKey(phase.title);
-    const earlier = phases.findIndex((other) => toSkillNameKey(other.title) === key);
-    const repeated = earlier < index ? `phase ${earlier + 1}` : taught.get(key);
-
-    return key && repeated
-      ? [
-          {
-            code: "repeatedPhaseName" as const,
-            keys: [],
-            problem: `Phase ${index + 1} is titled "${phase.title}", like ${repeated}; title the stage of the path, not something it teaches.`,
-          },
-        ]
-      : [];
-  });
-}
-
-function findWritingProblems({
-  phases,
-  skills,
-}: {
-  phases: readonly GraphPhase[];
-  skills: readonly CheckedGraphSkill[];
-}): SkillGraphProblem[] {
-  const texts = [
-    ...skills.flatMap((skill) => [
-      { keys: [skill.key], text: skill.name },
-      { keys: [skill.key], text: skill.description },
-    ]),
-    ...phases.flatMap((phase) => [
-      { keys: [], text: phase.title },
-      { keys: [], text: phase.milestone },
-    ]),
-  ];
-
-  return texts.flatMap(({ keys, text }) =>
-    findWritingFlaws({ layout: "inline", text }).map(({ kind, problem }) => ({
-      code: kind,
-      keys,
-      problem,
-    })),
+function findWritingProblems(skills: readonly CheckedGraphSkill[]): SkillGraphProblem[] {
+  return skills.flatMap((skill) =>
+    [skill.name, skill.description].flatMap((text) =>
+      findWritingFlaws({ layout: "inline", text }).map(({ kind, problem }) => ({
+        code: kind,
+        keys: [skill.key],
+        problem,
+      })),
+    ),
   );
 }
 
@@ -279,12 +224,10 @@ function findWritingProblems({
 export function findSkillGraphProblems({
   courseLevel,
   exam,
-  phases,
   skills,
 }: {
   courseLevel?: CourseLevel;
   exam: boolean;
-  phases: readonly GraphPhase[];
   skills: readonly CheckedGraphSkill[];
 }): SkillGraphProblem[] {
   const graph: Graph = new Map(skills.map((skill) => [skill.key, skill]));
@@ -297,7 +240,6 @@ export function findSkillGraphProblems({
     ...(exam ? findOffNoticeFirst(skills) : []),
     ...findNearDuplicates(skills),
     ...findPastCourseLevel({ courseLevel, skills }),
-    ...findRepeatedPhaseNames({ phases, skills }),
-    ...findWritingProblems({ phases, skills }),
+    ...findWritingProblems(skills),
   ];
 }

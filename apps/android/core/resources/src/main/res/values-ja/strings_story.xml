@@ -14,6 +14,8 @@
   "story_kind_review": "915e5a22a08582f87288e3bd4a65d492cffb8c161f6d53c46e3b87890a9945c6",
   "story_kind_writing": "ec15451f6b1e692d3d9c6a38d7610c032e8ecb2ea5c90fee8506fac6ac83a2bc",
   "story_lessons_done": "5126d7bbab3afb2de6e55b8dc9cf5b6464f1790975ab36cb38e489a3aed27b7b",
+  "story_lessons_left": "d112013ba76b3b91a7ab80a3c881c83c7a7719160ff6c8e9c1065b28ebb9fc33",
+  "story_lessons_to_trickster": "f1c0c5ea83a10491fb88251fd6a26d3e58802e63914519095471f0560a4668d0",
   "story_level_brain_power": "46f25c5ab991fd1e41954bbe18bdbfece6eb1cf07997b2a557ea281b517e24ee",
   "story_mission_done": "597feb773a3d03546cd82e7f7defce4a24efcf1422f1ce507a21e6cdb1126322",
   "story_missions_done": "f4c1baeaaf1f1e143d9568faa33d5e3f5b3e4f15f8e592a806b341d51b6aa68a",
@@ -29,6 +31,7 @@
   "story_reminder_title": "7a4072a4759bee279d24cbfdbef1da1d7975b1d107265a1199311b7584e82567",
   "story_review_complete": "c86ef54479c666caa21524cb62218b76cee3c4f7e26fd28ec93899d721c1b49a",
   "story_score": "76df015aa6f17211f09e45a17385bb54c8e4e69d2a219e4db45db6c518201503",
+  "story_stage_complete": "c8ec42e72c36f84e7378772fb05c721fd2e397b56748c68005fe2e90819a9d06",
   "story_view": "3092189d4465cc29d62d26713f437a8ee5a011c461a19a97f106b4383f0db1a1",
   "story_writing_complete": "2f9f8f4bae1f80e0fc87d499e02d8400efbc1b71ccac0377b1e242fb01399647"
 }
@@ -82,6 +85,8 @@
     <string name="story_reminder_push">毎日のプッシュ通知リマインダー</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">リマインダー</string>
+    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
+    <string name="story_stage_complete" tools:ignore="PluralsCandidate">フェーズ%1$d完了</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="other">レッスン完了</item>
@@ -95,4 +100,12 @@
     <string name="story_next_level_related">関連コース</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">続ける</string>
+    <!-- After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan. -->
+    <plurals name="story_lessons_to_trickster">
+        <item quantity="other">トリックスターとの対決まであと%dレッスン</item>
+    </plurals>
+    <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
+    <plurals name="story_lessons_left">
+        <item quantity="other">あと%dレッスン</item>
+    </plurals>
 </resources>

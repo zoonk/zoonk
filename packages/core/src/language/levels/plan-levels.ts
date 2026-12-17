@@ -94,20 +94,6 @@ function isTodo(item: LevelItem): boolean {
   return getWorkProgress(item.status) === "todo";
 }
 
-/** Set aside by the plan or the learner; a lesson nothing will ever write again doesn't hold its level back. */
-function isLeftOut({
-  heldBackLessonIds,
-  item,
-}: {
-  heldBackLessonIds: ReadonlySet<string>;
-  item: LevelItem;
-}): boolean {
-  return (
-    getWorkProgress(item.status) === "setAside" &&
-    !(item.lessonId && heldBackLessonIds.has(item.lessonId))
-  );
-}
-
 type LevelItems = Pick<PlanLevel, "items" | "level">;
 
 function groupByLevel({
@@ -144,12 +130,10 @@ export function groupLevelItems({
  * left to do at it or below, nothing set aside at it, its band tagged, and half its lessons studied.
  */
 export function listPlanLevels({
-  heldBackLessonIds = new Set(),
   items,
   scope,
   skills,
 }: {
-  heldBackLessonIds?: ReadonlySet<string>;
   items: readonly LevelItem[];
   scope: Omit<PlanScope, "keptSkills">;
   skills: ReadonlyMap<string, LevelSkill>;
@@ -181,7 +165,7 @@ export function listPlanLevels({
 
     const finished =
       !atLevel.slice(0, index + 1).some((below) => below.items.some((item) => isTodo(item))) &&
-      !levelItems.some((item) => isLeftOut({ heldBackLessonIds, item }));
+      !levelItems.some((item) => !isPlanned(item));
 
     return {
       earned: finished && !untaggedBands.has(getBand(level)) && isHalfStudied(measure),

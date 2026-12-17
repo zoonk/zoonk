@@ -106,7 +106,7 @@ async function askedSnapshot(callId: string) {
 
 async function plannedGoal(userId: string, title: string) {
   const goal = await goalFixture({ title, userId });
-  await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+  await planFixture({ goalId: goal.id, graph: { skills: [] } });
   return goal;
 }
 

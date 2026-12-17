@@ -76,17 +76,23 @@ fun TitledSheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
         val bottomInset = if (footer == null) 0.dp else 4.dp
+        // The margin sits inside the scroll, so a row reaching past it (a highlight, a bleed) isn't cut at the margin.
         Column(
-            Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding().imePadding(),
+            Modifier.padding(bottom = 24.dp).navigationBarsPadding().imePadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.semantics { heading() })
+            WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.padding(horizontal = SHEET_MARGIN).semantics { heading() })
             Column(
-                Modifier.weight(1f, fill = false).fadingVerticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = bottomInset),
+                Modifier
+                    .weight(1f, fill = false)
+                    .fadingVerticalScroll(rememberScrollState())
+                    .padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 12.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 content = content,
             )
-            footer?.let { Column(Modifier.fillMaxWidth()) { it() } }
+            footer?.let { Column(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN)) { it() } }
         }
     }
 }
+
+private val SHEET_MARGIN = 24.dp

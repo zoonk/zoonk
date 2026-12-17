@@ -34,7 +34,7 @@ export function readDeepeningCard({
       ...picked,
       ...(operation.write > 0 ? [{ kind: "new" as const, title: null }] : []),
     ],
-    keptArea: skill ? getSkillArea({ graph, skill }) : null,
+    keptArea: skill ? getSkillArea(skill) : null,
     topic: operation.objective,
   };
 }

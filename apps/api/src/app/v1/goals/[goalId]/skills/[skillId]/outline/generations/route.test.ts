@@ -26,14 +26,13 @@ async function farTopic() {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "One" }],
       skills: [
         {
           area: null,
           courseIds: [course.id],
           lessons: 12,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },

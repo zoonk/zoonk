@@ -31,7 +31,7 @@ type BlockInput = z.infer<typeof blockInputSchema>;
 
 /**
  * Opens the stop that holds a block a buddy answer links, as a tap on that stop does. Null once no
- * stop of the open goal's set holds it, or when it didn't start.
+ * stop of the open goal holds it, or when it didn't start.
  */
 export async function openBlockStopAction(input: {
   blockId: string;
@@ -50,7 +50,6 @@ export async function openBlockStopAction(input: {
     return shown
       ? startStopAction({
           goalId: shown.goalId,
-          setId: shown.setId,
           stopKey: shown.stop.key,
           timeZone: parsed.data.timeZone,
         })

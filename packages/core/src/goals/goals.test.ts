@@ -64,11 +64,7 @@ describe(createPathGoals, () => {
 
     expect(result).toMatchObject({
       goals: [
-        {
-          details: { level: "basic" },
-          isActive: true,
-          plan: { lessonsTotal: 0, phaseCount: 0, ready: false },
-        },
+        { details: { level: "basic" }, isActive: true, plan: { lessonsTotal: 0, ready: false } },
       ],
       refused: [],
       status: "created",
@@ -316,42 +312,11 @@ describe(listCurrentUserGoalPaths, () => {
     await expect(listCurrentUserGoalPaths()).resolves.toBeNull();
   });
 
-  it("reads the current phase from the first unfinished lesson in path order", async () => {
-    const user = await useLearner();
-    const goal = await goalFixture({ userId: user.id });
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      inputsKey: "path:fixture",
-      phases: ["Basics", "Projects"].map((name) => ({ kind: "learn", name })),
-    });
-
-    await Promise.all(
-      [
-        { phase: 0, status: "done" as const },
-        { phase: 1 },
-        { phase: 0 },
-        { kind: "boss" as const, phase: 0 },
-        { phase: 1 },
-      ].map((item, position) =>
-        planItemFixture({ ...item, planId: plan.id, position, skillId: null }),
-      ),
-    );
-
-    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
-      goals: [{ plan: { currentPhase: 1 } }],
-    });
-  });
-
-  it("counts known lessons toward progress and keeps set-aside lessons to study", async () => {
+  it("counts known lessons as done and skipped ones in neither number", async () => {
     const user = await useLearner();
     const [goal, skill] = await Promise.all([goalFixture({ userId: user.id }), skillFixture()]);
 
-    const plan = await planFixture({
-      goalId: goal.id,
-      inputsKey: "path:fixture",
-      phases: [{ kind: "learn", name: "Basics" }],
-    });
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:fixture" });
 
     await Promise.all(
       [
@@ -366,7 +331,7 @@ describe(listCurrentUserGoalPaths, () => {
     );
 
     await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
-      goals: [{ plan: { lessonsDone: 2, lessonsTotal: 7 } }],
+      goals: [{ plan: { lessonsDone: 2, lessonsTotal: 3 } }],
     });
   });
 

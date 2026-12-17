@@ -26,7 +26,6 @@ const BOSS: BlockPayload["checkpoint"] = {
   kind: "boss",
   mock: false,
   passMark: 1,
-  phase: 0,
   rematch: false,
   timeLimitMinutes: null,
 };
@@ -103,7 +102,7 @@ describe("finishing a block that already finished", () => {
     { checkpoint: null, event: null, name: "practice block" },
     {
       checkpoint: BOSS,
-      event: { name: "Boss Finished", properties: { boss: "phase", passed: true } },
+      event: { name: "Boss Finished", properties: { boss: "stage", passed: true } },
       name: "boss duel",
     },
   ])("returns the $name's moment again, paying nothing twice", async ({ checkpoint, event }) => {

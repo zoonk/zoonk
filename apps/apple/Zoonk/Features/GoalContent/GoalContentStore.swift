@@ -46,6 +46,13 @@ struct GoalChapter: Decodable, Equatable, Sendable {
     var id: String { lessonId }
   }
 
+  /// What closes a run of the chapter's lessons on the plan's path, after the lesson it follows.
+  struct Closer: Decodable, Equatable, Sendable {
+    let afterLessonId: String
+    let kind: PathStageEnd.Kind
+    let state: PathStageEnd.State
+  }
+
   struct Mistakes: Decodable, Equatable, Sendable {
     let open: Int
   }
@@ -79,6 +86,8 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   }
 
   let chapter: Chapter
+  /// Each block's practice, or the Trickster where the stage ends, in the plan's order.
+  let closers: [Closer]
   var lessonChange: ChapterLessonChange?
   let lessons: [Lesson]
   let mistakes: Mistakes
