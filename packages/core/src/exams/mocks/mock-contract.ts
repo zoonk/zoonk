@@ -1,6 +1,5 @@
 import { PARTIAL_CREDIT_RULES } from "@zoonk/ai/tasks/research/partial-credit";
 import { type MistakeCause } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
@@ -35,8 +34,6 @@ import {
   type MockSizeSource,
   type mockOptionSectionsSchema,
 } from "./mock-view-contract";
-
-export const MOCK_ABANDONMENT_DELAY_MS = 10 * MS_PER_MINUTE;
 
 export const MOCK_SCORINGS = ["irt", "net", "raw"] as const;
 
