@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { getPathOnboarding } from "./get-onboarding";
@@ -156,28 +157,36 @@ describe(getPathOnboarding, () => {
     const goal = await goalFixture({
       details: { answered: [] },
       openingLessonId: lesson.id,
+      planRevealedAt: null,
       userId: user.id,
     });
 
     const open = (startedAt: Date) =>
       lessonRunFixture({ lessonId: lesson.id, startedAt, userId: user.id });
 
-    const readSteps = async (tailor?: boolean) => {
+    const readSetup = async (tailor?: boolean) => {
       const result = await getPathOnboarding({ goalId: goal.id, tailor });
-      return result.status === "ready" ? result.onboarding.steps : [];
+
+      return result.status === "ready"
+        ? { canTailor: result.onboarding.canTailor, steps: result.onboarding.steps }
+        : null;
     };
 
     mockSession(user.id);
 
     await open(new Date(goal.createdAt.getTime() - 1000));
-    const setup = await readSteps();
+    const setup = await readSetup();
 
-    expect(setup).toContain("level");
+    expect(setup).toMatchObject({ canTailor: true, steps: expect.arrayContaining(["level"]) });
 
     await open(new Date(goal.createdAt.getTime() + 1000));
 
-    await expect(readSteps()).resolves.toStrictEqual(["plan"]);
-    await expect(readSteps(true)).resolves.toStrictEqual(setup);
+    await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
+    await expect(readSetup(true)).resolves.toStrictEqual(setup);
+
+    await markPlanRevealed(goal.id);
+
+    await expect(readSetup()).resolves.toStrictEqual({ canTailor: false, steps: ["plan"] });
   });
 
   it("reports the goal's first lesson as done once this learner finished it, not a capsule of it", async () => {

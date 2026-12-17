@@ -1,4 +1,3 @@
-import { hasQuestionsLeft } from "@/lib/goals/questions-left";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { listGoalSampleLessons } from "@/lib/goals/sample-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -40,12 +39,14 @@ async function loadSetup(goalId: string) {
   }
 
   const { onboarding } = result;
-  const { firstLesson, goal, placement, planReadiness, planRevealed, steps } = onboarding;
+
+  const { canTailor, firstLesson, goal, placement, planReadiness, planRevealed, steps } =
+    onboarding;
+
   const ready = planReadiness.ready && !planRevealed;
 
-  const [plan, questionsLeft, sampleLessons] = await Promise.all([
+  const [plan, sampleLessons] = await Promise.all([
     ready ? readRevealedPlan(goalId) : null,
-    ready && hasQuestionsLeft(onboarding),
     listGoalSampleLessons(goal),
   ]);
 
@@ -53,7 +54,7 @@ async function loadSetup(goalId: string) {
     firstLesson,
     goal,
     plan,
-    questionsLeft,
+    questionsLeft: canTailor,
     sampleLessons,
     test: steps[0] === "placement" && placement?.mode === "resume" ? placement : null,
     userId: session.user.id,

@@ -67,6 +67,12 @@ export const onboardingViewSchema = z
         description:
           "True for an exam each candidate books their own day for (a test center's computer-based test, a driving test): its date is the day the learner booked, and null while they haven't booked it yet",
       }),
+    canTailor: z
+      .boolean()
+      .meta({
+        description:
+          "Whether `tailor=true` lists anything besides the plan: setup questions or a test this goal still has. Always false once `planRevealed`",
+      }),
     contentCountry: z.object({
       defaultCountry: countryChoiceSchema
         .nullable()

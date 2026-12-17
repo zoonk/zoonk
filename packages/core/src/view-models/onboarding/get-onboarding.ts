@@ -78,8 +78,6 @@ function chooseOnboardingSteps({
   notice,
   profile,
   profileState,
-  started,
-  tailor,
   view,
 }: {
   bookedExam: boolean;
@@ -90,14 +88,8 @@ function chooseOnboardingSteps({
   notice: Awaited<ReturnType<typeof findExamNotice>>;
   profile: Awaited<ReturnType<typeof findLearningProfileView>>;
   profileState: Awaited<ReturnType<typeof readProfileQuestionState>>;
-  started: boolean;
-  tailor?: boolean;
   view: GoalView;
 }): OnboardingStep[] {
-  if (started && !tailor) {
-    return ["plan"];
-  }
-
   const stepOptions = {
     goal: {
       dateProblem: dateProblem?.kind ?? null,
@@ -120,6 +112,31 @@ function chooseOnboardingSteps({
   return getPathOnboardingSteps({ ...stepOptions, publicDate });
 }
 
+function readSetup({
+  goal,
+  plannedSteps,
+  started,
+  tailor,
+  test,
+}: {
+  goal: Pick<Goal, "kind" | "planRevealedAt">;
+  plannedSteps: OnboardingStep[];
+  started: boolean;
+  tailor?: boolean;
+  test: Awaited<ReturnType<typeof readOnboardingPlacement>>;
+}): Pick<OnboardingView, "canTailor" | "placement" | "planRevealed" | "steps"> {
+  const whole = plannedSteps.filter((step) => step !== "placement" || test !== null);
+  const steps: OnboardingStep[] = started && !tailor ? ["plan"] : whole;
+  const planRevealed = !isPlanRevealOwed(goal);
+
+  return {
+    canTailor: !planRevealed && whole.length > 1,
+    placement: steps.includes("placement") && test ? test.placement : null,
+    planRevealed,
+    steps,
+  };
+}
+
 /** Requires ownership; uncached so every answer immediately changes the remaining screens. */
 export async function getPathOnboarding({
   goalId,
@@ -130,7 +147,6 @@ export async function getPathOnboarding({
   goalId: string;
   includeCurrentTest?: boolean;
   locale?: SupportedLocale;
-  /** Every step still ahead, also once the first lesson was started. */
   tailor?: boolean;
 }): Promise<OnboardingResult> {
   const owned = await findOwnedGoal(goalId);
@@ -196,8 +212,6 @@ export async function getPathOnboarding({
     notice,
     profile,
     profileState,
-    started,
-    tailor,
     view,
   });
 
@@ -208,12 +222,13 @@ export async function getPathOnboarding({
     steps: plannedSteps,
   });
 
-  const placement = test?.placement ?? null;
-  const steps = plannedSteps.filter((step) => step !== "placement" || placement !== null);
+  const setup = readSetup({ goal, plannedSteps, started, tailor, test });
+  const { placement, steps } = setup;
 
   return {
     initialTest: includeCurrentTest && steps[0] === "placement" ? test : null,
     onboarding: {
+      ...setup,
       bookedExam,
       contentCountry: {
         defaultCountry: goal.kind === "exam" ? null : view.languageCountry,
@@ -240,12 +255,9 @@ export async function getPathOnboarding({
               reasons: LANGUAGE_REASON_VIEWS,
             }
           : null,
-      placement,
       planReadiness: planReadiness ?? { readingNotice: false, ready: false },
-      planRevealed: !isPlanRevealOwed(goal),
       profile: toProfileQuestionsView({ locale, state: profileState }),
       quickTestMinutes: readQuickTestMinutes({ kind: goal.kind, placement }),
-      steps,
     },
     status: "ready",
   };

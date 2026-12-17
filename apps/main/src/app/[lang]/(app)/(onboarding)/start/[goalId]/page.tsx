@@ -2,7 +2,6 @@ import { AuthGate } from "@/components/auth-gate";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
 import { TAILOR_PARAM } from "@/lib/goals/goal-opens-href";
-import { hasQuestionsLeft } from "@/lib/goals/questions-left";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { listGoalSampleLessons } from "@/lib/goals/sample-lessons";
 import {
@@ -135,10 +134,9 @@ async function StepsContent({ params, searchParams }: Props) {
   // A planner failure must not block the earlier answers.
   const opensOnPlan = (onboarding.steps[0] ?? "plan") === "plan";
 
-  const [initialPlan, sampleLessons, questionsLeft] = await Promise.all([
+  const [initialPlan, sampleLessons] = await Promise.all([
     opensOnPlan ? readRevealedPlan(goalId) : null,
     listGoalSampleLessons(onboarding.goal),
-    opensOnPlan && !tailor && hasQuestionsLeft(onboarding),
   ]);
 
   return (
@@ -150,7 +148,7 @@ async function StepsContent({ params, searchParams }: Props) {
         // questions left are asked for, it opens on what's ahead now.
         key={`${goalId}:${tailor}:${opensOnPlan}`}
         onboarding={onboarding}
-        questionsLeft={questionsLeft}
+        questionsLeft={opensOnPlan && onboarding.canTailor}
         sampleLessons={sampleLessons}
         tailor={tailor}
         userId={session?.user.id ?? ""}

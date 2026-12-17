@@ -185,6 +185,7 @@ export type OnboardingFirstLesson = {
 export type OnboardingView = {
   /** An exam each candidate books their own day for: its date is the day they booked, or none while they haven't booked it yet. */
   bookedExam: boolean;
+  canTailor: boolean;
   /** `defaultCountry` is null for an exam: only the learner's words or pick say whose exam it is. */
   contentCountry: {
     defaultCountry: { code: string; name: string } | null;
@@ -202,7 +203,6 @@ export type OnboardingView = {
   examDays: { choices: string[]; days: string[]; estimated: boolean } | null;
   /** knownSubjects must send notice names, not display short names. */
   examSubjects: { name: string; shortName: string | null }[];
-  /** Null until it's picked: before the plan when the Library names it, else once the plan's first lesson has a title. */
   firstLesson: OnboardingFirstLesson | null;
   followUps: string[];
   /** Follow via GET /v1/generations/{id}/events; null until the run starts. */
@@ -217,7 +217,6 @@ export type OnboardingView = {
   placement: OnboardingPlacement | null;
   /** How long the level question's quick test takes: a language goal's is its level test. */
   quickTestMinutes: number;
-  /** Onboarding screens still ahead, in order, ending with the plan; only the plan once the first lesson was started, unless the whole setup was asked for. */
   steps: OnboardingStep[];
 };
 
