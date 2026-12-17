@@ -3507,97 +3507,97 @@ msgstr "O que acontece quando você observa por qual fenda cada elétron passa?"
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.gK5ODl"
 msgid "Its frequency"
-msgstr ""
+msgstr "Sua frequência"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.TSyGkP"
 msgid "How bright the light is"
-msgstr ""
+msgstr "O brilho da luz"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.9yZKCn"
 msgid "How far it has traveled"
-msgstr ""
+msgstr "A distância que percorreu"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing._BUoIz"
 msgid "What does a photon’s energy depend on?"
-msgstr ""
+msgstr "Do que depende a energia de um fóton?"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.2QQhJs"
 msgid "Brighter light frees faster electrons"
-msgstr ""
+msgstr "Uma luz mais intensa libera elétrons mais rápido"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.pZ9J1Y"
 msgid "Light’s energy arrives in packets"
-msgstr ""
+msgstr "A energia da luz chega em pacotes"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.8q8162"
 msgid "Metals give off light when cold"
-msgstr ""
+msgstr "Metais emitem luz quando estão frios"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.KQUZeD"
 msgid "What did the photoelectric effect show?"
-msgstr ""
+msgstr "O que o efeito fotoelétrico mostrou?"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.1_CUAz"
 msgid "Every measurement is a little wrong"
-msgstr ""
+msgstr "Toda medição tem um pequeno erro"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.4O6a2M"
 msgid "Particles stop moving when measured"
-msgstr ""
+msgstr "As partículas param de se mover quando são medidas"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.1HaU4s"
 msgid "Position and momentum can’t both be known exactly"
-msgstr ""
+msgstr "Não dá para conhecer a posição e o momento com exatidão ao mesmo tempo"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.zlCgzV"
 msgid "What does the uncertainty principle say?"
-msgstr ""
+msgstr "O que diz o princípio da incerteza?"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.gs5gaC"
 msgid "An electron"
-msgstr ""
+msgstr "Um elétron"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.fFmwI8"
 msgid "Nothing but light"
-msgstr ""
+msgstr "Só luz"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.kHLEm9"
 msgid "Only sound"
-msgstr ""
+msgstr "Só som"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.O2oMqQ"
 msgid "Which of these also behaves like a wave?"
-msgstr ""
+msgstr "Qual destes também se comporta como uma onda?"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
@@ -5202,7 +5202,7 @@ msgstr "Antes de esquecer"
 #: src/components/marketing/home-chapters.tsx
 msgctxt "7gKgMr"
 msgid "A challenge won against the Trickster, which completes a stage of the plan."
-msgstr ""
+msgstr "Um desafio vencido contra o Pegadinha, que conclui uma fase do plano."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "kdu-Oo"
@@ -5835,7 +5835,7 @@ msgstr "entender como a luz funciona"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Adi709"
 msgid "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free."
-msgstr ""
+msgstr "Todo plano do Zoonk tem desafios pelo caminho: perguntas sobre as aulas que você acabou de concluir, feitas pelo Pegadinha. Comece grátis."
 
 #. The Challenges page's headline: a rival, the Trickster, to beat along the way. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/challenges.tsx
@@ -5871,12 +5871,12 @@ msgstr "Um desafio contra o Pegadinha: o que o experimento da dupla fenda revela
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.h7TGVM"
 msgid "The challenge won: a stage of the plan complete, with its lessons, the Brain Power and the stage that comes next."
-msgstr ""
+msgstr "O desafio vencido: uma fase do plano concluída, com suas aulas, o Poder Mental e a próxima fase."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.S_DiZN"
 msgid "At the end of each stage."
-msgstr ""
+msgstr "No fim de cada fase."
 
 #. The word beside an idea's number: where challenges come in a study plan.
 #: src/components/marketing/pages/challenges.tsx
@@ -5887,17 +5887,17 @@ msgstr "Ao longo do caminho"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.sPJzIX"
 msgid "Your plan comes in short stages of about ten lessons. The Trickster waits at the end of each one and asks about its lessons."
-msgstr ""
+msgstr "Seu plano é dividido em fases curtas, com cerca de dez aulas cada. O Pegadinha espera no fim de cada fase e pergunta sobre as aulas dela."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.ZSepw-"
 msgid "The last lessons of a stage in a plan about light, with the Trickster after them."
-msgstr ""
+msgstr "As últimas aulas de uma fase de um plano sobre luz, com o Pegadinha esperando depois delas."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.BT7wPC"
 msgid "At the end of each stage of your plan, after the lessons it asks about."
-msgstr ""
+msgstr "No fim de cada fase do seu plano, depois das aulas sobre as quais ele pergunta."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.71QuWk"
@@ -5907,12 +5907,12 @@ msgstr "Quando tenho um desafio?"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.5hABAd"
 msgid "Your plan goes on, and nothing is locked. Take the challenge again whenever you like."
-msgstr ""
+msgstr "Seu plano continua, e nada fica bloqueado. Faça o desafio de novo quando quiser."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Rvb4YK"
 msgid "What if I lose?"
-msgstr ""
+msgstr "E se eu perder?"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.eMlM9m"
@@ -6341,7 +6341,7 @@ msgstr "Os simulados aparecem entre suas aulas, para você acompanhar seu progre
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.k60ym2"
 msgid "Today in an exam plan, partway through a stage, with a mock exam up next."
-msgstr ""
+msgstr "O dia de hoje em um plano de estudos para uma prova, no meio de uma fase, com um simulado a seguir."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.9xmOp3"
@@ -6926,28 +6926,28 @@ msgstr "Exemplos de objetivos"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.tvQsHE"
 msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr ""
+msgstr "O dia de hoje em um plano para {goal}: o progresso na fase, depois as aulas, uma concluída, a próxima pronta, uma revisão e uma prática entre elas, e o que vem depois."
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.RVJvRb"
 msgid "See how far you’ve come."
-msgstr ""
+msgstr "Veja o quanto você já avançou."
 
 #. The word beside an idea's number on the Study plan page: the whole plan, as numbered stages.
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.4WP0V_"
 msgid "Your path"
-msgstr ""
+msgstr "Sua trilha"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.nhEdvF"
 msgid "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back."
-msgstr ""
+msgstr "Seu plano é dividido em fases curtas, com cerca de dez aulas cada, então o fim da próxima fase está sempre perto. Nada fica bloqueado, e uma aula que você pula espera no fim, pronta para ser adicionada de volta."
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.u1xsoU"
 msgid "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped."
-msgstr ""
+msgstr "Um plano dividido em fases numeradas: a primeira concluída, a segunda aberta com seus tópicos e o desafio que a encerra, as próximas fases e as aulas puladas."
 
 #: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/solutions/career-change.tsx
@@ -7146,12 +7146,12 @@ msgstr "As aulas incluem redações."
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.QCNMiK"
 msgid "Between your lessons, write one and get your next step."
-msgstr ""
+msgstr "Entre suas aulas, escreva uma redação e descubra seu próximo passo."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.0oru1a"
 msgid "Today in an exam plan, partway through a stage, with an essay to write up next."
-msgstr ""
+msgstr "O dia de hoje em um plano de estudos para uma prova, no meio de uma fase, com uma redação para escrever a seguir."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"
@@ -7492,7 +7492,7 @@ msgstr "A parte divertida"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.a9mNqS"
 msgid "Every ten lessons or so, a rival challenges you on what you’ve learned."
-msgstr ""
+msgstr "A cada dez aulas, mais ou menos, alguém desafia você sobre o que aprendeu."
 
 #. The Any subject page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/any-subject.tsx

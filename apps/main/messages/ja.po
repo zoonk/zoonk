@@ -3507,97 +3507,97 @@ msgstr "電子がどちらのスリットを通るか観察すると、どうな
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.gK5ODl"
 msgid "Its frequency"
-msgstr ""
+msgstr "その周波数"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.TSyGkP"
 msgid "How bright the light is"
-msgstr ""
+msgstr "光の明るさ"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.9yZKCn"
 msgid "How far it has traveled"
-msgstr ""
+msgstr "光が進んだ距離"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing._BUoIz"
 msgid "What does a photon’s energy depend on?"
-msgstr ""
+msgstr "光子のエネルギーは何によって決まりますか？"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.2QQhJs"
 msgid "Brighter light frees faster electrons"
-msgstr ""
+msgstr "光が明るいほど、電子は速く飛び出す"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.pZ9J1Y"
 msgid "Light’s energy arrives in packets"
-msgstr ""
+msgstr "光のエネルギーは粒子となって届く"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.8q8162"
 msgid "Metals give off light when cold"
-msgstr ""
+msgstr "金属は冷えると光を放つ"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.KQUZeD"
 msgid "What did the photoelectric effect show?"
-msgstr ""
+msgstr "光電効果から何がわかりましたか？"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.1_CUAz"
 msgid "Every measurement is a little wrong"
-msgstr ""
+msgstr "どの測定にも少し誤差がある"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.4O6a2M"
 msgid "Particles stop moving when measured"
-msgstr ""
+msgstr "測定すると粒子は動かなくなる"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.1HaU4s"
 msgid "Position and momentum can’t both be known exactly"
-msgstr ""
+msgstr "位置と運動量を同時に正確に知ることはできない"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.zlCgzV"
 msgid "What does the uncertainty principle say?"
-msgstr ""
+msgstr "不確定性原理は何を示していますか？"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.gs5gaC"
 msgid "An electron"
-msgstr ""
+msgstr "電子"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.fFmwI8"
 msgid "Nothing but light"
-msgstr ""
+msgstr "光だけ"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.kHLEm9"
 msgid "Only sound"
-msgstr ""
+msgstr "音だけ"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.O2oMqQ"
 msgid "Which of these also behaves like a wave?"
-msgstr ""
+msgstr "次のうち、波のように振る舞うものはどれですか？"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
@@ -5202,7 +5202,7 @@ msgstr "忘れる前に"
 #: src/components/marketing/home-chapters.tsx
 msgctxt "7gKgMr"
 msgid "A challenge won against the Trickster, which completes a stage of the plan."
-msgstr ""
+msgstr "トリックスターとのチャレンジに勝利し、学習計画のフェーズを完了"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "kdu-Oo"
@@ -5835,7 +5835,7 @@ msgstr "光の仕組みを理解する"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Adi709"
 msgid "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free."
-msgstr ""
+msgstr "Zoonkの学習計画では、途中でトリックスターとのチャレンジに挑みます。終えたばかりのレッスンについて問題に答えましょう。無料で始められます。"
 
 #. The Challenges page's headline: a rival, the Trickster, to beat along the way. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/challenges.tsx
@@ -5871,12 +5871,12 @@ msgstr "トリックスターとのチャレンジ：光の二重スリット実
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.h7TGVM"
 msgid "The challenge won: a stage of the plan complete, with its lessons, the Brain Power and the stage that comes next."
-msgstr ""
+msgstr "チャレンジに勝利してフェーズを完了。レッスンと脳力、次のフェーズが表示されています。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.S_DiZN"
 msgid "At the end of each stage."
-msgstr ""
+msgstr "各フェーズの最後。"
 
 #. The word beside an idea's number: where challenges come in a study plan.
 #: src/components/marketing/pages/challenges.tsx
@@ -5887,17 +5887,17 @@ msgstr "学習の途中で"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.sPJzIX"
 msgid "Your plan comes in short stages of about ten lessons. The Trickster waits at the end of each one and asks about its lessons."
-msgstr ""
+msgstr "学習計画は約10レッスンごとの短いフェーズに分かれています。各フェーズの最後にはトリックスターが待ち受け、そのフェーズのレッスンについて問題を出します。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.ZSepw-"
 msgid "The last lessons of a stage in a plan about light, with the Trickster after them."
-msgstr ""
+msgstr "光について学ぶ学習計画のフェーズ最後のレッスンと、その先にいるトリックスター。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.BT7wPC"
 msgid "At the end of each stage of your plan, after the lessons it asks about."
-msgstr ""
+msgstr "学習計画の各フェーズの最後、対象となるレッスンを終えたあとです。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.71QuWk"
@@ -5907,12 +5907,12 @@ msgstr "チャレンジはいつありますか？"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.5hABAd"
 msgid "Your plan goes on, and nothing is locked. Take the challenge again whenever you like."
-msgstr ""
+msgstr "学習計画はそのまま続き、ロックされるものはありません。好きなときに何度でもチャレンジできます。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Rvb4YK"
 msgid "What if I lose?"
-msgstr ""
+msgstr "私が負けたらどうなりますか？"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.eMlM9m"
@@ -6341,7 +6341,7 @@ msgstr "レッスンの合間に模試があるので、学習を進めながら
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.k60ym2"
 msgid "Today in an exam plan, partway through a stage, with a mock exam up next."
-msgstr ""
+msgstr "試験対策の学習計画の今日の画面。フェーズの途中で、次は模試です。"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.9xmOp3"
@@ -6926,28 +6926,28 @@ msgstr "目標の例"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.tvQsHE"
 msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr ""
+msgstr "{goal}に向けた学習計画の今日の画面。フェーズの進み具合やレッスンが表示され、完了したレッスン、次のレッスン、復習、練習、さらにその先の内容も見えます。"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.RVJvRb"
 msgid "See how far you’ve come."
-msgstr ""
+msgstr "ここまでの歩みを振り返りましょう。"
 
 #. The word beside an idea's number on the Study plan page: the whole plan, as numbered stages.
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.4WP0V_"
 msgid "Your path"
-msgstr ""
+msgstr "学習の道のり"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.nhEdvF"
 msgid "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back."
-msgstr ""
+msgstr "学習計画は約10レッスンごとの短いフェーズに分かれているので、次のフェーズの終わりもすぐです。ロックされるものはありません。スキップしたレッスンは最後に残り、いつでも戻せます。"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.u1xsoU"
 msgid "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped."
-msgstr ""
+msgstr "番号付きのフェーズで進む学習計画。最初のフェーズは完了し、2つ目のフェーズではトピックと最後のチャレンジが開いています。その先のフェーズと、スキップしたレッスンも表示されています。"
 
 #: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/solutions/career-change.tsx
@@ -7146,12 +7146,12 @@ msgstr "レッスンに小論文も含まれています。"
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.QCNMiK"
 msgid "Between your lessons, write one and get your next step."
-msgstr ""
+msgstr "レッスンの合間に小論文を書いて、次のステップに進みましょう。"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.0oru1a"
 msgid "Today in an exam plan, partway through a stage, with an essay to write up next."
-msgstr ""
+msgstr "試験対策の学習計画の今日の画面。フェーズの途中で、次は小論文の作成です。"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"
@@ -7492,7 +7492,7 @@ msgstr "楽しいところ"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.a9mNqS"
 msgid "Every ten lessons or so, a rival challenges you on what you’ve learned."
-msgstr ""
+msgstr "10レッスンごとを目安に、対戦相手が学んだことについてチャレンジを出します。"
 
 #. The Any subject page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/any-subject.tsx
