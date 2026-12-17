@@ -204,7 +204,6 @@
   "onboarding_reveal_save_note": "572479f6d5da7ea40a2c62d8bedaf2e91f20880aa35773bd8993e30fcb7d4c22",
   "onboarding_reveal_start": "e7e8a7f949028c503ea130409e0685677090dc19b60c0ae24d64ad7b960be178",
   "onboarding_reveal_start_here": "911a7b4adf000fa9811d712f80a203406cc72986cefebc145061de99144204f8",
-  "onboarding_reveal_subjects": "196844b75f2165dd8b366b583263ec087343650edb722f14e94266beb9e558ad",
   "onboarding_rewrite_hint": "468087cc26b772c427823d004976191bc3f10163a6a295c6ac4dd6f75c571400",
   "onboarding_role_now_placeholder": "edbf976a13eae514b7152404f374aebedf21c59ee0c1c639b192dbc702b7be5d",
   "onboarding_role_placeholder": "2423a479e11c01f5a4f721ee9dae9366a4f3b9a9de357c9025a390deed0638ae",
@@ -697,10 +696,6 @@
     <string name="onboarding_reveal_start_here">ここで始める</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">準備しています…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="other">科目%dつ</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">この日が試験日ですか？</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -715,4 +710,5 @@
     <string name="onboarding_exam_date_label">試験日</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">まだわからない</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
 </resources>

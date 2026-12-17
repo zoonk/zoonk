@@ -196,7 +196,6 @@
   "plan_more_chapters": "db4ce44b694062cf446bc055839a811d66abb97fb0ccdcc9d2b1a4a674adf049",
   "plan_more_lessons": "75959a4dc649ad9d971a9568f2963678ab1612364c9110d808c9fb6e095b8edd",
   "plan_more_tools_later": "f1eb73a89a31bb605147506a7fd487f67aece0aadbccfa9d08135cfc67913762",
-  "plan_more_units": "b9b02534920367556e9a84d8cd15afe1cc3ba65fa87ae47bed334aaf5d3c7c44",
   "plan_named_month_note": "a0f966dc91c5866e0ae36eb262e7fc1125636dc9b8ec64dd6a6d754fe8a5b572",
   "plan_next": "112662a7e6170fc510b86a399e6390db798b3f22b6003d0d524434f4566b2da5",
   "plan_next_keep_going": "4befaf1a93b19a07388cf6e7b797131a1fdf263ad37981c8a9ccaf38282f52d2",
@@ -248,7 +247,6 @@
   "plan_short_mocks": "a10fb5012dbf59e0707304dfeee52a3e10e30dd6539c6c83cd1b940df9bddb01",
   "plan_short_mocks_count": "a4c2cbaa9479a1039fa1e6ddf0145c15865a37ef09ed7984c8dd287aaabf9603",
   "plan_show_fewer_chapters": "d803a46238e87c5802f40d79eba9bfaa82c265a37f654b5dbc94716263571304",
-  "plan_show_fewer_units": "86b4669c8bc32ae169b7b9d3b69f45f62dea420eb6fe02e96c4539e3cf678011",
   "plan_skills_you_know": "09150d9b7313d9a1dffd3d701caf658299b96017e7a7f21fb31e437c00d5efb6",
   "plan_skipped": "f2ec8ebeb085a46e5351f009d3ac2d5d1d4ee5e2900542e0eec5a4564bc4b43f",
   "plan_skipped_known": "5d867a8a08cba2653ce2fd9394efad95958ded078866497549ce29c41df993c1",
@@ -289,7 +287,6 @@
   "plan_undo_failed": "602b59c042f6f0159af72051cf97dde2313ab386ad7c904ed5bdf1832ef3a6f7",
   "plan_undo_refused": "5b6d6c8f56614530201aeb2b157e05d00aed8fadef254633a5efa91364998101",
   "plan_up_next": "5360ff855d8c3c8b785a977663a8e6a7653ccec4b3439e056e482267ceba071c",
-  "plan_up_next_suffix": "f53b4e8acc74b9378c2a44cf5a90eca53ba095165b17a602bad60246ce3daa63",
   "plan_updated_sentence": "141d99f0aa6efe0f0951d63641f3458fcdb92b5ed3a9b6dabf432402a2f563bf",
   "plan_use_this_date": "d8364f4c4dd35babd35af83d007a5cde4ac8faac838c7ca6bcc218eef6a3b1b7",
   "plan_weekly_challenges": "d15c6afc6696eb4d730ba255b2a5654733eaaf47b4c4b06586666a8843bf7ad0",
@@ -371,7 +368,6 @@
     <string name="plan_done_suffix">、完了</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">、学習中</string>
-    <string name="plan_up_next_suffix">、次のフェーズ</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">練習</string>
     <string name="plan_your_path">学習の道のり</string>
@@ -403,10 +399,6 @@
         <item quantity="other">ほか%d章</item>
     </plurals>
     <string name="plan_show_fewer_chapters">表示する章を減らす</string>
-    <plurals name="plan_more_units">
-        <item quantity="other">ほか%dユニット</item>
-    </plurals>
-    <string name="plan_show_fewer_units">ユニットの表示を減らす</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="other">%1$d / %2$dレッスン</item>
@@ -767,4 +759,8 @@
     <string name="plan_end_of_plan">学習計画の最後</string>
     <string name="plan_lessons_added">学習計画に追加しました</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
 </resources>

@@ -1,8 +1,11 @@
 package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.plan.PathStageView
+import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.reached
+import com.zoonk.api.models.GoalBlock
 import com.zoonk.api.models.GoalNext
 import com.zoonk.api.models.GoalNextStudy
 import com.zoonk.api.models.GoalReviewStop
@@ -59,6 +62,9 @@ data class PathStop(
 data class StudyBlock(
     val title: String?,
     val stops: List<PathStop>,
+    /** An exam's subject, named as the plan's areas are. */
+    val subject: String? = null,
+    val longTask: Boolean = false,
 )
 
 @Immutable
@@ -110,6 +116,9 @@ sealed interface GoalNextView {
     /** Every stop the learner can take now, in the order they're listed. */
     val rows: List<PathStop> get() = emptyList()
 
+    /** The stage the next stop is in; null for a goal with no stages. */
+    val stage: PathStageView? get() = null
+
     data class Study(
         val block: StudyBlock,
         val nextKey: String?,
@@ -120,14 +129,22 @@ sealed interface GoalNextView {
         val reviewAfterKey: String?,
         val following: FollowingBlock?,
         override val exam: ExamSoon?,
+        override val stage: PathStageView? = null,
     ) : GoalNextView {
         /** The block's stops with the day's Review in its place among them, then the lesson that came back. */
         override val rows: List<PathStop> =
             buildList {
-                addAll(block.stops)
-                review?.let { add(block.stops.indexOfFirst { stop -> stop.key == reviewAfterKey } + 1, it) }
+                addAll(blockRows)
                 returning?.let(::add)
             }
+
+        /** The block's stops with the day's Review in its place among them. */
+        val blockRows: List<PathStop>
+            get() =
+                buildList {
+                    addAll(block.stops)
+                    review?.let { add(block.stops.indexOfFirst { stop -> stop.key == reviewAfterKey } + 1, it) }
+                }
 
         val next: PathStop? = rows.firstOrNull { it.key == nextKey }
     }
@@ -135,6 +152,7 @@ sealed interface GoalNextView {
     data class Preparing(
         val writing: Boolean,
         override val exam: ExamSoon? = null,
+        override val stage: PathStageView? = null,
     ) : GoalNextView
 
     /** [rows] holds a lesson the learner asked to go over again, then the Trickster's fights still to win. */
@@ -153,7 +171,11 @@ fun GoalNext.toView(): GoalNextView? =
         }
 
         is GoalNext.GoalNextPreparingValue -> {
-            GoalNextView.Preparing(value.writing, value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) })
+            GoalNextView.Preparing(
+                value.writing,
+                value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
+                value.stage?.toView(),
+            )
         }
 
         is GoalNext.GoalNextFinishedValue -> {
@@ -171,13 +193,20 @@ fun GoalNext.toView(): GoalNextView? =
 
 private fun GoalNextStudy.toView(): GoalNextView.Study =
     GoalNextView.Study(
-        block = StudyBlock(block.title, block.stops.mapNotNull { it.toPathStop() }),
+        block =
+            StudyBlock(
+                block.title,
+                block.stops.mapNotNull { it.toPathStop() },
+                block.subject,
+                longTask = block.kind == GoalBlock.Kind.LONG_TASK,
+            ),
         nextKey = nextKey,
         returning = returning?.toPathStop(),
         review = review?.toPathStop(),
         reviewAfterKey = review?.afterKey,
         following = following?.let { FollowingBlock(it.title, it.lessons.toInt()) },
         exam = exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
+        stage = stage?.toView(),
     )
 
 fun GoalStopKind.toStopKind(): StopKind? =

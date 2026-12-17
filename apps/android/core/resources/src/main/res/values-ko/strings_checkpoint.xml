@@ -9,13 +9,11 @@
   "checkpoint_finishing": "19de422bf3fdcd16d57adcd21ee7424a087d4c0dd28c40cb5fa742c0fcc1d306",
   "checkpoint_he_won": "2fd556dbdbddac99d13c94b310223e83c3241b8b2ff38be6f08740d52715b8f0",
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
-  "checkpoint_lost_right": "317d019193a6a677b033dc07e85476fc64cf363b89d185ae84f1f56e9fd3f31d",
   "checkpoint_misses": "977f4c602b55322e618ed09f436c746b7cfd23cbb8d6c177e1b5b1bf16fcbe08",
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
   "checkpoint_more_and_he_wins": "7c6ba97863fd90e00a6ee6d5150572cddbb54b54860c728f36f43dcbf3740165",
   "checkpoint_more_to_win": "4dfdadf7f2f7a788d5c84a009ca4ca41cc7f1acb1b7457fbe2735d5387fda6b6",
   "checkpoint_no_questions_left": "10987ec6d7746ec8cd69985583376bdb3a1dd6be0e37fc7ec606a10d984b2e8b",
-  "checkpoint_not_this_time": "fddf2219478745c65a3be3cd9a4afc407810c15b89f77f9d469aa30483f5d613",
   "checkpoint_prize": "77ef6ebba0e50ba46153362c8c12b3e69e20e20600945b351705e9f5cd9dd994",
   "checkpoint_questions_left": "932d9311b64cdbe87f03fceefeccc832ddf69cf394314ae14d522b822d77ccec",
   "checkpoint_rematch_won": "8e85473fdbd4244197525f67a59520fafb4ed94b4b611521b84f21d8c9b9a172",
@@ -32,7 +30,7 @@
   "checkpoint_you_won": "7e91f6b975bee1dd088bc5b552d984d9c41877f6d1568286dde25c8ef788e578"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="checkpoint_trickster">트릭스터</string>
     <string name="checkpoint_weekly">챌린지</string>
     <string name="checkpoint_every_answered">모든 문제에 답했어요.</string>
@@ -57,7 +55,6 @@
     <string name="checkpoint_removed_detail">아직 답한 문제가 없어서 이번 챌린지는 채점하지 않아요. 불이익은 없어요.</string>
     <string name="checkpoint_weekly_done">챌린지 완료</string>
     <string name="checkpoint_beat">트릭스터를 이겼어요!</string>
-    <string name="checkpoint_not_this_time">이번엔 아쉬워요</string>
     <string name="checkpoint_answers">정답</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">정답 보기</string>
@@ -88,8 +85,9 @@
         <item quantity="other">정답 %1$d개 / 전체 %2$d개</item>
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
-    <plurals name="checkpoint_lost_right">
-        <item quantity="other">%d개 정답 획득</item>
-    </plurals>
     <string name="checkpoint_rematch_won">재대결에서 이겼어요</string>
+    <!-- Title after a quiz duel the learner didn't win against a character called the Trickster. -->
+    <!-- Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as "4" over "right". The number isn't in this text. -->
+    <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
+    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
 </resources>

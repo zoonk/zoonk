@@ -43,6 +43,8 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.onboarding.start.OnboardingSubject
+import com.zoonk.android.feature.plan.PathStageRowContent
+import com.zoonk.android.feature.plan.ROWS_INDENT
 import com.zoonk.android.feature.plan.lessonsSkippedLine
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.plan.stageName
@@ -54,6 +56,7 @@ import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LinkButton
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterPart
@@ -71,6 +74,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.api.models.PlanPathStage
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -215,16 +219,28 @@ private fun OfferCardFace(
 internal fun placementKnownLine(lessons: Int): String =
     stringResource(if (lessons == 1) R.string.placementtest_known_one else R.string.placementtest_known_other)
 
-/** A result's next lesson, under "Up next", until an Undo puts the skipped lessons back. */
+/**
+ * A result's next lesson, under "Up next", until an Undo puts the skipped lessons back; under its stage's row as the Plan
+ * shows it, once the plan has its stage.
+ */
 @Composable
-internal fun UpNext(title: String) {
-    ListRow(
-        headline = { Text(title) },
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
-        highlighted = true,
-        leading = { StatusMark(MarkStatus.Next) },
-        supporting = listRowDescription(stringResource(R.string.placementtest_up_next)),
-    )
+internal fun UpNext(
+    title: String,
+    stage: Long? = null,
+) {
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        if (stage != null) {
+            PathStageRowContent(stage, PlanPathStage.State.CURRENT, value = null)
+            ListDivider()
+        }
+        ListRow(
+            headline = { Text(title) },
+            modifier = if (stage != null) Modifier.padding(start = ROWS_INDENT) else Modifier,
+            highlighted = true,
+            leading = { StatusMark(MarkStatus.Next) },
+            supporting = listRowDescription(stringResource(R.string.placementtest_up_next)),
+        )
+    }
 }
 
 /**
@@ -281,7 +297,7 @@ internal fun ColumnScope.PlacementResult(
             // With no start left to name, the title already says how many were skipped.
             course?.let { SkippedCaption(if (place != null) result.lessonsSkipped else 0) { CourseLine(it) } }
         }
-        course?.let { result.nextLesson?.let { title -> UpNext(title) } }
+        course?.let { result.nextLesson?.let { title -> UpNext(title, result.stage) } }
         onRetake?.let {
             LinkButton(
                 stringResource(R.string.placementtest_take_test_again),

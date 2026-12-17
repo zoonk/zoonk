@@ -47,7 +47,6 @@
   "today_step_being_written": "db3aafd5bfe59d3a372d0df8adda51404ccb526bc10ecf5fe9a88dd6883b20c3",
   "today_step_counts_toward_mission": "5b0348a95a259bd5616f6d43fafd8d89554e8a19efeaf590eca89303d9674e74",
   "today_step_done": "90d9d386e7e18b5c6778264cc6c389e26dfd3249b760eccb1e1fdedbc6e983e3",
-  "today_step_locked": "bc9b3c103472a77b19f261f401680f0720ecf4c6f725096e8c174488770da405",
   "today_step_more_options": "0973403ec5001b6a650428102eae5f2ad0773584778f60b69ebfd8f6af1b2ed3",
   "today_step_next": "565ec18b1fea89f3c8e3846f16c35926b4d93874d974a9a584b4a2a312b41228",
   "today_step_open_failed": "ae5e0843304b9735d57e6ddf3881d63d1a03fa2aa0c81575db586b8773108606",
@@ -56,7 +55,6 @@
   "today_title": "3e44fea6c603f0bd840cc45c505c065a1a34db58f9dca0c8c992872480d8e113",
   "today_undo": "72156bf0e257c1f3b56ba11d75b85df7977376f38e67aea8d7a1629c65aa4a58",
   "today_unfinished_setup": "d589f636874ea6f48b9c8d4a4043098e7f32b3c858acc5260a78cbcfe7f985d4",
-  "today_view_test": "706f28e0fbc6501f2d00443059e6c108895e3dfe9680f4d4b23f1628ffa49f7c",
   "today_week_day": "ab92f589c4934756cf81b5f559915c216062b2750394e4d913a4e6e9d5f7986a",
   "today_week_gain": "1a1204c14e6c2c7c359c315c6e26123040cd10ccd22179fcaa90aa8e016da20d",
   "today_week_loss": "3fd4e353395aaa72e803ba829a90264aee0d9053e641684a3dd438d2eebe2914",
@@ -81,8 +79,6 @@
     <string name="today_step_next">次のステップ</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">スキップ</string>
-    <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
-    <string name="today_step_locked">無料レッスンが戻るまでロック中</string>
     <string name="today_step_counts_toward_mission">ミッションの達成にカウントされます</string>
     <string name="today_step_being_written">準備しています…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -160,5 +156,7 @@
     <plurals name="today_questions_left">
         <item quantity="other">残り%1$d問</item>
     </plurals>
-    <string name="today_view_test">模試を見る</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
 </resources>

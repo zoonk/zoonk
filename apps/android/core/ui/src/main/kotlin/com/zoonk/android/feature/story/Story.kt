@@ -299,6 +299,7 @@ fun Story(
                             second = secondAction,
                             choice = choice,
                             onView = { navigate(AppRoute.Certificate(it)) },
+                            rematch = duelRematch?.onOpen?.takeIf { beat is StoryBeat.DuelOutcome && !beat.won },
                         )
                     }
                 },
@@ -363,7 +364,7 @@ fun Story(
                                 }
 
                                 is StoryBeat.StageWon -> {
-                                    StageWonScreen(beat, arrives)
+                                    StageWonScreen(beat, buddy, arrives)
                                 }
 
                                 is StoryBeat.NextLevel -> {
@@ -449,6 +450,7 @@ private fun BeatBar(
     second: (@Composable (StoryBeat) -> Unit)?,
     choice: BeatChoice?,
     onView: (String) -> Unit,
+    rematch: (() -> Unit)? = null,
 ) {
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
     val leave = if (lastActions != null) ({ chosen = true }) else onNext
@@ -479,6 +481,10 @@ private fun BeatBar(
                 ) { Text(stringResource(R.string.ceremony_not_now)) }
             }
             second?.invoke(beat)
+            // A lost fight that can be fought again now: the bar offers it, or going on.
+            if (rematch != null && open == null) {
+                OutlinedButton(onClick = onNext) { Text(stringResource(R.string.checkpoint_later)) }
+            }
             if (beat is StoryBeat.Certificate) {
                 val view = stringResource(R.string.certificates_view)
                 OutlinedButton(onClick = { onView(beat.code) }) {
@@ -488,6 +494,10 @@ private fun BeatBar(
             when {
                 open != null -> {
                     Button(onClick = open.onAccept, modifier = main, busy = open.busy) { Text(open.label) }
+                }
+
+                rematch != null -> {
+                    Button(onClick = rematch, modifier = main) { Text(stringResource(R.string.session_block_rematch)) }
                 }
 
                 lastActions != null -> {

@@ -101,4 +101,7 @@
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Devam et</string>
     <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
+    <!-- After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan. -->
+    <!-- After a finished lesson: how many lessons are left before the voice call that ends this part of the plan. -->
+    <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
 </resources>

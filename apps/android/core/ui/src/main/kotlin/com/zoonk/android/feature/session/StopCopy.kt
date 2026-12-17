@@ -94,7 +94,7 @@ fun StopMark(stop: PathStop) {
     when {
         stop.status == StopStatus.Done || stop.status == StopStatus.Known -> DoneMark()
         stop.status == StopStatus.Skipped -> StatusMark(MarkStatus.SkippedBlock)
-        stop.kind == StopKind.Trickster -> Trickster(Modifier.size(rowMarkSize()))
+        stop.kind == StopKind.Trickster -> Trickster(Modifier.size(rowMarkSize()), face = true)
         else -> KindMark(stop.kind.learnKind)
     }
 }

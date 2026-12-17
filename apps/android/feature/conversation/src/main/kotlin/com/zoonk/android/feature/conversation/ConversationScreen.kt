@@ -304,7 +304,6 @@ private fun Conversation(
                                 level = done.reached.level,
                                 energy = done.reached.energy,
                                 missions = done.missionMoment?.storyMissions(id),
-                                week = done.week,
                                 ending = done.ending(),
                             ),
                         )

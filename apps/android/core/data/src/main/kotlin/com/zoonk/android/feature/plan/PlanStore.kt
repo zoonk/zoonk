@@ -34,6 +34,7 @@ import com.zoonk.api.models.PathPlanChangeInput
 import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
+import com.zoonk.api.models.PlanAddition
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanToolChoiceInput
@@ -65,6 +66,13 @@ data class PlanRead(
 enum class PlanShown { Current, Stale, Dropped }
 
 interface PlanApi {
+    /** Brings back one row of the plan's skipped rows, or one lesson of a row. */
+    suspend fun addBack(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        key: String,
+    )
+
     suspend fun plan(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -345,6 +353,12 @@ class LivePlanApi(
         skillId: UUID,
     ) = perform { api.clients(session).learner.createSkillOutlineGeneration(goalId, skillId) }
 
+    override suspend fun addBack(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        key: String,
+    ) = perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }
+
     override suspend fun end(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -406,6 +420,12 @@ class PlanStore(
             is MutationResult.Failed -> throw ApiException(result.error, result.code, result.status, result.details)
             MutationResult.Obsolete -> throw ApiException(ApiError.Unauthorized)
         }
+
+    /** Main's `addBackToPlan`: a skipped row, or one of its lessons, back to its place on the path, and Undo after a skip. */
+    suspend fun addBack(
+        goalId: UUID,
+        key: String,
+    ): MutationResult<Unit> = write(goalId) { api.addBack(it, goalId, key) }
 
     /** Main's `updateGoal` revalidates the learning profile too. */
     suspend fun setStatus(

@@ -3,6 +3,7 @@ package com.zoonk.android.feature.session
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -72,7 +73,7 @@ class UpNextTest {
         answer(LessonReadiness.Status.GENERATING)
         show()
         rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         after(6_000)
 
@@ -87,7 +88,7 @@ class UpNextTest {
         answer(LessonReadiness.Status.NOT_STARTED, LessonReadiness.Status.GENERATING)
         val next = studyNext("first-block")
         show(ShownStop(TODAY_GOAL, next, next.next!!, asked = true, generationId = "run-1"))
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         after(6_000)
         rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
@@ -220,7 +221,7 @@ class UpNextTest {
                 )
             }
         show(ShownStop(TODAY_GOAL, next, next.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         stopped.complete(Unit)
         after(60_000)

@@ -196,7 +196,6 @@
   "plan_more_chapters": "0dcdfc73a7100cb96c66d5552f0bf8aa838541bc1a86a048689c16754d58d9b1",
   "plan_more_lessons": "221275034e30a71a0feef172cbf455e7c967768342044437a86beb840ff8347b",
   "plan_more_tools_later": "d1b13cac7fd4fc9e7a8f3e2eb3b3f894ff0c3e420dc56cdab1cc0112f184575e",
-  "plan_more_units": "178a8a8289be8b6eb6305ea0a4f5019a8ccd657a70e0c09ab53cfda900faefe4",
   "plan_named_month_note": "d1af8fbd01d3c19d89d472c41accb6c5abf717965f15010e8fe1de4ae25014b5",
   "plan_next": "d2b5e34d3a6b251bcb2668020ca3a31857eacfab05a1066ad28bec6108fb5c68",
   "plan_next_keep_going": "bab73bcce3950b2c48b197602a6fa9e8966e368337f963be4ae76c9b1bfed667",
@@ -248,7 +247,6 @@
   "plan_short_mocks": "2c1a41d82bd08fce3d53cb44a9b7521d5a8d8293071d5effe331e1bf8c61e59a",
   "plan_short_mocks_count": "08439a62788930247feca5e8cf7c93c09adf2946dcc62aef41ed0f2134bfcaeb",
   "plan_show_fewer_chapters": "b655475093dccd20a6a3afd8483d6c84d0384d1994b0051718be4e99d67d91fc",
-  "plan_show_fewer_units": "dd3171fcf73f2356db6f67b6dc2b8513fd7e622b61bc91bee62adb5093bda354",
   "plan_skills_you_know": "ad76f28bb48e243af26eff74b72b1e6954928303ffce5a9781ce53c6c92f2b0d",
   "plan_skipped": "fe316707a8b15656b19010f645712b759c973e945514545987131b2e3bfbd23e",
   "plan_skipped_known": "d5cd36804da5aed8dbbd9f04829cdf1862b5d260770184a9187432a3d7a63937",
@@ -289,7 +287,6 @@
   "plan_undo_failed": "67d99e965e47a1494f5c35b55e929057947131b23a8b60c9b8be815a81a30ed9",
   "plan_undo_refused": "dd8ebc9568d60f292420344f90194007944a0dd03a1d245971b99bd73f744401",
   "plan_up_next": "6f52d11e44c0dc2912a95702659458f11c6472bb945ef962d756295042241e81",
-  "plan_up_next_suffix": "c9ff1b7dac18408c2d193e2e29a3909678bec54dd3bae854d6367c6313b28736",
   "plan_updated_sentence": "8a7d4b8a09f09750a56dfe36fc216a3360908f3aa1331c6aa66c934d5dbda158",
   "plan_use_this_date": "f93eb533b4e60161ec1065d7921d0473012591130b89189f8115a6df9c7cf0ce",
   "plan_weekly_challenges": "aa58322e7c1999facc9616ed1458f0f545eb0cddd6f92bd35ce67d75fc7a795d",
@@ -379,7 +376,6 @@
     <string name="plan_done_suffix">, se completó</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, en curso</string>
-    <string name="plan_up_next_suffix">, a continuación</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">Práctica</string>
     <string name="plan_your_path">Tu camino</string>
@@ -419,12 +415,6 @@
         <item quantity="other">%d capítulos más</item>
     </plurals>
     <string name="plan_show_fewer_chapters">Mostrar menos capítulos</string>
-    <plurals name="plan_more_units">
-        <item quantity="one">%d unidad más</item>
-        <item quantity="many">%d unidades más</item>
-        <item quantity="other">%d unidades más</item>
-    </plurals>
-    <string name="plan_show_fewer_units">Mostrar menos unidades</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d de %2$d lección</item>
@@ -829,4 +819,8 @@
     <string name="plan_end_of_plan">Al final de tu plan</string>
     <string name="plan_lessons_added">En tu plan</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
 </resources>

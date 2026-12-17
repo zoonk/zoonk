@@ -9,13 +9,11 @@
   "checkpoint_finishing": "988ae2b2a7048b2305fc1e392d8b8f45a73a77a2c4486302ae2b4511ed590e14",
   "checkpoint_he_won": "2c98e5b219be764945ab3a535a6bcfe826146d677f1f4e9fc4cc0a52b1baa37c",
   "checkpoint_hit": "608e7e1da254f9bf7668e1e2eeb1f79dbfa9ebfbc1742ec968066e42b4c3e936",
-  "checkpoint_lost_right": "544351e1a10b1a66be36e2330a50fe211fda9cf73ab452f07b179d8059ac560e",
   "checkpoint_misses": "9fa8ca29ce55c1692a91529aa85ddb00cabcf08bb7059f234ecd0a13c193b454",
   "checkpoint_misses_value": "131dd4f1c8dc77e0cf6deea69faf0222db45d89bcffad41b95c9118bfee32ae8",
   "checkpoint_more_and_he_wins": "21d87c128d656f3063ac21e8577807d1a51a7ee17222f85adaa37db882804be4",
   "checkpoint_more_to_win": "92a3df70d36dd92c61da4f72e3f7fffd7268efd3357d9e1be764e0dd80c88f3c",
   "checkpoint_no_questions_left": "c427f48de8e5471cd18d5fb1b57bc7a56f9c249981c60670a26cbe27d3f61a53",
-  "checkpoint_not_this_time": "24a1748cc11c102a29d2dc6350d6451ea8cc8ad0db798e312ae1df436adaf32c",
   "checkpoint_prize": "295be0477f69ab0226f959af5635717761474c2d8ed96ab8bfa0921e63ea6948",
   "checkpoint_questions_left": "7b907dc7ec566443ad7425d41620079abb426cebc43442aed971f4b22f5fb0a6",
   "checkpoint_rematch_won": "39b6cd1aa19064e5226e7f06e48ab4ef6d3a4e93afc16ecfe89455f8fba5e230",
@@ -32,7 +30,7 @@
   "checkpoint_you_won": "e6e6e9e5f87cf2cb99de7aa0400c29364ee36f469a53a9d5d77da19931c299c0"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="checkpoint_trickster">Spryciarz</string>
     <string name="checkpoint_weekly">Wyzwanie</string>
     <string name="checkpoint_every_answered">Na wszystkie pytania udzielono odpowiedzi.</string>
@@ -66,7 +64,6 @@
     <string name="checkpoint_removed_detail">Nie było jeszcze żadnej odpowiedzi, więc to wyzwanie nie jest punktowane. Nic nie tracisz.</string>
     <string name="checkpoint_weekly_done">Wyzwanie ukończone</string>
     <string name="checkpoint_beat">Spryciarz pokonany!</string>
-    <string name="checkpoint_not_this_time">Tym razem się nie udało</string>
     <string name="checkpoint_answers">Odpowiedzi</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Zobacz odpowiedzi</string>
@@ -109,11 +106,9 @@
         <item quantity="other">%1$d z %2$d poprawnie</item>
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
-    <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d poprawna odpowiedź</item>
-        <item quantity="few">%d poprawne odpowiedzi</item>
-        <item quantity="many">%d poprawnych odpowiedzi</item>
-        <item quantity="other">%d poprawnej odpowiedzi</item>
-    </plurals>
     <string name="checkpoint_rematch_won">Rewanż wygrany</string>
+    <!-- Title after a quiz duel the learner didn't win against a character called the Trickster. -->
+    <!-- Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as "4" over "right". The number isn't in this text. -->
+    <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
+    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
 </resources>

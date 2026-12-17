@@ -144,10 +144,12 @@ private fun StartActions(
     }
     val title = stopTitle(stop)
     val busy = viewModel.pending == TodayTap.Next
+    val failed = viewModel.failed == TodayTap.Next
     val waiting = skipping || (viewModel.pending != null && !busy)
+    // A long task can be skipped here, and so can any stop that wouldn't start, so nothing holds the learner up.
     TaskActions(
         back =
-            if (stop.canSkip && stop.kind.isLong) {
+            if (stop.canSkip && (stop.kind.isLong || failed)) {
                 {
                     OutlinedButton(onClick = { actions.skip(stop) }, busy = skipping, enabled = viewModel.pending == null) {
                         Text(stringResource(R.string.today_skip))
@@ -166,7 +168,7 @@ private fun StartActions(
         ) {
             val action =
                 when {
-                    stop.needsIntro -> R.string.today_view_test
+                    failed -> R.string.load_failed_try_again
                     stop.status == StopStatus.Active -> R.string.today_continue_session
                     else -> R.string.today_start_session
                 }

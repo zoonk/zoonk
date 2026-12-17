@@ -134,7 +134,7 @@ class GoalStopStoreTest {
         test { stops ->
             stops.prepare(TODAY_GOAL)
             assertEquals(listOf(TODAY_GOAL), api.prepared)
-            assertEquals(GoalNextView.Preparing(writing = true), shownNext())
+            assertEquals(true, (shownNext() as? GoalNextView.Preparing)?.writing)
         }
 
     @Test
