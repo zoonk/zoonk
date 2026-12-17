@@ -5,7 +5,7 @@ import { RowPlay } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon, GraduationCapIcon, LanguagesIcon, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode, createContext, use, useId } from "react";
+import { useId } from "react";
 import {
   ListGroup,
   ListRowButton,
@@ -18,33 +18,13 @@ import {
 } from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
 import { useFormatDuration } from "../_utils/time-format";
+import { useSampleLessonHref, useSampleLessons } from "./sample-lessons-context";
 
 const GOAL_ICON: Readonly<Record<SampleLesson["kind"], LucideIcon>> = {
   exam: GraduationCapIcon,
   language: LanguagesIcon,
   learn: BookOpenIcon,
 };
-
-type SampleLessonsValue = {
-  /** Opens a lesson on a page that knows where it was opened from, so its end leads back there. */
-  hrefOf: (lessonId: string) => string;
-  lessons: readonly SampleLesson[];
-};
-
-const SampleLessonsContext = createContext<SampleLessonsValue | null>(null);
-
-export function SampleLessonsProvider({
-  children,
-  ...value
-}: SampleLessonsValue & { children: ReactNode }) {
-  return <SampleLessonsContext value={value}>{children}</SampleLessonsContext>;
-}
-
-/** `except` is the language the learner already asked to learn: their own lesson 1 is coming. */
-export function useSampleLessons(except?: string | null): readonly SampleLesson[] {
-  const lessons = use(SampleLessonsContext)?.lessons ?? [];
-  return except ? lessons.filter(({ course }) => course.targetLanguage !== except) : lessons;
-}
 
 /** "Try a lesson" names the same thing everywhere: a title, a row and a screen. */
 export function useTryLessonWords(): string {
@@ -89,7 +69,7 @@ export function SampleLessonRows({
   labelledBy: string;
   onPlay?: PlaySampleLesson;
 }) {
-  const hrefOf = use(SampleLessonsContext)?.hrefOf ?? String;
+  const hrefOf = useSampleLessonHref() ?? String;
   const lessons = useSampleLessons(except);
 
   return (

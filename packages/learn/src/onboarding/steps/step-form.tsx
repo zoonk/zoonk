@@ -14,12 +14,8 @@ import {
   OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding-frame";
-import {
-  QuestionTouchProvider,
-  QuestionWaitActions,
-  QuestionWaitStrip,
-  useQuestionWaitKind,
-} from "../question-wait";
+import { QuestionTouchProvider } from "../question-touch";
+import { QuestionWaitActions, QuestionWaitStrip, useQuestionWaitKind } from "../question-wait";
 
 /**
  * One of the question's own controls, as opposed to its words. A click on it counts however it came:

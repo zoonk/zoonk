@@ -5,7 +5,7 @@ import {
 } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { SampleLessonsProvider } from "@zoonk/learn/sample-lessons/sample-lessons";
+import { SampleLessonsProvider } from "@zoonk/learn/sample-lessons/sample-lessons-context";
 import { type LessonReadiness } from "@zoonk/learn/session/session-types";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { createContext, use } from "react";
