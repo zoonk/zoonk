@@ -12,7 +12,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { currentVisit } from "@zoonk/utils/page-visit";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
 
@@ -147,11 +147,6 @@ export function useBuddyConversations({
   const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
   const startAnother = () => setBlankId(crypto.randomUUID());
 
-  // The blank one was sent and the URL names it now, so the next blank page starts another.
-  if (named === blankId) {
-    startAnother();
-  }
-
   const latest = asked[0];
   const askedSinceRead = latest && Date.parse(latest.lastAskedAt) > readAt;
   const currentId = askedSinceRead ? latest.id : (read?.currentId ?? null);
@@ -190,13 +185,14 @@ export function useBuddyConversations({
       return;
     }
 
-    // A blank one the learner already left, for another conversation or another tab, has no page to
-    // rename, only its id to retire.
-    if (BLANK_PAGE.test(globalThis.location.pathname)) {
-      nameConversationInUrl(conversationId);
-    } else {
+    // Retire the id with the URL change, even if a tap takes us past that address before it renders.
+    startTransition(() => {
+      if (BLANK_PAGE.test(globalThis.location.pathname)) {
+        nameConversationInUrl(conversationId);
+      }
+
       startAnother();
-    }
+    });
   };
 
   if (!read) {
