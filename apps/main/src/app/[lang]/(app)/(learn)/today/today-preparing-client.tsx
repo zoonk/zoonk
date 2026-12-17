@@ -37,7 +37,7 @@ export function TodayPreparingClient({
     restart: () => retryGenerationAction(goalId),
   });
 
-  const lessonOne = useFirstLesson({
+  const lesson = useFirstLesson({
     generation,
     onRead: setRead,
     read,
@@ -48,10 +48,10 @@ export function TodayPreparingClient({
     <TryLessons lessons={sampleLessons} origin={{ goalId }}>
       <TodayPreparing
         {...preparing}
-        firstLesson={lessonOne}
+        firstLesson={lesson.firstLesson}
         lessonHref={(lessonId) => `/learn/${lessonId}`}
         onRefresh={refresh}
-        run={generation}
+        run={lesson.run ?? generation}
       />
     </TryLessons>
   );

@@ -153,7 +153,7 @@ export function StepsFlow({
   const { setState, state } = queue;
   const { view } = state;
 
-  const firstLesson = useFirstLesson({
+  const { firstLesson, run: followed } = useFirstLesson({
     generation,
     onRead: ({ firstLesson: read, generationId }) =>
       setState((current) =>
@@ -165,7 +165,7 @@ export function StepsFlow({
     readFirstLesson: actions.readFirstLesson,
   });
 
-  const behind = useQuestionWait({ firstLesson, generation, routes, state, tailor });
+  const behind = useQuestionWait({ firstLesson, generation: followed, routes, state, tailor });
 
   const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
 

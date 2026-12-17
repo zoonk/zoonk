@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { usePoll } from "../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { type OnboardingActions } from "./onboarding-actions";
-import { getFirstLesson, getUnreadLesson, isRunStopped } from "./steps/wait-run";
+import { getFirstLesson, getUnreadLesson, getWaitRun, isRunStopped } from "./steps/wait-run";
 
 export type FirstLessonRead = {
   firstLesson: OnboardingFirstLesson | null;
@@ -16,7 +16,8 @@ export type FirstLessonRead = {
 /**
  * The goal says which lesson is lesson 1, and the run's stream when it's ready. A lesson the stream
  * names that the goal didn't is read again, and once the stream is over the goal is asked until
- * lesson 1 is ready.
+ * lesson 1 is ready. Reads that keep failing stop `run` as a lost connection, so its Reconnect reads
+ * again without starting the run over.
  */
 export function useFirstLesson({
   generation,
@@ -27,7 +28,7 @@ export function useFirstLesson({
   generation: GenerationRun | null;
   onRead: (read: FirstLessonRead) => void;
   read: FirstLessonRead;
-}): GenerationFirstLesson | null {
+}): { firstLesson: GenerationFirstLesson | null; run: GenerationRun | null } {
   const { generationId, goalId } = read;
 
   const firstLesson = getFirstLesson({
@@ -54,7 +55,7 @@ export function useFirstLesson({
 
   const waits = streamOver && (!firstLesson || firstLesson.status === "writing");
 
-  usePoll({
+  const poll = usePoll({
     active: visible && ((unread !== null && unread !== readFor) || waits),
     intervalMs: 3000,
     key: `${goalId}:${followed}:${unread}`,
@@ -68,5 +69,5 @@ export function useFirstLesson({
     },
   });
 
-  return firstLesson;
+  return { firstLesson, run: generation && getWaitRun({ poll, run: generation }) };
 }
