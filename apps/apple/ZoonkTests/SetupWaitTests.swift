@@ -65,4 +65,19 @@ final class SetupWaitTests: XCTestCase {
       wait(lesson(.ready), plan: ready, stop: .connection), .lessonReady(lesson(.ready)))
     XCTAssertEqual(wait(lesson(.done), plan: ready, stop: .connection), .planReady)
   }
+
+  /// Main's plan wait says each ready thing that arrives while it's open: a screen reader user who
+  /// heard lesson 1 was ready still learns the plan is, and nothing is said for what was already there.
+  func testThePlansWaitSaysWhatTurnsReadyWhileItsOpen() {
+    let firstLesson = lesson(.ready)
+    let writing = wait(lesson(.writing))
+
+    XCTAssertEqual(wait(firstLesson).readyNews(opened: writing), .lessonOne)
+    XCTAssertEqual(SetupWait.planReady.readyNews(opened: writing), .plan)
+    XCTAssertEqual(SetupWait.planReady.readyNews(opened: .lessonReady(firstLesson)), .plan)
+    XCTAssertNil(wait(firstLesson).readyNews(opened: .lessonReady(firstLesson)))
+    XCTAssertNil(SetupWait.planReady.readyNews(opened: .planReady))
+    XCTAssertNil(writing.readyNews(opened: .lesson(.preparing)))
+    XCTAssertNil(SetupWait.stopped(.connection).readyNews(opened: writing))
+  }
 }

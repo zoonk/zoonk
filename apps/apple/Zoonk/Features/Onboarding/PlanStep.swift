@@ -147,10 +147,10 @@ private struct PlanWaitView: View {
     .onAppear {
       if self.opened == nil { self.opened = wait }
     }
-    .onChange(of: Self.isReady(wait)) { _, isReady in
-      guard isReady else { return }
+    .onChange(of: wait.readyNews(opened: opened)) { _, news in
+      guard let news else { return }
       arrivedAt = .now
-      announcePolitely(String(localized: Self.isLessonReady(wait) ? Self.lessonReady : .planReady))
+      announcePolitely(String(localized: news == .lessonOne ? Self.lessonReady : .planReady))
     }
     .measuresWait(
       surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
