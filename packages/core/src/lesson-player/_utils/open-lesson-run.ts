@@ -137,7 +137,6 @@ export async function reopenRunClock({
   claim: StartClaim;
   /** The goal this start is for, which it starts when the lesson is that goal's lesson 1. */
   goalId?: string | null;
-  /** Whether the run, as it is now, is where this start asked for it. */
   isPlaced?: (run: LearningEvent) => boolean;
   lessonId: string;
   now?: Date;
