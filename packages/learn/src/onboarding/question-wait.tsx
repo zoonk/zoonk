@@ -153,7 +153,7 @@ export function QuestionWaitLessons({ subject, value }: { subject: string; value
             wait={wait}
           />
         }
-        subject={subject}
+        title={subject}
       >
         {null}
       </WaitLessons>

@@ -151,7 +151,7 @@ export function PlanWait({ wait, ...props }: PlanWaitProps) {
       {opened === "lessonReady" ? (
         own
       ) : (
-        <WaitLessons strip={strip} subject={subject}>
+        <WaitLessons strip={strip} title={subject}>
           {own}
         </WaitLessons>
       )}
