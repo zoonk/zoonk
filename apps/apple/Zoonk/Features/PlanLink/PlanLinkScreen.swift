@@ -100,8 +100,8 @@ struct PlanLinkScreen: View {
         title(outline),
         chip: Chip(
           Text(
-            "Shared with you", tableName: "PlanLink",
-            comment: "Chip over a study plan someone shared with the learner")),
+            "Shared plan", tableName: "PlanLink",
+            comment: "Over the title of a study plan someone else shared with the reader.")),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
       if outline.estimatedMinutes != 0 {
@@ -212,7 +212,9 @@ struct PlanLinkScreen: View {
         stages: outline.stages, showsLessonCounts: outline.estimatedMinutes == nil)
     } header: {
       SectionTitle(
-        Text("A study plan", tableName: "PlanLink", comment: "Header over a shared plan's phases")
+        Text(
+          "What’s in it", tableName: "PlanLink",
+          comment: "Over a shared plan's numbered stages and the topics each one holds")
       )
     }
   }

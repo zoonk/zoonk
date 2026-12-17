@@ -27,10 +27,9 @@ struct StopsLine: View {
     }
   }
 
-  /// How the next stop stands: ready to start, still being written, failed to open, closed by a
-  /// limit, or a stop of another day (`later`), drawn in neutral.
+  /// How the next stop stands: ready to start, or still being written.
   enum NextState {
-    case ready, waiting, failed, locked, later
+    case ready, waiting
   }
 
   enum Size {
@@ -268,50 +267,17 @@ private struct NextStopMark: View {
   @ViewBuilder
   private var mark: some View {
     switch state {
-    case .ready, .later:
+    case .ready:
       Image(systemName: kind.systemImage)
     case .waiting:
       ProgressView()
         .controlSize(.large)
         .tint(ink)
-    case .failed:
-      Image(systemName: "exclamationmark.circle")
-    case .locked:
-      Image(systemName: "lock")
     }
   }
 
-  private var isNeutral: Bool { state == .locked || state == .later }
-
-  private var ink: Color {
-    switch state {
-    case .failed: .warningText
-    case .locked, .later: Color(.foreground)
-    case .ready, .waiting: .successText
-    }
-  }
-
-  private var fill: Color {
-    switch state {
-    case .failed: Color.warning.opacity(0.12)
-    case .locked, .later: Color.surface3.opacity(0.4)
-    case .ready, .waiting: Color.success.opacity(0.1)
-    }
-  }
-
-  private var ring: Color {
-    switch state {
-    case .failed: .warning
-    case .locked, .later: .border
-    case .ready, .waiting: .success
-    }
-  }
-
-  private var halo: Color {
-    switch state {
-    case .failed: Color.warning.opacity(0.18)
-    case .locked, .later: Color(.foreground).opacity(0.05)
-    case .ready, .waiting: Color.success.opacity(0.15)
-    }
-  }
+  private var ink: Color { .successText }
+  private var fill: Color { Color.success.opacity(0.1) }
+  private var ring: Color { .success }
+  private var halo: Color { Color.success.opacity(0.15) }
 }

@@ -27,7 +27,7 @@ struct UpNextLine: View {
       arrives: arrives
     )
     .accessibilityValue(
-      Text(verbatim: state != .locked && stop?.displayTitle != kind ? kind ?? "" : ""))
+      Text(verbatim: stop?.displayTitle != kind ? kind ?? "" : ""))
   }
 }
 
