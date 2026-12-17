@@ -181,7 +181,7 @@ test.describe("Essays API", () => {
     ]);
 
     try {
-      const { blockId, essay, itemId, path, prompt, sessionId } = await createEssayBlock(
+      const { blockId, essay, goalId, itemId, path, prompt, sessionId } = await createEssayBlock(
         learner.userId,
       );
 
@@ -215,6 +215,7 @@ test.describe("Essays API", () => {
         context: essay.context,
         draft: null,
         drafts: [],
+        goalId,
         gradesLeft: DAILY_EXTRA_WRITES - 1,
         itemId,
         pacing: { minutes: MINUTES, source: "practice" },
