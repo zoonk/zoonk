@@ -39,6 +39,6 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 
 ## Endings
 
-- **Lesson 1** ends as any lesson does, and "See plan" opens the plan with no question in front of it. A ready plan is the reward, so "See plan" ends the story; only a plan being built gets a "What's next" screen.
+- **Lesson 1** ends as any lesson does, and "See plan" opens the plan with no question in front of it. "See plan" ends the story, ready plan or not: the plan's page shows which.
 - **A lesson tried where a goal is typed** ends with the course it's part of, "Build my plan" and "Learn something else".
 - **A lesson tried in a wait** ends with the learner's own lesson under their goal's chip: ready, with "Start", or its strip, with "Continue". It changes in place if lesson 1 becomes ready meanwhile, and the other course isn't offered.

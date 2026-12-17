@@ -78,77 +78,45 @@ describe("a lesson's end", () => {
     expect(page.getByText("Back to chapter", { exact: true }).elements()).toHaveLength(0);
   });
 
-  it("leads a goal's first lesson to the plan the learner hasn't seen yet", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const local = localAdapters(lesson);
+  it.each([true, false])(
+    "ends a goal's first lesson on See plan, the plan ready: %s",
+    async (planReady) => {
+      const lesson = buildLesson([teachingStep("check")]);
+      const local = localAdapters(lesson);
 
-    const planReveal = {
-      goalId: "goal-1",
-      goalTitle: "Identify birds by their songs",
-      planReady: true,
-    };
+      const planReveal = {
+        goalId: "goal-1",
+        goalTitle: "Identify birds by their songs",
+        planReady,
+      };
 
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, {
-        completeLesson: async (input) => {
-          const outcome = await local.completeLesson(input);
+      renderLessonPlayer({
+        adapters: buildAdapters(lesson, {
+          completeLesson: async (input) => {
+            const outcome = await local.completeLesson(input);
 
-          return outcome.status === "completed"
-            ? { ...outcome, completion: { ...outcome.completion, planReveal } }
-            : outcome;
-        },
-        startLesson: async () => startedRun({ replay: false }),
-      }),
-      lesson,
-      routes: ROUTES,
-    });
+            return outcome.status === "completed"
+              ? { ...outcome, completion: { ...outcome.completion, planReveal } }
+              : outcome;
+          },
+          startLesson: async () => startedRun({ replay: false }),
+        }),
+        lesson,
+        routes: ROUTES,
+      });
 
-    await finishLesson();
+      await finishLesson();
 
-    // The ready plan is the reward itself: the story's last screen opens it, with no screen saying so.
-    await expect
-      .element(page.getByRole("link", { name: "See plan" }))
-      .toHaveAttribute("href", "/start/goal-1");
+      // The plan's own page shows it ready or being built, so no screen of the story says so.
+      await expect
+        .element(page.getByRole("link", { name: "See plan" }))
+        .toHaveAttribute("href", "/start/goal-1");
 
-    expect(page.getByText("Your plan is ready").elements()).toHaveLength(0);
-    expect(page.getByRole("link", { name: /^Next lesson/u }).elements()).toHaveLength(0);
-    expect(page.getByRole("link", { name: "Back to chapter" }).elements()).toHaveLength(0);
-  });
-
-  it("shows a plan still being built on its own last screen", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const local = localAdapters(lesson);
-
-    const planReveal = {
-      goalId: "goal-1",
-      goalTitle: "Identify birds by their songs",
-      planReady: false,
-    };
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, {
-        completeLesson: async (input) => {
-          const outcome = await local.completeLesson(input);
-
-          return outcome.status === "completed"
-            ? { ...outcome, completion: { ...outcome.completion, planReveal } }
-            : outcome;
-        },
-        startLesson: async () => startedRun({ replay: false }),
-      }),
-      lesson,
-      routes: ROUTES,
-    });
-
-    await finishLesson();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("Building your plan")).toBeVisible();
-
-    await expect
-      .element(page.getByRole("link", { name: "See plan" }))
-      .toHaveAttribute("href", "/start/goal-1");
-  });
+      expect(page.getByText(/Your plan is ready|Building your plan/u).elements()).toHaveLength(0);
+      expect(page.getByRole("link", { name: /^Next lesson/u }).elements()).toHaveLength(0);
+      expect(page.getByRole("link", { name: "Back to chapter" }).elements()).toHaveLength(0);
+    },
+  );
 
   it("goes back to the lesson's result after Not now on its only offer", async () => {
     const lesson = buildLesson([teachingStep("check")]);
