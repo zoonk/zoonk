@@ -17,6 +17,8 @@ For each task the documents tie to some of the exam's subjects, return its `task
 - When they are on the candidate's own option of a choice, the choice's name, never one option: each candidate answers on the option they took.
 - When only the candidates of some options sit the task, such as a notice that gives one discursive test to some specialties and another to the rest, each of those options' names, so the other options' candidates never get it.
 
+When the documents tie a task to subjects in more than one place, the plan of the paper wins, such as a specification's table that gives each task the code of the part of the content it checks: a table that matches tasks to a school curriculum lists every subject where the task's skill is taught, not the ones its questions are on.
+
 `document` is the number of the document that ties them, and `passage` copies the sentence that does, exactly as written (same words, accents, numbers and punctuation, at most 300 characters). A later check drops a link its passage doesn't state.
 
 Leave out a task the documents don't tie to subjects. Never guess a link from the task's or its test's name, from what the subjects cover, or from what boards usually do. Return an empty list when the documents tie no task to subjects.

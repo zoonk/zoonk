@@ -95,6 +95,19 @@ const DISCIPLINES_NOTICE = `TRIBUNAL REGIONAL DE SERRA CLARA – EDITAL Nº 2/20
 6.2 A primeira questão versará sobre Direito Constitucional e a segunda, sobre Direito Administrativo.
 7.1 A prova objetiva abordará Língua Portuguesa, Direito Constitucional, Direito Administrativo e Noções de Informática.`;
 
+/**
+ * The specification's plan codes each written task to one section of the codifier, while the
+ * codifier's table of the school program lists every section a task's skill is taught in.
+ */
+const EGE_PHYSICS_TASKS = [
+  "Решать качественные задачи, использующие типовые учебные ситуации с явно заданными физическими моделями",
+  "Решать расчётные практико-ориентированные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики",
+  "Решать расчётные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики",
+  "Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики",
+  "Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики",
+  "Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики, обосновывая выбор физической модели для решения задачи",
+];
+
 export const TEST_CASES: TaskSubjectsCase[] = [
   {
     expected: { "2.1": CGU_COMPLEMENTARY_SUBJECTS, "2.2": CGU_SPECIALTIES },
@@ -185,6 +198,38 @@ export const TEST_CASES: TaskSubjectsCase[] = [
           section: "(P4) Discursiva",
         },
       ],
+    },
+  },
+  {
+    expected: {
+      "2.1": ["Электродинамика"],
+      "2.2": ["Механика"],
+      "2.3": ["Молекулярная физика"],
+      "2.4": ["Молекулярная физика"],
+      "2.5": ["Электродинамика"],
+      "2.6": ["Механика"],
+    },
+    id: "ege-physics-2027-plan-over-curriculum",
+    language: "ru",
+    userInput: {
+      documents: [
+        {
+          title: "ЕГЭ 2027, физика: кодификатор, спецификация и демонстрационный вариант",
+          url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
+        },
+      ],
+      exam: "ЕГЭ, Физика",
+      subjects: [
+        { name: "Механика" },
+        { name: "Молекулярная физика" },
+        { name: "Электродинамика" },
+        { name: "Квантовая физика" },
+      ],
+      tasks: EGE_PHYSICS_TASKS.map((description, index) => ({
+        description,
+        id: `2.${index + 1}`,
+        section: "Экзаменационная работа",
+      })),
     },
   },
   {
