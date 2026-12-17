@@ -124,8 +124,9 @@ struct PlacementTestFlow: View {
   }
 
   private var testContent: some View {
+    // A test the learner already started opens once its questions are written.
     WaitHold(
-      isReady: !phase.isWaiting,
+      isReady: !phase.isWaiting, holds: opening != .start,
       announcement: PlacementWaitScreen.questionsReady
     ) { stage in
       switch stage {
