@@ -168,6 +168,7 @@ export default async function Demo({ params }: Props) {
         "The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.",
       message: "What we understood from your file",
     }),
+    writingCriterion: page.name,
   };
 
   return (
