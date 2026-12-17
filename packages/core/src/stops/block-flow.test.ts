@@ -4,6 +4,7 @@ import { choiceItemContent, itemFixture, itemSetFixture } from "@zoonk/testing/f
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { changeGoalPath } from "../plans/change-goal-plan";
+import { dueSkillFixture } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlock } from "../sessions/get-study-block";
@@ -197,6 +198,43 @@ describe("a block's closing practice", () => {
     );
 
     expect(story.status === "ready" && story.story.beats.at(-1)).toStrictEqual(finished);
+  });
+
+  it("is named by the chapter it closes, not by a review it opens with", async () => {
+    setClock();
+
+    const { goal, items, skills } = await pathGoalFixture({
+      chapters: [
+        { lessons: 3, title: "What you own when you buy a share" },
+        { lessons: 3, title: "When ownership is diluted" },
+        { lessons: 3, title: "How trading works" },
+      ],
+    });
+
+    const practice = pick(
+      items.filter(({ kind }) => kind === "practice"),
+      1,
+    );
+
+    await settleItems({
+      ids: items.flatMap(({ id, position }) => (position < practice.position ? [id] : [])),
+    });
+
+    await dueSkillFixture({ skillId: pick(skills, 0).id, userId: goal.userId });
+
+    const { nextKey } = await readNext(goal.id);
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
+
+    const read =
+      opening.kind === "session" && opening.blockId
+        ? await getStudyBlock({ blockId: opening.blockId, sessionId: opening.sessionId })
+        : null;
+
+    expect(read?.status === "ready" && read.detail.block).toMatchObject({
+      capsules: [{ title: expect.not.stringMatching("When ownership is diluted") }],
+      kind: "practice",
+      title: "When ownership is diluted",
+    });
   });
 
   it("asks the lessons' own questions moments after they were answered when there are no others", async () => {

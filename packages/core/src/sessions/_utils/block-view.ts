@@ -266,7 +266,7 @@ export function toBlockView({
     }),
     status: block.status,
     subject,
-    title: payload.title ?? payload.capsules[0]?.title ?? null,
+    title: payload.title,
     topics: payload.topics,
     ...getWritingFields({ answeredAttemptIds, block, payload, savedWritingTasks, writingTasks }),
   };

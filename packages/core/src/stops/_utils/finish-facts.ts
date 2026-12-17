@@ -6,7 +6,6 @@ import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
 import {
-  type PathBlock,
   getCloserKind,
   isPathFinished,
   listPathStages,
@@ -15,6 +14,7 @@ import {
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type StoryFacts } from "../../sessions/story-facts";
 import { type StopKind } from "../goal-next-contract";
+import { loadBlockTitle } from "./block-title";
 import { type BlockPlace, findBlockPlace, findCurrentBlock, listBlockItems } from "./current-block";
 import { type PathFacts, loadPathFacts } from "./path-facts";
 import { listSecondTakesOwed } from "./returning-lesson";
@@ -54,25 +54,6 @@ async function sumBrainPower({
   `;
 
   return row?.total ?? 0;
-}
-
-async function loadTitle({
-  block: { lessons },
-  facts,
-  tx,
-}: {
-  block: PathBlock<PathItem>;
-  facts: PathFacts;
-  tx: TransactionClient;
-}): Promise<string | null> {
-  const first = lessons.find((item) => item.status !== "skipped") ?? lessons[0];
-
-  const chapter = first?.chapterId
-    ? await tx.chapter.findUnique({ select: { title: true }, where: { id: first.chapterId } })
-    : null;
-
-  const topic = facts.graph.skills.find((skill) => skill.skillId === first?.skillId);
-  return chapter?.title ?? topic?.name ?? first?.title ?? null;
 }
 
 function countStudiedLessons(items: readonly PathItem[]): number {
@@ -142,7 +123,7 @@ async function toBlockBeat({
         ? []
         : [{ kind: toStopKind({ facts, item: row }), status: OVER[row.status] }],
     ),
-    title: await loadTitle({ block: place.block, facts, tx }),
+    title: await loadBlockTitle({ client: tx, facts, lessons: place.block.lessons }),
   };
 }
 
@@ -150,7 +131,7 @@ async function toWonStage({ facts, goal, place: { stage }, tx }: Ended) {
   const stages = listPathStages(facts.items).filter((other) => other.number !== null);
   const next = stages.find((_, index) => stages[index - 1]?.id === stage.id);
   const open = next?.blocks.find(({ lessons }) => lessons.some((item) => item.status === "todo"));
-  const title = open && (await loadTitle({ block: open, facts, tx }));
+  const title = open && (await loadBlockTitle({ client: tx, facts, lessons: open.lessons }));
 
   return {
     brainPower: await sumBrainPower({ goalId: goal.id, items: stage.items, tx }),
