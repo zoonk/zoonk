@@ -63,6 +63,11 @@ final class AnswerDiffTests: XCTestCase {
       VerdictDiff.spaced([wrong("as pessoa"), right("às pessoas")]).map(\.text),
       ["as\(nbsp)pessoa", nbsp, "às\(nbsp)pessoas"])
 
+    for pair in [("vire-se", "vire-te já"), ("食べるました", "食べました")] {
+      let held = VerdictDiff.spaced([wrong(pair.0), right(pair.1)]).map(\.text).joined()
+      XCTAssertEqual(LineBreaks.pieces(of: held), [held])
+    }
+
     let long = String(repeating: "a ", count: 12)
     XCTAssertEqual(
       VerdictDiff.spaced([wrong(long), right(long)]).map(\.text), [long, " ", long])

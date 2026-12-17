@@ -388,6 +388,7 @@ struct VerdictBarAnswer: View {
     .foregroundStyle(Color(.foreground))
     .lineLimit(isDiff ? nil : 3)
     .fixedSize(horizontal: false, vertical: true)
+    .wholeWords(of: text, in: .verdictAnswer)
     .padding(.top, 12)
     .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
   }

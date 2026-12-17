@@ -37,7 +37,7 @@ public enum VerdictDiff {
     return parts.indices.flatMap { index -> [Part] in
       let part =
         short.contains(index)
-        ? Part(kind: parts[index].kind, text: parts[index].text.replacing(" ", with: "\u{00A0}"))
+        ? Part(kind: parts[index].kind, text: LineBreaks.held(parts[index].text))
         : parts[index]
       let next = index + 1 < parts.count ? parts[index + 1] : nil
 
