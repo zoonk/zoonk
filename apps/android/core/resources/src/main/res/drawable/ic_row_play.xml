@@ -1,9 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="7.333dp"
-    android:height="9.333dp"
+    android:width="11dp"
+    android:height="14dp"
     android:viewportWidth="440"
     android:viewportHeight="560">
-  <!-- Material Symbols' play_arrow cut to its ink (320 to 760 by 200 to 760 of 960) at the chevron's scale, so it ends a row in the chevron's slot. Play never mirrors. -->
+  <!-- Material Symbols' play_arrow cut to its ink (320 to 760 by 200 to 760 of 960) at its own 24dp size, so its ink is main's play mark's and its hollow reads as one. Play never mirrors. -->
   <group android:translateX="-320" android:translateY="-200">
     <path
         android:fillColor="@android:color/black"
