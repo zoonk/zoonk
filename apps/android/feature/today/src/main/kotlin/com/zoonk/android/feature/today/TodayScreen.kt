@@ -3,6 +3,7 @@ package com.zoonk.android.feature.today
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -120,6 +121,7 @@ import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
+import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMoment
@@ -807,30 +809,37 @@ internal fun TodayPage(
 ) {
     val noteRoom = rememberBarNoteRoom()
     BeforeFold { beforeFold ->
-        Column(beforeFold.fillMaxSize().padding(padding)) {
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .barNoteViewport(noteRoom)
-                        .verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
+        // Where the day's page has its aside beside it, its column starts on the pane's edge: so does this one, so the
+        // title and content keep the search field's edge from state to state.
+        BoxWithConstraints(beforeFold.fillMaxSize().padding(padding)) {
+            val atStart = supportingPaneBeside(maxWidth)
+            Column(Modifier.fillMaxSize()) {
+                Box(
                     modifier =
                         Modifier
-                            .widthIn(max = PAGE_WIDTH)
+                            .weight(1f)
                             .fillMaxWidth()
-                            .padding(pagePadding())
-                            .padding(bottom = noteRoom.height),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                            .barNoteViewport(noteRoom)
+                            .verticalScroll(rememberScrollState()),
+                    contentAlignment = if (atStart) Alignment.TopStart else Alignment.TopCenter,
                 ) {
-                    content()
-                    BarNoteInPage(noteRoom)
+                    Column(
+                        modifier =
+                            Modifier
+                                .widthIn(max = PAGE_WIDTH)
+                                .fillMaxWidth()
+                                .padding(pagePadding())
+                                .padding(bottom = noteRoom.height),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        content()
+                        BarNoteInPage(noteRoom)
+                    }
+                }
+                if (bottomBar != null) {
+                    BottomBar(note = note, columnWidth = PAGE_WIDTH, columnAtStart = atStart, noteRoom = noteRoom, content = bottomBar)
                 }
             }
-            if (bottomBar != null) BottomBar(note = note, columnWidth = PAGE_WIDTH, noteRoom = noteRoom, content = bottomBar)
         }
     }
 }
