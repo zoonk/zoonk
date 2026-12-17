@@ -149,10 +149,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     const original = page.url();
 
-    // The menu's "New goal" link loads the empty goal box that Back must not show.
-    const menu = page.getByRole("button", { name: /Switch goal/u });
-
-    await expect(menu).toBeVisible();
+    // The menu's "New goal" link loads the empty goal box that Back must not show. The sidebar's
+    // link may have loaded it while the learner had no goal; a reload clears what the router holds.
+    await page.reload();
 
     const emptyStart = page.waitForResponse(
       (response) =>
@@ -160,7 +159,7 @@ test.describe("Onboarding from a typed goal", () => {
         response.request().headers()["next-router-prefetch"] === "2",
     );
 
-    await menu.click();
+    await page.getByRole("button", { name: /Switch goal/u }).click();
     const loaded = await emptyStart;
     await loaded.finished();
     await page.keyboard.press("Escape");

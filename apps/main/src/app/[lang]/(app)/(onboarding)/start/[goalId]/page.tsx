@@ -136,7 +136,7 @@ async function StepsContent({ params, searchParams }: Props) {
 
   const [initialPlan, sampleLessons] = await Promise.all([
     opensOnPlan ? readRevealedPlan(goalId) : null,
-    listGoalSampleLessons(onboarding.goal),
+    listGoalSampleLessons(goalId),
   ]);
 
   return (

@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { getLessonGenerationStates } from "../library/generation/lesson-generation-state";
 import { type PathItem } from "../plans/path/path-items";
 import { cutSet, isLearnItem, withoutCut } from "../sets/_utils/cut-set";
-import { planNextSet } from "../sets/_utils/planned-set";
+import { cutNextLessons, planNextSet } from "../sets/_utils/planned-set";
 import { type SetFacts, loadSetFacts } from "../sets/_utils/set-facts";
 import { loadWindowChallenges } from "./_utils/window-challenges";
 import { getLearnerTier } from "./learner-lookahead";
@@ -31,20 +31,24 @@ type Ahead = {
   unoutlinedSkillIds: string[];
 };
 
-/** The open set's lessons left to do, or the lessons of the set the goal opens next. */
+/**
+ * The open set's lessons left to do, or the lessons of the set the goal opens next, in the order the
+ * learner meets them, which can differ from the path's.
+ */
 function listOpenLessons(facts: SetFacts): PathItem[] {
-  const keys = facts.openSet
-    ? facts.openSet.stops.flatMap((stop) =>
-        stop.kind === "lesson" && stop.status === "todo" ? [stop.key] : [],
-      )
-    : null;
-
-  if (keys) {
-    return facts.items.filter((item) => keys.includes(item.key));
+  if (facts.openSet) {
+    return facts.openSet.stops.flatMap((stop) =>
+      stop.kind === "lesson" && stop.status === "todo"
+        ? facts.items.filter((item) => item.key === stop.key)
+        : [],
+    );
   }
 
-  const cut = cutSet({ items: facts.items, prerequisites: facts.prerequisites });
-  return cut.status === "cut" ? cut.cut.lessons : [];
+  const cut = cutNextLessons(facts);
+
+  return cut.status === "cut"
+    ? cut.cut.lessons.filter((lesson) => lesson.key !== facts.finishedFirstKey)
+    : [];
 }
 
 function findUnoutlinedSkill(items: readonly PathItem[]): string[] {

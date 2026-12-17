@@ -16,6 +16,7 @@ import { PublicTopBar, SiteHomeLink } from "@/components/public/public-top-bar";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { PublicVisitorActions } from "@/components/public/public-visitor-actions";
 import { SiteClosing } from "@/components/public/site-closing";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { getPathname } from "@/i18n/navigation";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
@@ -103,7 +104,7 @@ export default async function HomePage() {
           />
 
           <p className="st-note st-hero-note" id={NOTE_ID}>
-            {t("Start free, no account needed.")}
+            <StartFreeNote />
           </p>
 
           <HomeLessons />

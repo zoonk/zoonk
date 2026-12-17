@@ -1,27 +1,17 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { listGoalSampleLessons as listOwnGoalSampleLessons } from "@zoonk/core/catalog/goal-sample-lessons";
 import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
 import { listSampleLessons } from "@zoonk/core/catalog/sample-lessons";
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 
 export async function listPageSampleLessons(): Promise<SampleLesson[]> {
   return listSampleLessons({ language: await getAppLocale() });
 }
 
-type WaitingGoal = Pick<GoalPathView, "primaryCourseId" | "targetLanguage">;
-
-export async function listGoalSampleLessons({
-  primaryCourseId,
-  targetLanguage,
-}: WaitingGoal): Promise<SampleLesson[]> {
-  const lessons = await listPageSampleLessons();
-
-  return lessons.filter(
-    ({ course }) =>
-      course.id !== primaryCourseId &&
-      (course.targetLanguage === null || course.targetLanguage !== targetLanguage),
-  );
+export async function listGoalSampleLessons(goalId: string): Promise<SampleLesson[]> {
+  const result = await listOwnGoalSampleLessons({ goalId, language: await getAppLocale() });
+  return result.status === "ready" ? result.lessons : [];
 }
 
 export async function listFirstLessonSampleLessons({
@@ -34,6 +24,6 @@ export async function listFirstLessonSampleLessons({
   const result = goalId ? await getPathOnboarding({ goalId }) : null;
 
   return result?.status === "ready" && result.onboarding.firstLesson?.id === lessonId
-    ? listGoalSampleLessons(result.onboarding.goal)
+    ? listGoalSampleLessons(result.onboarding.goal.id)
     : [];
 }

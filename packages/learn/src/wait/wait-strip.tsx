@@ -12,6 +12,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { cn } from "@zoonk/ui/lib/utils";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { BookOpenIcon, CircleAlertIcon, PlayIcon, WifiOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
@@ -20,9 +21,12 @@ import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
 import { useFormatDuration } from "../_utils/time-format";
 import { type PressGuard } from "../_utils/use-press-guard";
-import { type GenerationFailure } from "../generation/generation-run";
+import { type GenerationKind, getGenerationSeconds } from "../generation/generation-kinds";
+import { type GenerationFailure, type GenerationRun } from "../generation/generation-run";
+import { useGenerationProgress } from "../generation/generation-wait";
 import { useReportFailure } from "../generation/use-report-failure";
 import { LearnLink } from "../learn-link";
+import { getRunStartedAt } from "../onboarding/steps/setup-wait";
 import { useTryLessonWords } from "../sample-lessons/sample-lessons";
 
 const LINE_CLASS = "flex w-full min-w-0 items-center gap-3 p-3 text-left";
@@ -59,6 +63,17 @@ export function useMinutesLeft({
   const ranOut = useTakingLong({ active: true, afterMs: Math.max(0, endsAt - mountedAt) });
 
   return ranOut ? null : getMinutesLeft({ seconds, value });
+}
+
+/** A run's ring and minutes left, timed from its first step or, before one, this screen's opening. */
+export function useRunWait({ kind, run }: { kind: GenerationKind; run: GenerationRun }) {
+  const since = useMountTime().getTime();
+  const value = useGenerationProgress({ kind, run, since });
+  const seconds = getGenerationSeconds(kind);
+  const endsAt = (getRunStartedAt(run) ?? since) + seconds * MS_PER_SECOND;
+  const minutes = useMinutesLeft({ endsAt, seconds, value });
+
+  return { minutes, value };
 }
 
 export function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {

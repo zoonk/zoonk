@@ -2,8 +2,9 @@ import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { startedStop } from "../sets/_test-utils/play-stop";
+import { playLesson, startedStop } from "../sets/_test-utils/play-stop";
 import { SET_NOW, finishedSets, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
+import { ensureOpenSetFor } from "../sets/ensure-open-set-for";
 import { listGoalPreparation } from "./goal-preparation";
 
 function setClock() {
@@ -122,5 +123,55 @@ describe(listGoalPreparation, () => {
     await expect(
       listGoalPreparation({ goalId: other.goal.id, userId: goal.userId }),
     ).resolves.toMatchObject({ lessonIds: [], plannedLessonIds: [] });
+  });
+
+  it("prepares the lesson a guest's first set goes on with after lesson 1, though the path holds it later", async () => {
+    setClock();
+
+    const { chapters, goal, items, lessons, user } = await setGoalFixture({
+      chapters: [
+        { lessons: 2, title: "First words" },
+        { lessons: 2, title: "Greetings" },
+      ],
+    });
+
+    const [opening, sameChapter, other] = [pick(lessons, 0), pick(lessons, 1), pick(lessons, 2)];
+
+    // The goal's own topics land between lesson 1 and its chapter's next lesson.
+    for (const [index, position] of [
+      [1, 10],
+      [2, 1],
+      [3, 2],
+      [1, 3],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- Each move frees the position the next one takes.
+      await prisma.planItem.update({ data: { position }, where: { id: pick(items, index).id } });
+    }
+
+    await prisma.goal.update({ data: { openingLessonId: opening.id }, where: { id: goal.id } });
+    await playLesson({ lessonId: opening.id, steps: pick(pick(chapters, 0).rows, 0).steps });
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+    const prepared = { lessonIds: [sameChapter.id], plannedLessonIds: [sameChapter.id] };
+
+    await expect(
+      listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
+    ).resolves.toMatchObject(prepared);
+
+    await ensureOpenSetFor({ goalId: goal.id, userId: goal.userId });
+
+    await expect(
+      prisma.goalSetStop.findMany({
+        orderBy: { position: "asc" },
+        select: { lessonId: true },
+        where: { kind: "lesson", set: { goalId: goal.id } },
+      }),
+    ).resolves.toStrictEqual(
+      [opening, sameChapter, other, pick(lessons, 3)].map(({ id }) => ({ lessonId: id })),
+    );
+
+    await expect(
+      listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
+    ).resolves.toMatchObject(prepared);
   });
 });

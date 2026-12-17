@@ -9,7 +9,7 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
 import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
-import { type LessonKind, getGenerationSeconds } from "@zoonk/learn/generation/generation-kinds";
+import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
 import {
   type GenerationRun,
   UNNAMED_RUN,
@@ -17,17 +17,15 @@ import {
   toAwaitedRun,
 } from "@zoonk/learn/generation/generation-run";
 import { GenerationSteps } from "@zoonk/learn/generation/generation-steps";
-import { GenerationWait, useGenerationProgress } from "@zoonk/learn/generation/generation-wait";
+import { GenerationWait } from "@zoonk/learn/generation/generation-wait";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
-import { getRunStartedAt } from "@zoonk/learn/onboarding/steps/setup-wait";
 import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
 import { WaitLessons } from "@zoonk/learn/wait/wait-lessons";
-import { ReadyStrip, StoppedStrip, WaitStrip, useMinutesLeft } from "@zoonk/learn/wait/wait-strip";
+import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "@zoonk/learn/wait/wait-strip";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type ReadyAlternative, ReadyLesson } from "./lesson-ready-alternative";
@@ -56,11 +54,7 @@ function FirstLessonWait({
   run: GenerationRun;
 }) {
   const t = useExtracted();
-  const since = useMountTime().getTime();
-  const value = useGenerationProgress({ kind, run, since });
-  const seconds = getGenerationSeconds(kind);
-  const endsAt = (getRunStartedAt(run) ?? since) + seconds * MS_PER_SECOND;
-  const minutes = useMinutesLeft({ endsAt, seconds, value });
+  const { minutes, value } = useRunWait({ kind, run });
   const pressGuard = usePressGuard(String(ready), { arrives: true });
 
   const strip =

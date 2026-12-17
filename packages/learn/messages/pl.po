@@ -2410,12 +2410,6 @@ msgctxt "VJA_YD"
 msgid "Start this course"
 msgstr "Zacznij ten kurs"
 
-#: src/certificates/certificate-meaning.tsx
-#: src/onboarding/free-start-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Możesz zacząć za darmo, bez konta."
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -9391,6 +9385,11 @@ msgstr "Czego chcesz się nauczyć?"
 msgctxt "VWeoXs"
 msgid "We couldn’t save your goal. Try again in a moment."
 msgstr "Nie udało nam się zapisać twojego celu. Spróbuj ponownie za chwilę."
+
+#: src/onboarding/free-start-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Możesz zacząć za darmo, bez konta."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"

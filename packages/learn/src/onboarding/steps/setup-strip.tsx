@@ -7,16 +7,15 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { usePressGuard } from "../../_utils/use-press-guard";
-import { getGenerationSeconds } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
-import { useGenerationProgress } from "../../generation/generation-wait";
 import {
   LessonOneFacts,
   ReadyStrip,
   StoppedStrip,
   WaitStrip,
   useMinutesLeft,
+  useRunWait,
 } from "../../wait/wait-strip";
 import {
   NOTICE_SECONDS,
@@ -81,11 +80,7 @@ function LessonStrip({
 
 function PlanStrip({ children, run }: StripProps) {
   const t = useExtracted();
-  const since = useMountTime().getTime();
-  const value = useGenerationProgress({ kind: "curriculum", run: run ?? WAITING_RUN, since });
-  const seconds = getGenerationSeconds("curriculum");
-  const endsAt = (getRunStartedAt(run) ?? since) + seconds * MS_PER_SECOND;
-  const minutes = useMinutesLeft({ endsAt, seconds, value });
+  const { minutes, value } = useRunWait({ kind: "curriculum", run: run ?? WAITING_RUN });
 
   return (
     <WaitStrip

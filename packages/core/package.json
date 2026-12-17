@@ -46,6 +46,7 @@
     "./catalog/course-chapters": "./src/catalog/course-chapters.ts",
     "./catalog/course-plan-example": "./src/catalog/course-plan-example.ts",
     "./catalog/course-plan-example-contract": "./src/catalog/course-plan-example-contract.ts",
+    "./catalog/goal-sample-lessons": "./src/catalog/goal-sample-lessons.ts",
     "./catalog/lesson": "./src/catalog/lesson.ts",
     "./catalog/progress": "./src/catalog/progress.ts",
     "./catalog/sample-lesson-contract": "./src/catalog/sample-lesson-contract.ts",

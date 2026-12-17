@@ -44,7 +44,7 @@ async function loadSetup(goalId: string) {
 
   const [plan, sampleLessons] = await Promise.all([
     ready ? readRevealedPlan(goalId) : null,
-    listGoalSampleLessons(goal),
+    listGoalSampleLessons(goal.id),
   ]);
 
   return {
