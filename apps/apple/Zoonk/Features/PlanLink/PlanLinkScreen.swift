@@ -101,7 +101,8 @@ struct PlanLinkScreen: View {
         chip: Chip(
           Text(
             "Shared plan", tableName: "PlanLink",
-            comment: "Over the title of a study plan someone else shared with the reader.")),
+            comment: "Over the title of a study plan someone else shared with the reader."),
+          systemImage: "person.2"),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
       if outline.estimatedMinutes != 0 {
@@ -462,6 +463,6 @@ private struct SharedFold<Content: View>: View {
           .foregroundStyle(.mutedForeground)
       }
     }
-    .disclosureGroupStyle(.foldPath)
+    .disclosureGroupStyle(.foldOnRail)
   }
 }
