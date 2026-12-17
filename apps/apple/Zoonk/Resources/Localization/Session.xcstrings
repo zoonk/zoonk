@@ -6840,65 +6840,6 @@
         }
       }
     },
-    "Questions on what you studied before, so it stays with you." : {
-      "comment" : "Under a goal's first reviews on the session's next step: what a review is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragen zu dem, was du schon gelernt hast, damit du es behältst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preguntas sobre lo que ya estudiaste para que lo recuerdes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des questions sur ce que tu as déjà étudié, pour bien le retenir."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domande su quello che hai già studiato, per ricordarlo a lungo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以前学んだ内容を忘れないように、問題で復習します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전에 공부한 내용을 잊지 않게 복습하는 문제예요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perguntas sobre o que você já estudou, para não esquecer."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öğrendiklerini unutmaman için daha önce çalıştığın konulardan sorular."
-          }
-        }
-      }
-    },
     "Red belt" : {
       "comment" : "A belt",
       "localizations" : {

@@ -204,8 +204,6 @@ internal fun UpNextScreen(
         val startFocus = remember { FocusRequester() }
         val moveFocus = rememberMoveFocus()
         var screenFocused by remember { mutableStateOf(false) }
-        val reviewStarts = rememberReviewStarts()
-        val newToReviews = remember(stop.key) { stop.kind == StopKind.Review && reviewStarts.isNew(goalId) }
         val opening = rememberWaitState(viewModel.starting != null)
         val alternative =
             (shown.next as? GoalNextView.Study)?.review?.takeIf {
@@ -227,7 +225,6 @@ internal fun UpNextScreen(
         LaunchedEffect(wait) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
         fun start(target: PathStop) {
-            if (target.kind == StopKind.Review) reviewStarts.note(goalId)
             viewModel.start(target.ref(goalId), afterWriting = target.key == stop.key && wait != null)
         }
 
@@ -334,12 +331,7 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(
-                        shown.next,
-                        state,
-                        stop,
-                        line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
-                    )
+                    UpNextStop(shown.next, state, stop)
                     if (wait == StopWait.Mock && waiting) {
                         Column(Modifier.padding(top = 12.dp)) {
                             MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun ?: GenerationRun())

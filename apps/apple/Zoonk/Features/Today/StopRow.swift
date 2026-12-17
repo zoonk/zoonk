@@ -3,7 +3,14 @@ import SwiftUI
 extension GoalStop {
   var learnKind: LearnKind { kind.learnKind }
 
-  var displayTitle: String { Self.name(kind: kind, title: title, number: number) }
+  /// A call goes by who the learner calls once that's written, as the Plan names it.
+  var displayTitle: String {
+    if title == nil, kind == .call, let characterName {
+      return UnitCallName(characterName: characterName, scenarioTitle: nil).title
+    }
+
+    return Self.name(kind: kind, title: title, number: number)
+  }
 
   /// A stop's own title, or the name its kind gives it, a mock's with its number.
   static func name(kind: Kind, title: String?, number: Int?) -> String {

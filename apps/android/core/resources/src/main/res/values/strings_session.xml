@@ -42,7 +42,6 @@
     <string name="session_review_intro_spacing">Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner.</string>
     <string name="session_review_intro_short_title">Always short</string>
     <string name="session_review_intro_short">Ten questions at most, even after days away.</string>
-    <string name="session_review_intro_early">Questions on what you studied before, so it stays with you.</string>
     <string name="session_next_writing_note">Your lesson is usually ready in a few minutes.</string>
     <string name="session_next_lesson_ready">Your lesson is ready.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->

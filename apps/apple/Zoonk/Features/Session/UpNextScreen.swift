@@ -169,7 +169,7 @@ struct UpNextScreen: View {
       Section {
         UpNextWords(
           stop: stop, title: shownTitle(stop),
-          line: readiness == .failed ? failedLine(stop) : reviewLine(stop),
+          line: readiness == .failed ? failedLine(stop) : nil,
           isReady: readiness == .ready, failed: readiness == .failed
         )
         .stageStartRoom()
@@ -257,10 +257,6 @@ struct UpNextScreen: View {
     case .failed, .ready, .writing:
       EmptyView()
     }
-  }
-
-  private func reviewLine(_ stop: GoalStop) -> String? {
-    stop.kind == .review && ReviewIntro.isEarly(goalID: goalID) ? ReviewIntro.earlyLine : nil
   }
 
   private func waitLine(_ stop: GoalStop, readiness: StopReadiness) -> AnyView? {
@@ -449,10 +445,6 @@ struct UpNextScreen: View {
   private func start(_ stop: GoalStop) {
     guard !starting.isRunning, !moving.isRunning else { return }
     moving.outcome = nil
-
-    if stop.kind == .review {
-      ReviewIntro.noteStart(goalID: goalID)
-    }
 
     let request = StopPlace(stop, goalID: goalID)
     let shown = self.stop?.key

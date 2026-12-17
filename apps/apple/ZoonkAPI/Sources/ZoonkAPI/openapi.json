@@ -46320,6 +46320,11 @@
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
           },
+          "characterName": {
+            "nullable": true,
+            "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
+            "type": "string"
+          },
           "closes": {
             "nullable": true,
             "description": "What ends with it; null for a stop that closes nothing",
@@ -46446,6 +46451,7 @@
           "answeredShare",
           "blockId",
           "canSkip",
+          "characterName",
           "closes",
           "fullPaper",
           "hold",
@@ -46576,6 +46582,11 @@
           "canSkip": {
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
+          },
+          "characterName": {
+            "nullable": true,
+            "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
+            "type": "string"
           },
           "closes": {
             "nullable": true,
@@ -46708,6 +46719,7 @@
           "answeredShare",
           "blockId",
           "canSkip",
+          "characterName",
           "closes",
           "fullPaper",
           "hold",

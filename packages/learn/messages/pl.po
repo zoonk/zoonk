@@ -5821,9 +5821,7 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "Wyzwanie działu"
 
-#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
-#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "Rozmowa treningowa"
@@ -5889,6 +5887,7 @@ msgstr "Wyślij"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/conversation-live.tsx
+#: src/language/conversation/use-unit-call-name.ts
 #: src/session/use-block-copy.ts
 msgctxt "f-GKc4"
 msgid "Call"

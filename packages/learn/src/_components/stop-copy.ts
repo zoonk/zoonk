@@ -4,8 +4,10 @@ import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useExamQuestionCount } from "../exam/use-exam-question-count";
+import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 
-type NamedStop = Pick<GoalStop, "kind" | "number" | "title">;
+type NamedStop = Pick<GoalStop, "kind" | "number" | "title"> &
+  Partial<Pick<GoalStop, "characterName">>;
 
 /**
  * What a stop is called wherever it's drawn: its own title, else what the learner does in it. Its
@@ -14,10 +16,15 @@ type NamedStop = Pick<GoalStop, "kind" | "number" | "title">;
 export function useStopTitle() {
   // Elsewhere "Practice" and "Review" name actions; here they name a step.
   const tStop = useExtracted("stepKinds");
+  const unitCallName = useUnitCallName();
 
-  return ({ kind, number, title }: NamedStop): string => {
+  return ({ characterName, kind, number, title }: NamedStop): string => {
     if (title) {
       return title;
+    }
+
+    if (kind === "call" && characterName) {
+      return unitCallName({ characterName }).title;
     }
 
     switch (kind) {

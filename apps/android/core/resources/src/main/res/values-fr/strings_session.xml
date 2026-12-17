@@ -25,7 +25,6 @@
   "session_next_writing_note": "38ae18049d328308767044809e2217e764f5ec44b1a67276790b3ae1650ed170",
   "session_opening_slow": "a65296b4f88c225dbab5c63ee55dba9a3591d7975d9dfa3b9af9427b869917bc",
   "session_opening_very_slow": "3d382aaaed9d903ff5163bb44a43deb936cb766b54a60959e667c0b9312d0f74",
-  "session_review_intro_early": "a14ba353898238be619db8db91618b8dd835cd3f2f964ddefbc0805846933184",
   "session_review_intro_forget": "e16d7788749d7461e189ba3e01aaae6f8da5bee7bbb8bcc29b5ee23ff5099af6",
   "session_review_intro_forget_title": "c0aa953b97149429401e1325480c968b7f15a65897cdd5c3bab7e3ef45d6a41c",
   "session_review_intro_short": "db187fdfc3f9167249a4497271d384ef68e606ca90b9c8fa7367e0ed5080f8dc",
@@ -88,7 +87,6 @@
     <string name="session_review_intro_spacing">Si tu réponds juste, la notion revient après quelques jours, puis quelques semaines, puis quelques mois. Si tu te trompes, elle revient plus tôt.</string>
     <string name="session_review_intro_short_title">Toujours courtes</string>
     <string name="session_review_intro_short">Dix questions maximum, même après plusieurs jours d’absence.</string>
-    <string name="session_review_intro_early">Des questions sur ce que tu as déjà étudié, pour bien le retenir.</string>
     <string name="session_next_writing_note">Ta leçon est généralement prête en quelques minutes.</string>
     <string name="session_next_lesson_ready">Ta leçon est prête.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
