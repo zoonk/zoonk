@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getActivityDay } from "../../learner/_utils/activity-day";
+import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
@@ -36,25 +37,64 @@ export type FinishFacts = Pick<StoryFacts, "finishedBlock" | "finishedGoalId" | 
 
 const NOTHING_FINISHED: FinishFacts = { completes: null, stage: null };
 
-async function sumBrainPower({
-  goalId,
+/** Lesson 1 played before its plan existed counts in its block, though no stop of the path ran it. */
+async function findOpeningBrainPower({
+  counted,
+  goal,
   items,
   tx,
 }: {
-  goalId: string;
+  counted: ReadonlySet<string>;
+  goal: Pick<Goal, "openingLessonId" | "userId">;
+  items: readonly PathItem[];
+  tx: TransactionClient;
+}): Promise<number> {
+  const opening = items.find(
+    (item) =>
+      item.lessonId !== null &&
+      item.lessonId === goal.openingLessonId &&
+      item.status === "done" &&
+      !(item.id && counted.has(item.id)),
+  );
+
+  const run = opening?.lessonId
+    ? await tx.learningEvent.findFirst({
+        orderBy: { endedAt: "asc" },
+        select: { brainPower: true },
+        where: {
+          ...lessonRunsWhere({ lessonId: opening.lessonId, userId: goal.userId }),
+          ...NOT_A_CAPSULE,
+          endedAt: { not: null },
+        },
+      })
+    : null;
+
+  return run?.brainPower ?? 0;
+}
+
+async function sumBrainPower({
+  goal,
+  items,
+  tx,
+}: {
+  goal: Pick<Goal, "id" | "openingLessonId" | "userId">;
   items: readonly PathItem[];
   tx: TransactionClient;
 }): Promise<number> {
   const ids = items.flatMap((item) => item.id ?? []);
 
-  const [row] = await tx.$queryRaw<{ total: number }[]>`
-    SELECT COALESCE(sum(b.brain_power), 0)::int AS total
+  const rows = await tx.$queryRaw<{ id: string; total: number }[]>`
+    SELECT b.payload ->> 'planItemId' AS id, COALESCE(sum(b.brain_power), 0)::int AS total
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
-    WHERE s.goal_id = ${goalId}::uuid AND b.status = 'completed'
+    WHERE s.goal_id = ${goal.id}::uuid AND b.status = 'completed'
       AND b.payload ->> 'planItemId' = ANY(${ids}::text[])
+    GROUP BY 1
   `;
 
-  return row?.total ?? 0;
+  const counted = new Set(rows.map((row) => row.id));
+  const opening = await findOpeningBrainPower({ counted, goal, items, tx });
+
+  return rows.reduce((total, row) => total + row.total, opening);
 }
 
 function countStudiedLessons(items: readonly PathItem[]): number {
@@ -113,7 +153,7 @@ async function toBlockBeat({
   const rows = listBlockItems(place.block);
 
   return {
-    brainPower: await sumBrainPower({ goalId: goal.id, items: rows, tx }),
+    brainPower: await sumBrainPower({ goal, items: rows, tx }),
     chapterId: findFinishedChapter({ facts, place }),
     id: `block:${item.id}`,
     kind: "block",
@@ -135,7 +175,7 @@ async function toWonStage({ facts, goal, place: { stage }, tx }: Ended) {
   const title = open && (await loadBlockTitle({ block: open, client: tx, facts }));
 
   return {
-    brainPower: await sumBrainPower({ goalId: goal.id, items: stage.items, tx }),
+    brainPower: await sumBrainPower({ goal, items: stage.items, tx }),
     lessonsDone: countStudiedLessons(stage.items),
     next:
       title && next && next.number !== null

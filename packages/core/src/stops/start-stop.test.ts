@@ -17,7 +17,13 @@ import {
   pick,
   settleItems,
 } from "./_test-utils/path-goal";
-import { answerLessonCheck, playLesson, readNext, startedStop } from "./_test-utils/play-stop";
+import {
+  answerLessonCheck,
+  playBlock,
+  playLesson,
+  readNext,
+  startedStop,
+} from "./_test-utils/play-stop";
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
@@ -69,6 +75,56 @@ describe(startStop, () => {
       [second, "todo"],
       [third, "todo"],
     ]);
+  });
+
+  it("counts lesson 1 played on its own in its block's Brain Power", async () => {
+    setClock();
+
+    const { chapters, goal, lessons } = await pathGoalFixture({
+      chapters: [
+        { lessons: 2, title: "How shares work" },
+        { lessons: 6, title: "Picking dividend payers" },
+      ],
+    });
+
+    const [first, second] = [pick(lessons, 0), pick(lessons, 1)];
+    const steps = (index: number) => pick(pick(chapters, 0).rows, index).steps;
+
+    await prisma.goal.update({ data: { openingLessonId: first.id }, where: { id: goal.id } });
+    await playLesson({ lessonId: first.id, steps: steps(0) });
+
+    const started = await startedStop({ goalId: goal.id, stopKey: `lesson:${second.id}` });
+    const sessionId = started.opening.kind === "lesson" ? started.opening.sessionId : undefined;
+    await playLesson({ lessonId: second.id, sessionId, steps: steps(1) });
+
+    const practice = await startedStop({ goalId: goal.id, stopKey: `practice:lesson:${first.id}` });
+
+    if (practice.opening.kind !== "session" || !practice.opening.blockId) {
+      throw new Error("Expected the practice to open on the session screen");
+    }
+
+    const { completion } = await playBlock({
+      blockId: practice.opening.blockId,
+      sessionId: practice.opening.sessionId,
+    });
+
+    const [opening, blocks] = await Promise.all([
+      prisma.learningEvent.findFirstOrThrow({
+        select: { brainPower: true },
+        where: { contentIds: { equals: first.id, path: ["lessonId"] }, endedAt: { not: null } },
+      }),
+      prisma.studySessionBlock.aggregate({
+        _sum: { brainPower: true },
+        where: { session: { goalId: goal.id }, status: "completed" },
+      }),
+    ]);
+
+    expect(opening.brainPower).toBeGreaterThan(0);
+
+    expect(completion.story?.beats.at(-1)).toMatchObject({
+      brainPower: opening.brainPower + (blocks._sum.brainPower ?? 0),
+      kind: "block",
+    });
   });
 
   it("starts a lesson as a block of the day's record and reads it as under way", async () => {
