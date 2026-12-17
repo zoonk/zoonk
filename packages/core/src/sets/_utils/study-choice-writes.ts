@@ -3,8 +3,8 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { type PlanSettings } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";
+import { replanOpenSet } from "./fill-open-set";
 import { saveSetStops } from "./open-set";
-import { planNextSet } from "./planned-set";
 import { type SetFacts, loadSetFacts } from "./set-facts";
 import { settleOpenSet } from "./settle-stop";
 
@@ -21,12 +21,7 @@ function planClosingStop(facts: SetFacts) {
 
   const keys = new Set(set.stops.flatMap((stop) => (stop.kind === "lesson" ? [stop.key] : [])));
 
-  const plan = planNextSet({
-    ...facts,
-    items: facts.items.map((item) => (keys.has(item.key) ? { ...item, status: "todo" } : item)),
-    longTask: null,
-    sets: facts.sets.filter((past) => past.finishedAt !== null),
-  });
+  const plan = replanOpenSet(facts, keys);
 
   const closing = plan.status === "set" ? plan.set.stops.at(-1) : undefined;
   return closing?.kind === "practice" || closing?.kind === "trickster" ? closing : null;

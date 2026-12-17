@@ -8,6 +8,18 @@ import { planNextSet } from "./planned-set";
 import { readReturningKey } from "./returning-lesson";
 import { type SetFacts, loadSetFacts } from "./set-facts";
 
+/** The open set planned again as if its lessons hadn't started, from the sets already finished. */
+export function replanOpenSet(facts: SetFacts, lessonKeys: ReadonlySet<string>) {
+  return planNextSet({
+    ...facts,
+    items: facts.items.map((item) =>
+      lessonKeys.has(item.key) ? { ...item, status: "todo" } : item,
+    ),
+    longTask: null,
+    sets: facts.sets.filter((past) => past.finishedAt !== null),
+  });
+}
+
 /** Replay the cut from before these lessons were studied, without changing a saved lesson or its position. */
 export function planSetExtension(facts: SetFacts) {
   const set = facts.openSet;
@@ -28,14 +40,7 @@ export function planSetExtension(facts: SetFacts) {
     return null;
   }
 
-  const keys = new Set(lessons.map((stop) => stop.key));
-
-  const plan = planNextSet({
-    ...facts,
-    items: facts.items.map((item) => (keys.has(item.key) ? { ...item, status: "todo" } : item)),
-    longTask: null,
-    sets: facts.sets.filter((past) => past.finishedAt !== null),
-  });
+  const plan = replanOpenSet(facts, new Set(lessons.map((stop) => stop.key)));
 
   if (
     plan.status !== "set" ||
