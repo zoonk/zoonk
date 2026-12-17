@@ -103,7 +103,9 @@ export const stopSchema = z
       .int()
       .positive()
       .nullable()
-      .meta({ description: "The Trickster's fight's: the stage it ends. Null for every other stop" }),
+      .meta({
+        description: "The Trickster's fight's: the stage it ends. Null for every other stop",
+      }),
     status: z
       .enum(["later", "todo", "active", "done", "skipped", "known"])
       .meta({
