@@ -9,7 +9,8 @@ export function unfinishedExtraWritingWhere({
   userId: string;
 }) {
   return {
-    payload: { equals: true, path: ["extra"] },
+    // Inside AND, so a caller's own payload filter adds to it instead of replacing it.
+    AND: [{ payload: { equals: true, path: ["extra"] } }],
     kind: "produce",
     session: { goalId, userId },
     status: "active",

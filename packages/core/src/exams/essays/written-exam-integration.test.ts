@@ -495,6 +495,23 @@ describe("CGU written exam preparation", () => {
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
   });
 
+  it("opens extra practice beside a scheduled essay for the same task, then reuses it", async () => {
+    const { goal } = await setup();
+    const { block: scheduled } = await openWritingDay(goal.id);
+    const { extra: _extra, ...payload } = scheduled.payload as Record<string, unknown>;
+
+    await prisma.studySessionBlock.update({
+      data: { payload: payload as object },
+      where: { id: scheduled.id },
+    });
+
+    const { block: extra } = await openWritingDay(goal.id);
+
+    expect(extra.id).not.toBe(scheduled.id);
+    expect(extra.payload).toMatchObject({ extra: true });
+    await expect(openWritingDay(goal.id)).resolves.toMatchObject({ block: { id: extra.id } });
+  });
+
   it("writes a new prompt when the only unseen prompt uses superseded points", async () => {
     const { blueprint, goal, user, writing } = await setup();
     useModelFixtures(writing.id);
