@@ -58,13 +58,12 @@ struct GoalSetupContent: View {
     }
     .navigationTitle(Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan"))
     .toolbarTitleDisplayMode(.inline)
-    // As on main, a plan revealed once is never revealed again: a link to its setup opens Today.
     // Only the first read decides, so the reveal's own Start, which marks it revealed, stays put.
     .onChange(of: resource.value?.goal.id, initial: true) {
       guard !checkedReveal, let view = resource.value else { return }
       checkedReveal = true
 
-      if view.planRevealed, !tailor {
+      if view.livesOnToday(tailor: tailor) {
         router.dismissTask()
         router.showRoot(of: .today)
       }
