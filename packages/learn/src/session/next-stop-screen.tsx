@@ -234,7 +234,7 @@ export function NextStopScreen({
           <CelebrationScope play={arrives}>
             <Stage
               // What runs on below the room scrolls, and its bar takes room on both sides alike.
-              className="[scrollbar-gutter:stable_both-edges]"
+              className="scrollbar-gutter-both"
               data-slot="next-stop"
               data-state={barState}
             >
