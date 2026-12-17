@@ -118,10 +118,20 @@ struct ZoonkList<Content: View>: View {
               .padding(.horizontal, margin - cellInset)
               .rowLabelColumn()
           }
+
+          // A plain list places its footer at the system's margin, off the rows' column, and pins
+          // it as it does a header: the footer is the section's last row instead.
+          if !section.footer.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+              section.footer
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowInsets(EdgeInsets(top: 8, leading: margin, bottom: 8, trailing: margin))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+          }
         } header: {
           if spokenOnly { section.header }
-        } footer: {
-          section.footer
         }
         .sectionTraits(section.containerValues)
       }
