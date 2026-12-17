@@ -203,7 +203,7 @@ export type PlanScopeContext = {
     /** About how many lessons apart each spaced cadence practices them; absent with no written test. */
     writtenLessonsBetween?: { biweekly: number; weekly: number };
   } | null;
-  /** The open set's stops in order, then the day's review when there is one. Null without a set. */
+  /** The current block's stops in order, then the day's review when there is one. Null without a block. */
   today: { date: string; items: PlanScopeItem[] } | null;
   version: 1;
 };

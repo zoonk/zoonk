@@ -153,7 +153,7 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   goals:
     "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), an exam's date, and its plan's studied, tested-out and total lesson counts. A test showed they already knew the tested-out lessons. Never say they studied or completed those. For their other goals or how they compare.",
   missions:
-    "today's missions as Today shows them (done of total, status, each linked while still to do), and the Brain Power they earned today and in all. For what's left of today's missions or their Brain Power.",
+    "today's missions and Brain Power. Give the count done out of all missions and name each todo by its title or kind, even when they ask how many. Match a challenge to the current block's fight or Conversation. Use only each mission's own link when present. Give Brain Power earned today and the total separately.",
   progress:
     "their progress toward this goal as the Plan shows it: their preparation (a percent from 0 to 100 with its stage, the weakest area, and an estimated score range only after mocks), what's still needed by area (skills left; `area` for one), open mistakes, and for a language goal their level by skill, the target and the \"I can\" checks. Say preparation, never a pass or a result. For how ready they are or what's left.",
   weekly:
