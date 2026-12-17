@@ -1384,12 +1384,6 @@ msgctxt "rzJH1j"
 msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
 msgstr ""
 
-#. After a finished lesson: how many lessons are left before the voice call that ends this part of the plan.
-#: src/_components/use-path-stage-text.ts
-msgctxt "f2412s"
-msgid "{count, plural, one {# lesson to the call} other {# lessons to the call}}"
-msgstr ""
-
 #. After a finished lesson: how many lessons are left in this part of the plan.
 #: src/_components/use-path-stage-text.ts
 msgctxt "FvhRwo"

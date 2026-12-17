@@ -52,15 +52,15 @@ fun stageCount(
 @Composable
 fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
-/** Main's `useLessonsToStageEnd`: how many lessons are left before what ends the stage, named only while it's still to come. */
+/** Main's `useLessonsToStageEnd`: how many lessons are left in the stage, counted to the Trickster while his fight is still to come. */
 @Composable
 fun lessonsToStageEnd(stage: PathStageView): String {
     val count = stage.lessonsLeft
-    val ahead = stage.end?.takeIf { it.state == PathStageEnd.State.TODO }?.kind
-    return when (ahead) {
-        PathStageEnd.Kind.TRICKSTER -> pluralStringResource(R.plurals.story_lessons_to_trickster, count, count)
-        PathStageEnd.Kind.CALL -> pluralStringResource(R.plurals.story_lessons_to_call, count, count)
-        else -> pluralStringResource(R.plurals.story_lessons_left, count, count)
+    val end = stage.end
+    return if (end?.kind == PathStageEnd.Kind.TRICKSTER && end.state == PathStageEnd.State.TODO) {
+        pluralStringResource(R.plurals.story_lessons_to_trickster, count, count)
+    } else {
+        pluralStringResource(R.plurals.story_lessons_left, count, count)
     }
 }
 
