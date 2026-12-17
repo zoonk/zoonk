@@ -10,7 +10,13 @@ import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
 import { ReviewIntro } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
-import { type GoalNextStudy, getSetRows, getStopKind } from "./set-stops";
+import {
+  type GoalNextStudy,
+  type StartStop,
+  getSetRows,
+  getStopKind,
+  getStopStarts,
+} from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
@@ -20,7 +26,7 @@ export type UpNextActions = {
   refresh: () => void;
   skip?: (stop: GoalStop) => Promise<void>;
   /** False only for a failure to show. */
-  start: (stop: GoalStop) => Promise<boolean>;
+  start: StartStop;
 };
 
 /** Facts only a lesson being written, or refused, has. */
@@ -116,6 +122,8 @@ export function UpNext({
   const title = useStopTitle();
   const stopFacts = useStopFacts();
   const alternativeAction = useAlternativeAction();
+  const starts = getStopStarts({ start: actions.start, stop });
+  const skip = starts.practice ? undefined : actions.skip;
   const aside = useSetAside({ next, stopKey: stop.key });
 
   return (
@@ -127,14 +135,14 @@ export function UpNext({
           action: alternativeAction(alternative),
           kind: getStopKind(alternative),
           minutes: alternative.minutes,
-          start: () => actions.start(alternative),
+          start: getStopStarts({ start: actions.start, stop: alternative }).start,
           title: title(alternative),
         }
       }
       aside={aside}
       generationId={generationId}
       lesson={lesson}
-      menu={<StopSkipMenu onSkip={actions.skip} stop={stop} title={title(stop)} />}
+      menu={<StopSkipMenu onSkip={skip} stop={stop} title={title(stop)} />}
       notWritten={notWritten}
       writing={writing}
       stop={{
@@ -150,8 +158,8 @@ export function UpNext({
         // A lesson says what it teaches on the row that led here and on its first screen.
         line: stop.kind === "lesson" ? null : stop.summary,
         minutes: stop.minutes,
-        skip: stop.canSkip && actions.skip ? actions.skip.bind(null, stop) : undefined,
-        start: () => actions.start(stop),
+        skip: stop.canSkip && skip ? skip.bind(null, stop) : undefined,
+        ...starts,
         started: stop.status === "active",
         title: getShownTitle({ next, stop, title: title(stop) }),
       }}

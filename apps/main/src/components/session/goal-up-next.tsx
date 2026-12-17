@@ -7,7 +7,7 @@ import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { type StopWait } from "@/lib/session/session-stop-param";
 import { deferMockAction } from "@/lib/session/stop-actions";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
-import { getFightId, useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
+import { useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
 import { useOpenSession } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -207,10 +207,10 @@ export function GoalUpNext({
             saveFailed();
           }
         },
-        start: (started) =>
+        start: ({ fightId, stopKey }) =>
           startStop(
-            { fightId: getFightId(started), goalId, stopKey: started.key },
-            { afterWriting: (end !== null && started.key === stop.key) || undefined },
+            { fightId, goalId, stopKey },
+            { afterWriting: (end !== null && stopKey === stop.key) || undefined },
           ),
       }}
       alternative={

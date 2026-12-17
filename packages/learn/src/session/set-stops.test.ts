@@ -1,7 +1,13 @@
 import fixtures from "@zoonk/core/fixtures/goal-next.json";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
-import { describe, expect, it } from "vitest";
-import { type GoalNextStudy, countSetStops, getSetLine, getSetRows } from "./set-stops";
+import { assert, describe, expect, it } from "vitest";
+import {
+  type GoalNextStudy,
+  countSetStops,
+  getSetLine,
+  getSetRows,
+  getStopStarts,
+} from "./set-stops";
 
 function read(name: keyof typeof fixtures): GoalNextStudy {
   const next = goalNextSchema.parse(fixtures[name]);
@@ -30,6 +36,29 @@ function withSkippedLast(next: GoalNextStudy): GoalNextStudy {
 function drawLine(next: GoalNextStudy) {
   return getSetLine({ next }).map(({ kind, state }) => [kind, state]);
 }
+
+describe(getStopStarts, () => {
+  it("offers two starts for the same unit closer without changing its key", async () => {
+    const next = read("call-closes-the-unit");
+    const stop = next.block.stops.at(-1);
+    assert.isDefined(stop);
+
+    const sent: string[] = [];
+
+    const starts = getStopStarts({
+      start: async ({ stopKey }) => {
+        sent.push(stopKey);
+        return true;
+      },
+      stop,
+    });
+
+    await starts.practice?.();
+    await starts.start();
+
+    expect(sent).toStrictEqual([stop.practiceKey, next.stage?.end?.stopKey]);
+  });
+});
 
 describe(countSetStops, () => {
   it("leaves a skipped stop out of the count", () => {

@@ -29,10 +29,6 @@ import { useTellStory } from "./use-tell-story";
 /** `fightId` is the plan item of a stop that is the Trickster's fight. */
 type TappedStop = { fightId?: string | null; goalId: string; stopKey: string };
 
-export function getFightId({ kind, planItemId }: GoalStop): string | null {
-  return kind === "trickster" ? planItemId : null;
-}
-
 const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
   essay: "essay",
   mock: "mockPaper",
@@ -283,8 +279,7 @@ export function useStopTaps({
         return prepared.answer !== null;
       },
       skip: (stop: GoalStop) => skipStop({ goalId, stop }),
-      start: (stop: GoalStop) =>
-        startStop({ fightId: getFightId(stop), goalId, stopKey: stop.key }),
+      start: (input: Omit<TappedStop, "goalId">) => startStop({ ...input, goalId }),
       startStop,
     }),
     [goalId, learner, onNext, skipStop, startStop],

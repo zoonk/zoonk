@@ -20,6 +20,24 @@ export function getStopKind({ kind }: Pick<GoalStop, "kind">): LearnKind {
   return KIND_BY_STOP[kind];
 }
 
+export type StartStop = (input: { fightId: string | null; stopKey: string }) => Promise<boolean>;
+
+export function getFightId({ kind, planItemId }: GoalStop): string | null {
+  return kind === "trickster" ? planItemId : null;
+}
+
+export function getStopStarts({ start, stop }: { start: StartStop; stop: GoalStop }) {
+  const { key, kind, practiceKey } = stop;
+
+  return {
+    practice:
+      kind === "call" && practiceKey
+        ? () => start({ fightId: null, stopKey: practiceKey })
+        : undefined,
+    start: () => start({ fightId: getFightId(stop), stopKey: key }),
+  };
+}
+
 type StopStatus = Pick<GoalStop, "status">;
 
 function isCounted({ status }: StopStatus): boolean {

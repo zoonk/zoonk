@@ -13,6 +13,7 @@ import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
+import { PracticeInstead } from "./practice-instead";
 import { type StoryEnd } from "./story/story";
 import { SkipAction } from "./study-block-skip-menu";
 import { useSessionAction } from "./use-session-action";
@@ -94,10 +95,19 @@ export function useNextStopStart({
   const start = useSessionAction({
     action: async () => moving || shown.start(),
     enterKey: !moving && !limited && (state !== "waiting" || alternative !== null),
+    secondary: state === "ready" && !limited ? stop.practice : undefined,
   });
 
   const wait = useSlowWait(start.isPending);
-  return { busy: start.isPending, failed: start.failed, moving, run: start.run, wait };
+
+  return {
+    busy: start.primaryPending,
+    failed: start.failed,
+    moving,
+    practice: start.secondary,
+    run: start.run,
+    wait,
+  };
 }
 
 function BarNote({
@@ -156,7 +166,7 @@ function MainPlace({
     quiz || (
       <StartButton
         busy={start.busy}
-        disabled={start.moving || state === "waiting"}
+        disabled={start.moving || state === "waiting" || Boolean(start.practice?.isPending)}
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
@@ -195,14 +205,21 @@ export function NextStopActionBar({
   );
 
   const skips = state === "failed" && skip && !limit;
+
+  const second = start.practice ? (
+    <PracticeInstead action={start.practice} disabled={start.busy} />
+  ) : (
+    skips && <SkipAction disabled={start.busy} skip={skip} />
+  );
+
   const hasNote = start.failed || start.wait !== "none";
 
   return (
     <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
       <QuestionActions
         back={story?.back && <QuestionBack onClick={story.back} />}
-        secondary={skips ? <SkipAction disabled={start.busy} skip={skip} /> : alternative && quiz}
-        stackSecondary={!skips}
+        secondary={second || (alternative && quiz)}
+        stackSecondary={!second}
       >
         <MainPlace
           alternative={alternative}

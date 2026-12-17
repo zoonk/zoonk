@@ -26,7 +26,7 @@ import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
-import { getFightId, useStopTaps } from "@/lib/session/use-stop-taps";
+import { useStopTaps } from "@/lib/session/use-stop-taps";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
@@ -34,7 +34,12 @@ import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
-import { getNextStops } from "@zoonk/learn/session/set-stops";
+import {
+  type StartStop,
+  getFightId,
+  getNextStops,
+  getStopStarts,
+} from "@zoonk/learn/session/set-stops";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { currentVisit } from "@zoonk/utils/page-visit";
@@ -147,7 +152,7 @@ function toStopOpen({
   stop,
   today,
 }: {
-  start: (stop: GoalStop) => Promise<boolean>;
+  start: StartStop;
   stop: GoalStop;
   today: GoalTodayView;
 }): StopOpen {
@@ -158,7 +163,7 @@ function toStopOpen({
   }
 
   const href = writtenLessonHref({ stop, today });
-  return href ? { href, lessonWritten: true } : { start: () => start(stop) };
+  return href ? { href, lessonWritten: true } : getStopStarts({ start, stop });
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */

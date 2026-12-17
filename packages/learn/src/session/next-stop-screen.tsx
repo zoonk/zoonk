@@ -42,6 +42,7 @@ export type NextStopView = {
   lessonId: string | null;
   line: string | null;
   minutes: number | null;
+  practice?: () => Promise<boolean>;
   /** Passes over it, offered beside "Try again" once it couldn't be written. */
   skip?: () => Promise<void>;
   start: () => Promise<boolean>;
@@ -133,14 +134,24 @@ function MoveButton({
   );
 }
 
-function openingBody(kind: LearnKind, opening: boolean) {
-  if (!opening || (kind !== "lesson" && kind !== "review" && kind !== "practice")) {
+function openingBody({
+  isReady,
+  kind,
+  starting,
+}: {
+  isReady: boolean;
+  kind: LearnKind;
+  starting: ReturnType<typeof useNextStopStart>;
+}) {
+  const opening = starting.practice?.isPending ? "practice" : starting.busy && kind;
+
+  if (!isReady || (opening !== "lesson" && opening !== "review" && opening !== "practice")) {
     return null;
   }
 
   return (
     <TaskBody aria-busy="true" className="min-h-0 overflow-y-auto">
-      {kind === "lesson" ? <LessonSkeleton /> : <QuestionSkeleton />}
+      {opening === "lesson" ? <LessonSkeleton /> : <QuestionSkeleton />}
     </TaskBody>
   );
 }
@@ -206,7 +217,7 @@ export function NextStopScreen({
     stop,
   });
 
-  const opening = openingBody(stop.kind, starting.busy && isReady);
+  const opening = openingBody({ isReady, kind: stop.kind, starting });
 
   return (
     <WaitScreen deck={shown.deck} goalId={goalId} hold={shown.hold} surface="lessonWait">

@@ -12046,6 +12046,11 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "始める準備ができました。"
 
+#: src/session/practice-instead.tsx
+msgctxt "sf5jCh"
+msgid "Practice instead"
+msgstr ""
+
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"
 msgid "Case"

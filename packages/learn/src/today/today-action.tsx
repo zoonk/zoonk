@@ -10,6 +10,7 @@ import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
+import { PracticeInstead } from "../session/practice-instead";
 import { findSetStop } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
@@ -48,10 +49,6 @@ function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction
 
 type SessionAction = ReturnType<typeof useSessionAction>;
 
-/**
- * The next stop's bar: one press starts it or goes on with it. A long task can be skipped here, and
- * so can any stop that wouldn't start, so nothing holds the learner up.
- */
 function StartStop({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
@@ -63,6 +60,7 @@ function StartStop({ stop }: { stop: GoalStop }) {
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
+    secondary: "practice" in open ? open.practice : undefined,
   });
 
   const skip = useSessionAction({ action: () => actions.skip(stop) });
@@ -80,8 +78,11 @@ function StartStop({ stop }: { stop: GoalStop }) {
 
   return (
     <TodayBar note={note}>
-      {stop.canSkip && (isLongStop(stop) || start.failed) && (
-        <SkipButton disabled={start.isPending} skip={skip} />
+      {start.secondary ? (
+        <PracticeInstead action={start.secondary} disabled={start.primaryPending} />
+      ) : (
+        stop.canSkip &&
+        (isLongStop(stop) || start.failed) && <SkipButton disabled={start.isPending} skip={skip} />
       )}
 
       {"href" in open ? (
@@ -97,12 +98,12 @@ function StartStop({ stop }: { stop: GoalStop }) {
       ) : (
         <EnterButton
           aria-description={title(stop)}
-          busy={start.isPending}
-          disabled={skip.isPending}
+          busy={start.primaryPending}
+          disabled={skip.isPending || start.secondary?.isPending}
           onClick={start.run}
           ref={focus}
         >
-          {start.failed ? t("Try again") : label}
+          {start.failed && !start.secondary ? t("Try again") : label}
         </EnterButton>
       )}
     </TodayBar>
