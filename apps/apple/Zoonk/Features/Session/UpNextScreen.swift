@@ -113,8 +113,10 @@ struct UpNextScreen: View {
       isWaiting: readiness == .writing || held != nil, note: note
     ) { _ in
       Section {
+        // An account is a way on, not a lock: the lesson keeps its own mark while it waits for one.
         UpNextLine(
-          next: next, stopKey: stop.key, state: limit == nil ? lineState(readiness) : .locked,
+          next: next, stopKey: stop.key,
+          state: limit.map { $0.needsAccount ? .ready : .locked } ?? lineState(readiness),
           arrives: story?.arrives ?? false
         )
         .stageStartRoom()
@@ -142,7 +144,12 @@ struct UpNextScreen: View {
 
   @ViewBuilder
   private func words(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
-    if let limit {
+    if let limit, limit.needsAccount {
+      // Main's: what waits is the lesson itself, a free account away, so its minutes and title stay.
+      Section {
+        UpNextWords(stop: stop, line: Self.keepGoing, isReady: false)
+      }
+    } else if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
       // that opens it. Kind and minutes come back only once the lesson opens again.
       Section {
@@ -295,6 +302,13 @@ struct UpNextScreen: View {
   private static let lessonReady = String(
     localized: "Your lesson is ready.", table: "Session",
     comment: "A lesson written while the learner waited, offered with Start")
+
+  private static let keepGoing = String(
+    localized: "Keep going with a free account. Everything you learned comes with you.",
+    table: "Session",
+    comment:
+      "On a guest's next lesson once their lessons without an account are used, over Create a free account"
+  )
 
   private static let unfinished = String(
     localized: "We couldn’t get this lesson ready", table: "Session",
