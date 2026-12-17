@@ -136,6 +136,7 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
+import com.zoonk.android.ui.components.rememberWholeWordsStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -506,44 +507,55 @@ private fun AppNavigationSuite(
     val route = navigator.currentRoute
     val missions = buddyTabMissions(summary?.missions)
     val search = LocalAppSearch.current
+    val searchLabel = stringResource(R.string.navigation_search)
+    val labels = AppTab.entries.map { it.title(summary) } + listOfNotNull(searchLabel.takeIf { search != null })
+    // As main's tab bar, a page of its own (settings, statistics, a Study place, the catalog) marks no tab.
+    val markedTab = navigator.selectedTab.takeUnless { route.marksNoTab }
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
-            NavigationBar {
-                AppTab.entries.forEach { tab ->
-                    val isSelected = tab == navigator.selectedTab
+            BoxWithConstraints {
+                val itemWidth = (maxWidth - BAR_ITEM_GAP * (labels.size - 1)) / labels.size
+                val labelStyle = rememberWholeWordsStyle(labels, MaterialTheme.typography.labelMedium, itemWidth)
 
-                    NavigationBarItem(
-                        selected = isSelected,
-                        onClick = { navigator.select(tab) },
-                        icon = { TabIcon(tab, isSelected, summary) },
-                        modifier = Modifier.missionsState(tab, missions),
-                        label = { WholeWordsText(tab.title(summary), LocalTextStyle.current) },
-                    )
-                }
+                NavigationBar {
+                    AppTab.entries.forEachIndexed { index, tab ->
+                        val isSelected = tab == markedTab
 
-                if (search != null) {
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = search::open,
-                        icon = { NavigationIcon(R.drawable.ic_search) },
-                        label = { WholeWordsText(stringResource(R.string.navigation_search), LocalTextStyle.current) },
-                    )
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = { navigator.select(tab) },
+                            icon = { TabIcon(tab, isSelected, summary) },
+                            modifier = Modifier.missionsState(tab, missions),
+                            label = { WholeWordsText(labels[index], labelStyle) },
+                        )
+                    }
+
+                    if (search != null) {
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = search::open,
+                            icon = { NavigationIcon(R.drawable.ic_search) },
+                            label = { WholeWordsText(searchLabel, labelStyle) },
+                        )
+                    }
                 }
             }
         }
 
         NavigationSuiteType.NavigationRail -> {
+            val labelStyle = rememberWholeWordsStyle(labels, MaterialTheme.typography.labelMedium, RAIL_LABEL_WIDTH)
+
             NavigationRail {
-                AppTab.entries.forEach { tab ->
-                    val isSelected = tab == navigator.selectedTab
+                AppTab.entries.forEachIndexed { index, tab ->
+                    val isSelected = tab == markedTab
 
                     NavigationRailItem(
                         selected = isSelected,
                         onClick = { navigator.select(tab) },
                         icon = { TabIcon(tab, isSelected, summary) },
                         modifier = Modifier.missionsState(tab, missions),
-                        label = { WholeWordsText(tab.title(summary), LocalTextStyle.current) },
+                        label = { WholeWordsText(labels[index], labelStyle) },
                     )
                 }
 
@@ -552,7 +564,7 @@ private fun AppNavigationSuite(
                         selected = false,
                         onClick = search::open,
                         icon = { NavigationIcon(R.drawable.ic_search) },
-                        label = { WholeWordsText(stringResource(R.string.navigation_search), LocalTextStyle.current) },
+                        label = { WholeWordsText(searchLabel, labelStyle) },
                     )
                 }
             }
@@ -740,6 +752,22 @@ private fun AppTab.title(summary: LearnerSummary?): String {
     val buddy = summary?.buddy
     return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
 }
+
+/** Pages main's phone tab bar marks no tab for: a page the sidebar lists on its own, settings and the catalog. */
+private val AppRoute.marksNoTab: Boolean
+    get() =
+        isOutsideTabs ||
+            section == AppSection.Settings ||
+            section == AppSection.Catalog ||
+            StudyPlace.Mistakes.isShowing(this) ||
+            StudyPlace.Speaking.isShowing(this) ||
+            StudyPlace.Lessons.isShowing(this)
+
+/** Material's gap between the navigation bar's items. */
+private val BAR_ITEM_GAP = 8.dp
+
+/** The room under a rail item's icon for its label. */
+private val RAIL_LABEL_WIDTH = 72.dp
 
 /** Pages main's sidebar marks no tab for: the statistics, and the collection and certificates its menus open. */
 private val AppRoute.isOutsideTabs: Boolean

@@ -131,13 +131,3 @@ private fun OpenWithCtrlK(search: AppSearch) {
         onDispose { ViewCompat.removeOnUnhandledKeyEventListener(view, listener) }
     }
 }
-
-/** Main's "Search or ask…" in the catalog bar's account menu, as a top app bar action on pages outside the tabs. */
-@Composable
-fun SearchAction() {
-    val search = LocalAppSearch.current ?: return
-
-    IconButton(onClick = search::open) {
-        Icon(painterResource(R.drawable.ic_search), contentDescription = stringResource(R.string.search_open))
-    }
-}

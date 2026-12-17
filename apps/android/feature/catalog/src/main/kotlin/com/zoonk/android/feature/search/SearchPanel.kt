@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,7 +77,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -438,7 +440,13 @@ private fun SearchResults(
                             ) {
                                 MarkIcon(item.icon)
                             } else {
-                                Buddy(face.look(), Modifier.size(FACE_SIZE * glyphScale()), crop = BuddyCrop.Face)
+                                Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) {
+                                    Buddy(
+                                        face.look(),
+                                        Modifier.wrapContentSize(unbounded = true).size(rowMarkSize() * FACE_SCALE),
+                                        crop = BuddyCrop.Face,
+                                    )
+                                }
                             }
                         },
                         supporting =
@@ -454,8 +462,8 @@ private fun SearchResults(
     }
 }
 
-/** The buddy's face as large as a row's symbol, as main's palette draws it. */
-private val FACE_SIZE = 24.dp
+/** The buddy's face a little larger than a row's symbol, in the symbol's place, as main's palette draws it. */
+private const val FACE_SCALE = 1.25f
 
 private const val QUERY_SETTLE_MS = 250L
 private const val MIN_SERVER_QUERY = 2

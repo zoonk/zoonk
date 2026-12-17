@@ -30,7 +30,6 @@
   "search_memory": "eb17045bd8fe49153fa663eb86a435ebdf678ce72d6550398b9bacb53826ce9f",
   "search_mistakes_notebook": "be5822f43ac7293403013be718998b013928f731ae2a0eb48ce4ae3d7a2abd16",
   "search_mock_exam": "82e11a238cb3a7d7ea52db141d9d73fec29e1438e2a087d991c7dd0dd7c50eee",
-  "search_open": "c6a32ce535c9b936222777fc91045975b6c80917f266063566c285179e58c6ac",
   "search_placeholder": "eb70cba02cdb63e6ca0e33b949eb1a35950ffbe7d1040ac6c550951e95046ce2",
   "search_practice_mistakes": "787b54dd85a638a5dd51ddfc2c28241ed29e51e96b6be33a5bd9de426ec355fa",
   "search_preferences": "8a5d09243aa0b41ceff356f6d348c00329a60ec6b66970126e0de074b708660f",
@@ -50,7 +49,6 @@
 -->
 <resources>
     <string name="search_placeholder">검색하거나 물어보기…</string>
-    <string name="search_open">검색 또는 질문</string>
     <string name="search_close">검색 닫기</string>
     <string name="search_clear">검색어 지우기</string>
     <string name="search_continue_failed">다음 단계를 열지 못했어요. 다시 시도해 보세요.</string>
