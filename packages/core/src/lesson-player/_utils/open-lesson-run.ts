@@ -41,13 +41,19 @@ type RunSource = {
   userId: string;
 };
 
-/** A lesson opened from no goal counts for the active one, without moving a run it already has. */
+/**
+ * A lesson opened from no goal counts for the active one without moving a run it already has,
+ * unless it is that goal's lesson 1 before the reveal: the visit that starts a goal is that goal's,
+ * so its "See plan" opens it.
+ */
 async function findRunGoal({
   goalId,
+  lessonId,
   studySessionId,
   userId,
 }: {
   goalId?: string;
+  lessonId: string;
   studySessionId: string | null;
   userId: string;
 }): Promise<{ chosen: boolean; goalId: string | null }> {
@@ -63,9 +69,19 @@ async function findRunGoal({
 
   const chosen = session?.goalId ?? opened?.id;
 
-  return chosen
-    ? { chosen: true, goalId: chosen }
-    : { chosen: false, goalId: await findActiveGoalId(userId) };
+  if (chosen) {
+    return { chosen: true, goalId: chosen };
+  }
+
+  const active = await findActiveGoalId(userId);
+
+  const opens =
+    active !== null &&
+    (await prisma.goal.count({
+      where: { id: active, openingLessonId: lessonId, planRevealedAt: null },
+    })) > 0;
+
+  return { chosen: opens, goalId: active };
 }
 
 /** Opening the goal's lesson 1 for it is the goal's start, even when the learner tried it before. */
@@ -157,7 +173,7 @@ async function openRun({
   userId,
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
   const [{ chosen, goalId }, existing] = await Promise.all([
-    findRunGoal({ goalId: openedFrom, studySessionId, userId }),
+    findRunGoal({ goalId: openedFrom, lessonId: lesson.id, studySessionId, userId }),
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 

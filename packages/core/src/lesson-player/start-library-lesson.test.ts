@@ -155,7 +155,7 @@ describe(startLibraryLesson, () => {
       }),
     ]);
 
-    expect(run).toMatchObject({ goalId: triedRun.goalId, startedAt: triedRun.startedAt });
+    expect(run).toMatchObject({ goalId: second.id, startedAt: triedRun.startedAt });
     expect(usage).toBe(1);
   });
 

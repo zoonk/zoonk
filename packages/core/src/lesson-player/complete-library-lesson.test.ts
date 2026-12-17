@@ -567,6 +567,27 @@ describe(completeLibraryLesson, () => {
     });
   });
 
+  it("sends See plan to the goal whose setup resumed the shared lesson 1, not the one that began it", async () => {
+    const { lesson, user } = await setupPlayableLesson({
+      steps: ["hook", "explanation", "summary"],
+    });
+    const opens = { openingLessonId: lesson.id, planRevealedAt: null, userId: user.id };
+    const first = await goalFixture({ ...opens, displayName: "First" });
+
+    await learningProfileFixture({ activeGoalId: first.id, userId: user.id });
+    const begun = await startRun(lesson.id);
+
+    const second = await goalFixture({ ...opens, displayName: "Second" });
+    await learningProfileFixture({ activeGoalId: second.id, userId: user.id });
+
+    await expect(startRun(lesson.id)).resolves.toBe(begun);
+
+    await expect(complete({ lessonId: lesson.id, runId: begun })).resolves.toMatchObject({
+      completion: { planReveal: { goalId: second.id, goalTitle: "Second" } },
+      status: "completed",
+    });
+  });
+
   it("keeps the first verdict and saves a fixed mistake once for the lesson story", async () => {
     const { lesson, runId, steps } = await playLesson({ checkOption: "path" });
     const stepId = stepOfKind(steps, "check").id;
