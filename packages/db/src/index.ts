@@ -117,7 +117,6 @@ export type {
   CodeRun,
   UserLearningProfile,
   UserProgress,
-  WarmUp,
 } from "./generated/prisma/client";
 
 export {

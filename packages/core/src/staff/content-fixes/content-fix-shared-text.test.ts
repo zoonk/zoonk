@@ -1,7 +1,5 @@
-import { warmUpCardSchema } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -11,8 +9,6 @@ import {
   sourceChangeNoticeFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
-import { userFixture } from "@zoonk/testing/fixtures/users";
-import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { describe, expect, it } from "vitest";
 import {
   approve,
@@ -36,16 +32,6 @@ const scenario = {
 };
 
 const blueprint = { formats: [], mock: null, rules: [], subjects: [] };
-
-async function deckFixture(privateRow: boolean) {
-  if (!privateRow) {
-    return warmUpFixture();
-  }
-
-  const user = await userFixture();
-  const goal = await goalFixture({ userId: user.id });
-  return warmUpFixture({ privateGoalId: goal.id });
-}
 
 async function setup(model: string, privateRow = false) {
   const visibility = privateRow ? ("private" as const) : ("public" as const);
@@ -102,25 +88,6 @@ async function setup(model: string, privateRow = false) {
   if (model === "MediaAsset") {
     const row = await mediaAssetFixture({ visibility });
     return { id: row.id, set: { alt: "A red triangle" } };
-  }
-
-  if (model === "WarmUp") {
-    const row = await deckFixture(privateRow);
-    const cards = row.cards;
-
-    if (!Array.isArray(cards)) {
-      throw new TypeError("Expected cards");
-    }
-
-    const next = cards.map((card) => ({
-      ...warmUpCardSchema.parse(card),
-      options: warmUpCardSchema
-        .parse(card)
-        .options.map((option, index) => ({ ...option, correct: index === 0 })),
-      reveal: "Corrected reveal",
-    }));
-
-    return { id: row.id, set: { cards: next } };
   }
 
   if (model === "ConversationScenario") {
@@ -266,7 +233,6 @@ const models = [
   "Skill",
   "Source",
   "MediaAsset",
-  "WarmUp",
   "ConversationScenario",
   "TutorSharedAnswer",
   "SourceChangeNotice",

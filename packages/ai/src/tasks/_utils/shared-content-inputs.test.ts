@@ -10,7 +10,6 @@ import { type WriteItemSetParams } from "../items/write-item-set";
 import { type LessonSpecParams } from "../lesson-spec/lesson-spec";
 import { type LessonWritingContext } from "../lesson-writer/format-lesson-plan";
 import { type GenerateStepVariantParams } from "../variants/step-variant";
-import { type WriteWarmUpCardsParams } from "../warm-up/write-warm-up-cards";
 
 /** What only one learner told us; shared content is read by every learner of its country. */
 type PersonalField =
@@ -32,8 +31,7 @@ type SharedContentParams =
   | LessonWritingContext
   | PlacementItemsParams
   | QuickExplanationParams
-  | WriteItemSetParams
-  | WriteWarmUpCardsParams;
+  | WriteItemSetParams;
 
 type PersonalFieldsOf<Params> = Params extends unknown
   ? Extract<keyof Params, PersonalField>

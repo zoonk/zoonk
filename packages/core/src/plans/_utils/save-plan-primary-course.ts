@@ -2,7 +2,6 @@ import "server-only";
 import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { courseContentLanguage } from "../../courses/_utils/course-edition-family";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { isOpeningStarted } from "../../goals/_utils/ready-opening";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
 import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
@@ -60,7 +59,6 @@ async function getLocalizedCourseGoalName({
   };
 }
 
-/** Nothing once the learner opened their first lesson: no later plan replaces it. */
 async function getNewOpening({
   changesStart,
   goal,
@@ -131,9 +129,8 @@ export async function savePlanPrimaryCourse({
                 Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
               )
             : undefined,
-          warmUpId: null,
         }),
-        ...(replacementOpening && { sourceCourseId: null, warmUpId: null }),
+        ...(replacementOpening && { sourceCourseId: null }),
         ...(await getNewOpening({
           changesStart: Boolean(changesStart),
           goal,
@@ -143,15 +140,6 @@ export async function savePlanPrimaryCourse({
         })),
       },
       where: { id: goal.id },
-    });
-  }
-
-  // The cleared deck quizzed the old course, so the goal gets one for what it now starts with.
-  if (changesStart || replacementOpening) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { goalId: goal.id }, kind: "prepareGoalWarmUp" }],
-      userId: goal.userId,
     });
   }
 }

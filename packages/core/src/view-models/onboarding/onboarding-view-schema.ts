@@ -162,19 +162,6 @@ export const onboardingViewSchema = z
       })
       .nullable()
       .meta({ description: "The language goal’s aim and the choices for the reason question" }),
-    libraryCourse: z
-      .object({
-        brandSlug: z.string(),
-        chapterCount: z.int(),
-        courseId: uuidSchema().meta({ description: "Open it at GET /v1/courses/{courseId}" }),
-        courseSlug: z.string(),
-        title: z.string(),
-      })
-      .nullable()
-      .meta({
-        description:
-          "A published Library course that teaches the goal, searched again once every question is answered",
-      }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
       description: "Whether the plan is ready and whether the exam notice is being read",
@@ -198,23 +185,6 @@ export const onboardingViewSchema = z
       .meta({
         description:
           "The screens still ahead, in order, always ending with the plan. Only the plan once the learner started `firstLesson`, unless `tailor=true` asked for every one. `dateProblem` says why `targetDate` is back after an answer",
-      }),
-    warmUp: z
-      .object({
-        id: uuidSchema().meta({
-          description: "Read its cards at GET /v1/warm-ups/{warmUpId} once `ready`",
-        }),
-        status: z
-          .enum(["ready", "writing"])
-          .meta({
-            description:
-              "`writing` once a run claimed the deck: open a wait on the quiz with a card skeleton and fill it when the run's `warmUpReady` names this deck. `ready` once its cards can be read",
-          }),
-      })
-      .nullable()
-      .meta({
-        description:
-          "The goal's quiz deck for its waits. Null when none is coming (a private goal, or a deck that failed): open a wait on its progress. A deck that fails while a wait shows its skeleton turns the wait to its progress, the one switch it makes by itself",
       }),
   })
   .meta({ id: "PathOnboarding" }) satisfies z.ZodType<OnboardingView>;

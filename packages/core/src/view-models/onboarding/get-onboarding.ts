@@ -3,10 +3,8 @@ import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { searchCourses } from "../../courses/search-courses";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
-import { readCourseStart } from "../../goals/course-start-details";
 import { type GoalView } from "../../goals/goal-contract";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
@@ -16,7 +14,6 @@ import { readProfileQuestionState } from "../../learner/facts/profile-questions"
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
 import { readActiveSubscription } from "../../learner/facts/subscription";
-import { readWarmUpState } from "../../library/warm-ups/claim-warm-up";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type NoSitting } from "../../plans/plan-view-contract";
@@ -27,15 +24,10 @@ import {
 } from "../../profile/questions/_utils/profile-question-state";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
-import { findOnboardingGoalIds, readDetail } from "./_utils/onboarding-goals";
-import {
-  hasSubjectQuestions,
-  readOnboardingPlacement,
-  readQuickTestMinutes,
-} from "./_utils/onboarding-placement";
+import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
+import { readOnboardingPlacement, readQuickTestMinutes } from "./_utils/onboarding-placement";
 import {
   type OnboardingDateProblem,
-  type OnboardingLibraryCourse,
   type OnboardingStep,
   type OnboardingView,
 } from "./onboarding-contract";
@@ -75,42 +67,6 @@ function getDateProblem({
   }
 
   return noSitting ? { kind: "noSitting", ...noSitting } : null;
-}
-
-const COURSE_KINDS = new Set(["exam", "learn"]);
-
-/** Match published courses in the learner's language again after answers may have narrowed the subject. */
-async function findLibraryCourse({
-  goal,
-  steps,
-}: {
-  goal: Pick<Goal, "details" | "kind" | "language" | "title">;
-  steps: OnboardingStep[];
-}): Promise<OnboardingLibraryCourse | null> {
-  if (!COURSE_KINDS.has(goal.kind) || hasSubjectQuestions(steps)) {
-    return null;
-  }
-
-  const [course] = await searchCourses({
-    filterByLanguage: true,
-    language: goal.language,
-    limit: 1,
-    query: readDetail(goal.details, "subject") || goal.title,
-  });
-
-  if (!course) {
-    return null;
-  }
-
-  const chapterCount = await prisma.courseChapter.count({ where: { courseId: course.id } });
-
-  return {
-    brandSlug: course.organization.slug,
-    chapterCount,
-    courseId: course.id,
-    courseSlug: course.slug,
-    title: course.title,
-  };
 }
 
 function chooseOnboardingSteps({
@@ -198,7 +154,6 @@ export async function getPathOnboarding({
     notice,
     planReadiness,
     { firstLesson, started },
-    warmUp,
     profileState,
   ] = await Promise.all([
     findLearningProfileView({
@@ -211,7 +166,6 @@ export async function getPathOnboarding({
     findExamNotice({ details, goal, goalDate, today }),
     readPlanReadiness({ goalId: goal.id, userId }),
     readGoalOpening(goal),
-    readWarmUpState(goal.warmUpId),
     readProfileQuestionState(userId),
   ]);
 
@@ -247,17 +201,12 @@ export async function getPathOnboarding({
     view,
   });
 
-  const courseStart = readCourseStart(details);
-
-  const [test, libraryCourse] = await Promise.all([
-    readOnboardingPlacement({
-      goal,
-      includeCurrentTest,
-      requested: details.placementRequested === true,
-      steps: plannedSteps,
-    }),
-    courseStart ? null : findLibraryCourse({ goal, steps: plannedSteps }),
-  ]);
+  const test = await readOnboardingPlacement({
+    goal,
+    includeCurrentTest,
+    requested: details.placementRequested === true,
+    steps: plannedSteps,
+  });
 
   const placement = test?.placement ?? null;
   const steps = plannedSteps.filter((step) => step !== "placement" || placement !== null);
@@ -291,14 +240,12 @@ export async function getPathOnboarding({
               reasons: LANGUAGE_REASON_VIEWS,
             }
           : null,
-      libraryCourse,
       placement,
       planReadiness: planReadiness ?? { readingNotice: false, ready: false },
       planRevealed: !isPlanRevealOwed(goal),
       profile: toProfileQuestionsView({ locale, state: profileState }),
       quickTestMinutes: readQuickTestMinutes({ kind: goal.kind, placement }),
       steps,
-      warmUp,
     },
     status: "ready",
   };

@@ -85,9 +85,9 @@ model Goal {
   audienceEvidenceHash       String?                 @map("audience_evidence_hash")
   audienceClaimId            String?                 @map("audience_claim_id")
   /// Unused. Kept until a release containing this mark is published.
-  audienceWaitUntil          DateTime?               @ignore @map("audience_wait_until")
+  audienceWaitUntil          DateTime?               @map("audience_wait_until") @ignore
   /// Unused. Kept until a release containing this mark is published.
-  audienceWaitReleasedAt     DateTime?               @ignore @map("audience_wait_released_at")
+  audienceWaitReleasedAt     DateTime?               @map("audience_wait_released_at") @ignore
   /// Once opening generation starts, an inferred change needs a replacement curriculum.
   audienceBuildStartedAt     DateTime?               @map("audience_build_started_at")
   subjectIsDiscipline        Boolean                 @map("subject_is_discipline")
@@ -119,8 +119,8 @@ model Goal {
   sourceCourse               Course?                 @relation("CourseStartSource", fields: [sourceCourseId], references: [id], onDelete: SetNull)
   primaryCourseId            String?                 @map("primary_course_id") @db.Uuid
   primaryCourse              Course?                 @relation("PrimaryCourse", fields: [primaryCourseId], references: [id], onDelete: SetNull)
-  warmUpId                   String?                 @map("warm_up_id") @db.Uuid
-  warmUp                     WarmUp?                 @relation(fields: [warmUpId], references: [id], onDelete: SetNull)
+  /// Unused. Kept until a release containing this mark is published.
+  warmUpId                   String?                 @map("warm_up_id") @ignore @db.Uuid
   /// The goal's run saves its exact opening and lesson once. Retries keep the same skill and
   /// course even when the lesson's chapter teaches other skills.
   openingSkill               Json?                   @map("opening_skill")
@@ -176,13 +176,12 @@ model Goal {
   certificates               Certificate[]
   skillOutlineAsks           SkillOutlineAsk[]
   testOuts                   TestOut[]
-  privateWarmUps             WarmUp[]                @relation("PrivateWarmUps")
+  privateWarmUps             WarmUp[]                @ignore
 
   @@index([userId, status])
   @@index([examBlueprintId])
   @@index([sourceCourseId])
   @@index([primaryCourseId])
-  @@index([warmUpId])
   @@index([openingLessonId])
   @@index([productId])
   @@index([productReleaseId])

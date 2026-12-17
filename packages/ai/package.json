@@ -245,9 +245,6 @@
     "./tasks/variants/step-variant": "./src/tasks/variants/step-variant.ts",
     "./tasks/variants/step-variant-key": "./src/tasks/variants/step-variant-key.ts",
     "./tasks/visuals/visual-schema": "./src/tasks/visuals/visual-schema.ts",
-    "./tasks/warm-up/check-warm-up-cards": "./src/tasks/warm-up/check-warm-up-cards.ts",
-    "./tasks/warm-up/warm-up-cards": "./src/tasks/warm-up/warm-up-cards.ts",
-    "./tasks/warm-up/write-warm-up-cards": "./src/tasks/warm-up/write-warm-up-cards.ts",
     "./unusable-output": "./src/unusable-output.ts"
   },
   "scripts": {

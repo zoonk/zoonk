@@ -11,7 +11,6 @@ import {
   getMediaAssetCacheTag,
   getSkillCacheTag,
   getSourceCacheTag,
-  getWarmUpCacheTag,
 } from "../../../cache/tags";
 import {
   lockPlanBlueprintWrite,
@@ -261,10 +260,6 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
 
   if (unit.kind === "examBlueprint") {
     return [getExamBlueprintCacheTag(unit.id)];
-  }
-
-  if (unit.kind === "warmUp") {
-    return [getWarmUpCacheTag(unit.id)];
   }
 
   if (unit.kind === "lesson") {

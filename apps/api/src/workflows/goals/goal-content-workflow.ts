@@ -174,13 +174,10 @@ async function buildGoal({
   const { goalId } = input;
   const rebuild = Boolean(input.rebuild);
 
-  const { plan, warmUp } = buildPlan({ context, initial, input });
-
-  const built = await plan.catch(async (error: unknown) => {
+  const built = await buildPlan({ context, initial, input }).catch(async (error: unknown) => {
     try {
       await reportBuildFailure({ context, goalId, last: false });
     } finally {
-      await warmUp;
       await closeStepStream();
     }
 
@@ -191,7 +188,6 @@ async function buildGoal({
     try {
       await goalProgressStep({ entityId: goalId, status: "completed", step: GOAL_READY_STEP });
     } finally {
-      await warmUp;
       await closeStepStream();
     }
 
@@ -209,9 +205,7 @@ async function buildGoal({
 
   const planLesson = prepared.then((lessons) => lessons.firstLesson);
   // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for these to end before closing the stream: each is awaited, or reports, where it runs.
-  const closed = Promise.allSettled([firstLesson, planLesson, warmUp]).then(() =>
-    closeStepStream(),
-  );
+  const closed = Promise.allSettled([firstLesson, planLesson]).then(() => closeStepStream());
 
   try {
     const [speculativeLessonIds] = await Promise.all([

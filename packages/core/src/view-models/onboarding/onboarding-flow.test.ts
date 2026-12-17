@@ -3,9 +3,7 @@ import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
 import { prisma } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
-import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -14,7 +12,6 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
-import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -463,49 +460,6 @@ describe("onboarding a new goal", () => {
           { name: "Languages", shortName: null },
           { name: "Mathematics and its Technologies", shortName: "Math" },
         ],
-      },
-    });
-  });
-
-  it("offers a Library course that teaches the goal once every question about it is answered", async () => {
-    await useLearner();
-    const subject = `Tide pools ${randomUUID().slice(0, 8)}`;
-    const organization = await aiOrganizationFixture();
-
-    const course = await courseFixture({
-      isPublished: true,
-      language: "en",
-      normalizedTitle: normalizeString(subject),
-      organizationId: organization.id,
-      title: subject,
-    });
-
-    const [goal] = await createGoal([
-      draft({ details: { onboardingId: randomUUID(), subject }, title: `Learn ${subject}` }),
-    ]);
-
-    const goalId = goal?.id ?? "";
-
-    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { libraryCourse: null },
-    });
-
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { purpose: "overview", question: "purpose" },
-    });
-
-    await answerPathOnboardingQuestion({ goalId, input: { level: "none", question: "level" } });
-
-    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: {
-        libraryCourse: {
-          brandSlug: organization.slug,
-          chapterCount: 0,
-          courseId: course.id,
-          courseSlug: course.slug,
-          title: subject,
-        },
       },
     });
   });

@@ -12,7 +12,6 @@ import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
 import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
 import { answerTimeZoneSchema as timeZoneSchema } from "../../learner/contract";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
-import { type GoalWarmUp } from "../../library/warm-ups/warm-up-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
 import { profileOnboardingAnswerSchemas } from "../../profile/questions/profile-onboarding-contract";
@@ -167,14 +166,6 @@ export type OnboardingQuestion = (typeof ONBOARDING_QUESTIONS)[number];
 /** Buddy choice follows goal questions because it belongs to the learner profile. */
 export type OnboardingStep = OnboardingQuestion | ProfileQuestion | "buddy" | "placement" | "plan";
 
-export type OnboardingLibraryCourse = {
-  brandSlug: string;
-  chapterCount: number;
-  courseId: string;
-  courseSlug: string;
-  title: string;
-};
-
 /** Why the goal's date can't be planned as it stands: it's today or earlier, or its exam has no sitting that month. */
 export type OnboardingDateProblem =
   | { kind: "passed" | "today" }
@@ -219,8 +210,6 @@ export type OnboardingView = {
   goal: GoalView;
   goalIds: string[];
   languageAim: OnboardingLanguageAim | null;
-  /** Searched again after all questions; null before then or when no public course fits. */
-  libraryCourse: OnboardingLibraryCourse | null;
   /** As the time answers say it, so the time question opens on its wait while the plan can't answer. */
   planReadiness: { ready: boolean; readingNotice: boolean };
   /** The learner pressed the reveal's action. Until then resume brings the reveal back, and a reveal an action opened plays its moment. */
@@ -230,12 +219,6 @@ export type OnboardingView = {
   quickTestMinutes: number;
   /** Onboarding screens still ahead, in order, ending with the plan; only the plan once the first lesson was started, unless the whole setup was asked for. */
   steps: OnboardingStep[];
-  /**
-   * The goal's deck for its waits: `writing` once a run claimed it, so a wait opens on the quiz with
-   * its card still coming, and `ready` once its cards can be read. Null when none is coming (a
-   * private goal, a failed deck), so a wait opens on its progress.
-   */
-  warmUp: GoalWarmUp | null;
 };
 
 const nullableAnswer = z.string().trim().min(1).max(MAX_ONBOARDING_ANSWER_LENGTH).nullable();

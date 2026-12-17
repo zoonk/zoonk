@@ -76,37 +76,31 @@ async function findCopyMockItems() {
   };
 }
 
-/** A persona copy's goal gets its own seeded deck, which no goal holds once the copy is gone. */
-const COPY_WARM_UPS = { goals: { none: {} }, identityKey: { contains: ":copy:" } };
-
 /** On the local database, every one of these rows is a test's. */
 export async function countTestLeftovers() {
   const mockItems = await findCopyMockItems();
 
-  const [guestSpendDays, accountDeletions, mockQuestions, warmUps] = await Promise.all([
+  const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.count(),
     prisma.accountDeletion.count(),
     prisma.item.count({ where: mockItems }),
-    prisma.warmUp.count({ where: COPY_WARM_UPS }),
   ]);
 
-  return { accountDeletions, guestSpendDays, mockQuestions, warmUps };
+  return { accountDeletions, guestSpendDays, mockQuestions };
 }
 
 export async function clearTestLeftovers() {
   const mockItems = await findCopyMockItems();
 
-  const [guestSpendDays, accountDeletions, mockQuestions, warmUps] = await Promise.all([
+  const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.deleteMany(),
     prisma.accountDeletion.deleteMany(),
     prisma.item.deleteMany({ where: mockItems }),
-    prisma.warmUp.deleteMany({ where: COPY_WARM_UPS }),
   ]);
 
   return {
     accountDeletions: accountDeletions.count,
     guestSpendDays: guestSpendDays.count,
     mockQuestions: mockQuestions.count,
-    warmUps: warmUps.count,
   };
 }

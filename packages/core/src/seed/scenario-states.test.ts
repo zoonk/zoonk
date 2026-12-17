@@ -31,15 +31,6 @@ describe("a persona's copy in a named scenario state", () => {
       visibility: "private",
     });
 
-    await expect(
-      prisma.goal.findUniqueOrThrow({ include: { warmUp: true }, where: { id: goalId } }),
-    ).resolves.toMatchObject({
-      warmUp: {
-        cards: [expect.any(Object), expect.any(Object), expect.any(Object)],
-        status: "ready",
-      },
-    });
-
     await finishSeededLessonWriting(item.lessonId ?? "");
 
     const [written, source] = await Promise.all([

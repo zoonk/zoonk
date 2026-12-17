@@ -64,12 +64,6 @@ export type SeedPlanChange = {
   day: Day;
 };
 
-export type SeedWarmUpCard = {
-  question: SeedText;
-  options: { correct: boolean; text: SeedText }[];
-  reveal: SeedText;
-};
-
 export type SeedGoal = {
   key: string;
   kind: GoalKind;
@@ -93,8 +87,6 @@ export type SeedGoal = {
   targetDate?: Date;
   activityTime: string;
   createdDay: Day;
-  /** The warm-up deck onboarding writes for the goal, quizzed while its first lesson is written. */
-  warmUp?: readonly SeedWarmUpCard[];
   plan: {
     phases: SeedPhase[];
     items: SeedPlanItem[];

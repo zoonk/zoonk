@@ -17,7 +17,6 @@ const keyCriteria: Readonly<Record<string, string>> = {
   "quick-explanation": "accuracy",
   "statute-drills": "legalAccuracy",
   "step-variant": "faithful",
-  "warm-up-cards": "accuracy",
   "write-item-set": "keys",
   "write-listening-set": "keys",
 };

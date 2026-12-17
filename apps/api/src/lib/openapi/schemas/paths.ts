@@ -15,10 +15,6 @@ export const lessonPathParamsSchema = z
   .object({ lessonId: uuidSchema().meta({ description: "Lesson ID" }) })
   .meta({ id: "LessonPathParams" });
 
-export const warmUpPathParamsSchema = z
-  .object({ warmUpId: uuidSchema().meta({ description: "Warm-up deck ID" }) })
-  .meta({ id: "WarmUpPathParams" });
-
 export const lessonQuestionPathParamsSchema = z
   .object({ questionId: uuidSchema().meta({ description: "Lesson question ID" }) })
   .meta({ id: "LessonQuestionPathParams" });

@@ -143,8 +143,7 @@
     "e2e/today-plan-notice.test.ts": 1.7,
     "e2e/today.test.ts": 7,
     "e2e/trusted-origins.test.ts": 2.8,
-    "e2e/tutor-threads.test.ts": 14.6,
-    "e2e/warm-ups.test.ts": 0.1
+    "e2e/tutor-threads.test.ts": 14.6
   },
   "player": {
     "src/_browser-tests/accessibility.browser.test.tsx": 35.1,

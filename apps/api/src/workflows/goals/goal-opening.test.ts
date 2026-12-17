@@ -12,7 +12,6 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { judgePractitionerAudience } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { goalOpeningSkillSchema } from "@zoonk/core/library/curriculum/opening-graph";
@@ -184,7 +183,6 @@ describe("a learn goal's opening", () => {
     lessonRunsEndReady();
     vi.mocked(generateGoalOpening).mockResolvedValue(taskResult(opening));
     vi.mocked(generateWholeSkillGraph).mockResolvedValue({ ...taskResult(graph), repaired: [] });
-    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: [] }));
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(taskResult(recordedSpecificity));
     vi.mocked(generateCourseOutline).mockResolvedValue(taskResult(recordedOutline));
 
@@ -213,7 +211,7 @@ describe("a learn goal's opening", () => {
     vi.restoreAllMocks();
   });
 
-  it("judges the returning learner before the opening, warm-up and graph", async () => {
+  it("judges the returning learner before the opening and graph", async () => {
     const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
     mockSession(user.id);
 
@@ -230,7 +228,7 @@ describe("a learn goal's opening", () => {
 
     expect(judgePractitionerAudience).toHaveBeenCalledOnce();
 
-    for (const task of [generateGoalOpening, generateWarmUpCards, generateWholeSkillGraph]) {
+    for (const task of [generateGoalOpening, generateWholeSkillGraph]) {
       expect(task).toHaveBeenCalledWith(expect.objectContaining({ practitioner: true }));
     }
 
@@ -310,19 +308,6 @@ describe("a learn goal's opening", () => {
     );
 
     expect(planSkills).toHaveLength(graph.skills.length);
-  });
-
-  it("starts for everyone at once while a first-time learner hasn't said what they do", async () => {
-    const { goal } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    expect(judgePractitionerAudience).not.toHaveBeenCalled();
-    expect(vi.mocked(sleep).mock.calls.some(([duration]) => String(duration) === "3s")).toBe(false);
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audience: null,
-    });
   });
 
   it.each(["audience", "country"] as const)(
@@ -541,10 +526,6 @@ describe("a learn goal's opening", () => {
       audience: "practitioner",
       openingLessonId: replacementId,
     });
-
-    await expect(
-      prisma.followUp.findFirst({ where: { key: goal.id, kind: "prepareGoalWarmUp" } }),
-    ).resolves.toMatchObject({ input: { goalId: goal.id } });
   });
 
   it("keeps a first lesson the learner already opened when a late verdict rebuilds their plan", async () => {
@@ -1044,18 +1025,6 @@ describe("a learn goal's opening", () => {
     expect(reportsOf(sent, "Telling a learner their first lesson is ready failed")).toStrictEqual(
       [],
     );
-  });
-
-  it("reports a warm-up whose ready message couldn't be published", async () => {
-    const sent = recordFailureReports();
-    const { goal } = await newGoal();
-    const failure = failPublishing("warmUpFailed");
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    expect(reportsOf(sent, "Telling a learner their warm-up is ready failed")).toMatchObject([
-      { error: failure },
-    ]);
   });
 
   it("opens a subject other learners started on its band's first chapter, with that chapter's skill", async () => {
