@@ -187,7 +187,15 @@ async function capture(
 
     await installFailure({ failure: scenario.failure, page });
 
-    await page.goto(path, { waitUntil: "networkidle" });
+    // A page that never goes quiet still shows its state: say so, and judge what it shows.
+    const unsettled = await page.goto(path, { waitUntil: "networkidle" }).then(
+      () => null,
+      (error: unknown) => error,
+    );
+
+    if (unsettled) {
+      console.error(`${scenario.id} ${label}: ${errorLine(unsettled)}`);
+    }
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
     const failure = await takeSteps({ page, steps: scenario.reach ?? [] });
