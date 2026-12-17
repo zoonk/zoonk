@@ -244,7 +244,8 @@ fun GoalSetupScreen(
         },
         backEnabled = !vm.answerPending || backBusy,
         backBusy = backBusy,
-        closes = testing != null || (!questionBack && (pastCard || (inQuestions && !fromCard))),
+        // The lessons to try cover a question: Back returns to it.
+        closes = !showsLessons && (testing != null || (!questionBack && (pastCard || (inQuestions && !fromCard)))),
         middle = {
             when {
                 testing != null -> {
