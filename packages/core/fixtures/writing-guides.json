@@ -1,0 +1,2158 @@
+{
+  "ordinary": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você escreve em frases claras, mas perde pontos por acentos e concordância em várias linhas. Releia o texto e confira cada palavra com acento e o verbo depois de cada sujeito antes de entregar.",
+          "example": "o rio Tietê virou símbolo de um problema",
+          "id": "c1",
+          "level": "missing",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "o rio Tietê virou simbolo de um problema"
+        },
+        {
+          "comment": "Você situa o problema no rio Tietê em São Paulo, o que torna a leitura concreta. Falta uma referência que sustente o dever de proteger o meio ambiente, então cite a Constituição Federal, no artigo 225, na introdução ou no segundo parágrafo.",
+          "example": "A Constituição Federal, no artigo 225, garante o direito ao meio ambiente ecologicamente equilibrado e impõe ao poder público e à coletividade o dever de defendê-lo e preservá-lo.",
+          "id": "c2",
+          "level": "partial",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade."
+        },
+        {
+          "comment": "Você organiza a falta de esgoto, o lixo e as indústrias em parágrafos separados. Explique com mais precisão como cada fato chega ao rio, escrevendo que os resíduos sem tratamento entram na água e pioram a saúde de quem mora perto.",
+          "example": "Em primeiro lugar, o crescimento desordenado das cidades fez com que muitas famílias morassem nas margens dos rios sem rede de esgoto, de modo que os resíduos sem tratamento são lançados diretamente na água.",
+          "id": "c3",
+          "level": "partial",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Em primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto."
+        },
+        {
+          "comment": "Você liga as partes com “Em primeiro lugar”, “Além disso” e “Portanto”, e isso funciona. Varie um pouco esses ligamentos e troque a frase sobre enchentes por uma que mostre a consequência do lixo lançado nas ruas.",
+          "example": "Por isso, o lixo lançado nas ruas chega aos rios quando chove e causa enchentes e doenças.",
+          "id": "c4",
+          "level": "partial",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Isso causa enchentes e doenças."
+        },
+        {
+          "comment": "Você aponta o governo e a população, mas a ação fica vaga em “alguma coisa”. Diga quem deve ampliar a coleta e o tratamento de esgoto, com que investimento e para proteger a saúde das comunidades próximas aos rios.",
+          "example": "O Ministério do Meio Ambiente e os governos municipais devem ampliar a coleta e o tratamento de esgoto, por meio de investimentos em infraestrutura, para reduzir a poluição dos rios e proteger a saúde das comunidades próximas.",
+          "id": "c5",
+          "level": "missing",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "é preciso que o governo faça alguma coisa para resolver o problema."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "sofrem há muito tempo",
+          "kind": "palavra incorreta",
+          "quote": "sofrem a muito tempo",
+          "start": 26
+        },
+        {
+          "correction": "virou símbolo de",
+          "kind": "acento",
+          "quote": "virou simbolo de",
+          "start": 114
+        },
+        {
+          "correction": "o crescimento desordenado das cidades fez",
+          "kind": "concordância",
+          "quote": "o crescimento desordenado das cidades fizeram",
+          "start": 278
+        },
+        {
+          "correction": "muitas famílias fossem",
+          "kind": "acento",
+          "quote": "muitas familias fossem",
+          "start": 332
+        },
+        {
+          "correction": "os resíduos são",
+          "kind": "acento",
+          "quote": "os residuos são",
+          "start": 413
+        },
+        {
+          "correction": "as indústrias também",
+          "kind": "acento",
+          "quote": "as industrias também",
+          "start": 465
+        },
+        {
+          "correction": "produtos químicos",
+          "kind": "acento",
+          "quote": "produtos quimicos",
+          "start": 495
+        },
+        {
+          "correction": "falta de consciência",
+          "kind": "acento",
+          "quote": "falta de consciencia",
+          "start": 594
+        },
+        {
+          "correction": "pessoas se conscientizem",
+          "kind": "ortografia",
+          "quote": "pessoas se concientizem",
+          "start": 854
+        }
+      ],
+      "estimatedLines": 12,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c5",
+        "example": "O Ministério do Meio Ambiente e os governos municipais devem ampliar a coleta e o tratamento de esgoto, por meio de investimentos em infraestrutura, para reduzir a poluição dos rios e proteger a saúde das comunidades próximas.",
+        "kind": "criterion",
+        "quote": "é preciso que o governo faça alguma coisa para resolver o problema.",
+        "text": "Reescreva a frase vaga dizendo quem amplia o tratamento de esgoto, com que investimento e para proteger as comunidades.",
+        "title": "Detalhar a proposta do governo"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 440, "low": 440 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 40, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 40, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 440, "low": 440 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "c5", "earned": false }, "kind": "score" },
+          { "kind": "fix" },
+          { "kind": "corrections" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você escreve em frases claras, mas perde pontos por acentos e concordância em várias linhas. Releia o texto e confira cada palavra com acento e o verbo depois de cada sujeito antes de entregar.",
+          "example": "o rio Tietê virou símbolo de um problema",
+          "id": "c1",
+          "level": "missing",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "o rio Tietê virou simbolo de um problema"
+        },
+        {
+          "comment": "Você situa o problema no rio Tietê em São Paulo, o que torna a leitura concreta. Falta uma referência que sustente o dever de proteger o meio ambiente, então cite a Constituição Federal, no artigo 225, na introdução ou no segundo parágrafo.",
+          "example": "A Constituição Federal, no artigo 225, garante o direito ao meio ambiente ecologicamente equilibrado e impõe ao poder público e à coletividade o dever de defendê-lo e preservá-lo.",
+          "id": "c2",
+          "level": "partial",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade."
+        },
+        {
+          "comment": "Você organiza a falta de esgoto, o lixo e as indústrias em parágrafos separados. Explique com mais precisão como cada fato chega ao rio, escrevendo que os resíduos sem tratamento entram na água e pioram a saúde de quem mora perto.",
+          "example": "Em primeiro lugar, o crescimento desordenado das cidades fez com que muitas famílias morassem nas margens dos rios sem rede de esgoto, de modo que os resíduos sem tratamento são lançados diretamente na água.",
+          "id": "c3",
+          "level": "partial",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Em primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto."
+        },
+        {
+          "comment": "Você liga as partes com “Em primeiro lugar”, “Além disso” e “Portanto”, e isso funciona. Varie um pouco esses ligamentos e troque a frase sobre enchentes por uma que mostre a consequência do lixo lançado nas ruas.",
+          "example": "Por isso, o lixo lançado nas ruas chega aos rios quando chove e causa enchentes e doenças.",
+          "id": "c4",
+          "level": "partial",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Isso causa enchentes e doenças."
+        },
+        {
+          "comment": "Você aponta o governo e a população, mas a ação fica vaga em “alguma coisa”. Diga quem deve ampliar a coleta e o tratamento de esgoto, com que investimento e para proteger a saúde das comunidades próximas aos rios.",
+          "example": "O Ministério do Meio Ambiente e os governos municipais devem ampliar a coleta e o tratamento de esgoto, por meio de investimentos em infraestrutura, para reduzir a poluição dos rios e proteger a saúde das comunidades próximas.",
+          "id": "c5",
+          "level": "missing",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "é preciso que o governo faça alguma coisa para resolver o problema."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "sofrem há muito tempo",
+          "kind": "palavra incorreta",
+          "quote": "sofrem a muito tempo",
+          "start": 26
+        },
+        {
+          "correction": "virou símbolo de",
+          "kind": "acento",
+          "quote": "virou simbolo de",
+          "start": 114
+        },
+        {
+          "correction": "o crescimento desordenado das cidades fez",
+          "kind": "concordância",
+          "quote": "o crescimento desordenado das cidades fizeram",
+          "start": 278
+        },
+        {
+          "correction": "muitas famílias fossem",
+          "kind": "acento",
+          "quote": "muitas familias fossem",
+          "start": 332
+        },
+        {
+          "correction": "os resíduos são",
+          "kind": "acento",
+          "quote": "os residuos são",
+          "start": 413
+        },
+        {
+          "correction": "as indústrias também",
+          "kind": "acento",
+          "quote": "as industrias também",
+          "start": 465
+        },
+        {
+          "correction": "produtos químicos",
+          "kind": "acento",
+          "quote": "produtos quimicos",
+          "start": 495
+        },
+        {
+          "correction": "falta de consciência",
+          "kind": "acento",
+          "quote": "falta de consciencia",
+          "start": 594
+        },
+        {
+          "correction": "pessoas se conscientizem",
+          "kind": "ortografia",
+          "quote": "pessoas se concientizem",
+          "start": 854
+        }
+      ],
+      "estimatedLines": 12,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c5",
+        "example": "O Ministério do Meio Ambiente e os governos municipais devem ampliar a coleta e o tratamento de esgoto, por meio de investimentos em infraestrutura, para reduzir a poluição dos rios e proteger a saúde das comunidades próximas.",
+        "kind": "criterion",
+        "quote": "é preciso que o governo faça alguma coisa para resolver o problema.",
+        "text": "Reescreva a frase vaga dizendo quem amplia o tratamento de esgoto, com que investimento e para proteger as comunidades.",
+        "title": "Detalhar a proposta do governo"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 440, "low": 440 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 40, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 40, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 440, "low": 440 }
+    },
+    "text": "Os rios urbanos do Brasil sofrem a muito tempo com a poluição e o descaso. Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade.\n\nEm primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto. Com isso, os residuos são jogados direto na água. Além disso, as industrias também despejam produtos quimicos, o que piora a situação e prejudica a saúde de quem mora perto.\n\nOutro ponto é a falta de consciencia da população. Muitas pessoas jogam lixo nas ruas e esse lixo acaba indo parar nos rios quando chove. Isso causa enchentes e doenças.\n\nPortanto, é preciso que o governo faça alguma coisa para resolver o problema. Também é importante que as pessoas se concientizem e parem de poluir os rios, para que todos tenham um futuro melhor.\n"
+  },
+  "fullMarks": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mantém uma escrita formal e organizada ao longo de todo o texto. A frase sobre os conselhos escolares mostra bem esse cuidado com as ideias.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        },
+        {
+          "comment": "Você usa o direito à alimentação para sustentar o que acontece na merenda escolar. Isso dá força ao seu ponto de vista sobre o desperdício.",
+          "example": null,
+          "id": "c2",
+          "level": "complete",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social."
+        },
+        {
+          "comment": "Você organiza bem as razões do desperdício, primeiro falando do planejamento e depois do tamanho das porções. Essa ordem deixa a defesa clara para quem lê.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você conecta bem as partes com palavras como “além disso” e “por isso”. Essas ligações ajudam a acompanhar seu raciocínio sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Por isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        },
+        {
+          "comment": "Você apresenta uma solução concreta, com quem deve agir e como o registro da presença ajuda a ajustar a comida. O acompanhamento mensal das sobras deixa a proposta ainda mais completa.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 15,
+      "ignoredFrom": null,
+      "nextStep": null,
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 1000, "low": 1000 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 1000, "low": 1000 },
+      "guide": {
+        "steps": [{ "comment": { "criterionId": "c1", "earned": true }, "kind": "score" }]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mantém uma escrita formal e organizada ao longo de todo o texto. A frase sobre os conselhos escolares mostra bem esse cuidado com as ideias.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        },
+        {
+          "comment": "Você usa o direito à alimentação para sustentar o que acontece na merenda escolar. Isso dá força ao seu ponto de vista sobre o desperdício.",
+          "example": null,
+          "id": "c2",
+          "level": "complete",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social."
+        },
+        {
+          "comment": "Você organiza bem as razões do desperdício, primeiro falando do planejamento e depois do tamanho das porções. Essa ordem deixa a defesa clara para quem lê.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você conecta bem as partes com palavras como “além disso” e “por isso”. Essas ligações ajudam a acompanhar seu raciocínio sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Por isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        },
+        {
+          "comment": "Você apresenta uma solução concreta, com quem deve agir e como o registro da presença ajuda a ajustar a comida. O acompanhamento mensal das sobras deixa a proposta ainda mais completa.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 15,
+      "ignoredFrom": null,
+      "nextStep": null,
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 1000, "low": 1000 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 1000, "low": 1000 }
+    },
+    "text": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social. Na escola, esse direito depende tanto da qualidade da merenda quanto da regularidade da oferta. Muitas cozinhas recebem uma previsão de alunos matriculados, mas não sabem quantos vão almoçar naquele dia. Assim, mesmo quando cada estudante come tudo o que pediu, sobram panelas de comida. Esse desencontro entre planejamento e presença consome recursos que poderiam melhorar a refeição de todos.\nAlém disso, servir a mesma quantidade para todas as idades aumenta o descarte. Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo. Se puder pedir uma porção pequena e repetir, terá mais autonomia e continuará bem alimentada.\nPor isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço. Com esses dados, as equipes de cozinha podem ajustar as quantidades sem deixar ninguém sem refeição. Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio. Dessa forma, o dinheiro economizado poderá ser investido em frutas e verduras frescas, o que contribuirá para garantir o direito constitucional à alimentação."
+  },
+  "errorsOnly": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mantém uma escrita formal e organizada ao longo de todo o texto. A frase sobre os conselhos escolares mostra bem esse cuidado com as ideias.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        },
+        {
+          "comment": "Você usa o direito à alimentação para sustentar o que acontece na merenda escolar. Isso dá força ao seu ponto de vista sobre o desperdício.",
+          "example": null,
+          "id": "c2",
+          "level": "complete",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social."
+        },
+        {
+          "comment": "Você organiza bem as razões do desperdício, primeiro falando do planejamento e depois do tamanho das porções. Essa ordem deixa a defesa clara para quem lê.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você conecta bem as partes com palavras como “além disso” e “por isso”. Essas ligações ajudam a acompanhar seu raciocínio sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Por isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        },
+        {
+          "comment": "Você apresenta uma solução concreta, com quem deve agir e como o registro da presença ajuda a ajustar a comida. O acompanhamento mensal das sobras deixa a proposta ainda mais completa.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "planejamento",
+          "kind": "ortografia",
+          "quote": "planejamemto",
+          "start": 398
+        }
+      ],
+      "estimatedLines": 15,
+      "ignoredFrom": null,
+      "nextStep": null,
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 1000, "low": 1000 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 1000, "low": 1000 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "c1", "earned": true }, "kind": "score" },
+          { "kind": "corrections" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mantém uma escrita formal e organizada ao longo de todo o texto. A frase sobre os conselhos escolares mostra bem esse cuidado com as ideias.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        },
+        {
+          "comment": "Você usa o direito à alimentação para sustentar o que acontece na merenda escolar. Isso dá força ao seu ponto de vista sobre o desperdício.",
+          "example": null,
+          "id": "c2",
+          "level": "complete",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social."
+        },
+        {
+          "comment": "Você organiza bem as razões do desperdício, primeiro falando do planejamento e depois do tamanho das porções. Essa ordem deixa a defesa clara para quem lê.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você conecta bem as partes com palavras como “além disso” e “por isso”. Essas ligações ajudam a acompanhar seu raciocínio sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Por isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        },
+        {
+          "comment": "Você apresenta uma solução concreta, com quem deve agir e como o registro da presença ajuda a ajustar a comida. O acompanhamento mensal das sobras deixa a proposta ainda mais completa.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "planejamento",
+          "kind": "ortografia",
+          "quote": "planejamemto",
+          "start": 398
+        }
+      ],
+      "estimatedLines": 15,
+      "ignoredFrom": null,
+      "nextStep": null,
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 1000, "low": 1000 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 1000, "low": 1000 }
+    },
+    "text": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social. Na escola, esse direito depende tanto da qualidade da merenda quanto da regularidade da oferta. Muitas cozinhas recebem uma previsão de alunos matriculados, mas não sabem quantos vão almoçar naquele dia. Assim, mesmo quando cada estudante come tudo o que pediu, sobram panelas de comida. Esse desencontro entre planejamemto e presença consome recursos que poderiam melhorar a refeição de todos.\nAlém disso, servir a mesma quantidade para todas as idades aumenta o descarte. Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo. Se puder pedir uma porção pequena e repetir, terá mais autonomia e continuará bem alimentada.\nPor isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço. Com esses dados, as equipes de cozinha podem ajustar as quantidades sem deixar ninguém sem refeição. Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio. Dessa forma, o dinheiro economizado poderá ser investido em frutas e verduras frescas, o que contribuirá para garantir o direito constitucional à alimentação."
+  },
+  "zero": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você deixa o texto compreensível, mas há várias grafias sem acento e uma concordância errada. Troque “simbolo” por “símbolo” e revise as outras palavras sem acento antes de entregar.",
+          "example": "o rio Tietê virou símbolo de um problema",
+          "id": "c1",
+          "level": "missing",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "o rio Tietê virou simbolo de um problema"
+        },
+        {
+          "comment": "Você desenvolve a poluição dos rios, não a valorização das bibliotecas públicas. Reescreva a abertura e os argumentos com as bibliotecas como assunto central.",
+          "example": "A valorização das bibliotecas públicas no Brasil enfrenta falta de divulgação e horários pouco acessíveis, o que reduz o uso desses espaços pela comunidade.",
+          "id": "c2",
+          "level": "missing",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O tema valorização das bibliotecas públicas e a situação dos rios urbanos do Brasil sofrem há muito tempo com a poluição e o descaso."
+        },
+        {
+          "comment": "Você organiza argumentos sobre lixo e esgoto, mas não defende um ponto de vista sobre as bibliotecas. Troque um argumento para mostrar como horários e acervo afetam o uso da biblioteca.",
+          "example": "Outro ponto é a pouca divulgação das atividades, que mantém a comunidade longe da biblioteca.",
+          "id": "c3",
+          "level": "missing",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Outro ponto é a falta de consciencia da população."
+        },
+        {
+          "comment": "Você liga as partes com “Em primeiro lugar”, “Além disso” e “Portanto”, e isso ajuda a seguir o texto. Mantenha esses conectores e varie a forma de ligar outras partes.",
+          "example": "Portanto, secretarias municipais de cultura devem divulgar as bibliotecas por meio de escolas e associações de bairro, para ampliar o uso desses espaços.",
+          "id": "c4",
+          "level": "partial",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Portanto, o Ministério das Cidades deve ampliar a rede de esgoto"
+        },
+        {
+          "comment": "Você propõe ampliar a rede de esgoto, mas isso não valoriza as bibliotecas. Proponha que secretarias municipais de cultura divulguem as bibliotecas por meio de escolas e associações de bairro.",
+          "example": "Secretarias municipais de cultura devem divulgar as bibliotecas por meio de parcerias com escolas e associações de bairro, para incentivar o uso desses espaços pela comunidade.",
+          "id": "c5",
+          "level": "missing",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Portanto, o Ministério das Cidades deve ampliar a rede de esgoto"
+        }
+      ],
+      "errors": [
+        {
+          "correction": "o rio Tietê virou símbolo de um problema",
+          "kind": "acento",
+          "quote": "o rio Tietê virou simbolo de um problema",
+          "start": 161
+        },
+        {
+          "correction": "o crescimento desordenado das cidades fez com que",
+          "kind": "concordância",
+          "quote": "o crescimento desordenado das cidades fizeram com que",
+          "start": 337
+        },
+        {
+          "correction": "muitas famílias fossem morar",
+          "kind": "acento",
+          "quote": "muitas familias fossem morar",
+          "start": 391
+        },
+        {
+          "correction": "os resíduos são jogados",
+          "kind": "acento",
+          "quote": "os residuos são jogados",
+          "start": 472
+        },
+        {
+          "correction": "as indústrias também despejam",
+          "kind": "acento",
+          "quote": "as industrias também despejam",
+          "start": 524
+        },
+        {
+          "correction": "produtos químicos, o que piora",
+          "kind": "acento",
+          "quote": "produtos quimicos, o que piora",
+          "start": 554
+        },
+        {
+          "correction": "a falta de consciência da população",
+          "kind": "acento",
+          "quote": "a falta de consciencia da população",
+          "start": 651
+        },
+        {
+          "correction": "as pessoas se conscientizem e parem",
+          "kind": "ortografia",
+          "quote": "as pessoas se concientizem e parem",
+          "start": 989
+        }
+      ],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "",
+        "example": "As bibliotecas públicas do Brasil perdem leitores porque abrem pouco e têm acervos antigos.",
+        "kind": "zero",
+        "quote": null,
+        "text": "Comece pelo tema pedido: a valorização das bibliotecas públicas.",
+        "title": null
+      },
+      "progress": null,
+      "zeroKind": "offTopic",
+      "zeroQuote": "O tema valorização das bibliotecas públicas e a situação dos rios urbanos do Brasil sofrem há muito tempo com a poluição e o descaso.",
+      "zeroReason": "Fuga total ao tema: a redação não trata do tema proposto.",
+      "content": { "high": 160, "low": 160 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 40, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 0, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 0, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 0, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 0, "low": 0 },
+      "guide": { "steps": [{ "comment": null, "kind": "score" }, { "kind": "zero" }] }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você deixa o texto compreensível, mas há várias grafias sem acento e uma concordância errada. Troque “simbolo” por “símbolo” e revise as outras palavras sem acento antes de entregar.",
+          "example": "o rio Tietê virou símbolo de um problema",
+          "id": "c1",
+          "level": "missing",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "o rio Tietê virou simbolo de um problema"
+        },
+        {
+          "comment": "Você desenvolve a poluição dos rios, não a valorização das bibliotecas públicas. Reescreva a abertura e os argumentos com as bibliotecas como assunto central.",
+          "example": "A valorização das bibliotecas públicas no Brasil enfrenta falta de divulgação e horários pouco acessíveis, o que reduz o uso desses espaços pela comunidade.",
+          "id": "c2",
+          "level": "missing",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O tema valorização das bibliotecas públicas e a situação dos rios urbanos do Brasil sofrem há muito tempo com a poluição e o descaso."
+        },
+        {
+          "comment": "Você organiza argumentos sobre lixo e esgoto, mas não defende um ponto de vista sobre as bibliotecas. Troque um argumento para mostrar como horários e acervo afetam o uso da biblioteca.",
+          "example": "Outro ponto é a pouca divulgação das atividades, que mantém a comunidade longe da biblioteca.",
+          "id": "c3",
+          "level": "missing",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Outro ponto é a falta de consciencia da população."
+        },
+        {
+          "comment": "Você liga as partes com “Em primeiro lugar”, “Além disso” e “Portanto”, e isso ajuda a seguir o texto. Mantenha esses conectores e varie a forma de ligar outras partes.",
+          "example": "Portanto, secretarias municipais de cultura devem divulgar as bibliotecas por meio de escolas e associações de bairro, para ampliar o uso desses espaços.",
+          "id": "c4",
+          "level": "partial",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Portanto, o Ministério das Cidades deve ampliar a rede de esgoto"
+        },
+        {
+          "comment": "Você propõe ampliar a rede de esgoto, mas isso não valoriza as bibliotecas. Proponha que secretarias municipais de cultura divulguem as bibliotecas por meio de escolas e associações de bairro.",
+          "example": "Secretarias municipais de cultura devem divulgar as bibliotecas por meio de parcerias com escolas e associações de bairro, para incentivar o uso desses espaços pela comunidade.",
+          "id": "c5",
+          "level": "missing",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Portanto, o Ministério das Cidades deve ampliar a rede de esgoto"
+        }
+      ],
+      "errors": [
+        {
+          "correction": "o rio Tietê virou símbolo de um problema",
+          "kind": "acento",
+          "quote": "o rio Tietê virou simbolo de um problema",
+          "start": 161
+        },
+        {
+          "correction": "o crescimento desordenado das cidades fez com que",
+          "kind": "concordância",
+          "quote": "o crescimento desordenado das cidades fizeram com que",
+          "start": 337
+        },
+        {
+          "correction": "muitas famílias fossem morar",
+          "kind": "acento",
+          "quote": "muitas familias fossem morar",
+          "start": 391
+        },
+        {
+          "correction": "os resíduos são jogados",
+          "kind": "acento",
+          "quote": "os residuos são jogados",
+          "start": 472
+        },
+        {
+          "correction": "as indústrias também despejam",
+          "kind": "acento",
+          "quote": "as industrias também despejam",
+          "start": 524
+        },
+        {
+          "correction": "produtos químicos, o que piora",
+          "kind": "acento",
+          "quote": "produtos quimicos, o que piora",
+          "start": 554
+        },
+        {
+          "correction": "a falta de consciência da população",
+          "kind": "acento",
+          "quote": "a falta de consciencia da população",
+          "start": 651
+        },
+        {
+          "correction": "as pessoas se conscientizem e parem",
+          "kind": "ortografia",
+          "quote": "as pessoas se concientizem e parem",
+          "start": 989
+        }
+      ],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "",
+        "example": "As bibliotecas públicas do Brasil perdem leitores porque abrem pouco e têm acervos antigos.",
+        "kind": "zero",
+        "quote": null,
+        "text": "Comece pelo tema pedido: a valorização das bibliotecas públicas.",
+        "title": null
+      },
+      "progress": null,
+      "zeroKind": "offTopic",
+      "zeroQuote": "O tema valorização das bibliotecas públicas e a situação dos rios urbanos do Brasil sofrem há muito tempo com a poluição e o descaso.",
+      "zeroReason": "Fuga total ao tema: a redação não trata do tema proposto.",
+      "content": { "high": 160, "low": 160 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 40, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 0, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 0, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 0, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 0, "low": 0 }
+    },
+    "text": "O tema valorização das bibliotecas públicas e a situação dos rios urbanos do Brasil sofrem há muito tempo com a poluição e o descaso. Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade.\n\nEm primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto. Com isso, os residuos são jogados direto na água. Além disso, as industrias também despejam produtos quimicos, o que piora a situação e prejudica a saúde de quem mora perto.\n\nOutro ponto é a falta de consciencia da população. Muitas pessoas jogam lixo nas ruas e esse lixo acaba indo parar nos rios quando chove. Isso causa enchentes e doenças.\n\nPortanto, o Ministério das Cidades deve ampliar a rede de esgoto, por meio de investimentos anuais em obras de saneamento, para reduzir a poluição dos rios. Também é importante que as pessoas se concientizem e parem de poluir os rios, para que todos tenham um futuro melhor."
+  },
+  "tooShort": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você explica bem que o servidor não confere o dono e que trocar o número expõe dados de outras pessoas.",
+          "example": null,
+          "id": "analysis",
+          "items": [
+            {
+              "description": "Identifica que o servidor não confere o dono da manifestação",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            },
+            {
+              "description": "Aponta a exposição de dados pessoais como risco",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "missing",
+          "name": "Análise do caso",
+          "quote": null
+        },
+        {
+          "comment": "Você acerta ao pedir a conferência no servidor em cada pedido. Falta dizer como o auditor entra nessa regra. Adicione que o auditor pode só ler as manifestações, sem alterá-las.",
+          "example": null,
+          "id": "solution",
+          "items": [
+            {
+              "description": "Propõe conferir a permissão no servidor a cada pedido",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            },
+            {
+              "description": "Trata o auditor como perfil que só lê",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "missing",
+          "name": "Solução proposta",
+          "quote": null
+        },
+        {
+          "comment": "Você separa bem a falha da solução em dois parágrafos curtos. Cada parágrafo traz uma ideia só, e o texto fica fácil de acompanhar.",
+          "example": null,
+          "id": "clarity",
+          "items": [
+            {
+              "description": "Organiza o texto em parágrafos com uma ideia em cada um",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "missing",
+          "name": "Clareza e organização do texto",
+          "quote": null
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 1,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "",
+        "example": null,
+        "kind": "short",
+        "quote": null,
+        "text": "",
+        "title": null
+      },
+      "progress": null,
+      "zeroReason": null,
+      "kind": "levels",
+      "guide": { "steps": [{ "kind": "short" }] }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você explica bem que o servidor não confere o dono e que trocar o número expõe dados de outras pessoas.",
+          "example": null,
+          "id": "analysis",
+          "items": [
+            {
+              "description": "Identifica que o servidor não confere o dono da manifestação",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            },
+            {
+              "description": "Aponta a exposição de dados pessoais como risco",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "missing",
+          "name": "Análise do caso",
+          "quote": null
+        },
+        {
+          "comment": "Você acerta ao pedir a conferência no servidor em cada pedido. Falta dizer como o auditor entra nessa regra. Adicione que o auditor pode só ler as manifestações, sem alterá-las.",
+          "example": null,
+          "id": "solution",
+          "items": [
+            {
+              "description": "Propõe conferir a permissão no servidor a cada pedido",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            },
+            {
+              "description": "Trata o auditor como perfil que só lê",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "missing",
+          "name": "Solução proposta",
+          "quote": null
+        },
+        {
+          "comment": "Você separa bem a falha da solução em dois parágrafos curtos. Cada parágrafo traz uma ideia só, e o texto fica fácil de acompanhar.",
+          "example": null,
+          "id": "clarity",
+          "items": [
+            {
+              "description": "Organiza o texto em parágrafos com uma ideia em cada um",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "missing",
+          "name": "Clareza e organização do texto",
+          "quote": null
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 1,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "",
+        "example": null,
+        "kind": "short",
+        "quote": null,
+        "text": "",
+        "title": null
+      },
+      "progress": null,
+      "zeroReason": null,
+      "kind": "levels"
+    },
+    "text": "O servidor não confere quem é o dono do pedido."
+  },
+  "lineLimit": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mantém uma escrita formal e organizada ao longo de todo o texto. A frase sobre os conselhos escolares mostra bem esse cuidado com as ideias.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        },
+        {
+          "comment": "Você usa o direito à alimentação para sustentar o que acontece na merenda escolar. Isso dá força ao seu ponto de vista sobre o desperdício.",
+          "example": null,
+          "id": "c2",
+          "level": "complete",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social."
+        },
+        {
+          "comment": "Você organiza bem as razões do desperdício, primeiro falando do planejamento e depois do tamanho das porções. Essa ordem deixa a defesa clara para quem lê.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você conecta bem as partes com palavras como “além disso” e “por isso”. Essas ligações ajudam a acompanhar seu raciocínio sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Por isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        },
+        {
+          "comment": "Você apresenta uma solução concreta, com quem deve agir e como o registro da presença ajuda a ajustar a comida. O acompanhamento mensal das sobras deixa a proposta ainda mais completa.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 15,
+      "ignoredFrom": 1,
+      "nextStep": {
+        "criterionId": "",
+        "example": null,
+        "kind": "limit",
+        "quote": null,
+        "text": "",
+        "title": null
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 1000, "low": 1000 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 1000, "low": 1000 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "c1", "earned": true }, "kind": "score" },
+          { "kind": "limit" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mantém uma escrita formal e organizada ao longo de todo o texto. A frase sobre os conselhos escolares mostra bem esse cuidado com as ideias.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        },
+        {
+          "comment": "Você usa o direito à alimentação para sustentar o que acontece na merenda escolar. Isso dá força ao seu ponto de vista sobre o desperdício.",
+          "example": null,
+          "id": "c2",
+          "level": "complete",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social."
+        },
+        {
+          "comment": "Você organiza bem as razões do desperdício, primeiro falando do planejamento e depois do tamanho das porções. Essa ordem deixa a defesa clara para quem lê.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você conecta bem as partes com palavras como “além disso” e “por isso”. Essas ligações ajudam a acompanhar seu raciocínio sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Por isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        },
+        {
+          "comment": "Você apresenta uma solução concreta, com quem deve agir e como o registro da presença ajuda a ajustar a comida. O acompanhamento mensal das sobras deixa a proposta ainda mais completa.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 15,
+      "ignoredFrom": 1,
+      "nextStep": {
+        "criterionId": "",
+        "example": null,
+        "kind": "limit",
+        "quote": null,
+        "text": "",
+        "title": null
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 1000, "low": 1000 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 1000, "low": 1000 }
+    },
+    "text": "O artigo 6º da Constituição brasileira reconhece a alimentação como um direito social. Na escola, esse direito depende tanto da qualidade da merenda quanto da regularidade da oferta. Muitas cozinhas recebem uma previsão de alunos matriculados, mas não sabem quantos vão almoçar naquele dia. Assim, mesmo quando cada estudante come tudo o que pediu, sobram panelas de comida. Esse desencontro entre planejamento e presença consome recursos que poderiam melhorar a refeição de todos.\nAlém disso, servir a mesma quantidade para todas as idades aumenta o descarte. Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo. Se puder pedir uma porção pequena e repetir, terá mais autonomia e continuará bem alimentada.\nPor isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço. Com esses dados, as equipes de cozinha podem ajustar as quantidades sem deixar ninguém sem refeição. Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio. Dessa forma, o dinheiro economizado poderá ser investido em frutas e verduras frescas, o que contribuirá para garantir o direito constitucional à alimentação."
+  },
+  "levelsOnly": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você explica bem que o servidor não confere o dono e que trocar o número expõe dados de outras pessoas.",
+          "example": null,
+          "id": "analysis",
+          "items": [
+            {
+              "description": "Identifica que o servidor não confere o dono da manifestação",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido"
+            },
+            {
+              "description": "Aponta a exposição de dados pessoais como risco",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço"
+            }
+          ],
+          "level": "strong",
+          "name": "Análise do caso",
+          "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido, então qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço."
+        },
+        {
+          "comment": "Você acerta ao pedir a conferência no servidor em cada pedido. Falta dizer como o auditor entra nessa regra. Adicione que o auditor pode só ler as manifestações, sem alterá-las.",
+          "example": "O auditor pode ler as manifestações, mas não pode alterá-las.",
+          "id": "solution",
+          "items": [
+            {
+              "description": "Propõe conferir a permissão no servidor a cada pedido",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "conferir a permissão no servidor em cada pedido"
+            },
+            {
+              "description": "Trata o auditor como perfil que só lê",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "partial",
+          "name": "Solução proposta",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        },
+        {
+          "comment": "Você separa bem a falha da solução em dois parágrafos curtos. Cada parágrafo traz uma ideia só, e o texto fica fácil de acompanhar.",
+          "example": null,
+          "id": "clarity",
+          "items": [
+            {
+              "description": "Organiza o texto em parágrafos com uma ideia em cada um",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+            }
+          ],
+          "level": "strong",
+          "name": "Clareza e organização do texto",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 5,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "solution",
+        "example": "Com um cidadão, a própria manifestação abre; com outro usuário, a manifestação alheia é bloqueada; com um auditor, a leitura abre, mas a alteração é bloqueada.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da solução, explique os testes com um cidadão, outro usuário e um auditor e o que espera encontrar em cada um.",
+        "title": "Descreva os testes com cidadão, usuário e auditor"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "kind": "levels",
+      "guide": { "steps": [{ "kind": "fix" }] }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você explica bem que o servidor não confere o dono e que trocar o número expõe dados de outras pessoas.",
+          "example": null,
+          "id": "analysis",
+          "items": [
+            {
+              "description": "Identifica que o servidor não confere o dono da manifestação",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido"
+            },
+            {
+              "description": "Aponta a exposição de dados pessoais como risco",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço"
+            }
+          ],
+          "level": "strong",
+          "name": "Análise do caso",
+          "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido, então qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço."
+        },
+        {
+          "comment": "Você acerta ao pedir a conferência no servidor em cada pedido. Falta dizer como o auditor entra nessa regra. Adicione que o auditor pode só ler as manifestações, sem alterá-las.",
+          "example": "O auditor pode ler as manifestações, mas não pode alterá-las.",
+          "id": "solution",
+          "items": [
+            {
+              "description": "Propõe conferir a permissão no servidor a cada pedido",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "conferir a permissão no servidor em cada pedido"
+            },
+            {
+              "description": "Trata o auditor como perfil que só lê",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "partial",
+          "name": "Solução proposta",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        },
+        {
+          "comment": "Você separa bem a falha da solução em dois parágrafos curtos. Cada parágrafo traz uma ideia só, e o texto fica fácil de acompanhar.",
+          "example": null,
+          "id": "clarity",
+          "items": [
+            {
+              "description": "Organiza o texto em parágrafos com uma ideia em cada um",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+            }
+          ],
+          "level": "strong",
+          "name": "Clareza e organização do texto",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 5,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "solution",
+        "example": "Com um cidadão, a própria manifestação abre; com outro usuário, a manifestação alheia é bloqueada; com um auditor, a leitura abre, mas a alteração é bloqueada.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da solução, explique os testes com um cidadão, outro usuário e um auditor e o que espera encontrar em cada um.",
+        "title": "Descreva os testes com cidadão, usuário e auditor"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "kind": "levels"
+    },
+    "text": "O servidor não confere se a manifestação pertence a quem fez o pedido, então qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço.\n\nA solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+  },
+  "levelsComplete": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você explica bem que o servidor não confere o dono e que trocar o número expõe dados de outras pessoas.",
+          "example": null,
+          "id": "analysis",
+          "items": [
+            {
+              "description": "Identifica que o servidor não confere o dono da manifestação",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido"
+            },
+            {
+              "description": "Aponta a exposição de dados pessoais como risco",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço"
+            }
+          ],
+          "level": "complete",
+          "name": "Análise do caso",
+          "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido, então qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço."
+        },
+        {
+          "comment": "Você acerta ao pedir a conferência no servidor em cada pedido. Falta dizer como o auditor entra nessa regra. Adicione que o auditor pode só ler as manifestações, sem alterá-las.",
+          "example": "O auditor pode ler as manifestações, mas não pode alterá-las.",
+          "id": "solution",
+          "items": [
+            {
+              "description": "Propõe conferir a permissão no servidor a cada pedido",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "conferir a permissão no servidor em cada pedido"
+            },
+            {
+              "description": "Trata o auditor como perfil que só lê",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "partial",
+          "name": "Solução proposta",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        },
+        {
+          "comment": "Você separa bem a falha da solução em dois parágrafos curtos. Cada parágrafo traz uma ideia só, e o texto fica fácil de acompanhar.",
+          "example": null,
+          "id": "clarity",
+          "items": [
+            {
+              "description": "Organiza o texto em parágrafos com uma ideia em cada um",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+            }
+          ],
+          "level": "complete",
+          "name": "Clareza e organização do texto",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 5,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "solution",
+        "example": "Com um cidadão, a própria manifestação abre; com outro usuário, a manifestação alheia é bloqueada; com um auditor, a leitura abre, mas a alteração é bloqueada.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da solução, explique os testes com um cidadão, outro usuário e um auditor e o que espera encontrar em cada um.",
+        "title": "Descreva os testes com cidadão, usuário e auditor"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "kind": "levels",
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "analysis", "earned": true }, "kind": "score" },
+          { "kind": "fix" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você explica bem que o servidor não confere o dono e que trocar o número expõe dados de outras pessoas.",
+          "example": null,
+          "id": "analysis",
+          "items": [
+            {
+              "description": "Identifica que o servidor não confere o dono da manifestação",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido"
+            },
+            {
+              "description": "Aponta a exposição de dados pessoais como risco",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço"
+            }
+          ],
+          "level": "complete",
+          "name": "Análise do caso",
+          "quote": "O servidor não confere se a manifestação pertence a quem fez o pedido, então qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço."
+        },
+        {
+          "comment": "Você acerta ao pedir a conferência no servidor em cada pedido. Falta dizer como o auditor entra nessa regra. Adicione que o auditor pode só ler as manifestações, sem alterá-las.",
+          "example": "O auditor pode ler as manifestações, mas não pode alterá-las.",
+          "id": "solution",
+          "items": [
+            {
+              "description": "Propõe conferir a permissão no servidor a cada pedido",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "conferir a permissão no servidor em cada pedido"
+            },
+            {
+              "description": "Trata o auditor como perfil que só lê",
+              "level": "missing",
+              "met": null,
+              "next": null,
+              "quote": null
+            }
+          ],
+          "level": "partial",
+          "name": "Solução proposta",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        },
+        {
+          "comment": "Você separa bem a falha da solução em dois parágrafos curtos. Cada parágrafo traz uma ideia só, e o texto fica fácil de acompanhar.",
+          "example": null,
+          "id": "clarity",
+          "items": [
+            {
+              "description": "Organiza o texto em parágrafos com uma ideia em cada um",
+              "level": "complete",
+              "met": null,
+              "next": null,
+              "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+            }
+          ],
+          "level": "complete",
+          "name": "Clareza e organização do texto",
+          "quote": "A solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 5,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "solution",
+        "example": "Com um cidadão, a própria manifestação abre; com outro usuário, a manifestação alheia é bloqueada; com um auditor, a leitura abre, mas a alteração é bloqueada.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da solução, explique os testes com um cidadão, outro usuário e um auditor e o que espera encontrar em cada um.",
+        "title": "Descreva os testes com cidadão, usuário e auditor"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "kind": "levels"
+    },
+    "text": "O servidor não confere se a manifestação pertence a quem fez o pedido, então qualquer usuário autenticado lê dados pessoais de outras pessoas apenas trocando o número no endereço.\n\nA solução é conferir a permissão no servidor em cada pedido, e não só esconder os links na tela."
+  },
+  "oneCriterion": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mostra bem como a troca do número permite ler pedido de outra pessoa. Falta dizer como testar a solução com cada perfil. Acrescente testes com cidadão, servidor e auditor mostrando o que cada um deve conseguir ou não conseguir abrir.",
+          "example": "Nos testes, o cidadão tenta abrir a manifestação de outro e deve receber acesso negado, o servidor tenta abrir a de outro setor e deve receber acesso negado, e o auditor consegue ler a manifestação, mas não consegue alterá-la.",
+          "id": "content",
+          "items": [
+            {
+              "description": "Analisa a falha de controle de acesso no caso e os riscos que ela traz para os cidadãos e para o órgão",
+              "level": "complete",
+              "met": "Analisa corretamente a falha e relaciona seu funcionamento aos riscos de acesso indevido no caso.",
+              "next": null,
+              "points": { "decimals": 0, "earned": 20, "max": 20 },
+              "quote": "O servidor não confere quem é o dono da manifestação, então qualquer usuario autenticado lê o pedido de outra pessoa só trocando o número no endereço."
+            },
+            {
+              "description": "Propõe uma solução de autorização no servidor compatível com as regras de acesso do caso",
+              "level": "complete",
+              "met": "Propõe e explica controles no servidor que aplicam corretamente as regras de acesso, inclusive para o perfil de auditor.",
+              "next": null,
+              "points": { "decimals": 0, "earned": 27, "max": 27 },
+              "quote": "Para resolver, o servidor confere a permissão em cada pedido: o cidadão abre só o que é seu, o servidor público o do seu setor, e o auditor apenas lê."
+            },
+            {
+              "description": "Discute testes que verifiquem a solução e os resultados esperados",
+              "level": "missing",
+              "met": "Não trata de testes ou apresenta testes que não verificam a solução.",
+              "next": "Discute testes para os perfis do caso e explica o resultado esperado de cada um.",
+              "points": { "decimals": 0, "earned": 0, "max": 20 },
+              "quote": null
+            },
+            {
+              "description": "Apresenta resposta organizada e legível, em texto dissertativo",
+              "level": "strong",
+              "met": "A resposta é compreensível, embora apresente problemas de organização.",
+              "next": "A resposta é organizada e legível, com introdução, desenvolvimento e conclusão.",
+              "points": { "decimals": 0, "earned": 2, "max": 3 },
+              "quote": "O servidor não confere quem é o dono da manifestação, então qualquer usuario autenticado lê o pedido de outra pessoa só trocando o número no endereço."
+            }
+          ],
+          "level": "strong",
+          "name": "Apresentação e estrutura textuais e desenvolvimento do tema totalizam a nota de domínio do conteúdo (NC), limitada a 70,00 pontos",
+          "quote": "Para resolver, o servidor confere a permissão em cada pedido: o cidadão abre só o que é seu, o servidor público o do seu setor, e o auditor apenas lê."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "qualquer usuário autenticado",
+          "kind": "acento",
+          "quote": "qualquer usuario autenticado",
+          "start": 60
+        }
+      ],
+      "estimatedLines": 4,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "content",
+        "example": "Nos testes, o cidadão tenta abrir a manifestação de outro e deve receber acesso negado, o servidor tenta abrir a de outro setor e deve receber acesso negado, e o auditor consegue ler a manifestação, mas não consegue alterá-la.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da solução, descreva os testes com cidadão, servidor e auditor e o resultado esperado para cada um deles.",
+        "title": "Teste cada perfil"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 49, "low": 49 },
+      "decimals": 0,
+      "deduction": { "high": 2, "low": 1.5 },
+      "kind": "points",
+      "max": 70,
+      "rows": [{ "decimals": 0, "earned": 49, "id": "content", "max": 70 }],
+      "total": { "high": 47.5, "low": 47 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "content", "earned": false }, "kind": "score" },
+          { "kind": "fix" },
+          { "kind": "corrections" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mostra bem como a troca do número permite ler pedido de outra pessoa. Falta dizer como testar a solução com cada perfil. Acrescente testes com cidadão, servidor e auditor mostrando o que cada um deve conseguir ou não conseguir abrir.",
+          "example": "Nos testes, o cidadão tenta abrir a manifestação de outro e deve receber acesso negado, o servidor tenta abrir a de outro setor e deve receber acesso negado, e o auditor consegue ler a manifestação, mas não consegue alterá-la.",
+          "id": "content",
+          "items": [
+            {
+              "description": "Analisa a falha de controle de acesso no caso e os riscos que ela traz para os cidadãos e para o órgão",
+              "level": "complete",
+              "met": "Analisa corretamente a falha e relaciona seu funcionamento aos riscos de acesso indevido no caso.",
+              "next": null,
+              "points": { "decimals": 0, "earned": 20, "max": 20 },
+              "quote": "O servidor não confere quem é o dono da manifestação, então qualquer usuario autenticado lê o pedido de outra pessoa só trocando o número no endereço."
+            },
+            {
+              "description": "Propõe uma solução de autorização no servidor compatível com as regras de acesso do caso",
+              "level": "complete",
+              "met": "Propõe e explica controles no servidor que aplicam corretamente as regras de acesso, inclusive para o perfil de auditor.",
+              "next": null,
+              "points": { "decimals": 0, "earned": 27, "max": 27 },
+              "quote": "Para resolver, o servidor confere a permissão em cada pedido: o cidadão abre só o que é seu, o servidor público o do seu setor, e o auditor apenas lê."
+            },
+            {
+              "description": "Discute testes que verifiquem a solução e os resultados esperados",
+              "level": "missing",
+              "met": "Não trata de testes ou apresenta testes que não verificam a solução.",
+              "next": "Discute testes para os perfis do caso e explica o resultado esperado de cada um.",
+              "points": { "decimals": 0, "earned": 0, "max": 20 },
+              "quote": null
+            },
+            {
+              "description": "Apresenta resposta organizada e legível, em texto dissertativo",
+              "level": "strong",
+              "met": "A resposta é compreensível, embora apresente problemas de organização.",
+              "next": "A resposta é organizada e legível, com introdução, desenvolvimento e conclusão.",
+              "points": { "decimals": 0, "earned": 2, "max": 3 },
+              "quote": "O servidor não confere quem é o dono da manifestação, então qualquer usuario autenticado lê o pedido de outra pessoa só trocando o número no endereço."
+            }
+          ],
+          "level": "strong",
+          "name": "Apresentação e estrutura textuais e desenvolvimento do tema totalizam a nota de domínio do conteúdo (NC), limitada a 70,00 pontos",
+          "quote": "Para resolver, o servidor confere a permissão em cada pedido: o cidadão abre só o que é seu, o servidor público o do seu setor, e o auditor apenas lê."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "qualquer usuário autenticado",
+          "kind": "acento",
+          "quote": "qualquer usuario autenticado",
+          "start": 60
+        }
+      ],
+      "estimatedLines": 4,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "content",
+        "example": "Nos testes, o cidadão tenta abrir a manifestação de outro e deve receber acesso negado, o servidor tenta abrir a de outro setor e deve receber acesso negado, e o auditor consegue ler a manifestação, mas não consegue alterá-la.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da solução, descreva os testes com cidadão, servidor e auditor e o resultado esperado para cada um deles.",
+        "title": "Teste cada perfil"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 49, "low": 49 },
+      "decimals": 0,
+      "deduction": { "high": 2, "low": 1.5 },
+      "kind": "points",
+      "max": 70,
+      "rows": [{ "decimals": 0, "earned": 49, "id": "content", "max": 70 }],
+      "total": { "high": 47.5, "low": 47 }
+    },
+    "text": "O servidor não confere quem é o dono da manifestação, então qualquer usuario autenticado lê o pedido de outra pessoa só trocando o número no endereço.\n\nPara resolver, o servidor confere a permissão em cada pedido: o cidadão abre só o que é seu, o servidor público o do seu setor, e o auditor apenas lê."
+  },
+  "fallbackStep": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você escreve em frases claras, mas perde pontos por acentos e concordância em várias linhas. Releia o texto e confira cada palavra com acento e o verbo depois de cada sujeito antes de entregar.",
+          "example": "o rio Tietê virou símbolo de um problema",
+          "id": "c1",
+          "level": "missing",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "o rio Tietê virou simbolo de um problema"
+        },
+        {
+          "comment": "Você situa o problema no rio Tietê em São Paulo, o que torna a leitura concreta. Falta uma referência que sustente o dever de proteger o meio ambiente, então cite a Constituição Federal, no artigo 225, na introdução ou no segundo parágrafo.",
+          "example": "A Constituição Federal, no artigo 225, garante o direito ao meio ambiente ecologicamente equilibrado e impõe ao poder público e à coletividade o dever de defendê-lo e preservá-lo.",
+          "id": "c2",
+          "level": "partial",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade."
+        },
+        {
+          "comment": "Você organiza a falta de esgoto, o lixo e as indústrias em parágrafos separados. Explique com mais precisão como cada fato chega ao rio, escrevendo que os resíduos sem tratamento entram na água e pioram a saúde de quem mora perto.",
+          "example": "Em primeiro lugar, o crescimento desordenado das cidades fez com que muitas famílias morassem nas margens dos rios sem rede de esgoto, de modo que os resíduos sem tratamento são lançados diretamente na água.",
+          "id": "c3",
+          "level": "partial",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Em primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto."
+        },
+        {
+          "comment": "Você liga as partes com “Em primeiro lugar”, “Além disso” e “Portanto”, e isso funciona. Varie um pouco esses ligamentos e troque a frase sobre enchentes por uma que mostre a consequência do lixo lançado nas ruas.",
+          "example": "Por isso, o lixo lançado nas ruas chega aos rios quando chove e causa enchentes e doenças.",
+          "id": "c4",
+          "level": "partial",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Isso causa enchentes e doenças."
+        },
+        {
+          "comment": "Você aponta o governo e a população, mas a ação fica vaga em “alguma coisa”. Diga quem deve ampliar a coleta e o tratamento de esgoto, com que investimento e para proteger a saúde das comunidades próximas aos rios.",
+          "example": "O Ministério do Meio Ambiente e os governos municipais devem ampliar a coleta e o tratamento de esgoto, por meio de investimentos em infraestrutura, para reduzir a poluição dos rios e proteger a saúde das comunidades próximas.",
+          "id": "c5",
+          "level": "missing",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "é preciso que o governo faça alguma coisa para resolver o problema."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "sofrem há muito tempo",
+          "kind": "palavra incorreta",
+          "quote": "sofrem a muito tempo",
+          "start": 26
+        },
+        {
+          "correction": "virou símbolo de",
+          "kind": "acento",
+          "quote": "virou simbolo de",
+          "start": 114
+        },
+        {
+          "correction": "o crescimento desordenado das cidades fez",
+          "kind": "concordância",
+          "quote": "o crescimento desordenado das cidades fizeram",
+          "start": 278
+        },
+        {
+          "correction": "muitas famílias fossem",
+          "kind": "acento",
+          "quote": "muitas familias fossem",
+          "start": 332
+        },
+        {
+          "correction": "os resíduos são",
+          "kind": "acento",
+          "quote": "os residuos são",
+          "start": 413
+        },
+        {
+          "correction": "as indústrias também",
+          "kind": "acento",
+          "quote": "as industrias também",
+          "start": 465
+        },
+        {
+          "correction": "produtos químicos",
+          "kind": "acento",
+          "quote": "produtos quimicos",
+          "start": 495
+        },
+        {
+          "correction": "falta de consciência",
+          "kind": "acento",
+          "quote": "falta de consciencia",
+          "start": 594
+        },
+        {
+          "correction": "pessoas se conscientizem",
+          "kind": "ortografia",
+          "quote": "pessoas se concientizem",
+          "start": 854
+        }
+      ],
+      "estimatedLines": 12,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c1",
+        "example": "o rio Tietê virou símbolo de um problema",
+        "kind": "criterion",
+        "quote": "o rio Tietê virou simbolo de um problema",
+        "text": "Você escreve em frases claras, mas perde pontos por acentos e concordância em várias linhas. Releia o texto e confira cada palavra com acento e o verbo depois de cada sujeito antes de entregar.",
+        "title": null
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 440, "low": 440 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 40, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 40, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 440, "low": 440 },
+      "guide": {
+        "steps": [
+          { "comment": null, "kind": "score" },
+          { "kind": "fix" },
+          { "kind": "corrections" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você escreve em frases claras, mas perde pontos por acentos e concordância em várias linhas. Releia o texto e confira cada palavra com acento e o verbo depois de cada sujeito antes de entregar.",
+          "example": "o rio Tietê virou símbolo de um problema",
+          "id": "c1",
+          "level": "missing",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "o rio Tietê virou simbolo de um problema"
+        },
+        {
+          "comment": "Você situa o problema no rio Tietê em São Paulo, o que torna a leitura concreta. Falta uma referência que sustente o dever de proteger o meio ambiente, então cite a Constituição Federal, no artigo 225, na introdução ou no segundo parágrafo.",
+          "example": "A Constituição Federal, no artigo 225, garante o direito ao meio ambiente ecologicamente equilibrado e impõe ao poder público e à coletividade o dever de defendê-lo e preservá-lo.",
+          "id": "c2",
+          "level": "partial",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade."
+        },
+        {
+          "comment": "Você organiza a falta de esgoto, o lixo e as indústrias em parágrafos separados. Explique com mais precisão como cada fato chega ao rio, escrevendo que os resíduos sem tratamento entram na água e pioram a saúde de quem mora perto.",
+          "example": "Em primeiro lugar, o crescimento desordenado das cidades fez com que muitas famílias morassem nas margens dos rios sem rede de esgoto, de modo que os resíduos sem tratamento são lançados diretamente na água.",
+          "id": "c3",
+          "level": "partial",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Em primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto."
+        },
+        {
+          "comment": "Você liga as partes com “Em primeiro lugar”, “Além disso” e “Portanto”, e isso funciona. Varie um pouco esses ligamentos e troque a frase sobre enchentes por uma que mostre a consequência do lixo lançado nas ruas.",
+          "example": "Por isso, o lixo lançado nas ruas chega aos rios quando chove e causa enchentes e doenças.",
+          "id": "c4",
+          "level": "partial",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Isso causa enchentes e doenças."
+        },
+        {
+          "comment": "Você aponta o governo e a população, mas a ação fica vaga em “alguma coisa”. Diga quem deve ampliar a coleta e o tratamento de esgoto, com que investimento e para proteger a saúde das comunidades próximas aos rios.",
+          "example": "O Ministério do Meio Ambiente e os governos municipais devem ampliar a coleta e o tratamento de esgoto, por meio de investimentos em infraestrutura, para reduzir a poluição dos rios e proteger a saúde das comunidades próximas.",
+          "id": "c5",
+          "level": "missing",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "é preciso que o governo faça alguma coisa para resolver o problema."
+        }
+      ],
+      "errors": [
+        {
+          "correction": "sofrem há muito tempo",
+          "kind": "palavra incorreta",
+          "quote": "sofrem a muito tempo",
+          "start": 26
+        },
+        {
+          "correction": "virou símbolo de",
+          "kind": "acento",
+          "quote": "virou simbolo de",
+          "start": 114
+        },
+        {
+          "correction": "o crescimento desordenado das cidades fez",
+          "kind": "concordância",
+          "quote": "o crescimento desordenado das cidades fizeram",
+          "start": 278
+        },
+        {
+          "correction": "muitas famílias fossem",
+          "kind": "acento",
+          "quote": "muitas familias fossem",
+          "start": 332
+        },
+        {
+          "correction": "os resíduos são",
+          "kind": "acento",
+          "quote": "os residuos são",
+          "start": 413
+        },
+        {
+          "correction": "as indústrias também",
+          "kind": "acento",
+          "quote": "as industrias também",
+          "start": 465
+        },
+        {
+          "correction": "produtos químicos",
+          "kind": "acento",
+          "quote": "produtos quimicos",
+          "start": 495
+        },
+        {
+          "correction": "falta de consciência",
+          "kind": "acento",
+          "quote": "falta de consciencia",
+          "start": 594
+        },
+        {
+          "correction": "pessoas se conscientizem",
+          "kind": "ortografia",
+          "quote": "pessoas se concientizem",
+          "start": 854
+        }
+      ],
+      "estimatedLines": 12,
+      "ignoredFrom": null,
+      "nextStep": null,
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 440, "low": 440 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 40, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 120, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 40, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 440, "low": 440 }
+    },
+    "text": "Os rios urbanos do Brasil sofrem a muito tempo com a poluição e o descaso. Em cidades como São Paulo, o rio Tietê virou simbolo de um problema que parece não ter solução, mas que na verdade é resultado de escolhas feitas pelo poder público e pela sociedade.\n\nEm primeiro lugar, o crescimento desordenado das cidades fizeram com que muitas familias fossem morar nas margens dos rios, sem rede de esgoto. Com isso, os residuos são jogados direto na água. Além disso, as industrias também despejam produtos quimicos, o que piora a situação e prejudica a saúde de quem mora perto.\n\nOutro ponto é a falta de consciencia da população. Muitas pessoas jogam lixo nas ruas e esse lixo acaba indo parar nos rios quando chove. Isso causa enchentes e doenças.\n\nPortanto, é preciso que o governo faça alguma coisa para resolver o problema. Também é importante que as pessoas se concientizem e parem de poluir os rios, para que todos tenham um futuro melhor.\n"
+  },
+  "rewriteProgress": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "kind": "criterion",
+        "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato.",
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
+        "title": "Cite o artigo 6º da Constituição"
+      },
+      "progress": { "fixed": ["c5"], "persists": ["c2"] },
+      "zeroReason": null,
+      "content": { "high": 960, "low": 960 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 960, "low": 960 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "c1", "earned": true }, "kind": "score" },
+          { "kind": "fix" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "kind": "criterion",
+        "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato.",
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
+        "title": "Cite o artigo 6º da Constituição"
+      },
+      "progress": { "fixed": ["c5"], "persists": ["c2"] },
+      "zeroReason": null,
+      "content": { "high": 960, "low": 960 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 960, "low": 960 }
+    },
+    "text": "O desperdício de alimentos nas escolas brasileiras não começa no prato. Muitas cozinhas recebem uma previsão de alunos matriculados, mas não sabem quantos vão almoçar naquele dia. Assim, mesmo quando cada estudante come tudo o que pediu, sobram panelas de comida. Esse desencontro entre planejamento e presença exige a participação dos alunos na organização da merenda.\nAlém disso, servir a mesma quantidade para todas as idades aumenta o descarte. Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo. Se puder pedir uma porção pequena e repetir, terá mais autonomia e continuará bem alimentada.\nPor isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço. Com esses dados, as equipes de cozinha podem ajustar as quantidades sem deixar ninguém sem refeição. Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio. Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+  },
+  "olderStep": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "kind": "criterion",
+        "quote": null,
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
+        "title": null
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 960, "low": 960 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 960, "low": 960 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "c1", "earned": true }, "kind": "score" },
+          { "kind": "fix" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "quote": "Uma frase que não está no texto.",
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício."
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 960, "low": 960 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 960, "low": 960 }
+    },
+    "text": "O desperdício de alimentos nas escolas brasileiras não começa no prato. Muitas cozinhas recebem uma previsão de alunos matriculados, mas não sabem quantos vão almoçar naquele dia. Assim, mesmo quando cada estudante come tudo o que pediu, sobram panelas de comida. Esse desencontro entre planejamento e presença exige a participação dos alunos na organização da merenda.\nAlém disso, servir a mesma quantidade para todas as idades aumenta o descarte. Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo. Se puder pedir uma porção pequena e repetir, terá mais autonomia e continuará bem alimentada.\nPor isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço. Com esses dados, as equipes de cozinha podem ajustar as quantidades sem deixar ninguém sem refeição. Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio. Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+  }
+}

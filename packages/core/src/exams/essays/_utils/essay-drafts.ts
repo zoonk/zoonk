@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { type EssayDraft } from "../essay-contract";
 import { writtenAnswerSchema } from "../writing-contract";
+import { deliverWritingGrade } from "../writing-guide";
 
 export async function loadEssayDrafts({
   itemId,
@@ -25,7 +26,7 @@ export async function loadEssayDrafts({
       ? [
           {
             attemptId: attempt.id,
-            grade: answer.grade,
+            grade: deliverWritingGrade(answer),
             submittedAt: attempt.answeredAt.toISOString(),
             text: answer.text,
             ...(answer.writingTask && { writingTask: answer.writingTask }),

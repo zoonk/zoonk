@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
-import { type WritingResult, writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
+import {
+  type SavedWritingResult,
+  writtenAnswerSchema,
+} from "@zoonk/core/exams/essays/writing-contract";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -214,7 +217,7 @@ export const POINTS_GRADE = {
   rows: CRITERIA.map(({ id, points }) => ({ earned: points / 2, id, max: points })),
   total: { high: 18.7, low: 16.6 },
   zeroReason: null,
-} satisfies WritingResult;
+} satisfies SavedWritingResult;
 
 /** The question's first answer, graded with points, admitted and saved as the grader would. */
 export async function addGradedAnswer({
@@ -228,7 +231,7 @@ export async function addGradedAnswer({
 }: {
   admissionId?: string;
   blockId: string;
-  grade?: WritingResult;
+  grade?: SavedWritingResult;
   itemId: string;
   sessionId: string;
   text?: string;

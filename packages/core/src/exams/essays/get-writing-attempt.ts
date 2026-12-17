@@ -8,6 +8,7 @@ import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { writingAttemptSchema } from "./essay-contract";
 import { getWritingAdmissionId } from "./writing-admission";
 import { readWritingPrompt, writtenAnswerSchema } from "./writing-contract";
+import { deliverWritingGrade } from "./writing-guide";
 
 /**
  * The block whose latest graded answer this is, so a rewrite can start from it: the block still
@@ -110,7 +111,7 @@ export async function getWritingAttempt(attemptId: string) {
     ...(blockId && { blockId }),
     context: asked?.context ?? null,
     goalId: attempt.mockExam?.goalId ?? attempt.studySession?.goalId ?? null,
-    grade: answer.grade,
+    grade: deliverWritingGrade(answer),
     itemId,
     question: asked?.question ?? null,
     submittedAt: attempt.answeredAt.toISOString(),

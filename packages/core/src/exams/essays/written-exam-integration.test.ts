@@ -92,6 +92,20 @@ async function openWritingDay(goalId: string) {
   return { block, sessionId: block.sessionId };
 }
 
+const EVIDENCE = {
+  awards: [{ award: 1, quote: "which control failed", row: 0 }],
+  criteria: [
+    { comment: "The recommendation addresses the cause.", example: null, id: "case", quote: null },
+  ],
+  elements: [],
+  errors: [],
+  limits: [],
+  nextStep: null,
+  onTopicQuote: null,
+  zeroKind: null,
+  zeroQuote: null,
+};
+
 function useModelFixtures(skillId: string) {
   vi.mocked(writeWritingPrompt, { partial: true }).mockResolvedValue({
     data: {
@@ -124,26 +138,7 @@ function useModelFixtures(skillId: string) {
     },
   });
 
-  vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({
-    data: {
-      awards: [{ award: 1, quote: "which control failed", row: 0 }],
-      criteria: [
-        {
-          comment: "The recommendation addresses the cause.",
-          example: null,
-          id: "case",
-          quote: null,
-        },
-      ],
-      elements: [],
-      errors: [],
-      limits: [],
-      nextStep: null,
-      onTopicQuote: null,
-      zeroKind: null,
-      zeroQuote: null,
-    },
-  });
+  vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({ data: EVIDENCE });
 }
 
 describe("CGU written exam preparation", () => {
@@ -471,12 +466,37 @@ describe("CGU written exam preparation", () => {
       "Grading is temporarily unavailable",
     );
 
+    const owner = "The recommendation assigns ownership.";
+
+    vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValueOnce({
+      data: {
+        ...EVIDENCE,
+        awards: [{ award: 0, quote: null, row: 0 }],
+        nextStep: {
+          criterionId: "case",
+          example: "The audit team owns the fix and reports on it monthly.",
+          quote: owner,
+          text: "Say who owns the fix and when they report on it.",
+          title: "Name the owner",
+        },
+      },
+    });
+
     const [result, concurrent] = await Promise.all([
       submitEssay({ blockId: block.id, input: rewritten }),
       submitEssay({ blockId: block.id, input: rewritten }),
     ]);
 
-    expect(result).toMatchObject({ grade: { kind: "levels" }, status: "writingGraded" });
+    // The walk quotes the text that was graded, so a retry sending later edits replays it unchanged.
+    expect(result).toMatchObject({
+      grade: {
+        guide: { steps: [{ kind: "fix" }] },
+        kind: "levels",
+        nextStep: { kind: "criterion", quote: owner, title: "Name the owner" },
+      },
+      status: "writingGraded",
+    });
+
     expect(concurrent).toStrictEqual(result);
 
     await expectDraftFlag(false);

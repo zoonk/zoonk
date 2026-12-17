@@ -30589,6 +30589,91 @@
           "__unknown_api_value__"
         ]
       },
+      "WritingGuide": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WritingGuideScore"
+                },
+                {
+                  "$ref": "#/components/schemas/WritingGuideStep"
+                }
+              ],
+              "type": "object",
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "score": "#/components/schemas/WritingGuideScore",
+                  "corrections": "#/components/schemas/WritingGuideStep",
+                  "fix": "#/components/schemas/WritingGuideStep",
+                  "limit": "#/components/schemas/WritingGuideStep",
+                  "short": "#/components/schemas/WritingGuideStep",
+                  "zero": "#/components/schemas/WritingGuideStep"
+                }
+              }
+            },
+            "description": "The result's walk in order, ahead of the full feedback that always ends it. `score`: the score. `fix`, `limit`, `short`, `zero`: the next step of that kind. `corrections`: the language errors."
+          }
+        },
+        "required": [
+          "steps"
+        ]
+      },
+      "WritingGuideScore": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "nullable": true,
+            "description": "The criterion whose whole comment goes with the score; null when there is none or when it would repeat the next step's text",
+            "type": "object",
+            "properties": {
+              "criterionId": {
+                "type": "string"
+              },
+              "earned": {
+                "type": "boolean",
+                "description": "Whether the criterion has full marks: its comment is what the answer earned"
+              }
+            },
+            "required": [
+              "criterionId",
+              "earned"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          }
+        },
+        "required": [
+          "comment",
+          "kind"
+        ]
+      },
+      "WritingGuideStep": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "corrections",
+              "fix",
+              "limit",
+              "short",
+              "zero"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
       "WritingRange": {
         "type": "object",
         "properties": {
@@ -63477,6 +63562,83 @@
           "quote"
         ]
       },
+      "WritingGuideOutput": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WritingGuideScoreOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/WritingGuideStepOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/WritingGuideOutputStepsItemUnknown"
+                }
+              ],
+              "type": "object"
+            },
+            "description": "The result's walk in order, ahead of the full feedback that always ends it. `score`: the score. `fix`, `limit`, `short`, `zero`: the next step of that kind. `corrections`: the language errors."
+          }
+        },
+        "required": [
+          "steps"
+        ]
+      },
+      "WritingGuideScoreOutput": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "nullable": true,
+            "description": "The criterion whose whole comment goes with the score; null when there is none or when it would repeat the next step's text",
+            "type": "object",
+            "properties": {
+              "criterionId": {
+                "type": "string"
+              },
+              "earned": {
+                "type": "boolean",
+                "description": "Whether the criterion has full marks: its comment is what the answer earned"
+              }
+            },
+            "required": [
+              "criterionId",
+              "earned"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          }
+        },
+        "required": [
+          "comment",
+          "kind"
+        ]
+      },
+      "WritingGuideStepOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "corrections",
+              "fix",
+              "limit",
+              "short",
+              "zero"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
       "WritingRangeOutput": {
         "type": "object",
         "properties": {
@@ -68077,7 +68239,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -68094,6 +68257,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -68101,14 +68265,17 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
+              "text",
+              "title"
             ]
           },
           "progress": {
@@ -68154,6 +68321,9 @@
             "enum": [
               "levels"
             ]
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuide"
           }
         },
         "required": [
@@ -68162,7 +68332,8 @@
           "ignoredFrom",
           "nextStep",
           "progress",
-          "kind"
+          "kind",
+          "guide"
         ]
       },
       "WritingResultPoints": {
@@ -68270,7 +68441,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -68287,6 +68459,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -68294,14 +68467,17 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
+              "text",
+              "title"
             ]
           },
           "progress": {
@@ -68408,6 +68584,9 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRange"
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuide"
           }
         },
         "required": [
@@ -68422,7 +68601,8 @@
           "kind",
           "max",
           "rows",
-          "total"
+          "total",
+          "guide"
         ]
       },
       "CatalogLessonFirstScreenUnknown": {
@@ -94038,6 +94218,26 @@
         ],
         "type": "object"
       },
+      "WritingGuideOutputStepsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "score",
+              "corrections",
+              "fix",
+              "limit",
+              "short",
+              "zero",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LessonStepAnswerOutputCheck": {
         "type": "object",
         "properties": {
@@ -94947,7 +95147,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -94965,6 +95166,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -94972,14 +95174,17 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
+              "text",
+              "title"
             ]
           },
           "progress": {
@@ -95025,6 +95230,9 @@
             "enum": [
               "levels"
             ]
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuideOutput"
           }
         },
         "required": [
@@ -95033,7 +95241,8 @@
           "ignoredFrom",
           "nextStep",
           "progress",
-          "kind"
+          "kind",
+          "guide"
         ]
       },
       "WritingResultOutputPoints": {
@@ -95142,7 +95351,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -95160,6 +95370,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -95167,14 +95378,17 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
+              "text",
+              "title"
             ]
           },
           "progress": {
@@ -95281,6 +95495,9 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRangeOutput"
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuideOutput"
           }
         },
         "required": [
@@ -95295,7 +95512,8 @@
           "kind",
           "max",
           "rows",
-          "total"
+          "total",
+          "guide"
         ]
       },
       "WritingResultOutputUnknown": {

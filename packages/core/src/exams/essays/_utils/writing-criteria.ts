@@ -1,11 +1,11 @@
 import { type WritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
-import { type WritingResult } from "../writing-contract";
+import { type SavedWritingResult } from "../writing-contract";
 import { getWritingRowDecimals } from "./writing-decimals";
 import { type RowMark } from "./writing-marks";
 import { type SheetBasis, isKeyedCriterion, topAwardPoints } from "./writing-sheet";
 import { type verifiedLimits } from "./writing-sheet-score";
 
-type Criterion = WritingResult["criteria"][number];
+type Criterion = SavedWritingResult["criteria"][number];
 type Item = NonNullable<Criterion["items"]>[number];
 type Limits = ReturnType<typeof verifiedLimits>;
 type Standing = { earned: number; max: number };

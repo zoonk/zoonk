@@ -30,8 +30,8 @@ import { essaySubmissionInputSchema } from "./essay-contract";
 import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "./essay-limits";
 import { getWritingAttempt } from "./get-writing-attempt";
 import {
+  type SavedWritingResult,
   type WritingConditions,
-  type WritingResult,
   readWritingPrompt,
   writtenAnswerSchema,
   writtenItemSchema,
@@ -931,7 +931,7 @@ describe(recordEssayGrade, () => {
       status: "active",
     });
 
-    const grade: WritingResult & { estimatedLines: number } = {
+    const grade: SavedWritingResult & { estimatedLines: number } = {
       criteria: [],
       errors: [],
       estimatedLines: 4,

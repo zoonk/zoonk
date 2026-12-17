@@ -199,46 +199,109 @@ export const writingRangeSchema = z
 export const writingScaleSchema = z.enum(["points", "levels"]);
 export const writingDecimalsSchema = z.int().nonnegative();
 
+const levelsResultSchema = writingFeedbackSchema.extend({ kind: z.literal("levels") });
+
+const pointsResultSchema = writingFeedbackSchema.extend({
+  content: writingRangeSchema,
+  decimals: writingDecimalsSchema.optional(),
+  deduction: writingRangeSchema.describe("Nonnegative points deducted for language"),
+  kind: z.literal("points"),
+  max: z.number().positive(),
+  rows: z.array(
+    z.object({
+      decimals: writingDecimalsSchema.optional(),
+      earned: z.number().describe("Points earned, or the lower end of a ranged criterion"),
+      id: z.string(),
+      max: z.number().positive(),
+      range: writingRangeSchema.optional(),
+    }),
+  ),
+  total: writingRangeSchema,
+  zeroReason: z
+    .string()
+    .nullable()
+    .describe("The exam's rule that gives this answer a zero, in the notice's words"),
+});
+
+/** A grade as an attempt saves it: older answers lack what later grades carry. */
+export const savedWritingResultSchema = z.discriminatedUnion("kind", [
+  levelsResultSchema,
+  pointsResultSchema,
+]);
+
+const deliveredNextStepSchema = z
+  .object({
+    criterionId: z.string().describe("The criterion the step is about; empty for a rule's step"),
+    example: z.string().nullable(),
+    kind: z.enum(["criterion", "limit", "short", "zero"]),
+    quote: z.string().nullable().describe("A passage of the graded text, exactly as written there"),
+    text: z.string(),
+    title: z
+      .string()
+      .nullable()
+      .describe("The step as an action; null on answers graded before steps had one"),
+  })
+  .nullable();
+
+const writingGuideStepSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      comment: z
+        .object({
+          criterionId: z.string(),
+          earned: z
+            .boolean()
+            .describe(
+              "Whether the criterion has full marks: its comment is what the answer earned",
+            ),
+        })
+        .nullable()
+        .describe(
+          "The criterion whose whole comment goes with the score; null when there is none or when it would repeat the next step's text",
+        ),
+      kind: z.literal("score"),
+    })
+    .meta({ id: "WritingGuideScore" }),
+  z
+    .object({ kind: z.enum(["corrections", "fix", "limit", "short", "zero"]) })
+    .meta({ id: "WritingGuideStep" }),
+]);
+
+export const writingGuideSchema = z
+  .object({
+    steps: z
+      .array(writingGuideStepSchema)
+      .describe(
+        "The result's walk in order, ahead of the full feedback that always ends it. `score`: the score. `fix`, `limit`, `short`, `zero`: the next step of that kind. `corrections`: the language errors.",
+      ),
+  })
+  .meta({ id: "WritingGuide" });
+
+const guided = { guide: writingGuideSchema, nextStep: deliveredNextStepSchema };
+
+/** The grade a client reads: its next step settled and its walk chosen, from the saved grade and the graded text. */
 export const writingResultSchema = z
   .discriminatedUnion("kind", [
-    writingFeedbackSchema.extend({ kind: z.literal("levels") }),
-    writingFeedbackSchema.extend({
-      content: writingRangeSchema,
-      decimals: writingDecimalsSchema.optional(),
-      deduction: writingRangeSchema.describe("Nonnegative points deducted for language"),
-      kind: z.literal("points"),
-      max: z.number().positive(),
-      rows: z.array(
-        z.object({
-          decimals: writingDecimalsSchema.optional(),
-          earned: z.number().describe("Points earned, or the lower end of a ranged criterion"),
-          id: z.string(),
-          max: z.number().positive(),
-          range: writingRangeSchema.optional(),
-        }),
-      ),
-      total: writingRangeSchema,
-      zeroReason: z
-        .string()
-        .nullable()
-        .describe("The exam's rule that gives this answer a zero, in the notice's words"),
-    }),
+    levelsResultSchema.extend(guided),
+    pointsResultSchema.extend(guided),
   ])
   .meta({ id: "WritingResult" });
 
 export const writtenAnswerSchema = z.object({
   conditions: writingConditionsSchema,
   examBlueprintId: uuidSchema().nullable(),
-  grade: writingResultSchema.transform(withSavedNextStep).transform((grade): WritingResult => {
-    if (grade.kind !== "points") {
-      return grade;
-    }
+  grade: savedWritingResultSchema
+    .transform(withSavedNextStep)
+    .transform((grade): SavedWritingResult => {
+      if (grade.kind !== "points") {
+        return grade;
+      }
 
-    return {
-      ...grade,
-      rows: grade.rows.map((row) => ({ ...row, decimals: getWritingRowDecimals(row) })),
-    };
-  }),
+      return {
+        ...grade,
+        rows: grade.rows.map((row) => ({ ...row, decimals: getWritingRowDecimals(row) })),
+      };
+    }),
   grader: z.object({ model: z.string(), promptVersion: z.string() }).optional(),
   itemId: uuidSchema(),
   mockPrompt: z
@@ -265,6 +328,8 @@ export type WritingTaskSummary = NonNullable<
   Extract<z.infer<typeof writingStartSchema>, { status: "limitReached" }>["task"]
 >;
 
+export type SavedWritingResult = z.infer<typeof savedWritingResultSchema>;
 export type WritingResult = z.infer<typeof writingResultSchema>;
+export type WritingGuide = z.infer<typeof writingGuideSchema>;
 
 export const writingBlockInputSchema = z.strictObject({ taskKey: z.string().min(1).optional() });

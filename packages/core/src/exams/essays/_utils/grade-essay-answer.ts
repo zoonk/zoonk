@@ -12,8 +12,8 @@ import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam"
 import { listBlueprintWritingTasks } from "../../../sessions/_utils/writing-block-tasks";
 import { handedInSql } from "../../mocks/_utils/handed-in-mock";
 import {
+  type SavedWritingResult,
   type WritingConditions,
-  type WritingResult,
   writtenAnswerSchema,
 } from "../writing-contract";
 import {
@@ -43,7 +43,7 @@ export async function gradeWriting({
   language: string;
   previousNextSteps: readonly string[];
   text: string;
-}): Promise<WritingResult & { estimatedLines: number; grader?: WritingGrader }> {
+}): Promise<SavedWritingResult & { estimatedLines: number; grader?: WritingGrader }> {
   const basis = content.writing;
 
   const { estimatedLines, ignoredFrom } = countWritingLines({

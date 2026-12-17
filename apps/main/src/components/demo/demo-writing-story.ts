@@ -4,6 +4,7 @@ import {
   type WritingResult,
   readWritingPrompt,
 } from "@zoonk/core/exams/essays/writing-contract";
+import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { getExtracted } from "next-intl/server";
 
 /** One criterion's comment, as its card in the result shows it: the passage and what would help. */
@@ -128,34 +129,37 @@ export async function getWritingStory(): Promise<DemoWritingStory> {
 
   const [focus] = cards;
 
-  const grade: WritingResult = {
-    criteria: [
-      { comment: "", id: "answer", level: "complete", name: criterion.answer, quote: null },
-      ...cards.map((card) => ({
-        comment: card.text,
-        example: card.example,
-        id: card.id,
-        level: card.id === "arguments" ? ("partial" as const) : ("strong" as const),
-        name: card.name,
-        quote: card.quote,
-      })),
-    ],
-    errors: [],
-    ignoredFrom: null,
-    kind: "levels",
-    nextStep: focus
-      ? {
-          criterionId: focus.id,
-          example: focus.example,
-          kind: "criterion",
-          quote: focus.quote,
-          text: focus.text,
-          title: focus.title,
-        }
-      : null,
-    progress: { fixed: ["structure"], persists: [] },
-    zeroReason: null,
-  };
+  const grade = deliverWritingGrade({
+    grade: {
+      criteria: [
+        { comment: "", id: "answer", level: "complete", name: criterion.answer, quote: null },
+        ...cards.map((card) => ({
+          comment: card.text,
+          example: card.example,
+          id: card.id,
+          level: card.id === "arguments" ? ("partial" as const) : ("strong" as const),
+          name: card.name,
+          quote: card.quote,
+        })),
+      ],
+      errors: [],
+      ignoredFrom: null,
+      kind: "levels",
+      nextStep: focus
+        ? {
+            criterionId: focus.id,
+            example: focus.example,
+            kind: "criterion",
+            quote: focus.quote,
+            text: focus.text,
+            title: focus.title,
+          }
+        : null,
+      progress: { fixed: ["structure"], persists: [] },
+      zeroReason: null,
+    },
+    text,
+  });
 
   const prompt: WritingPrompt = readWritingPrompt({
     criteria: grade.criteria.map(({ id, name }) => ({ id, name, points: null })),

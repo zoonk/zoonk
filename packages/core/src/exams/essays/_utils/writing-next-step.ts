@@ -1,8 +1,8 @@
 import { type WritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
-import { type WritingResult } from "../writing-contract";
+import { type SavedWritingResult } from "../writing-contract";
 
-type Feedback = Extract<WritingResult, { kind: "levels" }>;
-type PointRow = Extract<WritingResult, { kind: "points" }>["rows"][number];
+type Feedback = Extract<SavedWritingResult, { kind: "levels" }>;
+type PointRow = Extract<SavedWritingResult, { kind: "points" }>["rows"][number];
 const LEVEL_GAP = { complete: 0, missing: 3, partial: 2, strong: 1 };
 
 export function writingRuleNextStep(kind: "limit" | "short" | "zero") {
@@ -23,7 +23,7 @@ export function zeroNextStep(
   };
 }
 
-export function withSavedNextStep(grade: WritingResult): WritingResult {
+export function withSavedNextStep<Grade extends SavedWritingResult>(grade: Grade): Grade {
   const { nextStep, ignoredFrom } = grade;
 
   if (nextStep?.kind) {
@@ -49,9 +49,13 @@ export function withSavedNextStep(grade: WritingResult): WritingResult {
   return ignoredFrom === null ? grade : { ...grade, nextStep: writingRuleNextStep("limit") };
 }
 
+/**
+ * The grader's own step while its criterion is still short; else text past the line limit; else the
+ * criterion furthest from full marks, in its own words.
+ */
 export function selectNextStep(
   { criteria, ignoredFrom, nextStep }: Pick<Feedback, "criteria" | "ignoredFrom" | "nextStep">,
-  evidence: WritingEvidence,
+  examples: readonly { example?: string | null; id: string }[],
   rows?: readonly PointRow[],
 ): Feedback["nextStep"] {
   const pointGaps = new Map(rows?.map((row) => [row.id, row.max - (row.range?.low ?? row.earned)]));
@@ -79,7 +83,7 @@ export function selectNextStep(
 
   return {
     criterionId: criterion.id,
-    example: evidence.criteria.find(({ id }) => id === criterion.id)?.example ?? null,
+    example: examples.find(({ id }) => id === criterion.id)?.example ?? null,
     kind: "criterion",
     quote: criterion.quote,
     text: criterion.comment,

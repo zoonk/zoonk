@@ -1,6 +1,6 @@
 import { type WritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { type z } from "zod";
-import { type WritingResult, type writtenItemSchema } from "../writing-contract";
+import { type SavedWritingResult, type writtenItemSchema } from "../writing-contract";
 import { buildWritingCriteria, withItemPoints } from "./writing-criteria";
 import { getWritingDecimals, getWritingRowDecimals } from "./writing-decimals";
 import { verifyWritingErrors } from "./writing-errors";
@@ -12,7 +12,7 @@ import { roundWritingRange, scoreWritingSheet, verifiedLimits } from "./writing-
 import { verifiedWritingZero } from "./writing-zero";
 
 type Basis = z.infer<typeof writtenItemSchema>;
-type Feedback = Omit<Extract<WritingResult, { kind: "levels" }>, "kind">;
+type Feedback = Omit<Extract<SavedWritingResult, { kind: "levels" }>, "kind">;
 
 export function buildWritingFeedback({
   basis,
@@ -110,10 +110,10 @@ export function applyWritingArithmetic({
   evidence: WritingEvidence;
   feedback: Feedback;
   numeric: boolean;
-}): WritingResult {
+}): SavedWritingResult {
   const zero = verifiedWritingZero({ basis, context, eligible, evidence });
 
-  const levels = (): WritingResult => {
+  const levels = (): SavedWritingResult => {
     if (zero) {
       return {
         ...feedback,
@@ -131,7 +131,7 @@ export function applyWritingArithmetic({
       nextStep:
         belowWordFloor && feedback.ignoredFrom === null
           ? writingRuleNextStep("short")
-          : selectNextStep(feedback, evidence),
+          : selectNextStep(feedback, evidence.criteria),
       zeroReason: null,
     };
   };
@@ -194,7 +194,9 @@ export function applyWritingArithmetic({
     deduction,
     kind: "points",
     max: points,
-    nextStep: zero ? zeroNextStep(evidence, zero.quote) : selectNextStep(feedback, evidence, rows),
+    nextStep: zero
+      ? zeroNextStep(evidence, zero.quote)
+      : selectNextStep(feedback, evidence.criteria, rows),
     rows,
     total: { high: within(total.high), low: within(total.low) },
     zeroReason: zero?.reason ?? null,

@@ -16,15 +16,24 @@ import { findOwnedEssay } from "./_utils/owned-essay";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { type EssaySubmissionInput } from "./essay-contract";
 import { getWritingAdmissionId } from "./writing-admission";
-import { type WritingResult, writingResultSchema, writtenAnswerSchema } from "./writing-contract";
+import {
+  type WritingResult,
+  savedWritingResultSchema,
+  writtenAnswerSchema,
+} from "./writing-contract";
+import { deliverWritingGrade } from "./writing-guide";
 
 export type SubmitEssayResult =
   | { grade: WritingResult; status: "writingGraded" }
   | { status: "blockNotActive" | "notFound" | "unauthorized" };
 
+/** The grade of the text that was sent first, even when a retry sends later edits. */
 function replaySaved(saved: Pick<Attempt, "answer">): SubmitEssayResult {
-  const grade = writtenAnswerSchema.safeParse(saved.answer).data?.grade;
-  return grade ? { grade, status: "writingGraded" } : { status: "notFound" };
+  const answer = writtenAnswerSchema.safeParse(saved.answer).data;
+
+  return answer
+    ? { grade: deliverWritingGrade(answer), status: "writingGraded" }
+    : { status: "notFound" };
 }
 
 export async function submitEssay({
@@ -162,5 +171,8 @@ async function gradeAdmittedEssay({
 
   return recorded.status === "saved"
     ? replaySaved(recorded.saved)
-    : { grade: writingResultSchema.parse(grade), status: "writingGraded" };
+    : {
+        grade: deliverWritingGrade({ grade: savedWritingResultSchema.parse(grade), text }),
+        status: "writingGraded",
+      };
 }
