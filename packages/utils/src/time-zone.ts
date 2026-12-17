@@ -12,6 +12,9 @@ const DATE_TIME_PARTS = {
 
 const HOUR_PARTS = { hour: "numeric", hourCycle: "h23" } as const;
 
+/** A zone id arrives in a cookie and is valid in any casing, so a cache of them has to stay bounded. */
+const MAX_CACHED_ZONES = 1024;
+
 function formatterCache(options: Intl.DateTimeFormatOptions) {
   const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -23,6 +26,11 @@ function formatterCache(options: Intl.DateTimeFormatOptions) {
     }
 
     const formatter = new Intl.DateTimeFormat("en", { ...options, timeZone });
+
+    if (formatters.size >= MAX_CACHED_ZONES) {
+      formatters.clear();
+    }
+
     formatters.set(timeZone, formatter);
     return formatter;
   };
@@ -135,7 +143,7 @@ export function getStartOfLocalDay({
 
 export function isValidTimeZone(timeZone: string): boolean {
   try {
-    new Intl.DateTimeFormat("en", { timeZone }).format();
+    dateFormatter(timeZone);
     return timeZone.length > 0;
   } catch {
     return false;

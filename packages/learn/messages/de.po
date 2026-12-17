@@ -2448,12 +2448,6 @@ msgctxt "VJA_YD"
 msgid "Start this course"
 msgstr "Diesen Kurs starten"
 
-#: src/certificates/certificate-meaning.tsx
-#: src/onboarding/free-start-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Starte kostenlos, ohne Konto."
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -9411,6 +9405,11 @@ msgstr "Wir konnten dein Ziel nicht speichern. Versuch es gleich noch einmal."
 msgctxt "l5pR0E"
 msgid "{exam, select, abitur {Pass the Abitur} bac {Pass the bac} enem {Pass the ENEM} exani {Pass the EXANI-II} kyotsu {Do well on the Common Test} matura {Pass the matura} maturita {Pass the maturità} suneung {Do well on the CSAT} yks {Do well on the YKS} other {Pass the SAT}}"
 msgstr "{exam, select, abitur {Abitur bestehen} bac {Bac bestehen} enem {ENEM bestehen} exani {EXANI-II bestehen} kyotsu {Beim Common Test gut abschneiden} matura {Matura bestehen} maturita {Maturità bestehen} suneung {Beim CSAT gut abschneiden} yks {Beim YKS gut abschneiden} other {SAT bestehen}}"
+
+#: src/onboarding/free-start-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Starte kostenlos, ohne Konto."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"

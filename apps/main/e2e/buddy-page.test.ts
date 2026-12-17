@@ -438,6 +438,62 @@ test.describe("Buddy tab", () => {
     });
   });
 
+  test("a question from search that saves after the learner left isn't offered again on Back", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      await stubBuddy({ answers: [{ answer: "Air scatters blue light most." }], page });
+
+      const { promise: held, resolve: release } = Promise.withResolvers<null>();
+      const { promise: sent, resolve: arrived } = Promise.withResolvers<null>();
+      let holdNext = true;
+
+      await page.route("**/v1/goals/*/buddy/conversations/*/questions", async (route) => {
+        if (route.request().method() === "POST" && holdNext) {
+          holdNext = false;
+          arrived(null);
+          await held;
+        }
+
+        await route.continue();
+      });
+
+      const countConversations = () =>
+        prisma.lessonQuestionThread.count({
+          where: { goalId: user.goalId, kind: "plan", userId: user.id },
+        });
+
+      await page.goto("/buddy/new?ask=Why%20is%20the%20sky%20blue%3F");
+
+      const conversation = page.getByRole("region", { name: "Conversation with Otto" });
+      const composer = conversation.getByRole("textbox", { name: "Message Otto" });
+      const tabs = page.getByRole("navigation", { name: "Learning tabs" });
+
+      await expectHydrated(composer);
+
+      await expect(composer).toHaveValue("Why is the sky blue?");
+
+      await composer.press("Enter");
+      await sent;
+
+      await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+
+      await expect(page).toHaveURL(/\/today$/u);
+
+      release(null);
+
+      await expect.poll(countConversations).toBe(1);
+
+      await page.goBack();
+
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(page.getByRole("link", { name: /Why is the sky blue\?/u })).toBeVisible();
+      await expect(conversation.getByRole("article")).toHaveCount(0);
+      await expect(composer).toHaveValue("");
+      expect(await countConversations()).toBe(1);
+    });
+  });
+
   test("a question from search waits in a new conversation's composer, and a conversation of another learner or another goal doesn't open", async ({
     browser,
   }) => {

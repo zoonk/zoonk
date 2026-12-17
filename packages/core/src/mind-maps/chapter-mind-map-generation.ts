@@ -6,17 +6,25 @@ import {
   type DrawingRows,
   type DrawnMindMap,
   type MindMapAnalytics,
+  type MindMapCandidate,
   type MindMapImageCheck,
   checkMapImage,
   claimRedraw,
   drawMap,
   holdDrawing,
   removeMapImage,
+  saveCandidate,
+  showCandidate,
   showMap,
   toDrawingContext,
 } from "./_utils/map-drawing";
 
-export type { DrawnMindMap, MindMapAnalytics, MindMapImageCheck } from "./_utils/map-drawing";
+export type {
+  DrawnMindMap,
+  MindMapAnalytics,
+  MindMapCandidate,
+  MindMapImageCheck,
+} from "./_utils/map-drawing";
 
 async function findMindMap(chapterId: string) {
   return prisma.chapterMindMap.findUnique({
@@ -147,15 +155,43 @@ export function showChapterMindMap({
   return showMap({ drawn, rows: chapterRows(chapterId), runId });
 }
 
-/** Workflow bridge, not authorization; runs after display and treats maps without a picture as passed. */
+/** Workflow bridge, not authorization; checks the shown picture, or a redraw before it's shown, and treats maps without a picture as passed. */
 export function checkChapterMindMapImage({
   analytics,
+  candidate,
   chapterId,
 }: {
   analytics: MindMapAnalytics;
+  candidate?: MindMapCandidate;
   chapterId: string;
 }): Promise<MindMapImageCheck> {
-  return checkMapImage({ analytics, rows: chapterRows(chapterId) });
+  return checkMapImage({ analytics, candidate, rows: chapterRows(chapterId) });
+}
+
+/** Workflow bridge, not authorization; stores a redraw apart from the map, which keeps its picture. */
+export function saveChapterMindMapCandidate({
+  chapterId,
+  drawn,
+  runId,
+}: {
+  chapterId: string;
+  drawn: DrawnMindMap | null;
+  runId: string;
+}): Promise<MindMapCandidate | null> {
+  return saveCandidate({ drawn, rows: chapterRows(chapterId), runId });
+}
+
+/** Workflow bridge, not authorization; puts a checked redraw in the map's picture's place. */
+export function showChapterMindMapCandidate({
+  candidate,
+  chapterId,
+  runId,
+}: {
+  candidate: MindMapCandidate;
+  chapterId: string;
+  runId: string;
+}): Promise<void> {
+  return showCandidate({ candidate, rows: chapterRows(chapterId), runId });
 }
 
 /** Workflow bridge, not authorization; removes only the named current image link of a map runId still owns and preserves the file for open readers. */

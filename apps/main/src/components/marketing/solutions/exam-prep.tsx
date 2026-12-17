@@ -75,7 +75,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
       ...more,
       t({
         description:
-          "An example goal written after “I want to”, on a public page: an English exam people take in many countries, with a band score of 7.",
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). The exam is the IELTS, an English exam people take in every country, so keep its name; 7 is a band score.",
         message: "get a 7 on the IELTS",
       }),
     ],

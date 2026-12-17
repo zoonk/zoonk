@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { TEST_CASES as DRAWN_CASES } from "../mind-map-image/test-cases";
+import { LETTER_MARK_CASES } from "./letter-mark-cases";
 import { PLANTED_CASES } from "./planted-cases";
 
 export type MindMapCheckInput = {
@@ -60,7 +61,11 @@ const DRAWN: CheckCase[] = [
     unsure: ["làmpada"],
   }),
   drawnCase({ caseId: "pt-functions", errors: [], imageFile: "flare-pt-functions.webp" }),
-  drawnCase({ caseId: "pt-user-research", errors: [], imageFile: "flare-pt-user-research.webp" }),
+  drawnCase({
+    caseId: "pt-user-research",
+    errors: [swap("concluí", "")],
+    imageFile: "flare-pt-user-research.webp",
+  }),
   drawnCase({
     caseId: "pt-solar-energy",
     errors: [
@@ -82,6 +87,7 @@ const DRAWN: CheckCase[] = [
       swap("por", "par"),
       swap("qualquer", "quelquer"),
       swap("inicial", "inical", "O valor inicial"),
+      swap("igual", "iigual"),
     ],
     imageFile: "seedream-pt-functions.webp",
   }),
@@ -98,6 +104,7 @@ const DRAWN: CheckCase[] = [
       swap("episódio", "episódido"),
       swap("acesso", "acceso"),
       swap("três", "trés"),
+      swap("concluí", ""),
     ],
     imageFile: "seedream-pt-user-research.webp",
   }),
@@ -114,4 +121,4 @@ const DRAWN: CheckCase[] = [
   }),
 ];
 
-export const TEST_CASES: CheckCase[] = [...DRAWN, ...PLANTED_CASES];
+export const TEST_CASES: CheckCase[] = [...DRAWN, ...PLANTED_CASES, ...LETTER_MARK_CASES];
