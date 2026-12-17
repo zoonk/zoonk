@@ -1,4 +1,4 @@
-import { Trickster } from "@zoonk/ui/components/trickster";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleAlertIcon } from "lucide-react";
 import { KindIcon, type LearnKind, kindTintClass } from "./kind-tile";
@@ -11,7 +11,7 @@ function TileMark({ failed, kind }: { failed: boolean; kind: LearnKind }) {
   }
 
   return kind === "challenge" ? (
-    <Trickster className="size-16 [@media(height<36em)]:size-11" view="face" />
+    <TricksterFace className="size-16 [@media(height<36em)]:size-11" />
   ) : (
     <KindIcon className={MARK_CLASS} kind={kind} />
   );

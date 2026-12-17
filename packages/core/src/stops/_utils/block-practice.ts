@@ -106,8 +106,9 @@ async function loadQuestions({
 /**
  * A block's practice: about six questions on what the block taught (ten with more practice), opening with one capsule of a
  * skill due for review when one is due. Questions not answered in the last day come first, and the
- * lessons' own, answered minutes ago, fill the room left. It holds ten questions at most, every
- * group whole, and is kept as built once its stop starts. Null when the skills have no question.
+ * ones answered longest ago, the lessons' own or an earlier practice's that day, fill the room left:
+ * it counts only its own answers. It holds ten questions at most, every group whole, and is kept as
+ * built once its stop starts. Null when the skills have no question.
  */
 export async function buildBlockPractice({
   facts,
@@ -160,6 +161,7 @@ export async function buildBlockPractice({
       capsules,
       itemIds: items.map((item) => item.itemId),
       netScored: isNetScored(structure),
+      ownsAnswers: true,
       skillIds: [...new Set(items.map((item) => item.skillId))],
       ...getPracticeLabels({ items, topics: getPlanTopics({ goal, graph: facts.graph }) }),
     }),

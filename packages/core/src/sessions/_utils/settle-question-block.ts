@@ -13,7 +13,7 @@ import { type MissionCompletionSource } from "../missions/settle-missions";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
 import { creditQuestionBlock } from "./credit-question-block";
-import { getNetScore, getNetScoredItemIds } from "./net-score";
+import { getNetScore } from "./net-score";
 import { completePlanItem, passOverPlanItem } from "./plan-items";
 import {
   type PreparedBlock,
@@ -115,27 +115,6 @@ async function settleQuestionStop(
         now,
         outcome: planItem.outcome,
         wasTodo: planItem.wasTodo,
-      })
-    : null;
-}
-
-async function getBlockNetScore(
-  tx: TransactionClient,
-  {
-    block,
-    own,
-    session,
-    userId,
-  }: Pick<SettleInput, "block" | "session" | "userId"> & { own: PreparedBlock["own"] },
-) {
-  const netItemIds = new Set(getNetScoredItemIds([block]));
-
-  return netItemIds.size > 0
-    ? getNetScore({
-        db: tx,
-        itemIds: own.flatMap(({ itemId }) => (itemId && netItemIds.has(itemId) ? [itemId] : [])),
-        sessionId: session.id,
-        userId,
       })
     : null;
 }
@@ -249,7 +228,7 @@ async function settleLockedQuestionBlock(
     checkpoint: rewardedCheckpoint,
     completedAt: lock.completedAt,
     correct,
-    netScore: await getBlockNetScore(tx, { block, own, session, userId }),
+    netScore: await getNetScore({ answers: own, block, db: tx, userId }),
     total: own.length,
     userId,
   });

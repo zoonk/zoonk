@@ -2,11 +2,11 @@ import { type BlockPayload, getSavedQuestionIds } from "../../sessions/block-pay
 import { isTricksterDuel } from "../../sessions/brain-power";
 
 /**
- * A fight counts only the answers it recorded: its questions can be ones its stage's lessons,
- * practice or an earlier fight already asked in the same session.
+ * A fight or a block's closing practice counts only the answers it recorded: its questions can be
+ * ones its stage's lessons, an earlier practice or an earlier fight already asked in the same session.
  */
 export function countsOwnAnswersOnly(payload: BlockPayload): boolean {
-  return payload.checkpoint ? isTricksterDuel(payload.checkpoint) : false;
+  return payload.checkpoint ? isTricksterDuel(payload.checkpoint) : payload.ownsAnswers === true;
 }
 
 /** Deleted content clears an attempt's item relation; the block keeps which question it answered. */

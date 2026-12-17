@@ -1,6 +1,6 @@
 "use client";
 
-import { Trickster } from "@zoonk/ui/components/trickster";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { KindIcon } from "./kind-tile";
@@ -24,7 +24,7 @@ function CloserMark({ kind, state }: PathCloserMark) {
   }
 
   if (kind === "trickster") {
-    return <Trickster className="size-4" view="face" />;
+    return <TricksterFace className="size-4" />;
   }
 
   return <KindIcon kind={kind === "call" ? "conversation" : "practice"} />;

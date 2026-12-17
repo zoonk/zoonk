@@ -2,7 +2,7 @@
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { Trickster } from "@zoonk/ui/components/trickster";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ListChecksIcon, Loader2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -76,7 +76,7 @@ function StopMark({ className, stop }: { className?: string; stop: GoalStop }) {
   }
 
   return stop.kind === "trickster" ? (
-    <Trickster className={cn("size-4", className)} view="face" />
+    <TricksterFace className={cn("size-4", className)} />
   ) : (
     <KindMark className={className} kind={getStopKind(stop)} />
   );

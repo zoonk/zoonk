@@ -1,6 +1,6 @@
 "use client";
 
-import { Trickster } from "@zoonk/ui/components/trickster";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { KindMark, type LearnKind } from "../_components/kind-tile";
 import { DoneMark } from "../_components/status-mark";
 import { BuddyArt } from "../buddies/buddy-art";
@@ -42,7 +42,7 @@ export function MissionMark({
   }
 
   if (mark === "trickster") {
-    return <Trickster className={MARK_SIZES.character} view="face" />;
+    return <TricksterFace className={MARK_SIZES.character} />;
   }
 
   if (mark === "buddy") {

@@ -157,6 +157,8 @@ const blockPayloadSchema = z.object({
   mockPreparationReview: z.literal(true).optional(),
   /** Wrong answers cancel right ones and blanks are allowed; swipe capsules score net separately. */
   netScored: z.boolean().default(false),
+  /** Counts only the answers it recorded, as a fight does: it may ask again what its session already answered. */
+  ownsAnswers: z.literal(true).optional(),
   patternId: uuidSchema().nullable().default(null),
   planItemId: z.string().nullable().default(null),
   planItemKey: z.string().nullable().default(null),

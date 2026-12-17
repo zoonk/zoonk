@@ -1,6 +1,6 @@
 import { type PathStage, type PathStageEnd } from "@zoonk/core/plans/path-stage-contract";
 import { METER_PARTS_CLASS } from "@zoonk/ui/components/meter";
-import { Trickster } from "@zoonk/ui/components/trickster";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { AHEAD_STEP_CLASS, DaySegment, type DaySegmentState } from "../today/day-segments";
 import { KindIcon } from "./kind-tile";
@@ -24,7 +24,7 @@ function PathStageEndMark({ end, size }: { end: PathStageEnd; size: BarSize }) {
   }
 
   if (end.kind === "trickster") {
-    return <Trickster className={className} view="face" />;
+    return <TricksterFace className={className} />;
   }
 
   return (

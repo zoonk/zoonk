@@ -14,7 +14,7 @@ import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { loadLessonResult } from "./_utils/lesson-block";
-import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
+import { getNetScore } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { parseSessionItem } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
@@ -115,25 +115,11 @@ async function finishQuestionBlock(
   const { settlement } = settled;
   const { payload } = settlement;
 
-  const answeredItemIds = settlement.answers.flatMap((answer) =>
-    answer.itemId ? [answer.itemId] : [],
-  );
-
-  // Matching questions in a net-scored review still grade independently of its statements.
-  const netItemIds = new Set(getNetScoredItemIds([owned.block]));
-  const answeredNetItemIds = answeredItemIds.filter((itemId) => netItemIds.has(itemId));
-
   const [answers, netScore] = await Promise.all([
     settlement.checkpoint && !payload.checkpoint?.mock
       ? loadCheckpointReview({ owned, payload })
       : [],
-    netItemIds.size > 0
-      ? getNetScore({
-          itemIds: answeredNetItemIds,
-          sessionId: owned.session.id,
-          userId: owned.userId,
-        })
-      : null,
+    getNetScore({ answers: settlement.answers, block: owned.block, userId: owned.userId }),
   ]);
 
   const completion = await completeBlockMoment({
