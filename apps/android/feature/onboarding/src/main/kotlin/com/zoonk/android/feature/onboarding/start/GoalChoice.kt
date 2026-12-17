@@ -209,7 +209,7 @@ private fun tailorFacts(tailor: PathOnboardingDraftTailor): String {
 /** A plan's line of stops as a picture, never a choice. */
 @Composable
 private fun PlanLine() {
-    StopsLine(stops = PLAN_STOPS, next = -1, label = null, goesOn = true)
+    StopsLine(stops = PLAN_STOPS, next = -1, label = null, goesOn = true, fromEdge = true)
 }
 
 @Composable

@@ -56,7 +56,8 @@ enum class NextStopState { Ready, Waiting, Failed, Locked, Later }
 
 /**
  * A path as a line of stops, the one at [next] large. [large] draws the finished ones as the screen's own subject, where they
- * fit. A path that [goesOn] fades out past its last stop. Without a [label], TalkBack skips it.
+ * fit. A path that [goesOn] fades out past its last stop. [fromEdge] starts the first stop on the line's edge, for a line drawn
+ * in a column of text. Without a [label], TalkBack skips it.
  */
 @Composable
 fun StopsLine(
@@ -67,6 +68,7 @@ fun StopsLine(
     state: NextStopState = NextStopState.Ready,
     large: Boolean = false,
     goesOn: Boolean = false,
+    fromEdge: Boolean = false,
 ) {
     val arrives = celebrates()
     val fill = remember { Animatable(if (arrives) 0f else 1f) }
@@ -76,7 +78,10 @@ fun StopsLine(
 
     BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { label?.let { contentDescription = it } }) {
         val narrow = maxWidth < STOPS_NARROW
-        val span = (maxWidth - if (goesOn) LINE_TAIL else 0.dp) / stops.size.coerceAtLeast(1)
+        val room = maxWidth - if (goesOn) LINE_TAIL else 0.dp
+        val count = stops.size.coerceAtLeast(1)
+        // From the edge, the half span before the first stop moves past the last one.
+        val span = if (fromEdge) (room - SMALL_STOP / 2) / (count - 0.5f) else room / count
         val over = stops.count { it.isOver }
         val fits = { size: Dp -> size + TRACK_MIN <= span }
         val size =
@@ -94,7 +99,11 @@ fun StopsLine(
                     else -> SMALL_STOP
                 }
             }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = if (fromEdge) Arrangement.Start else Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             stops.forEachIndexed { index, stop ->
                 if (index > 0) {
                     val done = stops[index - 1].isOver
