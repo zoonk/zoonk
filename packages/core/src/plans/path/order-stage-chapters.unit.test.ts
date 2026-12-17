@@ -106,6 +106,28 @@ describe(orderStageChapters, () => {
     ).toStrictEqual(["x", "a1", "b", "a2"]);
   });
 
+  it("opens a topic with the chapter that introduces it and builds on it, written out or not", () => {
+    const items = [
+      lesson("what-it-is", "intro", "topic"),
+      lesson("build-on-it", "intro", "next"),
+      lesson("apply-it", "practice", "topic"),
+      { ...lesson("topic#0", null, "topic"), lessons: 39 },
+    ];
+
+    const ordered = orderStageChapters({
+      items,
+      order: { kind: "language" },
+      prerequisites: new Map([["next", ["topic"]]]),
+    });
+
+    expect(ordered.map(({ key }) => key)).toStrictEqual([
+      "what-it-is",
+      "build-on-it",
+      "apply-it",
+      "topic#0",
+    ]);
+  });
+
   it("rotates whole language units starting with the spoken opener", () => {
     const items = [
       lesson("talk", "A", "travel"),

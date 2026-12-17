@@ -47,9 +47,9 @@ type OrderInput<Item> = {
 };
 
 /**
- * What a lesson comes after: the lessons of the topics it builds on. A chapter the learner has
- * begun never waits for the rest of a topic they have studied, nor for lessons nobody has written
- * yet unless the topic has none at all.
+ * What a lesson comes after: the lessons of the topics it builds on. A chapter never waits for
+ * another one on a topic it teaches itself. One the learner has begun doesn't wait for the rest of a
+ * topic they have studied either, nor for lessons nobody has written yet unless the topic has none.
  */
 function listNeeds<Item extends ChapterLesson>({
   items,
@@ -57,23 +57,35 @@ function listNeeds<Item extends ChapterLesson>({
   studiedSkillIds,
 }: OrderInput<Item>) {
   const bySkill = Map.groupBy(items, (item) => item.skillId);
+  const chapters = Map.groupBy(items, (item) => chapterKey(item));
+
+  const taught = new Map(
+    [...chapters].map(([key, lessons]) => [key, new Set(lessons.map((item) => item.skillId))]),
+  );
 
   const begun = new Set(
     items.flatMap((item) => (isWorkFinished(item.status) ? [chapterKey(item)] : [])),
   );
 
   const written = new Set(items.flatMap((item) => (item.lessons === null ? item.skillId : [])));
-
-  const isRest = ({ lessons, skillId }: Item) =>
-    skillId !== null &&
-    (Boolean(studiedSkillIds?.has(skillId)) || (lessons !== null && written.has(skillId)));
+  const isRest = ({ lessons, skillId }: Item) => lessons !== null && written.has(skillId);
 
   return (item: Item): Item[] => {
-    const before = (prerequisites.get(item.skillId ?? "") ?? []).flatMap(
-      (id) => bySkill.get(id) ?? [],
-    );
+    const chapter = chapterKey(item);
 
-    return begun.has(chapterKey(item)) ? before.filter((other) => !isRest(other)) : before;
+    return (prerequisites.get(item.skillId ?? "") ?? []).flatMap((id) => {
+      const lessons = bySkill.get(id) ?? [];
+
+      if (taught.get(chapter)?.has(id)) {
+        return lessons.filter((other) => chapterKey(other) === chapter);
+      }
+
+      if (!begun.has(chapter)) {
+        return lessons;
+      }
+
+      return studiedSkillIds?.has(id) ? [] : lessons.filter((other) => !isRest(other));
+    });
   };
 }
 
