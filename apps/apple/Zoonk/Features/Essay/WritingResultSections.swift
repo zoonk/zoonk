@@ -54,7 +54,7 @@ private struct WritingScoreHeading: View {
 
   var body: some View {
     if let firstDraft, firstDraft.points != nil || firstDraft.zeroReason != nil {
-      FlowLayout(spacing: 32, alignment: .bottom, rowSpacing: 12) {
+      FlowLayout(spacing: 32, alignment: .bottom, rowSpacing: 24) {
         VStack(alignment: .leading, spacing: 12) {
           Chip(Text("First draft", tableName: "Essay"))
           PointsReadout(
