@@ -11,7 +11,6 @@
   "onboarding_aim_travel": "71b776a224322dbb96ab7442b19d26c952ea3cb62472daf39c5f3612fac71713",
   "onboarding_aim_work": "ad14650a87ad9de2903446a09249fb3422c2a5ddc1865eac781454e79f8ddc8b",
   "onboarding_another_date": "3c62c68f07a6f8443f78e49ec48fc30b7e458646aeb03770b73dae2d1bd3ab08",
-  "onboarding_answers_saved": "d9684bc1e7722e806b39b1f2fc1b62b598ec3ecc9c269c73219ad5cba69574fe",
   "onboarding_ask": "3b6758b380bcc1312891e440ac8df077fd860daa55b3e2ea93cef44993f732e7",
   "onboarding_attach_already_read": "ecd9a04f17a5f1826be2715f373a060611baef8cdb81953eb87126f453575d7b",
   "onboarding_attach_choose_file": "4adeb34a17cbe0d86767eec006df191224bcbf64174058e5846f24879d0d55b2",
@@ -106,7 +105,6 @@
   "onboarding_level_test": "8a614f0d0fd754f1e1a0d9c9f28395e34c43576e1ffed79821594961557aa35b",
   "onboarding_level_test_description": "161fcf30a834889aa36fcc833de59daccfd78a2f32956567967d677cf5c46ede",
   "onboarding_level_title": "683f36ee3509a7337c08da16d4f2f3fdb1c7fb33795c98e501bc30ceb2314290",
-  "onboarding_library_course_fits": "a59e4d795032f81a09e333c6911e214dca4c889b1f214c72ec98b8f20d0da850",
   "onboarding_limit_daily_explanations": "906c41e92c5287fd2106c235749a6515ead9950405feddf7f71543608bd41c15",
   "onboarding_limit_daily_goals": "7dc11c876d699f83d55de09483ad29e0f403a06bfa655caeb0eedafd5b294bfe",
   "onboarding_limit_guest": "1cf13a5e6a752d83fb47c834abaaad4be5f52ccd2af9e16b89d996c2004e6a98",
@@ -194,10 +192,7 @@
   "onboarding_reveal_no_sitting": "45e5248cfbc0ae56f2699a15bd9907ce4f44e2ee716d165dc46e98612a5309f6",
   "onboarding_reveal_phases": "73d8843c1f1a2dbe0455bbc83100ff72f71070d0f3a49ea3777112b510709661",
   "onboarding_reveal_reading_done_step": "8d1769d0a265e7b21cbab0f8530b8785596f1deb5ecd80b953c13b585bae5c3c",
-  "onboarding_reveal_reading_guide": "c92884aa673c2fc538205106f762adb3b2642decff0c2af0558a3cf8915a12d3",
-  "onboarding_reveal_reading_last": "8ba1406e6cb506462ffbf2587b1a592fe15ff249901bae3cac145938550823aa",
   "onboarding_reveal_reading_last_title": "7a0cc0bc6dc5b06419237cc2164d284fc92fb69e6da71258bd71067a4d8f3e43",
-  "onboarding_reveal_reading_notice": "37f0c7605e15afc024c8b4b4cc2912b3f8b42f2fc320b6ef3243d4394a17569f",
   "onboarding_reveal_reading_step": "15b2f9596ca81afcde6e05a3e0169468deee743ee2a337ac2aea0af93c265f6e",
   "onboarding_reveal_reading_title": "8a4ecafd37a94756f289ebd98ce49cb78502895c145564fcd706deb17b4f3b62",
   "onboarding_reveal_save_note": "e60b15a0c093a61ca3c18804ddd96219d889a47da780d197d5b1009025c31c11",
@@ -537,13 +532,8 @@
     <string name="onboarding_language_test_listening">Escuta</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Montando seu plano</string>
-    <!-- Above a published course's title, offered while the learner's plan is built. -->
-    <string name="onboarding_library_course_fits">Um curso da Biblioteca combina com seu objetivo. Comece agora</string>
     <string name="onboarding_reveal_reading_title">Lendo os documentos oficiais da prova</string>
     <string name="onboarding_reveal_reading_last_title">Lendo os documentos oficiais da última edição</string>
-    <string name="onboarding_reveal_reading_notice">Seu plano vai seguir as matérias, os tópicos e as datas da prova.</string>
-    <string name="onboarding_reveal_reading_guide">Seu plano vai seguir as partes, os tópicos e as datas do guia oficial.</string>
-    <string name="onboarding_reveal_reading_last">Os documentos da próxima edição ainda não saíram, então seu plano segue as matérias e os tópicos da última edição. A gente te avisa quando os novos documentos saírem.</string>
     <string name="onboarding_reveal_reading_done_step">Seu plano, com base no que você contou</string>
     <string name="onboarding_reveal_reading_step">Lendo os documentos oficiais</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
@@ -650,7 +640,6 @@
         <item quantity="many">%d dias</item>
         <item quantity="other">%d dias</item>
     </plurals>
-    <string name="onboarding_answers_saved">Suas respostas estão salvas.</string>
     <!-- On a setup question when the plan's run never started. -->
     <string name="onboarding_plan_not_started">Não conseguimos começar a criar seu plano</string>
     <!-- On a setup question when the plan's run failed. -->

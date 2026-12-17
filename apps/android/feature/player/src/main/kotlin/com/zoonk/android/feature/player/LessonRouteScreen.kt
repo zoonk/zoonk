@@ -88,6 +88,7 @@ import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.feature.wait.rememberFirstLessonTries
+import com.zoonk.android.feature.wait.rememberWaitingGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -102,7 +103,6 @@ import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
 import java.util.UUID
-import com.zoonk.android.feature.wait.rememberWaitingGoal
 
 /** `/learn/{lessonId}`: the lesson's screens, its outline while it waits to be written, or a visitor's way in. */
 @Composable
@@ -224,7 +224,7 @@ internal fun PlayingLesson(
                 drafts = app.drafts,
                 // A lesson to try ends saying where it fits, for anyone.
                 endsAsGuest = {
-                    route.tried != null || route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true
+                    route.tried != null || (route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true)
                 },
                 activeGoalId = {
                     app.learnerSummary.summary.state.value.value

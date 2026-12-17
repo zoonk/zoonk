@@ -143,11 +143,26 @@ class PlayFirstScreenshots {
     private companion object {
         const val OPENING = """{"lessonId":"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d","title":"Hello and goodbye","minutes":3}"""
         const val TAILOR = """{"questions":3,"testMinutes":3,"minutes":4}"""
-        const val WRITING = """{"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"An empire that outlived Rome","minutes":4,"status":"writing"}"""
-        const val READY = """{"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"An empire that outlived Rome","minutes":4,"status":"ready"}"""
+        const val LESSON_ONE = """"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"An empire that outlived Rome","minutes":4"""
+        const val WRITING = """{$LESSON_ONE,"status":"writing"}"""
+        const val READY = """{$LESSON_ONE,"status":"ready"}"""
 
         /** A whole subject read from the learner's words, as a course goal. */
         fun learnGoal() = goalsUnderstanding(title = "Byzantine history").replace("\"kind\":\"exam\"", "\"kind\":\"learn\"")
+
+        fun drafted(draft: com.zoonk.api.models.PathOnboardingDraft) = FakeOnboardingApi().apply { this.draft = draft }
+
+        fun setupOf(
+            steps: List<String>,
+            firstLesson: String = "null",
+            planReady: Boolean = false,
+            canTailor: Boolean = false,
+        ) = FakeOnboardingApi().apply {
+            setup =
+                { setupView(steps, planReady = planReady, firstLesson = firstLesson, canTailor = canTailor) }
+        }
+
+        fun building() = FakePlanApi().apply { shownPlan = planOf(ready = false) }
 
         fun writingSetup(steps: List<String> = listOf("level", "purpose", "plan")) =
             FakeOnboardingApi().apply { setup = { setupView(steps, planReady = false, firstLesson = WRITING) } }
@@ -157,46 +172,35 @@ class PlayFirstScreenshots {
                 "entry-start" to { Start(FakeOnboardingApi(), AppRoute.StartGoal()) },
                 "entry-start-visitor" to { Start(FakeOnboardingApi(), AppRoute.StartGoal(), visitor = true) },
                 "choice-ready" to {
-                    Start(FakeOnboardingApi().apply { draft = understoodDraft(understanding = learnGoal(), opening = OPENING, tailor = TAILOR) })
+                    Start(drafted(understoodDraft(understanding = learnGoal(), opening = OPENING, tailor = TAILOR)))
                 },
-                "choice-unwritten" to { Start(FakeOnboardingApi().apply { draft = understoodDraft(understanding = learnGoal(), preparationMinutes = 2) }) },
+                "choice-unwritten" to { Start(drafted(understoodDraft(understanding = learnGoal(), preparationMinutes = 2))) },
                 "choice-unwritten-exam" to {
-                    Start(FakeOnboardingApi().apply { draft = understoodDraft(preparationMinutes = 4) })
+                    Start(drafted(understoodDraft(preparationMinutes = 4)))
                 },
                 "choice-unwritten-empty" to {
-                    Start(FakeOnboardingApi().apply { draft = understoodDraft(understanding = learnGoal(), preparationMinutes = 2) }, lessons = false)
+                    Start(drafted(understoodDraft(understanding = learnGoal(), preparationMinutes = 2)), lessons = false)
                 },
                 "wait-question" to { Setup(writingSetup()) },
                 "wait-question-preparing" to {
-                    Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("level", "plan"), planReady = false) } })
+                    Setup(setupOf(listOf("level", "plan")))
                 },
                 "wait-ready" to {
-                    Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("level", "plan"), planReady = false, firstLesson = READY) } })
+                    Setup(setupOf(listOf("level", "plan"), READY))
                 },
                 "wait-question-empty" to { Setup(writingSetup(), lessons = false) },
                 "tailor-question" to {
-                    Setup(
-                        FakeOnboardingApi().apply { setup = { setupView(listOf("level", "purpose", "plan"), planReady = false, firstLesson = READY) } },
-                        tailor = true,
-                    )
+                    Setup(setupOf(listOf("level", "purpose", "plan"), READY), tailor = true)
                 },
-                "plan-wait" to { Setup(writingSetup(listOf("plan")), plans = FakePlanApi().apply { shownPlan = planOf(ready = false) }) },
+                "plan-wait" to { Setup(writingSetup(listOf("plan")), plans = building()) },
                 "plan-wait-empty" to {
-                    Setup(writingSetup(listOf("plan")), plans = FakePlanApi().apply { shownPlan = planOf(ready = false) }, lessons = false)
+                    Setup(writingSetup(listOf("plan")), plans = building(), lessons = false)
                 },
                 "plan-wait-ready" to {
-                    Setup(
-                        FakeOnboardingApi().apply { setup = { setupView(listOf("plan"), planReady = false, firstLesson = READY) } },
-                        plans = FakePlanApi().apply { shownPlan = planOf(ready = false) },
-                    )
+                    Setup(setupOf(listOf("plan"), READY), plans = building())
                 },
                 "reveal-tailor" to {
-                    Setup(
-                        FakeOnboardingApi().apply {
-                            setup = { setupView(listOf("plan"), planReady = true, canTailor = true, firstLesson = READY.replace("ready", "done")) }
-                        },
-                        plans = FakePlanApi().apply { shownPlan = planOf() },
-                    )
+                    Setup(setupOf(listOf("plan"), READY.replace("ready", "done"), planReady = true, canTailor = true))
                 },
                 "placement-wait" to {
                     SetupColumn {
@@ -215,7 +219,8 @@ class PlayFirstScreenshots {
                 "strips" to {
                     SetupColumn {
                         SetupStrip(SetupWait.Lesson(SetupWait.LessonPhase.Writing), PathGoal.Kind.LEARN, GenerationRun())
-                        SetupStrip(SetupWait.Plan(notice = false), PathGoal.Kind.LEARN, GenerationRun(status = GenerationRun.Status.Following))
+                        val following = GenerationRun(status = GenerationRun.Status.Following)
+                        SetupStrip(SetupWait.Plan(notice = false), PathGoal.Kind.LEARN, following)
                         SetupStrip(SetupWait.PlanReady, PathGoal.Kind.LEARN, GenerationRun())
                         StoppedStrip(GenerationFailure.Generation, onRetry = {})
                         StoppedStrip(GenerationFailure.Connection, onRetry = {})

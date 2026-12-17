@@ -11,7 +11,6 @@
   "onboarding_aim_travel": "b855b5106d7b820268e0f17274aae12774c9c1aed0e6f160415519799067cc7f",
   "onboarding_aim_work": "1f6f7819cfbf9cf6c0bef3e292be5a384869e429517829e3d0fb05e0f6c471dd",
   "onboarding_another_date": "d5eefd57942365ce30584d1101ae9bb984f288f6286dbb4695d4f5d4bc2d28d1",
-  "onboarding_answers_saved": "cbe8f6ed526431737e94ecba7e78006c79381f90b104d8c52973ac1933ac73ed",
   "onboarding_ask": "70bc25ad5dd15a22397ecb08fb48065b9a42e2ab09d549112e126434d39992e3",
   "onboarding_attach_already_read": "007cbc669d679a587cfb1e47bc0f72d3478b0373d5210fb8d41d3449b7ae6af9",
   "onboarding_attach_choose_file": "ee231d2546bb8f113296e1d830e7f49b494763bcc5d29c1aed97dc81d5950fd0",
@@ -106,7 +105,6 @@
   "onboarding_level_test": "06e974ea8a992a03b152d300bc050b0451395d9df69efeebf16cb7040789dd36",
   "onboarding_level_test_description": "881f05221ace60657681ba9180cccebbadeb932189dc20dd0374cc22a0cf51c5",
   "onboarding_level_title": "18f8afa27f7b1ed56da77f92b0d9612ec712807f34217858c39b53880b89cb45",
-  "onboarding_library_course_fits": "d45a125d44f2eec602f150cf74608e5458cbb8d56aa00d50f5a202cc91e0e38b",
   "onboarding_limit_daily_explanations": "dabbc629b301064a8712f0799baf94f43967a86bddad7c88fd54abbb01db4815",
   "onboarding_limit_daily_goals": "8fbeeefa14c219b62d0546383ab5dffd5b3e25d9326ae5208c74a2c5e6db21b3",
   "onboarding_limit_guest": "f022556f76ef859a2747d95beab457b4fedfc75584c70e44b3d7ef18567eb00e",
@@ -194,10 +192,7 @@
   "onboarding_reveal_no_sitting": "78685708d962d460ca04327910f20dad18acbdf6596e619e495c5d7a7e59bd8a",
   "onboarding_reveal_phases": "b374427a7abad062fedca9933688f806feccb6d9f772cdcb402f37970ad269fa",
   "onboarding_reveal_reading_done_step": "85cce691b6b830f42e1627535124445eaba77ffeecd849b8480f4a95d5352e55",
-  "onboarding_reveal_reading_guide": "01eb6c56de610ecb8a9965e4c9c4346c06af4066ffc0b65cac5ae0c6de1ef4bc",
-  "onboarding_reveal_reading_last": "3270bced0c8f91eb4a56b3d7a9a8608706d7e58896558b73528f1c9fbcaed678",
   "onboarding_reveal_reading_last_title": "3eed5f3e130cbb1c5ec4ce785b336462e80982f14a349f775bf93c484285ea9a",
-  "onboarding_reveal_reading_notice": "98d1b8ef4a3cf7aca46bc1928754022adf1aa8b8ca2615652d1eee2f9a724854",
   "onboarding_reveal_reading_step": "d0d6e62168ebdf15a4518f80f13d75dd0700b8208970db2b5d5027f1cd1ec8c5",
   "onboarding_reveal_reading_title": "96ca6886b644056185f55ced7cb5c983f10e07b0a0216bc5c10096c6fe74fd21",
   "onboarding_reveal_save_note": "572479f6d5da7ea40a2c62d8bedaf2e91f20880aa35773bd8993e30fcb7d4c22",
@@ -533,13 +528,8 @@
     <string name="onboarding_language_test_listening">リスニング</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">学習計画を作成しています</string>
-    <!-- Above a published course's title, offered while the learner's plan is built. -->
-    <string name="onboarding_library_course_fits">ライブラリに目標に合うコースがあります。今すぐ始める</string>
     <string name="onboarding_reveal_reading_title">試験の公式資料を読み込んでいます</string>
     <string name="onboarding_reveal_reading_last_title">前回の試験の公式資料を読み込んでいます</string>
-    <string name="onboarding_reveal_reading_notice">試験の科目とトピック、日程に沿って学習計画を立てます。</string>
-    <string name="onboarding_reveal_reading_guide">公式ガイドに記載された各パート・トピック・日程に沿って学習計画を作成します。</string>
-    <string name="onboarding_reveal_reading_last">次回の試験の公式資料がまだ公開されていないため、前回の科目とトピックをもとに学習計画を立てます。新しい資料が公開されたらお知らせします。</string>
     <string name="onboarding_reveal_reading_done_step">回答をもとにした学習計画</string>
     <string name="onboarding_reveal_reading_step">公式資料を読み込んでいます</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
@@ -638,7 +628,6 @@
     <plurals name="onboarding_days">
         <item quantity="other">%d日</item>
     </plurals>
-    <string name="onboarding_answers_saved">回答は保存されています。</string>
     <!-- On a setup question when the plan's run never started. -->
     <string name="onboarding_plan_not_started">学習計画の作成を開始できませんでした</string>
     <!-- On a setup question when the plan's run failed. -->

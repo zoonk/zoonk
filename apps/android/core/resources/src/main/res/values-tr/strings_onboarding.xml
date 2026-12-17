@@ -11,7 +11,6 @@
   "onboarding_aim_travel": "f1efe0b73404787afd75302b11d4e2b4cc38174b732ae1599170de1fd10f8563",
   "onboarding_aim_work": "d0b1bad8052cb837d45b8b866c761b879ff6645952b184e0f132609057cc1ac5",
   "onboarding_another_date": "f67721061bc6ad48270c7e519a7b84ef3b20b91d7acd5699691639c8b76e9e37",
-  "onboarding_answers_saved": "95720d61e4547ae341f314025b0ae5d095a267491d38ba4e0a4a6a2a543a7dae",
   "onboarding_ask": "053572b57dfcca6a47e32555e78af1683b7c972e6c4fb01efe9694d8d2369fd6",
   "onboarding_attach_already_read": "bc32e347dc72d1c7dc8e42dedd1ecfbbff09465a1ff87497defe1c1701c9d2bc",
   "onboarding_attach_choose_file": "623f745c313faa2c0ca536340255461ae674bffbbbf2022bbfb82aa3924d2aa6",
@@ -106,7 +105,6 @@
   "onboarding_level_test": "e86e7ab223a2f9876306d2e72c77dde28f485ff07da0a1ad69bd0045f7499873",
   "onboarding_level_test_description": "f4900a9a5440a80d1aa45c40314d55749d857d30a343eee971a2adb98c1a975b",
   "onboarding_level_title": "22c7c191c80f196f51cc40d4f0689103113bed6e9b551f59bb36bd9c0964ccf9",
-  "onboarding_library_course_fits": "1c2ef15952bac2a92386137179367eff3e6f4757a698f45474d1e1fa3598b127",
   "onboarding_limit_daily_explanations": "d22202d14ea8fb4f31609136f6b75d982b90efca94d5551b50219b8fd2925a06",
   "onboarding_limit_daily_goals": "f8f966840d5ae93c63b5141474f55feadb9a45335948dd10972f57e31dc6a486",
   "onboarding_limit_guest": "585093084c2963b4f6cbe3297e4acaee4599ac72cbbd5f7e1ec1a50f96f84656",
@@ -194,10 +192,7 @@
   "onboarding_reveal_no_sitting": "845771bad9af314ef4dfabe8d891a4aaa95809b31ebe9484b41866692de06f32",
   "onboarding_reveal_phases": "4587c32456aa037173244995b9fa1ab8942afd8a7a070415f42ad6035d4e5662",
   "onboarding_reveal_reading_done_step": "d76cbd954d3835491fba120db2227212dcaf1bca1dd24c30534fd6d6da8c1333",
-  "onboarding_reveal_reading_guide": "f8f2b02a80b6a79c7bb08c100f06cdf2eae0be92584efbeb787abbe5a61939ac",
-  "onboarding_reveal_reading_last": "f151d60f01c899f22ce8f537497acfd03ae2d5bb352393cf3445e147c3f614e4",
   "onboarding_reveal_reading_last_title": "0f388cc18778d268ad14e8b8d54b6d28fd22d78064ebe48f763705bef89556dd",
-  "onboarding_reveal_reading_notice": "144a02dcae825b6a654d8b56a05c002725e4e3cac09b8dfac81bfb5768aaa999",
   "onboarding_reveal_reading_step": "67e051345fd77857bbb9c78cb32c5000ccff533a2bbe87f6e661adef8179d4a4",
   "onboarding_reveal_reading_title": "f7b88ccaeb78947663a6ff4a0d25454f3d11854750b5d35d84a4813bd7d0a391",
   "onboarding_reveal_save_note": "77537d63ac79271df063519a5737d53fbd140c7ad045da0fa3ddf2609d25128d",
@@ -535,13 +530,8 @@
     <string name="onboarding_language_test_listening">Dinleme</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Planını hazırlıyoruz</string>
-    <!-- Above a published course's title, offered while the learner's plan is built. -->
-    <string name="onboarding_library_course_fits">Kütüphanede hedefine uygun bir kurs var. Hemen başla</string>
     <string name="onboarding_reveal_reading_title">Sınavın resmî belgelerini okuyoruz</string>
     <string name="onboarding_reveal_reading_last_title">Bir önceki sınavın resmî belgelerini okuyoruz</string>
-    <string name="onboarding_reveal_reading_notice">Planın sınavın branşlarına, konularına ve tarihlerine göre hazırlanacak.</string>
-    <string name="onboarding_reveal_reading_guide">Planını resmî kılavuzdaki bölümlere, konulara ve tarihlere göre hazırlıyoruz.</string>
-    <string name="onboarding_reveal_reading_last">Bir sonraki sınavın belgeleri henüz yayımlanmadığı için planın bir önceki sınavın branş ve konularını temel alıyor. Yeni belgeler yayımlandığında sana haber vereceğiz.</string>
     <string name="onboarding_reveal_reading_done_step">Anlattıklarına göre hazırladığımız planın</string>
     <string name="onboarding_reveal_reading_step">Resmî belgeleri okuyoruz</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
@@ -644,7 +634,6 @@
         <item quantity="one">%d gün</item>
         <item quantity="other">%d gün</item>
     </plurals>
-    <string name="onboarding_answers_saved">Cevapların kaydedildi.</string>
     <!-- On a setup question when the plan's run never started. -->
     <string name="onboarding_plan_not_started">Planını hazırlamaya başlayamadık</string>
     <!-- On a setup question when the plan's run failed. -->

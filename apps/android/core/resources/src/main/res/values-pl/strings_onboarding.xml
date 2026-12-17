@@ -11,7 +11,6 @@
   "onboarding_aim_travel": "ef046864c846c416e4548ce0073e34083ac14e8d075930d5a0e7ab96515f1192",
   "onboarding_aim_work": "15f5b05512f17c59315532b30e7eecad298e390b321c30226c3f7e7ff608283e",
   "onboarding_another_date": "9e68dce9b1fb25746716bc56c69ed083449e036662d26e331b952fb793c5be09",
-  "onboarding_answers_saved": "dbbd48aaaceb39370fcd9f1de5cc8d9e074ce6d61a744e9bd825995e4b4142de",
   "onboarding_ask": "1c788fcb7651824dacf3e12605eaf8eecbd31b9335cf32042f16c374388f757c",
   "onboarding_attach_already_read": "d7ac1d6eabb8b724eef79fd9cc0596f9e185df1db5ccf9555f7806eeee11d59f",
   "onboarding_attach_choose_file": "ff5422836a207fbb86c16d58f4b548fff0d3141c015b021b781858258764d704",
@@ -106,7 +105,6 @@
   "onboarding_level_test": "3f1ab2b473bc26db0689945ef9bf11f96788a871233afe8fbafc98a622e27bcb",
   "onboarding_level_test_description": "19e766b467fa3156935469a776ba10473aed9711ff63564069cbe3c0368d6559",
   "onboarding_level_title": "5655fca8ae915b03f5cca84703172fba0e479b345106853be92e6eec4a5d81eb",
-  "onboarding_library_course_fits": "671a0ded35eb00fa6b95f0ed37ec8a1738c5ddc2175e241cecf8a13f6cfefb8a",
   "onboarding_limit_daily_explanations": "19a6c790e1d794e774fb8b79de4e68c1a614b4479f90b406e0aff86938d4adae",
   "onboarding_limit_daily_goals": "9ae31d8677e3223a75100be11ed651a2f5f08a53e01f97686a9b144546da90f2",
   "onboarding_limit_guest": "50aa585247a3073095975dda6efbadc2c970e431f8478356d55685bd1b560cd4",
@@ -194,10 +192,7 @@
   "onboarding_reveal_no_sitting": "28f0d1a969762ea58c337fde783df573ab86a366307969e79e1398848ed5e71e",
   "onboarding_reveal_phases": "9884e451d3f1ebacb974f1bbf151c5bd005acc265bf6dad89758a93f35da41e1",
   "onboarding_reveal_reading_done_step": "fc21b28cc4ef9ecce86802ce61dd09f3e157bd6c9712bd76b9637143cf2004e4",
-  "onboarding_reveal_reading_guide": "3f871fe7cd940e139ffa8da219f483fe6fe76d153174aaf4768f175bfdf963d6",
-  "onboarding_reveal_reading_last": "2e7e538430bdaae0f408eadccb35bd60e5d6f9c96988774b05a1330f9eeab500",
   "onboarding_reveal_reading_last_title": "c456bf781b0b9a13f3e7f43b739cf398878b81f173f42f0e9754379adcffdcf2",
-  "onboarding_reveal_reading_notice": "f7dca2cb8ae7b228415f6d36567aad793d4e4f4151c4c778d085fd699c8856d7",
   "onboarding_reveal_reading_step": "028a3dadc82a9da2ce9aff8375cee357607f8648e6ceb3294f25928ca3c73bf4",
   "onboarding_reveal_reading_title": "57830b0ded251c9a222ee46e9bcf6ada9db3cde8f234d789e3beda277b64e31f",
   "onboarding_reveal_save_note": "bb0f5d93df121a01a457fef05d9183ce1a2780b3cc660eef027608df30fb3606",
@@ -539,13 +534,8 @@
     <string name="onboarding_language_test_listening">Słuchanie</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Układamy twój plan</string>
-    <!-- Above a published course's title, offered while the learner's plan is built. -->
-    <string name="onboarding_library_course_fits">Kurs z Biblioteki pasuje do twojego celu. Zacznij go teraz</string>
     <string name="onboarding_reveal_reading_title">Czytamy oficjalne dokumenty egzaminu</string>
     <string name="onboarding_reveal_reading_last_title">Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu</string>
-    <string name="onboarding_reveal_reading_notice">Twój plan uwzględni przedmioty, tematy i terminy egzaminu.</string>
-    <string name="onboarding_reveal_reading_guide">W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora.</string>
-    <string name="onboarding_reveal_reading_last">Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty.</string>
     <string name="onboarding_reveal_reading_done_step">Twój plan na podstawie podanych informacji</string>
     <string name="onboarding_reveal_reading_step">Czytamy oficjalne dokumenty</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
@@ -656,7 +646,6 @@
         <item quantity="many">%d dni</item>
         <item quantity="other">%d dni</item>
     </plurals>
-    <string name="onboarding_answers_saved">Zapisano twoje odpowiedzi.</string>
     <!-- On a setup question when the plan's run never started. -->
     <string name="onboarding_plan_not_started">Nie udało się rozpocząć przygotowywania twojego planu</string>
     <!-- On a setup question when the plan's run failed. -->

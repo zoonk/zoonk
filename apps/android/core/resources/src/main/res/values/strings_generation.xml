@@ -5,8 +5,6 @@
     <string name="generation_reconnect">Reconnect</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Something went wrong on our side</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Something went wrong on our side.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Try again</string>
     <string name="generation_goal">Reading your goal</string>
