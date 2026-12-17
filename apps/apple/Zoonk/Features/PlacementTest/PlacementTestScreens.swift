@@ -122,6 +122,7 @@ struct UpNextLessonRow: View {
 
         row
           .padding(.leading, PathRowMetrics.indent)
+          .environment(\.rowIndent, PathRowMetrics.indent)
       } else {
         row
       }
