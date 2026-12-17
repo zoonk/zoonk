@@ -6,7 +6,7 @@ import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-comp
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { QuestionComposer } from "./lesson-question-composer";
 import {
@@ -116,9 +116,14 @@ function ConversationBody({
   const populated = ready && !empty;
   const asking = state.creating !== null;
 
+  const reportState = useEffectEvent(
+    (value: { asking: boolean; busy: boolean; id: string; populated: boolean }) =>
+      onConversationState?.(value),
+  );
+
   useEffect(() => {
-    onConversationState?.({ asking, busy, id: conversationId, populated });
-  }, [asking, busy, conversationId, onConversationState, populated]);
+    reportState({ asking, busy, id: conversationId, populated });
+  }, [asking, busy, conversationId, populated]);
 
   const offersSuggestions = useOffersSuggestions();
   const waiting = canAskQuestions && state.loadStatus === "idle" && state.error !== "load";
