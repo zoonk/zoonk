@@ -491,9 +491,13 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func onboarding(goalID: String, token: String) async throws -> GoalOnboarding {
+  /// `tailor` lists every setup step still ahead, also once lesson 1 was started.
+  func onboarding(goalID: String, tailor: Bool = false, token: String) async throws
+    -> GoalOnboarding
+  {
     let output = try await clients.perform(token: token) { client in
-      try await client.getOnboarding(path: .init(goalId: goalID))
+      try await client.getOnboarding(
+        path: .init(goalId: goalID), query: .init(tailor: tailor ? ._true : nil))
     }
 
     switch output {
@@ -511,10 +515,13 @@ struct OnboardingAPI: Sendable {
   func answer(
     _ answer: OnboardingAnswer,
     goalID: String,
+    tailor: Bool = false,
     token: String
   ) async throws -> GoalOnboarding {
     let output = try await clients.perform(token: token) { client in
-      try await client.answerOnboardingQuestion(path: .init(goalId: goalID), body: .json(answer))
+      try await client.answerOnboardingQuestion(
+        path: .init(goalId: goalID), query: .init(tailor: tailor ? ._true : nil),
+        body: .json(answer))
     }
 
     switch output {

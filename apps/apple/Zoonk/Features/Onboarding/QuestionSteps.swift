@@ -332,6 +332,7 @@ struct StepHeader: View {
   var buddy: BuddyExpression?
 
   @Environment(\.onboardingAside) private var aside
+  @Environment(\.setupStrip) private var strip
 
   /// Setup's steps put their titles at one height, chip or not; the same screens elsewhere, such
   /// as About you in Settings, are pages, with nothing over their titles.
@@ -341,6 +342,14 @@ struct StepHeader: View {
   }
 
   var body: some View {
+    // What setup waits for sits over the question, one tap from a lesson to play meanwhile.
+    if let strip {
+      Section {
+        strip
+      }
+      .listRowSeparator(.hidden)
+    }
+
     Section {
       VStack(alignment: .leading, spacing: 0) {
         if let buddy {
@@ -376,9 +385,43 @@ struct StepButtons: View {
 
   @Environment(\.isSavingAnswer) private var isSaving
   @Environment(\.setupBarTouches) private var touches
+  @Environment(\.setupLessonStart) private var lessonStart
   @State private var sender = StepSender()
 
   var body: some View {
+    if let lessonStart {
+      startButtons(lessonStart)
+    } else {
+      answerButtons
+    }
+  }
+
+  /// Main's `QuestionWaitActions`: lesson 1 is ready over a question.
+  @ViewBuilder
+  private func startButtons(_ lessonStart: SetupLessonStart) -> some View {
+    let start = Text("Start lesson 1", tableName: "Onboarding")
+    let answer = Text(
+      "Answer first", tableName: "Onboarding",
+      comment:
+        "Button beside Start lesson 1: go on with the question on screen before opening the lesson."
+    )
+
+    if lessonStart.tailor {
+      Button(action: lessonStart.start) { start }
+        .buttonStyle(.outline)
+      Button(action: lessonStart.answerFirst) { answer }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+    } else {
+      Button(action: lessonStart.answerFirst) { answer }
+        .buttonStyle(.outline)
+      Button(action: lessonStart.start) { start }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+    }
+  }
+
+  @ViewBuilder private var answerButtons: some View {
     let proceeds = sender.sent(.proceed, isSaving: isSaving)
     let skips = sender.sent(.skip, isSaving: isSaving)
 
@@ -608,10 +651,6 @@ private struct PurposeQuestion: View {
             label: String(
               localized: "Refresh what I studied", table: "Onboarding", comment: "Purpose choice"),
             detail: Text("I want to get back to the level I had", tableName: "Onboarding")),
-          .init(
-            value: "other",
-            label: String(
-              localized: "Something else", table: "Onboarding", comment: "Purpose choice")),
         ],
         picked: picked
       ) { purpose in
@@ -619,8 +658,11 @@ private struct PurposeQuestion: View {
       }
       .locksWhileSaving()
     } buttons: {
+      // Skip is the "something else": the purpose that picks nothing.
       StepButtons(canContinue: picked != nil) {
         picked.map(answer)
+      } onSkip: {
+        answer("other")
       }
     }
   }
@@ -696,10 +738,11 @@ private struct ReasonQuestion: View {
 
     } buttons: {
       StepButtons(
-        canContinue: picked.map { $0 != "certificate" || !trimmed(words).isEmpty } ?? false,
-        canSkip: false
+        canContinue: picked.map { $0 != "certificate" || !trimmed(words).isEmpty } ?? false
       ) {
         picked.map(answer)
+      } onSkip: {
+        onAnswer(["question": "reason", "reason": "other"])
       }
     }
   }
@@ -1441,6 +1484,8 @@ private struct LevelQuestion: View {
     } buttons: {
       StepButtons(canContinue: picked != nil) {
         picked.map(answer)
+      } onSkip: {
+        onAnswer(["level": NSNull(), "question": "level"])
       }
     }
   }

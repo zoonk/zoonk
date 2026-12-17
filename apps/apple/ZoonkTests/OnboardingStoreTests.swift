@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class OnboardingStoreTests: XCTestCase {
   func testTheRevealShowsTheAudienceChangeBeforeTheNewPlanIsReady() throws {
-    var onboarding = try view(status: "ready")
+    var onboarding = try view()
     onboarding.goal.audience = try PracticeJSON.recode(
       GoalAudience(built: .practitioner, choice: nil, rebuild: .none, switching: nil),
       as: Components.Schemas.PathGoal.AudiencePayload.self)
@@ -57,7 +57,7 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   func testBackOffersOnlyTheCardJustConfirmedForAnUnrevealedSetup() throws {
-    var setup = try view(status: "ready")
+    var setup = try view()
     setup.goal.details = try PracticeJSON.recode(["onboardingId": Self.draftID])
     setup.goalIds = [setup.goal.id]
     let confirmation = DraftVisit.Confirmation(
@@ -113,7 +113,7 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   func testBackKeepsOnlyAnExplicitCountryAndPrefersTheAnswerStillSaving() throws {
-    var setup = try view(status: "ready")
+    var setup = try view()
     for kind in [Components.Schemas.PathGoal.KindPayload.learn, .exam] {
       setup.goal.kind = kind
       setup.contentCountry.picked = nil
@@ -130,33 +130,12 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   func testBackReopensADateSkippedThisVisitWithoutTheGoalsDate() throws {
-    var setup = try view(status: "ready")
+    var setup = try view()
     setup.goal.examDate = "2027-06-01"
     XCTAssertEqual(setup.datePick(given: nil), "2027-06-01")
     let skipped = OnboardingAnswer.PathOnboardingAnswerInputTargetDate(
       .init(question: .targetDate, targetDate: nil))
     XCTAssertNil(setup.datePick(given: skipped))
-  }
-
-  func testAFreshReadyDeckOverridesTheFollowingRunsEarlierFailure() async throws {
-    let store = makeStore(event: #"{"status":"completed","step":"warmUpFailed"}"#)
-    let followed = await store.followDeck(generationID: "follower-run")
-    XCTAssertNil(followed)
-
-    let ready = try view(status: "ready")
-    XCTAssertEqual(store.waitDeck(for: ready).id, "shared-deck")
-    XCTAssertFalse(store.waitDeck(for: ready).isComing)
-    XCTAssertNil(store.waitDeck(for: try view(status: "writing")).id)
-    XCTAssertFalse(store.waitDeck(for: try view(status: "writing")).isComing)
-  }
-
-  func testAStreamReadyDeckOverridesAnOlderWritingRead() async throws {
-    let store = makeStore(
-      event: #"{"status":"completed","step":"warmUpReady","warmUpId":"shared-deck"}"#)
-    let followed = await store.followDeck(generationID: "follower-run")
-    XCTAssertEqual(followed, "shared-deck")
-    XCTAssertEqual(store.waitDeck(for: try view(status: "writing")).id, "shared-deck")
-    XCTAssertFalse(store.waitDeck(for: try view(status: "writing")).isComing)
   }
 
   func testAnEditSavedWhileTheCardWasReadShowsTheEditAndReadsTheCardAgain() async throws {
@@ -526,16 +505,7 @@ final class OnboardingStoreTests: XCTestCase {
       timeZone: "America/Sao_Paulo", understanding: nil)
   }
 
-  private func makeStore(event: String) -> OnboardingStore {
-    let session = SessionStore.preview()
-    return OnboardingStore(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: DeckEventTransport(event: event)),
-      cache: AppCache(session: session), session: session)
-  }
-
-  private func view(status: String) throws -> GoalOnboarding {
+  private func view() throws -> GoalOnboarding {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
 
@@ -543,7 +513,7 @@ final class OnboardingStoreTests: XCTestCase {
       GoalOnboarding.self,
       from: Data(
         #"""
-        {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"warmUp":{"id":"shared-deck","status":"\#(status)"}}
+        {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"canTailor":false}
         """#.utf8))
   }
 }
@@ -582,26 +552,6 @@ private actor ReleaseTransport: ClientTransport {
         #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"\#(period)","resource":"goal","tier":"\#(tier)"}}}}"#
       )
     )
-  }
-}
-
-private struct DeckEventTransport: ClientTransport {
-  let event: String
-
-  func send(
-    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var headers = HTTPFields()
-    if operationID == "getGeneration" {
-      headers[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .ok, headerFields: headers),
-        HTTPBody(#"{"id":"follower-run","status":"completed"}"#)
-      )
-    }
-
-    headers[.contentType] = "text/event-stream"
-    return (HTTPResponse(status: .ok, headerFields: headers), HTTPBody("data: \(event)\n\n"))
   }
 }
 
@@ -700,7 +650,7 @@ actor DraftServer: ClientTransport {
       return (
         HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
         HTTPBody(
-          #"{"generations":[],"goals":[\#(createdGoal)],"refused":[],"research":[]}"#)
+          #"{"firstLesson":null,"generations":[],"goals":[\#(createdGoal)],"refused":[]}"#)
       )
     }
 

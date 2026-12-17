@@ -9,7 +9,6 @@ final class OnboardingStore {
   let resume: Resource<OnboardingResume>
   /// What each goal run's stream said of its deck: ready (its id), or nil once the run ended its
   /// deck step without one. A ready onboarding read wins; a writing one may be older.
-  private var decks: [String: String?] = [:]
 
   @ObservationIgnored private let api: OnboardingAPI
   @ObservationIgnored private let cache: AppCache
@@ -156,57 +155,11 @@ final class OnboardingStore {
       id: generationID, token: session.authenticatedSession?.bearerToken, namespace: namespace)
   }
 
-  func found(deckID: String, generationID: String) {
-    if decks[generationID] != .some(deckID) {
-      decks[generationID] = .some(deckID)
-    }
-  }
-
-  /// The deck a wait deals from, and whether one is on its way: the onboarding read names the
-  /// deck at open, and the run's stream says when it's ready or that none is coming.
-  func waitDeck(for view: GoalOnboarding) -> WaitDeck {
-    if view.warmUp?.status == .ready {
-      return WaitDeck(id: view.warmUp?.id, isComing: false)
-    }
-
-    if let generationID = view.generationId, let heard = decks[generationID] {
-      return WaitDeck(id: heard, isComing: false)
-    }
-
-    return WaitDeck(id: nil, isComing: view.warmUp?.status == .writing)
-  }
-
-  /// Follows a goal's run until it says whether its deck is ready, so every wait after it knows.
-  /// Returns the deck once it's ready; nil when the run ended its deck step without one, or ended.
-  func followDeck(generationID: String) async -> String? {
-    do {
-      for try await event in events(generationID: generationID) {
-        if let id = event.warmUpID {
-          found(deckID: id, generationID: generationID)
-          return id
-        }
-
-        if event.step == "warmUpFailed", event.status == "completed" {
-          break
-        }
-      }
-    } catch is GenerationStopped {
-      // A stopped run writes no deck.
-    } catch {
-      // A broken stream says nothing about the deck.
-      return nil
-    }
-
-    if !Task.isCancelled {
-      decks[generationID] = .some(nil)
-    }
-
-    return nil
-  }
-
   struct CreatedGoals: Sendable {
     let first: String
     let ids: [String]
+    /// The main goal's lesson 1 as just saved: `ready` when the Library had it written.
+    var firstLesson: Components.Schemas.OnboardingFirstLesson?
   }
 
   /// In the draft's `timeZone`, which counted the learner's today for the card's dates.
@@ -280,8 +233,11 @@ final class OnboardingStore {
     }
   }
 
-  func onboarding(goalID: String) -> Resource<GoalOnboarding> {
-    if let resource = onboardings[goalID] {
+  /// `tailor`: every setup step still ahead, also once lesson 1 was started.
+  func onboarding(goalID: String, tailor: Bool = false) -> Resource<GoalOnboarding> {
+    let key = tailor ? "\(goalID)?tailor" : goalID
+
+    if let resource = onboardings[key] {
       return resource
     }
 
@@ -293,26 +249,44 @@ final class OnboardingStore {
         return nil
       }
 
-      return try await api.onboarding(goalID: goalID, token: session.bearerToken)
+      return try await api.onboarding(goalID: goalID, tailor: tailor, token: session.bearerToken)
     }
 
-    onboardings[goalID] = resource
+    onboardings[key] = resource
     return resource
   }
 
+  /// Main's `useFirstLesson`: once the run's stream is over, the goal is read every few seconds
+  /// until its lesson 1 is more than being written.
+  func followFirstLesson(goalID: String, tailor: Bool = false) async {
+    let resource = onboarding(goalID: goalID, tailor: tailor)
+
+    while !Task.isCancelled {
+      do { try await Task.sleep(for: .seconds(3)) } catch { return }
+      await resource.refresh()
+
+      if let status = resource.value?.firstLesson?.value1.status, status != .writing {
+        return
+      }
+    }
+  }
+
   /// About you answers also change memory and what the learner model reads.
-  func answer(_ answer: OnboardingAnswer, goalID: String) async throws -> GoalOnboarding {
+  /// `tailor` sends the answer from the full setup, so its reply still lists the steps ahead.
+  func answer(_ answer: OnboardingAnswer, goalID: String, tailor: Bool = false) async throws
+    -> GoalOnboarding
+  {
     let updated = try await cache.onboardingWrite(
       invalidating: [.goals, .learningProfile, .memory, .learnerModel]
     ) {
       [api] identity in
-      try await api.answer(answer, goalID: goalID, token: identity.bearerToken)
+      try await api.answer(answer, goalID: goalID, tailor: tailor, token: identity.bearerToken)
     }
 
     if case .PathOnboardingAnswerInputFollowUps(let pair) = answer, pair.answers.count > 1 {
       FollowUpDraft(goalID: goalID).saved(pair.answers[0] ?? "")
     }
-    onboarding(goalID: updated.goal.id).update { _ in updated }
+    onboarding(goalID: updated.goal.id, tailor: tailor).update { _ in updated }
     return updated
   }
 
@@ -645,7 +619,8 @@ final class OnboardingStore {
       throw OnboardingError.failed(.unavailable)
     }
 
-    return CreatedGoals(first: goalID, ids: response.goals.map(\.id))
+    return CreatedGoals(
+      first: goalID, ids: response.goals.map(\.id), firstLesson: response.firstLesson?.value1)
   }
 
   private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.PathGoalDraft {

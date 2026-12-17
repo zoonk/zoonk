@@ -31,6 +31,8 @@ struct TodayView: Decodable, Equatable, Sendable {
     case focusTest
     case insight
     case practice
+    /// Today's next question about the learner, last in priority.
+    case profileQuestion
     case rebuild
     case sourceChange
     case uploadRequest
@@ -92,6 +94,9 @@ struct TodayView: Decodable, Equatable, Sendable {
   let missions: [StudyMission]
   var next: GoalNext
   let notice: Notice?
+  /// About you's next unanswered question, before the set's first stop is done; never for a
+  /// language goal.
+  var profileQuestion: ProfileQuestion? = nil
   /// New lessons the learner asked for (another country or audience) while they're written, or
   /// after writing them stopped; nil when none are owed.
   var rebuild: ContentCountry.Rebuild? = nil

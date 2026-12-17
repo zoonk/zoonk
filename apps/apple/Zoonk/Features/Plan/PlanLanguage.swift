@@ -307,8 +307,8 @@ struct PlanAlphabetRow: View {
           Group {
             if alphabet.pending {
               Text(
-                "Your first lesson", tableName: "Plan",
-                comment: "The alphabet lesson comes first in the plan")
+                "Learn to read it", tableName: "Plan",
+                comment: "Under an alphabet's or script's name, such as Hangul: opens its lessons.")
             } else {
               Text(
                 "Practice anytime", tableName: "Plan",

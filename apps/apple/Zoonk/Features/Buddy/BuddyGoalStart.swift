@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// An example fills the field for the learner to edit first. "Build my plan" is the learner's own
-/// press, so goal setup opens already reading their words.
+/// The lessons to try sit under the hello, as main's do. "Build my plan" is the learner's own press,
+/// so goal setup opens already reading their words.
 struct BuddyGoalStart<Header: View>: View {
   @Environment(\.tutorPlaces) private var places
   @Environment(AppRouter.self) private var router
@@ -27,19 +27,7 @@ struct BuddyGoalStart<Header: View>: View {
         )
         .typeStyle(.message)
 
-        TapChips {
-          ForEach(examples, id: \.self) { example in
-            Button {
-              goal = example
-            } label: {
-              Text(example)
-                .multilineTextAlignment(.leading)
-            }
-          }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(
-          Text("Examples", tableName: "Buddy", comment: "Example goals filled in with one tap"))
+        BuddyTryLessons()
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .listRowEdges()
@@ -89,65 +77,34 @@ struct BuddyGoalStart<Header: View>: View {
 
     places.open(.sendGoal(trimmedGoal))
   }
+}
 
-  private var examples: [String] {
-    let language =
-      Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
-      .language.languageCode?.identifier ?? "en"
-    let spoken = language == "en" ? "es" : "en"
-    let spokenName =
-      Locale(identifier: language).localizedString(forLanguageCode: spoken) ?? spoken
+/// Main's `SampleLessons` under the buddy's hello: "Try a lesson" and its rows.
+private struct BuddyTryLessons: View {
+  @Environment(SampleLessonsStore.self) private var store
 
-    let exam =
-      switch language {
-      case "pt":
-        String(
-          localized: "Pass the ENEM", table: "Buddy",
-          comment: "An example goal: Brazil's national exam")
-      case "de":
-        String(
-          localized: "Pass the Abitur", table: "Buddy",
-          comment: "An example goal: Germany's school-leaving exam")
-      case "fr":
-        String(
-          localized: "Pass the bac", table: "Buddy",
-          comment: "An example goal: France's school-leaving exam")
-      case "es":
-        String(
-          localized: "Pass the EXANI-II", table: "Buddy",
-          comment: "An example goal: Mexico's university admission exam")
-      case "it":
-        String(
-          localized: "Pass the maturità", table: "Buddy",
-          comment: "An example goal: Italy's school-leaving exam")
-      case "ja":
-        String(
-          localized: "Do well on the Common Test", table: "Buddy",
-          comment: "An example goal: Japan's Common Test for University Admissions")
-      case "ko":
-        String(
-          localized: "Do well on the CSAT", table: "Buddy",
-          comment: "An example goal: South Korea's college entrance exam (수능)")
-      case "pl":
-        String(
-          localized: "Pass the matura", table: "Buddy",
-          comment: "An example goal: Poland's school-leaving exam")
-      case "tr":
-        String(
-          localized: "Do well on the YKS", table: "Buddy",
-          comment: "An example goal: Turkey's university entrance exam")
-      default:
-        String(
-          localized: "Pass the SAT", table: "Buddy",
-          comment: "[sat-goal] An example goal: the US college entrance exam")
+  var body: some View {
+    let lessons = store.lessons(except: nil)
+
+    VStack(alignment: .leading, spacing: 8) {
+      if !lessons.isEmpty {
+        Text(TryLessonWords.title)
+          .typeStyle(.sectionTitle)
+          .accessibilityAddTraits(.isHeader)
+
+        VStack(spacing: 0) {
+          ForEach(Array(lessons.enumerated()), id: \.element.lesson.id) { index, lesson in
+            if index > 0 {
+              Divider()
+            }
+
+            SampleLessonRows(lessons: [lesson], tried: .entry)
+              .padding(.vertical, 10)
+          }
+        }
       }
-
-    return [
-      exam,
-      String(
-        localized: "Speak \(spokenName) for a job interview", table: "Buddy",
-        comment: "An example goal; the argument is a language"),
-      String(localized: "Understand quantum physics", table: "Buddy", comment: "An example goal"),
-    ]
+    }
+    .padding(.top, 8)
+    .loadsSampleLessons()
   }
 }

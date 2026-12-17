@@ -149,6 +149,29 @@ final class GoalSetupFlow {
     return true
   }
 
+  /// A press on a control that came by itself, such as "Start lesson 1" as lesson 1 got ready: one
+  /// made before the learner could see it was meant for what was there. A touch counts from when it
+  /// began; a key, Switch Control or VoiceOver from now.
+  func ignoresArrivedPress(
+    arrivedAt: ContinuousClock.Instant, at now: ContinuousClock.Instant = .now
+  )
+    -> Bool
+  {
+    let madeAt =
+      touch.flatMap {
+        SecondTap.isTouchPress(receivedAt: $0.receivedAt, at: now) ? $0.beganAt : nil
+      }
+      ?? now
+    touch = nil
+    return madeAt - arrivedAt < SecondTap.window
+  }
+
+  /// The learner's own press changed the bar's buttons, as "Answer first" does: a second touch of
+  /// the same tap presses nothing.
+  func changedBar(at now: ContinuousClock.Instant = .now) {
+    shownByTouchAt = takeTouch(at: now) ? now : nil
+  }
+
   func retry() {
     answers.retry()
     sendNext()

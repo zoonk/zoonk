@@ -197,7 +197,6 @@ filter:
     - getTestOut
     - getToday
     - getUsernameAvailability
-    - getWarmUp
     - getWritingAttempt
     - gradeMockEssays
     - joinInstrumentWaitlist
@@ -222,6 +221,7 @@ filter:
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
+    - listSampleLessons
     - listSavedLessons
     - listUnitCalls
     - markCertificateShown

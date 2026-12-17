@@ -110,9 +110,12 @@ private struct GoalStartFlow: View {
   /// Decided when the flow opens: the goal this flow creates mustn't turn it into the gate.
   @State private var needsAccount: Bool?
 
+  @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
   @State private var path: [StartPage] = []
+  /// The goal's setup opens on every question: the learner chose to tailor the plan first.
+  @State private var tailors = false
   @State private var words: String
   @State private var error: GoalError?
   @State private var draft: DraftState?
@@ -195,7 +198,7 @@ private struct GoalStartFlow: View {
   @ViewBuilder private var content: some View {
     if let goalID {
       NavigationStack {
-        GoalSetupContent(goalID: goalID, backToCard: backToCard) {
+        GoalSetupContent(goalID: goalID, tailor: tailors, backToCard: backToCard) {
           visit.confirmation = nil
           self.goalID = nil
           needsAccount = false
@@ -242,6 +245,7 @@ private struct GoalStartFlow: View {
               onSubmit: submit)
           }
         }
+        .loadsSampleLessons()
         .bottomBar {
           if limitGate != nil {
             GoalLimitActions(limit: .activeGoals)
@@ -393,9 +397,25 @@ private struct GoalStartFlow: View {
         sentHere: sentHere && onboarding.draft(id: id).value?.materialQuestion == nil,
         onRewrite: rewrite,
         onBack: { path = [] },
-        onGoal: { goalID = $0 }, visit: visit)
+        onGoal: open, visit: visit)
     case nil:
       EmptyView()
+    }
+  }
+
+  /// The goal made from the choice opens its setup: lesson 1's wait or tailoring, and over it the
+  /// lesson the press asked for.
+  private func open(_ goalID: String, _ opens: GoalOpens) {
+    tailors = opens == .tailor
+    self.goalID = goalID
+
+    switch opens {
+    case .lesson(let lessonID):
+      router.open(.lesson(lessonId: lessonID))
+    case .sample(let lessonID):
+      router.open(.lesson(lessonId: lessonID, tried: .wait(goalId: goalID)))
+    case .wait, .tailor:
+      break
     }
   }
 
@@ -524,7 +544,7 @@ struct DraftView: View {
   let sentHere: Bool
   let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
-  let onGoal: (String) -> Void
+  let onGoal: (String, GoalOpens) -> Void
   var visit = DraftVisit()
 
   @Environment(OnboardingStore.self) private var onboarding
@@ -575,7 +595,7 @@ struct DraftView: View {
     ) {
       _, goalID in
       if let goalID {
-        onGoal(goalID)
+        onGoal(goalID, .wait)
       }
     }
     .onDisappear { creation.leave(card) }

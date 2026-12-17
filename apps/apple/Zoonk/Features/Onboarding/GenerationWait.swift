@@ -45,6 +45,8 @@ struct GenerationWait: Equatable, Sendable {
   struct FirstLesson: Equatable, Sendable {
     let id: String
     let title: String
+    /// How long it takes; nil from a run that started before runs said.
+    var minutes: Int?
     var isReady: Bool
     /// The learner finished it, which only the onboarding read knows: it's not offered again.
     var isDone = false
@@ -119,10 +121,17 @@ struct GenerationWait: Equatable, Sendable {
     }
 
     var merged = live
+    merged.minutes = live.minutes ?? read.minutes
     merged.isReady = live.isReady || read.isReady || live.isDone || read.isDone
     merged.isDone = live.isDone || read.isDone
     merged.isStopped = !merged.isReady && read.isStopped
     return merged
+  }
+
+  /// Main's `getRunStartedAt`: when the run began, on this device's clock; nil until it reports a
+  /// step.
+  var runStartedAt: Date? {
+    phases.compactMap(\.startedAt).min().map { $0 + (clockOffset ?? 0) }
   }
 
   var workingLabel: String? {
@@ -233,8 +242,9 @@ struct GenerationWait: Equatable, Sendable {
 
       let known = firstLesson?.id == id ? firstLesson : nil
       firstLesson = FirstLesson(
-        id: id, title: title, isReady: known?.isReady ?? false,
-        startedAt: known?.startedAt ?? event.at, endedAt: known?.endedAt)
+        id: id, title: title, minutes: event.lessonMinutes ?? known?.minutes,
+        isReady: known?.isReady ?? false, startedAt: known?.startedAt ?? event.at,
+        endedAt: known?.endedAt)
     case "firstLessonReady":
       guard var lesson = firstLesson, lesson.id == event.lessonID else {
         return
@@ -593,8 +603,6 @@ struct FollowedRun {
   var ended = false
   let wait: GenerationWait
   let failure: GenerationFailure?
-  /// The goal's warm-up deck, once the run reported it.
-  let warmUpID: String?
   let isRestarting: Bool
   /// Nil when nothing can be done about the failure.
   let retry: (() -> Void)?
@@ -611,6 +619,9 @@ struct GenerationFollower<Content: View>: View {
   let generationID: String?
   let kind: GenerationWait.Kind
   var namespace: String?
+  /// Says the run's phase as it changes. A screen whose own content the learner reads, such as a
+  /// question over the wait, doesn't.
+  var announces = true
   /// Asks for the run's id while the caller doesn't have it: a run saves it a few seconds after it starts.
   var readGenerationID: (() async -> String?)?
   /// A POST the learner's tap makes; nil when there's nothing left to write. Without it, a stopped
@@ -625,8 +636,6 @@ struct GenerationFollower<Content: View>: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var wait: GenerationWait?
-  /// Kept through reconnections, which read the run's events from the start again.
-  @State private var warmUpID: String?
   @State private var failure: GenerationFailure?
   @State private var followedID: String?
   /// Counts reconnections, so following the same run again opens its stream again.
@@ -645,14 +654,13 @@ struct GenerationFollower<Content: View>: View {
     let run = FollowedRun(
       id: runID, ended: hasEnded, wait: wait ?? GenerationWait(kind: kind).started,
       failure: failure,
-      warmUpID: warmUpID,
       isRestarting: isRestarting,
       retry: failure.flatMap { failure -> (() -> Void)? in
         failure == .connection || restart != nil ? { retry(failure) } : nil
       })
 
     content(run)
-      .announcesStatus(run.failure == nil ? run.wait.workingLabel : nil)
+      .announcesStatus(announces && run.failure == nil ? run.wait.workingLabel : nil)
       .taskThroughPush(id: Following(id: runID, connection: connection)) {
         hasEnded = false
         failure = nil
@@ -687,11 +695,6 @@ struct GenerationFollower<Content: View>: View {
 
     do {
       for try await event in onboarding.events(generationID: id, namespace: namespace) {
-        if let deckID = event.warmUpID {
-          warmUpID = deckID
-          onboarding.found(deckID: deckID, generationID: id)
-        }
-
         let wasDone = current.isDone
         current.apply(event)
         wait = current
@@ -793,7 +796,7 @@ struct GenerationFollower<Content: View>: View {
   }
 }
 
-/// A wait on its own: its heading and the run's timeline, for the waits that deal no quiz.
+/// A wait on its own: its heading and the run's timeline, for the waits with no lesson to try.
 struct GenerationWaitView<Leading: View>: View {
   let title: LocalizedStringResource
   let generationID: String?

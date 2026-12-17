@@ -18,6 +18,8 @@ struct LessonCompletionView: View {
   let answered: Int
   let soundsEnabled: Bool
   var guestEnding: LessonGuestEnding?
+  /// A lesson tried in this goal's wait: it ends on the learner's own lesson 1.
+  var triedGoalID: String?
   var chapterRoute: AppRoute?
   var nextLessonID: String?
   var isChapterLoading = false
@@ -74,7 +76,7 @@ struct LessonCompletionView: View {
           action: ending.done)
       }
     } else if completion.status == .saved, let summary = completion.summary {
-      if let moment = summary.block, planReveal == nil, guestEnding == nil {
+      if let moment = summary.block, planReveal == nil, guestEnding == nil, triedGoalID == nil {
         if summary.placementOffer == nil, router.tasks.dropLast().last == .session {
           // The page the save showed stays until the session beneath takes the story over.
           lessonEnd.task { handOff(moment, beats: beats(summary)) }
@@ -143,7 +145,7 @@ struct LessonCompletionView: View {
 
   private var hasLeads: Bool {
     (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
-      || planReveal != nil || guestEnding?.fit != nil
+      || planReveal != nil || guestEnding?.fit != nil || triedGoalID != nil
   }
 
   /// The page after the story when the lesson leads somewhere: its offers over the way on.
@@ -152,6 +154,7 @@ struct LessonCompletionView: View {
       levelCheckOffer
       planRevealRow
       guestEndingView
+      triedWaitView
     }
     .taskProgressBar(end.dots)
     .bottomBar {
@@ -213,6 +216,7 @@ struct LessonCompletionView: View {
         levelCheckOffer
         planRevealRow
         guestEndingView
+        triedWaitView
       }
       .bottomBar { actionBar }
     } single: {
@@ -221,6 +225,7 @@ struct LessonCompletionView: View {
         levelCheckOffer
         planRevealRow
         guestEndingView
+        triedWaitView
       }
       .bottomBar { actionBar }
     }
@@ -364,7 +369,7 @@ struct LessonCompletionView: View {
     router.dismissTask()
 
     switch router.tasks.last {
-    case .goalSetup(let goalID)? where goalID == lead.goalID:
+    case .goalSetup(let goalID, _)? where goalID == lead.goalID:
       break
     case .startGoal?:
       break
@@ -381,9 +386,18 @@ struct LessonCompletionView: View {
   }
 
   @ViewBuilder
+  private var triedWaitView: some View {
+    if completion.status == .saved, let triedGoalID {
+      TriedInWaitLead(goalID: triedGoalID)
+    }
+  }
+
+  @ViewBuilder
   private var actionBar: some View {
     // As on main, a guest's ending leads with Build my plan, and the close button leaves.
-    if let guestEnding, completion.status == .saved {
+    if let triedGoalID, completion.status == .saved {
+      TriedInWaitAction(goalID: triedGoalID)
+    } else if let guestEnding, completion.status == .saved {
       guestActions(guestEnding)
     } else if guestEnding == nil || completion.status == .ready || completion.status == .failed {
       Group {
@@ -427,13 +441,25 @@ struct LessonCompletionView: View {
   /// A guest's way on: saving, then the main action last.
   @ViewBuilder
   private func guestActions(_ ending: LessonGuestEnding) -> some View {
-    Button {
-      router.present(.signInAfterLesson)
-    } label: {
-      Text(
-        "Create a free account", tableName: "Player")
+    if ending.isTried {
+      Button {
+        router.dismissTask()
+        router.open(.startGoal())
+      } label: {
+        Text(
+          "Learn something else", tableName: "Player",
+          comment: "At the end of a lesson tried where a goal is typed: back to type a goal")
+      }
+      .buttonStyle(.outline)
+    } else {
+      Button {
+        router.present(.signInAfterLesson)
+      } label: {
+        Text(
+          "Create a free account", tableName: "Player")
+      }
+      .buttonStyle(.outline)
     }
-    .buttonStyle(.outline)
 
     Button {
       if let course = ending.fit?.course {
@@ -726,9 +752,103 @@ private struct LessonUnavailableBody: View {
   }
 }
 
+/// Main's ending of a lesson tried in a goal's wait: the goal's chip over the learner's own lesson
+/// 1, ready with "Start" or still being written with "Continue". It changes in place when lesson 1
+/// gets ready meanwhile, and the other course isn't offered.
+private struct TriedInWaitLead: View {
+  let goalID: String
+
+  @Environment(OnboardingStore.self) private var onboarding
+  @State private var openedAt = Date.now
+
+  var body: some View {
+    let setup = onboarding.onboarding(goalID: goalID)
+
+    VStack(alignment: .leading, spacing: 12) {
+      if let view = setup.value {
+        Chip(Text(verbatim: view.goal.displayName))
+
+        let lesson = view.firstLesson.map { GenerationWait.FirstLesson($0.value1) }
+
+        WaitPanel {
+          if let lesson, FirstLessonStatus(lesson) == .ready {
+            ReadyStrip(title: Text(verbatim: lesson.title), facts: lesson.minutes, arrives: true)
+          } else {
+            let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
+
+            WaitStrip(
+              label: Text(
+                "Writing lesson 1", tableName: "Onboarding",
+                comment: "The strip over a wait while the learner's first lesson is written"),
+              seconds: seconds
+            ) {
+              WaitEstimate.share(since: openedAt, seconds: seconds, at: $0)
+            }
+          }
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .loads(setup, refreshable: false)
+    .task(id: setup.value?.firstLesson?.value1.status == .writing) {
+      if setup.value?.firstLesson?.value1.status == .writing {
+        await onboarding.followFirstLesson(goalID: goalID)
+      }
+    }
+  }
+}
+
+/// "Start" once the learner's own lesson 1 is ready, "Continue" back to its wait until then. A Start
+/// that comes in by itself takes no press made before it showed.
+private struct TriedInWaitAction: View {
+  let goalID: String
+
+  @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
+  @State private var readyAt: Date?
+
+  var body: some View {
+    let lesson = onboarding.onboarding(goalID: goalID).value?.firstLesson?.value1
+    let ready = lesson?.status == .ready ? lesson : nil
+
+    Group {
+      if let ready {
+        Button {
+          if let readyAt, Date.now.timeIntervalSince(readyAt) < 0.4 { return }
+          router.dismissTask()
+          router.open(.lesson(lessonId: ready.id))
+        } label: {
+          Text(
+            "Start", tableName: "Player", comment: "[start-button] Opens the learner's own lesson 1"
+          )
+        }
+      } else {
+        Button {
+          router.dismissTask()
+
+          switch router.tasks.last {
+          case .goalSetup(let setupGoalID, _)? where setupGoalID == goalID: break
+          case .startGoal?: break
+          default: router.open(.goalSetup(goalId: goalID))
+          }
+        } label: {
+          Text("Continue", tableName: "Player")
+        }
+      }
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
+    .onChange(of: ready != nil) { _, isReady in
+      readyAt = isReady ? .now : nil
+    }
+  }
+}
+
 struct LessonGuestEnding: Hashable {
   let lessonTitle: String
   let fit: LessonFit?
+  /// Tried where a goal is typed: "Learn something else" leads back there.
+  var isTried = false
 }
 
 private struct LessonGuestEndingView: View {
@@ -861,6 +981,52 @@ enum LessonWaitWords {
   }
 }
 
+/// Main's `FirstLessonWait`: a goal's lesson 1 being written, the strip over the lessons to try. It
+/// waits for Start, unlike any other lesson's wait, so nothing opens over the one the learner is
+/// about to pick.
+struct FirstLessonWaitView: View {
+  let outline: LessonOutline
+  let kind: LessonWaitWords
+  let writing: LessonPlayerStore.LessonWriting
+  let progress: GenerationWait
+  let goalID: String?
+  let except: WaitingGoal?
+  let holding: WaitHolding?
+  let write: () -> Void
+
+  var body: some View {
+    WaitScreen(
+      except: except, tried: goalID.map { .wait(goalId: $0) } ?? .entry,
+      stepsTitle: Text(Self.writing),
+      ready: holding.map { WaitReady(label: Text(kind.start), action: $0.moveOn) }
+    ) {
+      if holding != nil {
+        ReadyStrip(title: Text(verbatim: outline.title), arrives: true)
+      } else if writing == .failed {
+        StoppedStrip(failure: .generation, retry: write)
+      } else {
+        WaitStrip(label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind)) {
+          progress.shownShare(at: $0)
+        }
+      }
+    } progress: {
+      Section {
+        GenerationTimeline(
+          wait: progress, failure: writing == .failed ? .generation : nil, act: write)
+      }
+      .listRowSeparator(.hidden)
+    }
+    .measuresWait(
+      surface: "lessonWait", contentKind: "lesson", isActive: holding == nil, goalID: goalID)
+  }
+
+  static var writing: LocalizedStringResource {
+    LocalizedStringResource(
+      "Writing lesson 1", table: "Onboarding",
+      comment: "The strip over a wait while the learner's first lesson is written")
+  }
+}
+
 /// Main's `LessonWaiting`: the lesson's description, how its writing stands, and something ready
 /// to do meanwhile. Only the learner asks for the lesson to be written: it runs AI.
 struct LessonWaitingView: View {
@@ -869,72 +1035,22 @@ struct LessonWaitingView: View {
   let writing: LessonPlayerStore.LessonWriting
   let progress: GenerationWait
   var alternative: Components.Schemas.ReadyAlternative?
-  var warmUpID: String?
-  /// The learner's active goal, whose clock the wait and its quiz join.
+  /// The learner's active goal, whose clock the wait joins.
   var goalID: String?
   var holding: WaitHolding?
   let write: () -> Void
 
-  /// Main's `useGenerationStepLabel` under a title that already says the lesson is getting ready.
-  private func stripLabel(title: Text) -> Text {
-    if holding != nil {
-      return Text(
-        LocalizedStringResource(
-          "lessonWaitDone", defaultValue: "Done", table: "Player",
-          comment:
-            "[completion-status] The wait progress strip once a lesson or challenge is ready."))
-    }
-
-    guard writing == .writing, let step = progress.phases.first(where: { $0.state == .working })
-    else {
-      return title
-    }
-
-    return Text(step.label)
-  }
-
   var body: some View {
-    Group {
-      if let warmUpID {
-        let title = Text(holding == nil ? kind.gettingReady : kind.ready)
-        let shown = holding == nil && writing == .writing ? progress : progress.finished
-
-        WaitScreen(
-          deck: WaitDeck(id: warmUpID), goalID: goalID, progressTitle: title,
-          ready: holding.map { holding in
-            WaitReady(label: Text(kind.start), action: holding.moveOn)
-          },
-          ended: writing == .failed
-        ) {
-          WaitStatusStrip(
-            label: stripLabel(title: title), isDone: holding != nil,
-            share: { shown.shownShare(at: $0) })
-        } progress: {
-          Section {
-            page
-          }
-          .listRowSeparator(.hidden)
-
-          if let shownAlternative {
-            Section {
-              shownAlternative
-            }
-            .listRowSeparator(.hidden)
-          }
-        }
-      } else {
-        ScrollView {
-          VStack(alignment: .leading, spacing: 24) {
-            page
-            shownAlternative
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .listRowEdges()
-          .scenePadding(.vertical)
-        }
-        .readableColumn(680)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        page
+        shownAlternative
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .listRowEdges()
+      .scenePadding(.vertical)
     }
+    .readableColumn(680)
     .bottomBar {
       if holding == nil, writing == .notStarted {
         Button(action: write) {

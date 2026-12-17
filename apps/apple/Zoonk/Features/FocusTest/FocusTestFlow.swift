@@ -99,8 +99,9 @@ struct FocusTestFlow: View {
     } else if phase == .unavailable {
       ready
     } else {
+      // A test the learner already started opens once its questions are written.
       WaitHold(
-        surface: .placementWait, isReady: !phase.isWaiting,
+        isReady: !phase.isWaiting, holds: !startsTest,
         announcement: PlacementWaitScreen.questionsReady
       ) { stage in
         switch stage {
@@ -155,7 +156,7 @@ struct FocusTestFlow: View {
 
     return TestOffer(
       cards: onboarding
-        ? [test, TestCopy.firstLessonCard(title: self.onboarding?.firstLesson?.title)]
+        ? [test, TestCopy.firstLessonCard(title: self.onboarding?.firstLesson?.value1.title)]
         : [test],
       title: onboarding
         ? Text(TestCopy.whereToStart) : Text(FocusTestCopy.title(findsFocus: findsFocus)),

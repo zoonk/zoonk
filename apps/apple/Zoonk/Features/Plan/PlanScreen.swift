@@ -117,8 +117,8 @@ func daysLeftText(_ days: Int, estimated: Bool) -> (shown: String, spoken: Strin
   )
 }
 
-/// A plan is built while the questions are still answered, on a time the learner hasn't chosen
-/// yet, so the Plan leads back to them as Today does. Paused, nothing asks for them until the
+/// Main's planless stages: a test left halfway leads back to it, and otherwise the plan is being
+/// built; the Plan never sends the learner back to questions. Paused, nothing is planned until the
 /// learner resumes the goal.
 private struct PlanSetupLeft: View {
   @Environment(OnboardingStore.self) private var onboarding
@@ -132,38 +132,35 @@ private struct PlanSetupLeft: View {
         paused
       } else {
         let setup = onboarding.onboarding(goalID: goal.id)
-        questionsLeft(setup.value?.returningTest)
-          .loads(setup, refreshable: false)
+
+        Group {
+          if let test = setup.value?.returningTest {
+            testLeft(test)
+          } else if setup.value != nil {
+            PlanBuildingView(goal: goal) { await setup.refresh() }
+          } else {
+            PageLoading()
+          }
+        }
+        .loads(setup, refreshable: false)
       }
     }
     .lonePage()
   }
 
-  private func questionsLeft(_ test: OnboardingTestStep?) -> some View {
+  private func testLeft(_ test: OnboardingTestStep) -> some View {
     StateMessage {
       Label {
-        if let test {
-          Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume)
-        } else {
-          Text(
-            "Your plan comes after a few questions", tableName: "Plan",
-            comment: "The Plan of a goal whose setup questions are left")
-        }
+        Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume)
       } icon: {
         Image(systemName: "list.bullet.clipboard")
-      }
-    } description: {
-      if test == nil {
-        Text(
-          "Answer them and we’ll plan your lessons until you reach your goal.", tableName: "Plan",
-          comment: "Why the Plan waits for the goal's setup questions")
       }
     }
     .bottomBar {
       Button {
         router.open(.goalSetup(goalId: goal.id))
       } label: {
-        Text(test?.resultReady == true ? TestCopy.seeResult : TestCopy.continueSetup)
+        Text(test.resultReady ? TestCopy.seeResult : TestCopy.continueSetup)
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)

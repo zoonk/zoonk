@@ -3,14 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class GenerationWaitTests: XCTestCase {
-  func testPlanBuildBarStartsAReadyLessonEvenWhenThePlanStopped() {
-    let lesson = GenerationWait.FirstLesson(id: "lesson", title: "Dawn", isReady: true)
-
-    XCTAssertEqual(PlanBuildBarAction(stopped: true, firstLesson: lesson), .start(lesson.id))
-    XCTAssertEqual(PlanBuildBarAction(stopped: true, firstLesson: nil), .retry)
-    XCTAssertEqual(PlanBuildBarAction(stopped: false, firstLesson: lesson), .start(lesson.id))
-  }
-
   func testShowsTheExamDatesStepOnlyOnceTheRunReportsIt() {
     var wait = GenerationWait(kind: .understanding)
 
@@ -167,9 +159,11 @@ final class GenerationWaitTests: XCTestCase {
     wait.apply(
       GenerationEvent(
         lessonID: "lesson", lessonTitle: "Dawn", status: "started", step: "writeFirstLesson"))
-    let stopped = GenerationWait.FirstLesson(.init(id: "lesson", status: .stopped, title: "Dawn"))
+    let stopped = GenerationWait.FirstLesson(
+      .init(id: "lesson", minutes: 4, status: .stopped, title: "Dawn"))
     XCTAssertEqual(wait.firstLesson(read: stopped)?.isStopped, true)
-    let writing = GenerationWait.FirstLesson(.init(id: "lesson", status: .writing, title: "Dawn"))
+    let writing = GenerationWait.FirstLesson(
+      .init(id: "lesson", minutes: 4, status: .writing, title: "Dawn"))
     XCTAssertEqual(wait.firstLesson(read: writing)?.isStopped, false)
     wait.apply(GenerationEvent(lessonID: "lesson", status: "completed", step: "firstLessonReady"))
     XCTAssertEqual(wait.firstLesson(read: stopped)?.isReady, true)
@@ -181,7 +175,8 @@ final class GenerationWaitTests: XCTestCase {
     wait.apply(
       GenerationEvent(
         lessonID: "lesson", lessonTitle: "Dawn", status: "started", step: "writeFirstLesson"))
-    let read = GenerationWait.FirstLesson(.init(id: "lesson", status: .stopped, title: "Dawn"))
+    let read = GenerationWait.FirstLesson(
+      .init(id: "lesson", minutes: 4, status: .stopped, title: "Dawn"))
     XCTAssertEqual(
       wait.firstLesson(read: read, readGenerationID: "old", generationID: "old")?.isStopped, true)
     XCTAssertEqual(
