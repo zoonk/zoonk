@@ -46,7 +46,6 @@ const mailboxUrl = getMailboxCaptureUrl(
 
 const SETTLE_MS = 1200;
 
-/** A capture with requests still open would picture a page that hasn't finished loading. */
 const CAPTURE_IDLE_MS = 30_000;
 
 /** A fresh learner for each set of prerequisites, so one scenario's taps never reach another. */

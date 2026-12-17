@@ -31,7 +31,6 @@ const DARK_PLATE_SURFACE = ":root { --background: oklch(0.205 0.007 270); }";
 /** Time for a late font or picture after the network goes quiet. */
 const SETTLE_MS = 800;
 
-/** A capture with requests still open would picture a page that hasn't finished loading. */
 const CAPTURE_IDLE_MS = 30_000;
 
 /** How much of a still's content hash its file name carries. */

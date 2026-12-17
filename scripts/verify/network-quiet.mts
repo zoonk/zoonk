@@ -36,10 +36,7 @@ export function watchNetwork(page: Page) {
   page.on("requestfinished", settle);
   page.on("requestfailed", settle);
 
-  return {
-    /** Whether nothing is waiting and nothing started or ended in the last `ms`. */
-    quietFor: (ms: number) => waiting.size === 0 && Date.now() - lastAt >= ms,
-  };
+  return { quietFor: (ms: number) => waiting.size === 0 && Date.now() - lastAt >= ms };
 }
 
 export type Network = ReturnType<typeof watchNetwork>;
