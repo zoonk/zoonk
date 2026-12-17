@@ -96,7 +96,12 @@ export async function readWidths(
     return [];
   }
 
-  const context = await browser.newContext({ ...VIEWPORTS[first.viewport], storageState });
+  const context = await browser.newContext({
+    ...VIEWPORTS[first.viewport],
+    colorScheme: scheme,
+    storageState,
+  });
+
   const findings: AlignmentFinding[] = [];
 
   try {
