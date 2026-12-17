@@ -1,6 +1,5 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { QUESTIONS_THAT_ADD_QUESTIONS } from "@zoonk/core/view-models/onboarding/questions-that-add-questions";
 
 type ProgressInput = {
   current: PathOnboardingStep;
@@ -36,21 +35,14 @@ function getPlace<Step extends string>({
   return { current: order.indexOf(current), order };
 }
 
-/**
- * No dashes until the count of questions left is known: an answer still to come could add one, and
- * dashes would promise an end that moves. None for a plan that no question led to either.
- */
+/** An answer can add a question, whose dash then joins those ahead. None for a plan no question led to. */
 export function getSetupProgress({
   current,
   followUpIndex = 0,
   history,
   view,
 }: ProgressInput & { followUpIndex?: number }): { current: number; total: number } | null {
-  const countKnown = ![current, ...view.steps].some((step) =>
-    QUESTIONS_THAT_ADD_QUESTIONS.includes(step),
-  );
-
-  if (!hasDash(current) || !countKnown) {
+  if (!hasDash(current)) {
     return null;
   }
 

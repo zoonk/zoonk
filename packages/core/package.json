@@ -965,7 +965,6 @@
     "./view-models/onboarding/onboarding-view-schemas": "./src/view-models/onboarding/onboarding-view-schemas.ts",
     "./view-models/onboarding/path-onboarding-contract": "./src/view-models/onboarding/path-onboarding-contract.ts",
     "./view-models/onboarding/prepare-goal-understanding-run": "./src/view-models/onboarding/prepare-goal-understanding-run.ts",
-    "./view-models/onboarding/questions-that-add-questions": "./src/view-models/onboarding/questions-that-add-questions.ts",
     "./view-models/onboarding/reading-material": "./src/view-models/onboarding/reading-material.ts",
     "./view-models/onboarding/revise-onboarding-draft": "./src/view-models/onboarding/revise-onboarding-draft.ts",
     "./view-models/onboarding/start-goal-understanding": "./src/view-models/onboarding/start-goal-understanding.ts",
