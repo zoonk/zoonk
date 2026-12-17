@@ -3,7 +3,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getAnswersHref } from "@/lib/essays/answers-href";
 import { getWritingAttempt } from "@zoonk/core/exams/essays/get-writing-attempt";
-import { getWrittenSubjectPages } from "@zoonk/core/view-models/syllabus/get-written-subject-pages";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -21,7 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function AnswerContent({ params }: Props) {
   const { attemptId } = await params;
-  const result = await getWritingAttempt(attemptId);
+
+  const [result, currentGoalId] = await Promise.all([
+    getWritingAttempt(attemptId),
+    getActiveGoalId(),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/answers/${attemptId}`} />;
@@ -32,7 +36,7 @@ async function AnswerContent({ params }: Props) {
   }
 
   const { attempt, goalId } = result;
-  const answersHref = getAnswersHref(await getWrittenSubjectPages(goalId), attempt.writing);
+  const answersHref = getAnswersHref({ currentGoalId, goalId, writing: attempt.writing });
 
   return (
     <MainLearnProvider>
@@ -43,15 +47,27 @@ async function AnswerContent({ params }: Props) {
   );
 }
 
+/** The bar holds Rewrite, which the newest version of an answer offers. */
+function AnswerSkeleton() {
+  return (
+    <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-10 w-40" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-1.5 w-full rounded-xs" />
+      </div>
+      <div className="mt-6 flex flex-col gap-3">
+        <Skeleton className="h-5.5 w-24 rounded-sm" />
+        <Skeleton className="h-8 w-4/5" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    </TaskSkeleton>
+  );
+}
+
 export default function AnswerPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>
-          <Skeleton className="h-24 w-full" />
-        </TaskSkeleton>
-      }
-    >
+    <Suspense fallback={<AnswerSkeleton />}>
       <AnswerContent {...props} />
     </Suspense>
   );

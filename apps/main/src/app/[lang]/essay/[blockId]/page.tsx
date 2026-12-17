@@ -5,8 +5,8 @@ import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getAnswersHref } from "@/lib/essays/answers-href";
 import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
-import { getWrittenSubjectPages } from "@zoonk/core/view-models/syllabus/get-written-subject-pages";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -77,7 +77,11 @@ async function getUnadmittedWriting(blockId: string) {
 async function EssayContent({ params }: Pick<Props, "params">) {
   const { blockId } = await params;
 
-  const [result, skip] = await Promise.all([getEssay({ blockId }), readBlockSkip(blockId)]);
+  const [result, skip, currentGoalId] = await Promise.all([
+    getEssay({ blockId }),
+    readBlockSkip(blockId),
+    getActiveGoalId(),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/${blockId}`} />;
@@ -100,7 +104,7 @@ async function EssayContent({ params }: Pick<Props, "params">) {
   }
 
   const { essay, goalId } = result;
-  const answersHref = getAnswersHref(await getWrittenSubjectPages(goalId), essay.writing);
+  const answersHref = getAnswersHref({ currentGoalId, goalId, writing: essay.writing });
 
   return (
     <MainLearnProvider>

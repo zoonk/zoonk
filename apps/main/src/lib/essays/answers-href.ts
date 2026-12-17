@@ -1,13 +1,14 @@
-import {
-  type WrittenSubjectPage,
-  findWrittenSubjectKey,
-} from "@zoonk/core/view-models/syllabus/written-subject-page";
-
-/** The plan's page that lists a written answer, or null when the plan on screen has none for it. */
-export function getAnswersHref(
-  pages: readonly WrittenSubjectPage[],
-  writing: Parameters<typeof findWrittenSubjectKey>[1],
-) {
-  const key = findWrittenSubjectKey(pages, writing);
-  return key ? (`/plan/${encodeURIComponent(key)}` as const) : null;
+/** The plan's page that lists a written answer: the plan's pages show one goal at a time. */
+export function getAnswersHref({
+  currentGoalId,
+  goalId,
+  writing,
+}: {
+  currentGoalId: string | null;
+  goalId: string | null;
+  writing: { taskKey: string };
+}) {
+  return goalId !== null && goalId === currentGoalId
+    ? (`/plan/${encodeURIComponent(writing.taskKey)}` as const)
+    : null;
 }

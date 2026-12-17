@@ -1,16 +1,24 @@
-import { type WritingPrompt } from "../../exams/essays/writing-contract";
+import { type SyllabusSubject, type SyllabusView } from "./syllabus-contract";
 
-/** A written test's page in the plan, where its past answers and its next one are. */
-export type WrittenSubjectPage = { key: string; part: string; taskKeys: readonly string[] };
-
-/** The page that lists an answer, by the same match that puts the answer on it. */
-export function findWrittenSubjectKey(
-  pages: readonly WrittenSubjectPage[],
-  writing: Pick<WritingPrompt, "part" | "taskKey">,
-): string | null {
-  const page = pages.find(
-    ({ part, taskKeys }) => part === writing.part || taskKeys.includes(writing.taskKey),
+/**
+ * A subject by its key, or by a task of its written test. A written answer keeps its task's key, so
+ * its screen links to the page that lists it without reading the plan.
+ */
+export function findSubjectPage({
+  name,
+  subjects,
+  writtenPractice,
+}: {
+  name: string;
+  subjects: readonly SyllabusSubject[];
+  writtenPractice: SyllabusView["writtenPractice"];
+}): SyllabusSubject | undefined {
+  const written = writtenPractice?.subjects?.find(({ points }) =>
+    points.tasks.some(({ key }) => key === name),
   );
 
-  return page?.key ?? null;
+  return (
+    subjects.find(({ key }) => key === name) ??
+    (written && subjects.find(({ writtenPart }) => writtenPart === written.points.name))
+  );
 }

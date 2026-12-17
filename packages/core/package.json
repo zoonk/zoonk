@@ -977,7 +977,6 @@
     "./view-models/plan/get-plan-view": "./src/view-models/plan/get-plan-view.ts",
     "./view-models/progress/get-progress-view": "./src/view-models/progress/get-progress-view.ts",
     "./view-models/syllabus/get-syllabus-view": "./src/view-models/syllabus/get-syllabus-view.ts",
-    "./view-models/syllabus/get-written-subject-pages": "./src/view-models/syllabus/get-written-subject-pages.ts",
     "./view-models/syllabus/lesson-share": "./src/view-models/syllabus/lesson-share.ts",
     "./view-models/syllabus/subject-pages": "./src/view-models/syllabus/subject-pages.ts",
     "./view-models/syllabus/syllabus-contract": "./src/view-models/syllabus/syllabus-contract.ts",
