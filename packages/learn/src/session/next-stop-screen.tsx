@@ -146,8 +146,9 @@ function openingBody(kind: LearnKind, opening: boolean) {
 }
 
 /**
- * Up next: the next stop's mark, its title, its size or one sentence, and one Start. The wait for a lesson being written, a write that failed and a cap that
- * holds the next lesson are the same screen, shown before any tap.
+ * Up next: the next stop's mark, its title, its size and one Start. The wait for a stop being
+ * written, a write that failed and a cap that holds the next lesson are the same screen, shown
+ * before any tap.
  */
 export function NextStopScreen({
   actions,

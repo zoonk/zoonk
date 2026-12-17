@@ -12133,11 +12133,6 @@ msgid "net {net}"
 msgstr "순점수 {net}"
 
 #: src/session/review-intro.tsx
-msgctxt "iAdLZt"
-msgid "Questions on what you studied before, so it stays with you."
-msgstr "전에 공부한 내용을 잊지 않게 복습하는 문제예요."
-
-#: src/session/review-intro.tsx
 msgctxt "-syvZ6"
 msgid "How reviews work"
 msgstr "복습 진행 방식"

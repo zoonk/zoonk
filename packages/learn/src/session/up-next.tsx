@@ -8,7 +8,7 @@ import { StopRow, StopRows } from "../_components/stop-row";
 import { useFormatDuration } from "../_utils/time-format";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
-import { ReviewIntro, noteReviewStart, useNewToReviewsLine } from "./review-intro";
+import { ReviewIntro } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
 import { type GoalNextStudy, getSetRows, getStopKind } from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
@@ -91,9 +91,9 @@ function getShownTitle({
 }
 
 /**
- * What comes next in a goal: the stop's mark, its title, its size or one sentence, and one Start. It's the last screen of the story after a task
- * (`story`), and the session's screen on its own. `stop` is the one shown: what's next, or another
- * the learner picked.
+ * What comes next in a goal: the stop's mark, its title, its size and one Start. It's the last
+ * screen of the story after a task (`story`), and the session's screen on its own. `stop` is the one
+ * shown: what's next, or another the learner picked.
  */
 export function UpNext({
   actions,
@@ -113,21 +113,10 @@ export function UpNext({
     next: GoalNextStudy;
     stop: GoalStop;
   }) {
-  const { goalId } = facts;
   const title = useStopTitle();
   const stopFacts = useStopFacts();
   const alternativeAction = useAlternativeAction();
-  const newToReviews = useNewToReviewsLine(goalId);
   const aside = useSetAside({ next, stopKey: stop.key });
-  const isReview = stop.kind === "review";
-
-  const start = (started: GoalStop) => {
-    if (started.kind === "review") {
-      noteReviewStart(goalId);
-    }
-
-    return actions.start(started);
-  };
 
   return (
     <NextStopScreen
@@ -138,7 +127,7 @@ export function UpNext({
           action: alternativeAction(alternative),
           kind: getStopKind(alternative),
           minutes: alternative.minutes,
-          start: () => start(alternative),
+          start: () => actions.start(alternative),
           title: title(alternative),
         }
       }
@@ -149,7 +138,7 @@ export function UpNext({
       notWritten={notWritten}
       writing={writing}
       stop={{
-        about: isReview && <ReviewIntro />,
+        about: stop.kind === "review" && <ReviewIntro />,
         defer:
           stop.paper?.canDefer && actions.defer
             ? actions.defer.bind(null, stop.paper.day)
@@ -158,10 +147,11 @@ export function UpNext({
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,
-        line: isReview ? newToReviews : stop.summary,
+        // A lesson says what it teaches on the row that led here and on its first screen.
+        line: stop.kind === "lesson" ? null : stop.summary,
         minutes: stop.minutes,
         skip: stop.canSkip && actions.skip ? actions.skip.bind(null, stop) : undefined,
-        start: () => start(stop),
+        start: () => actions.start(stop),
         started: stop.status === "active",
         title: getShownTitle({ next, stop, title: title(stop) }),
       }}

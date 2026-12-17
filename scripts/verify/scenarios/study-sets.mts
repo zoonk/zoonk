@@ -61,7 +61,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
       "[data-slot=today-path-stage] [data-slot=path-stage-bar]",
     ],
     id: "today.review",
-    prerequisites: { persona: { flags: ["--locale", "en"], name: "pedro" } },
+    prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" } },
     proof: "Start",
     proofWithin: "[data-slot=bottom-bar]",
     reach: [],

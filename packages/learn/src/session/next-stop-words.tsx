@@ -38,9 +38,20 @@ function FreeStep({ start, step }: { start: StartAction; step: NextStopAlternati
   );
 }
 
-/** Everything under the title, at the column's width: its words centered, its rows and cards not. */
-const UNDER_TITLE_CLASS =
-  "row-start-5 mt-3 flex w-full flex-col gap-6 self-start lg:mt-4 *:not-[p]:text-start";
+/**
+ * Everything under the title, in a room of one height: what doesn't fit runs on down the screen, so
+ * a wait that ends, a cap that lifts or a row that opens never moves the mark and the title.
+ */
+function UnderTitle({ children, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className="row-start-5 mt-3 h-22 w-full self-start lg:mt-4 lg:h-26 [@media(height<36em)]:h-auto"
+      {...props}
+    >
+      <div className="flex flex-col gap-6 pb-8 *:not-[p]:text-start">{children}</div>
+    </div>
+  );
+}
 
 function StopFacts({ facts }: Pick<NextStopView, "facts">) {
   return (
@@ -76,11 +87,11 @@ export function LockedWords({
   return (
     <>
       <StageTitle>{words.title}</StageTitle>
-      <div className={UNDER_TITLE_CLASS} data-slot="next-stop-limit">
-        {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
+      <UnderTitle data-slot="next-stop-limit">
+        {words.line && <p className="text-muted-foreground text-sm lg:text-base">{words.line}</p>}
         {words.opened && <StopFacts facts={stop.facts} />}
         {alternative && <FreeStep start={start} step={alternative} />}
-      </div>
+      </UnderTitle>
     </>
   );
 }
@@ -88,7 +99,8 @@ export function LockedWords({
 const LINE_CLASS = "text-muted-foreground text-base leading-6 lg:text-xl";
 
 /**
- * The next stop in words: its title, and under it the one sentence or the size a ready stop has, or `children` (the wait, a write that failed, a lesson that wasn't written).
+ * The next stop in words: its title, and under it a ready stop's size, or `children` (the wait, a
+ * write that failed, a lesson that wasn't written).
  */
 export function StopWords({
   children,
@@ -111,7 +123,7 @@ export function StopWords({
     <>
       <StageTitle>{stop.title}</StageTitle>
 
-      <div className={UNDER_TITLE_CLASS}>
+      <UnderTitle>
         {(isReady || stop.kind === "mock") && stop.line && (
           <p className={LINE_CLASS}>{stop.line}</p>
         )}
@@ -132,7 +144,7 @@ export function StopWords({
           {written && (stop.lessonId ? t("Your lesson is ready.") : t("Ready to start."))}
         </StatusRegion>
         {children}
-      </div>
+      </UnderTitle>
     </>
   );
 }

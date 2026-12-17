@@ -17,8 +17,8 @@ import {
 } from "./study-flow";
 import { createStudySet, findTodayStart, seedPracticeStop } from "./study-set";
 
-function todayMeter(page: Page, name: string) {
-  return page.getByRole("region", { name }).getByRole("img", { name: /of \d+ done/u });
+function stageHeading(page: Page, lessonsDone: number) {
+  return page.getByRole("heading", { name: `Stage 1, ${lessonsDone} of 9 lessons` });
 }
 
 test.describe("A block of lessons", () => {
@@ -29,7 +29,7 @@ test.describe("A block of lessons", () => {
     const page = await openAs(browser, user);
     await page.goto("/today");
 
-    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("0 of 4 done");
+    await expect(stageHeading(page, 0)).toBeVisible();
 
     const started = waitForLessonStart(page, lesson.id);
     await expectHydrated(findTodayStart(page));
@@ -51,7 +51,7 @@ test.describe("A block of lessons", () => {
     await goOnTo(page, "Finding the new price");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("1 of 4 done");
+    await expect(stageHeading(page, 1)).toBeVisible();
 
     await findTodayStart(page).click();
     await playStudyLesson(page);
@@ -59,7 +59,8 @@ test.describe("A block of lessons", () => {
 
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await playStudyLesson(page);
-    await goOnTo(page, "Practice");
+    await goOnTo(page, "Percentages");
+    await page.reload();
 
     await page.getByRole("button", { name: "More options for Practice" }).click();
     await page.getByRole("menuitem", { name: "Skip this practice" }).click();
@@ -70,7 +71,8 @@ test.describe("A block of lessons", () => {
     await goOnTo(page, "Reading a ratio");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(todayMeter(page, "Ratios")).toHaveAccessibleName("0 of 4 done");
+    await expect(stageHeading(page, 3)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ratios" })).toBeVisible();
     await expect(page.getByRole("link", { exact: true, name: "Reading a ratio" })).toBeVisible();
   });
 
@@ -80,7 +82,7 @@ test.describe("A block of lessons", () => {
     const page = await openAs(browser, user);
     await page.goto("/session");
 
-    await expect(storyTitle(page, "Practice")).toBeVisible();
+    await expect(storyTitle(page, "Ratios")).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await page.waitForURL((url) => url.searchParams.has("block"));
@@ -173,7 +175,7 @@ test.describe("A lesson that isn't written yet", () => {
     await page.reload();
 
     await expect(writing).toBeVisible();
-    await expect(start).toHaveCount(0);
+    await expect(start).toBeDisabled();
     expect(await readRunId(lesson.id)).toBe(runId);
 
     await page.context().close();

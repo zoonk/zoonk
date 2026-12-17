@@ -12133,11 +12133,6 @@ msgid "net {net}"
 msgstr "差し引き{net}"
 
 #: src/session/review-intro.tsx
-msgctxt "iAdLZt"
-msgid "Questions on what you studied before, so it stays with you."
-msgstr "以前学んだ内容を忘れないように、問題で復習します。"
-
-#: src/session/review-intro.tsx
 msgctxt "-syvZ6"
 msgid "How reviews work"
 msgstr "復習のしくみ"

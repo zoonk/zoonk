@@ -70,7 +70,7 @@ test.describe("Today", () => {
       deviceDay,
     );
 
-    await expect(page.getByRole("img", { name: "1 of 4 done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stage 1, 1 of 9 lessons" })).toBeVisible();
 
     await expect(page.getByRole("link", { name: "Finding the new price" })).toHaveAttribute(
       "href",
@@ -192,7 +192,7 @@ test.describe("Today", () => {
     await goOnTo(page, "Comparing discounts");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(page.getByRole("img", { name: "2 of 4 done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stage 1, 2 of 9 lessons" })).toBeVisible();
     await expect(review).toBeHidden();
 
     await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
@@ -238,7 +238,7 @@ test.describe("Today", () => {
 
     const set = main.getByRole("region", { name: "Percentages" });
 
-    await expect(set.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: /^Stage 1, 0 of \d+ lessons$/u })).toBeVisible();
     await expect(set.getByRole("link", { name: lesson.title })).toBeVisible();
     await expect(main.getByText(withdrawn, { exact: true })).toBeHidden();
     await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
@@ -297,8 +297,8 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
     page.getByRole("link", { name: /^Mock exam\b.*, counts toward a mission$/u }),
   ).toBeVisible();
 
-  await expect(page.getByText("Then: Percentages", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View test" })).toBeVisible();
+  await expect(page.getByText("Then: Percentages", { exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { exact: true, name: "Start" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 

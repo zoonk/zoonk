@@ -12133,11 +12133,6 @@ msgid "net {net}"
 msgstr "net : {net}"
 
 #: src/session/review-intro.tsx
-msgctxt "iAdLZt"
-msgid "Questions on what you studied before, so it stays with you."
-msgstr "Des questions sur ce que tu as déjà étudié, pour bien le retenir."
-
-#: src/session/review-intro.tsx
 msgctxt "-syvZ6"
 msgid "How reviews work"
 msgstr "Comment fonctionnent les révisions"
