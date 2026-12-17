@@ -21,6 +21,9 @@ final class VisitOutcomeTests: XCTestCase {
     await api.waitForHeldUpdate()
     try await activate(where: { $0.hasPrefix(Self.email) }, in: window)
     await api.releaseUpdate()
+    try await waitForTestCondition("The email's change did not save") {
+      await api.saved > 0
+    }
     try await waitForTestCondition("Expected state did not arrive") {
       shows(Self.didntSave, in: window)
     }
@@ -72,6 +75,7 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
   private var held: TestContinuation<Void>?
   private var completed = 0
   private var heldWaiter: TestContinuation<Void>?
+  private(set) var saved = 0
 
   init(fails: @escaping @Sendable (StudyReminderChange) -> Bool = { _ in true }) {
     self.fails = fails
@@ -115,6 +119,7 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
       throw APIError.unavailable
     }
 
+    saved += 1
     return change.applied(to: Self.reminder)
   }
 
