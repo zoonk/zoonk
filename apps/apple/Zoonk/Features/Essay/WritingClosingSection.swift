@@ -63,7 +63,7 @@ struct WritingClosingSection: View {
         }
       }
     }
-    .sectionSeparator(.visible, edges: .top)
+    .sectionSeparator(.top)
   }
 
   /// By the subject's own key when the plan is here, so a page already open beneath is the one shown.

@@ -56,6 +56,7 @@ struct ZoonkList<Content: View>: View {
       ForEach(sections) { section in
         let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
         let opensSheet = isInSheet && section.id == sections.first?.id
+        let separatorEdges = section.containerValues.sectionSeparatorEdges
 
         Section {
           // A plain list pins its header. Keep the title in the scrollable rows, with any
@@ -80,6 +81,8 @@ struct ZoonkList<Content: View>: View {
             let values = row.containerValues
             let followsTitle =
               isInSheet && !section.header.isEmpty && row.id == section.content.first?.id
+            let topInset = values.rowTopInset ?? (followsTitle ? 4 : 12)
+            let bottomInset = values.rowBottomInset ?? 12
 
             row
               .background {
@@ -90,12 +93,21 @@ struct ZoonkList<Content: View>: View {
                 #endif
               }
               .frame(maxWidth: .infinity, alignment: .leading)
+              .overlay(alignment: .top) {
+                if separatorEdges.contains(.top), row.id == section.content.first?.id {
+                  RowDivider().offset(y: -topInset)
+                }
+              }
+              .overlay(alignment: .bottom) {
+                if separatorEdges.contains(.bottom), row.id == section.content.last?.id {
+                  RowDivider().offset(y: bottomInset)
+                }
+              }
               // One call for every edge: a row whose content is a button drops the edges that
               // separate calls set, and its words then sit 8pt in from the column's.
               .listRowInsets(
                 EdgeInsets(
-                  top: values.rowTopInset ?? (followsTitle ? 4 : 12), leading: cellInset,
-                  bottom: values.rowBottomInset ?? 12, trailing: cellInset)
+                  top: topInset, leading: cellInset, bottom: bottomInset, trailing: cellInset)
               )
               // The list's surface is the row's, so no row bands cross a sheet.
               .listRowBackground(Color.clear)
@@ -136,16 +148,11 @@ private struct SectionMargins {
   let length: CGFloat?
 }
 
-private struct SectionSeparator {
-  let visibility: Visibility
-  let edges: VerticalEdge.Set
-}
-
 extension ContainerValues {
   @Entry var spokenHeadingOnly = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
-  @Entry fileprivate var sectionSeparator: SectionSeparator?
+  @Entry fileprivate var sectionSeparatorEdges: VerticalEdge.Set = []
   @Entry fileprivate var rowTopInset: CGFloat?
   @Entry fileprivate var rowBottomInset: CGFloat?
 }
@@ -166,10 +173,10 @@ extension View {
     containerValue(\.sectionMargins, SectionMargins(edges: edges, length: length))
   }
 
-  /// `listSectionSeparator(_:edges:)` for a section of a `ZoonkList`, whose sections otherwise draw
-  /// none.
-  func sectionSeparator(_ visibility: Visibility, edges: VerticalEdge.Set = .all) -> some View {
-    containerValue(\.sectionSeparator, SectionSeparator(visibility: visibility, edges: edges))
+  /// A hairline above or below a section of a `ZoonkList`, whose sections otherwise draw none. The
+  /// list draws it: the system's section separator ends at its own margin, not the column's.
+  func sectionSeparator(_ edges: VerticalEdge.Set) -> some View {
+    containerValue(\.sectionSeparatorEdges, edges)
   }
 
   /// `listRowInsets(_:_:)` for a row of a `ZoonkList`, above or below it. The list keeps the
@@ -186,12 +193,8 @@ extension View {
   }
 
   fileprivate func sectionTraits(_ values: ContainerValues) -> some View {
-    let separator = values.sectionSeparator
-
-    return
-      self
-      .listSectionSeparator(.hidden, edges: separator.map { .all.subtracting($0.edges) } ?? .all)
-      .listSectionSeparator(separator?.visibility ?? .hidden, edges: separator?.edges ?? [])
+    self
+      .listSectionSeparator(.hidden)
       .listSectionSpacing(values.sectionSpacing ?? .custom(listSectionGap))
       .listSectionMargins(values.sectionMargins?.edges ?? [], values.sectionMargins?.length)
   }
