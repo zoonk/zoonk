@@ -1,6 +1,9 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { pickInBlock } from "../_test-utils/shown-choice";
+import { answerStudyQuestion } from "../sessions/answer-study-question";
+import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
 import { playBlock, startedStop } from "../stops/_test-utils/play-stop";
 import { getChallenge } from "./get-challenge";
@@ -29,6 +32,23 @@ async function start(planItemId: string) {
   return result.destination;
 }
 
+async function answerFirst({ blockId, sessionId }: { blockId: string; sessionId: string }) {
+  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const [itemId = ""] = getBlockItemIds(readBlockPayload(block));
+  const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+
+  await answerStudyQuestion({
+    blockId,
+    input: {
+      answer: pickInBlock({ blockId, item }),
+      durationMs: 3000,
+      itemId,
+      timeZone: PATH_ZONE,
+    },
+    sessionId,
+  });
+}
+
 async function fightFixture() {
   freezeClock();
   vi.setSystemTime(PATH_NOW);
@@ -51,17 +71,26 @@ describe("a stage's fight opened by its plan item", () => {
     });
 
     const destination = await start(fight.id);
+    const stopKey = `boss:${fight.stage}`;
 
     await expect(readChallenge(fight.id)).resolves.toMatchObject({
       blockId: destination.blockId,
-      status: "started",
+      status: "ready",
     });
 
     await expect(start(fight.id)).resolves.toStrictEqual(destination);
 
-    await expect(
-      startedStop({ goalId: goal.id, stopKey: `boss:${fight.stage}` }),
-    ).resolves.toMatchObject({ opening: { blockId: destination.blockId } });
+    await expect(startedStop({ goalId: goal.id, stopKey })).resolves.toMatchObject({
+      opening: { blockId: destination.blockId, kind: "challenge", planItemId: fight.id },
+    });
+
+    await answerFirst(destination);
+
+    await expect(readChallenge(fight.id)).resolves.toMatchObject({ status: "started" });
+
+    await expect(startedStop({ goalId: goal.id, stopKey })).resolves.toMatchObject({
+      opening: { blockId: destination.blockId, kind: "checkpoint" },
+    });
 
     await expect(
       prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),

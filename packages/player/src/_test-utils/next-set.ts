@@ -19,6 +19,7 @@ export const LESSON_STOP: GoalNextStudy["block"]["stops"][number] = {
   practiceKey: null,
   questions: null,
   sessionId: null,
+  stage: null,
   status: "todo",
   summary: null,
   title: "Photosynthesis",

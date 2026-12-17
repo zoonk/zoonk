@@ -395,12 +395,17 @@ struct PathCloserRow: View {
 
   @ScaledMetric(relativeTo: .body) private var faceSize = 16.0
 
+  /// A fight the learner lost or put off is still theirs to win, so it reads as one not yet tried.
+  private var shown: PathStageEnd.State {
+    kind == .trickster && state == .skipped ? .todo : state
+  }
+
   var body: some View {
     ListRow(
       Text(verbatim: name)
-        .foregroundStyle(state == .done ? Color.mutedForeground : Color(.foreground))
+        .foregroundStyle(shown == .done ? Color.mutedForeground : Color(.foreground))
     ) {
-      switch state {
+      switch shown {
       case .done:
         StatusMark(status: .done)
       case .skipped:
@@ -429,7 +434,7 @@ struct PathCloserRow: View {
   }
 
   private var spokenState: String {
-    switch state {
+    switch shown {
     case .done:
       String(localized: ", done", table: "Today", comment: "Said after a finished block's title")
     case .skipped:

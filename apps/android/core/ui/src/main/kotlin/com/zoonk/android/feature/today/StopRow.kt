@@ -89,6 +89,8 @@ fun StopRow(
     divider: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** Shown where a long task's minutes go, such as the stage a fight left to win ends. */
+    detail: String? = null,
 ) {
     val tile = isNext && !stop.isOver
     val writing = stop.writing && !stop.isOver
@@ -131,7 +133,17 @@ fun StopRow(
             },
         headlineStyle = style,
         meta =
-            if (stop.isOver || !hasValue) null else ({ StopValue(stop, mission) }),
+            when {
+                detail != null -> (
+                    {
+                        Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
+                    }
+                )
+
+                stop.isOver || !hasValue -> null
+
+                else -> ({ StopValue(stop, mission) })
+            },
         trailing = trailing,
     ) {
         Text(

@@ -143,6 +143,7 @@ private fun TodayStops(
             openFailed = viewModel.failed == tap,
             mission = !stop.isOver && model.read.missions.any { !it.done && it.opens == target },
             divider = divider,
+            detail = stop.stage?.takeIf { study == null }?.let { stageName(it.toLong()) },
         )
     }
 }

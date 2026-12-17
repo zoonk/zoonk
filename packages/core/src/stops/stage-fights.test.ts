@@ -53,8 +53,8 @@ async function play({
 }) {
   const { opening, stop } = await startedStop({ goalId, stopKey });
 
-  if (opening.kind !== "checkpoint") {
-    throw new Error(`Expected a fight, got ${opening.kind}`);
+  if (opening.kind !== "challenge") {
+    throw new Error(`Expected his intro, got ${opening.kind}`);
   }
 
   const { completion } = await playBlock({
@@ -305,7 +305,7 @@ describe("a fight saved before stages", () => {
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: opening.kind === "checkpoint" ? opening.blockId : "" },
+        where: { id: opening.kind === "challenge" ? opening.blockId : "" },
       }),
     ).resolves.toMatchObject({ payload: { planItemId: old.id } });
   });

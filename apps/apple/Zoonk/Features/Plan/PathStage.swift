@@ -28,28 +28,21 @@ struct PathStage: Decodable, Hashable, Sendable {
     )
   }
 
-  /// How many lessons are left before what ends it, named only while it's still to come.
+  /// How many lessons are left in it, counted to the Trickster while his fight is still to come.
   var lessonsToEnd: String {
     let count = max(lessonsTotal - lessonsDone, 0)
 
-    switch end?.state == .todo ? end?.kind : nil {
-    case .trickster:
+    if end?.kind == .trickster, end?.state == .todo {
       return String(
         localized: "\(count) lessons to the Trickster", table: "Session", locale: .appLanguage,
         comment:
           "After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan."
       )
-    case .call:
-      return String(
-        localized: "\(count) lessons to the call", table: "Session", locale: .appLanguage,
-        comment:
-          "After a finished lesson: how many lessons are left before the voice call that ends this part of the plan."
-      )
-    case .practice, nil:
-      return String(
-        localized: "\(count) lessons left", table: "Session", locale: .appLanguage,
-        comment: "After a finished lesson: how many lessons are left in this part of the plan.")
     }
+
+    return String(
+      localized: "\(count) lessons left", table: "Session", locale: .appLanguage,
+      comment: "After a finished lesson: how many lessons are left in this part of the plan.")
   }
 }
 

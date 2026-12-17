@@ -79,6 +79,7 @@ export function firstBlock(learner: SampleLearner): GoalNextStudy {
       practiceKey: null,
       questions: null,
       sessionId: null,
+      stage: null,
       status: "todo",
       summary: null,
       title: lesson.title,

@@ -21,7 +21,7 @@ export function usePathStageText() {
     });
 }
 
-/** How many lessons are left before what ends the stage, named only while it's still to come. */
+/** How many lessons are left in the stage, counted to the Trickster while his fight is still to come. */
 export function useLessonsToStageEnd() {
   const t = useExtracted();
 
@@ -31,23 +31,13 @@ export function useLessonsToStageEnd() {
     lessonsTotal,
   }: Pick<PathStage, "end" | "lessonsDone" | "lessonsTotal">): string => {
     const count = lessonsTotal - lessonsDone;
-    const ahead = end?.state === "todo" ? end.kind : null;
 
-    if (ahead === "trickster") {
+    if (end?.kind === "trickster" && end.state === "todo") {
       return t({
         description:
           "After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.",
         message:
           "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}",
-        values: { count },
-      });
-    }
-
-    if (ahead === "call") {
-      return t({
-        description:
-          "After a finished lesson: how many lessons are left before the voice call that ends this part of the plan.",
-        message: "{count, plural, one {# lesson to the call} other {# lessons to the call}}",
         values: { count },
       });
     }

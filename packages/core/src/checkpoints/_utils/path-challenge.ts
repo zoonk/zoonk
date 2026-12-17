@@ -1,13 +1,19 @@
 import "server-only";
 import { readPathItem } from "../../plans/path/build-path";
 import { isCloser } from "../../plans/path/path-item";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { type StudyBlockStartInput } from "../../sessions/contract";
 import { startStop } from "../../stops/start-stop";
 import { type ChallengeStatus } from "../challenge-contract";
 import { type StartChallengeResult } from "../start-challenge";
 import { needsPlus } from "./challenge-plus";
 import { findLastCheckpointResult } from "./checkpoint-results";
-import { type ChallengeBlock, type OwnedChallenge, findChallengeBlock } from "./owned-challenge";
+import {
+  type ChallengeBlock,
+  type OwnedChallenge,
+  findChallengeBlock,
+  isChallengeCall,
+} from "./owned-challenge";
 
 /** A fight and a language unit's closer are on a path; an older plan's weekly challenge isn't. */
 export function getChallengeKey({ item }: Pick<OwnedChallenge, "item">): string | null {
@@ -17,6 +23,14 @@ export function getChallengeKey({ item }: Pick<OwnedChallenge, "item">): string 
 
 function isUnfinished(block: ChallengeBlock | null): block is ChallengeBlock {
   return block?.status === "active" && block.startedAt !== null;
+}
+
+/** A fight is under way from its first answer: until then its intro still offers Start. */
+function isUnderWay(challenge: OwnedChallenge, block: ChallengeBlock | null): boolean {
+  return (
+    block !== null &&
+    (isChallengeCall(challenge) || readBlockPayload(block).checkpointAnswers.length > 0)
+  );
 }
 
 /**
@@ -33,7 +47,7 @@ export async function loadPathChallenge(challenge: OwnedChallenge) {
   ]);
 
   const unfinished = isUnfinished(block) ? block : null;
-  const live: ChallengeStatus = unfinished ? "started" : "ready";
+  const live: ChallengeStatus = isUnderWay(challenge, unfinished) ? "started" : "ready";
   const open: ChallengeStatus = plusRequired ? "plusRequired" : live;
 
   return {

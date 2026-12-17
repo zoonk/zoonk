@@ -205,14 +205,14 @@ extension GoalStop {
 /// button where it opens something.
 struct StopRow: View {
   let stop: GoalStop
+  /// Shown where a long task's minutes go, such as the stage a fight left to win ends.
+  var detail: String?
   var mission = false
   var isBusy = false
   var failed = false
 
   var body: some View {
-    RowLayout(
-      valuePart: stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
-    ) {
+    RowLayout(valuePart: valuePart) {
       StopMark(stop: stop)
     } words: {
       let title = Text(verbatim: stop.displayTitle)
@@ -227,12 +227,24 @@ struct StopRow: View {
           .layoutPart(.note)
       }
     } value: {
-      if !stop.isOver && (mission || stop.minutes != nil || isBusy) {
+      if let detail {
+        Text(verbatim: detail)
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+      } else if !stop.isOver && (mission || stop.minutes != nil || isBusy) {
         StopValue(stop: stop, mission: mission, isBusy: isBusy)
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: stop.spoken(mission: mission)))
+    .accessibilityLabel(
+      Text(
+        verbatim: [stop.spoken(mission: mission), detail].compactMap(\.self).joined(separator: ", ")
+      ))
+  }
+
+  private var valuePart: RowValuePart {
+    if let detail { return .text(Text(verbatim: detail)) }
+    return stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
   }
 }
 

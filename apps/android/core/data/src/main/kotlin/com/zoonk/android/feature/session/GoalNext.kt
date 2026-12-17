@@ -46,6 +46,8 @@ data class PathStop(
     val lessonId: UUID? = null,
     val planItemId: UUID? = null,
     val practiceKey: String? = null,
+    /** The Trickster's fight's: the stage it ends. */
+    val stage: Int? = null,
 ) {
     val needsIntro: Boolean get() = kind == StopKind.Mock && status == StopStatus.Todo
 
@@ -246,6 +248,7 @@ fun GoalStop.toPathStop(): PathStop? {
         lessonId = lessonId,
         planItemId = planItemId,
         practiceKey = practiceKey.takeIf { kind == GoalStopKind.CALL },
+        stage = stage?.toInt(),
     )
 }
 

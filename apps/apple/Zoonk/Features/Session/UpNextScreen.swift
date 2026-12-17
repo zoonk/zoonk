@@ -617,7 +617,8 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       WaitReady(label: Text(words.start), action: held.moveOn)
     }
 
-    PaneSplit {
+    // One column as main's and as in portrait; a foldable's hinge still gives each part a page.
+    PaneSplit(atHingeOnly: true) {
       ZoonkList {
         soFar(true)
       }

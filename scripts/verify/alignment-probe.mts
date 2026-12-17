@@ -1710,6 +1710,10 @@ export function readAlignment({
         align: alignOf(element),
         text: element.textContent?.trim() ?? "",
         ...(textRole(element) ? { textRole: textRole(element) } : {}),
+        // A screen names its stage by its own slot (Up next's `next-stop`), so it's found by its title.
+        ...(element.closest("[data-align=center]:has([data-slot=stage-title])")
+          ? { stage: true as const }
+          : {}),
       };
     });
   }

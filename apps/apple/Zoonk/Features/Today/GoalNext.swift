@@ -243,6 +243,8 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   var practiceKey: String?
   let questions: Int?
   let sessionId: String?
+  /// The Trickster's fight's: the stage it ends.
+  var stage: Int?
   var status: Status
   var summary: String?
   var title: String?

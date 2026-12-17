@@ -96,7 +96,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       } else {
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 20, isSpread: kind == .spread,
-          hasPassage: hasPassage,
+          atHingeOnly: kind == .result, hasPassage: hasPassage,
           fillsHeight: fillsHeight, centersContent: centersContent,
           note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
           usesPracticeBar: !actionsHidden
@@ -209,6 +209,9 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   let readableWidth: CGFloat
   let spacing: CGFloat
   var isSpread = true
+  /// A result: its page and its way on get a page each only at a hinge, and one centered column
+  /// elsewhere, as main's.
+  var atHingeOnly = false
   var hasPassage = false
   /// Only one column fills the height: on a spread, the turn's page leaves its bank under the turn.
   var fillsHeight = false
@@ -223,7 +226,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   @ViewBuilder let actions: () -> Actions
 
   var body: some View {
-    PaneSplit(isSpread: isSpread, hasPassage: hasPassage) {
+    PaneSplit(isSpread: isSpread, atHingeOnly: atHingeOnly, hasPassage: hasPassage) {
       ScrollingPage(readableWidth: readableWidth, spacing: spacing, content: stimulus)
         .pageHeader(header)
     } secondary: {

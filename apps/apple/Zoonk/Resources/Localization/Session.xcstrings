@@ -9087,29 +9087,6 @@
         }
       }
     },
-    "%lld lessons to the call" : {
-      "comment" : "After a finished lesson: how many lessons are left before the voice call that ends this part of the plan.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lesson to the call"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lessons to the call"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld lessons to the Trickster" : {
       "comment" : "After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.",
       "localizations" : {

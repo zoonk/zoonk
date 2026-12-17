@@ -73,11 +73,6 @@
         <item quantity="one">%d lesson to the Trickster</item>
         <item quantity="other">%d lessons to the Trickster</item>
     </plurals>
-    <!-- After a finished lesson: how many lessons are left before the voice call that ends this part of the plan. -->
-    <plurals name="story_lessons_to_call">
-        <item quantity="one">%d lesson to the call</item>
-        <item quantity="other">%d lessons to the call</item>
-    </plurals>
     <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
     <plurals name="story_lessons_left">
         <item quantity="one">%d lesson left</item>
