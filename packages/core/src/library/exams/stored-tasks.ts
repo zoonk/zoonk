@@ -58,12 +58,12 @@ function addConvention(kept: Convention[], rule: Convention): Convention[] {
     return kept;
   }
 
-  const covered = kept.filter((other) => covers({ fuller: rule.text, rule: other.text }));
-  const index = kept.findIndex((other) => covered.includes(other));
+  const covered = new Set(kept.filter((other) => covers({ fuller: rule.text, rule: other.text })));
+  const index = kept.findIndex((other) => covered.has(other));
 
   return index === -1
     ? [...kept, rule]
-    : kept.with(index, rule).filter((other) => !covered.includes(other));
+    : kept.with(index, rule).filter((other) => !covered.has(other));
 }
 
 /**

@@ -117,6 +117,10 @@ function writtenTask(id: string, task: Partial<Task> = {}): Task {
   return { count: 1, description: `Task ${id}`, officialIdentifier: id, ...task };
 }
 
+function conventionTask(conventions: Sheet["conventions"], awards?: number[]): Task {
+  return writtenTask("21", { grading: { ...sheet(awards), conventions }, points: 3 });
+}
+
 const PAPER: Mock["sections"] = [
   { day: 1, kind: "objective", minutes: 235, name: "Paper", questions: 20, tasks: [] },
   {
@@ -140,6 +144,19 @@ function unitsRule(text: string): Sheet["criteria"][number] {
 function unitsPaper(criteria: Sheet["criteria"]): Mock {
   const grading = { ...sheet(), criteria };
   return mock([PAPER[0]!, { ...PAPER[1]!, tasks: [writtenTask("21", { grading })] }]);
+}
+
+function keepConventions({ read, stored }: { read: Task[]; stored: Sheet["conventions"] }) {
+  return keepStoredFacts({
+    isCited: () => true,
+    read: content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: read }]) }),
+    stored: content({
+      conditions: mock([
+        PAPER[0]!,
+        { ...PAPER[1]!, tasks: [conventionTask(stored, [0, 1, 2, 3])] },
+      ]),
+    }),
+  }).structure.mock?.sections[1]?.tasks?.[0]?.grading?.conventions;
 }
 
 describe(keepStoredFacts, () => {
@@ -342,32 +359,21 @@ describe(keepStoredFacts, () => {
       "A description names each new quantity. New quantities with standard symbols need none.",
     );
 
-    const grading = (conventions: Sheet["conventions"], awards?: number[]) =>
-      writtenTask("21", { grading: { ...sheet(awards), conventions }, points: 3 });
-
-    const keep = ({ read, stored }: { read: Task[]; stored: Sheet["conventions"] }) =>
-      keepStoredFacts({
-        isCited: () => true,
-        read: content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: read }]) }),
-        stored: content({
-          conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading(stored, [0, 1, 2, 3])] }]),
-        }),
-      }).structure.mock?.sections[1]?.tasks?.[0]?.grading?.conventions;
-
     it("keeps a rule once, in its fullest wording, when readings quote it without its example or one of its sentences", () => {
       const stored = [full, plain, standard];
 
-      expect(keep({ read: [grading([plain, units], [0, 1, 2, 3])], stored })).toStrictEqual([
-        full,
-        units,
-      ]);
+      expect(
+        keepConventions({ read: [conventionTask([plain, units], [0, 1, 2, 3])], stored }),
+      ).toStrictEqual([full, units]);
 
-      expect(keep({ read: [writtenTask("21", { points: 3 })], stored })).toStrictEqual([
+      expect(keepConventions({ read: [writtenTask("21", { points: 3 })], stored })).toStrictEqual([
         full,
         standard,
       ]);
 
-      expect(keep({ read: [], stored: [named, standard, units] })).toStrictEqual([units]);
+      expect(keepConventions({ read: [], stored: [named, standard, units] })).toStrictEqual([
+        units,
+      ]);
     });
 
     it("keeps a general rule beside its exception, and each accepted formula", () => {
@@ -378,7 +384,7 @@ describe(keepStoredFacts, () => {
         convention("Accept ΔU = Q − W."),
       ];
 
-      expect(keep({ read: [], stored })).toStrictEqual(stored);
+      expect(keepConventions({ read: [], stored })).toStrictEqual(stored);
     });
   });
 
