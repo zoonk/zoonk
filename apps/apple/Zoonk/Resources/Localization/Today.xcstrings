@@ -6539,6 +6539,9 @@
     },
     "Lesson skipped" : {
       "comment" : "A short notice after the learner skipped a lesson, beside an Undo button."
+    },
+    "Practice instead" : {
+      "comment" : "On Today, beside Start on a call: starts a practice in the call's place"
     }
   },
   "version" : "1.0"
