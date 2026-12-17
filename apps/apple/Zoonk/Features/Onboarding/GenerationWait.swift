@@ -121,7 +121,8 @@ struct GenerationWait: Equatable, Sendable {
     }
 
     var merged = live
-    merged.minutes = live.minutes ?? read.minutes
+    // The stream says the minutes planned for lesson 1; the read says the written lesson's own.
+    merged.minutes = read.minutes ?? live.minutes
     merged.isReady = live.isReady || read.isReady || live.isDone || read.isDone
     merged.isDone = live.isDone || read.isDone
     merged.isStopped = !merged.isReady && read.isStopped

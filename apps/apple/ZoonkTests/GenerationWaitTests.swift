@@ -124,15 +124,17 @@ final class GenerationWaitTests: XCTestCase {
   func testLessonOneIsReadyOnceTheRunOrTheReadSaysSo() {
     var wait = GenerationWait(kind: .curriculum)
     let writing = GenerationEvent(
-      lessonID: "lesson", lessonTitle: "Why birds sing at dawn", status: "started",
-      step: "writeFirstLesson")
+      lessonID: "lesson", lessonTitle: "Why birds sing at dawn", lessonMinutes: 3,
+      status: "started", step: "writeFirstLesson")
 
     wait.apply(writing)
     XCTAssertEqual(wait.firstLesson?.isReady, false)
 
     let ready = GenerationWait.FirstLesson(
-      id: "lesson", title: "Why birds sing at dawn", isReady: true)
+      id: "lesson", title: "Why birds sing at dawn", minutes: 2, isReady: true)
     XCTAssertEqual(wait.firstLesson(read: ready)?.isReady, true)
+    // The stream names the minutes planned; the written lesson's own are the read's.
+    XCTAssertEqual(wait.firstLesson(read: ready)?.minutes, 2)
 
     wait.apply(GenerationEvent(lessonID: "lesson", status: "completed", step: "firstLessonReady"))
     // A reconnection replays the lesson being picked after it was ready.
