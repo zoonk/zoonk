@@ -21,7 +21,10 @@ import {
   useQuestionWaitKind,
 } from "../question-wait";
 
-/** A press on one of the question's own controls, as opposed to its words. */
+/**
+ * One of the question's own controls, as opposed to its words. A click on it counts however it came:
+ * a pointer, Enter or Space, or a screen reader's activation all fire one.
+ */
 const CONTROL_SELECTOR = "button, input, label, select, textarea, [role=checkbox], [role=radio]";
 
 export function StepForm({
@@ -108,7 +111,7 @@ export function StepForm({
         id={formId}
         inert={pending}
         onInput={touch}
-        onPointerDownCapture={(event) => {
+        onClickCapture={(event) => {
           if (event.target instanceof Element && event.target.closest(CONTROL_SELECTOR)) {
             touch();
           }

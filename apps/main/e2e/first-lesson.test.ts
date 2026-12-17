@@ -102,8 +102,9 @@ test("lesson 1 getting ready behind a question keeps the answer picked, and answ
 
   await expect(page).toHaveURL((url) => url.pathname === `/start/${goal.id}`);
 
-  // Touching the question gives the bar back to it, with the answer still picked.
-  await basics.click();
+  // Touching the question gives the bar back to it, with the answer still picked, by keyboard too.
+  await basics.focus();
+  await page.keyboard.press("Space");
 
   await expect(basics).toBeChecked();
   await expect(start).toBeHidden();
