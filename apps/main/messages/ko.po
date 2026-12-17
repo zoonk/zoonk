@@ -2222,7 +2222,7 @@ msgstr "{topic}에 대해 깊이 이해하고 싶어요"
 #: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
 msgid "Learn something else"
-msgstr ""
+msgstr "다른 것 배우기"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
@@ -2327,7 +2327,7 @@ msgstr "준비하기"
 #: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
-msgstr ""
+msgstr "첫 레슨을 만들고 있어요"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -5188,7 +5188,7 @@ msgstr "목표를 입력하고 계획 확인"
 #: src/components/marketing/home-lessons.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
-msgstr ""
+msgstr "레슨 체험하기"
 
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts

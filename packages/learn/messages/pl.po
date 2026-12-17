@@ -573,7 +573,7 @@ msgstr "To już wszystkie nowe lekcje na dziś"
 #: src/_components/help-limit-notice.tsx
 msgctxt "f2XdmX"
 msgid "Keep going with a free account"
-msgstr ""
+msgstr "Ucz się dalej z bezpłatnym kontem"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "YfDe19"
@@ -4902,12 +4902,12 @@ msgstr ", następny"
 #: src/journey/journey-planless.tsx
 msgctxt "sb_yWP"
 msgid "Your lessons show here once your plan is ready."
-msgstr ""
+msgstr "Lekcje pojawią się tutaj, gdy plan będzie gotowy."
 
 #: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
-msgstr ""
+msgstr "Dokończ ustawianie celu"
 
 #: src/journey/journey-planless.tsx
 msgctxt "1OPoDO"
@@ -6909,7 +6909,7 @@ msgstr "i jeszcze {count, number}"
 #: src/language/units/alphabet-row.tsx
 msgctxt "tJap2Z"
 msgid "Learn to read it"
-msgstr ""
+msgstr "Naucz się czytać"
 
 #: src/language/units/alphabet-row.tsx
 #: src/today/today-practice.tsx
@@ -9081,49 +9081,49 @@ msgstr "Chcę"
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "cFmAm2"
 msgid "Ready now"
-msgstr ""
+msgstr "Gotowe do rozpoczęcia"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "kSZSf5"
 msgid "{questions, plural, =0 {# questions} one {# question} other {# questions}} · about {time}"
-msgstr ""
+msgstr "{questions, plural, =0 {# pytań · około {time}} few {# pytania · około {time}} many {# pytań · około {time}} one {# pytanie · około {time}} other {# pytania · około {time}}}"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "-2uRdL"
 msgid "{questions, plural, =0 {A level test} one {# question, a level test} other {# questions, a level test}} · about {time}"
-msgstr ""
+msgstr "{questions, plural, =0 {Test poziomujący} one {# pytanie i test poziomujący} few {# pytania i test poziomujący} many {# pytań i test poziomujący} other {# pytania i test poziomujący}} · około {time}"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "FibCsz"
 msgid "Tailor my plan first"
-msgstr ""
+msgstr "Najpierw dopasuję plan"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
-msgstr ""
+msgstr "Lekcja 1"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "a7iYS4"
 msgid "about {time} to prepare"
-msgstr ""
+msgstr "przygotowanie zajmie około {time}"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "th96No"
 msgid "about {time} to write"
-msgstr ""
+msgstr "przygotowanie zajmie około {time}"
 
 #. [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game.
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "playLesson"
 msgid "Play"
-msgstr ""
+msgstr "Rozpocznij"
 
 #. Button that asks for the learner's first lesson, which is then written for them.
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "IZxy-C"
 msgid "Get lesson 1"
-msgstr ""
+msgstr "Przygotuj lekcję 1"
 
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
@@ -9454,12 +9454,12 @@ msgstr "Napisz, co chcesz osiągnąć"
 #: src/onboarding/how-it-works.tsx
 msgctxt "w_Fucy"
 msgid "Play your first lesson"
-msgstr ""
+msgstr "Rozpocznij pierwszą lekcję"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "tR-iN5"
 msgid "Follow your plan, a few lessons at a time"
-msgstr ""
+msgstr "Realizuj plan, ucząc się po kilka lekcji naraz"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "HK3ph8"
@@ -9469,7 +9469,7 @@ msgstr "Jak to działa"
 #: src/onboarding/how-it-works.tsx
 msgctxt "32MJKA"
 msgid "Done:"
-msgstr ""
+msgstr "Wykonano:"
 
 #: src/onboarding/onboarding-page.tsx
 msgctxt "EKtClK"
@@ -9759,13 +9759,13 @@ msgstr "Twój test jest gotowy"
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "fVhI44"
 msgid "Getting lesson 1 ready"
-msgstr ""
+msgstr "Przygotowujemy lekcję 1"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/wait/wait-strip.tsx
 msgctxt "yvlf-l"
 msgid "Lesson 1 is ready"
-msgstr ""
+msgstr "Lekcja 1 jest gotowa"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -9908,7 +9908,7 @@ msgstr "Zacznij tutaj"
 #: src/onboarding/steps/reveal-body.tsx
 msgctxt "sdjOoz"
 msgid "Tailor my plan"
-msgstr ""
+msgstr "Dopasuj mój plan"
 
 #: src/onboarding/steps/reveal-body.tsx
 msgctxt "BVLUTz"
@@ -9984,7 +9984,7 @@ msgstr "Np. raporty, testy A/B"
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
-msgstr ""
+msgstr "Przygotowujemy lekcję 1"
 
 #. Headline when a screen failed to load. Next to it is a “Try again” button.
 #: src/onboarding/steps/step-parts.tsx
@@ -11512,7 +11512,7 @@ msgstr "Usuń: {tool}"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "xdvb-E"
 msgid "Do you work or study?"
-msgstr ""
+msgstr "Pracujesz czy się uczysz?"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "lxu-IX"
@@ -12082,7 +12082,7 @@ msgstr "wektor {base}"
 #: src/sample-lessons/sample-lessons.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
-msgstr ""
+msgstr "Wypróbuj lekcję"
 
 #. [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
 #: src/saved-lessons/lesson-save-button.tsx
@@ -12164,7 +12164,7 @@ msgstr "Później"
 #: src/session/next-stop-words.tsx
 msgctxt "IP60sy"
 msgid "Keep going with a free account. Everything you learned comes with you."
-msgstr ""
+msgstr "Ucz się dalej z bezpłatnym kontem. Wszystko, czego się nauczysz, zostanie z tobą."
 
 #: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"
@@ -13198,13 +13198,13 @@ msgstr "Przygotowujemy twoje kolejne lekcje…"
 #: src/today/today-profile-question.tsx
 msgctxt "bjFd30"
 msgid "For your lessons"
-msgstr ""
+msgstr "Do przygotowania twoich lekcji"
 
 #. Under a question about the learner: what the answer is used for, picking the examples in lessons.
 #: src/today/today-profile-question.tsx
 msgctxt "VMukAZ"
 msgid "For your examples"
-msgstr ""
+msgstr "Do dobrania przykładów"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx
@@ -13290,7 +13290,7 @@ msgstr "około {time}"
 #: src/wait/wait-strip.tsx
 msgctxt "tmcr8K"
 msgid "Lesson 1 · {time}"
-msgstr ""
+msgstr "Lekcja 1 · {time}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "H2q9r9"

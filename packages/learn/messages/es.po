@@ -573,7 +573,7 @@ msgstr "No te quedan lecciones nuevas hoy"
 #: src/_components/help-limit-notice.tsx
 msgctxt "f2XdmX"
 msgid "Keep going with a free account"
-msgstr ""
+msgstr "Seguir con una cuenta gratis"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "YfDe19"
@@ -4902,12 +4902,12 @@ msgstr ", a continuación"
 #: src/journey/journey-planless.tsx
 msgctxt "sb_yWP"
 msgid "Your lessons show here once your plan is ready."
-msgstr ""
+msgstr "Tus lecciones aparecerán aquí cuando tu plan esté listo."
 
 #: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
-msgstr ""
+msgstr "Continuar la configuración"
 
 #: src/journey/journey-planless.tsx
 msgctxt "1OPoDO"
@@ -6909,7 +6909,7 @@ msgstr "y {count, number} más"
 #: src/language/units/alphabet-row.tsx
 msgctxt "tJap2Z"
 msgid "Learn to read it"
-msgstr ""
+msgstr "Aprender a leerlo"
 
 #: src/language/units/alphabet-row.tsx
 #: src/today/today-practice.tsx
@@ -9081,49 +9081,49 @@ msgstr "Quiero"
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "cFmAm2"
 msgid "Ready now"
-msgstr ""
+msgstr "Disponible ahora"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "kSZSf5"
 msgid "{questions, plural, =0 {# questions} one {# question} other {# questions}} · about {time}"
-msgstr ""
+msgstr "{questions, plural, =0 {# preguntas · aproximadamente {time}} one {# pregunta · aproximadamente {time}} other {# preguntas · aproximadamente {time}}}"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "-2uRdL"
 msgid "{questions, plural, =0 {A level test} one {# question, a level test} other {# questions, a level test}} · about {time}"
-msgstr ""
+msgstr "{questions, plural, =0 {Una prueba de nivel} one {# pregunta, una prueba de nivel} other {# preguntas, una prueba de nivel}} · aproximadamente {time}"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "FibCsz"
 msgid "Tailor my plan first"
-msgstr ""
+msgstr "Personalizar mi plan primero"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
-msgstr ""
+msgstr "Lección 1"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "a7iYS4"
 msgid "about {time} to prepare"
-msgstr ""
+msgstr "aproximadamente {time} para preparar"
 
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "th96No"
 msgid "about {time} to write"
-msgstr ""
+msgstr "aproximadamente {time} para preparar"
 
 #. [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game.
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "playLesson"
 msgid "Play"
-msgstr ""
+msgstr "Empezar"
 
 #. Button that asks for the learner's first lesson, which is then written for them.
 #: src/onboarding/entry/goal-choice.tsx
 msgctxt "IZxy-C"
 msgid "Get lesson 1"
-msgstr ""
+msgstr "Preparar la lección 1"
 
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
@@ -9454,12 +9454,12 @@ msgstr "Cuéntanos qué quieres lograr"
 #: src/onboarding/how-it-works.tsx
 msgctxt "w_Fucy"
 msgid "Play your first lesson"
-msgstr ""
+msgstr "Estudiar tu primera lección"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "tR-iN5"
 msgid "Follow your plan, a few lessons at a time"
-msgstr ""
+msgstr "Avanza con tu plan, unas cuantas lecciones a la vez"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "HK3ph8"
@@ -9469,7 +9469,7 @@ msgstr "Cómo funciona"
 #: src/onboarding/how-it-works.tsx
 msgctxt "32MJKA"
 msgid "Done:"
-msgstr ""
+msgstr "Hecho:"
 
 #: src/onboarding/onboarding-page.tsx
 msgctxt "EKtClK"
@@ -9759,13 +9759,13 @@ msgstr "Tu prueba está lista"
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "fVhI44"
 msgid "Getting lesson 1 ready"
-msgstr ""
+msgstr "Preparando la lección 1"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/wait/wait-strip.tsx
 msgctxt "yvlf-l"
 msgid "Lesson 1 is ready"
-msgstr ""
+msgstr "La lección 1 está lista"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -9908,7 +9908,7 @@ msgstr "Empezar aquí"
 #: src/onboarding/steps/reveal-body.tsx
 msgctxt "sdjOoz"
 msgid "Tailor my plan"
-msgstr ""
+msgstr "Personalizar mi plan"
 
 #: src/onboarding/steps/reveal-body.tsx
 msgctxt "BVLUTz"
@@ -9984,7 +9984,7 @@ msgstr "P. ej., informes, pruebas A/B"
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
-msgstr ""
+msgstr "Creando la lección 1"
 
 #. Headline when a screen failed to load. Next to it is a “Try again” button.
 #: src/onboarding/steps/step-parts.tsx
@@ -11512,7 +11512,7 @@ msgstr "Quitar {tool}"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "xdvb-E"
 msgid "Do you work or study?"
-msgstr ""
+msgstr "¿Trabajas o estudias?"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "lxu-IX"
@@ -12082,7 +12082,7 @@ msgstr "vector {base}"
 #: src/sample-lessons/sample-lessons.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
-msgstr ""
+msgstr "Probar una lección"
 
 #. [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
 #: src/saved-lessons/lesson-save-button.tsx
@@ -12164,7 +12164,7 @@ msgstr "Más tarde"
 #: src/session/next-stop-words.tsx
 msgctxt "IP60sy"
 msgid "Keep going with a free account. Everything you learned comes with you."
-msgstr ""
+msgstr "Sigue aprendiendo con una cuenta gratis. Todo lo que aprendiste seguirá contigo."
 
 #: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"
@@ -13198,13 +13198,13 @@ msgstr "Preparando tus próximas lecciones…"
 #: src/today/today-profile-question.tsx
 msgctxt "bjFd30"
 msgid "For your lessons"
-msgstr ""
+msgstr "Para tus lecciones"
 
 #. Under a question about the learner: what the answer is used for, picking the examples in lessons.
 #: src/today/today-profile-question.tsx
 msgctxt "VMukAZ"
 msgid "For your examples"
-msgstr ""
+msgstr "Para tus ejemplos"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx
@@ -13290,7 +13290,7 @@ msgstr "aproximadamente {time}"
 #: src/wait/wait-strip.tsx
 msgctxt "tmcr8K"
 msgid "Lesson 1 · {time}"
-msgstr ""
+msgstr "Lección 1 · {time}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "H2q9r9"
