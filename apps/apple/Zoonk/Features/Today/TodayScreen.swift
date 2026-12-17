@@ -348,19 +348,18 @@ private struct TodaySetupWait: View {
     let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure, tailor: false)
     let ready: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
-    let opened = openedReady ?? (ready != nil)
 
     ZoonkList {
       TodayTitle()
 
-      Section {
-        SetupStrip(
-          wait: wait, goalKind: view.goal.kind, run: run, arrives: ready != nil && !opened,
-          startLesson: start)
-      }
-      .listRowSeparator(.hidden)
+      if let ready {
+        TodayLessonOne(lesson: ready)
+      } else {
+        Section {
+          SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
+        }
+        .listRowSeparator(.hidden)
 
-      if ready == nil {
         SampleLessonsSection(tried: .wait(goalId: view.goal.id))
       }
     }
@@ -534,5 +533,37 @@ struct TodayTitle: View {
         supporting: supporting)
     }
     .sectionSpacing(0)
+  }
+}
+
+/// Main's `LessonOne` on Today before the plan: lesson 1 as the start of the line it leads into,
+/// the way Today draws the lessons up next, its title and minutes under it.
+private struct TodayLessonOne: View {
+  let lesson: GenerationWait.FirstLesson
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 24) {
+        StopsLine(
+          stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .ready,
+          runsOn: true, label: Text(verbatim: lesson.title)
+        )
+        .accessibilityHidden(true)
+        // Capped at a phone's width, so on a wide screen its ring stays by the title's edge.
+        .frame(maxWidth: 384, alignment: .leading)
+        .padding(.top, 20)
+
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: lesson.title)
+            .typeStyle(.section)
+            .accessibilityAddTraits(.isHeader)
+
+          if let minutes = lesson.minutes {
+            LessonOneFacts(minutes: minutes)
+          }
+        }
+      }
+    }
+    .listRowSeparator(.hidden)
   }
 }
