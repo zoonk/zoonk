@@ -256,7 +256,11 @@ struct TryLessonRow: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      Divider()
+      // Main's `border-t`: a list row draws no `Divider`.
+      Rectangle()
+        .fill(Color.border)
+        .frame(height: 1)
+        .accessibilityHidden(true)
 
       Button(action: open) {
         HStack(spacing: 12) {
