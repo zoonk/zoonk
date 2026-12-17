@@ -719,10 +719,14 @@ private fun AppTab.title(summary: LearnerSummary?): String {
     return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
 }
 
-/** Pages main's sidebar marks no tab for: the statistics, and the collection and certificates its menus open. */
+/**
+ * Pages main's sidebar marks no tab for: the statistics, onboarding (a goal's start and setup), and the collection and
+ * certificates its menus open.
+ */
 private val AppRoute.isOutsideTabs: Boolean
     get() =
         section == AppSection.Statistics ||
+            section == AppSection.Onboarding ||
             this == AppRoute.Collection ||
             this == AppRoute.Certificates ||
             this is AppRoute.Certificate ||
