@@ -47,6 +47,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LocalStepHeading
 import com.zoonk.android.ui.components.MeterSkeleton
@@ -341,7 +342,10 @@ internal fun MockResult(
                         title = { StepsTitle(mockTitle(view.number), shown.size, position) },
                         actions = {
                             if (result != null && hasDetails(view, result, about)) {
-                                TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
+                                TextButton(
+                                    onClick = { detailsOpen = true },
+                                    edge = ButtonEdge.End,
+                                ) { Text(stringResource(R.string.mock_result_details)) }
                             }
                         },
                         bottomBar = actions.takeUnless { nextAfterFold },

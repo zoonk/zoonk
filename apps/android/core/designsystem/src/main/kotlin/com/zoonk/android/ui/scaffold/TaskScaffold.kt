@@ -49,6 +49,7 @@ import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ICON_BUTTON_BLANK
+import com.zoonk.android.ui.components.LocalBarEndBlank
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
@@ -145,7 +146,9 @@ internal fun CenteredTopBar(
             content = {
                 Box { navigationIcon() }
                 Box { title() }
-                Row(Modifier.offset(x = ICON_BUTTON_BLANK - margin), content = actions)
+                CompositionLocalProvider(LocalBarEndBlank provides ICON_BUTTON_BLANK) {
+                    Row(Modifier.offset(x = ICON_BUTTON_BLANK - margin), content = actions)
+                }
             },
         ) { (closeSlot, titleSlot, actionSlot), constraints ->
             val width = constraints.maxWidth

@@ -62,6 +62,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActions
@@ -156,7 +157,11 @@ internal fun CourseStartScreen(
         columnWidth = SETUP_COLUMN_WIDTH,
         onBack = navigator::back,
         actions = {
-            if (!signedIn) TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
+            if (!signedIn) {
+                TextButton(onClick = {
+                    navigator.open(AppRoute.Login)
+                }, edge = ButtonEdge.End) { Text(stringResource(R.string.gate_log_in)) }
+            }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {

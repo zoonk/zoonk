@@ -40,6 +40,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -79,13 +80,16 @@ fun SettingsScreen(
         actions = {
             when {
                 session is SessionState.SignedOut -> {
-                    TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
+                    TextButton(
+                        onClick = { navigator.open(AppRoute.Login) },
+                        edge = ButtonEdge.End,
+                    ) { Text(stringResource(R.string.gate_log_in)) }
                 }
 
                 signedIn?.isGuest == true -> {
-                    TextButton(
-                        onClick = { navigator.open(AppRoute.Login) },
-                    ) { Text(stringResource(R.string.account_menu_create_account)) }
+                    TextButton(onClick = { navigator.open(AppRoute.Login) }, edge = ButtonEdge.End) {
+                        Text(stringResource(R.string.account_menu_create_account))
+                    }
                 }
             }
         },
