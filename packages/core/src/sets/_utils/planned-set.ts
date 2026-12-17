@@ -146,6 +146,7 @@ export function getLongTask({
   if (
     facts.deferredAfter === last.number &&
     facts.mocksAllowed &&
+    facts.mockCadence !== "off" &&
     (facts.daysToExam === null || facts.daysToExam > NO_MOCK_DAYS)
   ) {
     return "mock";

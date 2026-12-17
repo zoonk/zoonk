@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getDueLongTask } from "./due-long-task";
+import { getLongTask } from "./planned-set";
 
 const NONE = { lastAfterSets: null, openedThisWeek: false };
 
@@ -111,5 +112,27 @@ describe(getDueLongTask, () => {
     expect(
       due({ essayCadence: "weekly", finishedLessonSets: 6, mocks: { ...NONE, lastAfterSets: 5 } }),
     ).toBe("essay");
+  });
+});
+
+describe(getLongTask, () => {
+  it("brings back a mock the learner put off, unless they turned mock exams off since", () => {
+    const sets = [
+      { finishedAt: new Date(), kind: "lessons", number: 3, openedAt: new Date(), studied: true },
+    ] as const;
+
+    const facts = {
+      daysToExam: null,
+      deferredAfter: 3,
+      essayCadence: null,
+      heldForTurn: false,
+      mockCadence: "usual",
+      mocksAllowed: true,
+      turnSittings: [],
+      weekStart: new Date(0),
+    } as const;
+
+    expect(getLongTask({ facts, sets })).toBe("mock");
+    expect(getLongTask({ facts: { ...facts, mockCadence: "off" }, sets })).toBeNull();
   });
 });
