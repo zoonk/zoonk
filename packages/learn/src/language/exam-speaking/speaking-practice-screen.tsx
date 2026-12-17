@@ -2,18 +2,14 @@
 
 import {
   type CallSource,
-  type CallTime,
   type UnitCall,
   type UnitCalls,
 } from "@zoonk/core/language/conversations/call-page-contract";
 import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { PencilIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { useComesBackLine } from "../../_components/comes-back-words";
 import {
   ListGroup,
   ListRowBody,
@@ -36,7 +32,6 @@ import { LearnPageBar } from "../../shell/learn-bar";
 import { PageWithAside } from "../../shell/learn-shell";
 import { CallLimitReason } from "../conversation/call-limit-message";
 import { CallsPaused } from "../conversation/calls-paused";
-import { useCallDuration } from "../conversation/use-call-duration";
 import { SpeakingMockCard } from "../progress/speaking-mock-card";
 import { SpeakingPaperSection } from "./speaking-paper-section";
 import { useTaskMinutes } from "./speaking-task-row";
@@ -45,36 +40,6 @@ import { type HistoryProps, YourCalls } from "./your-calls";
 type Preview = (source: CallSource) => string;
 
 const SHOWN_UNITS = 5;
-
-function CallAllowance({ time }: { time: CallTime }) {
-  const t = useExtracted();
-  const format = useCallDuration();
-  const duration = format(time.seconds);
-
-  const line =
-    time.period === "day"
-      ? t("{time} left today", { time: duration })
-      : t("{time} left this month", { time: duration });
-
-  const more = useComesBackLine({
-    availableAt: time.resetsAt,
-    period: time.period,
-    status: "limitReached",
-    tier: "plus",
-  });
-
-  return (
-    <div className="flex flex-col gap-2">
-      <BigQuantity className="text-4xl">{line}</BigQuantity>
-      <Meter>
-        <MeterFill className="bg-success" share={time.seconds / time.limit} />
-      </Meter>
-      {time.seconds > 0 && time.seconds < time.limit && more.line && !more.opened && (
-        <span className="text-muted-foreground text-xs">{more.line}</span>
-      )}
-    </div>
-  );
-}
 
 function CallRow({ unit, href, lengths }: { unit: UnitCall; href: string; lengths?: number[] }) {
   const minutes = useTaskMinutes();
@@ -95,7 +60,7 @@ function CallRow({ unit, href, lengths }: { unit: UnitCall; href: string; length
           <ListRowTitle>{unit.title}</ListRowTitle>
           {unit.character && (
             <ListRowDescription>
-              {[unit.character, unit.role].filter(Boolean).join(", ")}
+              {[unit.character, unit.role].filter(Boolean).join(" · ")}
             </ListRowDescription>
           )}
         </ListRowContent>
@@ -197,7 +162,7 @@ export function SpeakingPracticeScreen({
   preview: Preview;
 }) {
   const t = useExtracted();
-  const { call, time, mock } = calls;
+  const { call, mock } = calls;
   const choices = <Choices calls={calls} preview={preview} />;
 
   return (
@@ -218,8 +183,7 @@ export function SpeakingPracticeScreen({
         <LearnPageBar back={{ href: backHref }} listed="learner" root title={t("Speaking")} />
         <Page>
           <PageTitle>{t("Speaking")}</PageTitle>
-          {!call.paused && time && <CallAllowance time={time} />}
-          {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}
+          {!call.paused && call.limit && <CallLimitReason limit={call.limit} untitled />}
           {paper ? (
             <SpeakingPaperSection
               title={t("Speaking exam")}

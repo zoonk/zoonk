@@ -21,7 +21,6 @@ import {
   getCurrentPhaseFromFacts,
   loadPlanPhaseFacts,
 } from "../../goals/_utils/plan-phase-facts";
-import { readCallAvailability } from "../../language/conversations/_utils/call-availability";
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
@@ -38,7 +37,7 @@ import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
 import { loadLearnerFacts } from "./_utils/load-learner-facts";
 import { toSummaryGoals } from "./_utils/summary-goals";
-import { getPlaces, hasCalls } from "./_utils/summary-places";
+import { getPlaces } from "./_utils/summary-places";
 import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
 import {
   type LearnerSummary,
@@ -195,13 +194,12 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, facts, { listed, phaseFacts }, day, ready, calls] = await Promise.all([
+  const [subscription, facts, { listed, phaseFacts }, day, ready] = await Promise.all([
     isAnonymous ? null : getActiveSubscription(),
     loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     countReadyMistakes({ goalId: activeGoal?.id, userId }),
-    hasCalls(activeGoal) ? readCallAvailability() : null,
   ]);
 
   const tier = getTier({ isAnonymous, subscription });
@@ -242,13 +240,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       subscription,
       timeZone,
     }),
-    places: getPlaces({
-      activeGoal,
-      callSecondsLeft: calls?.time?.seconds,
-      facts,
-      goal: current,
-      readyMistakes: ready,
-    }),
+    places: getPlaces({ activeGoal, facts, goal: current, readyMistakes: ready }),
     readAt: now.getTime(),
     tier,
     timeZone: getSavedTimeZone(activeGoal),

@@ -12,8 +12,6 @@
   "speaking_last_near": "41ea7680cadfd4a8b0b9fc6c16e1808fc711bcb2bc29201bf1b58efe291ea77f",
   "speaking_last_none": "d1e004af3934fac7d640c43a5244a357762969793b8c0d7bcc07d7e7209afe95",
   "speaking_last_result": "dffecf8043b74566857d297a4416e7bd623042ee8437532230a59d6ea9c5f322",
-  "speaking_left_month": "331d4623aa3b9936c4e1e02755b911017f189cdcbaee4ccc528bc0302d7ddfc3",
-  "speaking_left_today": "9de3780434c0f4ee4100879c113774e1387b39e141e225ed0a8d5491b6bc6e8d",
   "speaking_mock_ielts": "896e331d9592943126013b9483dea243c4128e75d09b25567c4a609064a7b068",
   "speaking_mock_start": "aff74a3ac4d56be955c28e53b10cc5ff29eef5b41f6844885db25a3226824cbe",
   "speaking_mock_toefl": "1604982a7afe4550ec7c89609c9d45706439e6a61b8031e2cb36687026b5c804",
@@ -58,8 +56,6 @@
     <string name="speaking_now">Inizia una conversazione</string>
     <string name="speaking_earlier">Unità precedenti</string>
     <string name="speaking_your_calls">Le tue conversazioni</string>
-    <string name="speaking_left_today">%1$s a disposizione oggi</string>
-    <string name="speaking_left_month">%1$s a disposizione questo mese</string>
     <string name="speaking_show_more">Mostra altro</string>
     <string name="speaking_choose">Scegli una situazione</string>
     <string name="speaking_breakfast">Ordinare la colazione</string>
