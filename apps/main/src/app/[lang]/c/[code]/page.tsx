@@ -197,9 +197,11 @@ export default function CertificatePage(props: Props) {
     <PublicPage
       className="flex flex-col"
       closing={
-        <Suspense>
-          <CertificateClosing {...props} />
-        </Suspense>
+        <ClientMessagesProvider scope="goal">
+          <Suspense>
+            <CertificateClosing {...props} />
+          </Suspense>
+        </ClientMessagesProvider>
       }
       ownStart
     >
