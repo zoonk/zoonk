@@ -127,7 +127,6 @@ export function promptContent({
     ...placement,
     taskKey: task.key,
     title: data.title,
-    unit: "answer",
   });
 
   return {

@@ -107,8 +107,6 @@ export const writtenItemSchema = writingBasisSchema.extend({
   part: z.string().min(1).optional(),
   /** The subject its question is on, so the next prompt of the task can take another. */
   subject: z.string().optional(),
-  /** Previous release only: it requires this while it serves open tabs. Drop once a release with this line is published. */
-  unit: z.literal("answer").optional(),
 });
 
 export const writingDraftSchema = z
@@ -166,8 +164,6 @@ export const writingBlockSchema = z.object({
   admissionId: uuidSchema().nullable(),
   draft: writingDraftSchema.omit({ admissionId: true }).nullable(),
   taskKey,
-  /** Previous release only: it requires this while it serves open tabs. Drop once a release with this line is published. */
-  unit: z.literal("answer").optional(),
 });
 
 export const writingAvailabilitySchema = z
