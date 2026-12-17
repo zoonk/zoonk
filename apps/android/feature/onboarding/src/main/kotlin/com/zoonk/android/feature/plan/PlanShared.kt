@@ -45,7 +45,6 @@ fun SharedPlanReadout(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            // On one baseline, as main's two quantities end on one line.
             Readout(
                 pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons),
                 Modifier.alignByBaseline(),

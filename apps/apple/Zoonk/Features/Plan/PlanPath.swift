@@ -311,7 +311,6 @@ private struct PlanStageItem: View {
   }
 }
 
-/// Where a stage or a fold of finished stages stands, centered in the path's mark column, as main's.
 struct PathMark: View {
   let status: StatusMark.Status
 
