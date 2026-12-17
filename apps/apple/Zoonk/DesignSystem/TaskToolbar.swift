@@ -16,8 +16,8 @@ extension View {
 
   /// A task whose title shows on some of its screens only, such as a test's questions: nil leaves
   /// the bar's middle empty, and `name` names the screen for the system meanwhile.
-  func taskTitle(_ title: Text?, name: Text) -> some View {
-    modifier(TaskTitleToolbar(title: title, name: name))
+  func taskTitle(_ title: Text?, name: Text, reservesActions: Bool = false) -> some View {
+    modifier(TaskTitleToolbar(title: title, name: name, reservesActions: reservesActions))
   }
 
   /// A task's close in its toolbar, the item the bar keeps when it runs out of room (iPhone Duo's

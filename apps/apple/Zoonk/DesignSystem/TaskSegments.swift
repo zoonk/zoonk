@@ -65,6 +65,30 @@ extension View {
   }
 }
 
+extension View {
+  /// Main's `StoryFrame`: a story's dots in the bar's middle, on the ✕'s row. A vertical bar has no
+  /// middle, so there they keep their row under it.
+  func taskProgressBar(_ dots: StepDots?) -> some View {
+    modifier(StoryDotsToolbar(dots: dots))
+  }
+}
+
+private struct StoryDotsToolbar: ViewModifier {
+  let dots: StepDots?
+
+  @Environment(\.isToolbarVertical) private var isToolbarVertical
+
+  func body(content: Content) -> some View {
+    if let dots, !isToolbarVertical {
+      content.toolbar {
+        ToolbarItem(placement: .principal) { dots }
+      }
+    } else {
+      content.modifier(TaskProgressBar(progress: dots))
+    }
+  }
+}
+
 private struct TaskProgressBar<Progress: View>: ViewModifier {
   let progress: Progress?
 

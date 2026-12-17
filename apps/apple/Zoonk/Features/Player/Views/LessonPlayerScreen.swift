@@ -174,7 +174,11 @@ private struct LessonPlayerContent: View {
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
         )
-        .taskTitle(title, isShown: !endShowsTitle && !isInStory, reservesActions: true)
+        // A story's dots take the bar's middle, as main's story frame has them.
+        .taskTitle(
+          !endShowsTitle && !isInStory ? title : nil, name: title,
+          reservesActions: true
+        )
         .taskClose { closeButton }
         .toolbar {
           if showsUnsavedAnswers {
