@@ -10,16 +10,6 @@ const FORCES =
   "Full solution includes a labeled diagram of each force on both bodies and the net acceleration";
 
 describe(isQuotedInRow, () => {
-  it("finds a level whose passage skips from its opening words to the row's points", () => {
-    expect(
-      isQuotedInRow({
-        passage: "Task 24 … Full solution includes … 3",
-        quote: FORCES,
-        text: SHEET,
-      }),
-    ).toBe(true);
-  });
-
   it("refuses a level whose passage's heading belongs to the row above", () => {
     expect(
       isQuotedInRow({

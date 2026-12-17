@@ -46,7 +46,6 @@ function hasInOrder({ line, stretches }: { line: string; stretches: string[] }):
   });
 }
 
-/** Where `stretch` occurs in `line` over the character at `position`, or -1. */
 function findCovering({
   line,
   position,
