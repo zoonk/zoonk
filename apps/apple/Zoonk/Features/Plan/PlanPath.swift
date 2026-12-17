@@ -312,8 +312,6 @@ private struct PlanStageItem: View {
   }
 }
 
-/// The check a finished stage, or a fold of finished stages, leads with, centered where a stage's
-/// tile sits, as main's.
 struct PathDoneMark: View {
   var body: some View {
     StatusMark(status: .done)
