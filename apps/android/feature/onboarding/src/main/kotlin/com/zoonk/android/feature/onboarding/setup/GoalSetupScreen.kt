@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -188,6 +189,23 @@ fun GoalSetupScreen(
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     view?.let { LaunchedEffect(it.steps) { vm.read(it) } }
+    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today. Decided on the read the screen
+    // opened with, so Start on this reveal still opens its lesson.
+    var openedRevealed by rememberSaveable(vm.goalId) { mutableStateOf<Boolean?>(null) }
+    view?.takeIf { fresh is LoadState.Loaded }?.let { opened ->
+        SideEffect {
+            if (openedRevealed == null) {
+                openedRevealed =
+                    opened.planRevealed && (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN && !vm.tailor
+            }
+        }
+    }
+    if (openedRevealed == true) {
+        LaunchedEffect(Unit) {
+            navigator.closeSection()
+            navigator.showRoot(AppTab.Today)
+        }
+    }
     if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
         LaunchedEffect(view.goal.id) {
             navigator.closeSection()
