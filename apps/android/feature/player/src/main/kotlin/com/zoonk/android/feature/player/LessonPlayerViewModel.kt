@@ -243,8 +243,8 @@ class LessonPlayerViewModel(
     private val readingScripts: ReadingScriptStore? = null,
     /** Where "I said it right" goes; none in a host whose screens take no recording. */
     private val takes: SpokenTakes? = null,
-    /** The learner's goal whose wait this lesson was tried from: the lesson counts for it. */
-    private val triedForGoalId: String? = null,
+    /** The goal whose place opened this lesson (its lesson 1, or one tried in its wait): the lesson counts for it. */
+    private val startsForGoalId: String? = null,
     /** A lesson to try, from a goal box or a goal's wait. */
     private val tried: Boolean = false,
 ) : ViewModel() {
@@ -1062,7 +1062,7 @@ class LessonPlayerViewModel(
             cache.request { session ->
                 if (session != owner) return@request null
                 try {
-                    val result = store.api.start(session, lessonId, studySessionId, runId, triedForGoalId)
+                    val result = store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)
                     when (result) {
                         is LessonStart.Started -> StartOutcome.Started(result.run)
                     }
@@ -1476,12 +1476,12 @@ class LessonPlayerViewModel(
         val ending =
             try {
                 if (endsAsGuest()) {
-                    LessonEnding(guest = true, fit = store.api.fit(session, lessonId), tried = triedForGoalId != null || tried)
+                    LessonEnding(guest = true, fit = store.api.fit(session, lessonId), tried = tried)
                 } else {
                     LessonEnding(nextLessonId = lesson?.chapterId?.takeUnless { replay }?.let { nextLessonIn(it) })
                 }
             } catch (e: ApiException) {
-                LessonEnding(guest = endsAsGuest(), tried = triedForGoalId != null || tried)
+                LessonEnding(guest = endsAsGuest(), tried = tried)
             }
 
         if (sessions.current == session) mutableEnding.value = ending

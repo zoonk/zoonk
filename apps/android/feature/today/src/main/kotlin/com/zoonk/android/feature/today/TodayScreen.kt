@@ -675,7 +675,7 @@ private fun TodayPreparing(
     val opened = rememberSaveable(goalId) { wait.key }
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
-    val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
+    val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
     val lessons =
         TryLessons(
             rememberGoalSampleLessons(app.sampleLessons, goalId),

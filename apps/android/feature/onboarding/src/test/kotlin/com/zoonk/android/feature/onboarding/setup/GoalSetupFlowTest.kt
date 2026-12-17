@@ -670,6 +670,12 @@ class GoalSetupFlowTest {
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
         rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
+
+        // Lesson 1 counts for this goal's setup, whichever goal is active.
+        rule.mainClock.advanceTimeBy(1_000)
+        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.Lesson(lesson, goalId = GOAL_ID), navigator.currentRoute) }
     }
 
     @Test
