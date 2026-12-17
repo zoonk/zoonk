@@ -14,7 +14,6 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { type GoalDraft } from "../../goals/goal-contract";
-import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { loadExplainGoal } from "../../library/explanations/explain-goal";
 import { loadGoalMaterial } from "../../library/sources/goal-material";
 import { isInputRangeError } from "../../plans/target-date-range";
@@ -606,7 +605,7 @@ describe(createPathOnboardingGoals, () => {
     await expect(answerLevel("intermediate")).resolves.toBeNull();
     await expect(answerLevel("advanced")).resolves.toBe(advanced);
 
-    await lessonRunFixture({ lessonId: advanced ?? "", userId: user.id });
+    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goalId } });
 
     await expect(answerLevel("none")).resolves.toBe(advanced);
     await expect(create()).resolves.toMatchObject({ firstLesson: { id: advanced } });

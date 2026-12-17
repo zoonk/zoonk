@@ -126,6 +126,9 @@ model Goal {
   openingSkill               Json?                   @map("opening_skill")
   openingLessonId            String?                 @map("opening_lesson_id") @db.Uuid
   openingLesson              Lesson?                 @relation(fields: [openingLessonId], references: [id], onDelete: SetNull)
+  /// When the learner first opened the goal's lesson 1 for this goal, written by that start. Once
+  /// set, no later plan or answer replaces the goal's lesson 1.
+  openingStartedAt           DateTime?               @map("opening_started_at")
   /// The running curriculum's gate records which answers it reads, so later edits owe a rebuild.
   curriculumQuestions        String[]                @default([]) @map("curriculum_questions")
   /// When the learner first pressed the plan reveal's action. Until then, resume brings the reveal

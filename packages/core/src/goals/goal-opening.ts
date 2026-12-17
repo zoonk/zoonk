@@ -66,12 +66,9 @@ async function findSavedOpening(
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
   const goal = await prisma.goal.findUnique({
     select: {
-      createdAt: true,
-      id: true,
       openingLesson: { select: OPENING_LESSON },
-      openingLessonId: true,
       openingSkill: true,
-      userId: true,
+      openingStartedAt: true,
     },
     where: { audience: audience ?? null, id: goalId },
   });
@@ -85,7 +82,7 @@ async function findSavedOpening(
   // One taken from the goal's own plan, such as an exam's, has no skill.
   const skill = goal.openingSkill ? goalOpeningSkillSchema.parse(goal.openingSkill) : null;
 
-  if (!skill || (await isOpeningStarted(prisma, goal))) {
+  if (!skill || isOpeningStarted(goal)) {
     return { lessonId: lesson.id, saved: skill && { lesson, skill } };
   }
 
@@ -315,7 +312,7 @@ export async function readStartedGoalOpening(goalId: string): Promise<OpeningSta
 
   const opening = goalOpeningSkillSchema.safeParse(goal?.openingSkill).data;
 
-  return goal?.openingLessonId && opening && (await isOpeningStarted(prisma, goal))
+  return goal?.openingLessonId && opening && isOpeningStarted(goal)
     ? { lessonId: goal.openingLessonId, opening }
     : null;
 }

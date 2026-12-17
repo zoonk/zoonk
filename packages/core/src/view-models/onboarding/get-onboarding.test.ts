@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -161,9 +162,6 @@ describe(getPathOnboarding, () => {
       userId: user.id,
     });
 
-    const open = (startedAt: Date) =>
-      lessonRunFixture({ lessonId: lesson.id, startedAt, userId: user.id });
-
     const readSetup = async (tailor?: boolean) => {
       const result = await getPathOnboarding({ goalId: goal.id, tailor });
 
@@ -174,12 +172,13 @@ describe(getPathOnboarding, () => {
 
     mockSession(user.id);
 
-    await open(new Date(goal.createdAt.getTime() - 1000));
+    // A run of the lesson alone isn't the goal's start: the start that opens it for the goal is.
+    await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
     const setup = await readSetup();
 
     expect(setup).toMatchObject({ canTailor: true, steps: expect.arrayContaining(["level"]) });
 
-    await open(new Date(goal.createdAt.getTime() + 1000));
+    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } });
 
     await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
     await expect(readSetup(true)).resolves.toStrictEqual(setup);

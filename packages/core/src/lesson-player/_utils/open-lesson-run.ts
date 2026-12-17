@@ -15,6 +15,7 @@ import {
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
+import { markOpeningStarted } from "../../goals/_utils/ready-opening";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { startLearningEvent } from "../../stats/record-learning-event";
@@ -40,18 +41,13 @@ type RunSource = {
   userId: string;
 };
 
-/**
- * A lesson opened from no goal counts for the active one. `chosen` is false then, unless the lesson
- * is that goal's lesson 1: opening it is the goal's start, even when the learner tried it before.
- */
+/** A lesson opened from no goal counts for the active one, without moving a run it already has. */
 async function findRunGoal({
   goalId,
-  lessonId,
   studySessionId,
   userId,
 }: {
   goalId?: string;
-  lessonId: string;
   studySessionId: string | null;
   userId: string;
 }): Promise<{ chosen: boolean; goalId: string | null }> {
@@ -67,20 +63,24 @@ async function findRunGoal({
 
   const chosen = session?.goalId ?? opened?.id;
 
-  if (chosen) {
-    return { chosen: true, goalId: chosen };
-  }
+  return chosen
+    ? { chosen: true, goalId: chosen }
+    : { chosen: false, goalId: await findActiveGoalId(userId) };
+}
 
-  const activeGoalId = await findActiveGoalId(userId);
-
-  const opens =
-    activeGoalId &&
-    (await prisma.goal.findFirst({
-      select: { id: true },
-      where: { id: activeGoalId, openingLessonId: lessonId },
-    }));
-
-  return { chosen: Boolean(opens), goalId: activeGoalId };
+/** Opening the goal's lesson 1 for it is the goal's start, even when the learner tried it before. */
+function markGoalStart({
+  goalId,
+  lessonId,
+  now,
+  tx,
+}: {
+  goalId: string | null;
+  lessonId: string;
+  now: Date;
+  tx: TransactionClient;
+}): Promise<boolean> {
+  return goalId ? markOpeningStarted(tx, { goalId, lessonId, now }) : Promise.resolve(false);
 }
 
 /**
@@ -110,13 +110,18 @@ async function claimStart({
 
 export async function reopenRunClock({
   claim,
+  goalId = null,
   lessonId,
+  now = new Date(),
   run,
   studySessionId,
   userId,
 }: {
   claim: StartClaim;
+  /** The goal this start is for, which it starts when the lesson is that goal's lesson 1. */
+  goalId?: string | null;
   lessonId: string;
+  now?: Date;
   run: LearningEvent;
   studySessionId?: string | null;
   userId: string;
@@ -135,8 +140,9 @@ export async function reopenRunClock({
     }
 
     const clockId = await startLessonClock({ lessonId, run: current, tx, userId });
+    const started = await markGoalStart({ goalId, lessonId, now, tx });
     const result = { clockId, run: current };
-    return clockId || usage.recorded ? result : unchanged(result);
+    return clockId || usage.recorded || started ? result : unchanged(result);
   });
 }
 
@@ -151,7 +157,7 @@ async function openRun({
   userId,
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
   const [{ chosen, goalId }, existing] = await Promise.all([
-    findRunGoal({ goalId: openedFrom, lessonId: lesson.id, studySessionId, userId }),
+    findRunGoal({ goalId: openedFrom, studySessionId, userId }),
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 
@@ -162,7 +168,9 @@ async function openRun({
   if (existing && isPlaced(existing)) {
     const reopened = await reopenRunClock({
       claim,
+      goalId,
       lessonId: lesson.id,
+      now,
       run: existing,
       studySessionId,
       userId,
@@ -185,6 +193,8 @@ async function openRun({
     if ("refused" in usage) {
       return usage;
     }
+
+    await markGoalStart({ goalId, lessonId: lesson.id, now, tx });
 
     const resumable = await findResumableRun(tx, {
       askedRedoBlockId,

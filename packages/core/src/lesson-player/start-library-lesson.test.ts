@@ -56,6 +56,10 @@ function timelineAnswer(moon: number, cleo: number): LessonStepAnswer {
   };
 }
 
+async function opening(goalId: string) {
+  return readGoalOpening(await prisma.goal.findUniqueOrThrow({ where: { id: goalId } }));
+}
+
 describe(startLibraryLesson, () => {
   it("needs a session", async () => {
     mockSession(null);
@@ -114,35 +118,45 @@ describe(startLibraryLesson, () => {
     await expect(startFrom()).resolves.toMatchObject({ goalId: waiting.id, id: first.id });
   });
 
-  it("counts a lesson tried before its goal existed once the goal opens it as lesson 1, keeping the run", async () => {
+  it("counts a lesson tried before its goals existed as each goal's start once that goal opens it", async () => {
     const { lesson, user } = await setupPlayableLesson();
     const tried = await start(lesson.id);
     const triedId = tried.status === "started" ? tried.run.runId : "";
     const triedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } });
 
-    const goal = await goalFixture({
-      openingLessonId: lesson.id,
-      planRevealedAt: null,
-      userId: user.id,
-    });
+    const goal = { openingLessonId: lesson.id, planRevealedAt: null, userId: user.id };
+    const [first, second] = await Promise.all([goalFixture(goal), goalFixture(goal)]);
 
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+    const openFor = async (goalId: string) => {
+      await prisma.userLearningProfile.upsert({
+        create: { activeGoalId: goalId, userId: user.id },
+        update: { activeGoalId: goalId },
+        where: { userId: user.id },
+      });
 
-    await expect(readGoalOpening(goal)).resolves.toMatchObject({ started: false });
+      const opened = await start(lesson.id);
+      return opened.status === "started" ? opened.run.runId : "";
+    };
 
-    const opened = await start(lesson.id);
-    const openedId = opened.status === "started" ? opened.run.runId : "";
+    await expect(opening(first.id)).resolves.toMatchObject({ started: false });
+
+    await expect(openFor(first.id)).resolves.toBe(triedId);
+    await expect(opening(first.id)).resolves.toMatchObject({ started: true });
+    await expect(opening(second.id)).resolves.toMatchObject({ started: false });
+
+    await expect(openFor(second.id)).resolves.toBe(triedId);
+    await expect(opening(second.id)).resolves.toMatchObject({ started: true });
+    await expect(opening(first.id)).resolves.toMatchObject({ started: true });
 
     const [run, usage] = await Promise.all([
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: openedId } }),
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } }),
       prisma.usageRecord.count({
         where: { kind: "lessonStart", targetId: lesson.id, userId: user.id },
       }),
     ]);
 
-    expect(run).toMatchObject({ goalId: goal.id, id: triedId, startedAt: triedRun.startedAt });
+    expect(run).toMatchObject({ goalId: triedRun.goalId, startedAt: triedRun.startedAt });
     expect(usage).toBe(1);
-    await expect(readGoalOpening(goal)).resolves.toMatchObject({ started: true });
   });
 
   it("resumes one run across concurrent starts and counts the lesson once", async () => {
