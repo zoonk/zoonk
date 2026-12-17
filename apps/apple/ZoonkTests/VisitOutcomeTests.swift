@@ -40,7 +40,8 @@ final class VisitOutcomeTests: XCTestCase {
       NavigationStack { page }
         .environment(
           StudyRemindersStore(
-            api: reminders, cache: dependencies.cache, push: PushNotifications.shared)
+            api: reminders, cache: dependencies.cache, push: PushNotifications.shared,
+            defaults: ownDefaults())
         )
         .appDependencies(dependencies)
         .environment(AppRouter())
@@ -59,11 +60,11 @@ final class VisitOutcomeTests: XCTestCase {
   }
 }
 
-/// A reminder with email off, whose changes fail (those `fails` names) after they're released when
-/// held.
+/// A reminder with email on, so its time has Change, whose changes fail (those `fails` names) after
+/// they're released when held.
 private actor VisitRemindersAPI: StudyRemindersAPIClient {
   private static let reminder = StudyReminder(
-    time: "20:00", timeZone: "America/Sao_Paulo", emailOn: false,
+    time: "20:00", timeZone: "America/Sao_Paulo", emailOn: true,
     emailAddress: "learner@zoonk.test", pushOn: false, phone: nil, quiet: false)
 
   private let fails: @Sendable (StudyReminderChange) -> Bool
