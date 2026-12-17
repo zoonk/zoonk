@@ -24,12 +24,17 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.stopKindName
+import com.zoonk.android.feature.session.unitCallName
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.Eyebrow
@@ -42,10 +47,15 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.format.FACT_SEPARATOR
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ChapterCloser
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathCloser
 import com.zoonk.api.models.PathStageEnd
+import com.zoonk.api.models.PathUnitCall
 import com.zoonk.api.models.PlanPathStage
 
 /** Where a list of the path's stages opens its rows; with none (a plan just revealed) a row opens nothing. */
@@ -56,12 +66,17 @@ interface PathListLinks {
 
     /** The Trickster's fight, by its plan item. */
     fun challenge(planItemId: String)
+
+    /** A unit's call held by a study day: its setup, in that day's session. */
+    fun call(
+        blockId: String,
+        sessionId: String,
+    )
 }
 
 /**
  * Main's `PathStageList`: the path's stages as the Plan draws them, finished runs folded where they sit, the learner's stage
- * open on its chapters and closers, the next two, then the rest behind their count. [finish] ends it with the goal's flag;
- * [unitCall] draws a language unit's call under its unit.
+ * open on its chapters and closers, the next two, then the rest behind their count. [finish] ends it with the goal's flag.
  */
 @Composable
 fun PathStageList(
@@ -69,12 +84,11 @@ fun PathStageList(
     links: PathListLinks?,
     modifier: Modifier = Modifier,
     finish: String? = null,
-    unitCall: @Composable (PathChapter) -> Unit = {},
 ) {
     Column(modifier) {
         listPathStageRows(stages, PlanPathStage::isDone).forEachIndexed { index, row ->
             if (index > 0) ListDivider()
-            StageRowItem(row, links, unitCall)
+            StageRowItem(row, links)
         }
         finish?.let { name ->
             if (stages.isNotEmpty()) ListDivider()
@@ -87,18 +101,17 @@ fun PathStageList(
 private fun StageRowItem(
     row: PathStageRow<PlanPathStage>,
     links: PathListLinks?,
-    unitCall: @Composable (PathChapter) -> Unit,
 ) {
     when (row) {
         is PathStageRow.Stage -> {
-            StageItem(row.stage, links, unitCall)
+            StageItem(row.stage, links)
         }
 
         is PathStageRow.Finished -> {
             PathStagesFold(stagesName(row.stages.first().number, row.stages.last().number), done = true) {
                 row.stages.forEachIndexed { index, stage ->
                     if (index > 0) ListDivider()
-                    StageItem(stage, links, unitCall)
+                    StageItem(stage, links)
                 }
             }
         }
@@ -107,7 +120,7 @@ private fun StageRowItem(
             PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), done = false) {
                 foldFinishedStages(row.stages, PlanPathStage::isDone).forEachIndexed { index, farRow ->
                     if (index > 0) ListDivider()
-                    StageRowItem(farRow, links, unitCall)
+                    StageRowItem(farRow, links)
                 }
             }
         }
@@ -119,7 +132,6 @@ private fun StageRowItem(
 private fun StageItem(
     stage: PlanPathStage,
     links: PathListLinks?,
-    unitCall: @Composable (PathChapter) -> Unit,
 ) {
     val current = stage.state == PlanPathStage.State.CURRENT
     // Keyed by whether it's the stage the learner is in, so one opened or shut by hand keeps it until the plan moves on.
@@ -137,7 +149,7 @@ private fun StageItem(
         )
         if (opens && open) {
             ListDivider()
-            StageChapters(stage, links, unitCall)
+            StageChapters(stage, links)
         }
     }
 }
@@ -234,7 +246,6 @@ fun PathStagesFold(
 private fun StageChapters(
     stage: PlanPathStage,
     links: PathListLinks?,
-    unitCall: @Composable (PathChapter) -> Unit,
 ) {
     val end = stage.end
     // A unit's call ends the stage on its unit's row, when there is one.
@@ -247,7 +258,7 @@ private fun StageChapters(
                 closers.firstOrNull()?.let { first ->
                     add(false to { CloserRow(first.kind.closer, closersState(closers.map { it.state.closer }), indent = ROWS_INDENT) })
                 }
-                if (chapter.unitCall != null) add(false to { unitCall(chapter) })
+                chapter.unitCall?.let { call -> add(false to { UnitCallRow(call, links, indent = ROWS_INDENT) }) }
             }
             if (end != null && !endsOnUnit) add(false to { StageEndRow(end, links) })
         }
@@ -495,3 +506,68 @@ private val MARK_COLUMN = 24.dp
 
 /** A stage's rows sit under its title, so their marks line up with the stage's name. */
 val ROWS_INDENT = 36.dp
+
+/**
+ * Main's `UnitCallRow`: a unit's call, right after its unit. It opens its setup only while a day holds it, and otherwise it only says it's there.
+ */
+@Composable
+fun UnitCallRow(
+    call: PathUnitCall,
+    links: PathListLinks?,
+    indent: Dp = 0.dp,
+) {
+    val todo = call.state == PathUnitCall.State.TODO
+    val block = call.block?.takeIf { todo && links != null }
+    val name = unitCallName(call.characterName, call.scenarioTitle)
+    val ink = if (!todo) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+
+    ListRow(
+        indent = indent,
+        headline = {
+            Text(
+                buildAnnotatedString {
+                    append(name.title)
+                    name.situation?.let {
+                        withStyle(SpanStyle(color = quiet)) { append("$FACT_SEPARATOR$it") }
+                    }
+                },
+                color = ink,
+                fontWeight = FontWeight.Normal,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        stateDescription =
+            when (call.state) {
+                PathUnitCall.State.DONE -> stringResource(R.string.plan_done)
+                PathUnitCall.State.SKIPPED -> stringResource(R.string.plan_skipped)
+                else -> null
+            },
+        leading = { UnitCallMark(call.state) },
+        meta =
+            if (todo) {
+                {
+                    Text(
+                        formatMinutes(call.minutes.toInt(), currentLocale()),
+                        color = quiet,
+                        style = MaterialTheme.zoonkType.data,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                null
+            },
+        onClick = block?.let { { links?.call(it.blockId.toString(), it.sessionId.toString()) } },
+        chevron = false,
+    )
+}
+
+@Composable
+private fun UnitCallMark(state: PathUnitCall.State) {
+    when (state) {
+        PathUnitCall.State.DONE -> DoneMark()
+        PathUnitCall.State.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
+        else -> KindMark(LearnKind.Conversation)
+    }
+}

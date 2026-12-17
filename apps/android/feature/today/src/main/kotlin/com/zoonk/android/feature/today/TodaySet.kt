@@ -3,7 +3,6 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -117,7 +116,8 @@ private fun TodayStops(
     actions: TodayActions,
 ) {
     val study = next as? GoalNextView.Study
-    val rows = study?.blockRows ?: next.rows
+    // A finished goal's fights still to win, lost or put off, are open rows, each free to start.
+    val rows = study?.blockRows ?: next.rows.map { if (it.status == StopStatus.Skipped) it.copy(status = StopStatus.Todo) else it }
     if (rows.isEmpty()) return
 
     StopRows(
@@ -214,16 +214,8 @@ private fun SetTitle(
 ) {
     if (subject == null) {
         SectionHeader(title, modifier)
-        return
-    }
-    FlowRow(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        SectionHeader(title)
-        Eyebrow(subject)
+    } else {
+        SectionHeader(title, modifier) { Eyebrow(subject) }
     }
 }
 

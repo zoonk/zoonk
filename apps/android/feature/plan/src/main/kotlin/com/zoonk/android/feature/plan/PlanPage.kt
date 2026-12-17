@@ -108,7 +108,7 @@ class PlanLinks(
     }
 
     /** A unit's call held by a study day: its setup, in that day's session. */
-    fun call(
+    override fun call(
         blockId: String,
         sessionId: String,
     ) = open(AppRoute.Checkpoint(blockId, sessionId))

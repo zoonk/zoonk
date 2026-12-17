@@ -73,7 +73,6 @@ internal fun PathSection(
             links,
             Modifier.bleed(LIST_ITEM_INSET),
             finish = page.goal.displayName,
-            unitCall = { chapter -> chapter.unitCall?.let { UnitCallRow(it, links, indent = ROWS_INDENT) } },
         )
     }
 }

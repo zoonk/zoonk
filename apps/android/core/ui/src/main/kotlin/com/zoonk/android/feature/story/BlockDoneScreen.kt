@@ -53,7 +53,7 @@ internal fun BlockDoneScreen(
     beat: StoryBeat.Block,
     map: (@Composable () -> Unit)?,
 ) {
-    val following = beat.nextKind?.let { LineStop(it.learnKind) }
+    val following = beat.nextKind?.let { LineStop(it.learnKind, LineStop.State.Onto) }
     StageObject {
         Box(Modifier.padding(bottom = if (stageIsShort()) 0.dp else 16.dp)) {
             StopsLine(
@@ -61,6 +61,7 @@ internal fun BlockDoneScreen(
                 next = NO_STOP,
                 label = setProgressWords(beat.stops.map { it.status }),
                 large = true,
+                through = following != null,
             )
         }
     }
