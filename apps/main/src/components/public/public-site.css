@@ -687,7 +687,7 @@
   line-height: 1;
   letter-spacing: -0.05em;
   font-weight: 600;
-  /* A headline that wraps never ends on one word alone, in any language. */
+  /* Lifts a short last word off a line of its own. A long one, or one the highlighted phrase holds there, stays: that headline is reworded. */
   text-wrap: pretty;
 
   /* The highlighted phrase never breaks, so it leads its own line as drawn. */
@@ -1717,6 +1717,11 @@
     flex-direction: column;
     margin-top: 48px;
   }
+}
+
+/* A feature's name has no highlighted phrase to keep whole, so its lines are balanced. */
+.st-cell h3 {
+  text-wrap: balance;
 }
 
 .st-cell-name {

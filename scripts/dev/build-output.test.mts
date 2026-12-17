@@ -1,31 +1,26 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { clearProductionBuildOutput } from "./build-output.mts";
+import { clearBuildOutput } from "./build-output.mts";
 
-test("clears the previous production build while preserving local runtime state", () => {
-  const directory = mkdtempSync(join(tmpdir(), "dev-build-output-"));
-  const preserved = [".next/cache", ".next/dev", ".next/workflow-data", ".next-e2e"];
-  const obsolete = [".next/static", ".next/server", ".next/BUILD_ID"];
+test("clears the previous build while preserving caches and local runtime state", () => {
+  const output = mkdtempSync(join(tmpdir(), "dev-build-output-"));
+  const preserved = ["cache", "dev", "workflow-data"];
 
   try {
-    writeFileSync(join(directory, "next.config.ts"), "");
-
-    for (const path of [...preserved, ...obsolete.slice(0, 2)]) {
-      mkdirSync(join(directory, path), { recursive: true });
-      writeFileSync(join(directory, path, "file"), "");
+    for (const name of [...preserved, "server", "static"]) {
+      mkdirSync(join(output, name));
+      writeFileSync(join(output, name, "file"), "");
     }
 
-    writeFileSync(join(directory, ".next/BUILD_ID"), "previous");
-    clearProductionBuildOutput(directory);
+    writeFileSync(join(output, "BUILD_ID"), "previous");
+    clearBuildOutput(output);
 
-    expect(obsolete.filter((path) => existsSync(join(directory, path)))).toStrictEqual([]);
-
-    expect(preserved.filter((path) => existsSync(join(directory, path, "file")))).toStrictEqual(
-      preserved,
+    expect(new Set(readdirSync(output, { encoding: "utf8", recursive: true }))).toStrictEqual(
+      new Set(preserved.flatMap((name) => [name, join(name, "file")])),
     );
   } finally {
-    rmSync(directory, { force: true, recursive: true });
+    rmSync(output, { force: true, recursive: true });
   }
 });

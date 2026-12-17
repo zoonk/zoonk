@@ -297,7 +297,7 @@ export const TEST_CASES: TestCase<unknown, WriteWritingPromptInput>[] = [
     },
   },
   {
-    expectations: `A drill: one short writing move (an outline, a thesis, one paragraph, a conclusion or a rewrite under a tighter limit) that practices planning a well-founded discursive answer, done in a few minutes. The context gives what the move works on; the question asks for that move only, with its length; the criteria assess only that move, with null points; assessedSkillIds holds only the drill skill.`,
+    expectations: `A drill: one short writing move (an outline, a thesis, one paragraph, a conclusion or a rewrite under a tighter limit) that practices planning a well-founded discursive answer, done in a few minutes. The context gives what the move works on; the question asks for that move only and leaves its length to its lines field, a few lines within the task's 30; the criteria assess only that move, with null points; assessedSkillIds holds only the drill skill.`,
     id: "cgu-drill-plan-pt",
     userInput: {
       board: "Cebraspe",
@@ -367,7 +367,7 @@ export const TEST_CASES: TestCase<unknown, WriteWritingPromptInput>[] = [
     },
   },
   {
-    expectations: `A drill in English that practices writing a thesis for a history essay: the context gives an essay question (and nothing else long), the question asks only for a thesis sentence or two, the criteria assess that thesis only, with null points, and assessedSkillIds holds only the drill skill.`,
+    expectations: `A drill in English that practices writing a thesis for a history essay: the context gives an essay question (and nothing else long), the question asks only for a thesis sentence or two and says that length itself, since the task states no line limit (its lines field is null), the criteria assess that thesis only, with null points, and assessedSkillIds holds only the drill skill.`,
     id: "history-drill-thesis-en",
     userInput: {
       choices: [],

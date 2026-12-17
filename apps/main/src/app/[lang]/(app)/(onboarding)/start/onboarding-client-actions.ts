@@ -19,7 +19,6 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { readFirstLessonAction } from "./first-lesson-action";
 import { getFocusTestActions } from "./focus-test-client-actions";
@@ -111,30 +110,18 @@ function getPlanLinkOnboardingActions(planId: string): OnboardingActions {
 export function useStartActions({
   confirmation,
   planId,
-  visit,
 }: {
   confirmation: ConfirmedCard | null;
   planId: string | null;
-  visit: number;
 }) {
-  const query = useSearchParams();
   const [confirmed, setConfirmed] = useState(confirmation);
   const uncertain = useRef<typeof confirmation>(null);
-  const [opened, setOpened] = useState(visit);
-
-  if (opened !== visit) {
-    setOpened(visit);
-
-    if (query.get("review") !== confirmed?.goalIds.join(",")) {
-      setConfirmed(null);
-    }
-  }
 
   const actions = planId ? getPlanLinkOnboardingActions(planId) : WEB_ONBOARDING_ACTIONS;
   const goalId = confirmed?.goalIds[0];
 
   if (!confirmed || !goalId) {
-    return { actions, confirmed, setConfirmed };
+    return { actions, confirmed };
   }
 
   const release = async () => {
@@ -210,5 +197,5 @@ export function useStartActions({
     },
   };
 
-  return { actions: reviewed, confirmed, setConfirmed };
+  return { actions: reviewed, confirmed };
 }

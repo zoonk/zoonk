@@ -1,7 +1,6 @@
 import "server-only";
 import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { compareBoards } from "@zoonk/utils/exam-boards";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { refreshBlueprintWritingSkills } from "../../learner/writing-skills";
@@ -22,7 +21,7 @@ import {
   topicFrequencySchema,
 } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent, movesExamDays } from "./blueprint-diff";
-import { carryLookups } from "./blueprint-lookups";
+import { prepareUpdatedBlueprint, toWrittenContent } from "./blueprint-update";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { isSameNotice } from "./stored-facts";
@@ -57,7 +56,9 @@ export type SavedExamBlueprint = {
   noticeId: string | null;
 };
 
-export function readBlueprintContent(blueprint: ExamBlueprint): BlueprintContent {
+type StoredContent = Pick<ExamBlueprint, "edition" | "structure" | "topicFrequency">;
+
+export function readBlueprintContent(blueprint: StoredContent): BlueprintContent {
   return {
     edition: examEditionSchema.safeParse(blueprint.edition).data ?? EMPTY_BLUEPRINT_CONTENT.edition,
     structure: withoutImplausibleWrittenCounts(
@@ -126,87 +127,6 @@ export async function previewExamBlueprintChanges({
   }).changes;
 }
 
-/**
- * What past papers showed (counts, topics, options) belongs to the board that wrote them, so it's
- * forgotten once the exam's board is clearly another; a lookup that may be the same board stays.
- */
-function forgetOtherBoardsPapers({
-  board,
-  stored,
-}: {
-  board: string | null;
-  stored: BlueprintContent;
-}): BlueprintContent {
-  if (!board) {
-    return stored;
-  }
-
-  const isOther = (counted?: string | null) =>
-    counted ? compareBoards(counted, board) === "different" : false;
-
-  const { pastOptions, pastQuestions, pastTopicFrequency } = stored.structure;
-  const subjects = pastTopicFrequency?.subjects.filter((subject) => !isOther(subject.board)) ?? [];
-  const lostSubjects = subjects.length < (pastTopicFrequency?.subjects.length ?? 0);
-
-  return {
-    ...stored,
-    structure: {
-      ...stored.structure,
-      pastOptions: isOther(pastOptions?.board) ? null : pastOptions,
-      pastQuestions: isOther(pastQuestions?.board) ? null : pastQuestions,
-      pastTopicFrequency: lostSubjects ? { checkedAt: null, subjects } : pastTopicFrequency,
-    },
-  };
-}
-
-/** The documents this reading read, and the stored ones it couldn't download, for the next to try. */
-async function listReadDocuments({
-  next,
-  notDownloaded,
-  stored,
-}: {
-  next: BlueprintContent;
-  notDownloaded: readonly string[];
-  stored: BlueprintContent;
-}): Promise<string[] | undefined> {
-  const recorded = stored.edition.sourceIds ?? [];
-
-  if (notDownloaded.length === 0 || recorded.length === 0) {
-    return next.edition.sourceIds;
-  }
-
-  const kept = await prisma.source.findMany({
-    select: { id: true },
-    where: { id: { in: recorded }, url: { in: [...notDownloaded] } },
-  });
-
-  return [...new Set([...(next.edition.sourceIds ?? []), ...kept.map((source) => source.id)])];
-}
-
-async function prepareUpdatedBlueprint({
-  current,
-  input,
-}: {
-  current: ExamBlueprint;
-  input: Pick<SaveExamBlueprintInput, "board" | "content" | "notDownloaded">;
-}) {
-  const read = readBlueprintContent(current);
-  const notDownloaded = input.notDownloaded ?? [];
-
-  const [carried, sourceIds] = await Promise.all([
-    readOverStored({ read: input.content, stored: read }),
-    listReadDocuments({ next: input.content, notDownloaded, stored: read }),
-  ]);
-
-  const board = input.board ?? current.board;
-  const stored = forgetOtherBoardsPapers({ board, stored: read });
-
-  const next = { ...carried, edition: { ...carried.edition, sourceIds } };
-  const { changes, content } = mergeBlueprintContent({ current: stored, next });
-
-  return { board, changes, content, next, read, stored };
-}
-
 async function updateBlueprint({
   current,
   input,
@@ -215,8 +135,8 @@ async function updateBlueprint({
   input: SaveExamBlueprintInput;
 }): Promise<SavedExamBlueprint> {
   const { board, changes, content, next, read, stored } = await prepareUpdatedBlueprint({
-    current,
     input,
+    stored: { board: current.board, read: readBlueprintContent(current) },
   });
 
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
@@ -224,16 +144,13 @@ async function updateBlueprint({
 
     const locked = await tx.examBlueprint.findUnique({ where: { id: current.id } });
 
-    const written = {
-      ...content,
-      edition: carryLookups({
-        changedFields: new Set(changes.map(({ field }) => field)),
-        latest: examEditionSchema.safeParse(locked?.edition).data ?? read.edition,
-        merged: content.edition,
-        read: read.edition,
-        reading: next.edition,
-      }),
-    };
+    const written = toWrittenContent({
+      changes,
+      content,
+      latest: examEditionSchema.safeParse(locked?.edition).data ?? read.edition,
+      next,
+      read,
+    });
 
     const updated = await tx.examBlueprint.update({
       data: {

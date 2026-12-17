@@ -17,6 +17,7 @@ import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
 import { useSyncExternalStore } from "react";
 import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
+import { REVIEW_PARAM } from "../start-params";
 import { useOnboardingNavigation } from "../use-onboarding-navigation";
 
 function subscribeToHistory(change: () => void) {
@@ -41,7 +42,9 @@ function previousGoal() {
     new URLSearchParams(location.search).has(TAILOR_PARAM) &&
     !url.searchParams.has(TAILOR_PARAM);
 
-  return isPlan ? url.pathname.split("/").at(-1) : url.searchParams.get("review")?.split(",")[0];
+  return isPlan
+    ? url.pathname.split("/").at(-1)
+    : url.searchParams.get(REVIEW_PARAM)?.split(",")[0];
 }
 
 export function StepsClient({

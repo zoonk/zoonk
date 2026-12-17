@@ -49,6 +49,11 @@ const schema = z.object({
   context: z.string().nullable(),
   criteria: z.array(z.object({ id: z.string(), name: z.string(), points })).min(1),
   keyPoints: z.array(z.string()).min(1),
+  lines: z
+    .int()
+    .positive()
+    .nullable()
+    .describe("A drill's line limit when the task has one; null for a whole answer"),
   question: z.string().min(1),
   sampleOutline: z.string(),
   title: z.string().min(1),
