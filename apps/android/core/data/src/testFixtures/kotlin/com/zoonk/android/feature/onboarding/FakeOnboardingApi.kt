@@ -180,6 +180,9 @@ class FakeOnboardingApi : OnboardingApi {
     var draft: PathOnboardingDraft = understoodDraft()
     var refusal: ApiException? = null
     var events: Flow<GenerationEvent> = flowOf()
+
+    /** What the run says once its stream closes without saying how it ended. */
+    var generationStatus = Generation.Status.RUNNING
     val generationSessions = mutableListOf<AuthenticatedSession?>()
     val understandCalls = mutableListOf<GoalUnderstandingInput>()
     val revisions = mutableListOf<PathOnboardingDraftEdit>()
@@ -479,7 +482,7 @@ class FakeOnboardingApi : OnboardingApi {
         return object : GenerationSource {
             override fun events(id: String) = this@FakeOnboardingApi.events
 
-            override suspend fun status(id: String) = Generation.Status.RUNNING
+            override suspend fun status(id: String) = generationStatus
         }
     }
 

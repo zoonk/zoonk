@@ -72,6 +72,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
@@ -259,11 +260,18 @@ fun StartGoalScreen(
             actions = {
                 when {
                     draft != null && draft.choiceGoals() != null && !vm.editsCard -> {
-                        TextButton(onClick = { vm.editCard(true) }, enabled = !creating) { Text(stringResource(R.string.onboarding_edit)) }
+                        TextButton(
+                            onClick = { vm.editCard(true) },
+                            enabled = !creating,
+                            edge = ButtonEdge.End,
+                        ) { Text(stringResource(R.string.onboarding_edit)) }
                     }
 
                     !hasSession -> {
-                        TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
+                        TextButton(
+                            onClick = { navigator.open(AppRoute.Login) },
+                            edge = ButtonEdge.End,
+                        ) { Text(stringResource(R.string.gate_log_in)) }
                     }
                 }
             },

@@ -8,14 +8,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.GenerationFirstLesson
+import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.data.withRead
-import com.zoonk.android.feature.onboarding.setup.refreshed
-import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.api.models.PathGoal
 
@@ -25,9 +22,10 @@ class WaitingGoal(
     val name: String,
     val kind: PathGoal.Kind,
     val wait: SetupWait,
+    val run: GenerationRun,
 )
 
-/** Read while the learner is on what shows it, again every few seconds until lesson 1 is ready; null for a goal not theirs. */
+/** Read while the learner is on what shows it, following its run until lesson 1 is ready; null for a goal not theirs. */
 sealed interface WaitingGoalRead {
     data object Loading : WaitingGoalRead
 
@@ -43,11 +41,10 @@ fun rememberWaitingGoal(
     app: AppContainer,
     goalId: String,
 ): WaitingGoalRead {
-    val resource = app.onboarding.onboardings[goalId]
-    val read by resource.collectShown()
+    val read by app.onboarding.onboardings[goalId].collectShown()
     val view = read.value
-    val first: GenerationFirstLesson? = null.withRead(view?.firstLesson, view?.generationId)
-    rememberPoll(active = view != null && first?.ready != true && first?.done != true) { resource.refreshed() }
+    val followed = rememberFollowedLessonOne(app.onboarding, goalId, view, GenerationKind.Placement)
+    val lessonOne = followed.lessonOne
     return when {
         view != null -> {
             WaitingGoalRead.Shown(
@@ -55,7 +52,8 @@ fun rememberWaitingGoal(
                     goalId,
                     view.goal.displayName,
                     view.goal.kind,
-                    setupWait(first, planReady = false, readingNotice = false, stop = null, tailor = false),
+                    setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, tailor = false),
+                    followed.run,
                 ),
             )
         }
@@ -79,6 +77,6 @@ fun WaitingGoalLesson(
     val opened = rememberSaveable { goal.wait.key }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(goal.name)
-        SetupStrip(goal.wait, goal.kind, GenerationRun(), arrives = goal.wait.key != opened)
+        SetupStrip(goal.wait, goal.kind, goal.run, arrives = goal.wait.key != opened)
     }
 }

@@ -40,9 +40,10 @@ import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.WaitLessons
 import com.zoonk.android.feature.wait.WaitStrip
-import com.zoonk.android.feature.wait.minutesLeft
 import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberMinutesLeft
 import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.startedAt
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationWait
@@ -304,7 +305,7 @@ private fun ColumnScope.FirstLessonWait(
                 else -> {
                     WaitStrip(
                         stringResource(R.string.wait_writing_lesson_one),
-                        minutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share),
+                        rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
                         share,
                         { GenerationWait(kind, run, onRetry = null, share = share) },
                     )
