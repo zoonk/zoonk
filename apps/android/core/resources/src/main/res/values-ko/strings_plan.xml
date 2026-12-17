@@ -210,7 +210,6 @@
   "plan_no_goal_description": "4f5656c7b4fc24c1399ebd8e2f61884eb06b326ce073a73f4b70bf23a6abdc1b",
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
-  "plan_nothing_planned_until_resume": "1e05571e0cb22cfbff285c94fad39f052e3ed27e5c722af8e81e59bf9e26bccd",
   "plan_options": "28ccaa73a83f60b4ca956808cf2d2c806638026d68f3789dc15d2b88baac8311",
   "plan_outside_not_ready": "a4858cb7683d5719b3c1157f73490fb248a48e5a6e02d3da7196299b5964bd98",
   "plan_outside_past_basics": "9fbdfa66fe326d4c802a9d674998f545b1bb72e99994433da5d63bf9b1fd186c",
@@ -246,8 +245,6 @@
   "plan_score_percent": "f375d3e5e4f46e2f168b5380677899195df22b84a0c40d878981d3242c7cca56",
   "plan_score_percent_range": "ba7368eee6be76b5ddc4cb0d665dea02479b270afe32f15d1fcd3a1808613b96",
   "plan_score_range": "10f490ea9650ce0084bab97225bf25d20fd6e733e44b8de6a62d13d0416e8ed2",
-  "plan_setup_left_description": "8946788741c29e94487e3a739aad2e3244a70cb6a04d688f8adb707010670104",
-  "plan_setup_left_title": "1e7bbd8b2fa4df4928ec35440d36374ad051319eaa6b8a378222460213f55d35",
   "plan_share": "6958a00eb6e10b9f94613ed1447c37c2dff962220916bb64047c65b1fdc185f7",
   "plan_sheet_done": "6490221ea6ad0fffe1a07b0369cfbfb113037fcac4189252d9a8b42c9449138f",
   "plan_short_mocks": "f3405158d333b521a2f5aeaf603143f672fef5beef4f1b17a0bdf56ed658e284",
@@ -266,7 +263,6 @@
   "plan_system_phone": "7e3b38a90abcfedcb41c48c409b38710bcdb4ddcd592e128ffcaffe4fe32deac",
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
-  "plan_this_goal_paused": "841758654d3ab7704f4b0cb4358fd19ea91de97226ad15c1a9dcea0efe2c0907",
   "plan_title": "b2d6a42a253d56aa842f92f1f96c3b482993936207146e933037c85e662aad1b",
   "plan_today": "b4d29b58b64bd293d20b1f08b7d8069f6907281115283305e8f3312735cdbc7d",
   "plan_tool_device": "360621849b6ce9911bdb55ce016a5050ea97118a6e7f358800ff4efc657ee776",
@@ -333,8 +329,6 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">%1$s쯤</string>
     <string name="plan_no_goal_description">배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요.</string>
-    <string name="plan_setup_left_title">몇 가지 질문에 답하면 계획이 준비돼요</string>
-    <string name="plan_setup_left_description">답변해 주시면 목표를 이룰 때까지의 레슨을 계획해 드려요.</string>
     <string name="plan_continue">계속하기</string>
     <string name="plan_building_eyebrow">%1$s · 계획을 만들고 있어요</string>
     <string name="plan_options">계획 옵션</string>
@@ -440,10 +434,6 @@
     <string name="plan_activity_listening">듣기</string>
     <string name="plan_activity_writing">쓰기</string>
     <string name="plan_activity_speaking">말하기</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">이 목표는 일시 중지됐어요</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">다시 시작할 때까지는 학습 일정이 잡히지 않아요.</string>
     <string name="plan_your_preparation">내 준비도</string>
     <string name="plan_your_progress">내 진도</string>
     <string name="plan_estimate_waits">예상 점수를 확인하려면 여러 과목의 모의고사 문제를 더 풀어 보세요.</string>
@@ -777,5 +767,7 @@
     <string name="plan_end_of_unit">이 단원 끝에</string>
     <string name="plan_end_of_plan">학습 계획 끝에</string>
     <string name="plan_lessons_added">학습 계획에 추가했어요</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
     <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>
