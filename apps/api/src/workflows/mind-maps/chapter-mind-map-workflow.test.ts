@@ -58,6 +58,34 @@ const slipMapCheck = {
   provenance: imageProvenance,
 };
 
+const drawnPicture = {
+  data: { image: TEST_IMAGE, mediaType: "image/webp" },
+  prompt: "",
+  provenance: imageProvenance,
+};
+
+type MapCheck = Awaited<ReturnType<typeof checkMindMapImage>>;
+
+/** Answers each check in turn and records the picture the map showed while it ran. */
+function answerChecks(chapterId: string, answers: (Error | MapCheck)[]): (string | null)[] {
+  const shown: (string | null)[] = [];
+
+  vi.mocked(checkMindMapImage).mockImplementation(async () => {
+    const row = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId } });
+    const answer = answers[shown.length];
+
+    shown.push(row.imageUrl);
+
+    if (!answer || answer instanceof Error) {
+      throw answer ?? new Error("Unexpected check");
+    }
+
+    return answer;
+  });
+
+  return shown;
+}
+
 function serveStoredPictures() {
   vi.stubGlobal(
     "fetch",
@@ -89,12 +117,7 @@ describe(chapterMindMapWorkflow, () => {
       userPrompt: "",
     });
 
-    vi.mocked(generateMindMapImage).mockResolvedValue({
-      data: { image: TEST_IMAGE, mediaType: "image/webp" },
-      prompt: "",
-      provenance: imageProvenance,
-    });
-
+    vi.mocked(generateMindMapImage).mockResolvedValue(drawnPicture);
     vi.mocked(checkMindMapImage).mockResolvedValue(passedMapCheck);
 
     serveStoredPictures();
@@ -373,18 +396,9 @@ describe(chapterMindMapWorkflow, () => {
     });
   });
 
-  it("draws the picture again when its check finds mistakes and replaces it", async () => {
+  it("draws the picture again when its check finds mistakes, and shows the redraw only once it passed", async () => {
     const chapter = await claimedChapter();
-    const shown: (string | null)[] = [];
-
-    vi.mocked(checkMindMapImage).mockImplementation(async () => {
-      const row = await prisma.chapterMindMap.findUniqueOrThrow({
-        where: { chapterId: chapter.id },
-      });
-
-      shown.push(row.imageUrl);
-      return shown.length === 1 ? failedMapCheck : passedMapCheck;
-    });
+    const shown = answerChecks(chapter.id, [failedMapCheck, passedMapCheck]);
 
     await expect(chapterMindMapWorkflow({ chapterId: chapter.id })).resolves.toStrictEqual({
       hasImage: true,
@@ -394,18 +408,37 @@ describe(chapterMindMapWorkflow, () => {
       corrections: failedMapCheck.data.problems,
     });
 
-    const [first, second] = shown;
+    const [first, duringSecondCheck] = shown;
+    const map = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } });
 
-    expect(second).not.toBe(first);
-
-    await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
-    ).resolves.toMatchObject({ imageUrl: second, status: "completed" });
+    expect(duringSecondCheck).toBe(first);
+    expect(map.imageUrl).not.toBe(first);
+    expect(map).toMatchObject({ imageCheckedAt: expect.any(Date), status: "completed" });
   });
 
-  it("draws the picture again for a single wrong word, and keeps a redraw that still has one", async () => {
+  it("replaces a picture that has one wrong word with a redraw that has none", async () => {
     const chapter = await claimedChapter();
-    vi.mocked(checkMindMapImage).mockResolvedValue(slipMapCheck);
+    const shown = answerChecks(chapter.id, [slipMapCheck, passedMapCheck]);
+
+    await chapterMindMapWorkflow({ chapterId: chapter.id });
+
+    expect(vi.mocked(generateMindMapImage).mock.calls[1]?.[0]).toMatchObject({
+      corrections: slipMapCheck.data.problems,
+    });
+
+    const map = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } });
+
+    expect(map.imageUrl).not.toBe(shown[0]);
+    expect(map).toMatchObject({ imageCheckedAt: expect.any(Date), status: "completed" });
+  });
+
+  it.each([
+    { name: "has as many wrong words", second: slipMapCheck },
+    { name: "fails its check", second: failedMapCheck },
+    { name: "can't be checked", second: new Error("check failed") },
+  ])("keeps a picture that passed when its redraw $name", async ({ second }) => {
+    const chapter = await claimedChapter();
+    const shown = answerChecks(chapter.id, [slipMapCheck, second]);
 
     await expect(chapterMindMapWorkflow({ chapterId: chapter.id })).resolves.toStrictEqual({
       hasImage: true,
@@ -413,15 +446,32 @@ describe(chapterMindMapWorkflow, () => {
 
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
-    expect(vi.mocked(generateMindMapImage).mock.calls[1]?.[0]).toMatchObject({
-      corrections: slipMapCheck.data.problems,
+    await expect(
+      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: expect.any(Date),
+      imageUrl: shown[0],
+      status: "completed",
+    });
+  });
+
+  it("keeps a picture that passed when its redraw can't be drawn", async () => {
+    const chapter = await claimedChapter();
+    const shown = answerChecks(chapter.id, [slipMapCheck]);
+
+    vi.mocked(generateMindMapImage)
+      .mockResolvedValueOnce(drawnPicture)
+      .mockRejectedValueOnce(new Error("draw failed"));
+
+    await expect(chapterMindMapWorkflow({ chapterId: chapter.id })).resolves.toStrictEqual({
+      hasImage: true,
     });
 
     await expect(
       prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
     ).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
-      imageUrl: expect.any(String),
+      imageUrl: shown[0],
       status: "completed",
     });
   });

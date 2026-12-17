@@ -2,8 +2,9 @@
 /**
  * Draws the example mind maps the public Mind maps page shows, once, through the same drawing and
  * word check production uses, from the fixed outlines in Main (never a learner's map). A picture
- * with any wrong or missing word is drawn again with the problems as corrections, as production
- * does; one that never passes is left out, and that language's page shows the outline instead.
+ * with any wrong or missing word is drawn again with the problems as corrections and kept only
+ * when it passes with fewer, as production does; a map whose pictures never pass is left out, and
+ * that language's page shows the outline instead.
  *
  * pnpm --filter evals exec tsx --conditions=react-server --env-file-if-exists=.env \
  *   --import ../../scripts/dev/register-core-imports.mts scripts/draw-marketing-mind-maps.ts [locale...]
@@ -39,6 +40,7 @@ async function draw({
 }) {
   let corrections: string[] = [];
   let picture: Picture = null;
+  let fewest = Number.POSITIVE_INFINITY;
 
   for (let attempt = 1; attempt <= TRIES; attempt += 1) {
     // oxlint-disable-next-line no-await-in-loop -- The next drawing needs this one's problems.
@@ -50,7 +52,9 @@ async function draw({
       structure,
     });
 
-    if (verdict.passed) {
+    const mistakes = verdict.unknown.length + verdict.missing.length;
+
+    if (verdict.passed && mistakes < fewest) {
       // oxlint-disable-next-line no-await-in-loop -- As above.
       const optimized = await optimizeImage({ image: data.image });
 
@@ -62,6 +66,7 @@ async function draw({
       // oxlint-disable-next-line no-await-in-loop -- As above.
       await writeFile(path.join(MAIN, "public", PUBLIC_FOLDER, name), optimized.data);
       picture = { height: SIDE, url: `/${PUBLIC_FOLDER}/${name}`, width: SIDE };
+      fewest = mistakes;
     }
 
     if (verdict.problems.length === 0) {

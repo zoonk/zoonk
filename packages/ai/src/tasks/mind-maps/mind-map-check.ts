@@ -14,13 +14,14 @@ import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
 
 /**
- * The mind-map-check eval (16 Dec 2026, 19 drawings with 48 known misspelled, extra or missing words
- * × 2 runs, at no reasoning): Gemini 4 Hydrogen reported 89 of 96 errors, flagged no right word and
- * passed or failed every picture rightly, at $9.85 per 1k and a p50 of 6 seconds. Gemini 3.8 Flash,
- * the reader before it, reported 71 and flagged 8 right words at $1.16; on the seven Polish and
- * Turkish drawings, whose mistakes are marks on letters ("Kazdą", "bül"), it reported 11 of 26 where
- * Hydrogen reported 22, and it let a drawing with four wrong words pass. GPT-6.1 Terra reported 59
- * of 96, Haiku 5.5 55, Luna 23, and Gemini 3.5 Flash Lite 74 with 18 right words flagged.
+ * The mind-map-check eval (16 Dec 2026, 19 drawings with 50 known misspelled, extra or missing words
+ * × 2 runs, at no reasoning): Gemini 4 Hydrogen reported 92 of 100 errors, flagged no right word and
+ * made production's call (keep, redraw or drop) rightly on 36 of 38 reads, at $9.85 per 1k and a p50
+ * of 6 seconds. Its two wrong calls read "Kazdą" as "Każdą", which no model caught. Gemini 3.8
+ * Flash, the reader before it, reported 73, flagged 8 right words and made 28 right calls at $1.16;
+ * on the seven Polish and Turkish drawings, whose mistakes are marks on letters, it reported 11 of
+ * 26 where Hydrogen reported 22, and it let a drawing with four wrong words pass. GPT-6.1 Terra
+ * reported 61 of 100, Haiku 5.5 56, Luna 23, and Gemini 3.5 Flash Lite 77 with 20 right words flagged.
  */
 const defaultModel = "google/gemini-4-hydrogen";
 const defaultReasoning: Reasoning = "none";
@@ -49,8 +50,11 @@ export type MindMapCheckParams = {
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
-  /** Whether someone is waiting for the check to see the picture. */
-  wait?: Extract<CallWait, "later" | "learner">;
+  /**
+   * `soon` when someone waits for the check to see the picture. Hydrogen was no faster on the
+   * priority tier (a p50 of 6.9 seconds against 6.2, at $0.019 against $0.010 a check, 16 Dec 2026).
+   */
+  wait?: Extract<CallWait, "later" | "soon">;
 };
 
 function quote(words: readonly string[]): string {

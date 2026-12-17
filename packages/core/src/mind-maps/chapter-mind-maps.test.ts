@@ -965,6 +965,7 @@ describe("chapter mind maps", () => {
       checkChapterMindMapImage({ analytics, chapterId: finished }),
     ).resolves.toStrictEqual({
       imageUrl: expect.stringContaining("mind-map.webp"),
+      mistakes: failed.data.unknown.length + failed.data.missing.length,
       passed: false,
       problems: failed.data.problems,
     });
@@ -1012,7 +1013,7 @@ describe("chapter mind maps", () => {
 
     await expect(
       checkChapterMindMapImage({ analytics, chapterId: finished }),
-    ).resolves.toStrictEqual({ imageUrl: null, passed: true, problems: [] });
+    ).resolves.toStrictEqual({ imageUrl: null, mistakes: 0, passed: true, problems: [] });
   });
 
   it("lets the learner ask again after a run failed or stopped", async () => {
