@@ -104,6 +104,7 @@ export function BuddyClient({
     goalId,
     isOfAnotherGoal: pages.isOfAnotherGoal,
     read: conversations,
+    readAt,
   });
 
   const reportConversation = useCallback(
