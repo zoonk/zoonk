@@ -4262,7 +4262,7 @@ msgstr "Chiedere a qualcuno di ripetere"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "cavarmela in {language} durante un viaggio"
+msgstr "cavarmela in {language} in viaggio"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
