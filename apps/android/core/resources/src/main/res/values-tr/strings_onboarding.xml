@@ -194,7 +194,6 @@
   "onboarding_reveal_choosing": "1fe8005381f6e3446a038f65f64ddf832e6924319712faf8227a3b873e6f0a53",
   "onboarding_reveal_getting_ready": "61efc92540d5a8e2298c5ff77daf85a5935fa6712e6df66eb27e6eb3fdb06434",
   "onboarding_reveal_no_sitting": "845771bad9af314ef4dfabe8d891a4aaa95809b31ebe9484b41866692de06f32",
-  "onboarding_reveal_phases": "4587c32456aa037173244995b9fa1ab8942afd8a7a070415f42ad6035d4e5662",
   "onboarding_reveal_reading_done_step": "d76cbd954d3835491fba120db2227212dcaf1bca1dd24c30534fd6d6da8c1333",
   "onboarding_reveal_reading_guide": "f8f2b02a80b6a79c7bb08c100f06cdf2eae0be92584efbeb787abbe5a61939ac",
   "onboarding_reveal_reading_last": "f151d60f01c899f22ce8f537497acfd03ae2d5bb352393cf3445e147c3f614e4",
@@ -553,7 +552,6 @@
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">1. derse başla</string>
     <string name="onboarding_reveal_save_note">Planını kaydet, bir dahaki gelişinde de burada olsun.</string>
-    <string name="onboarding_reveal_phases">Aşamalar</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$s için sınav tarihi yok</string>
     <string name="onboarding_intent_label">Materyalinle ne yapmak istediğin</string>

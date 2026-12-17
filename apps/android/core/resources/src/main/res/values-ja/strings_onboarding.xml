@@ -194,7 +194,6 @@
   "onboarding_reveal_choosing": "881c13b6b2eb12299976b33379ca4af5a264388b6f0d657d14c5880a95fecc41",
   "onboarding_reveal_getting_ready": "df1249a2257796161b80bde08a97ed5c374420d3cd932921afadc3830a2dc756",
   "onboarding_reveal_no_sitting": "78685708d962d460ca04327910f20dad18acbdf6596e619e495c5d7a7e59bd8a",
-  "onboarding_reveal_phases": "b374427a7abad062fedca9933688f806feccb6d9f772cdcb402f37970ad269fa",
   "onboarding_reveal_reading_done_step": "85cce691b6b830f42e1627535124445eaba77ffeecd849b8480f4a95d5352e55",
   "onboarding_reveal_reading_guide": "01eb6c56de610ecb8a9965e4c9c4346c06af4066ffc0b65cac5ae0c6de1ef4bc",
   "onboarding_reveal_reading_last": "3270bced0c8f91eb4a56b3d7a9a8608706d7e58896558b73528f1c9fbcaed678",
@@ -551,7 +550,6 @@
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">レッスン1を始める</string>
     <string name="onboarding_reveal_save_note">次回も使えるように、学習計画を保存しましょう。</string>
-    <string name="onboarding_reveal_phases">フェーズ</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$sに試験の予定はありません</string>
     <string name="onboarding_intent_label">資料を使ってやりたいこと</string>

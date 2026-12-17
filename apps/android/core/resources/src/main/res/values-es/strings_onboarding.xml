@@ -194,7 +194,6 @@
   "onboarding_reveal_choosing": "1d6f7046c491327ee902a185ca257e4827f533cee2eada554f2e237726f5ee04",
   "onboarding_reveal_getting_ready": "05f81b04bb6a64c5b9f41d635c43bbd7daeea36e755904d34ced39b90cf3c655",
   "onboarding_reveal_no_sitting": "77f157bb11ff78791a41e42cf0e589fba99932ff3731902657880a44a04be38e",
-  "onboarding_reveal_phases": "5dc62c4b86d89d342521c46411081ca0d8b0efc14e9c4fc3a69ec6afd2987ba2",
   "onboarding_reveal_reading_done_step": "f2bfd3dd68e1301ce0c6f8d9007adff10b5d7875b640d836f7f459c4f83e4c23",
   "onboarding_reveal_reading_guide": "34114a78473b11bce1db0356f136e033e905738af7ef0d6a517531a16eb14c36",
   "onboarding_reveal_reading_last": "25c53a33cdce6cee84dcd47189f5cf861d5c39342d76f6f997776ce241f24e80",
@@ -555,7 +554,6 @@
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Empezar la lección 1</string>
     <string name="onboarding_reveal_save_note">Guarda tu plan para tenerlo aquí la próxima vez.</string>
-    <string name="onboarding_reveal_phases">Fases</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">No hay fecha de examen en %1$s</string>
     <string name="onboarding_intent_label">Lo que quieres hacer con tu material</string>

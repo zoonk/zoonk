@@ -194,7 +194,6 @@
   "onboarding_reveal_choosing": "cb5fa39deb72847b4ecdb9734fd17fb311dd3c0cc1ba6e3fdb55f6903096f6b1",
   "onboarding_reveal_getting_ready": "7d4fa8a5b940c430ca698b8ee4860bd48e69c61679b140f9efa3e4364e4c788e",
   "onboarding_reveal_no_sitting": "ad4bbd500f5419e0ddbe235976cf0e9483d1b2583c656f0c9381c7b2e790d4cf",
-  "onboarding_reveal_phases": "3edb323c5238710f117fb065c8aca45ab276c841d715b17994b88b34f2dc257e",
   "onboarding_reveal_reading_done_step": "71a6d17b1541f4c3f6285053743dd248847a8ae09ff1bf39801d4f5f805d62a0",
   "onboarding_reveal_reading_guide": "c459e356809fbe43f3f35aad91aee8056ce6995fe7af0c073a636d37e83b529d",
   "onboarding_reveal_reading_last": "4b7845f4ea9901705de94492fbcffa59cbed859013dbdfc4f9cbe61ee009c51d",
@@ -551,7 +550,6 @@
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">레슨 1 시작하기</string>
     <string name="onboarding_reveal_save_note">다음에도 볼 수 있게 계획을 저장해 두세요.</string>
-    <string name="onboarding_reveal_phases">단계</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$s에는 예정된 시험이 없어요</string>
     <string name="onboarding_intent_label">자료로 하고 싶은 일</string>
