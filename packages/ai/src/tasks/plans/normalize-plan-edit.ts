@@ -70,6 +70,8 @@ type RawChange = {
 export type PlanEditContext = {
   examStrategyOffered?: boolean;
   lesson?: DeepeningLesson;
+  /** How many more lessons, when the caller already has the learner's number. */
+  lessons?: number | null;
   openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
@@ -228,7 +230,11 @@ function toOperation({
     case "deepenTopic":
     case "reviseDeepening":
       return toDeepenOperation({
-        change: { ...change, revise: change.kind === "reviseDeepening" },
+        change: {
+          ...change,
+          lessons: context.lessons ?? change.lessons,
+          revise: change.kind === "reviseDeepening",
+        },
         context,
       });
     case "addTopics":

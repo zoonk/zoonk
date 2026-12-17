@@ -205,6 +205,7 @@ export async function interpretPlanWords({
   context,
   kind,
   lesson,
+  lessons,
   open,
   text,
 }: {
@@ -212,6 +213,8 @@ export async function interpretPlanWords({
   /** The one kind the words are for. */
   kind: PlanEditKind;
   lesson?: PlanEditLesson;
+  /** How many more lessons the learner asked for, when they said. */
+  lessons?: number | null;
   open?: OpenDeepening;
   text: string;
 }) {
@@ -229,6 +232,7 @@ export async function interpretPlanWords({
     examStrategyOffered: examStrategy !== undefined,
     ...toPlanEditInput({ context, headings, lesson, open }),
     kind,
+    lessons,
     memory,
     request: text,
   });

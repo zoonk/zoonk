@@ -138,6 +138,7 @@ async function resolveWords({
     context,
     kind: request.kind,
     lesson,
+    lessons: request.lessons,
     open,
     text,
   });

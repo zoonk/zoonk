@@ -114,6 +114,7 @@ export type PlanEditParams = PlanEditInput & {
    * be another, so a request is never read as a change nobody asked for.
    */
   kind?: PlanEditKind;
+  lessons?: number | null;
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
