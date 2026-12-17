@@ -197,37 +197,30 @@ async function CertificateDocument({ params }: Props) {
   return (
     <PublicPage
       className="flex flex-col"
-      closing={
-        sells && (
-          <ClientMessagesProvider scope="goal">
-            <CertificateClosing facts={read?.facts} />
-          </ClientMessagesProvider>
-        )
-      }
+      closing={sells && <CertificateClosing facts={read?.facts} />}
       ownStart={sells}
     >
       {sells && <PageStartPassed />}
-      <ClientMessagesProvider scope="learn">
-        <MainLearnProvider>
-          <CertificateBody read={read} />
-        </MainLearnProvider>
-      </ClientMessagesProvider>
+      <MainLearnProvider>
+        <CertificateBody read={read} />
+      </MainLearnProvider>
     </PublicPage>
   );
 }
 
+/** Its client parts, the closing's included, share the app's catalogs, as the course pages do. */
 export default function CertificatePage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PublicPage className="flex flex-col" ownStart>
-          <ClientMessagesProvider scope="learn">
+    <ClientMessagesProvider scope="learn">
+      <Suspense
+        fallback={
+          <PublicPage className="flex flex-col" ownStart>
             <CertificateSkeleton />
-          </ClientMessagesProvider>
-        </PublicPage>
-      }
-    >
-      <CertificateDocument {...props} />
-    </Suspense>
+          </PublicPage>
+        }
+      >
+        <CertificateDocument {...props} />
+      </Suspense>
+    </ClientMessagesProvider>
   );
 }
