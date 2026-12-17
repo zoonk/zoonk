@@ -65,7 +65,6 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
-import com.zoonk.android.feature.search.SearchAction
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.EmptyState
@@ -134,7 +133,6 @@ fun CatalogScreen(
     PageScaffold(
         onBack = { navigator.back() },
         title = { Text(title ?: stringResource(R.string.catalog_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        actions = { SearchAction() },
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = isRefreshing,

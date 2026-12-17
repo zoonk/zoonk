@@ -10,11 +10,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExpandedDockedSearchBar
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,22 +24,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarScrollBehavior
-import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,7 +51,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.MutationResult
@@ -79,7 +77,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -87,7 +85,7 @@ import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
-import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ExamMockSummary
 import kotlinx.coroutines.CoroutineScope
@@ -97,85 +95,52 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * Main's command palette (DECISIONS #4): a Material `SearchBar` under the tab roots' top app bar,
- * docked where the window has the room and full screen elsewhere. Ctrl+K opens it while it shows;
- * [SearchHost] opens search elsewhere.
+ * Main's "Search or ask…" box at the top of its sidebar: on a window wide enough for the drawer, a
+ * Material `SearchBar` heads it, and the one search ([SearchHost]) opens docked under it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TabSearchBar(
-    app: AppContainer,
-    navigator: AppNavigator,
-    modifier: Modifier = Modifier,
-) {
-    val state = rememberSearchBarState()
-    val docked = isSearchDocked()
-    val host = LocalAppSearch.current
+fun DrawerSearchBar(modifier: Modifier = Modifier) {
+    val search = LocalAppSearch.current ?: return
 
-    DisposableEffect(host, state) {
-        host?.tabBar = state
-        onDispose { if (host?.tabBar === state) host.tabBar = null }
+    DisposableEffect(search) {
+        search.anchored = true
+        onDispose { search.anchored = false }
     }
 
-    SearchPanel(app, navigator, state, docked) { inputField ->
-        // Docked results open at the bar's width, so a wide window's bar keeps Material's docked width.
-        val width = Modifier.fillMaxWidth()
-        BeforeFold { beforeFold ->
-            SearchBar(
-                state = state,
-                inputField = inputField,
-                shape =
-                    androidx.compose.foundation.shape
-                        .RoundedCornerShape(com.zoonk.android.ui.theme.ZoonkRadius.xl),
-                modifier = modifier.then(beforeFold).then(width).padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            )
-        }
-    }
-}
-
-/** Phones' bar scrolls away with the page and back on the way up (Material's enter-always); a docked bar stays. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun rememberTabSearchScroll(): SearchBarScrollBehavior? {
-    val behavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
-    return behavior.takeUnless { isSearchDocked() }
-}
-
-/** A landscape phone is wide but short: the keyboard would cover a docked panel. */
-@Composable
-private fun isSearchDocked(): Boolean {
-    val sizeClass = windowAdaptiveInfo().windowSizeClass
-    return sizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) &&
-        sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+    SearchBar(
+        state = search.state,
+        inputField = { SearchField(search, onSearch = {}) },
+        shape = RoundedCornerShape(ZoonkRadius.xl),
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 /**
- * Search itself: the field, what it finds and what a result does. [collapsed] draws the bar it
- * opens from, if any; without one it opens full screen. What the app already has filters as the
- * learner types; only the catalog is searched on the server.
+ * Search itself: what it finds and what a result does. It opens docked under the drawer's field
+ * while the drawer shows it, and full screen elsewhere, so a window that changes size mid-search
+ * keeps the same search. What the app already has filters as the learner types; only the catalog
+ * is searched on the server.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchPanel(
     app: AppContainer,
     navigator: AppNavigator,
-    state: SearchBarState,
-    docked: Boolean,
-    collapsed: @Composable (inputField: @Composable () -> Unit) -> Unit = {},
+    search: AppSearch,
 ) {
-    val text = rememberTextFieldState()
-    val scope = rememberCoroutineScope()
+    val state = search.state
+    val text = search.text
     val switching = viewModel(key = "search-goal-switch") { SearchGoalSwitch(app.scope, app::switchGoal) }
-    val search = viewModel { SearchViewModel(app.goalStops) }
+    val stops = viewModel { SearchViewModel(app.goalStops) }
     val expanded = state.currentValue == SearchBarValue.Expanded
     val sendFeedback = rememberSendFeedback(app, "command-palette")
 
     // Back, a tap outside a docked panel and an opened result all end a search the same way.
     LaunchedEffect(expanded) { if (!expanded) text.clearText() }
 
-    val close: () -> Unit = { scope.launch { state.animateToCollapsed() } }
     val act: (SearchAction) -> Unit = { action ->
-        close()
+        search.close()
         when (action) {
             is SearchAction.Open -> {
                 navigator.open(action.route)
@@ -205,16 +170,18 @@ internal fun SearchPanel(
             }
 
             is SearchAction.Continue -> {
-                search.continueStop(action.stop)
+                stops.continueStop(action.stop)
             }
         }
     }
 
-    VisitOf(switching.visit)
+    // Search asks for the page under it, so leaving that page (another tab, back, a page opened) ends what it asked.
+    key(navigator.currentRoute) {
+        VisitOf(switching.visit)
+        VisitOf(stops.visit)
+    }
     ActOn(switching.failed) { app.snackbars.show(R.string.goal_switcher_failed) }
-
-    VisitOf(search.visit)
-    ActOn(search.continued) { continued ->
+    ActOn(stops.continued) { continued ->
         when (continued) {
             is Continued.Open -> if (continued.route == null) navigator.showRoot(AppTab.Today) else navigator.open(continued.route)
             Continued.Failed -> app.snackbars.show(R.string.search_continue_failed)
@@ -230,42 +197,17 @@ internal fun SearchPanel(
             ?.takeIf { text.text.isNotBlank() }
     val enterOpens by rememberUpdatedState(first)
 
-    val inputField =
-        @Composable {
-            SearchBarDefaults.InputField(
-                textFieldState = text,
-                searchBarState = state,
-                onSearch = { enterOpens?.let { act(it.action) } },
-                placeholder = { Text(stringResource(R.string.search_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = {
-                    if (expanded) {
-                        IconButton(onClick = close, modifier = Modifier.offset(x = -FIELD_ICON_PULL)) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.search_close))
-                        }
-                    } else {
-                        Icon(painterResource(R.drawable.ic_search), contentDescription = null)
-                    }
-                },
-                trailingIcon = {
-                    if (expanded && text.text.isNotEmpty()) {
-                        IconButton(onClick = { text.clearText() }, modifier = Modifier.offset(x = FIELD_ICON_PULL)) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
-                        }
-                    }
-                },
-            )
-        }
-
-    collapsed(inputField)
+    val inputField = @Composable { SearchField(search, onSearch = { enterOpens?.let { act(it.action) } }) }
 
     val results =
         @Composable { shown: List<SearchGroup>, modifier: Modifier ->
             SearchResults(shown, highlighted = first, onOpen = { act(it.action) }, modifier)
         }
 
-    if (docked) {
+    if (search.anchored) {
         ExpandedDockedSearchBar(state = state, inputField = inputField) { results(groups, Modifier) }
     } else {
+        HeightOnlyBar(state)
         ExpandedFullScreenSearchBar(
             state = state,
             inputField = { BeforeFold { beforeFold -> Box(beforeFold.fillMaxWidth(), propagateMinConstraints = true) { inputField() } } },
@@ -274,6 +216,40 @@ internal fun SearchPanel(
             SearchSpread(groups, searching = text.text.isNotBlank(), results)
         }
     }
+}
+
+/** The field search opens from and types in: the drawer's and the open search's are the same field. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchField(
+    search: AppSearch,
+    onSearch: () -> Unit,
+) {
+    val text = search.text
+    val expanded = search.state.currentValue == SearchBarValue.Expanded
+
+    SearchBarDefaults.InputField(
+        textFieldState = text,
+        searchBarState = search.state,
+        onSearch = { onSearch() },
+        placeholder = { Text(stringResource(R.string.search_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = {
+            if (expanded) {
+                IconButton(onClick = search::close, modifier = Modifier.offset(x = -FIELD_ICON_PULL)) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.search_close))
+                }
+            } else {
+                Icon(painterResource(R.drawable.ic_search), contentDescription = null)
+            }
+        },
+        trailingIcon = {
+            if (expanded && text.text.isNotEmpty()) {
+                IconButton(onClick = { text.clearText() }, modifier = Modifier.offset(x = FIELD_ICON_PULL)) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
+                }
+            }
+        },
+    )
 }
 
 /** Full-screen results keep to the page before a book's fold, or spread across both pages where each has room ([spreadGroups]). */
@@ -464,7 +440,13 @@ private fun SearchResults(
                             ) {
                                 MarkIcon(item.icon)
                             } else {
-                                Buddy(face.look(), Modifier.size(FACE_SIZE * glyphScale()), crop = BuddyCrop.Face)
+                                Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) {
+                                    Buddy(
+                                        face.look(),
+                                        Modifier.wrapContentSize(unbounded = true).size(rowMarkSize() * FACE_SCALE),
+                                        crop = BuddyCrop.Face,
+                                    )
+                                }
                             }
                         },
                         supporting =
@@ -480,12 +462,11 @@ private fun SearchResults(
     }
 }
 
-/** The buddy's face as large as a row's symbol, as main's palette draws it. */
-private val FACE_SIZE = 24.dp
+/** The buddy's face a little larger than a row's symbol, in the symbol's place, as main's palette draws it. */
+private const val FACE_SCALE = 1.25f
 
 private const val QUERY_SETTLE_MS = 250L
 private const val MIN_SERVER_QUERY = 2
-private val DOCKED_WIDTH = 560.dp
 
 /** Material's field sets its back arrow and clear button 4dp inside the edges the results' marks and dividers keep. */
 private val FIELD_ICON_PULL = 4.dp
