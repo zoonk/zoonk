@@ -1,16 +1,19 @@
 package com.zoonk.android.feature.mock.runner
 
 import com.zoonk.android.data.ApiClients
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.questions.Answer
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import java.util.concurrent.TimeUnit
@@ -64,6 +67,16 @@ class MockRunApiTest {
             server.enqueue(error(409, "SECTION_TIME_UP"))
 
             assertEquals(SaveOutcome.Refused, api.save(ana, RUN_BLOCK, MockDraft(ITEM_ONE, Answer.Choice(1))))
+        }
+
+    @Test
+    fun anAnswerTheServerCouldntFindStaysToBeSentAgain() =
+        runTest {
+            server.enqueue(error(404, "NOT_FOUND"))
+
+            assertThrows(ApiException::class.java) {
+                runBlocking { api.save(ana, RUN_BLOCK, MockDraft(ITEM_ONE, Answer.Choice(1))) }
+            }
         }
 
     @Test
