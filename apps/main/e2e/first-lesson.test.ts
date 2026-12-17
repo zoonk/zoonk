@@ -251,36 +251,86 @@ async function failFirstReads({
   });
 }
 
-for (const { answered, place } of [
-  { answered: [], place: "a question, the plan already built" },
-  { answered: ALL_ANSWERED, place: "the plan's wait" },
-]) {
-  test(`lesson 1 that got ready while its reads failed is offered after Reconnect on ${place}`, async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const { events, finishLesson, goal, lesson } = await createWaitingGoal({
-      answered,
-      page,
-      userId: noProgressUser.id,
-    });
-
-    await mapGoalSkills({ goalId: goal.id });
-    await failFirstReads({ events, goalId: goal.id, page });
-    await page.goto(`/start/${goal.id}`);
-
-    const reconnect = page.getByRole("button", { exact: true, name: "Reconnect" });
-
-    await expect(reconnect).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
-
-    await finishLesson();
-    await reconnect.click();
-
-    await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
-
-    await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+test("lesson 1 that got ready while its reads failed is offered after Reconnect on a question, the plan already built", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, finishLesson, goal, lesson } = await createWaitingGoal({
+    page,
+    userId: noProgressUser.id,
   });
-}
+
+  await mapGoalSkills({ goalId: goal.id });
+  await failFirstReads({ events, goalId: goal.id, page });
+  await page.goto(`/start/${goal.id}`);
+
+  const reconnect = page.getByRole("button", { exact: true, name: "Reconnect" });
+
+  await expect(reconnect).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await finishLesson();
+  await reconnect.click();
+
+  await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+test("lesson 1 that got ready while its reads failed is offered after Reconnect on the plan's wait", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, finishLesson, goal, lesson } = await createWaitingGoal({
+    answered: ALL_ANSWERED,
+    page,
+    userId: noProgressUser.id,
+  });
+
+  // The plan's own reads run before the stream ends; lesson 1's start once it has.
+  const planReads = new Set<string>();
+  let streamOver = false;
+  let failedReads = 0;
+
+  await page.route(`**/start/${goal.id}`, async (route) => {
+    const action = route.request().headers()["next-action"];
+
+    if (action && !streamOver) {
+      planReads.add(action);
+    }
+
+    if (action && streamOver && !planReads.has(action) && failedReads < 3) {
+      failedReads += 1;
+      await route.abort();
+      return;
+    }
+
+    await route.continue();
+  });
+
+  await page.goto(`/start/${goal.id}`);
+  await expect.poll(() => planReads.size).toBeGreaterThan(0);
+
+  streamOver = true;
+
+  events.push(
+    { status: "completed", step: "createPlan" },
+    { status: "completed", step: "goalReady" },
+  );
+
+  await mapGoalSkills({ goalId: goal.id });
+
+  const reconnect = page.getByRole("button", { exact: true, name: "Reconnect" });
+
+  await expect(reconnect).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+  expect(failedReads).toBe(3);
+
+  await finishLesson();
+  await reconnect.click();
+
+  await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
 
 test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({
   noProgressUser,
