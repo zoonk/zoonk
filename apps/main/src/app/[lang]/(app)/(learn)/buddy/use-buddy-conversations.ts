@@ -122,7 +122,8 @@ function useNamedConversation({
  * A blank one's id is retired the moment its first question is sent, and the page that sent it
  * keeps showing it until the learner goes elsewhere, however late its save and the router's take on
  * its address come. While that first question is on its way it's the newest one, and if the server
- * saves nothing it becomes the blank one again, so a new conversation finds the question to retry. Ids are made outside the updates, so an update React
+ * saves nothing it becomes the blank one again, so a new conversation finds the question to retry,
+ * unless the learner is already writing in a blank one. Ids are made outside the updates, so an update React
  * applies again keeps them.
  */
 function useBlankConversation() {
@@ -157,7 +158,7 @@ function useBlankConversation() {
     }
   };
 
-  const questionRejected = ({ conversationId }: { conversationId: string }) =>
+  const restoreRejected = ({ conversationId }: { conversationId: string }) =>
     setState((current) =>
       current.pending === conversationId
         ? { ...current, blankId: conversationId, pending: null }
@@ -179,7 +180,7 @@ function useBlankConversation() {
     setState((current) => ({ ...current, blankId: next }));
   };
 
-  return { ...state, forget, noteConversation, noteSaved, questionRejected, startAnother };
+  return { ...state, forget, noteConversation, noteSaved, restoreRejected, startAnother };
 }
 
 function newestAsked({ asked, readAt }: { asked: readonly BuddyConversation[]; readAt: number }) {
@@ -232,7 +233,7 @@ export function useBuddyConversations({
     noteConversation,
     noteSaved,
     pending,
-    questionRejected,
+    restoreRejected,
     sent,
     startAnother,
   } = useBlankConversation();
@@ -286,6 +287,12 @@ export function useBuddyConversations({
 
     if (conversationId === sent && BLANK_PAGE.test(globalThis.location.pathname)) {
       nameConversationInUrl(conversationId);
+    }
+  };
+
+  const questionRejected = (rejected: { conversationId: string }) => {
+    if (!open.blank) {
+      restoreRejected(rejected);
     }
   };
 
