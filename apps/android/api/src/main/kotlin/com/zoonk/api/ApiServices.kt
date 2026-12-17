@@ -9,7 +9,7 @@ import com.zoonk.api.apis.CoursesApi
 import com.zoonk.api.apis.ExamsApi
 import com.zoonk.api.apis.FeedbackApi
 import com.zoonk.api.apis.FilesApi
-import com.zoonk.api.apis.GoalSetsApi
+import com.zoonk.api.apis.GoalPathApi
 import com.zoonk.api.apis.GoalsApi
 import com.zoonk.api.apis.HealthApi
 import com.zoonk.api.apis.LanguageApi
@@ -67,7 +67,7 @@ class ApiServices(
             .addConverterFactory(NullBody)
             .addConverterFactory(SerialNames)
             .addConverterFactory(FormFields)
-            .addConverterFactory(GoalSetBodies)
+            .addConverterFactory(GoalPathBodies)
             .addConverterFactory(ContentWritingBodies)
             .addConverterFactory(JsonBodies)
             .build()
@@ -81,7 +81,7 @@ class ApiServices(
     val exams: ExamsApi by lazy { retrofit.create() }
     val feedback: FeedbackApi by lazy { retrofit.create() }
     val files: FilesApi by lazy { retrofit.create() }
-    val goalSets: GoalSetsApi by lazy { retrofit.create() }
+    val goalPath: GoalPathApi by lazy { retrofit.create() }
     val goals: GoalsApi by lazy { retrofit.create() }
     val health: HealthApi by lazy { retrofit.create() }
     val language: LanguageApi by lazy { retrofit.create() }
@@ -164,7 +164,7 @@ class StopWritingAnswer(
  * Starting a stop and preparing what's next declare only their `200`: a stop whose content is being written arrives as a
  * [StopWritingAnswer], and an ask that started a run as what's next reads from then on.
  */
-private object GoalSetBodies : Converter.Factory() {
+private object GoalPathBodies : Converter.Factory() {
     override fun responseBodyConverter(
         type: Type,
         annotations: Array<out Annotation>,
@@ -178,7 +178,7 @@ private object GoalSetBodies : Converter.Factory() {
             val text = source.readUtf8()
             if (type == GoalNext::class.java && text.namesRun()) {
                 return@Converter GoalNext.GoalNextPreparingValue(
-                    GoalNextPreparing(datedMock = null, status = GoalNextPreparing.Status.PREPARING, writing = true),
+                    GoalNextPreparing(datedMock = null, stage = null, status = GoalNextPreparing.Status.PREPARING, writing = true),
                 )
             }
             if (type == GoalStopStart::class.java && text.namesRun()) throw StopWritingAnswer(ApiJson.decodeFromString(text))

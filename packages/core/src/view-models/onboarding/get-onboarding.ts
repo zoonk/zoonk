@@ -192,7 +192,6 @@ export async function getPathOnboarding({
       goals: [goal],
       readRecentCountries,
       readScripts: readReadingScripts,
-      readSubscription: readActiveSubscription,
     }),
   ]);
 

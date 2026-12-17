@@ -1,10 +1,10 @@
-import { type NextLevelOffer } from "../../sets/set-contract";
+import { type NextLevelOffer } from "../../goals/next-level-offer-contract";
 import { type CompletionStory, type StoryBeat } from "../completion-story-contract";
-import { type FinishedSet } from "../story-facts";
+import { type StoryFacts } from "../story-facts";
 
 const BEAT_ORDER: Readonly<Record<StoryBeat["kind"], number>> = {
+  block: 7,
   certificate: 6,
-  chapter: 7,
   done: 0,
   duelOutcome: 0,
   energy: 3,
@@ -12,7 +12,7 @@ const BEAT_ORDER: Readonly<Record<StoryBeat["kind"], number>> = {
   milestone: 5,
   missions: 4,
   nextLevel: 9,
-  setDone: 8,
+  stageWon: 8,
   week: 1,
 };
 
@@ -23,32 +23,31 @@ export function inStoryOrder(beats: readonly (StoryBeat | null | undefined)[]): 
     .toSorted((first, second) => BEAT_ORDER[first.kind] - BEAT_ORDER[second.kind]);
 }
 
-export function getSetBeats({
+/** What a finish ended: its stage, or else its block, then where a finished goal goes on. */
+export function getEndingBeats({
   completionId,
-  finishedSet,
+  facts: { finishedBlock, stageWon },
   offer,
 }: {
   completionId: string;
-  finishedSet?: FinishedSet;
+  facts: Pick<StoryFacts, "finishedBlock" | "stageWon">;
   offer?: NextLevelOffer | null;
 }): StoryBeat[] {
   return [
-    ...(finishedSet
-      ? [{ ...finishedSet, id: `setDone:${finishedSet.setId}`, kind: "setDone" as const }]
-      : []),
-    ...(offer ? [{ id: `nextLevel:${completionId}`, kind: "nextLevel" as const, offer }] : []),
-  ];
+    stageWon ?? finishedBlock,
+    offer && { id: `nextLevel:${completionId}`, kind: "nextLevel" as const, offer },
+  ].filter((beat) => beat !== undefined && beat !== null);
 }
 
-/** A skip that finished its set plays what the set earned, with nothing done of its own to open on. */
+/** A skip that ended its block plays what the block earned, with nothing done of its own to open on. */
 export function buildSkipStory({
-  finishedSet,
+  completionId,
+  facts,
   offer,
 }: {
-  finishedSet: FinishedSet;
+  completionId: string;
+  facts: Pick<StoryFacts, "finishedBlock">;
   offer?: NextLevelOffer | null;
 }): CompletionStory {
-  const completionId = finishedSet.setId;
-
-  return { beats: getSetBeats({ completionId, finishedSet, offer }), completionId, version: 1 };
+  return { beats: getEndingBeats({ completionId, facts, offer }), completionId, version: 1 };
 }

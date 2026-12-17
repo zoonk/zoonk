@@ -29,7 +29,7 @@ export const studyBlockQuestionSchema = z.object({
     .nullable()
     .meta({
       description:
-        "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
+        "The capsule this question belongs to. `wordMeanings` is a question made of the learner's own words and sentences, in their Review or a language practice. Null outside a capsule.",
     }),
   citation: itemCitationSchema.meta({
     description: "The passage it quotes, such as an article of law, with its dated source",
@@ -50,7 +50,7 @@ export const studyBlockQuestionSchema = z.object({
   image: questionImageSchema,
   itemId: idSchema.meta({
     description:
-      "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports.",
+      "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports.",
   }),
   key: z
     .array(z.int().nonnegative())

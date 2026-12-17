@@ -1,81 +1,78 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import {
-  getSpeakingLevel,
-  isConversationGoal,
-} from "../../language/conversations/_utils/conversation-goal";
+import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
-import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { type PathItem } from "../path/path-item";
 import { type PlanUnitCallView } from "../plan-view-contract";
-import { type PlanReadItem } from "./plan-read-projection";
-import { readUnitCallFact } from "./unit-call-fact";
 
 export async function readPlanUnitCalls({
+  calls,
   goal,
   items,
-  session,
 }: {
+  calls: boolean;
   goal: Goal;
-  items: readonly Pick<PlanReadItem, "chapterId" | "facts" | "id" | "kind" | "phase" | "status">[];
-  session: StudySessionRow | null;
-}) {
+  items: readonly PathItem[];
+}): Promise<Map<string, PlanUnitCallView>> {
   const { targetLanguage, userId } = goal;
-  const views = new Map<string, Omit<PlanUnitCallView, "locked">>();
 
-  if (!targetLanguage || !isConversationGoal(goal)) {
-    return views;
-  }
+  const closers = items.flatMap((item) => {
+    const { chapterId, facts } = item;
 
-  const calls = items.flatMap((item) => {
-    const fact = item.kind === "checkpoint" && readUnitCallFact(item.facts);
-    return item.chapterId && fact ? [{ chapterId: item.chapterId, fact, item }] : [];
+    return calls && item.kind === "checkpoint" && chapterId && facts?.unitCall
+      ? [{ chapterId, item, minutes: facts.unitCall.minutes }]
+      : [];
   });
 
-  if (calls.length === 0) {
-    return views;
+  if (!targetLanguage || closers.length === 0) {
+    return new Map();
   }
 
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
 
-  const scenarios = await prisma.conversationScenario.findMany({
-    select: { chapterId: true, content: true },
-    where: {
-      chapterId: { in: calls.map(({ chapterId }) => chapterId) },
-      level,
-      targetRegion: getScenarioRegion(goal),
-    },
-  });
+  const [scenarios, blocks] = await Promise.all([
+    prisma.conversationScenario.findMany({
+      select: { chapterId: true, content: true },
+      where: {
+        chapterId: { in: closers.map(({ chapterId }) => chapterId) },
+        level,
+        targetRegion: getScenarioRegion(goal),
+      },
+    }),
+    prisma.studySessionBlock.findMany({
+      orderBy: { createdAt: "asc" },
+      where: { kind: "checkpoint", session: { goalId: goal.id }, status: "active" },
+    }),
+  ]);
 
-  const scenariosByChapter = new Map(
+  const byChapter = new Map(
     scenarios.map(({ chapterId, content }) => [
       chapterId,
       conversationScenarioSchema.safeParse(content).data,
     ]),
   );
 
-  const byPlanItem = new Map(
-    session?.blocks.map((block) => [readBlockPayload(block).planItemId, block]),
+  const byItem = new Map(blocks.map((block) => [readBlockPayload(block).planItemId, block]));
+
+  return new Map(
+    closers.map(({ chapterId, item, minutes }) => {
+      const saved = byItem.get(item.id);
+      const frozen = saved && readBlockPayload(saved).checkpoint?.unitCall;
+      const scenario = byChapter.get(chapterId);
+
+      return [
+        item.key,
+        {
+          ...(saved && { block: { blockId: saved.id, sessionId: saved.sessionId } }),
+          characterName: frozen?.characterName ?? scenario?.character.name,
+          minutes,
+          planItemId: item.id,
+          scenarioTitle: frozen?.scenarioTitle ?? scenario?.title,
+          state: item.status === "testedOut" ? "done" : item.status,
+        },
+      ];
+    }),
   );
-
-  for (const { chapterId, fact, item } of calls) {
-    const saved = byPlanItem.get(item.id);
-    const frozen = saved && readBlockPayload(saved).checkpoint?.unitCall;
-    const scenario = scenariosByChapter.get(chapterId);
-
-    const block =
-      saved?.status === "active" ? { blockId: saved.id, sessionId: saved.sessionId } : undefined;
-
-    views.set(`${item.phase}:${chapterId}`, {
-      ...(block && { block }),
-      characterName: frozen?.characterName ?? scenario?.character.name,
-      minutes: fact.minutes,
-      planItemId: item.id,
-      scenarioTitle: frozen?.scenarioTitle ?? scenario?.title,
-      state: item.status === "testedOut" ? "done" : item.status,
-    });
-  }
-
-  return views;
 }

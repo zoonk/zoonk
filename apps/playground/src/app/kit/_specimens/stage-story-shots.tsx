@@ -19,12 +19,12 @@ const WEEK = readBeat("first-lesson-of-the-day", "week");
 const DUEL_ANSWER_POINTS = 36;
 
 const DUEL_WON: DuelShowdownFacts = {
-  answered: DUEL_SIZES.phase.questions,
+  answered: DUEL_SIZES.stage.questions,
   badge: true,
-  brainPower: DUEL_SIZES.phase.brainPower + DUEL_ANSWER_POINTS,
-  correct: 8,
+  brainPower: DUEL_SIZES.stage.brainPower + DUEL_ANSWER_POINTS,
+  correct: 6,
   outcome: "won",
-  passMark: DUEL_SIZES.phase.passMark,
+  passMark: DUEL_SIZES.stage.passMark,
   rematch: null,
 };
 
@@ -32,9 +32,9 @@ const DUEL_LOST: DuelShowdownFacts = {
   ...DUEL_WON,
   badge: false,
   brainPower: 0,
-  correct: 5,
+  correct: 3,
   outcome: "lost",
-  rematch: { href: "/kit", title: "Rematch" },
+  rematch: { href: "/kit", later: "/kit", title: "Rematch" },
 };
 
 export function getStoryShots(arrives: boolean): Record<string, StageShot> {

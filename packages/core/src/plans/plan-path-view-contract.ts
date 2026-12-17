@@ -3,6 +3,7 @@ import { z } from "zod";
 import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
 import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { pathOperationSchema } from "./path-plan-contract";
+import { pathCloserSchema, pathStageSchema } from "./path-stage-contract";
 import { pathEffectSchema } from "./path/path-effect-contract";
 import { BASE_CHOICES } from "./path/plan-state";
 import { planProductCourseSchema } from "./plan-course-contract";
@@ -20,7 +21,6 @@ const unitCallSchema = z
       .nullable()
       .meta({ description: "The study block holding this call while it's under way" }),
     characterName: z.string().nullable(),
-    locked: z.boolean().meta({ description: "Starting it requires Plus" }),
     minutes: z.int().positive().meta({ description: "Minutes the call lasts" }),
     planItemId: uuidSchema().nullable(),
     scenarioTitle: z.string().nullable(),
@@ -35,21 +35,30 @@ const chapterSchema = z
       .nullable()
       .meta({
         description:
-          "The current chapter's lessons in order; `next` is the one that comes next. Null for every other chapter",
+          "The current chapter's lessons of this stage in order; `next` is the one that comes next. Null for every other chapter",
       }),
     chapterId: uuidSchema()
       .nullable()
       .meta({ description: "Null for topics whose lessons aren't outlined yet" }),
-    deeper: z
-      .boolean()
-      .meta({ description: "Its lessons go deeper into topics of an earlier phase" }),
+    closers: z
+      .array(pathCloserSchema)
+      .meta({
+        description:
+          "What closes its blocks in this stage, in path order, without the stage's own end",
+      }),
     far: z
       .boolean()
       .meta({
         description:
-          "Its lessons aren't outlined, and come after the sets the plan outlines ahead. `skillId` then names the topic",
+          "Its lessons aren't outlined, and come after the blocks the plan outlines ahead. `skillId` then names the topic",
       }),
-    lessonsDone: countSchema.meta({ description: "Studied or known" }),
+    key: z
+      .string()
+      .meta({
+        description:
+          "Unique in the plan: a chapter whose lessons sit in two stages is listed in both",
+      }),
+    lessonsDone: countSchema.meta({ description: "Of this stage, studied or known" }),
     lessonsKnown: countSchema
       .optional()
       .meta({
@@ -57,13 +66,13 @@ const chapterSchema = z
           "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
       }),
     lessonsTotal: countSchema.meta({
-      description: "About how many while its lessons aren't outlined",
+      description: "Of this stage, without the skipped ones; about how many while not outlined",
     }),
     skillId: uuidSchema()
       .nullable()
       .meta({
         description:
-          "A `far` row's first topic, whose lessons `POST /goals/{goalId}/skills/{skillId}/outline/generations` outlines now. Null for every other row",
+          "A `far` row's topic, whose lessons `POST /goals/{goalId}/skills/{skillId}/outline/generations` outlines now. Null for every other row",
       }),
     skills: z
       .array(z.string())
@@ -72,49 +81,65 @@ const chapterSchema = z
           "The names of the topics placement found known before their lessons were outlined. Empty for every other row",
       }),
     state: pathStateSchema,
-    testedOut: z
-      .boolean()
-      .meta({ description: "Every lesson in it is known, so it's done without being studied" }),
+    subject: z
+      .string()
+      .nullable()
+      .meta({ description: "An exam's subject, named as `areas` names it; null otherwise" }),
     title: z.string(),
-    unitCall: unitCallSchema.nullable(),
+    unitCall: unitCallSchema
+      .nullable()
+      .meta({
+        description:
+          "The call that ends a language's unit, on the unit's last part, for a learner with Plus; null otherwise",
+      }),
     writing: z.boolean().meta({ description: "Its lessons aren't outlined yet" }),
   })
   .meta({ id: "PathChapter" });
 
-const phaseSchema = z
-  .object({
-    chapters: z.array(chapterSchema).meta({ description: "In path order" }),
-    checkpoint: z
-      .object({
-        locked: z.boolean().meta({ description: "Starting it requires Plus" }),
-        planItemId: uuidSchema()
-          .nullable()
-          .meta({
-            description: "Its intro is `GET /challenges/{planItemId}`; null until it's saved",
-          }),
-        startable: z
-          .boolean()
-          .meta({ description: "Every lesson of the phase is done and it isn't won yet" }),
-        state: z.enum(["done", "upcoming"]),
-      })
-      .nullable()
-      .meta({ description: "The challenge that ends the phase; null without one" }),
-    index: countSchema,
-    kind: z
-      .enum(["learn", "foundations", "gaps", "practice"])
-      .meta({ description: "What the phase is for; an exam's phases have a kind and no name" }),
-    lessonShare: z
-      .number()
-      .min(0)
-      .max(1)
-      .meta({ description: "Its lessons over all of the plan's" }),
-    lessonsDone: countSchema.meta({ description: "Studied or known" }),
-    lessonsTotal: countSchema,
-    milestone: z.string().nullable(),
-    name: z.string().nullable(),
-    state: pathStateSchema,
+const planStageSchema = pathStageSchema
+  .extend({
+    chapters: z
+      .array(chapterSchema)
+      .meta({ description: "In path order, each with its part in this stage" }),
+    state: pathStateSchema.meta({
+      description:
+        "`done`: its lessons are studied or known and everything that closes its blocks is over, a lost fight included. `current`: it holds what comes next",
+    }),
   })
-  .meta({ id: "PathPhase" });
+  .meta({ id: "PlanPathStage" });
+
+const skippedRowSchema = z
+  .object({
+    items: z
+      .array(z.object({ key: z.string(), title: z.string() }))
+      .meta({
+        description:
+          "Its lessons, each of which can be added back alone. Empty for one lesson, and for lessons not outlined yet",
+      }),
+    key: z
+      .string()
+      .meta({ description: "What `POST /goals/{goalId}/plan/additions` takes to bring it back" }),
+    kind: z
+      .enum(["stage", "subject", "chapter", "lesson", "basic"])
+      .meta({ description: "`basic`: foundations the plan starts past" }),
+    lessons: countSchema,
+    number: z.int().positive().nullable().meta({ description: "A stage's number; null otherwise" }),
+    title: z.string().nullable().meta({ description: "Null for a stage, which its number names" }),
+  })
+  .meta({ id: "PlanSkippedRow" });
+
+const skippedSchema = z
+  .object({
+    lessons: countSchema,
+    rows: z
+      .array(skippedRowSchema)
+      .meta({ description: "One for the largest thing left out whole, in plan order" }),
+  })
+  .meta({
+    description:
+      "What the learner isn't studying: lessons they skipped, lessons a test found known, and the subjects and basics left out",
+    id: "PlanSkipped",
+  });
 
 const basesSchema = z
   .object({
@@ -184,12 +209,6 @@ const examDateSchema = z
 /** What the plan shows once it's a path: these fields replace `PlanView`'s of the same subject. */
 export const planPathFieldsSchema = z.object({
   bases: basesSchema.nullable(),
-  challengesLeft: countSchema.meta({
-    description: "Challenges the goal still needs won once every lesson is done",
-  }),
-  currentPhase: countSchema
-    .nullable()
-    .meta({ description: "The `index` of the phase that holds what comes next" }),
   examDate: examDateSchema.nullable().meta({ description: "Null for a goal that isn't an exam" }),
   keepsStudying: z
     .boolean()
@@ -207,12 +226,17 @@ export const planPathFieldsSchema = z.object({
   pendingRedos: z
     .array(z.object({ id: uuidSchema(), lessonId: uuidSchema(), lessonTitle: z.string() }))
     .meta({ description: "Finished lessons the learner asked to study again" }),
-  phases: z.array(phaseSchema),
   productCourses: z
     .array(planProductCourseSchema)
     .optional()
     .meta({
       description: "Product courses this plan follows, when their taught releases are known",
+    }),
+  skipped: skippedSchema,
+  stages: z
+    .array(planStageSchema)
+    .meta({
+      description: "The whole plan in order. Empty for a quick explanation, which has none",
     }),
   state: z.enum(["finished", "paused"]).nullable(),
 });

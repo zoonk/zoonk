@@ -13,7 +13,6 @@
   "challenge_call_to_win": "9d94b6fdc044dc8b699011952739f66b8c1322972152089f6e8202624ca4622a",
   "challenge_continue": "567e7394c7fbea5e34c6b15b1cbbcb97401a15acb020a3fa0000e44ed976be7f",
   "challenge_mock_gate": "968a321e7f237c253e79973e5666a5bc92eef07d1a90503a1b9f4ecf08b4b089",
-  "challenge_opens_after_lessons": "0b075f278d53aecb0678cd4411d20c69ae7eda0543390e46926dfe300986a55e",
   "challenge_prize": "18622bd9a90024fc18fc18e9eaa6629fc7a3d14bddb4f2cf161071dc7594c8f2",
   "challenge_questions": "3f6b1eec35498265c2df7240cf5fee2ee1465b1672a288cc963ef42b49a7f85e",
   "challenge_see_result": "f9c75eec3357e153553581b82c9c3cfaafae6b57102f0e76fb71c7b45b6e0853",
@@ -91,5 +90,4 @@
     <string name="challenge_start_slow">Wir starten noch. Das dauert länger als üblich.</string>
     <string name="challenge_continue">Weiter</string>
     <string name="challenge_see_result">Ergebnis ansehen</string>
-    <string name="challenge_opens_after_lessons">Wird freigeschaltet, sobald du die Lektionen davor abgeschlossen hast</string>
 </resources>

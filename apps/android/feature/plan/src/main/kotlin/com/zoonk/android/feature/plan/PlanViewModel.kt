@@ -456,6 +456,29 @@ class PlanViewModel(
         }
     }
 
+    /** The skipped rows on their way back to the path, which take no other tap meanwhile. */
+    var addingBack by mutableStateOf(emptySet<String>())
+        private set
+
+    private val addBackFailed = visit.outcome<String>()
+
+    /** The skipped row whose Add back didn't save on this visit. */
+    val addBackFailure: String? get() = addBackFailed.value
+
+    /** Main's `addBack`: exactly that row back to its place on the path; it stays busy until the plan shows it gone. */
+    fun addBack(key: String) {
+        if (key in addingBack) return
+        val started = visit.number
+        addingBack = addingBack + key
+        addBackFailed.clear()
+        viewModelScope.launch {
+            val result = store.addBack(goalId, key)
+            if (result is MutationResult.Done) store.awaitWritesShown(goalId)
+            addingBack = addingBack - key
+            if (result is MutationResult.Failed) addBackFailed.send(started, key)
+        }
+    }
+
     fun undo(change: PlanChange) {
         if (trackedChanges.value[change.id]?.undoing == true) return
         trackedChanges.update { all ->

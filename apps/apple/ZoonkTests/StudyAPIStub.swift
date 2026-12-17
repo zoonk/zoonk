@@ -3,7 +3,7 @@ import XCTest
 @testable import Zoonk
 
 /// Core's `today.json` and `goal-next.json`, as the app reads them.
-enum SetFixtures {
+enum StudyFixtures {
   static func data(_ name: String) throws -> Data {
     try Data(
       contentsOf: testSourceURL().deletingLastPathComponent()
@@ -20,9 +20,9 @@ enum SetFixtures {
       JSONDecoder().decode([String: GoalNext].self, from: data("goal-next"))[name], name)
   }
 
-  static func set(_ name: String) throws -> NextSet {
-    guard case .set(let set) = try next(name) else { return try XCTUnwrap(nil, name) }
-    return set
+  static func study(_ name: String) throws -> StudyNext {
+    guard case .study(let study) = try next(name) else { return try XCTUnwrap(nil, name) }
+    return study
   }
 
   static func story(_ name: String) throws -> CompletionStory {
@@ -55,9 +55,9 @@ actor StudyAPIStub: StudyAPIClient {
   private let holdsStarts: Bool
   private var heldCalls: [TestContinuation<Void>] = []
   private var answered = 0
-  private(set) var started: [StopRequest] = []
+  private(set) var started: [StopPlace] = []
   private(set) var startedAfterWriting: [Bool] = []
-  private(set) var skipped: [StopRequest] = []
+  private(set) var skipped: [StopPlace] = []
   private(set) var preparedGoals: [String] = []
   private(set) var blockStoryReads: [StudyBlockPlace] = []
   private(set) var todayReads = 0
@@ -109,8 +109,7 @@ actor StudyAPIStub: StudyAPIClient {
     }
   }
 
-  func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
-  {
+  func startStop(token: String, request: StopPlace, afterWriting: Bool) async throws -> StopStart {
     started.append(request)
     startedAfterWriting.append(afterWriting)
     defer { answered += 1 }
@@ -123,12 +122,12 @@ actor StudyAPIStub: StudyAPIClient {
     return try starts.removeFirst().get()
   }
 
-  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext {
+  func deferMock(token: String, request: StopPlace, day: Int?) async throws -> GoalNext {
     guard let prepared else { throw APIError.unavailable }
     return prepared
   }
 
-  func skipStop(token: String, request: StopRequest) async throws -> StopSkip {
+  func skipStop(token: String, request: StopPlace) async throws -> StopSkip {
     skipped.append(request)
     guard let skips else { throw APIError.unavailable }
     return skips

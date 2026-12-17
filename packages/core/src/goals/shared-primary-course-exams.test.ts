@@ -73,14 +73,13 @@ async function sharedCourse({
       });
 
       const graph = {
-        phases: [{ milestone: null, name: "Exam subjects" }],
         skills: [...bands.map((band) => band.skill), ...(incomplete ? [missing] : [])].map(
           (skill) => ({
             area: course.title,
             courseIds: [course.id],
             lessons: skill.id === missing.id ? 20 * (index + 1) : 1,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             topics: [`${skill.name} for exam ${index}`],
             weight: skill.id === missing.id ? index + 1 : 1,

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
+import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
 import { prisma } from "@zoonk/db";
 import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -171,7 +171,7 @@ describe("persona command", () => {
   }, 120_000);
 
   describe(createPersona, () => {
-    it("copies Pedro onto a path with the open set's next lesson waiting to be written", async () => {
+    it("copies Pedro onto a path with the current block's next lesson waiting to be written", async () => {
       const { goalId, opening, userId } = await createPersona({
         name: "pedro",
         state: "lesson-writing",
@@ -181,11 +181,13 @@ describe("persona command", () => {
 
       const [{ plan }, result] = await Promise.all([loadPlan(userId), getGoalNext({ goalId })]);
       const next = result.status === "ready" ? result.next : null;
-      const stop = next?.status === "set" && next.set.stops.find(({ key }) => key === next.nextKey);
 
-      expect(plan.inputsKey).toMatch(/^path:/u);
+      const stop =
+        next?.status === "study" && next.block.stops.find(({ key }) => key === next.nextKey);
+
+      expect(plan.inputsKey).toMatch(/^stages:/u);
       expect(opening).toMatchObject({ id: expect.any(String), kind: "lesson-writing" });
-      expect(next).toMatchObject({ set: { id: expect.any(String) }, status: "set" });
+      expect(next).toMatchObject({ status: "study" });
       expect(stop).toMatchObject({ kind: "lesson", lessonId: opening?.id, status: "todo" });
 
       await expect(

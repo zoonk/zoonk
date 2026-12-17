@@ -21,40 +21,27 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-type OpenSet = NonNullable<UserGoal["openSet"]>;
+type CurrentStage = NonNullable<UserGoal["currentStage"]>;
 
-const LONG_TASK_LABELS: Record<Exclude<OpenSet["kind"], "lessons">, string> = {
-  essay: "Essay",
-  mock: "Mock exam",
-  test: "Test on every topic",
-};
-
-/** A skipped stop leaves the learner's meter, so it leaves this one. */
-function toSetParts({ stops }: OpenSet): DayMeterPart[] {
-  const counted = stops.filter((stop) => stop.status !== "skipped");
-  const next = counted.find((stop) => stop.status === "todo");
-
-  return counted.map((stop) => {
-    if (stop.status !== "todo") {
-      return { id: stop.id, state: "done" };
+function toLessonParts({ lessons, nextId }: CurrentStage): DayMeterPart[] {
+  return lessons.map(({ id, status }) => {
+    if (status !== "todo") {
+      return { id, state: "done" };
     }
 
-    return { id: stop.id, state: stop.id === next?.id ? "current" : "ahead" };
+    return { id, state: id === nextId ? "current" : "ahead" };
   });
 }
 
-/** The few lessons the learner has open, as their Today draws them. */
-function OpenSetRow({ set }: { set: OpenSet }) {
-  const parts = toSetParts(set);
+/** The stage of the plan that holds what the learner studies next. */
+function CurrentStageRow({ stage }: { stage: CurrentStage }) {
+  const parts = toLessonParts(stage);
   const done = parts.filter((part) => part.state === "done").length;
-
-  const name =
-    set.title ?? (set.kind === "lessons" ? "Last challenges" : LONG_TASK_LABELS[set.kind]);
 
   return (
     <div className="text-compact flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <span className="min-w-0">
-        <span className="text-muted-foreground">On Today</span> {name}
+        <span className="text-muted-foreground">Next</span> {stage.title}
       </span>
       <span className="flex items-center gap-3">
         <MeterParts as="span" className="w-32 shrink-0">
@@ -136,7 +123,7 @@ function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: Us
         {children ? <span className="basis-full">{children}</span> : null}
       </div>
 
-      {goal.openSet ? <OpenSetRow set={goal.openSet} /> : null}
+      {goal.currentStage ? <CurrentStageRow stage={goal.currentStage} /> : null}
     </li>
   );
 }

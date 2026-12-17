@@ -29,9 +29,8 @@ import {
 import { OnboardingFrame } from "./onboarding-frame";
 import { OnboardingRailProvider } from "./onboarding-rail";
 import { useStartBar } from "./start-bar";
-import { MaterialScreen, useExplanationStart } from "./start-screens";
-import { type StartState, getBack, getInitialState, getScreenKey, showsRail } from "./start-state";
-import { useFocusTitleOnNewScreen } from "./use-focus-title";
+import { MaterialScreen, useExplanationStart, useStartScreens } from "./start-screens";
+import { type StartState, getBack, getInitialState, showsRail } from "./start-state";
 import { useStartDraft } from "./use-start-draft";
 
 export function StartFlow({
@@ -138,7 +137,7 @@ function GoalStartFlow({
     unsent: state.kind === "sending" ? undefined : unsent,
   });
 
-  useFocusTitleOnNewScreen(getScreenKey(state));
+  const moveAfterSend = useStartScreens(state);
 
   const card = useStartDraft({ confirmed, creation, initialDraft, navigation, setState, state });
 
@@ -162,7 +161,8 @@ function GoalStartFlow({
     creation,
     material,
     navigation,
-    toQuestions: (firstQuestion) => setState({ firstQuestion, kind: "questions" }),
+    toQuestions: (firstQuestion) =>
+      moveAfterSend(() => setState({ firstQuestion, kind: "questions" })),
   });
 
   const submission = useSubmitUnderstanding({
@@ -192,11 +192,12 @@ function GoalStartFlow({
 
   const goalSend = useSubmitGoal({
     material,
-    onAsk: (firstQuestion) => {
-      material.clear();
-      setState({ firstQuestion, kind: "questions" });
-    },
-    onChoose: () => setState({ kind: "choose" }),
+    onAsk: (firstQuestion) =>
+      moveAfterSend(() => {
+        material.clear();
+        setState({ firstQuestion, kind: "questions" });
+      }),
+    onChoose: () => moveAfterSend(() => setState({ kind: "choose" })),
     understand: (sent) => void submission.send(sent),
   });
 

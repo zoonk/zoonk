@@ -15,9 +15,7 @@ final class PlacementTestContractTests: XCTestCase {
       {"attempt":null,"estimatedMinutes":4,"kind":"learn","offer":null,"state":"result",
        "result":{"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba",
                  "finishedAt":"2026-11-21T16:23:39Z","lessonsSkipped":4,
-                 "chapter":"Why prices move",
-                 "course":{"lessons":9,"chapters":[{"lessons":4,"done":0,"skipped":4,"start":false},
-                                                   {"lessons":5,"done":1,"skipped":0,"start":true}]},
+                 "course":{"done":1,"lessons":9,"skipped":4},"stage":1,
                  "nextLesson":{"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba",
                                "title":"News, results and expectations","estimatedMinutes":5,
                                "chapter":"Why prices move"}}}
@@ -26,9 +24,8 @@ final class PlacementTestContractTests: XCTestCase {
     let result = try XCTUnwrap(test.result)
     XCTAssertEqual(result.lessonsSkipped, 4)
     XCTAssertEqual(result.finishedAt, finishedAt)
-    XCTAssertEqual(result.chapter, "Why prices move")
-    XCTAssertEqual(result.course?.chapters.map(\.start), [false, true])
-    XCTAssertEqual(result.course?.chapters.map(\.done), [0, 1])
+    XCTAssertEqual(PlacementTestEnd(read: result).startName, "Why prices move")
+    XCTAssertEqual(result.course, PlacementCourse(done: 1, lessons: 9, skipped: 4))
     XCTAssertEqual(
       PlacementTestCopy.rowEnd(test), "Result", "The plan's row opens what the last test found")
   }

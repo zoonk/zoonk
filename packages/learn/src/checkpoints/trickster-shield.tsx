@@ -1,7 +1,7 @@
 "use client";
 
 import { ProgressRoot } from "@zoonk/ui/components/progress";
-import { Trickster } from "@zoonk/ui/components/trickster";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
@@ -183,7 +183,7 @@ export function TricksterShield({
         locale={getFormattingLocale(locale)}
         value={Math.min(100, Math.max(0, value))}
       />
-      <Trickster className="size-7 shrink-0" view="face" />
+      <TricksterFace className="size-7 shrink-0" />
 
       <TricksterShieldPlates beat={beat} broken={broken} className="flex-1" segments={segments} />
       <TricksterShieldRings beat={beat} chances={chances} misses={misses} />

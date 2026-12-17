@@ -11,6 +11,10 @@ final class TodayStore {
   /// learner.
   private var writings: [StopPlace: (owner: AuthenticatedSession, writing: StopWriting)] = [:]
 
+  /// The lesson the learner just skipped, offered back with Undo wherever they land, until they
+  /// move on, and only to them.
+  private(set) var skippedLesson: SkippedLesson?
+
   @ObservationIgnored private let api: any StudyAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private var languageTodays: [String: Resource<LanguageTodayView>] = [:]
@@ -67,7 +71,7 @@ final class TodayStore {
     return view
   }
 
-  /// Search can start a step missing from Today's cached set. A skip or a changed plan
+  /// Search can start a step missing from Today's cached block. A skip or a changed plan
   /// already supplied what comes next, even while the rest of Today refreshes.
   func sessionState(for place: StopPlace?) -> LoadState<TodayContent> {
     guard let place, writing(place) != nil else { return today.state }
@@ -97,9 +101,10 @@ final class TodayStore {
   }
 
   /// A start the learner walked away from before it answered opens nothing.
-  func start(_ request: StopRequest, afterWriting: Bool = false) async
+  func start(_ request: StopPlace, afterWriting: Bool = false) async
     -> MutationResult<StudyDestination>
   {
+    skippedLesson = nil
     let result = await cache.mutate(invalidating: Self.stopDomains) { [api] identity in
       let start = try await api.startStop(
         token: identity.bearerToken, request: request, afterWriting: afterWriting)
@@ -125,10 +130,10 @@ final class TodayStore {
     }
   }
 
-  private func opened(_ start: StopStart, writing: WritingStart?, request: StopRequest)
+  private func opened(_ start: StopStart, writing: WritingStart?, request: StopPlace)
     -> StudyDestination
   {
-    writings[request.place] = nil
+    writings[request] = nil
 
     switch start {
     case .started(let opening, let next):
@@ -145,10 +150,10 @@ final class TodayStore {
     case .waiting(let writing):
       // `mutate` answers `done` only while the learner who tapped is still the one signed in.
       if let owner = cache.session.authenticatedSession {
-        writings[request.place] = (owner, writing)
+        writings[request] = (owner, writing)
       }
 
-      return .upNext(request.place)
+      return .upNext(request)
     case .plusRequired:
       return .subscription
     case .needsChoice:
@@ -157,28 +162,29 @@ final class TodayStore {
   }
 
   func startNext() async -> MutationResult<StudyDestination> {
-    guard let view, let next = view.next.open, let stop = next.next else {
+    guard let view, let stop = view.next.upNext else {
       return .done(.today)
     }
 
     if stop.needsIntro { return .done(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key))) }
-    return await start(StopRequest(stop, in: next, goalID: view.goal.id))
+    return await start(StopPlace(stop, goalID: view.goal.id))
   }
 
-  func deferMock(_ request: StopRequest, day: Int?) async -> MutationResult<GoalNext> {
+  func deferMock(_ request: StopPlace, day: Int?) async -> MutationResult<GoalNext> {
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in
         try await api.deferMock(token: identity.bearerToken, request: request, day: day)
       }
     }
     if case .done(let next) = result {
-      writings.removeValue(forKey: request.place)
+      writings.removeValue(forKey: request)
       show(next, goalID: request.goalID)
     }
     return result
   }
 
-  func skip(_ request: StopRequest) async -> MutationResult<StopSkip> {
+  func skip(_ request: StopPlace, kind: GoalStop.Kind) async -> MutationResult<StopSkip> {
+    let owner = cache.session.authenticatedSession
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in
         try await api.skipStop(token: identity.bearerToken, request: request)
@@ -186,11 +192,29 @@ final class TodayStore {
     }
 
     if case .done(let skip) = result {
-      writings[request.place] = nil
+      writings[request] = nil
       show(skip.next, goalID: request.goalID)
+
+      skippedLesson =
+        skip.skipped && kind == .lesson
+        ? owner.map { SkippedLesson(owner: $0, place: request) } : nil
     }
 
     return result
+  }
+
+  /// The skipped lesson for the learner signed in now, while its Undo is offered.
+  var undoableSkip: SkippedLesson? {
+    guard let skippedLesson, skippedLesson.owner == cache.session.authenticatedSession else {
+      return nil
+    }
+
+    return skippedLesson
+  }
+
+  /// Once the lesson is back, or the learner opens something, the offer is gone.
+  func forgetSkip() {
+    skippedLesson = nil
   }
 
   func prepareNext(goalID: String) async -> MutationResult<Void> {
@@ -211,14 +235,12 @@ final class TodayStore {
     }
   }
 
-  func stop(blockID: String) -> (stop: GoalStop, request: StopRequest)? {
-    guard let view, let next = view.next.shown,
-      let stop = next.stops.first(where: { $0.blockId == blockID })
-    else {
+  func stop(blockID: String) -> (stop: GoalStop, request: StopPlace)? {
+    guard let view, let stop = view.next.stops.first(where: { $0.blockId == blockID }) else {
       return nil
     }
 
-    return (stop, StopRequest(stop, in: next, goalID: view.goal.id))
+    return (stop, StopPlace(stop, goalID: view.goal.id))
   }
 
   /// A link to a study block from outside Today: the stop it serves opens, and a finished one tells
@@ -282,7 +304,9 @@ final class TodayStore {
             today.revision == revision, let view, view.goal.id == goalID, view.next.isWriting
           else { return }
           show(
-            .preparing(writing: false, exam: view.next.exam, datedMock: view.next.datedMock),
+            .preparing(
+              writing: false, exam: view.next.exam, stage: view.next.stage,
+              datedMock: view.next.datedMock),
             goalID: goalID)
           return
         }

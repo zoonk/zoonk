@@ -19,9 +19,9 @@ import {
 } from "../../sessions/_utils/plan-items";
 import { trackBlockCompleted } from "../../sessions/_utils/session-events";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
-import { keepLessonFinishFacts } from "../../sets/_utils/finish-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { creditActivity } from "../../stats/credit-activity";
+import { type FinishFacts, settleFinishedStop } from "../../stops/_utils/finish-facts";
 import { lessonPlacementOfferSchema } from "../contract";
 import { type LessonRunTally } from "../lesson-run";
 import { scoreLibraryLesson } from "../lesson-score";
@@ -37,6 +37,34 @@ import {
 } from "./lesson-study-block";
 import { type loadLessonAttempts, reviewLessonPlanSkills } from "./plan-skill-review";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
+
+/** A lesson ends its stop in every goal that holds it; its story tells the goal it was studied in. */
+async function settleLessonStops(
+  tx: TransactionClient,
+  {
+    now,
+    planItemIds,
+    servedId,
+    wasTodoIds,
+  }: { now: Date; planItemIds: string[]; servedId: string | null; wasTodoIds: string[] },
+): Promise<FinishFacts | null> {
+  const ordered = planItemIds.toSorted((a, b) => Number(b === servedId) - Number(a === servedId));
+  const finishes: FinishFacts[] = [];
+
+  for (const itemId of ordered) {
+    finishes.push(
+      // oxlint-disable-next-line no-await-in-loop -- Each goal's stop settles in turn on the transaction's one connection.
+      await settleFinishedStop(tx, {
+        itemId,
+        now,
+        outcome: "done",
+        wasTodo: wasTodoIds.includes(itemId),
+      }),
+    );
+  }
+
+  return finishes[0] ?? null;
+}
 
 type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;
 
@@ -201,26 +229,26 @@ export async function finishLessonRun({
       block !== null &&
       (await completeRunBlock(tx, { block, brainPower, now: completedAt, timeZone, userId }));
 
-    const { certificateCodes, languageGoals, planItemIds }: CompletedLessonItems =
+    const { certificateCodes, languageGoals, planItemIds, wasTodoIds }: CompletedLessonItems =
       secondTakeSkillId || isOutsidePlanReplay({ block, isReplay, run })
-        ? { certificateCodes: [], languageGoals: [], planItemIds: [] }
+        ? { certificateCodes: [], languageGoals: [], planItemIds: [], wasTodoIds: [] }
         : await completeLessonPlanItems(tx, { lessonId, now: completedAt, userId });
+
+    const finish = await settleLessonStops(tx, {
+      now: completedAt,
+      planItemIds,
+      servedId: block ? readBlockPayload(block).planItemId : null,
+      wasTodoIds,
+    });
 
     await recordLessonStoryFacts(tx, {
       block: blockDone ? block : null,
       earned: { brainPower, certificateCodes, mistakesFixed: tally.mistakesFixed, outcome },
       energy: progress.energy,
+      finish,
       goalId: block?.session.goalId ?? null,
       planItemIds,
       runId: run.id,
-      userId,
-    });
-
-    await keepLessonFinishFacts(tx, {
-      blockId: blockDone ? block.id : null,
-      lessonId,
-      runId: run.id,
-      since: completedAt,
       userId,
     });
 

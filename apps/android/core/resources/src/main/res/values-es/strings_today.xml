@@ -22,6 +22,7 @@
   "today_get_lessons": "d2786dd5d073923802f349973a31a057a678cce6274d9f2dbd0139cf4a3d4fbc",
   "today_insight_got_it": "c38955229e0be0bd63a3d4935b0693d613a8773d28825ad38355773f0a3cd955",
   "today_insight_label": "4140a51a9c7bf2a73d91c7a5cb65abf28b57535cca2c90b7fbce0a5c6931639e",
+  "today_lesson_skipped": "413e47663beb6275a752b5094d13b71ba33a8ba6174350138b2da8d83e9551cf",
   "today_missions_row": "7934b4c719659aa812d491942cbd02faa987c1a8d22fb2e1a6a12516801477b2",
   "today_mistakes_notebook": "1020376f5e6e336a0a03fa62e739827339e9fca90c3a9d70e0b2dd718ea827da",
   "today_mistakes_ready": "c7bc5414ca9e7d40bd949114869d4058dc07d3cc8c99b5d5c03fba6362f7642e",
@@ -36,6 +37,7 @@
   "today_plan_ready_title": "361cb551ecc8aaf29dbec240d8fb9998353b2fdc00e3c1622c1483bd324374ac",
   "today_plan_use_my_date": "f1b211bccb8ecd1c20352b5b86fdce038112eec3e7444f60eee71ab0e8b99d74",
   "today_practice_anytime": "e49fa62dc493955b7aec31d62a9608d1100c9e8a45688759434509ccaf40a72e",
+  "today_practice_instead": "6bd4199662b1bfe021b43f8579836a59d43b3d2329fa3e2f44fd4a4a65daf7ee",
   "today_profile_for_examples": "f39283c7483bdf5775c5ed89d2bdef2dc1b933820995df3cdda07014e5bcf3a6",
   "today_profile_for_lessons": "3f13595cdaae01f7e394fb1f5ddcdb61c23114c9f631245a1d81ad894cdebff5",
   "today_quick_explanation": "c093923514009a57957e9231ed807e2b55e435fd7dee239ab119ded40dcfd13a",
@@ -47,17 +49,17 @@
   "today_step_being_written": "487f1830db6638f00e2b714ebb368361e0b03cba7aa81c3d2eb6029c272fce73",
   "today_step_counts_toward_mission": "c1072de570d91ace93549fe3f9d1fb29495a97170eedcd3eb7b1ee20bb81595b",
   "today_step_done": "284985c48fcb5585797169b3bbe29787f117e81cba6505649d8fa85ff0abcc06",
-  "today_step_locked": "0ddca020cdfe6e40dc310c2701d6639d996a5e833eb6717a4e0e9ab03edb77fe",
   "today_step_more_options": "29c45c8181cb1d9bed44ccd0f62f7a26ee906dd554e0219310c30b6490fc1e5f",
   "today_step_next": "72ccd4cf0ff18a254daa5494a789d1ad5f1c8c7a1dd5cb3e4f6f7d97f00a842f",
   "today_step_open_failed": "403a249d764f5b79c90cb4a363829821e7031567dfe4978e0ed2c895ddc1691c",
+  "today_step_returning": "be49e7f6f888773169fb69f9d4c3061891b159dea259fd287a05df6f3a5c401c",
   "today_step_skipped": "04e87915e7cae6d21b0c9ceaaa29d4e85b499c017c9e31eef66863dbd4f5d9a8",
   "today_take_mock": "b65e83961d6113cbc3a21fc03a1ad6bdd4fe041fe8b790e9aa6ea46e95dea946",
   "today_title": "aad21e290bd4e5efcfc1d41cb8041f7b69b70346b6b474c3cd08bab1449da86f",
   "today_undo": "3c776fd3df00ce3975ac6b1dbac36a4adaa99d0b9759a7803e17abb1d1d834e1",
   "today_unfinished_setup": "de2ccd2eeaef2e254dd0a64a6d665725d55f97426c87655e49c8ba605ff9f801",
-  "today_view_test": "a182f6759823ab03a9cf9d2b5648c69cd276d29492bd871b41dd33fc2f6f4564",
   "today_week_day": "d559da0d0a4c849b2679660d74791f8b73fb48127ea328313f9cc5006cfa249d",
+  "today_week_days": "5de58bae679337e1786defef7ea177e145f857800cf32584d2faa6fad6c9052b",
   "today_week_gain": "c9a78d4bea19c9d62649f452efc05743ebc3cfe3f3ad0a426ca9893a173f3aaf",
   "today_week_loss": "f7206466984f2a7b5e7e7c5a6875816e8a92a7721e5e0535976bede1bf8b303c",
   "today_week_studied": "0f691bae3f45b0c41d38bc1a5aa08e81d7466b93c9ba841a8f6043f28e3532ea",
@@ -85,8 +87,8 @@
     <string name="today_step_next">Siguiente paso</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Saltado</string>
-    <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
-    <string name="today_step_locked">Bloqueado hasta que vuelvas a tener más lecciones gratis</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <string name="today_step_returning">Para volver a estudiar</string>
     <string name="today_step_counts_toward_mission">Cuenta para una misión</string>
     <string name="today_step_being_written">Preparando…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -97,6 +99,8 @@
     <string name="today_next_lessons">Tus próximas lecciones</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Saltar</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
+    <string name="today_practice_instead">Practicar en su lugar</string>
     <string name="today_get_lessons">Preparar lecciones</string>
     <string name="today_open_failed">No pudimos abrir el siguiente paso. Inténtalo de nuevo.</string>
     <string name="today_step_open_failed">No pudimos abrir este paso. Inténtalo de nuevo.</string>
@@ -109,6 +113,12 @@
     <string name="today_continue_draft">Continuar</string>
     <string name="today_start_goal">Crear un objetivo</string>
     <string name="today_week_title">Esta semana</string>
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <plurals name="today_week_days">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
     <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
@@ -160,9 +170,10 @@
     <string name="today_paused_title">En pausa</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Tu plan está listo</string>
-    <string name="today_view_test">Ver simulacro</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <string name="today_profile_for_lessons">Para tus lecciones</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
     <string name="today_profile_for_examples">Para tus ejemplos</string>
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
+    <string name="today_lesson_skipped">Lección saltada</string>
 </resources>

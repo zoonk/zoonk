@@ -1,5 +1,5 @@
 import { type z } from "zod";
-import { type GoalAgenda, type GoalStop } from "../../sets/set-contract";
+import { type GoalAgenda, type GoalStop } from "../../stops/goal-next-contract";
 import { type goalMissionSchema } from "../mission-contract";
 import { type MissionPick } from "./catalog";
 import { getStopMission, listStopsLeft } from "./pick-goal-missions";
@@ -26,19 +26,15 @@ function findMissionStop({
 
 function toStopOpens({
   goalId,
-  next,
   stop,
 }: {
   goalId: string;
-  next: GoalAgenda;
   stop: GoalStop;
 }): GoalMissionOpens | undefined {
-  return stop.status === "later" || next.status !== "set"
-    ? undefined
-    : { goalId, kind: "stop", setId: next.set.id, stopKey: stop.key };
+  return stop.status === "later" ? undefined : { goalId, kind: "stop", stopKey: stop.key };
 }
 
-/** Work outside the set keeps where it opens; a day saved with blocks planned ahead may name one. */
+/** Work outside the block keeps where it opens; a day saved with blocks planned ahead may name one. */
 function getOutsideOpens({ opens }: MissionPick): GoalMissionOpens | undefined {
   return opens?.kind === "block" ? undefined : opens;
 }
@@ -89,7 +85,7 @@ export function toGoalMission({
     return null;
   }
 
-  const opens = stop ? toStopOpens({ goalId, next, stop }) : outside;
+  const opens = stop ? toStopOpens({ goalId, stop }) : outside;
   const detail = getDetail({ pick, stop });
 
   return {

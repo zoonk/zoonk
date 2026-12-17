@@ -1,5 +1,5 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { type GoalStop } from "../sets/set-contract";
+import { type GoalStop } from "../stops/goal-next-contract";
 
 const REMINDER_TITLE_VARIANTS = 7;
 const REMINDER_BODY_VARIANTS = 3;

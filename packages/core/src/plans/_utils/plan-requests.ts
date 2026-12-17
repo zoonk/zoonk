@@ -6,7 +6,7 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { loadPaperDays } from "../../sets/_utils/long-task-size";
+import { loadPaperDays } from "../../stops/_utils/long-task-size";
 import { isPathOperation } from "../path/path-operations";
 import { type PlanOperation, anyPlanOperationSchema } from "../plan-contract";
 import { type OpenDeepening, type PlanEditLesson, type PlannedTopic } from "./deepen-request";

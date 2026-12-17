@@ -68,26 +68,24 @@ async function createTestOutLearner() {
   const [plan] = await Promise.all([
     planFixture({
       goalId: goal.id,
-      graph: { skills: plannedSkills(skills.map((skill, phase) => ({ ...skill, phase }))) },
-      phases: CHAPTERS.map((name) => ({ name })),
+      graph: { skills: plannedSkills(skills.map((skill, round) => ({ ...skill, round }))) },
     }),
     skillPrerequisiteFixture({ prerequisiteId: skills[0]?.id ?? "", skillId: skills[1]?.id ?? "" }),
   ]);
 
   await Promise.all(
-    skills.map(async (skill, phase) => {
-      const chapterId = chapters[phase]?.id ?? "";
+    skills.map(async (skill, position) => {
+      const chapterId = chapters[position]?.id ?? "";
       const lesson = await libraryLessonFixture({ homeChapterId: chapterId, title: skill.name });
 
       await Promise.all([
-        chapterLessonFixture({ chapterId, lessonId: lesson.id, position: phase }),
+        chapterLessonFixture({ chapterId, lessonId: lesson.id, position }),
         lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
         planItemFixture({
           chapterId,
           lessonId: lesson.id,
-          phase,
           planId: plan.id,
-          position: phase,
+          position,
           skillId: skill.id,
           titleSnapshot: lesson.title,
         }),
@@ -363,7 +361,9 @@ test.describe("A chapter's test", () => {
     await expect(wayOn).toHaveAttribute("href", `/content/chapters/${chapterId}`);
 
     await expect(
-      prisma.planItem.count({ where: { plan: { goalId: goal.id }, status: "testedOut" } }),
+      prisma.planItem.count({
+        where: { kind: "lesson", plan: { goalId: goal.id }, status: "testedOut" },
+      }),
     ).resolves.toBe(1);
 
     await page.keyboard.press("Enter");

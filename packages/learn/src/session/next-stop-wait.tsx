@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { type LearnKind } from "../_components/kind-tile";
 import {
   type LessonNotWritten,
   LessonNotWrittenNotice,
@@ -33,6 +34,7 @@ export function Waiting({
   onRunStopped,
   readRun,
   start,
+  stopKind,
 }: {
   barHasMainAction: boolean;
   failed: boolean;
@@ -43,6 +45,7 @@ export function Waiting({
   onRunStopped: () => void;
   readRun?: FollowedRunProps["readGenerationId"];
   start: () => Promise<boolean>;
+  stopKind: LearnKind;
 }) {
   if (failed) {
     return (
@@ -70,7 +73,7 @@ export function Waiting({
     } else if (kind === "mockPaper") {
       line = <MockWritingProgress run={shown} />;
     } else {
-      line = <WritingSteps kind={kind} run={shown} />;
+      line = <WritingSteps kind={kind} run={shown} stopKind={stopKind} />;
     }
 
     return (

@@ -8,6 +8,9 @@ const MONTH = 30;
 const FOUR_MONTHS = 120;
 const INTERVAL_DAYS = [1, 3, DAYS_PER_WEEK, 2 * DAYS_PER_WEEK, MONTH, 2 * MONTH, FOUR_MONTHS];
 
+/** Tells clients a question holds the learner's own words and has no bank item. */
+export const OWN_WORDS_KEY = "wordMeanings";
+
 export function wordBoardItem(board: WordBoard): MatchItem & { set: null } {
   return {
     content: {

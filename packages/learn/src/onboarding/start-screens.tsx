@@ -1,14 +1,16 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useLayoutEffect, useRef } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useDraftGoals } from "./entry/draft-goals";
 import { type StartAttachment, type useStartMaterial } from "./entry/material-goal";
-import { type MaterialIntent, MaterialIntentScreen } from "./entry/material-intent";
-import { MaterialQuestions } from "./entry/material-questions";
+import { type MaterialIntent } from "./entry/material-intent";
 import { type useGoalCreation } from "./entry/use-goal-creation";
+import { showAfterSend, useAfterSendScreens, usePreloadAfterSend } from "./load-after-send";
 import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
-import { type StartState } from "./start-state";
+import { type StartState, getScreenKey } from "./start-state";
+import { useFocusTitleOnNewScreen } from "./use-focus-title";
 
 /**
  * A question sent with material is asked of that material, in the learner's own words, so the
@@ -71,12 +73,18 @@ export function MaterialScreen({
   question: React.Ref<HTMLTextAreaElement>;
   state: StartState;
 }) {
+  const { screens } = useAfterSendScreens();
+
+  if (!screens) {
+    return null;
+  }
+
   if (state.kind === "choose") {
-    return <MaterialIntentScreen items={items} onChoose={onChoose} />;
+    return <screens.MaterialIntentScreen items={items} onChoose={onChoose} />;
   }
 
   return state.kind === "questions" ? (
-    <MaterialQuestions
+    <screens.MaterialQuestions
       ask={ask}
       buddy={buddy}
       firstQuestion={state.firstQuestion}
@@ -84,4 +92,32 @@ export function MaterialScreen({
       sources={items}
     />
   ) : null;
+}
+
+/**
+ * Loads the screens a send leads to once the page is idle, and focuses the title of the screen
+ * shown. A move to one of them waiting for its code is dropped if the flow moved on meanwhile.
+ */
+export function useStartScreens(state: StartState) {
+  const shown = useRef(state);
+
+  usePreloadAfterSend();
+
+  useFocusTitleOnNewScreen(
+    getScreenKey({ readShown: useAfterSendScreens().screens !== null, state }),
+  );
+
+  useLayoutEffect(() => {
+    shown.current = state;
+  });
+
+  return (move: () => void) => {
+    const asked = shown.current;
+
+    showAfterSend(() => {
+      if (shown.current === asked) {
+        move();
+      }
+    });
+  };
 }

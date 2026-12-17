@@ -83,7 +83,7 @@ function useContinueFromPalette(learner: string | undefined) {
   const openStop = useOpenStop(learner);
   const [, startTransition] = useTransition();
 
-  return (tapped: { goalId: string; setId: string; stopKey: string }) => {
+  return (tapped: { goalId: string; stopKey: string }) => {
     startTransition(async () => {
       const { data: opened } = await safeAsync(() => openStop(tapped));
 
@@ -215,7 +215,7 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
     }
 
     if (item.kind === "continue") {
-      continueStop({ goalId: item.goalId, setId: item.setId, stopKey: item.stopKey });
+      continueStop({ goalId: item.goalId, stopKey: item.stopKey });
       return;
     }
 

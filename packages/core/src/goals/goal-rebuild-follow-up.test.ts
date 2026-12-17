@@ -31,10 +31,7 @@ async function savedGoal() {
     userId: user.id,
   });
 
-  await planFixture({
-    goalId: goal.id,
-    graph: { phases: [{ milestone: null, name: "Saved" }], skills: plannedSkills([skill]) },
-  });
+  await planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
   mockSession(user.id);
   return { goal, user };

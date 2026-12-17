@@ -30,7 +30,7 @@ import { isLearningDay } from "../progress/progress-metrics";
 import { hasUserLearningProgress } from "../progress/user-progress";
 import { type GoalMission } from "../sessions/missions/goal-mission-view";
 import { loadGoalMissions } from "../sessions/missions/goal-missions";
-import { loadGoalNext } from "../sets/_utils/load-goal-next";
+import { loadGoalNext } from "../stops/_utils/goal-agenda";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWins } from "./_utils/challenge-wins";

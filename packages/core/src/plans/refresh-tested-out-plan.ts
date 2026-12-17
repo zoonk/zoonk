@@ -4,17 +4,9 @@ import { isPlanReady } from "./_utils/apply-plan-change";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { withPlanRetry } from "./plan-conflict";
-import { type OnPathLessonStates, refreshGoalPath } from "./refresh-goal-path";
+import { refreshGoalPath } from "./refresh-goal-path";
 
-export async function refreshTestedOutPlan({
-  goalId,
-  onLessonStates,
-  userId,
-}: {
-  goalId: string;
-  onLessonStates?: OnPathLessonStates;
-  userId: string;
-}) {
+export async function refreshTestedOutPlan({ goalId, userId }: { goalId: string; userId: string }) {
   await withPlanRetry(async () => {
     const change = await prisma.planChange.findFirst({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -44,7 +36,6 @@ export async function refreshTestedOutPlan({
       goalId,
       keepsOpenUndo: "testOut",
       onConflict: "throw",
-      onLessonStates,
       selectUpdate: (loaded) =>
         Promise.resolve(loaded.plan.version === context.plan.version ? {} : null),
     });

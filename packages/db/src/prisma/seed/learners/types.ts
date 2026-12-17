@@ -31,14 +31,11 @@ import { type MemoryPreset } from "./memory-presets";
 /** A day relative to today in the learner's time zone: 0 is today, -1 yesterday, 3 in three days. */
 type Day = number;
 
-/** An exam plan's time windows have no name: apps name them by kind. */
-type SeedPhase = { name: SeedText; milestone?: SeedText };
-
 export type SeedGraphSkill = {
   skill: string;
   area: Localized;
   lessons: number;
-  phase: number;
+  round: number;
   weight: number | null;
   topics: readonly Localized[];
   /** A written test's skill, such as ENEM's essay (see `PlanGraphSkill.outcome`). */
@@ -48,7 +45,7 @@ export type SeedGraphSkill = {
 /** Items after this week have no day: the planner lays them out, and they set the skills' order. */
 export type SeedPlanItem = {
   kind: PlanItemKind;
-  phase: number;
+  round: number;
   status: PlanItemStatus;
   lesson?: string;
   chapter?: string;
@@ -88,7 +85,6 @@ export type SeedGoal = {
   activityTime: string;
   createdDay: Day;
   plan: {
-    phases: SeedPhase[];
     items: SeedPlanItem[];
     /** Skills without an entry are the size of their Library lessons. */
     skillLessons?: Partial<Record<string, number>>;

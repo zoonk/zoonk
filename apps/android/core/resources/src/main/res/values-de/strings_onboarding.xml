@@ -203,14 +203,13 @@
   "onboarding_reveal_choosing": "db95fc8bd96be8f19808c2e56e36d4d2d939a9e5267b1165cb1a341019e0e6db",
   "onboarding_reveal_getting_ready": "67493382c1cf87683c6ac5f5dfd40fe672028f918c4f9aef1ac39435c93fefc9",
   "onboarding_reveal_no_sitting": "58f272f5d419f222cef2ff2975d4e45aef9bfcec572225051e8a14f61d59c212",
-  "onboarding_reveal_phases": "1dccb767c944c3e16839f13accaa118c0dc92db34b6eb3182bd048a90bd83e69",
   "onboarding_reveal_reading_done_step": "2ae426aa290e7f3818f2ebbb5f7f859861b69340c199400254c21bca88a16947",
   "onboarding_reveal_reading_last_title": "caa2e86e34ffae4a023479e5958ab024367a07858a2b70f675e4cd1a34685871",
   "onboarding_reveal_reading_step": "5430dbc2ff39162dcbac9c898d00893058f9f1992a367f6bc01496fe23129d79",
   "onboarding_reveal_reading_title": "98f359cc0654b8b5d407900d76d2b8c78d0664ccec708098dc81744c0304ad0c",
+  "onboarding_reveal_stages": "68d28db3698e091a4d1d06770ef15ff8fdbdb92aea60b208c701f4261230bf71",
   "onboarding_reveal_start": "e01c296b9342072041cb0d7d7a42897e219255689a35345149bf1e7d62039088",
   "onboarding_reveal_start_here": "a3d2b0dbcc6d1172b803bd98c58208d54b372143cf460ee7801b89024c2f6eb8",
-  "onboarding_reveal_subjects": "206a8e0487fb1562cf3a4801679da3bdb7da467a783f1d03b2a65419540089e0",
   "onboarding_rewrite_hint": "a3fe9be57bafcfc1c5cba66f6076eca4f8d2844dc04aae64c5184028700ac451",
   "onboarding_role_now_placeholder": "dd169c67ed27a9b64f0f4530d1d42c0666d361cefc8e17aaa3b4215c70d44748",
   "onboarding_role_placeholder": "7b457d044827bcc782cd46792ce7c1088bf5877fc5ce48cb79df9baeeaa2a8f4",
@@ -551,7 +550,6 @@
     <string name="onboarding_reveal_start">Starten</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Lektion 1 starten</string>
-    <string name="onboarding_reveal_phases">Phasen</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">Kein Prüfungstermin im %1$s</string>
     <string name="onboarding_intent_label">Was du mit deinem Material tun möchtest</string>
@@ -701,11 +699,6 @@
     <string name="onboarding_reveal_start_here">Hier starten</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">Wir bereiten alles vor…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="one">%d Fach</item>
-        <item quantity="other">%d Fächer</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">Ist das dein Prüfungstermin?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -748,4 +741,9 @@
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="onboarding_done">Fertig</string>
     <string name="onboarding_tailor_my_plan">Meinen Plan anpassen</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d Phase</item>
+        <item quantity="other">%d Phasen</item>
+    </plurals>
 </resources>

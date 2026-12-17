@@ -11,7 +11,7 @@ final class LessonPlayerDependencies {
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
   /// Starts a set's stop, as Today's tap does, and says what opens it.
-  let startStop: @MainActor (StopRequest) async -> MutationResult<StudyDestination>
+  let startStop: @MainActor (StopPlace) async -> MutationResult<StudyDestination>
   private var lessons: [String: Resource<LessonLoad>] = [:]
 
   init(
@@ -23,7 +23,7 @@ final class LessonPlayerDependencies {
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
     },
-    startStop: @escaping @MainActor (StopRequest) async -> MutationResult<StudyDestination> = {
+    startStop: @escaping @MainActor (StopPlace) async -> MutationResult<StudyDestination> = {
       _ in .obsolete
     }
   ) {
@@ -82,7 +82,7 @@ struct LessonPlayerScreen: View {
   var fromCatalog = false
   var activated = false
   var blockId: String?
-  var stop: StopRequest?
+  var stop: StopPlace?
   var firstAnswer: String?
   var tried: TriedLesson?
   var goalId: String?

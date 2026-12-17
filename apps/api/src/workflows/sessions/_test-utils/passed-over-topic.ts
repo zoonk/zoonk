@@ -36,19 +36,18 @@ export async function passedOverTopic() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Fundamentos" }],
       skills: [
         {
           area: "Biologia",
           lessons: 1,
           name: nucleus.name,
-          phase: 0,
+          round: 0,
           skillId: nucleus.id,
           weight: null,
         },
       ],
     },
-    inputsKey: "path:claims",
+    inputsKey: "stages:claims",
     settings: { baseChoices: [{ choice: "skip", skillId: nucleus.id }] },
   });
 

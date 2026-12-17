@@ -76,7 +76,6 @@ export async function savedGoal() {
   });
 
   const planGraph = {
-    phases: [{ milestone: null, name: "Overview" }],
     skills: plannedSkills([skill]).map((entry) => ({ ...entry, courseIds: [course.id] })),
   };
 

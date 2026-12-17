@@ -2,7 +2,6 @@ import "server-only";
 import { type ItemFormat, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
-import { UNKNOWN_STREAK } from "../focus-test-rules";
 import { type PlacementEvidence } from "../placement-beliefs";
 import {
   COVERAGE_ANSWER_FILTER,
@@ -157,15 +156,9 @@ export async function loadEvidence({
       () =>
         sittingId
           ? tx.attempt.findMany({
-              orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
+              orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
               select: { answer: true, isCorrect: true },
-              take: UNKNOWN_STREAK,
-              where: {
-                focusTestId: sittingId,
-                ...SITTING_ANSWER_FILTER,
-                skillId: { in: skillIds },
-                userId,
-              },
+              where: { focusTestId: sittingId, ...SITTING_ANSWER_FILTER, userId },
             })
           : [],
       () =>
@@ -222,7 +215,7 @@ export async function loadEvidence({
     evidence,
     placementAnswers,
     seenItemIds: new Set(chronological.map((attempt) => attempt.itemId)),
-    sittingOutcomes: sittingAnswers.toReversed().map((attempt) => getOutcome(attempt)),
+    sittingOutcomes: sittingAnswers.map((attempt) => getOutcome(attempt)),
     testSkills,
   };
 }

@@ -44,7 +44,7 @@ struct PlacementTestResultView: View {
       isSaving: isSaving, failed: failed, onContinue: onDone
     ) {
       if let nextLesson = end.nextLesson, end.course != nil, !restored {
-        UpNextLessonRow(lesson: nextLesson)
+        UpNextLessonRow(lesson: nextLesson, stage: end.stage)
       }
 
       if let onRetake {
@@ -60,9 +60,8 @@ struct PlacementTestResultView: View {
   }
 }
 
-/// The course on a test's result: one line of chapters in plan order, each as wide as its
-/// lessons and filled as far as its lessons are behind the learner, and how many lessons the test
-/// skipped; none draws no count.
+/// The course on a test's result: one bar filled as far as its lessons are behind the learner, and
+/// how many lessons the test skipped; none draws no count.
 struct PlacementCourseLine: View {
   /// The lessons behind the learner, studied or started past, in progress blue as the language
   /// result's level meters draw a level reached.
@@ -73,17 +72,10 @@ struct PlacementCourseLine: View {
 
   var body: some View {
     SkippedCaption(lessons: lessonsSkipped) {
-      MeterParts(
-        parts: course.chapters.map { chapter in
-          MeterParts.Part(
-            weight: Double(max(chapter.lessons, 1)),
-            fill: .share(
-              chapter.lessons > 0
-                ? Double(chapter.done + chapter.skipped) / Double(chapter.lessons) : 0,
-              color: Self.behindTone),
-            ringed: chapter.start)
-        },
-        height: 6, gap: 3)
+      Meter(
+        value: course.lessons > 0
+          ? Double(course.done + course.skipped) / Double(course.lessons) : 0,
+        fill: Self.behindTone)
     }
     // Main's line sits closer to the title than to what follows: with the heading's own room
     // under it, a section's step.
@@ -112,18 +104,37 @@ struct SkippedCaption<Picture: View>: View {
   }
 }
 
-/// The lesson the plan goes on with, as the highlighted "Up next" row. Both tests' results draw it.
+/// The lesson the plan goes on with, as the highlighted row, under its stage's row as the Plan shows
+/// it when the test names one. Both tests' results draw it.
 struct UpNextLessonRow: View {
   let lesson: PlacementTestResult.NextLesson
+  var stage: Int?
 
   var body: some View {
     // A group of its own, as Main's `UpNextLesson` is, never sharing one with what's around it.
     Section {
-      ListRow(Text(verbatim: lesson.title), description: Text(TestCopy.upNext)) {
-        StatusMark(status: .next)
+      if let stage {
+        PathStageLabel(
+          stage: PlanStage(
+            chapters: [], end: nil, lessonsDone: 0, lessonsTotal: 0, number: stage,
+            state: .current),
+          showsCount: false, showsMark: false)
+
+        // Under its stage's hairline, as the Plan draws a stage's current row.
+        row(keepsSeparators: true)
+          .padding(.leading, PathRowMetrics.nestedIndent)
+          .environment(\.rowIndent, PathRowMetrics.nestedIndent)
+      } else {
+        row()
       }
-      .currentRow()
     }
+  }
+
+  private func row(keepsSeparators: Bool = false) -> some View {
+    ListRow(Text(verbatim: lesson.title)) {
+      StatusMark(status: .next)
+    }
+    .currentRow(keepsSeparators: keepsSeparators)
   }
 }
 

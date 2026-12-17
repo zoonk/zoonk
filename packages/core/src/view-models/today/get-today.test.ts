@@ -2,8 +2,8 @@ import { prisma } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { playLesson, startedStop } from "../../sets/_test-utils/play-stop";
-import { SET_NOW, pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
+import { PATH_NOW, pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
+import { playLesson, startedStop } from "../../stops/_test-utils/play-stop";
 import { answerPathOnboardingQuestion } from "../onboarding/answer-onboarding-question";
 import { getToday } from "./get-today";
 import { todayViewSchema } from "./today-contract";
@@ -16,8 +16,8 @@ async function readQuestion(goalId: string) {
 describe(getToday, () => {
   it("reads what's next, the day's missions, the week and the goal's measure without writing", async () => {
     freezeClock();
-    vi.setSystemTime(SET_NOW);
-    const { chapters, goal, lessons } = await setGoalFixture();
+    vi.setSystemTime(PATH_NOW);
+    const { chapters, goal, lessons } = await pathGoalFixture();
     const before = await countDatabaseStatements(() => getToday({ goalId: goal.id }));
 
     expect(before.writes).toBe(0);
@@ -34,7 +34,7 @@ describe(getToday, () => {
       exam: null,
       goal: { id: goal.id, kind: "learn" },
       lessonStatus: Object.fromEntries(lessons.slice(0, 3).map((lesson) => [lesson.id, "ready"])),
-      next: { nextKey: `lesson:${pick(lessons, 0).id}`, status: "set" },
+      next: { nextKey: `lesson:${pick(lessons, 0).id}`, status: "study" },
       notice: "profileQuestion",
       profileQuestion: "work",
       progress: { lessons: { done: 0, total: 9 }, measure: "lessons", value: 0 },
@@ -70,8 +70,8 @@ describe(getToday, () => {
 
   it("asks one thing about the learner, the next after a skip, and nothing for a language", async () => {
     freezeClock();
-    vi.setSystemTime(SET_NOW);
-    const { goal } = await setGoalFixture();
+    vi.setSystemTime(PATH_NOW);
+    const { goal } = await pathGoalFixture();
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
@@ -80,16 +80,16 @@ describe(getToday, () => {
 
     await expect(readQuestion(goal.id)).resolves.toBe("studies");
 
-    const language = await setGoalFixture({ goal: { kind: "language", targetLanguage: "es" } });
+    const language = await pathGoalFixture({ goal: { kind: "language", targetLanguage: "es" } });
 
     await expect(readQuestion(language.goal.id)).resolves.toBeNull();
   });
 
   it("answers preparing while the plan isn't built, and nothing for a goal that isn't the learner's", async () => {
     freezeClock();
-    vi.setSystemTime(SET_NOW);
-    const { goal, plan } = await setGoalFixture();
-    const other = await setGoalFixture({ signIn: false });
+    vi.setSystemTime(PATH_NOW);
+    const { goal, plan } = await pathGoalFixture();
+    const other = await pathGoalFixture({ signIn: false });
 
     await expect(getToday({ goalId: other.goal.id })).resolves.toStrictEqual({
       status: "notFound",

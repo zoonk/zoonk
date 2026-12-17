@@ -14,25 +14,27 @@ import { readNoticeFormats } from "../library/exams/notice-formats";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { isQuotedItem } from "../library/items/item-content";
-import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
+import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
 import { getSession } from "../users/get-session";
+import { readBlockItems } from "./_utils/block-items";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
 import { practiceSetView } from "./_utils/practice-sets";
-import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
+import { toSessionQuestion } from "./_utils/session-items";
 import { type StudyBlockView, toSayItLessonView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
-import { wordBoardItem } from "./_utils/word-board";
+import { OWN_WORDS_KEY } from "./_utils/word-board";
 import { getBlueprintWritingTasks } from "./_utils/writing-block-tasks";
 import {
   type BlockPayload,
   type SayItLesson,
   getBlockItemIds,
   getBlockOrder,
+  getSavedQuestionIds,
   readBlockPayload,
   readSayItLesson,
 } from "./block-payload";
@@ -256,13 +258,9 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
 
   coverSayItAnswers({ answered, payload, sayItAnswer });
 
-  const bank = rows
-    .filter((row) => itemIds.includes(row.id))
-    .map((row) => parseSessionItem(row))
-    .filter((item) => item !== null)
-    .filter((item) => isStillAsked({ answered: answered.has(item.id), item }));
+  const items = readBlockItems({ answered, payload, rows });
 
-  const items = payload.wordBoard ? [...bank, wordBoardItem(payload.wordBoard)] : bank;
+  const savedIds = getSavedQuestionIds(payload);
 
   // A decided duel ends even when some questions remain unasked.
   const questionCount = payload.checkpoint
@@ -291,10 +289,11 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
               blockId,
               item,
               ...getBlockOrder(payload),
-              revealMatchKey: owned.block.kind === "review" && Boolean(capsule),
+              revealMatchKey:
+                savedIds.includes(itemId) || (owned.block.kind === "review" && Boolean(capsule)),
             }),
             answered: answered.get(itemId) ?? null,
-            capsuleKey: capsule?.key ?? null,
+            capsuleKey: savedIds.includes(itemId) ? OWN_WORDS_KEY : (capsule?.key ?? null),
             citation: row ? toItemCitation(row) : null,
             drill: drill ? toDrillView({ drill, lessons: drillLessons }) : null,
             mistakeId: drill?.mistakeId ?? null,

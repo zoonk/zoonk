@@ -43,6 +43,7 @@ export const SUMMARY = {
         kind: "done" as const,
         mistakesFixed: 1,
         netScore: null,
+        stage: null,
         taskKind: "practice" as const,
         total: 1,
       },

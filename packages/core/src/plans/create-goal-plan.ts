@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
-import { oweFirstSetLessons } from "../follow-ups/owe-goal-lessons";
+import { oweOpeningLessons } from "../follow-ups/owe-goal-lessons";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
 import { unpinnedCourseSourceId } from "../goals/course-start-details";
 import { type GoalRebuildFollowUp } from "../goals/goal-rebuild-follow-up";
@@ -16,12 +16,11 @@ import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
 import { followNoticeGraph } from "./path/follow-notice-graph";
 import { listListeningPastBasicsAreas } from "./path/listening-starts";
-import { isPathLesson } from "./path/path-progress";
+import { isPathLesson, listPathStages } from "./path/path-stages";
 import { toIsoDate } from "./path/plan-date";
 import { type PlanGraph, planGraphSchema } from "./path/plan-state";
 import { withPlanRetry } from "./plan-conflict";
 import { listPlanSetupTasks } from "./plan-setup";
-import { refreshGoalPath } from "./refresh-goal-path";
 
 type Provenance = { generatedAt: Date; model: string; promptVersion: string; runId: string };
 
@@ -173,27 +172,18 @@ async function planFromGraph({
     }
 
     if (isFirst && (await hasFinishedLesson(tx, context.plan.id))) {
-      await oweFirstSetLessons(tx, { planIds: [context.plan.id] });
+      await oweOpeningLessons(tx, { planIds: [context.plan.id] });
     }
   };
 
   await commitPath({ computed: layout.computed, context, extraWrites });
 
-  return {
-    computed: layout.computed,
-    goal,
-    isFirst,
-    planId: context.plan.id,
-    status: "created" as const,
-  };
+  return { computed: layout.computed, goal, isFirst, status: "created" as const };
 }
 
 /** Saving a first plan checks off the lessons the learner finished before it existed. */
-async function hasFinishedLesson(
-  db: TransactionClient | typeof prisma,
-  planId: string,
-): Promise<boolean> {
-  const finished = await db.planItem.findFirst({
+async function hasFinishedLesson(tx: TransactionClient, planId: string): Promise<boolean> {
+  const finished = await tx.planItem.findFirst({
     select: { id: true },
     where: { kind: "lesson", planId, status: "done" },
   });
@@ -206,7 +196,6 @@ async function hasFinishedLesson(
  * the caller to try again later. Applies none of a new plan's setup: it returns the tasks still owed,
  * also when the plan was already built, for the goal's run to apply.
  */
-
 export async function createGoalPath({
   droppedNoticeSkillIds = [],
   followUp,
@@ -270,15 +259,6 @@ export async function createGoalPath({
 
   const final = built.computed;
 
-  if (
-    built.status === "created" &&
-    built.isFirst &&
-    (await hasFinishedLesson(prisma, built.planId))
-  ) {
-    // The path then goes on with the finished lessons' chapter.
-    await refreshGoalPath({ goalId });
-  }
-
   if (built.status === "created" && built.isFirst) {
     await trackPlanCreated({
       fromPlanLink: fromPlanLink !== undefined,
@@ -286,8 +266,8 @@ export async function createGoalPath({
       lessons: final.built.items
         .filter(isPathLesson)
         .reduce((total, item) => total + (item.lessons ?? 1), 0),
-      phases: final.built.phases.length,
       platform,
+      stages: listPathStages(final.built.items).filter((stage) => stage.number !== null).length,
     });
   }
 

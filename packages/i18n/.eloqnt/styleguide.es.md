@@ -29,7 +29,7 @@
 - “prerequisite”: “requisito previo”, not “conocimiento previo”
 - “yet” / “still”: “aún”, not “todavía”
 - “keep” before a verb (“Keep learning”): “seguir”, not “continuar”
-- “skip”: “saltar(se)”, not “omitir”
+- “skip”: “saltar(se)”, not “omitir”; “skipped” (out of the plan: skipped, or a test showed it's known): “saltado”
 - “resume” (a paused goal): “reanudar”, not “retomar”
 - “expire” (a code or a session): “expirar”, not “caducar” or “vencer”
 - “Got it”: “Entendido”
@@ -67,7 +67,7 @@
 - “Preparation”: “Preparación”
 - “the Trickster”: “el Tramposo”
 - “Broken” / “Held” (shield): “Roto” / “Resistió”
-- “Phase challenge”: “Desafío de la fase”, not “reto”, “control”, or “examen”
+- “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”), never “etapa”
 - “Mock exam”, including speaking mocks: “Simulacro”; standalone title: “Simulacro de examen”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Tengo dudas”
 - “Logbook”: “Bitácora”
@@ -77,7 +77,6 @@
 
 ## Plan terminology
 
-- Phases “Foundations” / “Fill the gaps” / “Practice” / “Final stretch”: “Bases” / “Cubrir lo que falta” / “Práctica” / “Recta final”
 - “Finished”: “Completado”
 - Whom a goal's lessons are written for: “someone in the field”, “I work in this field”: “alguien que trabaja en este campo”, “Trabajo en este campo”; “someone new to the field”, “I'm new to this field”: “alguien que está empezando en este campo”, “Estoy empezando en este campo”, which doesn't mark the learner's gender. The learner's “background” in the field: “experiencia”, never “trasfondo”
 

@@ -1,9 +1,5 @@
-import {
-  type SkillGraph,
-  normalizeCourses,
-  normalizePhases,
-  toHours,
-} from "./normalize-skill-graph";
+import { normalizeRounds, sumSkillHours } from "./graph-rounds";
+import { type SkillGraph, normalizeCourses } from "./normalize-skill-graph";
 import {
   pushPhasesAfterPrerequisites,
   removeCycles,
@@ -155,7 +151,11 @@ export function mergeSkillTwins({
   }));
 
   const ordered = sortSkillsTopologically(pushPhasesAfterPrerequisites(removeCycles(merged)));
-  const { phases, skills } = normalizePhases({ phases: graph.phases, skills: ordered });
+
+  const { phases, skills } = normalizeRounds({
+    roundCount: Math.max(...ordered.map((skill) => skill.phase)),
+    skills: ordered,
+  });
 
   const extraSkills = graph.extraSkills?.map((skill) => ({ ...skill, phase: phases.length }));
 
@@ -165,7 +165,7 @@ export function mergeSkillTwins({
       skills: [...skills, ...(extraSkills ?? [])],
     }),
     ...(extraSkills && { extraSkills }),
-    estimatedHours: toHours(skills.reduce((total, skill) => total + skill.estimatedLessons, 0)),
+    estimatedHours: sumSkillHours(skills),
     phases,
     skills,
   };

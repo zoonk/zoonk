@@ -91,7 +91,7 @@ describe("goal mistake counts", () => {
       skillFixture(),
     ]);
 
-    const { goal, skills } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const { goal, skills } = await learnerGoalFixture({ rounds: [1], userId: user.id });
 
     await Promise.all([
       prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } }),
@@ -129,7 +129,7 @@ describe("goal mistake counts", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 
@@ -173,7 +173,7 @@ describe("goal mistake counts", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 
@@ -195,7 +195,7 @@ describe("goal mistake counts", () => {
 
     const { goal, planItems } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 

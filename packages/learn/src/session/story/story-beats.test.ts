@@ -1,13 +1,11 @@
-import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
+import {
+  type CompletionStory,
+  type StoryBeat,
+} from "@zoonk/core/sessions/completion-story-contract";
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
-import {
-  type StoryBeat,
-  getBlockStoryBeats,
-  getEarnedBeats,
-  getLessonStoryBeats,
-} from "./story-beats";
+import { getBlockStoryBeats, getEarnedBeats, getLessonStoryBeats } from "./story-beats";
 
 type BlockResult = Parameters<typeof getBlockStoryBeats>[0]["result"];
 
@@ -36,7 +34,7 @@ const CERTIFICATE: BlockResult["certificates"][number] = {
   topics: ["Atoms"],
 };
 
-function tell(fields: Partial<BlockResult> = {}): StoryBeat[] {
+function tell(fields: Partial<BlockResult> = {}) {
   return getBlockStoryBeats({
     result: {
       blockId: "block",
@@ -64,7 +62,7 @@ function story(beats: StoryBeat[]): CompletionStory {
   return { beats, completionId: COMPLETION_ID, version: 1 };
 }
 
-function kinds(beats: readonly StoryBeat[]) {
+function kinds(beats: readonly { kind: string }[]) {
   return beats.map((beat) => beat.kind);
 }
 
@@ -74,6 +72,7 @@ const DONE: StoryBeat = {
   id: "done",
   kind: "done",
   netScore: null,
+  stage: null,
   taskKind: "learn",
   total: 10,
 };
@@ -194,6 +193,32 @@ describe(getEarnedBeats, () => {
       ]);
     },
   );
+});
+
+describe("a call's earned screens", () => {
+  it("end on the stage the call completed, after the awards it earned", () => {
+    const stageWon = {
+      brainPower: 120,
+      by: "call",
+      id: "stage:call",
+      kind: "stageWon",
+      lessonsDone: 10,
+      next: null,
+      number: 4,
+    } as const;
+
+    const beats = getEarnedBeats({
+      ceremony: null,
+      certificates: [CERTIFICATE],
+      finishedBlock: null,
+      id: "call",
+      missions: null,
+      reached: NOTHING_REACHED,
+      stageWon,
+    });
+
+    expect(kinds(beats)).toStrictEqual(["certificate", "stageWon"]);
+  });
 });
 
 describe("a mock's earned screens", () => {

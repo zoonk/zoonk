@@ -203,14 +203,13 @@
   "onboarding_reveal_choosing": "cb5fa39deb72847b4ecdb9734fd17fb311dd3c0cc1ba6e3fdb55f6903096f6b1",
   "onboarding_reveal_getting_ready": "7d4fa8a5b940c430ca698b8ee4860bd48e69c61679b140f9efa3e4364e4c788e",
   "onboarding_reveal_no_sitting": "ad4bbd500f5419e0ddbe235976cf0e9483d1b2583c656f0c9381c7b2e790d4cf",
-  "onboarding_reveal_phases": "3edb323c5238710f117fb065c8aca45ab276c841d715b17994b88b34f2dc257e",
   "onboarding_reveal_reading_done_step": "71a6d17b1541f4c3f6285053743dd248847a8ae09ff1bf39801d4f5f805d62a0",
   "onboarding_reveal_reading_last_title": "9e2a5b117b90c1208d148bc252e004cf323dc43031ca7ef2ffa979cd45f51fd8",
   "onboarding_reveal_reading_step": "d5463912999aea3df1315a4856504c601c5b62fbdd53afd901cf6458e9bcb614",
   "onboarding_reveal_reading_title": "382be14ca11f0c16a4f0ed96b6879c07ee2eb9cb95f110bc3992647adb42f6f9",
+  "onboarding_reveal_stages": "e81e595d38f75e21d2dfcc8270d0aaede0f3abaa55284d12f066e001fe794f01",
   "onboarding_reveal_start": "f1cd8a804b02c32efffec62f2f3b5d581182364ead8e5666cd37b329fb122a51",
   "onboarding_reveal_start_here": "38209b1715cfeb6ca16308d3c8bd0ec31dca588faf991917c81f83094ff78bfb",
-  "onboarding_reveal_subjects": "b4e68d24c7709272464567f452949e55cc50bafe67f558a65da3b6e373c5aad0",
   "onboarding_rewrite_hint": "e0896484ba6ee4da8b041d8e35c552ec65a361c46550588b22d0a89f7844f3fa",
   "onboarding_role_now_placeholder": "c20c427e9570d26664aa55fa6a5c7b05efa77d35b15dfafa2f5e79689b5fb7c0",
   "onboarding_role_placeholder": "155d7973b5b43707f142b19da7ea27c21127a5a37d12a4c6e47662754e101503",
@@ -549,7 +548,6 @@
     <string name="onboarding_reveal_start">시작</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">레슨 1 시작하기</string>
-    <string name="onboarding_reveal_phases">단계</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$s에는 예정된 시험이 없어요</string>
     <string name="onboarding_intent_label">자료로 하고 싶은 일</string>
@@ -694,10 +692,6 @@
     <string name="onboarding_reveal_start_here">여기서 시작하기</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">준비하고 있어요…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="other">과목 %d개</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">시험 날짜가 맞나요?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -738,4 +732,8 @@
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="onboarding_done">완료</string>
     <string name="onboarding_tailor_my_plan">내 계획 맞춤 설정하기</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="other">%d개 단계</item>
+    </plurals>
 </resources>

@@ -1,77 +1,162 @@
+import { createHash } from "node:crypto";
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
+import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
+import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
+import { type PathItem } from "../plans/path/path-item";
+import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
+import { getSkippedSkillIds } from "../sessions/_utils/review-skills";
 import { loadCheckpointCandidates } from "./_utils/checkpoint-candidates";
-import {
-  type ChallengeQuestionsRequest,
-  claimWriting,
-  loadChallengeContext,
-  toSkillsKey,
-} from "./challenge-questions";
-import { getBossQuestionSkills } from "./checkpoint-minutes";
-import { getBossSkillIds, planChallengeWrites } from "./checkpoint-rules";
+import { type ChallengeQuestionsRequest } from "./challenge-questions";
+import { getFightQuestionSkills } from "./checkpoint-minutes";
+import { listTaughtSkills, orderFightSkills, planChallengeWrites } from "./checkpoint-rules";
 
-/** The skills a phase's challenge asks about, for one started as a stop of its goal's set. */
-export async function loadBossSkillIds({
+/** A listening-only goal's questions are all on recordings, which nothing writes on demand. */
+async function listWrittenSkills({
   goal,
-  planItemId,
+  skillIds,
 }: {
   goal: Goal;
-  planItemId: string;
+  skillIds: readonly string[];
 }): Promise<string[]> {
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { plan: { goalId: goal.id } },
-  });
-
-  const item = items.find((candidate) => candidate.id === planItemId);
-
-  if (!item) {
+  if (skillIds.length === 0 || goal.kind === "language") {
     return [];
   }
 
-  const { graphSkills, itemSkillIds, listeningSkillIds, skills } = await loadChallengeContext({
-    goal,
-    items,
-  });
-
-  return getBossQuestionSkills({
-    listeningSkillIds,
-    skillIds: getBossSkillIds({ boss: item, graphSkills, itemSkillIds, items, skills }),
-  }).skillIds;
+  const listening = await loadListeningSkillIds(goal.id);
+  return skillIds.filter((skillId) => !listening.has(skillId));
 }
 
-/**
- * The questions a stop's fight still needs written, for a learner's start that found too few.
- * `targetId` names the stop's challenge, so its writing is claimed once. Null when there's nothing
- * to write or the claim is refused: the fight then starts with the questions there are.
- */
-export async function requestStopQuestions({
+export async function canWriteStopQuestions(input: {
+  goal: Goal;
+  skillIds: readonly string[];
+}): Promise<boolean> {
+  const skillIds = await listWrittenSkills(input);
+  return skillIds.length > 0;
+}
+
+export async function loadFightSkillIds({
   goal,
-  platform,
-  skillIds,
-  target,
-  targetId,
+  graph,
+  items,
+  lessonIds,
+  settings,
+  stage,
 }: {
+  goal: Goal;
+  graph: PlanGraph;
+  items: readonly PathItem[];
+  lessonIds: readonly string[];
+  settings: PlanSettings;
+  stage: number | null;
+}): Promise<string[]> {
+  const rows =
+    lessonIds.length > 0
+      ? await prisma.lessonSkill.findMany({
+          orderBy: { createdAt: "asc" },
+          select: { lessonId: true, skillId: true },
+          where: { lessonId: { in: [...lessonIds] } },
+        })
+      : [];
+
+  const skipped = getSkippedSkillIds({ graph, settings });
+  const all = [...new Set(rows.map((row) => row.skillId))];
+  const kept = all.filter((skillId) => !skipped.has(skillId));
+
+  const taught = listTaughtSkills({
+    graphSkills: graph.skills,
+    items,
+    skillIds: kept.length > 0 ? kept : all,
+    stage,
+  });
+
+  const { skillIds } = getFightQuestionSkills({
+    listeningSkillIds: await loadListeningSkillIds(goal.id),
+    skillIds: taught,
+  });
+
+  const [missed, seen] = await Promise.all([
+    prisma.mistake.findMany({
+      distinct: ["skillId"],
+      select: { skillId: true },
+      where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
+    }),
+    prisma.attempt.groupBy({
+      by: ["skillId"],
+      where: { skillId: { in: skillIds }, userId: goal.userId },
+    }),
+  ]);
+
+  const chapters = Map.groupBy(
+    items.filter((item) => item.lessonId && lessonIds.includes(item.lessonId)),
+    (item) => item.chapterId ?? item.skillId,
+  );
+
+  return orderFightSkills({
+    chapters: [...chapters.values()].map((lessons) => [
+      ...new Set(
+        lessons.flatMap((lesson) =>
+          rows.flatMap((row) =>
+            row.lessonId === lesson.lessonId && skillIds.includes(row.skillId) ? [row.skillId] : [],
+          ),
+        ),
+      ),
+    ]),
+    missed: new Set(missed.flatMap((row) => row.skillId ?? [])),
+    seen: new Set(seen.flatMap((row) => row.skillId ?? [])),
+  });
+}
+
+const KEY_LENGTH = 32;
+
+function toSkillsKey(skillIds: readonly string[]): string {
+  return createHash("sha256")
+    .update(skillIds.toSorted().join(","))
+    .digest("hex")
+    .slice(0, KEY_LENGTH);
+}
+
+async function claimWriting({
+  planItemId,
+  userId,
+}: {
+  planItemId: string;
+  userId: string;
+}): Promise<Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }> | null> {
+  const decision = await claimUsageFor({ kind: "assist", targetId: planItemId, userId });
+
+  if (decision.status === "unauthorized") {
+    return decision;
+  }
+
+  return decision.status === "allowed" ? null : { decision, status: "refused" };
+}
+
+type StopQuestions = {
   goal: Goal;
   /** Where the learner's request came from; null for a preparation with no request. */
   platform: AnalyticsPlatform | null;
   skillIds: readonly string[];
   target: number;
   targetId: string;
-}): Promise<Extract<ChallengeQuestionsRequest, { status: "start" }> | null> {
-  if (skillIds.length === 0 || goal.kind === "language") {
-    return null;
-  }
+};
 
-  const listening = await loadListeningSkillIds(goal.id);
-  const written = skillIds.filter((skillId) => !listening.has(skillId));
+/** The questions a stop's fight or practice still needs written; `ready` when there's nothing to write. */
+export async function planStopQuestions({
+  goal,
+  platform,
+  skillIds,
+  target,
+  targetId,
+}: StopQuestions): Promise<ChallengeQuestionsRequest> {
+  const written = await listWrittenSkills({ goal, skillIds });
 
   if (written.length === 0) {
-    return null;
+    return { status: "ready" };
   }
 
   const { userId } = goal;
@@ -90,15 +175,30 @@ export async function requestStopQuestions({
     target,
   );
 
-  if (writes.length === 0 || (await claimWriting({ planItemId: targetId, userId }))) {
-    return null;
+  if (writes.length === 0) {
+    return { status: "ready" };
   }
 
-  return {
-    analytics: { distinctId: userId, goalId: goal.id, platform },
-    key: toSkillsKey(written),
-    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
-    status: "start",
-    writes,
-  };
+  const refused = await claimWriting({ planItemId: targetId, userId });
+
+  return (
+    refused ?? {
+      analytics: { distinctId: userId, goalId: goal.id, platform },
+      key: toSkillsKey(written),
+      quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
+      status: "start",
+      writes,
+    }
+  );
+}
+
+/**
+ * The same for a learner's start that found too few. Null when there's nothing to write, the goal
+ * has no writer or the claim is refused: the stop then starts with the questions there are.
+ */
+export async function requestStopQuestions(
+  input: StopQuestions,
+): Promise<Extract<ChallengeQuestionsRequest, { status: "start" }> | null> {
+  const request = await planStopQuestions(input);
+  return request.status === "start" ? request : null;
 }

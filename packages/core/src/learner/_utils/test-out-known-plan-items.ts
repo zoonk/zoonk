@@ -2,11 +2,10 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
-import { settleLessonSets } from "../../sets/_utils/settle-stop";
 import { loadExamWritingSkillIdsForLearner } from "../writing-skills";
 import { type GoalPlan, type GoalPlanItem, loadGoalPlan } from "./goal-skill-graph";
 
-export type LeftOutSkill = Pick<GoalPlan["skills"][number], "id" | "phase">;
+export type LeftOutSkill = Pick<GoalPlan["skills"][number], "id" | "round">;
 
 export type TestOutInput = {
   items: readonly GoalPlanItem[];
@@ -77,7 +76,6 @@ async function insertTestedOutStandIns(
     data: missing.map((skill, index) => ({
       completedAt: testedOutAt,
       kind: "lesson" as const,
-      phase: skill.phase,
       planId: plan.id,
       position: after + index,
       skillId: skill.id,
@@ -140,7 +138,7 @@ export async function testOutKnownPlanItems(
     allIds.length > 0
       ? await tx.planItem.updateManyAndReturn({
           data: { completedAt: testedOutAt, status: "testedOut" },
-          select: { id: true, kind: true, lessonId: true, phase: true, planId: true },
+          select: { id: true, kind: true, planId: true },
           where: { id: { in: allIds }, plan: { goal: { userId: goal.userId } }, status: "todo" },
         })
       : [];
@@ -149,11 +147,6 @@ export async function testOutKnownPlanItems(
     leftOut.length > 0
       ? await insertTestedOutStandIns(tx, { goalId, skills: leftOut, testedOutAt })
       : [];
-
-  await settleLessonSets(tx, {
-    lessonIds: updated.flatMap((item) => item.lessonId ?? []),
-    userId: goal.userId,
-  });
 
   await awardLanguageLevelCertificates(tx, { finished: updated });
   await awardCourseCertificates(tx, { finished: updated });

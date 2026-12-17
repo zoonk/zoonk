@@ -14,7 +14,7 @@ import { SheetHeader } from "./sheet-header";
 import { TaskHeaderAction } from "./task-header";
 import { TASK_OPTION_CLASS } from "./task-layout";
 
-type Trigger = "bar" | "link" | "option" | "row" | "secondary" | "small" | "tag";
+type Trigger = "bar" | "link" | "option" | "row" | "secondary" | "section" | "small" | "tag";
 
 const TRIGGER: Record<Trigger, React.ReactElement> = {
   bar: <TaskHeaderAction />,
@@ -22,6 +22,12 @@ const TRIGGER: Record<Trigger, React.ReactElement> = {
   option: <Button className={TASK_OPTION_CLASS} size="xl" variant="ghost" />,
   row: <ListRowButton />,
   secondary: <Button className="shrink-0" size="xl" variant="outline" />,
+  section: (
+    <button
+      className="-mx-bleed px-bleed hover:bg-muted/70 active:bg-muted held-pressed:bg-muted focus-visible:ring-ring/50 -my-2 flex flex-col gap-3 rounded-xl py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+      type="button"
+    />
+  ),
   small: <Button className="shrink-0 self-start" size="sm" variant="outline" />,
   tag: (
     <button

@@ -77,7 +77,7 @@ internal fun PlanPractice(
     val amount = asked?.amount ?: practice.amount.value
     SelectRow(
         icon = LearnKind.Practice.icon,
-        label = stringResource(R.string.plan_phase_practice),
+        label = stringResource(R.string.plan_practice),
         shown = studyLabel(amount),
         options = Amount.entries.filterNot { it == Amount.UNKNOWN_DEFAULT_OPEN_API },
         optionLabel = { studyLabel(it.value) },

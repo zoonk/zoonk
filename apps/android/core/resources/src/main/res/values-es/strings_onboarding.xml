@@ -203,14 +203,13 @@
   "onboarding_reveal_choosing": "1d6f7046c491327ee902a185ca257e4827f533cee2eada554f2e237726f5ee04",
   "onboarding_reveal_getting_ready": "05f81b04bb6a64c5b9f41d635c43bbd7daeea36e755904d34ced39b90cf3c655",
   "onboarding_reveal_no_sitting": "77f157bb11ff78791a41e42cf0e589fba99932ff3731902657880a44a04be38e",
-  "onboarding_reveal_phases": "5dc62c4b86d89d342521c46411081ca0d8b0efc14e9c4fc3a69ec6afd2987ba2",
   "onboarding_reveal_reading_done_step": "f2bfd3dd68e1301ce0c6f8d9007adff10b5d7875b640d836f7f459c4f83e4c23",
   "onboarding_reveal_reading_last_title": "99c979e272c6b0a33598c33289d9caecfb006305a7f7f635b14b21df527e89e6",
   "onboarding_reveal_reading_step": "f192459a33392c28b4cf768da548b02425b4e1846fa18f79cb31361bb1897a4e",
   "onboarding_reveal_reading_title": "5aa70d7c46207d7f7654e23c6d31807c5bc752beec8f5ff9537f781c384ab0e2",
+  "onboarding_reveal_stages": "1df10ec615233e43650978f767543ce0f315e2468c3a6ef0126670f2d089901b",
   "onboarding_reveal_start": "5c7bb491553f22479f3583d0c08b92bc25b29049648c6b8ae0ac4b1f9237f040",
   "onboarding_reveal_start_here": "b40269c2938e3c7bb518e0e9706e8d08232636d14f56b5b56b7401042df9fa50",
-  "onboarding_reveal_subjects": "7fe66c76e3359567b0eab1c1a02def4d440f8f0e57e57d5c8dcbc113f4b89ed4",
   "onboarding_rewrite_hint": "8e2743c0df0b7025c1e4433470906f70e2efe36a346950b092dbca98923051e9",
   "onboarding_role_now_placeholder": "e557a08a5c1f409c0b3e2326ddfdcc8461b4bff9202b36a1d6c3f20ee5dce416",
   "onboarding_role_placeholder": "7b0480e5f8651bf7b6160d4b2d8e8f4593a3b78c67585c52eab5cc63a963d997",
@@ -553,7 +552,6 @@
     <string name="onboarding_reveal_start">Empezar</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Empezar la lección 1</string>
-    <string name="onboarding_reveal_phases">Fases</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">No hay fecha de examen en %1$s</string>
     <string name="onboarding_intent_label">Lo que quieres hacer con tu material</string>
@@ -708,12 +706,6 @@
     <string name="onboarding_reveal_start_here">Empezar aquí</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">Preparando…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="one">%d materia</item>
-        <item quantity="many">%d materias</item>
-        <item quantity="other">%d materias</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">¿Esta es la fecha de tu examen?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -758,4 +750,10 @@
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="onboarding_done">Listo</string>
     <string name="onboarding_tailor_my_plan">Personalizar mi plan</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d fase</item>
+        <item quantity="many">%d fases</item>
+        <item quantity="other">%d fases</item>
+    </plurals>
 </resources>

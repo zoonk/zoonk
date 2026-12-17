@@ -9,6 +9,7 @@ import { type ProgressCelebration } from "../../sessions/progress-celebration";
 import { getSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { trackCallCanDos } from "../units/can-do-events";
+import { type CallEnding } from "./_utils/call-ending";
 import { conversationLearnerText } from "./_utils/conversation-script";
 import { finishConversationDay } from "./_utils/finish-conversation-day";
 import {
@@ -25,12 +26,13 @@ const OVERTIME_SECONDS = 60;
 const SECONDS_PER_MINUTE = 60;
 
 export type CompleteLanguageConversationResult =
-  | (ProgressCelebration & {
-      conversation: LanguageConversationView;
-      missionMoment: MissionMomentView | null;
-      status: "completed";
-      week: WeekBeat | null;
-    })
+  | (ProgressCelebration &
+      CallEnding & {
+        conversation: LanguageConversationView;
+        missionMoment: MissionMomentView | null;
+        status: "completed";
+        week: WeekBeat | null;
+      })
   | {
       status:
         | "invalid"

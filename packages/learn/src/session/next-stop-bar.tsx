@@ -11,7 +11,9 @@ import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
+import { PracticeInstead } from "./practice-instead";
 import { type StoryEnd } from "./story/story";
+import { SkipAction } from "./study-block-skip-menu";
 import { useSessionAction } from "./use-session-action";
 
 function useFocusWhenWritten(focus: boolean) {
@@ -91,10 +93,19 @@ export function useNextStopStart({
   const start = useSessionAction({
     action: async () => moving || shown.start(),
     enterKey: !moving && !limited && (state !== "waiting" || alternative !== null),
+    secondary: state === "ready" && !limited ? stop.practice : undefined,
   });
 
   const wait = useSlowWait(start.isPending);
-  return { busy: start.isPending, failed: start.failed, moving, run: start.run, wait };
+
+  return {
+    busy: start.primaryPending,
+    failed: start.failed,
+    moving,
+    practice: start.secondary,
+    run: start.run,
+    wait,
+  };
 }
 
 function BarNote({
@@ -116,7 +127,10 @@ function BarNote({
   );
 }
 
-/** What the bar's main place holds: the cap's way on, Start, or the wait's own step. */
+/**
+ * What the bar's main place holds: the cap's way on, Start, or the wait's own step. A wait with no
+ * step keeps Start in its place, disabled, so the screen holds still as the stop gets ready.
+ */
 function MainPlace({
   alternative,
   focus,
@@ -136,30 +150,31 @@ function MainPlace({
     return <LimitMainLink limit={limit} />;
   }
 
-  if (state !== "waiting") {
+  if (state === "waiting" && alternative) {
     return (
-      <StartButton
-        busy={start.busy}
-        disabled={start.moving}
-        failed={state === "failed"}
-        focus={focus}
-        onStart={start.run}
-        started={started}
-      />
+      <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
+        {alternative.action}
+      </EnterButton>
     );
   }
 
-  return alternative ? (
-    <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
-      {alternative.action}
-    </EnterButton>
-  ) : null;
+  return (
+    <StartButton
+      busy={start.busy}
+      disabled={start.moving || state === "waiting" || Boolean(start.practice?.isPending)}
+      failed={state === "failed"}
+      focus={focus}
+      onStart={start.run}
+      started={started}
+    />
+  );
 }
 
 /** Up next's bar: back into the story and one way on. */
 export function NextStopActionBar({
   alternative,
   limit,
+  skip,
   start,
   started,
   state,
@@ -168,21 +183,29 @@ export function NextStopActionBar({
 }: {
   alternative: NextStopAlternative | null;
   limit: LessonLimit | null;
+  skip?: () => Promise<void>;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
   story: StoryEnd | null;
   written: boolean;
 }) {
-  const hasNote = start.failed || start.wait !== "none";
+  const skips = state === "failed" && skip && !limit;
 
-  if (state === "waiting" && !alternative && !limit && !hasNote && !story?.back) {
-    return null;
-  }
+  const second = start.practice ? (
+    <PracticeInstead action={start.practice} disabled={start.busy} />
+  ) : (
+    skips && <SkipAction disabled={start.busy} skip={skip} />
+  );
+
+  const hasNote = start.failed || start.wait !== "none";
 
   return (
     <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
-      <QuestionActions back={story?.back && <QuestionBack onClick={story.back} />}>
+      <QuestionActions
+        back={story?.back && <QuestionBack onClick={story.back} />}
+        secondary={second}
+      >
         <MainPlace
           alternative={alternative}
           focus={written}

@@ -266,7 +266,6 @@ private val CompletedLessonFilter.Kind.title: Int?
             CompletedLessonFilter.Kind.UNKNOWN_DEFAULT_OPEN_API -> null
             CompletedLessonFilter.Kind.SUBJECTS -> R.string.goalcontent_subjects
             CompletedLessonFilter.Kind.MODULES -> R.string.goalcontent_modules
-            CompletedLessonFilter.Kind.PHASES -> R.string.onboarding_reveal_phases
         }
 
 @Composable

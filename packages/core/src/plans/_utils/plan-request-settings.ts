@@ -6,7 +6,7 @@ import {
 import { prisma } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
-import { checkMockTurns } from "../../sets/_utils/dated-mocks";
+import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import { type PlanOperation } from "../plan-contract";

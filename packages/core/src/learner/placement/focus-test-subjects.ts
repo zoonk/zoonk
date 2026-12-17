@@ -39,7 +39,7 @@ function listPlanAreas({
   const skipped = new Set(skippedAreas);
 
   const areas = graph.skills.reduce((byName, skill) => {
-    const name = getSkillArea({ graph, skill });
+    const name = getSkillArea(skill);
     const area = byName.get(name) ?? { name, skillIds: [], weight: 0 };
 
     return byName.set(name, {
@@ -153,9 +153,8 @@ function listAreaSubjects({
   }));
 }
 
-/** Each graph skill's plan area; a skill that names none takes its phase's. */
 export function mapSkillAreas(graph: PlanGraph): Map<string, string> {
-  return new Map(graph.skills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })]));
+  return new Map(graph.skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 }
 
 /** In the notice's order, or the plan's when it doesn't follow a notice; areas the learner left out aren't listed. */

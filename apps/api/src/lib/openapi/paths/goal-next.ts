@@ -1,6 +1,6 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { goalNextSchema } from "@zoonk/core/sets/set-contract";
+import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import {
   deferMockBodySchema,
   prepareGoalNextBodySchema,
@@ -8,7 +8,7 @@ import {
   skippedStopSchema,
   startStopBodySchema,
   startedStopSchema,
-} from "@zoonk/core/sets/stop-action-contract";
+} from "@zoonk/core/stops/stop-action-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { todayErrorCodes } from "../../today-errors";
 import { goalNextPreparationSchema, stopWritingSchema } from "../schemas/goal-next";
@@ -26,7 +26,7 @@ import {
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
 
-const TAGS = ["Goal sets"];
+const TAGS = ["Goal path"];
 
 const readErrors = {
   "400": validationErrorResponse,
@@ -41,7 +41,7 @@ export const goalNextPaths = {
   "/goals/{goalId}/mock-deferrals": {
     post: {
       description:
-        "Moves an unstarted full paper behind the next lesson set. A repeated request or a paper that has started or changed returns the current set without moving it.",
+        "Moves an unstarted full paper behind the next block of lessons. A repeated request or a paper that has started or changed returns what comes next without moving it.",
       operationId: "deferGoalMock",
       requestBody: {
         content: { "application/json": { schema: deferMockBodySchema } },
@@ -54,14 +54,14 @@ export const goalNextPaths = {
         "409": { ...conflictResponse, description: notActive },
       },
       security: AUTHENTICATED_SECURITY,
-      summary: "Move a mock exam after the next set of lessons",
+      summary: "Move a mock exam after the next block of lessons",
       tags: TAGS,
     },
   },
   "/goals/{goalId}/next": {
     get: {
       description:
-        "What comes next in a goal: the set that's open or opens next with its stops, the day's review, and what follows. A set stays open across days until its stops are done or skipped. It only reads: starting or skipping a stop opens the set.",
+        "What comes next in a goal: the stage the learner is in, the current block with its stops, the day's review, and what follows. The block is the one that holds the first stop left on the plan's path, so it stays the same across days until its stops are done or skipped. It only reads.",
       operationId: "getGoalNext",
       requestParams: { path: goalPathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
@@ -98,7 +98,7 @@ export const goalNextPaths = {
   "/goals/{goalId}/stop-skips": {
     post: {
       description:
-        "Skips a stop. A skipped lesson stays in the plan and comes back in a later set; a skipped practice, review or long task doesn't. Skipping a set's last open stop finishes the set and opens the next one.",
+        "Skips a stop, anywhere on the plan's path. A skipped lesson leaves the plan's numbers and waits under the plan's `skipped` rows, where `POST /goals/{goalId}/plan/additions` brings it back; a skipped fight, call or practice can still be played from the plan.",
       operationId: "skipGoalStop",
       requestBody: {
         content: { "application/json": { schema: skipStopBodySchema } },
@@ -125,7 +125,7 @@ export const goalNextPaths = {
   "/goals/{goalId}/stops": {
     post: {
       description:
-        "Starts a stop of the goal's set, or the day's review, and answers which screen opens it. A stop under way goes on where it was. When its content isn't written, nothing starts or counts: the answer is 202 with the run writing it, and the same request starts the stop once that run ends.",
+        "Starts a stop, the current block's or any other on the plan's path, or the day's review, and answers which screen opens it. A stop under way goes on where it was. When its content isn't written, nothing starts or counts: the answer is 202 with the run writing it, and the same request starts the stop once that run ends.",
       operationId: "startGoalStop",
       requestBody: {
         content: { "application/json": { schema: startStopBodySchema } },
@@ -143,7 +143,7 @@ export const goalNextPaths = {
         "403": guestRefusalResponse,
         "409": {
           ...conflictResponse,
-          description: `${notActive}, a written test needs an exam choice first (\`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`), or the lesson was just withdrawn (${LESSON_PLAYER_ERROR_CODES.lessonSetAside}): what comes next no longer holds it.`,
+          description: `${notActive}, a written test needs an exam choice first (\`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`), the stop has no questions and none could be written (${studySessionErrorCodes.questionsNeeded}), so it stays due, or the lesson was just withdrawn (${LESSON_PLAYER_ERROR_CODES.lessonSetAside}): what comes next no longer holds it.`,
         },
         "429": tooManyRequestsResponse,
       },

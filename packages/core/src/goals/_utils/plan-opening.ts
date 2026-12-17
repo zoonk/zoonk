@@ -1,16 +1,13 @@
 import "server-only";
 import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
-import { type BuiltPathItem } from "../../plans/path/build-path";
+import { type PathItem } from "../../plans/path/path-item";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { isOpeningStarted } from "./ready-opening";
 
 /** Until the plan is shown, its goal's first lesson is one the plan holds. */
 export async function settlePlanOpening(
   tx: TransactionClient,
-  {
-    goal: { id, kind },
-    items,
-  }: { goal: Pick<Goal, "id" | "kind">; items: readonly BuiltPathItem[] },
+  { goal: { id, kind }, items }: { goal: Pick<Goal, "id" | "kind">; items: readonly PathItem[] },
 ): Promise<void> {
   if (kind === "explain") {
     return;

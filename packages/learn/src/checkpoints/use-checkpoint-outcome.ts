@@ -24,17 +24,17 @@ export function useIsWon(): boolean {
   return outcome !== null && (!isDuel || outcome.passed);
 }
 
-/** A phase's lost duel can be fought again from its own page; a set's short one isn't played twice. */
+/** A stage's lost fight can be fought again from its own page; an older weekly one isn't played twice. */
 export function useRematch(): DuelRematch | null {
   const t = useExtracted();
   const { checkpoint, hrefs } = useCheckpointScreen();
 
   if (checkpoint.retry === "passed") {
-    return { href: null, title: t("You won the rematch") };
+    return { href: null, later: hrefs.continue, title: t("You won the rematch") };
   }
 
   return checkpoint.planItemId && checkpoint.kind !== "weekly"
-    ? { href: hrefs.challenge(checkpoint.planItemId), title: t("Rematch") }
+    ? { href: hrefs.challenge(checkpoint.planItemId), later: hrefs.continue, title: t("Rematch") }
     : null;
 }
 

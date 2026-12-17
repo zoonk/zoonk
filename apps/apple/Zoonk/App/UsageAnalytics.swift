@@ -25,7 +25,7 @@ struct AnalyticsLearner: Equatable {
       "goal_kind": orNull(analytics.goalKind?.rawValue),
       "is_guest": isGuest,
       "locale": locale,
-      "plan_phase": orNull(analytics.planPhase),
+      "plan_stage": orNull(analytics.planStage),
       "platform": "ios",
     ]
   }

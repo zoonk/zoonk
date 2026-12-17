@@ -2,15 +2,19 @@
 
 import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
+import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { CheckIcon, XIcon } from "lucide-react";
+import { CheckIcon, ListChecksIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { AnswerPair } from "../_components/answer-pair";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { FeedbackLine } from "../_components/feedback-line";
 import { PageSectionTitle } from "../_components/page";
+import { SheetHeader } from "../_components/sheet-header";
+import { TaskHeaderMenu } from "../_components/task-header";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { STATEMENT_SIDES } from "../questions/_utils/statement-answer";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
@@ -218,20 +222,55 @@ export function CheckpointReviewSection() {
   );
 }
 
+function useReviewLabel(): string {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.",
+    message: "See answers",
+  });
+}
+
 export function CheckpointReviewDrawer() {
   const t = useExtracted();
 
   return (
-    <DetailsDrawer
-      label={t({
-        description:
-          "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.",
-        message: "See answers",
-      })}
-      title={t("The answers")}
-      trigger="secondary"
-    >
+    <DetailsDrawer label={useReviewLabel()} title={t("The answers")} trigger="secondary">
       <ReviewList />
     </DetailsDrawer>
+  );
+}
+
+/** A finished duel's answers, in the menu at the header's end: its bar holds only the way on. */
+export function CheckpointReviewMenu() {
+  const t = useExtracted();
+  const label = useReviewLabel();
+  const [open, setOpen] = useState(false);
+
+  if (useReviewedAnswers().length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      <TaskHeaderMenu>
+        <DropdownMenuItem aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <ListChecksIcon aria-hidden="true" />
+          {label}
+        </DropdownMenuItem>
+      </TaskHeaderMenu>
+
+      <Drawer onOpenChange={setOpen} open={open}>
+        <DrawerPopup>
+          <SheetHeader>
+            <DrawerTitle>{t("The answers")}</DrawerTitle>
+          </SheetHeader>
+          <DrawerContent className="pt-4">
+            <ReviewList />
+          </DrawerContent>
+        </DrawerPopup>
+      </Drawer>
+    </>
   );
 }

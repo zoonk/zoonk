@@ -13,12 +13,12 @@ const AFTER = new Date("2026-10-15T12:00:00Z");
 function lesson({
   chapterId,
   level = "beginner",
-  phase = 0,
+  stage = 1,
   status = "done",
 }: {
   chapterId: string | null;
   level?: CourseLevel | null;
-  phase?: number;
+  stage?: number;
   status?: PlanItem["status"];
 }): CertifiableItem {
   return {
@@ -29,17 +29,17 @@ function lesson({
     lessons: null,
     level,
     minutes: 5,
-    phase,
     skillId: chapterId ? `${chapterId}-skill` : null,
+    stage,
     status,
   };
 }
 
 function item(
   kind: PlanItem["kind"],
-  { phase = 0, status = "done" }: { phase?: number; status?: PlanItem["status"] } = {},
+  { stage = 1, status = "done" }: { stage?: number; status?: PlanItem["status"] } = {},
 ): CertifiableItem {
-  return { ...lesson({ chapterId: null, level: null, phase, status }), kind };
+  return { ...lesson({ chapterId: null, level: null, stage, status }), kind };
 }
 
 function chapter(chapterId: string, level: CourseLevel = "beginner", createdAt = BEFORE) {
@@ -52,9 +52,9 @@ const TWO_LEVELS = {
     lesson({ chapterId: "o1", level: "overview" }),
     lesson({ chapterId: "o2", level: "overview" }),
     item("boss"),
-    lesson({ chapterId: "b1", phase: 1 }),
-    lesson({ chapterId: "b2", phase: 1 }),
-    item("boss", { phase: 1 }),
+    lesson({ chapterId: "b1", stage: 2 }),
+    lesson({ chapterId: "b2", stage: 2 }),
+    item("boss", { stage: 2 }),
   ],
 };
 
@@ -136,9 +136,9 @@ describe(listCertificateUnits, () => {
     expect(finished(list)).toStrictEqual(["course:overview", "course:beginner"]);
   });
 
-  it("finishes a level mid-plan once its phase challenge is won", () => {
+  it("finishes a level mid-plan once its stage's fight is won", () => {
     const items = TWO_LEVELS.items.map((entry) =>
-      entry.phase === 1 ? { ...entry, completedAt: null, status: "todo" as const } : entry,
+      entry.stage === 2 ? { ...entry, completedAt: null, status: "todo" as const } : entry,
     );
 
     expect(finished(units({ items }))).toStrictEqual(["course:overview"]);
@@ -170,7 +170,7 @@ describe(listCertificateUnits, () => {
 
   it("certifies nothing tested out without one lesson studied", () => {
     const items = TWO_LEVELS.items.map((entry) =>
-      entry.kind === "lesson" && entry.phase === 0
+      entry.kind === "lesson" && entry.stage === 1
         ? { ...entry, status: "testedOut" as const }
         : entry,
     );
@@ -186,7 +186,7 @@ describe(listCertificateUnits, () => {
 
   it("needs half of its skills' lessons studied, written or not, not half of what the plan kept", () => {
     const items = TWO_LEVELS.items.map((entry) =>
-      entry.phase === 1 && entry.kind === "lesson" ? { ...entry, skillId: "waves" } : entry,
+      entry.stage === 2 && entry.kind === "lesson" ? { ...entry, skillId: "waves" } : entry,
     );
 
     const taught = Array.from({ length: 3 }, () => ({
@@ -284,7 +284,7 @@ describe(listCertificateUnits, () => {
     ]);
   });
 
-  it("makes a level of a phase that mixes levels wait for that phase's challenge", () => {
+  it("makes a level of a stage that mixes levels wait for that stage's fight", () => {
     const items = [
       lesson({ chapterId: "o1", level: "overview" }),
       lesson({ chapterId: "o2", level: "overview" }),
@@ -297,7 +297,7 @@ describe(listCertificateUnits, () => {
   });
 
   it("counts other courses' lessons toward the plan certificate only", () => {
-    const items = [...TWO_LEVELS.items, lesson({ chapterId: "elsewhere", level: null, phase: 1 })];
+    const items = [...TWO_LEVELS.items, lesson({ chapterId: "elsewhere", level: null, stage: 2 })];
 
     expect(finished(units({ items }))).toStrictEqual([
       "course:overview",

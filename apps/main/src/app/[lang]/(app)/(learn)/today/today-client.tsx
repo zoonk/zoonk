@@ -29,13 +29,18 @@ import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
 import { useStopTaps } from "@/lib/session/use-stop-taps";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
-import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
-import { findShownStop } from "@zoonk/learn/session/set-stops";
+import {
+  type StartStop,
+  getFightId,
+  getNextStops,
+  getStopStarts,
+} from "@zoonk/learn/session/set-stops";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { currentVisit } from "@zoonk/utils/page-visit";
@@ -113,13 +118,20 @@ function useFocusTestSuggestionActions(goalId: string) {
   };
 }
 
+/** An ask for the next lessons answers without the stage, which is the one already on screen. */
+function keepStage({ next, read }: { next: GoalNext; read: GoalNext }): GoalNext {
+  return next.status === "preparing" && !next.stage && read.status !== "finished"
+    ? { ...next, stage: read.stage }
+    : next;
+}
+
 /** What a tap's answer brought is drawn at once, until Today reads itself again. */
 function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }) {
   const [came, setCame] = useState<{ from: GoalNext; next: GoalNext } | null>(null);
 
   const onNext = useCallback(
     (next: GoalNext) => {
-      setCame({ from: read, next });
+      setCame({ from: read, next: keepStage({ next, read }) });
       refresh();
     },
     [read, refresh],
@@ -137,13 +149,11 @@ function opensUpNext(stop: GoalStop): boolean {
  * holds opens Up next, which says when more come back.
  */
 function toStopOpen({
-  setId,
   start,
   stop,
   today,
 }: {
-  setId: string;
-  start: (shown: { setId: string; stop: GoalStop }) => Promise<boolean>;
+  start: StartStop;
   stop: GoalStop;
   today: GoalTodayView;
 }): StopOpen {
@@ -153,8 +163,8 @@ function toStopOpen({
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
-  const href = writtenLessonHref({ setId, stop, today });
-  return href ? { href, lessonWritten: true } : { start: () => start({ setId, stop }) };
+  const href = writtenLessonHref({ stop, today });
+  return href ? { href, lessonWritten: true } : getStopStarts({ start, stop });
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */
@@ -185,16 +195,15 @@ export function TodayClient({
   const missionLinks = useMissionLinks({
     goalId,
     openStop: (request) => {
-      const { setId, stopKey } = request;
+      const { stopKey } = request;
+      const stop = getNextStops(next).find((item) => item.key === stopKey);
 
-      const shown = findShownStop(next, ({ key }) => key === stopKey);
-
-      if (shown?.setId === setId && opensUpNext(shown.stop)) {
+      if (stop && opensUpNext(stop)) {
         router.push(getSessionHref({ goalId, limit: null, stopKey }));
         return Promise.resolve(true);
       }
 
-      return taps.startStop(request);
+      return taps.startStop({ ...request, fightId: stop ? getFightId(stop) : null });
     },
   });
 
@@ -248,7 +257,7 @@ export function TodayClient({
           lessonsHref: "/lessons",
           missionLinks,
           mistakesHref: "/mistakes",
-          open: ({ setId, stop }) => toStopOpen({ setId, start: taps.start, stop, today }),
+          open: (stop) => toStopOpen({ start: taps.start, stop, today }),
           prepare: taps.prepare,
           profileQuestionHref: getTodayQuestionHref,
           readLesson: readLessonReadiness,

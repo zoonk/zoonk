@@ -9,7 +9,7 @@ import { type LessonNotWritten } from "../_components/lesson-not-written-notice"
 import { LessonSkeleton } from "../_components/lesson-skeleton";
 import { ChangeSaveError } from "../_components/save-error";
 import { Stage, StageObject } from "../_components/stage";
-import { StopsLine } from "../_components/stops-line";
+import { StopTile } from "../_components/stop-tile";
 import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
 import { type FollowedRunProps } from "../generation/generation-follower";
 import { type LessonKind } from "../generation/generation-kinds";
@@ -33,11 +33,18 @@ export type NextStopView = {
   /** More about this kind of stop, behind a row under its line. */
   about?: React.ReactNode;
   defer?: () => Promise<boolean>;
+  /** Where `defer` moves it: past the next lessons, or to the next day for a mock the learner dated. */
+  deferTo?: "nextDay" | "nextLessons";
+  /** Its size in numbers: how long it takes, how many questions it asks. */
+  facts: string | null;
   id: number | string;
   kind: LearnKind;
   lessonId: string | null;
   line: string | null;
   minutes: number | null;
+  practice?: () => Promise<boolean>;
+  /** Passes over it, offered beside "Try again" once it couldn't be written. */
+  skip?: () => Promise<void>;
   start: () => Promise<boolean>;
   started: boolean;
   title: string;
@@ -48,11 +55,12 @@ export type NextStopAlternative = Pick<NextStopView, "kind" | "minutes" | "start
   action: string;
 };
 
-/** A stop other than a lesson whose content is being written: a fight's questions, a mock's paper, an essay's question. */
+/** A stop other than a lesson whose content is being written: its questions, a mock's paper, an essay's question. */
 export type NextStopWriting = {
   kind: StopWritingKind;
-  /** The run ended, written or not: Start then takes what there is. */
-  onEnded: () => void;
+  onReady: () => void;
+  /** The run ended without writing everything. */
+  onStopped: () => void;
   /** Finds the run, where the start that asked for it couldn't name it. */
   readRun?: FollowedRunProps["readGenerationId"];
 };
@@ -99,8 +107,8 @@ function getFollowed({
   return writing
     ? {
         kind: writing.kind,
-        onReady: writing.onEnded,
-        onRunStopped: writing.onEnded,
+        onReady: writing.onReady,
+        onRunStopped: writing.onStopped,
         readRun: writing.readRun,
       }
     : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runEnded };
@@ -109,43 +117,58 @@ function getFollowed({
 function MoveButton({
   move,
   disabled,
+  to,
 }: {
   move: ReturnType<typeof useSessionAction>;
   disabled: boolean;
+  to: NonNullable<NextStopView["deferTo"]>;
 }) {
   const t = useExtracted();
 
+  // It sits under the stop's centered words, so it centers with them.
   return (
-    <div>
+    <div className="flex flex-col items-center gap-2">
       <Button variant="outline" disabled={disabled} busy={move.isPending} onClick={move.run}>
-        {t({
-          description:
-            "[button] Puts off the mock exam that comes next: it comes back later in the learner's plan.",
-          id: "putOffMock",
-          message: "Later",
-        })}
+        {to === "nextDay"
+          ? t({
+              description:
+                "[button] Moves a mock exam the learner asked for on a day to their next day.",
+              id: "putOffMock",
+              message: "Later",
+            })
+          : t("Do the next lessons first")}
       </Button>
       {move.failed && <ChangeSaveError />}
     </div>
   );
 }
 
-function openingBody(kind: LearnKind, opening: boolean) {
-  if (!opening || (kind !== "lesson" && kind !== "review" && kind !== "practice")) {
+function openingBody({
+  isReady,
+  kind,
+  starting,
+}: {
+  isReady: boolean;
+  kind: LearnKind;
+  starting: ReturnType<typeof useNextStopStart>;
+}) {
+  const opening = starting.practice?.isPending ? "practice" : starting.busy && kind;
+
+  if (!isReady || (opening !== "lesson" && opening !== "review" && opening !== "practice")) {
     return null;
   }
 
   return (
     <TaskBody aria-busy="true" className="min-h-0 overflow-y-auto">
-      {kind === "lesson" ? <LessonSkeleton /> : <QuestionSkeleton />}
+      {opening === "lesson" ? <LessonSkeleton /> : <QuestionSkeleton />}
     </TaskBody>
   );
 }
 
 /**
- * Up next: a line of stops with the next one large, its minutes, its title and one
- * sentence, and one Start. The wait for a lesson being written, a write that failed and a cap that
- * holds the next lesson are the same screen, shown before any tap.
+ * Up next: the next stop's mark, its title, its size and one Start. The wait for a stop being
+ * written, a write that failed and a cap that holds the next lesson are the same screen, shown
+ * before any tap.
  */
 export function NextStopScreen({
   actions,
@@ -159,7 +182,6 @@ export function NextStopScreen({
   hosted = false,
   lesson,
   lessonKind = "lesson",
-  line,
   menu,
   notWritten,
   stop,
@@ -172,7 +194,6 @@ export function NextStopScreen({
   };
   alternative: NextStopAlternative | null;
   aside: TaskFrameAside;
-  line: Pick<React.ComponentProps<typeof StopsLine>, "label" | "onward" | "stops">;
   /** The stop's own menu. */
   menu: React.ReactNode;
   stop: NextStopView;
@@ -190,8 +211,7 @@ export function NextStopScreen({
   const { failed, isReady, limit, readiness, refused } = shown;
   const kindName = useKindName();
   const kind = kindName(stop.kind);
-  const label = limit || kind === stop.title ? line.label : `${line.label} · ${kind}`;
-  const arrives = Boolean(story?.arrives);
+  const { arrives = false, dots = null, stage } = story ?? {};
   const barState = getBarState({ failed, isReady });
 
   const move = useSessionAction({ action: stop.defer ?? (() => Promise.resolve(false)) });
@@ -204,7 +224,7 @@ export function NextStopScreen({
     stop,
   });
 
-  const opening = openingBody(stop.kind, starting.busy && isReady);
+  const opening = openingBody({ isReady, kind: stop.kind, starting });
 
   return (
     <StoryFrame
@@ -213,6 +233,7 @@ export function NextStopScreen({
         <NextStopActionBar
           alternative={alternative}
           limit={limit}
+          skip={stop.skip}
           start={starting}
           started={stop.started}
           state={barState}
@@ -220,16 +241,27 @@ export function NextStopScreen({
           written={shown.written}
         />
       }
-      dots={story?.dots ?? null}
+      dots={dots}
       exitHref={exitHref}
       headerEnd={menu}
       hosted={hosted}
     >
       {opening ?? (
         <CelebrationScope play={arrives}>
-          <Stage align="start" data-slot="next-stop">
+          <Stage
+            // What runs on below the room scrolls, and its bar takes room on both sides alike.
+            className="scrollbar-gutter-both"
+            data-slot="next-stop"
+            data-state={barState}
+            ref={stage}
+          >
             <StageObject>
-              <StopsLine {...line} arrives={arrives} label={label} state={shown.state} />
+              <StopTile
+                className={arrives ? "animate-settle [--settle-from:0.92]" : undefined}
+                failed={failed}
+                kind={stop.kind}
+                label={kind === stop.title ? undefined : kind}
+              />
             </StageObject>
 
             {limit ? (
@@ -251,10 +283,17 @@ export function NextStopScreen({
                     generationId={readiness.generationId}
                     onInterrupted={readiness.check}
                     start={stop.start}
+                    stopKind={stop.kind}
                     {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
                   />
                 )}
-                {stop.defer && <MoveButton move={move} disabled={starting.busy} />}
+                {stop.defer && (
+                  <MoveButton
+                    move={move}
+                    disabled={starting.busy}
+                    to={stop.deferTo ?? "nextLessons"}
+                  />
+                )}
               </StopWords>
             )}
           </Stage>

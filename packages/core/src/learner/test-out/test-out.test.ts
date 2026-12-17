@@ -23,7 +23,7 @@ import { startTestOut } from "./start-test-out";
 
 async function chapterGoal() {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill: 1, phases: [4, 2], userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill: 1, rounds: [4, 2], userId: user.id });
   mockSession(user.id);
 
   const taps = await Promise.all(fixture.skills.map((skill) => lowGuessTapItems(skill.id)));
@@ -258,7 +258,9 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.planItem.count({ where: { planId: planItems[0]?.planId, status: "testedOut" } }),
+      prisma.planItem.count({
+        where: { kind: "lesson", planId: planItems[0]?.planId, status: "testedOut" },
+      }),
     ).resolves.toBe(4);
 
     const changeId = finished.status === "ready" ? finished.testOut.result?.changeId : null;
@@ -300,7 +302,7 @@ describe("a chapter's test-out", () => {
 
     const { chapters, goal, planItems, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [10, 1],
+      rounds: [10, 1],
       userId: user.id,
     });
 

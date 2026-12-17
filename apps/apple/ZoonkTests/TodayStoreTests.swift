@@ -5,44 +5,44 @@ import XCTest
 @MainActor
 final class TodayStoreTests: XCTestCase {
   func testTodayOnlyLoadsWrittenLessonsThatCanOpen() throws {
-    var today = try SetFixtures.today("first-day")
-    let first = try XCTUnwrap(nextStop(of: today).stop.lessonId)
+    var today = try StudyFixtures.today("first-day")
+    let first = try XCTUnwrap(nextStop(of: today).lessonId)
     XCTAssertEqual(Set(today.writtenLessonIDs), Set(today.lessonStatus.keys))
 
-    today.next = try SetFixtures.next("lesson-held")
+    today.next = try StudyFixtures.next("lesson-held")
     XCTAssertEqual(today.writtenLessonIDs, [first])
   }
 
   func testStartingAStopSendsTheSetTheScreenReadAndOpensWhatCameBack() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: view)
-    let after = try SetFixtures.next("lesson-under-way")
+    let view = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: view)
+    let after = try StudyFixtures.next("lesson-under-way")
     let api = StudyAPIStub(
       today: .goal(view), starts: [.success(.started(try lessonOpening(), next: after))])
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
 
-    let opened = await store.start(StopRequest(stop, in: next, goalID: view.goal.id))
+    let opened = await store.start(StopPlace(stop, goalID: view.goal.id))
 
     XCTAssertEqual(
       opened.destination, .lesson(lessonID: "l1", sessionID: "s1", blockID: "b1"))
     let sent = await api.started
     XCTAssertEqual(
-      sent, [StopRequest(goalID: view.goal.id, setID: next.set.id, stopKey: stop.key)])
+      sent, [StopPlace(goalID: view.goal.id, stopKey: stop.key)])
     XCTAssertEqual(store.view?.next, after, "Today shows the stop under way at once")
   }
 
   func testAStopThatsGoneOpensNothingAndDrawsWhatCameBack() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: view)
-    let there = try SetFixtures.next("review-next")
+    let view = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: view)
+    let there = try StudyFixtures.next("review-next")
     let store = TodayStore(
       api: StudyAPIStub(today: .goal(view), starts: [.success(.changed(there))]),
       cache: signedInCache())
     let router = AppRouter()
     await store.today.load()
 
-    let result = await store.start(StopRequest(stop, in: next, goalID: view.goal.id))
+    let result = await store.start(StopPlace(stop, goalID: view.goal.id))
     router.openStudy(try XCTUnwrap(result.destination))
 
     XCTAssertEqual(store.view?.next, there)
@@ -50,9 +50,9 @@ final class TodayStoreTests: XCTestCase {
   }
 
   func testAStopThatIsntWrittenWaitsOnTheSessionUntilItStarts() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: view)
-    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    let view = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: view)
+    let request = StopPlace(stop, goalID: view.goal.id)
     let api = StudyAPIStub(
       today: .goal(view),
       starts: [
@@ -63,64 +63,64 @@ final class TodayStoreTests: XCTestCase {
     await store.today.load()
 
     let waiting = await store.start(request)
-    XCTAssertEqual(waiting.destination, .upNext(request.place))
-    XCTAssertEqual(store.sessionState(for: request.place), .loaded(.goal(view)))
-    XCTAssertEqual(store.writing(request.place), .writing(.lesson, run: "r1"))
+    XCTAssertEqual(waiting.destination, .upNext(request))
+    XCTAssertEqual(store.sessionState(for: request), .loaded(.goal(view)))
+    XCTAssertEqual(store.writing(request), .writing(.lesson, run: "r1"))
 
     _ = await store.start(request, afterWriting: true)
-    XCTAssertNil(store.writing(request.place), "Once it starts, nothing waits")
+    XCTAssertNil(store.writing(request), "Once it starts, nothing waits")
     let afterWriting = await api.startedAfterWriting
     XCTAssertEqual(afterWriting, [false, true])
   }
 
   func testSearchCanStartAStepMissingFromCachedTodayAndRetryOnlyTheRead() async throws {
-    let day = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: day)
-    let request = StopRequest(stop, in: next, goalID: day.goal.id)
+    let day = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: day)
+    let request = StopPlace(stop, goalID: day.goal.id)
     let api = StudyAPIStub(
-      today: .goal(try SetFixtures.today("preparing")),
+      today: .goal(try StudyFixtures.today("preparing")),
       starts: [.success(.waiting(.writing(.lesson, run: "run")))])
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
 
     let started = await store.start(request)
-    XCTAssertEqual(started.destination, .upNext(request.place))
-    XCTAssertEqual(store.sessionState(for: request.place), .loading)
+    XCTAssertEqual(started.destination, .upNext(request))
+    XCTAssertEqual(store.sessionState(for: request), .loading)
 
     await api.failTodayReads()
     await store.today.show()
-    XCTAssertEqual(store.sessionState(for: request.place), .failed(.network))
+    XCTAssertEqual(store.sessionState(for: request), .failed(.network))
 
     await api.serve(.goal(day))
     await store.today.refresh()
-    XCTAssertEqual(store.sessionState(for: request.place), .loaded(.goal(day)))
+    XCTAssertEqual(store.sessionState(for: request), .loaded(.goal(day)))
     let starts = await api.started
     XCTAssertEqual(starts, [request])
   }
 
   func testAWrittenAnswersTapAlsoAdmitsItsGrading() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: view)
+    let view = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: view)
     let essay = try opening(#"{"blockId":"b1","kind":"essay","sessionId":"s1"}"#)
     let store = TodayStore(
       api: StudyAPIStub(
         today: .goal(view), starts: [.success(.started(essay, next: view.next))]),
       cache: signedInCache())
 
-    let opened = await store.start(StopRequest(stop, in: next, goalID: view.goal.id))
+    let opened = await store.start(StopPlace(stop, goalID: view.goal.id))
 
     XCTAssertEqual(
       opened.destination, .essay(blockID: "b1", start: .ready(admissionId: "admission-b1")))
   }
 
   func testAStartAnsweredAfterItsLearnerLeftOpensNothing() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: view)
+    let view = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: view)
     let api = StudyAPIStub(
       today: .goal(view), starts: [.success(.waiting(.setAside))], holdsStarts: true)
     let cache = signedInCache()
     let store = TodayStore(api: api, cache: cache)
-    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    let request = StopPlace(stop, goalID: view.goal.id)
 
     let starting = Task { await store.start(request) }
     try await api.waitForHeldCall()
@@ -131,17 +131,17 @@ final class TodayStoreTests: XCTestCase {
       return XCTFail("a destination for a learner who left must not open")
     }
 
-    XCTAssertNil(store.writing(request.place))
+    XCTAssertNil(store.writing(request))
   }
 
   func testAnExpiredSessionSignsOutInsteadOfFailingTheTap() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let (next, stop) = try nextStop(of: view)
+    let view = try StudyFixtures.today("mid-block")
+    let stop = try nextStop(of: view)
     let cache = signedInCache()
     let store = TodayStore(api: StudyAPIStub(starts: [.failure(.unauthorized)]), cache: cache)
 
     guard
-      case .obsolete = await store.start(StopRequest(stop, in: next, goalID: view.goal.id))
+      case .obsolete = await store.start(StopPlace(stop, goalID: view.goal.id))
     else {
       return XCTFail("a 401 signs out; nothing opens and nothing fails on screen")
     }
@@ -150,16 +150,16 @@ final class TodayStoreTests: XCTestCase {
   }
 
   func testViewingAndMovingAPaperDoesNotStartOrSkipIt() async throws {
-    let view = try SetFixtures.today("mock-next")
-    let (next, stop) = try nextStop(of: view)
-    let request = StopRequest(stop, in: next, goalID: view.goal.id)
-    let after = try SetFixtures.next("first-set")
+    let view = try StudyFixtures.today("mock-next")
+    let stop = try nextStop(of: view)
+    let request = StopPlace(stop, goalID: view.goal.id)
+    let after = try StudyFixtures.next("first-block")
     let api = StudyAPIStub(today: .goal(view), prepared: after)
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
 
     let viewed = await store.startNext()
-    XCTAssertEqual(viewed.destination, .upNext(request.place))
+    XCTAssertEqual(viewed.destination, .upNext(request))
     _ = await store.deferMock(request, day: nil)
     let starts = await api.started
     let skips = await api.skipped
@@ -168,10 +168,28 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.view?.next, after)
   }
 
+  /// A skipped lesson leaves the path, so Undo is offered for it, and only for a lesson.
+  func testSkippingALessonOffersUndo() async throws {
+    let view = try StudyFixtures.today("mock-next")
+    let stop = try nextStop(of: view)
+    let api = StudyAPIStub(
+      today: .goal(view),
+      skips: StopSkip(next: try StudyFixtures.next("first-block"), skipped: true, story: nil))
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+    let request = StopPlace(stop, goalID: view.goal.id)
+
+    _ = await store.skip(request, kind: .mock)
+    XCTAssertNil(store.undoableSkip)
+
+    _ = await store.skip(request, kind: .lesson)
+    XCTAssertEqual(store.undoableSkip?.place, request)
+  }
+
   func testSkippingALongTaskShowsWhatFollowsIt() async throws {
-    let view = try SetFixtures.today("mock-next")
-    let (next, stop) = try nextStop(of: view)
-    let after = try SetFixtures.next("first-set")
+    let view = try StudyFixtures.today("mock-next")
+    let stop = try nextStop(of: view)
+    let after = try StudyFixtures.next("first-block")
     let api = StudyAPIStub(
       today: .goal(view), starts: [.success(.waiting(.writing(.mock, run: "run")))],
       skips: StopSkip(next: after, skipped: true, story: nil))
@@ -179,18 +197,18 @@ final class TodayStoreTests: XCTestCase {
     await store.today.load()
 
     XCTAssertTrue(stop.isLongTask)
-    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    let request = StopPlace(stop, goalID: view.goal.id)
     _ = await store.start(request)
     store.today.beginViewing()
     defer { store.today.endViewing() }
     await api.holdNextTodayRead()
-    _ = await store.skip(request)
+    _ = await store.skip(request, kind: stop.kind)
     await api.waitForHeldTodayRead()
 
     let skipped = await api.skipped
     XCTAssertEqual(skipped.map(\.stopKey), [stop.key])
     XCTAssertEqual(store.view?.next, after)
-    XCTAssertEqual(store.sessionState(for: request.place), store.today.state)
+    XCTAssertEqual(store.sessionState(for: request), store.today.state)
 
     await api.failTodayReads()
     store.today.invalidate()
@@ -198,12 +216,12 @@ final class TodayStoreTests: XCTestCase {
     await store.today.refresh()
     XCTAssertEqual(store.today.freshState, .failed(.network))
     XCTAssertEqual(store.view?.next, after)
-    XCTAssertEqual(store.sessionState(for: request.place), store.today.state)
+    XCTAssertEqual(store.sessionState(for: request), store.today.state)
   }
 
   func testAFinishedStopShowsWhatComesNextOverAReadThatStartedBeforeIt() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let after = try SetFixtures.next("review-next")
+    let view = try StudyFixtures.today("mid-block")
+    let after = try StudyFixtures.next("review-next")
     let api = StudyAPIStub(today: .goal(view))
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
@@ -212,7 +230,7 @@ final class TodayStoreTests: XCTestCase {
     let pull = Task { await store.today.refresh() }
     await api.waitForHeldTodayRead()
     store.show(after, goalID: view.goal.id)
-    store.show(.finished(nil), goalID: "another-goal")
+    store.show(.finished(FinishedNext()), goalID: "another-goal")
     await api.releaseTodayRead()
     await pull.value
 
@@ -220,11 +238,11 @@ final class TodayStoreTests: XCTestCase {
   }
 
   func testGettingLessonsShowsThemOnTheirWay() async throws {
-    let view = try SetFixtures.today("preparing")
+    let view = try StudyFixtures.today("preparing")
     let api = StudyAPIStub(today: .goal(view), prepared: .preparing(writing: true))
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
-    XCTAssertEqual(view.next, .preparing(writing: false))
+    XCTAssertFalse(view.next.isWriting)
 
     _ = await store.prepareNext(goalID: view.goal.id)
 
@@ -234,7 +252,7 @@ final class TodayStoreTests: XCTestCase {
   }
 
   func testOutlineWaitSkipsUnchangedReadsAndOffersRetryWhenTheWriterStops() async throws {
-    var view = try SetFixtures.today("preparing")
+    var view = try StudyFixtures.today("preparing")
     view.next = .preparing(writing: true)
     let api = StudyAPIStub(today: .goal(view))
     let store = TodayStore(api: api, cache: signedInCache())
@@ -262,7 +280,7 @@ final class TodayStoreTests: XCTestCase {
   }
 
   private func checkOutlineFailures(startingAt firstFailure: Int) async throws {
-    var view = try SetFixtures.today("preparing")
+    var view = try StudyFixtures.today("preparing")
     view.next = .preparing(writing: true)
     let api = StudyAPIStub(today: .goal(view))
     let store = TodayStore(api: api, cache: signedInCache())
@@ -282,8 +300,8 @@ final class TodayStoreTests: XCTestCase {
   }
 
   func testALinkToAFinishedStopTellsItsStoryAndOneThatsGoneShowsToday() async throws {
-    let view = try SetFixtures.today("mid-set")
-    let done = try XCTUnwrap(try nextStop(of: view).next.stops.first { $0.status == .done })
+    let view = try StudyFixtures.today("mid-block")
+    let done = try XCTUnwrap(view.next.stops.first { $0.status == .done })
     let blockID = try XCTUnwrap(done.blockId)
     let api = StudyAPIStub(today: .goal(view))
     let store = TodayStore(api: api, cache: signedInCache())
@@ -324,9 +342,8 @@ final class TodayStoreTests: XCTestCase {
     }
   }
 
-  private func nextStop(of view: TodayView) throws -> (next: NextSet, stop: GoalStop) {
-    guard case .set(let next) = view.next else { return try XCTUnwrap(nil) }
-    return (next, try XCTUnwrap(next.next))
+  private func nextStop(of view: TodayView) throws -> GoalStop {
+    try XCTUnwrap(view.next.open?.next)
   }
 
   private func opening(_ json: String) throws -> StudyBlockOpening {
@@ -339,16 +356,15 @@ final class TodayStoreTests: XCTestCase {
 }
 
 extension XCTestCase {
-  /// Today mid-set with the lesson under way served by block `b1`.
+  /// Today mid-block with the lesson under way served by block `b1`.
   func underWay() throws -> TodayView {
-    var view = try SetFixtures.today("mid-set")
+    var view = try StudyFixtures.today("mid-block")
     let json = String(
       decoding: try JSONSerialization.data(
         withJSONObject: XCTUnwrap(
-          (JSONSerialization.jsonObject(with: SetFixtures.data("goal-next")) as? [String: Any])?[
+          (JSONSerialization.jsonObject(with: StudyFixtures.data("goal-next")) as? [String: Any])?[
             "lesson-under-way"])), as: UTF8.self)
-    let set = try SetFixtures.set("lesson-under-way")
-    let blockID = try XCTUnwrap(set.next?.blockId)
+    let blockID = try XCTUnwrap(StudyFixtures.study("lesson-under-way").next?.blockId)
     view.next = try JSONDecoder().decode(
       GoalNext.self, from: Data(json.replacingOccurrences(of: blockID, with: "b1").utf8))
     return view

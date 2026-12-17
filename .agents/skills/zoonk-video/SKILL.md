@@ -31,7 +31,7 @@ Run `node .agents/skills/zoonk-video/scripts/init.mjs <work-dir> [--port 5199]`.
   - For example:
     - Energy replaces streaks.
     - Brain Power is the XP behind the belts.
-    - Phase challenges are 10 questions with 7 to win and +200 Brain Power (`packages/core/src/checkpoints/checkpoint-rules.ts`, `packages/core/src/sessions/brain-power.ts`).
+    - The [stage fight](../zoonk-design/references/plan-and-progress.md#the-path-stages-and-challenges) pays +400 Brain Power on the first win for that fight. Match the pass mark to the questions shown (`packages/core/src/checkpoints/checkpoint-rules.ts`, `packages/core/src/sessions/brain-power.ts`).
 - **Capture hygiene:** don't edit harness files while a capture runs. Vite reloads the page and the frame comes out blank.
 - **Bugs found while making one:** start a separate thread with the repro (AGENTS.md), and keep the bug out of the shot.
 - **Deliver** where the user asked; the default is `~/Documents/<Video name>/{en-US,pt-BR}/`. Move earlier versions into a `vN (…)` subfolder rather than deleting them.

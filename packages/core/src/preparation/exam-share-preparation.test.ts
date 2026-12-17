@@ -43,15 +43,12 @@ describe(getPathGoalPreparation, () => {
       area: index === 0 ? "Math" : "Language",
       lessons: 1,
       name: entry.name,
-      phase: 0,
+      round: 0,
       skillId: entry.id,
       weight: 1,
     }));
 
-    const plan = await planFixture({
-      goalId: goal.id,
-      graph: { phases: [{ name: "Foundations" }], skills: graphSkills },
-    });
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: graphSkills } });
 
     const studiedAt = new Date(Date.now() - 60_000);
 

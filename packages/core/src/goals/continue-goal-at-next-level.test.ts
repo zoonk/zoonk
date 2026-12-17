@@ -12,7 +12,7 @@ import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
 import { startGoalAudienceBuild } from "./goal-audience-build";
 import { startCoursePath } from "./start-course-goal";
 
-const SAVED_PATH = { inputsKey: "path:saved" };
+const SAVED_PATH = { inputsKey: "stages:saved" };
 
 async function setup(options: Omit<Parameters<typeof courseGoalFixture>[0], "userId"> = {}) {
   const user = await userFixture();
@@ -268,7 +268,7 @@ describe(continueGoalAtNextLevel, () => {
                 courseIds: [index === 0 ? second.id : fixture.course.id],
                 lessons: 1,
                 name: skill.name,
-                phase: 0,
+                round: 0,
                 skillId: skill.id,
               })),
             },

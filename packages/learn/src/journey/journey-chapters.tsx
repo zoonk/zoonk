@@ -1,39 +1,38 @@
 "use client";
 
+import { type PathCloser, type PathStageEnd } from "@zoonk/core/plans/path-stage-contract";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Fragment, useId, useState } from "react";
-import { ListRowChevronSpace } from "../_components/list-group";
-import { LearnLink } from "../learn-link";
-import { usePlanScreen } from "../plan/plan-context";
-import { FoldRow } from "../today/today-fold-row";
+import { ChapterMark } from "../_components/chapter-mark";
+import { CHIP_CLASS } from "../_components/chip";
+import { CloserRowContent } from "../_components/closer-row";
+import {
+  CURRENT_ROW_CLASS,
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListGroup,
+  ListRow,
+  ListRowBody,
+  ListRowContent,
+  ListRowDescription,
+  ListRowLeading,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
+import { useLessonCount } from "../plan/use-bases-texts";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
 import { useWritingLine } from "../topic-outline/use-far-topic-line";
 import { ChapterCells } from "./chapter-cells";
-import { ChapterRowMark } from "./chapter-row-mark";
-import { getChapterWindow } from "./chapter-window";
-import { type JourneyPathLinks } from "./journey-links";
-import {
-  CheckpointRow,
-  PATH_ROW_CLASS,
-  PATH_ROW_LEADING_CLASS,
-  PathRowBody,
-} from "./journey-phase-events";
-import { type PathChapterView, type PathPhaseView } from "./path-phases";
-import { RailLine, type RailState, getChapterRail, railProps, usePhaseRail } from "./rail";
+import { usePathList } from "./path-list-context";
+import { type PathChapterView, type PathStageView } from "./path-stages";
 import { UnitCallRow } from "./unit-call-row";
-
-function getChapterKey(chapter: PathChapterView): string {
-  return chapter.chapterId ?? `${chapter.skillId ?? chapter.state}:${chapter.title}`;
-}
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
 function useChapterTitle() {
@@ -52,7 +51,7 @@ function useChapterTitle() {
 }
 
 /** Names under a fold, read and never tapped. */
-export function FoldedNames({ names }: { names: readonly string[] }) {
+function FoldedNames({ names }: { names: readonly string[] }) {
   return (
     <ul className="text-muted-foreground flex list-disc flex-col gap-1 pb-2 pl-7 text-sm">
       {names.map((name) => (
@@ -62,38 +61,72 @@ export function FoldedNames({ names }: { names: readonly string[] }) {
   );
 }
 
-function ChapterRow({
-  chapter,
-  links,
-  rail,
-}: {
-  chapter: PathChapterView;
-  links: JourneyPathLinks;
-  rail: RailState | null;
-}) {
+function isKnown(chapter: PathChapterView): boolean {
+  return chapter.skills.length > 0 || chapter.lessonsKnown === chapter.lessonsTotal;
+}
+
+/** An exam's subject; where the learner is, the chapter's cells; ahead, how many lessons. */
+function ChapterValue({ chapter }: { chapter: PathChapterView }) {
+  const t = useExtracted();
+  const lessonCount = useLessonCount();
+
+  if (chapter.subject) {
+    return <span className={CHIP_CLASS}>{chapter.subject}</span>;
+  }
+
+  if (chapter.cells) {
+    return <ChapterCells cells={chapter.cells} />;
+  }
+
+  if (chapter.state === "done" || chapter.writing) {
+    return null;
+  }
+
+  return chapter.lessonsDone > 0
+    ? t("{done, number} of {total, number}", {
+        done: chapter.lessonsDone,
+        total: chapter.lessonsTotal,
+      })
+    : lessonCount(chapter.lessonsTotal);
+}
+
+function ChapterContent({ chapter }: { chapter: PathChapterView }) {
   const title = useChapterTitle();
   const writingLine = useWritingLine();
-  const isNext = chapter.state === "current";
-  const outlineActions = useTopicOutlineActions();
-  const onRail = railProps(rail);
+  const current = chapter.state === "current";
+  const done = chapter.state === "done";
 
-  const content = (
+  return (
     <>
-      <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-        <ChapterRowMark chapter={chapter} onRail={rail !== null} />
-      </span>
-      <PathRowBody value={chapter.cells && <ChapterCells cells={chapter.cells} />}>
-        <span className="font-medium wrap-anywhere">{title(chapter)}</span>
-        {chapter.writing && !chapter.far && !chapter.chapterId && (
-          <span className="text-muted-foreground text-xs">
-            {writingLine({ far: chapter.far, lessons: chapter.lessonsTotal })}
-          </span>
-        )}
-      </PathRowBody>
+      <ListRowLeading>
+        <ChapterMark chapter={chapter} isNext={current} skipped={isKnown(chapter)} />
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle className={cn("wrap-anywhere", done && "text-muted-foreground")}>
+            {title(chapter)}
+          </ListRowTitle>
+          {chapter.writing && !chapter.far && !chapter.chapterId && (
+            <ListRowDescription>
+              {writingLine({ far: chapter.far, lessons: chapter.lessonsTotal })}
+            </ListRowDescription>
+          )}
+        </ListRowContent>
+        <ListRowTrailing>
+          <ChapterValue chapter={chapter} />
+        </ListRowTrailing>
+      </ListRowBody>
     </>
   );
+}
 
-  if (chapter.skillId && outlineActions) {
+function ChapterRow({ chapter }: { chapter: PathChapterView }) {
+  const { links } = usePathList();
+  const title = useChapterTitle();
+  const outlineActions = useTopicOutlineActions();
+  const current = chapter.state === "current" ? CURRENT_ROW_CLASS : undefined;
+
+  if (chapter.skillId && outlineActions && links) {
     return (
       <FarTopicSheet
         actions={outlineActions}
@@ -101,17 +134,9 @@ function ChapterRow({
         lessons={chapter.lessonsTotal}
         skillId={chapter.skillId}
         title={title(chapter)}
-        trigger={
-          <button
-            className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
-            data-slot="path-row"
-            type="button"
-            {...onRail}
-          />
-        }
+        trigger={<button className={LIST_ROW_INTERACTIVE_CLASS} type="button" />}
       >
-        {content}
-        <RowChevron />
+        <ChapterContent chapter={chapter} />
       </FarTopicSheet>
     );
   }
@@ -119,12 +144,8 @@ function ChapterRow({
   if (chapter.skills.length > 0) {
     return (
       <Collapsible>
-        <CollapsibleTrigger
-          className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
-          data-slot="path-row"
-          {...onRail}
-        >
-          {content}
+        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
+          <ChapterContent chapter={chapter} />
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent>
@@ -134,111 +155,106 @@ function ChapterRow({
     );
   }
 
-  if (!chapter.chapterId) {
+  if (!chapter.chapterId || !links) {
     return (
-      <div
-        className={PATH_ROW_CLASS}
-        data-bleed={(isNext && rail !== null) || undefined}
-        data-highlighted={isNext || undefined}
-        data-slot="path-row"
-        {...onRail}
-      >
-        {content}
-        <ListRowChevronSpace />
-      </div>
+      <ListRow className={current}>
+        <ChapterContent chapter={chapter} />
+      </ListRow>
     );
   }
 
   return (
-    <LearnLink
-      className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
-      data-bleed={(isNext && rail !== null) || undefined}
-      data-highlighted={isNext || undefined}
-      data-slot="path-row"
-      href={links.chapter(chapter.chapterId)}
-      {...onRail}
-    >
-      {content}
-      <RowChevron />
-    </LearnLink>
+    <ListRowLink className={current} end={false} href={links.chapter(chapter.chapterId)}>
+      <ChapterContent chapter={chapter} />
+    </ListRowLink>
   );
 }
 
-function useShowMoreLabel({ hidden, showAll }: { hidden: number; showAll: boolean }) {
-  const t = useExtracted();
-  const { goal } = usePlanScreen();
+type CloserState = PathCloser["state"];
 
-  if (goal.kind === "language") {
-    return showAll
-      ? t("Show fewer units")
-      : t("{count, plural, one {# more unit} other {# more units}}", { count: hidden });
+/** Done once every one is, passed over once every one is over and one was skipped. */
+function getClosersState(closers: readonly Pick<PathCloser, "state">[]): CloserState {
+  if (closers.every((closer) => closer.state === "done")) {
+    return "done";
   }
 
-  return showAll
-    ? t("Show fewer chapters")
-    : t("{count, plural, one {# more chapter} other {# more chapters}}", { count: hidden });
+  return closers.every((closer) => closer.state !== "todo") ? "skipped" : "todo";
 }
 
-/** A phase's chapters around the learner's place, the rest behind a fold, and its challenge at the end. */
-export function JourneyChapters({
-  links,
-  phase,
-}: {
-  links: JourneyPathLinks;
-  phase: PathPhaseView;
-}) {
-  const { chapters, checkpoint } = phase;
-  const [showAll, setShowAll] = useState(false);
-  const listId = useId();
-  const phaseRail = usePhaseRail(phase);
-  const range = getChapterWindow({ states: chapters.map((chapter) => chapter.state) });
-  const hidden = chapters.length - (range.end - range.start);
+/** What closes the chapter's blocks in this stage; a unit's call has its own row, which says who the learner talks to. */
+function getOwnClosers(chapter: PathChapterView): readonly PathCloser[] {
+  return chapter.unitCall
+    ? chapter.closers.filter((closer) => closer.kind !== "call")
+    : chapter.closers;
+}
 
-  const rows = chapters.map((chapter, index) => ({
-    chapter,
-    rail: getChapterRail({ chapters, index, phaseRail }),
-  }));
+/** One row for them, as Today serves them after the chapter's lessons. */
+function ClosersRow({ closers }: { closers: readonly PathCloser[] }) {
+  const [first] = closers;
 
-  const shown = showAll ? rows : rows.slice(range.start, range.end);
-  const showMoreLabel = useShowMoreLabel({ hidden, showAll });
+  if (!first) {
+    return null;
+  }
 
   return (
-    <ul className="flex flex-col" id={listId}>
-      {shown.map(({ chapter, rail }) => (
-        <Fragment key={getChapterKey(chapter)}>
-          <li>
-            <ChapterRow chapter={chapter} links={links} rail={rail} />
+    <ListRow>
+      <CloserRowContent kind={first.kind} state={getClosersState(closers)} />
+    </ListRow>
+  );
+}
+
+/** What ends a stage; the Trickster's fight opens its intro, so it can be played any time. */
+function StageEndRow({ end }: { end: PathStageEnd }) {
+  const { links } = usePathList();
+
+  if (links && end.kind === "trickster" && end.planItemId) {
+    return (
+      <ListRowLink end={false} href={links.challenge(end.planItemId)}>
+        <CloserRowContent kind={end.kind} state={end.state} />
+      </ListRowLink>
+    );
+  }
+
+  return (
+    <ListRow>
+      <CloserRowContent kind={end.kind} state={end.state} />
+    </ListRow>
+  );
+}
+
+/** A stage's chapters in path order, each followed by what closes its blocks, then what ends it. */
+export function JourneyChapters({ stage }: { stage: Pick<PathStageView, "chapters" | "end"> }) {
+  const { chapters, end } = stage;
+  // A unit's call ends the stage on its unit's row, when there is one.
+  const endsOnUnit = end?.kind === "call" && chapters.some((chapter) => chapter.unitCall);
+
+  return (
+    <ListGroup as="ol">
+      {chapters.flatMap((chapter) => [
+        <li
+          aria-current={chapter.state === "current" ? "step" : undefined}
+          data-state={chapter.state}
+          key={chapter.key}
+        >
+          <ChapterRow chapter={chapter} />
+        </li>,
+        getOwnClosers(chapter).length > 0 && (
+          <li key={`${chapter.key}:closers`}>
+            <ClosersRow closers={getOwnClosers(chapter)} />
           </li>
-          {chapter.unitCall && (
-            <li>
-              <UnitCallRow
-                call={chapter.unitCall}
-                links={links}
-                rail={rail === "place" ? "ahead" : rail}
-              />
-            </li>
-          )}
-        </Fragment>
-      ))}
+        ),
+        chapter.unitCall && (
+          <li key={`${chapter.key}:call`}>
+            <UnitCallRow call={chapter.unitCall} />
+          </li>
+        ),
+      ])}
 
-      {hidden > 0 && (
-        <li className="relative">
-          <RailLine state={rows.at(-1)?.rail === "walked" ? "walked" : phaseRail && "ahead"} />
-          <FoldRow
-            controls={listId}
-            label={showMoreLabel}
-            mark={phaseRail ? "rail" : undefined}
-            onToggle={() => setShowAll((open) => !open)}
-            open={showAll}
-          />
-        </li>
-      )}
-
-      {checkpoint && (
+      {end && !endsOnUnit && (
         <li>
-          <CheckpointRow checkpoint={checkpoint} links={links} phaseRail={phaseRail} />
+          <StageEndRow end={end} />
         </li>
       )}
-    </ul>
+    </ListGroup>
   );
 }

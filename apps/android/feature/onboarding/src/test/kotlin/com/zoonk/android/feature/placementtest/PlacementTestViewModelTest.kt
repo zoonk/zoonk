@@ -243,15 +243,7 @@ class PlacementTestViewModelTest {
             assertEquals("News, results and expectations", result.nextLesson)
             assertEquals(CHANGE, result.changeId)
             assertEquals(
-                PlacementTestPhase.Course(
-                    lessons = 9,
-                    chapters =
-                        listOf(
-                            PlacementTestPhase.Chapter(2, 2, start = false),
-                            PlacementTestPhase.Chapter(3, 2, start = true),
-                            PlacementTestPhase.Chapter(4, 0, start = false, done = 1),
-                        ),
-                ),
+                PlacementTestPhase.Course(done = 1, lessons = 9, skipped = 4),
                 result.course,
             )
             assertFalse(vm.failed)
@@ -452,9 +444,8 @@ class PlacementTestViewModelTest {
 
         const val RESULT =
             """{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-27T14:00:00Z","lessonsSkipped":4,
-            "changeId":"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b","chapter":"Why prices move",
-            "course":{"lessons":9,"chapters":[{"done":0,"lessons":2,"skipped":2,"start":false},{"done":0,"lessons":3,"skipped":2,"start":true},
-            {"done":1,"lessons":4,"skipped":0,"start":false}]},
+            "changeId":"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b","stage":1,
+            "course":{"done":1,"lessons":9,"skipped":4},
             "nextLesson":{"id":"1a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","title":"News, results and expectations","estimatedMinutes":5,
             "chapter":"Why prices move"}}"""
 
@@ -468,7 +459,7 @@ class PlacementTestViewModelTest {
                 Placement.serializer(),
                 """
                 {"answered":0,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],
-                 "next":${next ?: "null"},"phases":[],"started":true,"status":"$status","trueFalseLabels":"trueFalse","focusTest":null,
+                 "next":${next ?: "null"},"started":true,"status":"$status","trueFalseLabels":"trueFalse","focusTest":null,
                  "attempt":${attempt ?: "null"},"result":${result ?: "null"}}
                 """.trimIndent(),
             )
@@ -480,7 +471,7 @@ class PlacementTestViewModelTest {
             ApiJson.decodeFromString(
                 PlacementCompletion.serializer(),
                 """
-                {"areas":[],"complete":true,"knownSkillIds":[],"phases":[],"testedOutPlanItemIds":[],"focusTest":null,
+                {"areas":[],"complete":true,"knownSkillIds":[],"testedOutPlanItemIds":[],"focusTest":null,
                  "attempt":null,"lessonsSkipped":$skipped,"changeId":"$CHANGE","result":${result ?: "null"}}
                 """.trimIndent(),
             )

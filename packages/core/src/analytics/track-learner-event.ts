@@ -7,7 +7,8 @@ import {
   parseUsageDataCookie,
 } from "@zoonk/utils/usage-data";
 import { cookies } from "next/headers";
-import { findActiveGoalId, loadCurrentPhases } from "../goals/_utils/goal-view";
+import { findActiveGoalId } from "../goals/_utils/goal-view";
+import { loadPlanNextFacts } from "../goals/_utils/plan-next-facts";
 import { type ServerAnalyticsEvent } from "./events";
 import { getRequestPlatform } from "./request-platform";
 import { trackServerEvent } from "./server";
@@ -30,17 +31,17 @@ type LearnerEventsInput = {
 
 async function loadEventGoal({ goalId, userId }: { goalId: string; userId: string }) {
   const goal = await prisma.goal.findFirst({
-    select: { kind: true, language: true, plan: { select: { id: true, phases: true } } },
+    select: { kind: true, language: true, plan: { select: { id: true } } },
     where: { id: goalId, userId },
   });
 
   if (!goal?.plan) {
-    return goal && { kind: goal.kind, language: goal.language, phase: null };
+    return goal && { kind: goal.kind, language: goal.language, stage: null };
   }
 
-  const phases = await loadCurrentPhases([goal.plan]);
+  const [facts] = await loadPlanNextFacts({ planIds: [goal.plan.id] });
 
-  return { kind: goal.kind, language: goal.language, phase: phases.get(goal.plan.id) ?? null };
+  return { kind: goal.kind, language: goal.language, stage: facts?.stage ?? null };
 }
 
 async function loadLearner({ goalId, userId }: Pick<LearnerEventsInput, "goalId" | "userId">) {
@@ -77,7 +78,7 @@ function toSharedProperties({
   const { goal } = learner;
 
   return buildSharedEventProperties({
-    goal: goal ? { kind: goal.kind, phase: goal.phase } : null,
+    goal: goal ? { kind: goal.kind, stage: goal.stage } : null,
     isGuest: learner.isAnonymous,
     locale: locale ?? goal?.language ?? null,
     platform,

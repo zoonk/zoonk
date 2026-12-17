@@ -13,8 +13,10 @@ import { type CheckpointKind, getAnswersEnergyDelta } from "../../../sessions/br
 import { oweBlockCompletion } from "../../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { type ProgressChange, creditActivity } from "../../../stats/credit-activity";
+import { settleFinishedStop } from "../../../stops/_utils/finish-facts";
 import { type SkillEvidence, addSkillEvidence } from "../../levels/record-language-evidence";
 import { getConversationBrainPower } from "../conversation-rules";
+import { type CallEnding } from "./call-ending";
 import { type WrittenFeedback } from "./conversation-feedback";
 import { type ConversationRow, getCheckpointOutcome } from "./conversation-view";
 
@@ -63,60 +65,64 @@ async function findBlockContext(tx: TransactionClient, studyBlockId: string | nu
   return tx.studySessionBlock.findUnique({ where: { id: studyBlockId } });
 }
 
-async function finishConversationPlanItem(
+/** The unit's closer this call ends: the stop it was started from, else the one waiting in its chapter. */
+async function findUnitCloserId(
   tx: TransactionClient,
-  input: {
-    completedAt: Date;
-    passed: boolean | undefined;
-    payload: ReturnType<typeof readBlockPayload> | null;
-    planItemId: string | null;
-    userId: string;
-  },
-) {
-  const { completedAt, passed, payload, planItemId, userId } = input;
-
-  if (
-    planItemId &&
-    (passed ||
-      payload?.checkpoint?.unitCall ||
-      payload?.checkpoint?.weeklyActivity === "conversation")
-  ) {
-    await completePlanItem(tx, { now: completedAt, planItemId, userId });
-  }
-}
-
-async function settleFulfilledUnitCall(
-  tx: TransactionClient,
-  {
-    now,
-    payload,
-    row,
-    userId,
-  }: {
-    now: Date;
-    payload: ReturnType<typeof readBlockPayload> | null;
-    row: ConversationRow;
-    userId: string;
-  },
-) {
-  if (!row.startedAt || !row.goalId || !row.chapterId || payload?.checkpoint?.unitCall) {
-    return;
+  { planItemId, row, userId }: { planItemId: string | null; row: ConversationRow; userId: string },
+): Promise<string | null> {
+  if (planItemId || !row.startedAt || !row.goalId || !row.chapterId) {
+    return planItemId;
   }
 
   const item = await tx.planItem.findFirst({
     select: { id: true },
     where: {
       chapterId: row.chapterId,
-      facts: { gt: 0, path: ["unitCall", "minutes"] },
       kind: "checkpoint",
       plan: { goal: { userId }, goalId: row.goalId },
-      status: "todo",
+      status: { in: ["todo", "skipped"] },
     },
   });
 
-  if (item) {
-    await completePlanItem(tx, { now, planItemId: item.id, userId });
+  return item?.id ?? null;
+}
+
+/** Any finished call ends its stop, whatever it met, and keeps what it ended for its result. */
+async function settleCallStop(
+  tx: TransactionClient,
+  {
+    eventId,
+    now,
+    planItemId,
+    row,
+    userId,
+  }: {
+    eventId: string;
+    now: Date;
+    planItemId: string | null;
+    row: ConversationRow;
+    userId: string;
+  },
+): Promise<void> {
+  const itemId = await findUnitCloserId(tx, { planItemId, row, userId });
+  const item = itemId ? await completePlanItem(tx, { now, planItemId: itemId, userId }) : null;
+
+  if (!itemId || !item?.completed) {
+    return;
   }
+
+  const { finishedBlock = null, stageWon = null } = await settleFinishedStop(tx, {
+    itemId,
+    now,
+    outcome: "done",
+    wasTodo: item.wasTodo,
+  });
+
+  await tx.$executeRaw`
+    UPDATE learning_events
+    SET content_ids = content_ids || jsonb_build_object('ending', ${JSON.stringify({ finishedBlock, stageWon } satisfies CallEnding)}::jsonb)
+    WHERE id = ${eventId}::uuid
+  `;
 }
 
 function readPlanItemId(payload: unknown): string | null {
@@ -242,17 +248,14 @@ export async function settleConversation(
         where: { id: block.id, status: "active" },
       }));
 
-    await finishConversationPlanItem(tx, {
-      completedAt: lock.completedAt,
-      passed: checkpoint?.passed,
-      payload,
+    await settleCallStop(tx, {
+      eventId: credit.events[0].id,
+      now: lock.completedAt,
       planItemId,
+      row,
       userId,
     });
 
-    await settleFulfilledUnitCall(tx, { now: lock.completedAt, payload, row, userId });
-
-    // After the plan items: the set this block closes reads them to decide what's left.
     if (block && finished && finished.count > 0) {
       const source = { id: row.id, kind: "conversation" };
       await oweBlockCompletion(tx, { block, source, timeZone, userId });

@@ -185,14 +185,14 @@ describe("held-back lessons", () => {
     expect(setAside.heldBackDrafts).toHaveLength(3);
 
     const [item, otherItem, block, nextBlock, pastBlock] = await Promise.all([
-      prisma.planItem.findUniqueOrThrow({ where: { id: planned.item.id } }),
+      prisma.planItem.findUnique({ where: { id: planned.item.id } }),
       prisma.planItem.findUniqueOrThrow({ where: { id: planned.otherItem.id } }),
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.block.id } }),
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.nextBlock.id } }),
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.pastBlock.id } }),
     ]);
 
-    expect([item.status, otherItem.status]).toStrictEqual(["skipped", "todo"]);
+    expect([item, otherItem.status]).toStrictEqual([null, "todo"]);
 
     expect([block.status, nextBlock.status, pastBlock.status]).toStrictEqual([
       "skipped",

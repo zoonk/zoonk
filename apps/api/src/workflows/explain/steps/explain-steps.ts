@@ -214,7 +214,6 @@ export async function saveExplanationStep({
     goalId: goal.id,
     relatedQuestions: explanation.goFurther.relatedQuestions,
     skill: { id: skillId, name: goal.question },
-    title: explanation.title,
   });
 
   await using stream = createStepStream<ExplanationStreamStep>();

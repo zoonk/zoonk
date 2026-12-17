@@ -62,16 +62,16 @@ function toAreaPicks({
   start: number;
   weak: boolean;
 }): Pick[] {
-  const pickPhase = (phaseSkills: PlanGraphSkill[]) =>
+  const pickRound = (roundSkills: PlanGraphSkill[]) =>
     [
-      ...phaseSkills.filter((skill) => claimed(skill)),
-      ...spreadPicks({ perGroup, skills: phaseSkills.filter((skill) => !claimed(skill)), start }),
+      ...roundSkills.filter((skill) => claimed(skill)),
+      ...spreadPicks({ perGroup, skills: roundSkills.filter((skill) => !claimed(skill)), start }),
     ].slice(0, perGroup);
 
-  return [...Map.groupBy(skills, (skill) => skill.phase).values()]
-    .toSorted((a, b) => (a[0]?.phase ?? 0) - (b[0]?.phase ?? 0))
-    .flatMap((phaseSkills, group) =>
-      pickPhase(phaseSkills).map((skill, rank) => ({ area, group, rank, skill, weak })),
+  return [...Map.groupBy(skills, (skill) => skill.round).values()]
+    .toSorted((a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0))
+    .flatMap((roundSkills, group) =>
+      pickRound(roundSkills).map((skill, rank) => ({ area, group, rank, skill, weak })),
     );
 }
 
@@ -110,7 +110,7 @@ export function pickPlacementItemSkillIds({
   const weak = new Set(focusAreas);
 
   const claimed = (skill: PlanGraphSkill) =>
-    foundations.has(skill.skillId) && known.has(getSkillArea({ graph, skill }));
+    foundations.has(skill.skillId) && known.has(getSkillArea(skill));
 
   const perGroup = everySkill ? graph.skills.length : SKILLS_PER_GROUP;
   const areas = [...Map.groupBy(graph.skills, (skill) => skill.area).values()];
@@ -124,7 +124,7 @@ export function pickPlacementItemSkillIds({
         perGroup,
         skills,
         start,
-        weak: skills.some((skill) => weak.has(getSkillArea({ graph, skill }))),
+        weak: skills.some((skill) => weak.has(getSkillArea(skill))),
       }),
     )
     .toSorted(comparePicks)

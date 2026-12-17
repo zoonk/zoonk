@@ -32,7 +32,6 @@ struct DuelShowdown: View {
   let arrives: Bool
   let soundsEnabled: Bool
 
-  @Environment(AppRouter.self) private var router
   @Environment(\.celebrates) private var celebrates
   @Environment(\.scenePhase) private var scenePhase
   @State private var played = false
@@ -77,7 +76,7 @@ struct DuelShowdown: View {
       }
     } readouts: {
       StageReadouts {
-        if facts.brainPower > 0 {
+        if won, facts.brainPower > 0 {
           StageBrainPower(points: facts.brainPower)
         }
 
@@ -86,16 +85,29 @@ struct DuelShowdown: View {
             AnswerMarks(marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong })
               .accessibilityHidden(true)
           }
-        } else if facts.correct > 0 {
+        } else {
           StageReadout(
             label: Text(
-              "Right answers", tableName: "Practice",
+              "right", tableName: "Practice",
               comment:
-                "[raw-count] Under the checks of the right answers in a quiz duel the learner didn't win."
+                "Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”."
             )
           ) {
-            AnswerMarks(marks: Array(repeating: .right, count: facts.correct))
-              .accessibilityHidden(true)
+            Text(facts.correct, format: .number.locale(.appLanguage))
+              .stageReadoutStyle()
+              .foregroundStyle(Color(.foreground))
+          }
+
+          StageReadout(
+            label: Text(
+              "to win", tableName: "Practice",
+              comment:
+                "Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as “5” over “to win”."
+            )
+          ) {
+            Text(facts.passMark, format: .number.locale(.appLanguage))
+              .stageReadoutStyle()
+              .foregroundStyle(Color(.foreground))
           }
         }
 
@@ -104,46 +116,18 @@ struct DuelShowdown: View {
         }
       }
 
-      if !won {
-        Text(
-          "\(facts.passMark) right to win", tableName: "Practice",
-          comment: "Under a quiz duel the learner didn't win: how many right answers win it."
-        )
+      if !won, facts.rematch == .won {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+          Image(systemName: "checkmark")
+            .accessibilityHidden(true)
+          Text(
+            "You won the rematch", tableName: "Practice",
+            comment: "A lost Trickster duel was won on a later try."
+          )
+          .multilineTextAlignment(.center)
+        }
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.center)
-      }
-
-      if !won, let rematch = facts.rematch {
-        switch rematch {
-        case .won:
-          HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "checkmark")
-              .accessibilityHidden(true)
-            Text(
-              "You won the rematch", tableName: "Practice",
-              comment: "A lost Trickster duel was won on a later try."
-            )
-            .multilineTextAlignment(.center)
-          }
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-        case .open(let planItemID):
-          Button {
-            router.open(.challenge(planItemId: planItemID))
-          } label: {
-            Label {
-              Text(
-                "Rematch", tableName: "Today",
-                comment:
-                  "A second go at the Trickster, the character a phase's challenge is against")
-            } icon: {
-              Image(systemName: "figure.fencing")
-            }
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-        }
       }
     }
     .task(id: scenePhase == .active) {
@@ -161,15 +145,10 @@ struct DuelShowdown: View {
     }
   }
 
-  /// What the learner got right, said as something earned.
   private var lostTitle: LocalizedStringResource {
-    facts.correct > 0
-      ? LocalizedStringResource(
-        "\(facts.correct) right answers", table: "Practice",
-        comment:
-          "The title after a quiz duel the learner didn't win: what they got right, said as something earned."
-      )
-      : LocalizedStringResource("Not this time", table: "Practice")
+    LocalizedStringResource(
+      "The Trickster won this one", table: "Practice",
+      comment: "The title after a quiz duel the learner didn't win.")
   }
 }
 

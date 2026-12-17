@@ -15,7 +15,7 @@ import { UnderstoodScreen } from "@repo/packages/learn/src/onboarding/understood
 import { type ReactNode, useEffect } from "react";
 import { OnboardingShell, S, actions, noop, type ViewProps } from "./common";
 import { careerPlan } from "./plan";
-import { firstSet } from "./today";
+import { firstBlock } from "./today";
 
 export const CAREER_ID = "goal-career";
 
@@ -222,7 +222,7 @@ function UnderstoodView({ lang }: ViewProps) {
 
 function RevealView({ lang }: ViewProps) {
   const c = S(lang).career;
-  const revealed = { next: firstSet({ done: 0, lang }), plan: careerPlan(lang), subjects: null };
+  const revealed = { next: firstBlock({ done: 0, lang }), plan: careerPlan(lang), subjects: null };
 
   return (
     <OnboardingShell>

@@ -17,8 +17,8 @@
     <string name="today_step_next">Next step</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Skipped</string>
-    <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
-    <string name="today_step_locked">Locked until more free lessons come back</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <string name="today_step_returning">To study again</string>
     <string name="today_step_counts_toward_mission">Counts toward a mission</string>
     <string name="today_step_being_written">Getting ready…</string>
 
@@ -30,6 +30,8 @@
     <string name="today_next_lessons">Your next lessons</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Skip</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
+    <string name="today_practice_instead">Practice instead</string>
     <string name="today_get_lessons">Get lessons</string>
     <string name="today_open_failed">We couldn’t open the next step. Try again.</string>
     <string name="today_step_open_failed">We couldn’t open this step. Try again.</string>
@@ -44,6 +46,11 @@
     <string name="today_continue_draft">Continue</string>
     <string name="today_start_goal">Start a goal</string>
     <string name="today_week_title">This week</string>
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <plurals name="today_week_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
     <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
@@ -94,9 +101,10 @@
     <string name="today_paused_title">Paused</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Your plan is ready</string>
-    <string name="today_view_test">View test</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <string name="today_profile_for_lessons">For your lessons</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
     <string name="today_profile_for_examples">For your examples</string>
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
+    <string name="today_lesson_skipped">Lesson skipped</string>
 </resources>

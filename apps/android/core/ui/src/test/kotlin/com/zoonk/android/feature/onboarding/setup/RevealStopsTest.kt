@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import com.zoonk.android.feature.session.GoalNextView
-import com.zoonk.android.feature.session.onSet
+import com.zoonk.android.feature.session.studyNext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -11,34 +11,34 @@ import org.junit.Test
 class RevealStopsTest {
     @Test
     fun keepsTheStopsFirstShownAndTakesEachOnesLatestState() {
-        val full = onSet("lesson-under-way")
-        val (first, second) = full.set.stops
-        val shown = full.copy(set = full.set.copy(stops = listOf(first, second.copy(writing = true))))
+        val full = studyNext("lesson-under-way")
+        val (first, second) = full.block.stops
+        val shown = full.copy(block = full.block.copy(stops = listOf(first, second.copy(writing = true))))
 
-        val kept = keepShownStops(shown, full) as GoalNextView.OnSet
+        val kept = keepShownStops(shown, full) as GoalNextView.Study
 
-        assertEquals(listOf(first, second), kept.set.stops)
+        assertEquals(listOf(first, second), kept.block.stops)
     }
 
     @Test
     fun startsTheLatestNextStopAmongTheShownOnesAndNoneOnceTheyreAllDone() {
-        val full = onSet("lesson-under-way")
-        val (first, second) = full.set.stops
-        val shown = full.copy(nextKey = first.key, set = full.set.copy(stops = listOf(first, second)))
+        val full = studyNext("lesson-under-way")
+        val (first, second) = full.block.stops
+        val shown = full.copy(nextKey = first.key, block = full.block.copy(stops = listOf(first, second)))
 
         val moved = keepShownStops(shown, full.copy(nextKey = second.key))
 
         assertEquals(second.key, firstSet(moved)?.stop?.key)
-        assertEquals(listOf(first.key, second.key), (moved as GoalNextView.OnSet).set.stops.map { it.key })
+        assertEquals(listOf(first.key, second.key), (moved as GoalNextView.Study).block.stops.map { it.key })
         assertNull(firstSet(keepShownStops(shown, full.copy(nextKey = null))))
     }
 
     @Test
-    fun showsTheFirstSetOnceOneArrivesAndKeepsItOverAReadWithoutOne() {
-        val set = onSet("lesson-under-way")
+    fun showsTheFirstBlockOnceOneArrivesAndKeepsItOverAReadWithoutOne() {
+        val block = studyNext("lesson-under-way")
         val preparing = GoalNextView.Preparing(writing = false)
 
-        assertSame(set, keepShownStops(preparing, set))
-        assertSame(set, keepShownStops(set, preparing))
+        assertSame(block, keepShownStops(preparing, block))
+        assertSame(block, keepShownStops(block, preparing))
     }
 }

@@ -16,7 +16,7 @@ async function thinChallengeSetup({ done = true }: { done?: boolean } = {}) {
   const [first, second, third] = fixture.planItems;
 
   await Promise.all([
-    prisma.planItem.update({ data: { phase: 1, position: 5 }, where: { id: third?.id } }),
+    prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
     prisma.planItem.updateMany({
       data: { status: done ? "done" : "todo" },
       where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
@@ -63,7 +63,7 @@ describe(requestChallengeQuestions, () => {
     });
   });
 
-  it("writes what the challenge lacks of its ten questions, spread over its phase's skills", async () => {
+  it("writes what the fight lacks of its questions, spread over its stage's skills", async () => {
     const { boss, goal, skills, user } = await thinChallengeSetup();
 
     await expect(requestChallengeQuestions({ planItemId: boss.id })).resolves.toStrictEqual({
@@ -71,7 +71,10 @@ describe(requestChallengeQuestions, () => {
       key: expect.any(String),
       quickFormat: "multipleChoice",
       status: "start",
-      writes: [{ questionsPerSkill: 4, skillIds: [skills[0]?.id, skills[1]?.id], target: 5 }],
+      writes: [
+        { questionsPerSkill: 3, skillIds: [skills[0]?.id], target: 4 },
+        { questionsPerSkill: 2, skillIds: [skills[1]?.id], target: 3 },
+      ],
     });
 
     await Promise.all(

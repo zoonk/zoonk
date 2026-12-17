@@ -46,7 +46,6 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.PlacementResultCourse
-import com.zoonk.api.models.PlacementResultCourseChaptersInner
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -249,15 +248,7 @@ class PlacementTestScreenshots(
     fun resultNothingSkipped() =
         shoot("course-result-none-skipped", sitting = Sitting()) {
             val course =
-                PlacementResultCourse(
-                    lessons = 9,
-                    chapters =
-                        listOf(
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = true),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = false),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = false),
-                        ),
-                )
+                PlacementResultCourse(done = 0, lessons = 9, skipped = 0)
             PlacementResult(
                 result = placementResultOf(lessonsSkipped = 0, chapter = "How trading works", course = course, changeId = null).phase(),
                 action = "Start lesson",
@@ -270,17 +261,7 @@ class PlacementTestScreenshots(
     fun resultAreasInterleaved() =
         shoot("course-result-areas", sitting = Sitting()) {
             val course =
-                PlacementResultCourse(
-                    lessons = 14,
-                    chapters =
-                        listOf(
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 3, start = false),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = true),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 2, skipped = 2, start = false),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 1, start = false),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = false),
-                        ),
-                )
+                PlacementResultCourse(done = 0, lessons = 14, skipped = 6)
             PlacementResult(
                 result = placementResultOf(lessonsSkipped = 6, course = course).phase(),
                 action = "Start lesson",
@@ -297,16 +278,7 @@ class PlacementTestScreenshots(
     fun resultStudiedBeforeTheStart() =
         shoot("course-result-studied-before-start", sitting = Sitting()) {
             val course =
-                PlacementResultCourse(
-                    lessons = 12,
-                    chapters =
-                        listOf(
-                            PlacementResultCourseChaptersInner(done = 3, lessons = 3, skipped = 0, start = false),
-                            PlacementResultCourseChaptersInner(done = 2, lessons = 3, skipped = 1, start = false),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 1, start = true),
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = false),
-                        ),
-                )
+                PlacementResultCourse(done = 5, lessons = 12, skipped = 2)
             PlacementResult(result = placementResultOf(lessonsSkipped = 2, course = course).phase(), action = "Start lesson", onAction = {})
         }
 
@@ -315,16 +287,7 @@ class PlacementTestScreenshots(
     fun resultStudiedAfterTheResult() =
         shoot("course-result-studied-after", sitting = Sitting()) {
             val course =
-                PlacementResultCourse(
-                    lessons = 12,
-                    chapters =
-                        listOf(
-                            PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 3, start = false),
-                            PlacementResultCourseChaptersInner(done = 2, lessons = 3, skipped = 0, start = true),
-                            PlacementResultCourseChaptersInner(done = 3, lessons = 3, skipped = 0, start = false),
-                            PlacementResultCourseChaptersInner(done = 1, lessons = 3, skipped = 0, start = false),
-                        ),
-                )
+                PlacementResultCourse(done = 6, lessons = 12, skipped = 3)
             PlacementResult(result = placementResultOf(lessonsSkipped = 3, course = course).phase(), action = "Done", onAction = {})
         }
 

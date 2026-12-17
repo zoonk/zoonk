@@ -1,13 +1,16 @@
 import SwiftUI
 
 /// Main's `WritingSteps`: the next stop being written, as one line under its title: a dot for each
-/// of the run's real steps and the name of the one it's on.
+/// of the run's real steps and the name of the one it's on. `name`, when the stop calls what's
+/// written something else than its run does, such as a practice's questions.
 struct WritingSteps: View {
   let wait: GenerationWait
+  var name: LocalizedStringResource?
 
   var body: some View {
     let phases = wait.visiblePhases
-    let step = wait.workingLabel ?? String(localized: wait.kind.name)
+    let title = name ?? wait.kind.name
+    let step = wait.workingLabel ?? String(localized: title)
 
     HStack(spacing: 16) {
       HStack(spacing: 10) {
@@ -25,7 +28,7 @@ struct WritingSteps: View {
     }
     .frame(minHeight: 24)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(wait.kind.name))
+    .accessibilityLabel(Text(title))
     .accessibilityValue(Text(verbatim: step))
   }
 }

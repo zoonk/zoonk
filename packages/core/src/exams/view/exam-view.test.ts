@@ -79,13 +79,12 @@ async function examSetup({
   await prisma.plan.update({
     data: {
       graph: {
-        phases: [{ name: "Basics" }],
         skills: [
           {
             area: "Math",
             lessons: 1,
             name: "Percentages",
-            phase: 0,
+            round: 0,
             skillId: percentages?.id,
             weight: 2,
           },
@@ -93,7 +92,7 @@ async function examSetup({
             area: "Math",
             lessons: 1,
             name: "Linear functions",
-            phase: 0,
+            round: 0,
             skillId: functions?.id,
             weight: 2,
           },
@@ -101,7 +100,7 @@ async function examSetup({
             area: "Humanities",
             lessons: 1,
             name: "The Old Republic",
-            phase: 0,
+            round: 0,
             skillId: republic?.id,
             weight: 1,
           },

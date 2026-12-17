@@ -12,64 +12,32 @@ private const val CHECKPOINT_ITEM = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c01"
 
 const val FAR_SKILL = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1e01"
 
-/** A learn goal in its second phase with four known lessons and eight studied. */
-fun learnPlan(): Plan =
-    plan(
-        """
-        "phases":[
-          ${phase(
-            0,
-            "Python basics",
-            "done",
-            "2026-10-01",
-            "2026-10-14",
-            6,
-            6,
-            listOf(chapter(CHAPTER_DONE, "Variables and types", "done", 6, 6)),
-            """{"locked":false,"planItemId":"$CHECKPOINT_ITEM","startable":false,"state":"done","when":"date","date":"2026-10-14"}""",
-            share = 0.13,
-        )},
-          ${phase(
-            1,
-            "Data structures",
-            "current",
-            "2026-10-15",
-            "2026-11-10",
-            6,
-            19,
-            listOf(
-                chapter(CHAPTER_DONE, "Lists", "done", 4, 4, cells = List(4) { "known" }),
-                chapter(
-                    CHAPTER_NEXT,
-                    "Dictionaries",
-                    "current",
-                    2,
-                    5,
-                    nextDate = "2026-10-28",
-                    cells = listOf("done", "done", "next", "todo", "todo"),
-                ),
-                chapter(CHAPTER_LATER, "Sets and tuples", "upcoming", 0, 3, nextDate = "2026-11-03"),
-                chapter("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b04", "Stacks and queues", "upcoming", 0, 3),
-                chapter("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b05", "Trees", "upcoming", 0, 4),
-                chapter(null, "", "upcoming", 0, 0, writing = true),
-            ),
-            """{"locked":false,"planItemId":"$CHECKPOINT_NEXT_ITEM","startable":false,"state":"upcoming","when":"date","date":"2026-11-10"}""",
-            share = 0.41,
-        )},
-          ${phase(
-            2,
-            "Web apps",
-            "upcoming",
-            "2026-11-11",
-            "2026-12-20",
-            0,
-            11,
-            listOf(chapter(null, "Flask", "upcoming", 0, 0, writing = true, far = true, nextDate = "2026-11-11", skillId = FAR_SKILL)),
-            share = 0.24,
-        )},
-          ${phase(3, "Projects", "upcoming", "2026-12-21", "2027-01-31", 0, 10, share = 0.22)}
-        ],
-        "currentPhase":1,
-        "numbers":{"known":4,"studied":8,"total":46}
-        """.trimIndent(),
-    )
+private fun fight(
+    planItemId: String,
+    state: String,
+    stage: Int,
+) = """{"kind":"trickster","planItemId":"$planItemId","state":"$state","stopKey":"boss:$stage"}"""
+
+/** A learn goal in its second stage with four known lessons and eight studied. */
+fun learnPlan(): Plan {
+    val basics = chapter(CHAPTER_DONE, "Variables and types", "done", 6, 6)
+    val structures =
+        listOf(
+            chapter(CHAPTER_DONE, "Lists", "done", 4, 4, cells = List(4) { "known" }),
+            chapter(CHAPTER_NEXT, "Dictionaries", "current", 2, 5, cells = listOf("done", "done", "next", "todo", "todo")),
+            chapter(CHAPTER_LATER, "Sets and tuples", "upcoming", 0, 3),
+            chapter("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b04", "Stacks and queues", "upcoming", 0, 3),
+            chapter("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b05", "Trees", "upcoming", 0, 4),
+            chapter(null, "", "upcoming", 0, 0, writing = true),
+        )
+    val web = chapter(null, "Flask", "upcoming", 0, 11, writing = true, far = true, skillId = FAR_SKILL)
+    val stages =
+        listOf(
+            stage(1, "done", 6, 6, listOf(basics), fight(CHECKPOINT_ITEM, "done", 1)),
+            stage(2, "current", 6, 19, structures, fight(CHECKPOINT_NEXT_ITEM, "todo", 2)),
+            stage(3, "upcoming", 0, 11, listOf(web)),
+            stage(4, "upcoming", 0, 10),
+        )
+
+    return plan(""""stages":[${stages.joinToString(",")}],"numbers":{"known":4,"studied":8,"total":46}""")
+}

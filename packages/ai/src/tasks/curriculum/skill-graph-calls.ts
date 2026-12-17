@@ -157,29 +157,29 @@ function formatPart({ params, part }: { params: SkillGraphParams; part: GraphPar
   return formatCoursesPart({ kind: part.kind, libraryCourses: params.libraryCourses });
 }
 
-function formatTargetLanguage(params: SkillGraphParams): string {
+function formatTargetLanguage(params: SkillGraphParams): string | undefined {
   return params.targetLanguage
     ? getPromptLanguageName({ language: params.targetLanguage, userLanguage: params.language })
-    : "none";
+    : undefined;
 }
 
 function formatGoalInputs(params: SkillGraphParams): string {
   const exam = params.goalKind === "exam";
   const courseLevel = getGraphCourseLevel(params);
-  const blueprint = params.examBlueprint ? `\n${formatExamOutline(params.examBlueprint)}` : "none";
+  const target = formatTargetLanguage(params);
 
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
     `VERB_FORM: ${getVerbForm(params.language)}`,
     `GOAL_KIND: ${params.goalKind}`,
-    params.goalKind === "learn" && `PURPOSE: ${params.purpose ?? "none"}`,
+    params.goalKind === "learn" && params.purpose && `PURPOSE: ${params.purpose}`,
     courseLevel && `COURSE_LEVEL: ${courseLevel}`,
-    `OWN_LEVEL: ${params.ownLevel ?? "none given"}`,
-    params.goalKind === "language" && `TARGET_LANGUAGE: ${formatTargetLanguage(params)}`,
+    params.ownLevel && `OWN_LEVEL: ${params.ownLevel}`,
+    params.goalKind === "language" && target && `TARGET_LANGUAGE: ${target}`,
     params.lessonBudget && `LESSON_BUDGET: ${params.lessonBudget}`,
     params.product && `PRODUCT: ${params.product.name} by ${params.product.brand}`,
     params.product && `PRODUCT_COURSE: ${params.product.courseTitle}`,
-    exam && `EXAM_BLUEPRINT: ${blueprint}`,
+    exam && params.examBlueprint && `EXAM_BLUEPRINT: \n${formatExamOutline(params.examBlueprint)}`,
   ]
     .filter(Boolean)
     .map((line) => `    ${line}`)
@@ -190,7 +190,7 @@ function buildUserPrompt({ params, part }: { params: SkillGraphParams; part: Gra
   const { firstSkill } = params;
 
   const learnerInput = formatUntrustedInput({
-    CONTEXT: params.context?.trim() || "none",
+    ...(params.context?.trim() && { CONTEXT: params.context.trim() }),
     ...(firstSkill && {
       FIRST_SKILL: JSON.stringify({
         course: firstSkill.course,

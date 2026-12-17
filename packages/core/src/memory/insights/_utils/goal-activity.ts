@@ -3,7 +3,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { type ActivitySignals, buildActivitySignals } from "./activity-signals";
-import { loadInsightSet } from "./insight-set";
+import { loadInsightBlock } from "./insight-block";
 import { loadRecentActivity } from "./load-recent-activity";
 
 const MIN_ANSWERS = 12;
@@ -16,22 +16,22 @@ export type GoalActivity = {
   timeZone: string;
 };
 
-export function hasEnoughActivity(signals: ActivitySignals, setId?: string): boolean {
+export function hasEnoughActivity(signals: ActivitySignals, itemId?: string): boolean {
   return (
-    signals.answerCount >= MIN_ANSWERS && (setId !== undefined || signals.dayCount >= MIN_DAYS)
+    signals.answerCount >= MIN_ANSWERS && (itemId !== undefined || signals.dayCount >= MIN_DAYS)
   );
 }
 
 export async function loadGoalActivity({
   goalId,
   now,
-  setId,
+  itemId,
   timeZone,
   userId,
 }: {
   goalId: string;
   now: Date;
-  setId?: string;
+  itemId?: string;
   timeZone?: string | null;
   userId: string;
 }): Promise<GoalActivity | null> {
@@ -42,14 +42,14 @@ export async function loadGoalActivity({
   }
 
   const zone = getAnswerTimeZone({ goal, timeZone });
-  const set = setId ? await loadInsightSet({ goalId, setId, userId }) : null;
+  const block = itemId ? await loadInsightBlock({ goalId, itemId, userId }) : null;
 
-  if (setId && !set) {
+  if (itemId && !block) {
     return null;
   }
 
-  const finishedAt = set?.finishedAt ?? now;
-  const activity = await loadRecentActivity({ goal, now: finishedAt, set, timeZone: zone });
+  const finishedAt = block?.finishedAt ?? now;
+  const activity = await loadRecentActivity({ block, goal, now: finishedAt, timeZone: zone });
   const signals = buildActivitySignals(activity);
 
   return {

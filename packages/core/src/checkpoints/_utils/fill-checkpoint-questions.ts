@@ -3,13 +3,8 @@ import { type Goal, type StudySessionBlock, type TransactionClient, prisma } fro
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import {
-  CHECKPOINT_QUESTIONS,
-  MIN_CHECKPOINT_QUESTIONS,
-  SHORT_TRICKSTER_QUESTIONS,
-  getPassMark,
-} from "../checkpoint-rules";
-import { loadBossQuestions } from "./load-boss";
+import { FIGHT_QUESTIONS, MIN_FIGHT_QUESTIONS, getPassMark } from "../checkpoint-rules";
+import { loadFightQuestions } from "./fight-questions";
 
 function asksCheckpointQuestions({
   goal,
@@ -49,15 +44,12 @@ export async function fillCheckpointQuestions({
     !checkpoint ||
     !asksCheckpointQuestions({ goal, payload }) ||
     block.startedAt !== null ||
-    payload.itemIds.length >= MIN_CHECKPOINT_QUESTIONS
+    payload.itemIds.length >= MIN_FIGHT_QUESTIONS
   ) {
     return true;
   }
 
-  const target =
-    checkpoint.weeklyActivity === "trickster" ? SHORT_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS;
-
-  const selection = await loadBossQuestions({
+  const { itemIds } = await loadFightQuestions({
     examBlueprintId,
     listeningSkillIds: goal ? await loadListeningSkillIds(goal.id, tx) : new Set(),
     skillIds,
@@ -65,9 +57,7 @@ export async function fillCheckpointQuestions({
     userId,
   });
 
-  const itemIds = selection.itemIds.slice(0, target);
-
-  if (itemIds.length < (afterWriting ? MIN_CHECKPOINT_QUESTIONS : target)) {
+  if (itemIds.length < (afterWriting ? MIN_FIGHT_QUESTIONS : FIGHT_QUESTIONS)) {
     return false;
   }
 

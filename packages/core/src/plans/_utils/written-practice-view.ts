@@ -15,7 +15,7 @@ import { readWrittenSamples } from "../../learner/facts/written-samples";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks, statedWritingTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { LESSONS_BETWEEN_ESSAYS } from "../../sets/_utils/due-long-task";
+import { LESSONS_BETWEEN_ESSAYS } from "../../stops/_utils/due-long-task";
 import { getWrittenTestAreas } from "../path/graph-areas";
 import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";

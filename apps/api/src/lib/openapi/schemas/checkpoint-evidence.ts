@@ -14,20 +14,16 @@ export const checkpointEndedWithoutQuestionsSchema = z
   .optional()
   .meta({ description: "Ended without a verdict because no remaining question could be asked" });
 
-export const checkpointPhaseSchema = z
-  .object({ index: z.number().int().min(0), name: z.string() })
-  .meta({ id: "CheckpointPhase" });
-
 export const checkpointKindSchema = z
   .enum(["boss", "finalBoss", "weekly"])
   .meta({
     description:
-      "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan",
+      "`boss`: the Trickster's fight that ends a stage. `finalBoss`: the last stage's. `weekly`: any other challenge (a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan",
   });
 
 export const weeklyActivitySchema = z
   .enum(WEEKLY_ACTIVITIES)
   .meta({
     description:
-      "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks",
+      "Which `weekly` challenge it is: `trickster` for a short fight an older plan held, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a stage's fight, a language unit's call and older blocks",
   });

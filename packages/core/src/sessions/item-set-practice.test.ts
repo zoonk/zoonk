@@ -20,13 +20,13 @@ import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { mistakeListInputSchema } from "../mistakes/contract";
 import { listCurrentUserMistakes } from "../mistakes/list-current-user-mistakes";
+import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { loadPracticeItems } from "./_utils/load-practice";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -38,7 +38,7 @@ async function passageFixture() {
   const user = await userFixture();
 
   const { goal, planItems, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
     lessons: 1,
     userId: user.id,
@@ -77,7 +77,7 @@ async function passageFixture() {
 async function loadPracticeBlock({ goalId, userId }: { goalId: string; userId: string }) {
   mockSession(userId);
 
-  return setPracticeFixture(goalId);
+  return blockPracticeFixture(goalId);
 }
 
 describe("question sets in practice", () => {
@@ -121,7 +121,7 @@ describe("question sets in practice", () => {
     );
   });
 
-  it("leaves a passage out while one of its questions was answered in the last day", async () => {
+  it("asks a passage whole, after the other questions, while one of its questions was answered in the last day", async () => {
     const { alone, goal, setItems, skillId, user } = await passageFixture();
 
     await attemptFixture({
@@ -133,7 +133,33 @@ describe("question sets in practice", () => {
 
     const block = await loadPracticeBlock({ goalId: goal.id, userId: user.id });
 
-    expect(new Set(readBlockPayload(block).itemIds)).toStrictEqual(new Set(alone));
+    const { itemIds } = readBlockPayload(block);
+
+    expect(new Set(itemIds.slice(0, alone.length))).toStrictEqual(new Set(alone));
+    expect(itemIds.slice(alone.length)).toStrictEqual(setItems);
+  });
+
+  it("asks a group longer than a set's practice when it's all there is to ask", async () => {
+    const { alone, goal, setItems, skillId, user } = await passageFixture();
+    const set = await prisma.item.findUniqueOrThrow({ where: { id: setItems[0] } });
+
+    await prisma.item.updateMany({
+      data: { retiredAt: SESSION_NOW },
+      where: { id: { in: alone } },
+    });
+
+    const longer = await Promise.all(
+      [3, 4, 5, 6].map((setPosition) =>
+        itemFixture({ content: choiceItemContent(), setId: set.setId, setPosition, skillId }),
+      ),
+    );
+
+    const block = await loadPracticeBlock({ goalId: goal.id, userId: user.id });
+
+    expect(readBlockPayload(block).itemIds).toStrictEqual([
+      ...setItems,
+      ...longer.map((item) => item.id),
+    ]);
   });
 
   it("reads a saved passage question drill with its original passage", async () => {
@@ -181,7 +207,7 @@ describe("question sets in practice", () => {
     const user = await userFixture();
 
     const { goal, skills } = await sessionGoalFixture({
-      challengesDone: true,
+      fightsDone: true,
       itemsPerSkill: 0,
       lessons: 1,
       userId: user.id,
@@ -259,7 +285,7 @@ describe("question sets in practice", () => {
       const user = await userFixture();
 
       const { goal, skills } = await sessionGoalFixture({
-        challengesDone: true,
+        fightsDone: true,
         itemsPerSkill: 0,
         lessons: 1,
         userId: user.id,
@@ -285,7 +311,6 @@ describe("question sets in practice", () => {
             kind: "boss",
             mock: false,
             passMark: 2,
-            phase: 0,
             rematch: false,
             timeLimitMinutes: null,
           },

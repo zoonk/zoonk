@@ -13,8 +13,8 @@ import { type GoalSkillGraph } from "./save-goal-skills";
 export type GoalCourseNeed = {
   key: string;
   title: string;
-  firstPhase: number;
-  bands: (CourseBandNeed & { firstPhase: number })[];
+  firstRound: number;
+  bands: (CourseBandNeed & { firstRound: number })[];
 };
 
 type GraphSkill = GoalSkillGraph["skills"][number];
@@ -54,7 +54,7 @@ function toBand({
   const bandSkills = skills.filter((skill) => skill.level === level);
 
   return {
-    firstPhase: Math.min(...bandSkills.map((skill) => skill.phase)),
+    firstRound: Math.min(...bandSkills.map((skill) => skill.phase)),
     level,
     skills: bandSkills.flatMap((skill) => toSkillRef({ idsByKey, skill })),
   };
@@ -82,16 +82,16 @@ export function groupGoalCourseBands({
     const bands = courseLevels
       .map((level) => toBand({ idsByKey, level, skills }))
       .filter((band) => band.skills.length > 0)
-      .toSorted((a, b) => a.firstPhase - b.firstPhase);
+      .toSorted((a, b) => a.firstRound - b.firstRound);
 
     const [first] = bands;
 
     return first
-      ? [{ bands, firstPhase: first.firstPhase, key: course.key, title: course.title }]
+      ? [{ bands, firstRound: first.firstRound, key: course.key, title: course.title }]
       : [];
   });
 
-  return courses.toSorted((a, b) => a.firstPhase - b.firstPhase);
+  return courses.toSorted((a, b) => a.firstRound - b.firstRound);
 }
 
 function mergePrivateBands(need: GoalCourseNeed): GoalCourseNeed {

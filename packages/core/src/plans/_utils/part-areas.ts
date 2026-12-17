@@ -19,7 +19,7 @@ export function loadGraphPartAreas({
   graph: PlanGraph;
   tx?: TransactionClient;
 }): Promise<Map<string, string>> {
-  const areas = [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))];
+  const areas = [...new Set(graph.skills.map((skill) => getSkillArea(skill)))];
 
   return loadPartAreas({
     areas,

@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { findMockToFollow, getMockMissesSince } from "../_utils/mock-misses";
-import { type OnPathLessonStates, refreshGoalPath } from "../refresh-goal-path";
+import { refreshGoalPath } from "../refresh-goal-path";
 import { selectPathRelearning } from "./relearn-path";
 
 /**
@@ -45,17 +45,14 @@ export async function replanPathAfterMock({
   goalId,
   mockId,
   now = new Date(),
-  onLessonStates,
 }: {
   goalId: string;
   mockId: string;
   now?: Date;
-  onLessonStates?: OnPathLessonStates;
 }) {
   return refreshGoalPath({
     goalId,
     now,
-    onLessonStates,
     selectUpdate: async (context) => {
       const latest = await findMockToFollow({ goalId, now });
 

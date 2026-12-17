@@ -150,7 +150,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           description: "An idea's label on the Any subject page.",
           message: "The fun part",
         }),
-        lead: t("Every few topics, a rival challenges you on what you’ve learned."),
+        lead: t("Every ten lessons or so, a rival challenges you on what you’ve learned."),
         scene: (
           <Scene>
             <Plate alt={t("A challenge question against the Trickster.")} name="anythingDuel" />

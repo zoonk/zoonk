@@ -1,72 +1,107 @@
 import Foundation
 
 enum GoalNext: OmittableAPIContent, Hashable, Sendable {
-  case set(NextSet)
+  case study(StudyNext)
   /// The goal has lessons left and the next ones aren't outlined; `writing` while a run does it.
-  case preparing(writing: Bool, exam: NextSet.Exam? = nil, datedMock: NextSet.DatedMock? = nil)
-  case finished(NextLevelOffer?, exam: NextSet.Exam? = nil, datedMock: NextSet.DatedMock? = nil)
+  case preparing(
+    writing: Bool, exam: StudyNext.Exam? = nil, stage: PathStage? = nil, datedMock: GoalStop? = nil)
+  case finished(FinishedNext, exam: StudyNext.Exam? = nil)
 
-  private enum CodingKeys: String, CodingKey { case datedMock, exam, offer, status, writing }
+  private enum CodingKeys: String, CodingKey { case datedMock, exam, stage, status, writing }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
-    let exam = try fields.decodeIfPresent(NextSet.Exam.self, forKey: .exam)
-    let datedMock = try fields.decodeIfPresent(NextSet.DatedMock.self, forKey: .datedMock)
+    let exam = try fields.decodeIfPresent(StudyNext.Exam.self, forKey: .exam)
 
     switch try fields.decode(String.self, forKey: .status) {
-    case "set": self = .set(try NextSet(from: decoder))
+    case "study": self = .study(try StudyNext(from: decoder))
     case "preparing":
       self = .preparing(
-        writing: try fields.decode(Bool.self, forKey: .writing), exam: exam, datedMock: datedMock)
-    case "finished":
-      self = .finished(
-        try fields.decodeIfPresent(NextLevelOffer.self, forKey: .offer), exam: exam,
-        datedMock: datedMock)
+        writing: try fields.decode(Bool.self, forKey: .writing), exam: exam,
+        stage: try fields.decodeIfPresent(PathStage.self, forKey: .stage),
+        datedMock: try fields.decodeIfPresent(GoalStop.self, forKey: .datedMock))
+    case "finished": self = .finished(try FinishedNext(from: decoder), exam: exam)
     default: throw UnsupportedAPIEnum()
     }
   }
 
   /// The goal's exam in its last 30 days, whatever comes next; nil outside them.
-  var exam: NextSet.Exam? {
+  var exam: StudyNext.Exam? {
     switch self {
-    case .set(let next): next.exam
-    case .preparing(_, let exam, _), .finished(_, let exam, _): exam
+    case .study(let next): next.exam
+    case .preparing(_, let exam, _, _), .finished(_, let exam): exam
     }
   }
 
-  var datedMock: NextSet.DatedMock? {
+  /// The stage of the plan the learner is in, over the block or the wait for its lessons.
+  var stage: PathStage? {
     switch self {
-    case .set(let next): next.datedMock
-    case .preparing(_, _, let mock), .finished(_, _, let mock): mock
+    case .study(let next): next.stage
+    case .preparing(_, _, let stage, _): stage
+    case .finished: nil
+    }
+  }
+
+  /// A mock the learner asked for on a day they named, over the block or in its place.
+  var datedMock: GoalStop? {
+    switch self {
+    case .study(let next): next.datedMock
+    case .preparing(_, _, _, let mock): mock
+    case .finished(let next, _): next.datedMock
     }
   }
 
   /// A run is outlining the next lessons now.
   var isWriting: Bool {
-    if case .preparing(true, _, _) = self { true } else { false }
+    if case .preparing(true, _, _, _) = self { true } else { false }
   }
 
   init(_ next: Components.Schemas.GoalNext) throws {
     self = try StudyJSON.recode(next)
   }
 
-  /// The goal's set, or the mock the learner dated on its own while the goal has none.
-  var shown: NextSet? {
+  /// The block, or a dated mock on its own while the goal has no block to study.
+  var shown: StudyNext? {
     switch self {
-    case .set(let next): next
-    case .preparing(_, let exam, let mock):
-      mock.map { NextSet(only: $0, exam: exam, preparesMore: true) }
-    case .finished(_, let exam, let mock): mock.map { NextSet(only: $0, exam: exam) }
+    case .study(let next): next
+    case .preparing(_, let exam, let stage, let mock):
+      mock.map { StudyNext(only: $0, exam: exam, stage: stage) }
+    case .finished(let next, let exam):
+      next.datedMock.map { StudyNext(only: $0, exam: exam) }
     }
   }
 
   /// What's shown while a stop of it, or the day's review, is free to start.
-  var open: NextSet? {
+  var open: StudyNext? {
     shown.flatMap { $0.next == nil ? nil : $0 }
+  }
+
+  /// The stop that comes next: without a block to study, only a dated mock can.
+  var upNext: GoalStop? { shown?.next }
+
+  /// Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win.
+  var stops: [GoalStop] {
+    switch self {
+    case .study(let next): next.stops
+    case .finished(let next, _): [next.datedMock].compactMap(\.self) + next.stops
+    case .preparing(_, _, _, let mock): [mock].compactMap(\.self)
+    }
   }
 }
 
-struct NextSet: Decodable, Hashable, Sendable {
+/// A goal with nothing on its path left to do.
+struct FinishedNext: Decodable, Hashable, Sendable {
+  var datedMock: GoalStop?
+  /// The Trickster's fights the learner lost or put off, still to win.
+  var fights: [GoalStop] = []
+  var offer: NextLevelOffer?
+  /// A studied lesson the learner asked to go over again.
+  var returning: GoalStop?
+
+  var stops: [GoalStop] { [returning].compactMap(\.self) + fights }
+}
+
+struct StudyNext: Decodable, Hashable, Sendable {
   struct Exam: Decodable, Hashable, Sendable {
     let daysLeft: Int
     let estimated: Bool
@@ -78,7 +113,7 @@ struct NextSet: Decodable, Hashable, Sendable {
     let title: String
   }
 
-  /// The goal's one review of the day, after the set's stop `afterKey`, or before them all.
+  /// The goal's one review of the day, after the block's stop `afterKey`, or before them all.
   struct Review: OmittableAPIContent, Hashable, Sendable {
     let afterKey: String?
     let stop: GoalStop
@@ -92,49 +127,38 @@ struct NextSet: Decodable, Hashable, Sendable {
     }
   }
 
-  /// The mock the learner asked for on a day they named, beside the set and before it.
-  struct DatedMock: OmittableAPIContent, Hashable, Sendable {
-    let stop: GoalStop
-    /// What its requests send in the set's place.
-    let turnId: String
-
-    private enum CodingKeys: String, CodingKey { case turnId }
-
-    init(from decoder: any Decoder) throws {
-      turnId = try decoder.container(keyedBy: CodingKeys.self)
-        .decode(String.self, forKey: .turnId)
-      stop = try GoalStop(from: decoder)
-    }
-  }
-
-  private enum CodingKeys: String, CodingKey {
-    case datedMock, exam, following, nextKey, review, set
-  }
-
-  let datedMock: DatedMock?
+  let block: StudyBlock
+  /// A mock the learner asked for on a day they named: over the block and never part of it.
+  let datedMock: GoalStop?
   /// In its last 30 days; nil outside them.
   let exam: Exam?
   let following: Following?
   let nextKey: String?
+  /// A lesson that came back, offered beside the block and never counted in it.
+  let returning: GoalStop?
   let review: Review?
-  let set: GoalSet
-  /// The goal's next lessons are on their way, not named yet, behind a dated mock on its own.
-  var preparesMore = false
+  /// The stage of the plan the block is in; nil for a goal with no stages, such as a quick
+  /// explanation.
+  var stage: PathStage?
 
-  var goesOn: Bool { following != nil || preparesMore }
-
-  /// Every stop the learner can meet now, the dated mock first.
+  /// A dated mock, the block's stops with the day's review where it comes, then the lesson that
+  /// came back, as Today's list and Up next show them.
   var stops: [GoalStop] {
-    (datedMock.map { [$0.stop] } ?? []) + setStops
+    [datedMock].compactMap(\.self) + blockStops + [returning].compactMap(\.self)
   }
 
-  /// The set's stops with the day's review where it comes, as Today's list and Up next show them.
-  var setStops: [GoalStop] {
-    guard let review else { return set.stops }
+  /// Whether the stop is the mock the learner dated, which isn't part of the block.
+  func isDated(_ stop: GoalStop) -> Bool { datedMock?.key == stop.key }
 
-    var stops = set.stops
-    let after = review.afterKey.flatMap { key in stops.firstIndex { $0.key == key } }
-    stops.insert(review.stop, at: after.map { $0 + 1 } ?? 0)
+  /// The block's stops with the day's review where it comes, as Today lists them under the block.
+  var blockStops: [GoalStop] {
+    var stops = block.stops
+
+    if let review {
+      let after = review.afterKey.flatMap { key in stops.firstIndex { $0.key == key } }
+      stops.insert(review.stop, at: after.map { $0 + 1 } ?? 0)
+    }
+
     return stops
   }
 
@@ -142,57 +166,60 @@ struct NextSet: Decodable, Hashable, Sendable {
     stops.first { $0.key == nextKey }
   }
 
+  /// A call's practice key gives the practice it offers in its place.
   func startableStop(_ key: String?) -> GoalStop? {
-    stops.first { $0.key == key && $0.canStart }
+    let stop =
+      stops.first { $0.key == key } ?? stops.first { $0.practiceKey == key }?.practiceInstead
+    return stop?.canStart == true ? stop : nil
   }
 
-  /// What holds the stop: the set, or the dated mock's turn on its own, which no set counts.
-  func part(holding stop: GoalStop) -> NextSet {
-    guard let datedMock, datedMock.stop.key == stop.key else { return self }
-    return NextSet(only: datedMock, exam: exam)
-  }
-
-  /// The set's own place: while the day's review or a dated mock comes next, the stop that follows.
+  /// The block's own place: while the day's review comes next, the stop that follows it.
   var placeKey: String? {
-    let open = set.stops.filter(\.canStart)
+    let open = block.stops.filter(\.isOpen)
     let lesson = open.first { $0.kind == .lesson && $0.hold == nil }
-    return (set.stops.first { $0.key == nextKey } ?? lesson ?? open.first)?.key
-  }
-
-  /// A set's closing stop asks about its lessons, so it opens once they're over.
-  func opens(_ stop: GoalStop) -> Bool {
-    guard stop.canStart else { return false }
-
-    switch stop.kind {
-    case .call, .practice, .trickster:
-      return stop.status == .active
-        || set.stops.allSatisfy { $0.kind != .lesson || !$0.canStart }
-    case .essay, .lesson, .mock, .review, .test:
-      return true
-    }
+    return (block.stops.first { $0.key == nextKey } ?? lesson ?? open.first)?.key
   }
 }
 
-extension NextSet {
-  fileprivate init(only mock: DatedMock, exam: Exam?, preparesMore: Bool = false) {
+extension StudyNext {
+  /// A dated mock alone, while the goal's next lessons are on their way or its plan is finished.
+  fileprivate init(only mock: GoalStop, exam: Exam?, stage: PathStage? = nil) {
     self.init(
-      datedMock: nil, exam: exam, following: nil, nextKey: mock.stop.key, review: nil,
-      set: GoalSet(id: mock.turnId, kind: .mock, stops: [mock.stop], title: nil),
-      preparesMore: preparesMore)
+      block: StudyBlock(kind: .longTask, stops: [], title: nil), datedMock: mock, exam: exam,
+      following: nil, nextKey: mock.key, returning: nil, review: nil, stage: stage)
   }
 }
 
-struct GoalSet: Decodable, Hashable, Sendable {
-  enum Kind: String, UnknownAPIValue, Sendable {
-    case unrecognized
-    case lessons, mock, essay, test
+/// Up to four lessons of one chapter and the stop that closes them, or one long task.
+struct StudyBlock: Decodable, Hashable, Sendable {
+  enum Kind: String, Decodable, Sendable {
+    case lessons, longTask
   }
 
-  /// The same before and after starting or skipping one of its stops opens it.
-  let id: String
-  let kind: Kind
+  var kind: Kind = .lessons
   let stops: [GoalStop]
+  /// An exam's subject the block's chapter belongs to.
+  var subject: String?
   let title: String?
+
+  private enum CodingKeys: String, CodingKey { case kind, stops, subject, title }
+
+  init(kind: Kind = .lessons, stops: [GoalStop], subject: String? = nil, title: String?) {
+    self.kind = kind
+    self.stops = stops
+    self.subject = subject
+    self.title = title
+  }
+
+  init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    kind =
+      try fields.decodeIfPresent(String.self, forKey: .kind).flatMap(Kind.init(rawValue:))
+      ?? .lessons
+    stops = try fields.decode([GoalStop].self, forKey: .stops)
+    subject = try fields.decodeIfPresent(String.self, forKey: .subject)
+    title = try fields.decodeIfPresent(String.self, forKey: .title)
+  }
 }
 
 /// Core's `StudyNextHold`: the lesson-start cap holding a lesson the learner hasn't started.
@@ -240,24 +267,29 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   var needsIntro: Bool { kind == .mock && status == .todo }
 
   let answeredShare: Double
-  let big: Bool
   let blockId: String?
   let canSkip: Bool
+  /// A call's: who the learner talks to, once its situation is written.
+  var characterName: String?
   let fullPaper: Bool
   /// Core's answer to whether the lesson cap holds it: one already started, from the Library
   /// too, never is.
   let hold: HeldStart?
-  let key: String
-  let kind: Kind
+  var key: String
+  var kind: Kind
   let lessonId: String?
-  let minutes: Int?
+  var minutes: Int?
   let number: Int?
   let planItemId: String?
+  /// A call's: the key that starts a practice in its place. Finishing either one completes the stop.
+  var practiceKey: String?
   let questions: Int?
   let sessionId: String?
-  let status: Status
-  let summary: String?
-  let title: String?
+  /// The Trickster's fight's: the stage it ends.
+  var stage: Int?
+  var status: Status
+  var summary: String?
+  var title: String?
   let wait: Wait?
 
   var id: String { key }
@@ -269,10 +301,29 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
     }
   }
 
-  var canStart: Bool { status == .todo || status == .active }
+  var isOpen: Bool { status == .todo || status == .active }
 
-  /// A stop of its own between two sets, as fine to skip as to start.
+  /// A skipped stop is still the learner's to take.
+  var canStart: Bool { isOpen || status == .skipped }
+
+  /// A stop of its own between two blocks, as fine to skip as to start.
   var isLongTask: Bool { kind == .mock || kind == .essay || kind == .test }
+
+  /// The practice a call offers in its place: the same stop, started with its practice's key.
+  var practiceInstead: GoalStop? {
+    guard let practiceKey else { return nil }
+    var practice = self
+    practice.key = practiceKey
+    practice.kind = .practice
+    practice.practiceKey = nil
+    practice.characterName = nil
+    practice.minutes = nil
+    practice.summary = nil
+    practice.title = nil
+    // The call it stands for may have begun; the practice hasn't.
+    if practice.status == .active { practice.status = .todo }
+    return practice
+  }
 }
 
 /// Core's `NextLevelOffer`: where a finished goal can go on.

@@ -31,6 +31,7 @@ filter:
   operations:
     - acknowledgeMistakeIdeas
     - adaptPlanFromMock
+    - addBackToPlan
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
     - answerMemoryInsight

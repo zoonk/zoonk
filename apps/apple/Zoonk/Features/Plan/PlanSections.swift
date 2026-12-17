@@ -1,49 +1,5 @@
 import SwiftUI
 
-extension PlanPhase {
-  /// Exam phases come without a name, so the app names them by what they're for.
-  var title: String {
-    if let name, !name.isEmpty {
-      return name
-    }
-
-    switch kind {
-    case .foundations:
-      return String(
-        localized: "Foundations", table: "Plan", comment: "Name of an exam plan's first phase")
-    case .gaps:
-      return String(
-        localized: "Fill the gaps", table: "Plan",
-        comment: "Name of an exam plan's phase that fills gaps")
-    case .practice:
-      return String(
-        localized: "Practice", table: "Plan",
-        comment: "[noun] Name of an exam plan's practice phase")
-    case .learn:
-      return placeName
-    }
-  }
-
-  /// The phase by its place in the plan, "Phase 2".
-  var placeName: String { Self.placeName(at: index) }
-
-  /// A phase with no name of its own, by its place in the plan (from 0), wherever it's named: the
-  /// plan and a test's result that starts the learner in it.
-  static func placeName(at index: Int) -> String {
-    String(
-      localized: "Phase \(index + 1)", table: "Plan",
-      locale: .appLanguage, comment: "Name of an unnamed phase by its number")
-  }
-
-}
-
-extension PlanPhase {
-  /// Its row on the path says what the learner can do once it's done, where the plan names that.
-  var label: String {
-    milestone ?? title
-  }
-}
-
 func planDurationText(minutes: Double) -> String {
   progressLearningTime(Int((minutes * 60).rounded()))
 }

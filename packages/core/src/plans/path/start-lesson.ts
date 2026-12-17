@@ -13,11 +13,11 @@ export function putOpeningFirst({
   const opening = units.find((unit) => unit.lessonId !== null && unit.lessonId === lessonId);
 
   return first && opening
-    ? [{ ...opening, phase: first.phase }, ...units.filter((unit) => unit !== opening)]
+    ? [{ ...opening, round: first.round }, ...units.filter((unit) => unit !== opening)]
     : [...units];
 }
 
-/** Never jumps an earlier phase, its skill's earlier lessons or a skill its skill builds on. */
+/** Never jumps an earlier round, its skill's earlier lessons or a skill its skill builds on. */
 export function putStartLessonFirst({
   lessonId,
   prerequisites,
@@ -43,7 +43,7 @@ export function putStartLessonFirst({
 
   const waits = ahead.some(
     (unit) =>
-      unit.phase < start.phase ||
+      unit.round < start.round ||
       unit.skillId === start.skillId ||
       (unit.skillId !== null && builtOn.has(unit.skillId)),
   );

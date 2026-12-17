@@ -79,7 +79,6 @@ export async function scheduledMockSetup(
         mock: true,
         mockIdentity: { day: null, fullLength: true },
         passMark: 0,
-        phase: null,
         rematch: false,
         timeLimitMinutes: minutes,
       },

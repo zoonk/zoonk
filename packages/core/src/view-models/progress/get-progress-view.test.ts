@@ -17,7 +17,7 @@ const daysAgo = (days: number) => new Date(Date.now() - days * MS_PER_DAY);
 
 async function setup() {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill: 1, phases: [2, 2], userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill: 1, rounds: [2, 2], userId: user.id });
   await learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id });
   mockSession(user.id);
   return { ...fixture, user };
@@ -120,15 +120,11 @@ describe(getPathProgressView, () => {
     await prisma.plan.update({
       data: {
         graph: {
-          phases: [
-            { milestone: null, name: "Phase 1" },
-            { milestone: null, name: "Phase 2" },
-          ],
           skills: skills.map((skill, index) => ({
             area: "Math",
             lessons: 1,
             name: skill.name,
-            phase: index < 2 ? 0 : 1,
+            round: index < 2 ? 0 : 1,
             skillId: skill.id,
             weight: index === 1 ? 5 : 1,
           })),

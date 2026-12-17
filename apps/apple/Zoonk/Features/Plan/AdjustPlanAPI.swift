@@ -14,7 +14,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   /// Keep studying the plan after the exam.
   case fullCourse(Bool)
   case mockCadence(MockCadence)
-  /// The practice after the learner's sets, kept until they change it.
+  /// The practice after the learner's blocks, kept until they change it.
   case practice(PracticeAmount)
   case restoreActivities([String])
   /// The daily review, kept on or off until they change it.

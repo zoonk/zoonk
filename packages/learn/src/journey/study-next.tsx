@@ -1,7 +1,7 @@
 "use client";
 
+import { type NextLevelOffer } from "@zoonk/core/goals/next-level-offer-contract";
 import { LANGUAGE_AIMS } from "@zoonk/core/language/aims/language-aims";
-import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleAlertIcon } from "lucide-react";

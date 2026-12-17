@@ -9,48 +9,52 @@ export type CheckpointReward = {
   badge: boolean;
   brainPower: number;
   glasses: Exclude<BuddyGlasses, "round"> | null;
-  phaseComplete: boolean;
 };
 
-function getBossGlasses({
+const AVIATOR_WINS = 5;
+
+function getFightGlasses({
   owned,
   kind,
+  wins,
 }: {
   owned: readonly BuddyGlasses[];
   kind: CheckpointKind;
+  wins: number;
 }): CheckpointReward["glasses"] {
+  if (!owned.includes("star")) {
+    return "star";
+  }
+
   if (kind === "finalBoss" && !owned.includes("monocle")) {
     return "monocle";
   }
 
-  return owned.includes("star") ? null : "star";
+  return wins + 1 >= AVIATOR_WINS && !owned.includes("aviator") ? "aviator" : null;
 }
 
 export function getCheckpointReward({
   owned,
   kind,
-  mock = false,
   weeklyActivity,
+  wins = 0,
 }: {
   owned: readonly BuddyGlasses[];
   kind: CheckpointKind;
-  mock?: boolean;
   weeklyActivity?: WeeklyActivity;
+  wins?: number;
 }): CheckpointReward {
   if (kind === "weekly") {
     return {
-      badge: weeklyActivity === "trickster" && !mock,
+      badge: weeklyActivity === "trickster",
       brainPower: weeklyActivity === "conversation" ? 0 : BRAIN_POWER_BONUS.weeklyChallenge,
-      glasses:
-        weeklyActivity === "trickster" && !mock && !owned.includes("aviator") ? "aviator" : null,
-      phaseComplete: false,
+      glasses: null,
     };
   }
 
   return {
     badge: true,
-    brainPower: kind === "finalBoss" ? BRAIN_POWER_BONUS.finalBoss : BRAIN_POWER_BONUS.phaseBoss,
-    glasses: getBossGlasses({ kind, owned }),
-    phaseComplete: true,
+    brainPower: BRAIN_POWER_BONUS.stageFight,
+    glasses: getFightGlasses({ kind, owned, wins }),
   };
 }

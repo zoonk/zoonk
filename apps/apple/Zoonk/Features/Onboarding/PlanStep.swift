@@ -287,21 +287,17 @@ private struct PlanReveal: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(PlanStore.self) private var plans
   @Environment(TodayStore.self) private var today
   @Environment(\.revealStart) private var hostedStart
   @State private var starting = VisitRequest<RevealStartFailure>()
-  @State private var open: Set<String>?
   @State private var showsPath = false
-  /// The first set this reveal showed, kept as its rows' states change.
+  /// The first block this reveal showed, kept as its rows' states change.
   @State private var shownNext: GoalNext?
 
   var body: some View {
     let summaryGoal = learner.summary.value?.goals.first { $0.id == view.goal.id }
     let goal = view.revealGoal(summaryGoal: summaryGoal)
     let next = onboarding.revealNext(goalID: goal.id)
-    let syllabus = plans.syllabus(goalId: goal.id)
-    let context = PlanContext(goal: goal, plan: plan, adjust: { _ in }, show: { _ in })
     let shown = GoalNext.keepingShown(shownNext, read: next.value)
     let first = RevealFirstSet(shown)
     let isReading = next.state == .idle || next.state == .loading
@@ -309,7 +305,7 @@ private struct PlanReveal: View {
 
     OnboardingPaneColumn {
       ZoonkList {
-        RevealStructure(context: context, syllabus: syllabus, open: $open, titled: true)
+        RevealStructure(plan: plan, titled: true)
       }
     } content: { isBeside in
       ZoonkList {
@@ -338,7 +334,7 @@ private struct PlanReveal: View {
         }
 
         if !isBeside {
-          RevealPathRow(context: context, syllabus: syllabus) { showsPath = true }
+          RevealPathRow(plan: plan) { showsPath = true }
         }
 
         if plan.notice == .usual {
@@ -369,7 +365,7 @@ private struct PlanReveal: View {
     .onChange(of: next.value, initial: true) { _, read in
       shownNext = GoalNext.keepingShown(shownNext, read: read)
     }
-    .loads(next, syllabus, refreshable: false)
+    .loads(next, refreshable: false)
     .task(id: summaryGoal?.planRebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
@@ -380,7 +376,7 @@ private struct PlanReveal: View {
       DetailsSheet(
         title: Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
       ) {
-        RevealStructure(context: context, syllabus: syllabus, open: $open)
+        RevealStructure(plan: plan)
       }
     }
   }
@@ -432,7 +428,7 @@ private struct PlanReveal: View {
       return
     }
 
-    let request = first.map { StopRequest($0.stop, in: $0.next, goalID: view.goal.id) }
+    let request = first.map { StopPlace($0.stop, goalID: view.goal.id) }
     let starter = RevealStarter(
       router: router,
       markRevealed: { [onboarding, goalID = view.goal.id] in

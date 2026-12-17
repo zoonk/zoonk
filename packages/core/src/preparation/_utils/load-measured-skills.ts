@@ -1,5 +1,6 @@
 import "server-only";
 import { type Plan, prisma } from "@zoonk/db";
+import { getTopicAreaId } from "../../learner/_utils/goal-plan-projection";
 import {
   type GoalPlanItem,
   type GoalSkillNode,
@@ -57,13 +58,13 @@ export async function loadMeasuredSkills({
   const skipped = new Set(skippedAreas);
 
   const graphSkills = graph.skills.filter(
-    (skill) => !skill.extra && !skipped.has(getSkillArea({ graph, skill })),
+    (skill) => !skill.extra && !skipped.has(getSkillArea(skill)),
   );
 
   const graphSections = new Map(
     graph.skills
       .filter((skill) => !skill.extra)
-      .map((skill) => [survivorOf(skill.skillId), getSkillArea({ graph, skill })]),
+      .map((skill) => [survivorOf(skill.skillId), getSkillArea(skill)]),
   );
 
   const sectionOf = new Map([
@@ -91,9 +92,9 @@ export async function loadMeasuredSkills({
       seen.add(skillId);
 
       skills.push({
-        areaId: `phase:${skill.phase}`,
+        areaId: getTopicAreaId(skillId),
         memberSkillIds: [skillId],
-        section: getSkillArea({ graph, skill }),
+        section: getSkillArea(skill),
         skillId,
       });
     }

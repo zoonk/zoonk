@@ -338,14 +338,13 @@ describe("shared plan graphs", () => {
     const skill = await skillFixture();
 
     const graph = {
-      phases: [{ milestone: null, name: "Learn" }],
       skills: [
         {
           area: null,
           courseIds: [course.id],
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },
@@ -381,7 +380,7 @@ describe("shared plan graphs", () => {
     const invalidGraphs = [
       { ...graph, skills: [...graph.skills, ...graph.skills] },
       { ...graph, skills: [{ ...graph.skills[0], skillId: randomUUID() }] },
-      { ...graph, skills: [{ ...graph.skills[0], phase: 10 }] },
+      { ...graph, skills: [{ ...graph.skills[0], round: 10 }] },
       { ...graph, skills: [{ ...graph.skills[0], weight: 6 }] },
       {
         ...graph,
@@ -462,7 +461,7 @@ describe("shared plan graphs", () => {
         graph: {
           editionCandidate: true,
           skills: [
-            { courseIds: [course.id], lessons: 1, name: "Study", phase: 0, skillId: randomUUID() },
+            { courseIds: [course.id], lessons: 1, name: "Study", round: 0, skillId: randomUUID() },
           ],
         },
       });

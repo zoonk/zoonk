@@ -36,7 +36,7 @@ const planToolSchema = z
       .boolean()
       .meta({
         description:
-          "Only later phases use it; clients list it under More later instead of asking now",
+          "Only later stages use it; clients list it under More later instead of asking now",
       }),
     name: z
       .string()
@@ -81,7 +81,7 @@ const steeringPracticeSchema = z
   .object({ amount: z.enum(PRACTICE_AMOUNTS), until: untilSchema })
   .meta({
     description:
-      "The practice that closes the learner's sets today (`setPractice`): off, less (every second set), usual or more (ten questions)",
+      "The practice that closes the learner's blocks today (`setPractice`): off, less (every second block), usual or more (ten questions)",
   });
 
 const steeringReviewSchema = z
@@ -97,7 +97,7 @@ export const planResponseSchema = z
         .optional()
         .meta({
           description:
-            "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+            "Language goals only: whether the plan's unit calls need a subscription. Absent for other goals",
         }),
       mocksRequirePlus: z.boolean(),
     }),
@@ -115,7 +115,6 @@ export const planResponseSchema = z
       .meta({
         description: "The Library course the plan is built from, with its levels; null without one",
       }),
-    currentPhase: z.int().nullable(),
     examChoices: z
       .array(examChoiceViewSchema)
       .meta({
@@ -187,37 +186,41 @@ export const planResponseSchema = z
   })
   .meta({ id: "Plan" });
 
+const planLinkTopicSchema = z
+  .object({
+    lessons: z.int().nonnegative().meta({ description: "Its lessons in the plan a newcomer gets" }),
+    name: z.string(),
+  })
+  .meta({ id: "PlanLinkTopic" });
+
 export const planLinkResponseSchema = z
   .object({
     outline: z.object({
       estimatedMinutes: z
         .int()
         .nonnegative()
-        .nullable()
-        .describe("Total lesson minutes of the published course, or null without a course outline"),
+        .describe("About how long `lessons` take, at a lesson's usual length"),
       goalKind: z.enum(GoalKind),
       language: z.string(),
       lessons: z
         .int()
         .nonnegative()
-        .describe(
-          "Lessons in the published course, or the plan's public skill estimates when there is no course outline",
-        ),
-      phases: z.array(
-        z
-          .object({
-            lessons: z
-              .int()
-              .nonnegative()
-              .describe(
-                "Phase weight in the skill graph. A lesson can teach several skills, so these weights need not add up to the course total",
-              ),
-            milestone: z.string().nullable(),
-            name: z.string(),
-          })
-          .meta({ id: "PlanLinkOutlinePhasesInner" }),
-      ),
-      skillCount: z.int().min(0),
+        .describe("Lessons in the plan a newcomer gets: the sum of `stages`' lessons"),
+      stages: z
+        .array(
+          z
+            .object({
+              lessons: z.int().nonnegative(),
+              topics: z
+                .array(planLinkTopicSchema)
+                .meta({ description: "Its topics in the order it teaches them" }),
+            })
+            .meta({ id: "PlanLinkStage" }),
+        )
+        .meta({
+          description:
+            "The plan's topics cut into numbered stages as a new plan's path is cut, the first stage first. A topic longer than a stage spans several",
+        }),
       subject: z
         .object({ description: z.string().nullable(), title: z.string() })
         .nullable()

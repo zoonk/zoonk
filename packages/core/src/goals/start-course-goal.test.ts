@@ -137,7 +137,6 @@ async function readPlan(goalId: string) {
 
   return {
     lessons: plan.items.flatMap((item) => (item.lesson ? [item.lesson.title] : [])),
-    phases: graph.phases.map((phase) => phase.name),
     skills: graph.skills.map((skill) => skill.name),
   };
 }
@@ -378,7 +377,6 @@ describe(startCoursePath, () => {
 
     const plan = await readPlan(goalId);
 
-    expect(plan.phases).toStrictEqual(["Overview", "Beginner"]);
     expect(plan.skills).toStrictEqual(["Control loops", "Feedback", "Kinematics"]);
 
     expect(plan.lessons).toStrictEqual([
@@ -467,7 +465,7 @@ describe(startCoursePath, () => {
     });
   });
 
-  it("starts a language course as a language goal, with its phases in the course's language", async () => {
+  it("starts a language course as a language goal", async () => {
     const [{ course }, user] = await Promise.all([
       outlinedCourse({ language: "pt", targetLanguage: "en", title: "Inglês" }),
       userFixture(),
@@ -481,10 +479,6 @@ describe(startCoursePath, () => {
       goal: { kind: "language", language: "pt", targetLanguage: "en", title: "Inglês" },
       status: "created",
     });
-
-    const plan = await readPlan(result.status === "created" ? result.goal.id : "");
-
-    expect(plan.phases).toStrictEqual(["Visão geral", "Iniciante", "Intermediário", "Avançado"]);
   });
 
   it("leaves a course nobody outlined yet to the goal's first run", async () => {
@@ -533,27 +527,6 @@ describe(startCoursePath, () => {
       hasPlanGraph: false,
       startedCourse: { id: course.id, ownerId: null, title: "Robotics" },
     });
-  });
-
-  it("makes phases only of the bands that teach something", async () => {
-    const [{ chapters, course }, user] = await Promise.all([
-      outlinedCourse({}, [
-        ...PARTIAL_ROBOTICS_OUTLINE,
-        { lessons: [], level: "intermediate", title: "Planning a route" },
-      ]),
-      userFixture(),
-    ]);
-
-    mockSession(user.id);
-
-    const result = await startCourseWithPlan({
-      courseId: course.id,
-      input: { chapterId: chapters[0]?.id ?? "" },
-    });
-
-    const plan = await readPlan(result.status === "created" ? result.goal.id : "");
-
-    expect(plan.phases).toStrictEqual(["Overview", "Beginner"]);
   });
 
   it.each(["running"] as const)(
@@ -618,7 +591,6 @@ describe(startCoursePath, () => {
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph: {
-            phases: [{ milestone: null, name: "Exam" }],
             skills: examSkills.map((name) => ({
               area: null,
               ...(attribution === "none"
@@ -626,7 +598,7 @@ describe(startCoursePath, () => {
                 : { courseIds: [attribution === "course" ? course.id : randomUUID()] }),
               lessons: 1,
               name,
-              phase: 0,
+              round: 0,
               skillId: skills.get(name) ?? "",
               weight: null,
             })),
@@ -763,13 +735,12 @@ describe(startCoursePath, () => {
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph: {
-            phases: [{ milestone: null, name: "Exam" }],
             skills: [...skills].map(([name, skillId]) => ({
               area: null,
               courseIds: [course.id],
               lessons: 1,
               name,
-              phase: 0,
+              round: 0,
               skillId,
               weight: null,
             })),

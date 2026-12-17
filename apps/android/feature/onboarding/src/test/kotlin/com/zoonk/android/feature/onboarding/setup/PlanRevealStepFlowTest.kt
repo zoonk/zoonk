@@ -218,7 +218,7 @@ class PlanRevealStepFlowTest {
             .performClick()
         assertEquals(SETUP, navigator.currentRoute)
 
-        loaded.complete(goalNext("first-set"))
+        loaded.complete(goalNext("first-block"))
         rule.waitUntil {
             rule
                 .onAllNodes(hasText(appString(R.string.onboarding_reveal_start)) and isEnabled())

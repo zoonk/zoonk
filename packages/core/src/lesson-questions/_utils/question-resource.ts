@@ -7,7 +7,7 @@ import { getAnytimeMockAccess } from "../../exams/mocks/_utils/anytime-mock-acce
 import { loadCallLengths } from "../../language/conversations/_utils/practice-call";
 import { changeGoalSelect, toPlanChangeView } from "../../plans/_utils/plan-change-view";
 import { WRITTEN_CADENCES } from "../../plans/path/plan-state";
-import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
+import { getLessonsBetweenEssays } from "../../stops/_utils/due-long-task";
 import { readAnswerStatus } from "../answer-status";
 import {
   type LessonQuestionContextSummary,

@@ -29,7 +29,7 @@ describe("a mistakes practice block's story", () => {
 
   it("reads the same opening from the finish and from the story read", async () => {
     const user = await userFixture();
-    const fixture = await sessionGoalFixture({ challengesDone: true, lessons: 2, userId: user.id });
+    const fixture = await sessionGoalFixture({ fightsDone: true, lessons: 2, userId: user.id });
     const [firstSkill] = fixture.skills;
 
     const mistake = await mistakeFixture({

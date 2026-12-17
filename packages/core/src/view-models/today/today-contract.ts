@@ -8,7 +8,7 @@ import { todayFocusTestSchema } from "../../learner/placement/focus-test-contrac
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";
-import { goalNextSchema } from "../../sets/set-contract";
+import { goalNextSchema } from "../../stops/goal-next-contract";
 import { TODAY_NOTICE_KINDS } from "./today-notice";
 
 const countSchema = z.int().nonnegative();
@@ -51,7 +51,7 @@ export const todayViewSchema = z.object({
     .nullable()
     .meta({
       description:
-        "An exam goal's Focus test, until the goal's first set is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
+        "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
     }),
   goal: z.object({
     displayName: z.string(),
@@ -62,7 +62,10 @@ export const todayViewSchema = z.object({
   }),
   lessonStatus: z
     .record(uuidSchema(), lessonGenerationStatusSchema)
-    .meta({ description: "Whether each lesson of the set is written, by the lesson's id" }),
+    .meta({
+      description:
+        "Whether each lesson of the block is written, and the one that came back, by the lesson's id",
+    }),
   missions: z.array(goalMissionSchema),
   next: goalNextSchema,
   notice: z

@@ -44,7 +44,7 @@ describe("placement tap questions", () => {
 
       const { goal, skills } = await learnerGoalFixture({
         itemsPerSkill: 0,
-        phases: [2],
+        rounds: [2],
         userId: user.id,
       });
 
@@ -78,7 +78,7 @@ describe("placement tap questions", () => {
 
   it("keeps zero-answer skills unskipped even with a saved language level test", async () => {
     const user = await userFixture();
-    const { goal } = await learnerGoalFixture({ itemsPerSkill: 0, phases: [2], userId: user.id });
+    const { goal } = await learnerGoalFixture({ itemsPerSkill: 0, rounds: [2], userId: user.id });
 
     await prisma.goal.update({
       data: { details: { level: "C1", levelTest: {} }, kind: "language", targetLanguage: "en" },

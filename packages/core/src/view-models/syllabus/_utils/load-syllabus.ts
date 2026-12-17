@@ -14,7 +14,7 @@ import {
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
 import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
-import { readSelectedItemFacts } from "../../../plans/_utils/selected-item-contract";
+import { readPlanItemFacts } from "../../../plans/_utils/plan-item-facts";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
 import { getSkillArea } from "../../../plans/path/graph-areas";
 import { type PathItem } from "../../../plans/path/path-item";
@@ -38,7 +38,6 @@ const itemSelect = {
   kind: true,
   lessonId: true,
   lessons: true,
-  phase: true,
   skillId: true,
   status: true,
   titleSnapshot: true,
@@ -46,7 +45,7 @@ const itemSelect = {
 
 /** Copies only these fields: saved items carry more, and every reader of the cached input decodes all of it. */
 function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem {
-  const subject = readSelectedItemFacts(item.facts)?.subject;
+  const subject = readPlanItemFacts(item.facts)?.subject;
 
   return {
     chapterId: item.chapterId,
@@ -55,7 +54,6 @@ function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem 
     kind: item.kind,
     lessonId: item.lessonId,
     lessons: item.lessons,
-    phase: item.phase,
     skillId: item.skillId,
     status: item.status,
     titleSnapshot: item.titleSnapshot,
@@ -64,7 +62,7 @@ function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem 
 
 function toSkills(graph: PlanGraph): SyllabusSkill[] {
   return graph.skills.map((skill) => ({
-    area: getSkillArea({ graph, skill }),
+    area: getSkillArea(skill),
     ...(skill.extra && { extra: true }),
     name: skill.name,
     skillId: skill.skillId,
@@ -288,24 +286,9 @@ export async function loadSkillSubjects(
   return subjects;
 }
 
-export type SkillGroups = { kind: "phases" | "subjects"; names: Map<string, string> };
-
-/** Each skill's group as the Plan lists it: its subject, or its phase in a plan with fewer than two subjects. */
 export async function loadSkillGroups(
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
-): Promise<SkillGroups | null> {
-  const { graph, subjects } = await loadPlanSubjects(goal);
-
-  if (subjects.size > 0) {
-    return { kind: "subjects", names: subjects };
-  }
-
-  const phases = new Map(
-    graph.skills.flatMap((skill) => {
-      const name = graph.phases[skill.phase]?.name;
-      return name ? [[skill.skillId, name] as const] : [];
-    }),
-  );
-
-  return new Set(phases.values()).size > 1 ? { kind: "phases", names: phases } : null;
+): Promise<Map<string, string> | null> {
+  const { subjects } = await loadPlanSubjects(goal);
+  return subjects.size > 0 ? subjects : null;
 }

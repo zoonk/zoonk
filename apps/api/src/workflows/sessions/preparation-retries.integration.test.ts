@@ -1,5 +1,5 @@
 import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
-import { requestSetQuestionsFor } from "@zoonk/core/sets/set-questions";
+import { requestFightQuestionsFor } from "@zoonk/core/stops/fight-questions";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -13,7 +13,7 @@ vi.mock("@zoonk/ai/tasks/items/placement-items", async (original) => ({
 }));
 
 vi.mock("@zoonk/core/lookahead/claim-questions", { spy: true });
-vi.mock("@zoonk/core/sets/set-questions", { spy: true });
+vi.mock("@zoonk/core/stops/fight-questions", { spy: true });
 
 describe("session preparation", () => {
   it("recovers the questions after a lost claim response without charging the learner again", async () => {
@@ -28,9 +28,9 @@ describe("session preparation", () => {
       throw new Error("Claim response lost");
     });
 
-    vi.mocked(requestSetQuestionsFor)
-      .mockRejectedValueOnce(new Error("Set unavailable"))
-      .mockRejectedValueOnce(new Error("Set unavailable"));
+    vi.mocked(requestFightQuestionsFor)
+      .mockRejectedValueOnce(new Error("Fight unavailable"))
+      .mockRejectedValueOnce(new Error("Fight unavailable"));
 
     const run = await start(sessionPreparationWorkflow, [
       { goalId: goal.id, lessonsAskedAt: null, userId: user.id },
@@ -38,7 +38,7 @@ describe("session preparation", () => {
 
     await run.returnValue;
 
-    expect(requestSetQuestionsFor).toHaveBeenCalledTimes(3);
+    expect(requestFightQuestionsFor).toHaveBeenCalledTimes(3);
     expect(requestClaimQuestionsFor).toHaveBeenCalledTimes(2);
 
     await expect(

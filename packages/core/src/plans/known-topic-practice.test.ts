@@ -13,7 +13,7 @@ import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known-skills";
 import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { setPracticeFixture } from "../sessions/_test-utils/set-question-block";
+import { blockPracticeFixture } from "../sessions/_test-utils/block-questions";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload } from "../sessions/block-payload";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
@@ -190,7 +190,7 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
 }
 
 async function startPractice(goalId: string) {
-  const block = await setPracticeFixture(goalId);
+  const block = await blockPracticeFixture(goalId);
 
   return { blockId: block.id, payload: readBlockPayload(block), sessionId: block.sessionId };
 }

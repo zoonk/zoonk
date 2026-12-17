@@ -64,13 +64,13 @@ export async function owePlanStartLessons({
 }
 
 /**
- * A set's finish asks for the lessons after it. A lesson of the plan done while an active goal has no set
- * yet, such as lesson 1 played before the plan existed, finishes none, so the goal's next lessons
- * are asked for here, or its first set would wait for a tap on Today.
+ * A block's end asks for the lessons after it. Lesson 1 ends no block when it's played before the
+ * plan exists or on its own, so its goal's next lessons are asked for here, or the first block would
+ * wait for Today to ask. Without `lessonId`, every active goal of these plans.
  */
-export async function oweFirstSetLessons(
+export async function oweOpeningLessons(
   db: TransactionClient,
-  { planIds }: { planIds: readonly string[] },
+  { lessonId, planIds }: { lessonId?: string; planIds: readonly string[] },
 ): Promise<void> {
   if (planIds.length === 0) {
     return;
@@ -80,8 +80,8 @@ export async function oweFirstSetLessons(
     select: { id: true, userId: true },
     where: {
       kind: { not: "explain" },
+      ...(lessonId && { openingLessonId: lessonId }),
       plan: { id: { in: [...planIds] } },
-      sets: { none: {} },
       status: "active",
     },
   });

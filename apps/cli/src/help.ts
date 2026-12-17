@@ -42,6 +42,13 @@ Release repairs
                                            With --apply, read it again with this release's
                                            instructions, as Admin's "Read notice again" does, and
                                            print the reading's workflow run. Spends about $2.
+  staff repair-language-plan-bands [goalId] [--apply]
+                                           List the language plans whose skill graph has no
+                                           situations in a band an aim reaches, or only that
+                                           goal's; with --apply, write each one's missing bands
+                                           and add them after its own, keeping what the learner
+                                           finished. Spends about $0.08 a plan. Running it again
+                                           finds nothing left.
   staff repair-language-plan-sizes [--apply]
                                            List the language plans whose situations their sizing
                                            stretched past the skill graph's lessons; with --apply,

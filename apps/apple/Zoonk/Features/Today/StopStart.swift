@@ -7,27 +7,15 @@ struct StopPlace: Hashable, Sendable {
   let stopKey: String
 }
 
-struct StopRequest: Hashable, Sendable {
-  let goalID: String
-  let setID: String
-  let stopKey: String
-
-  var place: StopPlace { StopPlace(goalID: goalID, stopKey: stopKey) }
-
-  init(goalID: String, setID: String, stopKey: String) {
-    self.goalID = goalID
-    self.setID = setID
-    self.stopKey = stopKey
-  }
-
-  init(_ stop: GoalStop, in next: NextSet, goalID: String) {
-    self.init(goalID: goalID, setID: next.part(holding: stop).set.id, stopKey: stop.key)
+extension StopPlace {
+  init(_ stop: GoalStop, goalID: String) {
+    self.init(goalID: goalID, stopKey: stop.key)
   }
 }
 
 enum StopStart: Equatable, Sendable {
   case started(StudyBlockOpening, next: GoalNext)
-  /// The set or the stop the learner saw is gone: `next` is what's there.
+  /// The stop the learner saw is gone: `next` is what's there.
   case changed(GoalNext)
   case waiting(StopWriting)
   case plusRequired
@@ -52,7 +40,7 @@ struct StopSkip: Equatable, Sendable {
   let next: GoalNext
   /// False when the stop was already gone, so nothing was skipped.
   let skipped: Bool
-  /// What skipping the set's last stop finished; nil while the set has stops left.
+  /// What skipping the block's last stop finished; nil while the block has stops left.
   let story: CompletionStory?
 }
 
@@ -63,6 +51,8 @@ struct StudyBlockPlace: Hashable, Sendable {
 
 enum StudyDestination: Hashable, Sendable {
   case blockStory(StudyBlockPlace)
+  /// The Trickster's intro, before his fight's first question.
+  case challenge(planItemID: String, sessionID: String, blockID: String)
   case checkpoint(blockID: String, sessionID: String)
   case essay(blockID: String, start: WritingStart?)
   case examChoice
@@ -86,6 +76,10 @@ extension StudyDestination {
         lessonID: lesson.lessonId, sessionID: lesson.sessionId, blockID: lesson.blockId)
     case .StudyBlockOpeningEssay(let essay):
       self = .essay(blockID: essay.blockId, start: nil)
+    case .StudyBlockOpeningChallenge(let challenge):
+      self = .challenge(
+        planItemID: challenge.planItemId, sessionID: challenge.sessionId,
+        blockID: challenge.blockId)
     case .StudyBlockOpeningCheckpoint(let checkpoint):
       self = .checkpoint(blockID: checkpoint.blockId, sessionID: checkpoint.sessionId)
     case .StudyBlockOpeningMock(let mock):
@@ -95,8 +89,8 @@ extension StudyDestination {
         session.blockId.map { .questionBlock(blockID: $0, sessionID: session.sessionId) } ?? .today
     case .StudyBlockOpeningMistakesPractice(let practice):
       self = .mistakesPractice(blockID: practice.blockId)
-    case .StudyBlockOpeningChallenge, .StudyBlockOpeningChanged, .StudyBlockOpeningPattern,
-      .StudyBlockOpeningToday, .StudyBlockOpeningUnknown, .StudyBlockOpeningUnwrittenLesson:
+    case .StudyBlockOpeningChanged, .StudyBlockOpeningPattern, .StudyBlockOpeningToday,
+      .StudyBlockOpeningUnknown, .StudyBlockOpeningUnwrittenLesson:
       self = .today
     }
   }

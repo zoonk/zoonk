@@ -11,7 +11,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   case certificate(CertificateBeat)
   case chapter(Chapter)
   case week(Week)
-  case setDone(SetDone)
+  case block(Block)
+  case stageWon(StageWon)
   case nextLevel(NextLevel)
 
   enum TaskKind: String, Decodable, Sendable {
@@ -20,6 +21,24 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
   enum Mark: String, Decodable, Sendable {
     case right, wrong, partial, skipped
+  }
+
+  /// The stage a finished lesson moved on, and how many of its lessons were done before.
+  struct LessonStage: Decodable, Hashable, Sendable {
+    let before: Int
+    let stage: PathStage
+
+    private enum CodingKeys: String, CodingKey { case before }
+
+    init(before: Int, stage: PathStage) {
+      self.before = before
+      self.stage = stage
+    }
+
+    init(from decoder: any Decoder) throws {
+      before = try decoder.container(keyedBy: CodingKeys.self).decode(Int.self, forKey: .before)
+      stage = try PathStage(from: decoder)
+    }
   }
 
   struct Done: Decodable, Hashable, Sendable {
@@ -31,14 +50,15 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let taskKind: TaskKind
     var marks: [Mark]?
     var mistakesFixed: Int?
+    var stage: LessonStage?
 
     private enum CodingKeys: String, CodingKey {
-      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed
+      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage
     }
 
     init(
       id: String, brainPower: Int, correct: Int, total: Int, netScore: Int?, taskKind: TaskKind,
-      marks: [Mark]? = nil, mistakesFixed: Int? = nil
+      marks: [Mark]? = nil, mistakesFixed: Int? = nil, stage: LessonStage? = nil
     ) {
       self.id = id
       self.brainPower = brainPower
@@ -48,6 +68,13 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       self.taskKind = taskKind
       self.marks = marks
       self.mistakesFixed = mistakesFixed
+      self.stage = stage
+    }
+
+    /// A lesson that moved its stage on shows the stage; any other task, what it was.
+    var movedStage: LessonStage? {
+      guard let stage, stage.stage.lessonsDone > stage.before else { return nil }
+      return stage
     }
 
     init(from decoder: any Decoder) throws {
@@ -61,6 +88,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
         TaskKind(rawValue: try fields.decode(String.self, forKey: .taskKind)) ?? .practice
       marks = try fields.decodeIfPresent([String].self, forKey: .marks)?.compactMap(Mark.init)
       mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
+      stage = try fields.decodeIfPresent(LessonStage.self, forKey: .stage)
     }
   }
 
@@ -73,6 +101,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let outcome: String
     let passMark: Int
     let wins: Int?
+    /// The stage this win completed.
+    var completes: WonStage?
 
     var won: Bool { outcome == "won" }
   }
@@ -145,11 +175,11 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var shownAt: String?
   }
 
-  struct Chapter: Decodable, Hashable, Sendable {
+  /// The chapter a result finished, where the result carries no story of its block.
+  struct Chapter: Hashable, Sendable {
     let id: String
     let chapterId: String
     let title: String
-    var lessons: Int?
   }
 
   /// The week's rings, once a day after the first thing finished.
@@ -169,7 +199,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var week: StudiedWeek { StudiedWeek(days: days, today: today) }
   }
 
-  struct SetDone: Decodable, Hashable, Sendable {
+  /// A finished block of a goal's path.
+  struct Block: Decodable, Hashable, Sendable {
     struct Stop: Decodable, Hashable, Sendable {
       enum Status: String, Decodable, Sendable { case done, skipped, known }
 
@@ -179,11 +210,47 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
     let id: String
     let brainPower: Int
+    /// The chapter the block finished; nil while it has lessons left.
+    let chapterId: String?
     let lessonsDone: Int
     /// The stop that comes next; nil when none is ready.
     let nextKind: GoalStop.Kind?
     let stops: [Stop]
     let title: String?
+  }
+
+  /// A stage of the plan completed, what its lessons earned and the stage that comes next.
+  struct WonStage: Decodable, Hashable, Sendable {
+    struct Next: Decodable, Hashable, Sendable {
+      let lessons: Int
+      let number: Int
+      /// Its first chapter.
+      let title: String
+    }
+
+    let brainPower: Int
+    let lessonsDone: Int
+    var next: Next?
+    let number: Int
+  }
+
+  /// A stage of the plan completed without a fight (by a practice, a call or its last lesson),
+  /// whose win has its own screen.
+  struct StageWon: Decodable, Hashable, Sendable {
+    let id: String
+    let stage: WonStage
+
+    private enum CodingKeys: String, CodingKey { case id }
+
+    init(id: String, stage: WonStage) {
+      self.id = id
+      self.stage = stage
+    }
+
+    init(from decoder: any Decoder) throws {
+      id = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .id)
+      stage = try WonStage(from: decoder)
+    }
   }
 
   struct NextLevel: Decodable, Hashable, Sendable {
@@ -202,7 +269,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .certificate(let beat): beat.id
     case .chapter(let beat): beat.id
     case .week(let beat): beat.id
-    case .setDone(let beat): beat.id
+    case .block(let beat): beat.id
+    case .stageWon(let beat): beat.id
     case .nextLevel(let beat): beat.id
     }
   }
@@ -219,7 +287,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .certificate: "certificate"
     case .chapter: "chapter"
     case .week: "week"
-    case .setDone: "setDone"
+    case .block: "block"
+    case .stageWon: "stageWon"
     case .nextLevel: "nextLevel"
     }
   }
@@ -229,7 +298,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     switch self {
     case .done: .done
     case .duelOutcome, .nextLevel: nil
-    case .level, .chapter, .setDone: .level
+    case .level, .chapter, .block, .stageWon: .level
     case .energy, .missions, .week: .mission
     case .milestone, .certificate: .fanfare
     }
@@ -252,9 +321,9 @@ extension StoryBeat: Decodable {
     case "missions": self = .missions(try Missions(from: decoder))
     case "milestone": self = .milestone(try MilestoneBeat(from: decoder))
     case "certificate": self = .certificate(try CertificateBeat(from: decoder))
-    case "chapter": self = .chapter(try Chapter(from: decoder))
     case "week": self = .week(try Week(from: decoder))
-    case "setDone": self = .setDone(try SetDone(from: decoder))
+    case "block": self = .block(try Block(from: decoder))
+    case "stageWon": self = .stageWon(try StageWon(from: decoder))
     case "nextLevel": self = .nextLevel(try NextLevel(from: decoder))
     default:
       throw DecodingError.dataCorruptedError(
@@ -324,7 +393,7 @@ extension StoryBeat {
 
   /// What a result with a page of its own (a mock's report, a call's stars, a test's score) earned,
   /// read from the fields it carries, in the story's order: the week's rings, level, Energy,
-  /// missions, milestone, certificates, chapter.
+  /// missions, milestone, certificates, chapter, then the block or stage a call finished.
   static func earned(
     from day: DayResult?, week: Week? = nil, chapter: (id: String, title: String)? = nil,
     id: String
@@ -370,6 +439,12 @@ extension StoryBeat {
       beats.append(
         .chapter(
           Chapter(id: "chapter:\(id):\(chapter.id)", chapterId: chapter.id, title: chapter.title)))
+    }
+
+    if let stage = day?.stageWon {
+      beats.append(.stageWon(stage))
+    } else if let block = day?.finishedBlock {
+      beats.append(.block(block))
     }
 
     return shown(beats)

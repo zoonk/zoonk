@@ -18,7 +18,7 @@ export async function loadAreaCourses(
     graph.skills
       .flatMap((skill) => {
         const courseId = skill.courseIds?.[0];
-        return courseId ? [[getSkillArea({ graph, skill }), courseId] as const] : [];
+        return courseId ? [[getSkillArea(skill), courseId] as const] : [];
       })
       .toReversed(),
   );

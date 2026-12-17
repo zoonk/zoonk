@@ -151,8 +151,8 @@ export const followUpSchema = z.discriminatedUnion("kind", [
       date: z.iso.date(),
       endedAt: z.iso.datetime(),
       goalId: uuidSchema(),
-      /** The set whose finish owed the check; absent on one a day's end owed. */
-      setId: uuidSchema().optional(),
+      /** The stop that ended a block and owed the check; absent on one a day's end owed. */
+      itemId: uuidSchema().optional(),
       timeZone: z.string(),
     }),
     kind: z.literal("checkDailyInsight"),

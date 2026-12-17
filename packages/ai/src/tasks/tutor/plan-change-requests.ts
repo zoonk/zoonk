@@ -61,7 +61,7 @@ export const planChangeRequestSchema = z.object({
     .enum(PRACTICE_AMOUNTS)
     .nullable()
     .describe(
-      "setPractice: off (no practice or Trickster's short fight after sets), less (after every second set), usual, more (ten questions)",
+      "setPractice: off (no practice after blocks of lessons), less (after every second block), usual, more (ten questions)",
     ),
   areas: z
     .array(z.string())

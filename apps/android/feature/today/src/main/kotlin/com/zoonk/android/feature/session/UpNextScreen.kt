@@ -56,7 +56,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
-import com.zoonk.android.ui.components.StageAlign
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
@@ -83,7 +82,7 @@ import java.util.UUID
 internal class ShownStop(
     val goalId: UUID,
     val next: GoalNextView,
-    val stop: SetStop,
+    val stop: PathStop,
     /** Where the stop's lesson stands, as the goal's read has it; null when it doesn't say. */
     val lessonStatus: String? = null,
     /** The lesson cap holding the stop. */
@@ -115,10 +114,21 @@ internal fun LessonLimitAction(
     }
 }
 
+@Composable
+internal fun PracticeInsteadButton(
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(onClick = onClick, busy = busy, enabled = enabled) {
+        Text(stringResource(R.string.today_practice_instead))
+    }
+}
+
 private enum class StopLesson { Ready, Writing, Failed }
 
 /**
- * Up next: the set as a line of stops with the next one large, its kind and minutes, its title and one sentence, and one Start.
+ * Up next: the block as a line of stops with the next one large, its kind and minutes, its title and one sentence, and one Start.
  * The wait for a stop being written, a write that failed and a cap that holds the lesson are the same screen, shown before any
  * tap. A lesson written while the learner waited is offered, never opened: they may be reading, or guessing. It ends a task's
  * story ([story]) and stands on its own.
@@ -144,6 +154,7 @@ internal fun UpNextScreen(
     ResultScreen {
         val goalId = shown.goalId
         val stop = shown.stop
+        val practiceKey = stop.practiceKey
         val cap = shown.limit ?: stop.hold
         val limit = cap.takeUnless { limitLifted(it) }
         val known = viewModel.lesson?.takeIf { it.id == stop.lessonId }
@@ -190,11 +201,9 @@ internal fun UpNextScreen(
         val startFocus = remember { FocusRequester() }
         val moveFocus = rememberMoveFocus()
         var screenFocused by remember { mutableStateOf(false) }
-        val reviewStarts = rememberReviewStarts()
-        val newToReviews = remember(stop.key) { stop.kind == StopKind.Review && reviewStarts.isNew(goalId) }
         val opening = rememberWaitState(viewModel.starting != null)
         val alternative =
-            (shown.next as? GoalNextView.OnSet)?.review?.takeIf {
+            (shown.next as? GoalNextView.Study)?.review?.takeIf {
                 !ready && !failed && it.key != stop.key &&
                     (it.status == StopStatus.Todo || it.status == StopStatus.Active)
             }
@@ -211,21 +220,21 @@ internal fun UpNextScreen(
         }
         LaunchedEffect(wait) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
-        fun start(target: SetStop) {
-            if (target.kind == StopKind.Review) reviewStarts.note(goalId)
-            viewModel.start(shown.next.ref(goalId, target), afterWriting = target.key == stop.key && wait != null)
+        fun start(target: PathStop) {
+            viewModel.start(target.ref(goalId), afterWriting = target.key == stop.key && wait != null)
         }
 
         val skip =
-            StudyBlockSkipAction(busy, stop.kind.skipNoun) { skips.skip(shown.next.ref(goalId, stop), stop.kind, StopSkipSurface.NextStop) }
+            StudyBlockSkipAction(busy, stop.kind.skipNoun) { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) }
 
         TaskScaffold(
             onClose = onClose,
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus },
             title = { story?.let { StoryDots(it) } },
-            actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
+            actions = { if (stop.canSkip && practiceKey == null) TaskBlockMenu(skip, stop = stop) },
+            // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar =
-                if (ready || failed || alternative != null || limit != null || viewModel.failed || story?.back != null) {
+                run {
                     {
                         TaskActionBar {
                             if (viewModel.failed) {
@@ -239,6 +248,27 @@ internal fun UpNextScreen(
                             TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 if (limit != null) {
                                     LessonLimitAction(limit, main, navigator::open, enabled = !busy)
+                                }
+                                if (ready && practiceKey != null) {
+                                    PracticeInsteadButton(
+                                        busy = viewModel.starting == practiceKey,
+                                        enabled = !busy,
+                                        onClick = { viewModel.start(StopRef(goalId, practiceKey)) },
+                                    )
+                                } else if (failed && stop.canSkip) {
+                                    OutlinedButton(
+                                        onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                        enabled = !busy,
+                                    ) {
+                                        Text(stringResource(R.string.today_skip))
+                                    }
+                                }
+                                if (limit == null && alternative == null && !ready && !failed) {
+                                    Button(
+                                        onClick = {},
+                                        modifier = main,
+                                        enabled = false,
+                                    ) { Text(stringResource(R.string.session_next_start)) }
                                 }
                                 if (ready || failed) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
@@ -269,12 +299,10 @@ internal fun UpNextScreen(
                             }
                         }
                     }
-                } else {
-                    null
                 },
         ) { padding ->
             CelebrationScope(play = story?.arrives == true) {
-                Stage(Modifier.padding(padding), align = StageAlign.Start) {
+                Stage(Modifier.padding(padding)) {
                     // What waits is the lesson itself, a free account away: its mark, minutes and title stay.
                     if (limit?.needsAccount == true) {
                         UpNextStop(shown.next, NextStopState.Ready, stop, line = stringResource(R.string.limit_lessons_guest_line))
@@ -298,12 +326,7 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(
-                        shown.next,
-                        state,
-                        stop,
-                        line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
-                    )
+                    UpNextStop(shown.next, state, stop)
                     if (wait == StopWait.Mock && waiting) {
                         Column(Modifier.padding(top = 12.dp)) {
                             MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun ?: GenerationRun())
@@ -311,12 +334,23 @@ internal fun UpNextScreen(
                     }
                     stop.paper?.takeIf { it.canDefer }?.let { paper ->
                         OutlinedButton(
-                            onClick = { viewModel.deferMock(shown.next.ref(goalId, stop), paper.day) },
+                            onClick = { viewModel.deferMock(stop.ref(goalId), paper.day) },
                             enabled = !busy,
                             busy = viewModel.moving,
                             modifier = Modifier.padding(top = 16.dp),
                         ) {
-                            Text(stringResource(R.string.session_defer_mock))
+                            // A mock the learner dated moves to their next day; the plan's own comes after the next lessons.
+                            Text(
+                                stringResource(
+                                    if (stop.key ==
+                                        shown.next.datedMock?.key
+                                    ) {
+                                        R.string.session_defer_dated_mock
+                                    } else {
+                                        R.string.session_defer_mock
+                                    },
+                                ),
+                            )
                         }
                         if (viewModel.moveFailed) {
                             Text(
@@ -408,7 +442,7 @@ private fun NotWritten(
 /** What's still free to do while the cap holds the next lesson. */
 @Composable
 private fun FreeStop(
-    stop: SetStop,
+    stop: PathStop,
     onStart: () -> Unit,
 ) {
     ListRow(

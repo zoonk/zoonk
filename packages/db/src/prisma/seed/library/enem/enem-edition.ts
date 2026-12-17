@@ -6,7 +6,7 @@ const NOVEMBER = 10;
 
 const EXAM_TIME_ZONE = "America/Sao_Paulo";
 
-/** Ana's story needs weeks of study ahead: two months leave the planner a few weeks per phase. */
+/** Ana's story needs weeks of study ahead: two months leave the planner a few weeks of it. */
 const MIN_DAYS_TO_PLANNED_EXAM = 60;
 
 /** Registration dates of Enem 2026, from its notice (notice No. 64, May 21, 2026). */

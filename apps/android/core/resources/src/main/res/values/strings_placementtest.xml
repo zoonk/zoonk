@@ -31,7 +31,6 @@
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">You already know them. They stay in your practice.</string>
     <string name="placementtest_retake_tomorrow">You undid these today. Answer again tomorrow to skip them.</string>
-    <string name="placementtest_up_next">Up next</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Done</string>
     <string name="placementtest_not_now">Not now</string>

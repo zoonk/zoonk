@@ -10,7 +10,7 @@ final class PlacementTestPhaseTests: XCTestCase {
   func testWithNoTestOpenThePlanOffersOneAndOnboardingComesBackToItsResult() {
     var result = PlacementTestResult(finishedAt: .now, lessonsSkipped: 5)
     result.attemptId = "a1"
-    result.chapter = "Why prices move"
+    result.stage = 1
     result.course = course
 
     XCTAssertEqual(phase(attempt: nil, .asking, next: question), .offer)
@@ -18,14 +18,14 @@ final class PlacementTestPhaseTests: XCTestCase {
       phase(attempt: nil, .done, result: result),
       .result(
         PlacementTestEnd(
-          lessonsSkipped: 5, chapter: "Why prices move", course: course, attemptId: "a1",
+          lessonsSkipped: 5, stage: 1, course: course, attemptId: "a1",
           revisited: true)),
       "The plan's row opens its last result")
     XCTAssertEqual(
       phase(attempt: nil, .done, result: result, onboarding: true),
       .result(
         PlacementTestEnd(
-          lessonsSkipped: 5, chapter: "Why prices move", course: course, attemptId: "a1")))
+          lessonsSkipped: 5, stage: 1, course: course, attemptId: "a1")))
   }
 
   func testATestTheLearnerAskedForWaitsWhileItsCourseIsBuilt() {
@@ -79,7 +79,7 @@ final class PlacementTestPhaseTests: XCTestCase {
       attempt: attempt(answered: 1), question: question, labels: .trueFalse)
     var result = PlacementTestResult(finishedAt: .now, lessonsSkipped: 3)
     result.attemptId = "a1"
-    result.chapter = "Why prices move"
+    result.stage = 1
     let next = PracticeQuestion(itemId: "i2", format: .order, question: "Next?")
 
     XCTAssertNil(
@@ -149,21 +149,20 @@ final class PlacementTestPhaseTests: XCTestCase {
 
   func testAFinishShowsWhereTheLearnerStartsAndItsUndoOnlyWhenItGivesBackWhatItCounts() {
     var result = PlacementTestResult(finishedAt: .now, lessonsSkipped: 4)
-    result.chapter = "Why prices move"
+    result.stage = 1
     result.course = course
     result.nextLesson = .init(
       id: "l1", title: "News, results and expectations", chapter: "Why prices move")
 
     let end = PlacementTestEnd(
       finished: PlacementFinish(lessonsSkipped: 4, changeId: "c", result: result), attemptId: "a1")
-    XCTAssertEqual(end.chapter, "Why prices move")
+    XCTAssertEqual(end.startName, "Why prices move")
     XCTAssertEqual(end.course, course)
     XCTAssertEqual(end.changeId, "c")
     XCTAssertEqual(end.undoLessons, 4)
 
     // An old open test finished where it stood: this finish gives back less than the title counts.
-    var older = PlacementTestResult(finishedAt: .now, lessonsSkipped: 40)
-    older.chapter = result.chapter
+    let older = PlacementTestResult(finishedAt: .now, lessonsSkipped: 40)
     let partial = PlacementTestEnd(
       finished: PlacementFinish(lessonsSkipped: 12, changeId: "c", result: older), attemptId: "a1")
     XCTAssertNil(partial.changeId)
@@ -212,14 +211,7 @@ final class PlacementTestPhaseTests: XCTestCase {
       estimatedMinutes: 6, levels: [], next: next)
   }
 
-  private let course = PlacementCourse(
-    lessons: 9,
-    chapters: [
-      .init(lessons: 2, done: 0, skipped: 2, start: false),
-      .init(lessons: 2, done: 0, skipped: 2, start: false),
-      .init(lessons: 2, done: 0, skipped: 0, start: true),
-      .init(lessons: 3, done: 0, skipped: 0, start: false),
-    ])
+  private let course = PlacementCourse(done: 0, lessons: 9, skipped: 4)
 
   private func attempt(answered: Int = 0) -> PlacementAttempt {
     PlacementAttempt(

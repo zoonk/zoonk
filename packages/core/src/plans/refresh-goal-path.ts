@@ -6,10 +6,7 @@ import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanChangeRecord } from "./_utils/replan";
 import { commitPath } from "./path/commit-path";
 import { type ComputedPath, computePath, hasSavedPath } from "./path/compute-path";
-import { type OnPathLessonStates } from "./path/open-lesson-states";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
-
-export { type OnPathLessonStates } from "./path/open-lesson-states";
 
 type PathUpdate = {
   /** A change that counts what the new path adds is worded from the path once it's computed. */
@@ -29,7 +26,6 @@ export async function refreshGoalPath({
   keepsOpenUndo,
   now,
   onConflict = "retry",
-  onLessonStates,
   selectUpdate,
 }: {
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
@@ -37,7 +33,6 @@ export async function refreshGoalPath({
   keepsOpenUndo?: boolean | "testOut";
   now?: Date;
   onConflict?: "retry" | "throw" | "yield";
-  onLessonStates?: OnPathLessonStates;
   selectUpdate?: (context: PlanContext) => Promise<PathUpdate | null>;
 }): Promise<PathRefreshResult> {
   const refresh = async (): Promise<PathRefreshResult> => {
@@ -47,7 +42,8 @@ export async function refreshGoalPath({
       return { status: "notFound" };
     }
 
-    if (context.goal.status !== "active") {
+    // A paused goal's path changes only once, from one saved by an earlier release.
+    if (context.goal.status !== "active" && hasSavedPath(context.plan.inputsKey)) {
       return { status: "paused" };
     }
 
@@ -81,7 +77,6 @@ export async function refreshGoalPath({
       context,
       extraWrites,
       keepsOpenUndo: keepsOpenUndo ?? (!selectUpdate || !hasSavedPath(context.plan.inputsKey)),
-      onLessonStates,
     });
 
     return { status: "refreshed" };

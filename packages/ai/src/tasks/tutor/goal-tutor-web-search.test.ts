@@ -28,9 +28,9 @@ const PLAN = {
   },
   language: "pt",
   mistakes: [],
-  phase: null,
   scope: { kind: "plan" },
   setup: null,
+  stage: null,
   today: null,
   version: 1,
 } satisfies PlanScopeContext;

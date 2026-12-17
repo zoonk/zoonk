@@ -32,9 +32,9 @@ async function practiceQuestion() {
   const user = await userFixture();
 
   const { chapters, goal, skills } = await learnerGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
-    phases: [1],
+    rounds: [1],
     userId: user.id,
   });
 
@@ -320,7 +320,7 @@ describe("asking the buddy about a session's or practice's question", () => {
     const boss = await studySessionBlockFixture({
       kind: "checkpoint",
       payload: {
-        checkpoint: { kind: "boss", mock: false, passMark: 70, phase: 0, timeLimitMinutes: null },
+        checkpoint: { kind: "boss", mock: false, passMark: 70, timeLimitMinutes: null },
         itemIds: [item.id],
       },
       sessionId: session.id,

@@ -61,6 +61,8 @@ fun LessonList(
     upNext: Boolean,
     onOpen: (UUID) -> Unit,
     modifier: Modifier = Modifier,
+    /** Rows that follow a lesson on the plan's path, such as the practice that closes its block. */
+    after: (UUID) -> List<@Composable () -> Unit> = { emptyList() },
 ) {
     val shown = lessons.planLessons()
     val left = lessons.filter { it !in shown }
@@ -74,7 +76,7 @@ fun LessonList(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         title?.let { SectionHeader(stringResource(it), modifier = Modifier.padding(horizontal = LIST_ITEM_INSET)) }
         Column {
-            LessonRows(shown, upNext, onOpen)
+            LessonRows(shown, upNext, onOpen, after = after)
             if (left.isNotEmpty()) LeftOutLessons(left, onOpen)
         }
     }
@@ -86,10 +88,16 @@ private fun LessonRows(
     upNext: Boolean,
     onOpen: (UUID) -> Unit,
     indent: Dp = 0.dp,
+    after: (UUID) -> List<@Composable () -> Unit> = { emptyList() },
 ) {
     lessons.forEachIndexed { index, lesson ->
-        if (index > 0 && !(upNext && (lesson.next || lessons[index - 1].next))) ListDivider(Modifier.padding(start = indent))
+        val previousNext = index > 0 && lessons[index - 1].next && after(lessons[index - 1].id).isEmpty()
+        if (index > 0 && !(upNext && (lesson.next || previousNext))) ListDivider(Modifier.padding(start = indent))
         LessonRow(lesson, isNext = upNext && lesson.next, indent = indent, onOpen = { onOpen(lesson.id) })
+        after(lesson.id).forEach { row ->
+            ListDivider(Modifier.padding(start = indent), besideHighlight = upNext && lesson.next)
+            row()
+        }
     }
 }
 

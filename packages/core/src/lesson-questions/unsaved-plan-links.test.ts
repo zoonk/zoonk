@@ -4,7 +4,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { lookUpPlanData } from "./_utils/lookups/plan-lookups";
@@ -17,8 +16,11 @@ async function selectedCheckpointFixture() {
   mockSession(user.id);
 
   await prisma.$transaction(async (tx) => {
-    await markPlansChanged(tx, { planIds: [fixture.plan.id] });
-    await tx.planItem.deleteMany({ where: { kind: "boss", planId: fixture.plan.id } });
+    await tx.planItem.deleteMany({
+      where: { kind: { in: ["boss", "practice"] }, planId: fixture.plan.id },
+    });
+
+    await tx.plan.update({ data: { inputsKey: null }, where: { id: fixture.plan.id } });
   });
 
   const result = await getGoalPath(fixture.goal.id);
@@ -27,11 +29,9 @@ async function selectedCheckpointFixture() {
     throw new Error("Expected the actual selected Plan");
   }
 
-  const checkpoint = result.plan.phases[0]?.checkpoint;
+  expect(result.plan.stages[0]?.end).toMatchObject({ kind: "trickster", planItemId: null });
 
-  expect(checkpoint).toBeNull();
-
-  return { ...fixture, checkpoint, view: result.plan };
+  return { ...fixture, view: result.plan };
 }
 
 describe("Buddy reads selected items that the next POST has not saved yet", () => {
@@ -57,7 +57,7 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
     expect(challenges.every((challenge) => challenge.link === null)).toBe(true);
   });
 
-  it("describes the open set without an unsaved challenge link", async () => {
+  it("describes today's block without an unsaved challenge link", async () => {
     const fixture = await selectedCheckpointFixture();
 
     const read = await countDatabaseStatements(() =>

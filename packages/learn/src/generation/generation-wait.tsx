@@ -155,7 +155,13 @@ function RunningWait({
   );
 }
 
-export function GenerationWaitAction({ run }: { run: GenerationRun }) {
+export function GenerationWaitAction({
+  run,
+  secondary,
+}: {
+  run: GenerationRun;
+  secondary?: React.ReactNode;
+}) {
   const t = useExtracted();
 
   if (run.status !== "failed" || !run.retry) {
@@ -163,7 +169,7 @@ export function GenerationWaitAction({ run }: { run: GenerationRun }) {
   }
 
   return (
-    <TaskActions>
+    <TaskActions secondary={secondary}>
       <TaskMainButton onClick={run.retry}>
         {run.failure === "connection" ? t("Reconnect") : t("Try again")}
       </TaskMainButton>

@@ -8,9 +8,9 @@ protocol StudyAPIClient: Sendable {
   func getToday(token: String, timeZone: String) async throws -> TodayContent
   func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool
   /// `afterWriting` once the run the last start named has ended, so it starts with what there is.
-  func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
-  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext
-  func skipStop(token: String, request: StopRequest) async throws -> StopSkip
+  func startStop(token: String, request: StopPlace, afterWriting: Bool) async throws -> StopStart
+  func deferMock(token: String, request: StopPlace, day: Int?) async throws -> GoalNext
+  func skipStop(token: String, request: StopPlace) async throws -> StopSkip
   /// Only on the learner's tap, since it outlines the goal's next lessons with AI.
   func prepareNext(token: String, goalID: String) async throws -> GoalNext
   /// Ends once the run writing a stop's questions or prompt has, whether or not it wrote them all.
@@ -69,14 +69,13 @@ struct StudyAPI: StudyAPIClient {
     try await clients.planChanged(token: token, goalId: goalID, since: since, watch: .today)
   }
 
-  func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
-  {
+  func startStop(token: String, request: StopPlace, afterWriting: Bool) async throws -> StopStart {
     try await clients.perform(token: token) { client in
       switch try await client.startGoalStop(
         path: .init(goalId: request.goalID),
         body: .json(
           .init(
-            setId: request.setID, stopKey: request.stopKey,
+            stopKey: request.stopKey,
             timeZone: TimeZone.current.identifier, afterWriting: afterWriting ? true : nil)))
       {
       case .ok(let response):
@@ -122,11 +121,12 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext {
+  func deferMock(token: String, request: StopPlace, day: Int?) async throws -> GoalNext {
     try await clients.perform(token: token) { client in
       switch try await client.deferGoalMock(
         path: .init(goalId: request.goalID),
-        body: .json(.init(day: day, setId: request.setID, timeZone: TimeZone.current.identifier)))
+        body: .json(
+          .init(day: day, stopKey: request.stopKey, timeZone: TimeZone.current.identifier)))
       {
       case .ok(let response):
         return try GoalNext(try response.body.json)
@@ -140,13 +140,13 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func skipStop(token: String, request: StopRequest) async throws -> StopSkip {
+  func skipStop(token: String, request: StopPlace) async throws -> StopSkip {
     try await clients.perform(token: token) { client in
       switch try await client.skipGoalStop(
         path: .init(goalId: request.goalID),
         body: .json(
           .init(
-            setId: request.setID, stopKey: request.stopKey,
+            stopKey: request.stopKey,
             timeZone: TimeZone.current.identifier)))
       {
       case .ok(let response):

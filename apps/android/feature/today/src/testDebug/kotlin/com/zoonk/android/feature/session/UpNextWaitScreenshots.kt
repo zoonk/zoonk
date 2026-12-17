@@ -196,7 +196,7 @@ class UpNextWaitScreenshots {
     /** A guest at the lesson cap: the next lesson stays in view, a free account away. */
     private fun captureGuestWall(name: String) {
         val harness = UpNextHarness()
-        val next = onSet("lesson-under-way")
+        val next = studyNext("lesson-under-way")
         compose.setContent {
             ZoonkTheme { harness.Screen(ShownStop(TODAY_GOAL, next, next.next!!, limit = Limit.Reached(LimitTier.Guest))) }
         }
@@ -209,7 +209,7 @@ class UpNextWaitScreenshots {
         fold: Boolean = false,
     ) {
         val harness = UpNextHarness()
-        compose.setContent { ZoonkTheme { harness.Screen(UpNextHarness.shown("mid-set-review-later")) } }
+        compose.setContent { ZoonkTheme { harness.Screen(UpNextHarness.shown("mid-block-review-later")) } }
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         write("up-next-$name")
     }
@@ -241,7 +241,7 @@ class UpNextWaitScreenshots {
                     },
             )
         harness.lessons = TryLessons(sampleLessons(), play = {}).takeIf { tries }
-        val next = onSet("lesson-being-written").let { if (review) UpNextHarness.withReview(it) else it }
+        val next = studyNext("lesson-being-written").let { if (review) UpNextHarness.withReview(it) else it }
 
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {

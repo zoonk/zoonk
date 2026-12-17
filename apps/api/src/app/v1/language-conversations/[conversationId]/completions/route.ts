@@ -34,8 +34,10 @@ async function completeConversation(
     ...result.conversation,
     ceremony: result.ceremony,
     certificates: result.certificates,
+    finishedBlock: result.finishedBlock,
     missionMoment: result.missionMoment,
     reached: result.reached,
+    stageWon: result.stageWon,
     week: result.week,
   });
 }

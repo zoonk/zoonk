@@ -1,7 +1,7 @@
 import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
-import { checkMockTurns } from "../../sets/_utils/dated-mocks";
+import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { findOfficialDate } from "../_utils/official-date-conflict";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { applyChangeOperations } from "../_utils/part-areas";
@@ -20,7 +20,6 @@ import { type PlanOperation } from "../plan-contract";
 import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
-import { type OnPathLessonStates } from "./open-lesson-states";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
@@ -153,14 +152,12 @@ async function commitPathEdit({
   context,
   edit,
   extraWrites,
-  onLessonStates,
   reason,
   source,
 }: {
   context: PlanContext;
   edit: Extract<Awaited<ReturnType<typeof evaluatePathEdit>>, { status: "evaluated" }>;
   extraWrites?: Parameters<typeof commitPath>[0]["extraWrites"];
-  onLessonStates?: OnPathLessonStates;
   reason: string;
   source: string;
 }) {
@@ -187,7 +184,6 @@ async function commitPathEdit({
       await extraWrites?.(tx);
       await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
-    onLessonStates,
   });
 }
 
@@ -200,14 +196,12 @@ export type AppliedEdit =
 export async function applyPathEdit({
   context,
   extraWrites,
-  onLessonStates,
   operations,
   reason = "",
   source = "learner",
 }: {
   context: PlanContext;
   extraWrites?: Parameters<typeof commitPath>[0]["extraWrites"];
-  onLessonStates?: OnPathLessonStates;
   operations: readonly PlanOperation[];
   reason?: string;
   source?: string;
@@ -222,14 +216,7 @@ export async function applyPathEdit({
     return { ...edit.unchanged, status: "unchanged" };
   }
 
-  const changeId = await commitPathEdit({
-    context,
-    edit,
-    extraWrites,
-    onLessonStates,
-    reason,
-    source,
-  });
+  const changeId = await commitPathEdit({ context, edit, extraWrites, reason, source });
 
   if (!changeId) {
     return { status: "unchanged" };

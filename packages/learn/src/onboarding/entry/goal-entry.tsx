@@ -16,8 +16,8 @@ import {
 import { useOnboardingHost } from "../onboarding-host";
 import { GoalBox, type GoalPasteHandler } from "./goal-box";
 import { GoalEntrySubmit } from "./goal-entry-submit";
+import { GoalErrorAlert } from "./goal-error";
 import { type useGoalFieldAction } from "./goal-field";
-import { GoalErrorAlert } from "./goal-outcomes";
 
 /** The box's material: chips in it, the paperclip among its controls, and what to say under it. */
 export type GoalEntryMaterial = {

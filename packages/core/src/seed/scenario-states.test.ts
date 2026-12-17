@@ -4,8 +4,8 @@ import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { getMock } from "../exams/mocks/get-mock";
 import { readGoalConnections } from "../plans/goal-connections";
-import { getGoalNext } from "../sets/get-goal-next";
-import { startStop } from "../sets/start-stop";
+import { readNext } from "../stops/_test-utils/play-stop";
+import { startStop } from "../stops/start-stop";
 import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
 import { seedPathPersonaCopy } from "./seed";
 
@@ -80,7 +80,7 @@ describe("a persona's copy in a named scenario state", () => {
   });
 
   it.each(["reveal", "placement"] as const)(
-    "puts a goal at its %s before any study, so its first set comes next with no Review",
+    "puts a goal at its %s before any study, so its first block comes next with no Review",
     async (state) => {
       const { goalId, userId } = await seedPathPersonaCopy({
         copyKey: crypto.randomUUID().slice(0, 8),
@@ -91,19 +91,14 @@ describe("a persona's copy in a named scenario state", () => {
 
       mockSession(userId);
 
-      const next = await readSet(goalId);
+      const next = await readNext(goalId);
 
-      expect(next.review).toBeNull();
-      expect(next.set.stops.every((stop) => stop.kind === "lesson")).toBe(true);
-      expect(next.set.stops.map((stop) => stop.status)).toStrictEqual(["todo", "todo", "todo"]);
+      expect(next).toMatchObject({ review: null, stage: { lessonsDone: 0, number: 1 } });
+      expect(next.block.stops.every((stop) => stop.status === "todo")).toBe(true);
 
       await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject(
         { planRevealedAt: null },
       );
-
-      await expect(
-        prisma.goalSet.count({ where: { finishedAt: { not: null }, goalId } }),
-      ).resolves.toBe(0);
     },
   );
 
@@ -132,19 +127,8 @@ describe("a persona's copy in a named scenario state", () => {
   });
 });
 
-async function readSet(goalId: string) {
-  const result = await getGoalNext({ goalId });
-  const next = result.status === "ready" ? result.next : null;
-
-  if (next?.status !== "set") {
-    throw new Error(`Expected a set, got ${JSON.stringify(next)}`);
-  }
-
-  return next;
-}
-
 describe("a persona's copy on a path in a named scenario state", () => {
-  it("leaves a lesson nobody has written as the next stop of the learner's set", async () => {
+  it("leaves a lesson nobody has written as the learner's next stop", async () => {
     const { goalId, opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `path-lesson-${crypto.randomUUID()}@zoonk.test`,
@@ -154,14 +138,14 @@ describe("a persona's copy on a path in a named scenario state", () => {
 
     mockSession(userId);
 
-    const next = await readSet(goalId);
-    const stop = next.set.stops.find((candidate) => candidate.key === next.nextKey);
+    const next = await readNext(goalId);
+    const stop = next.block.stops.find((candidate) => candidate.key === next.nextKey);
 
     expect(opening).toStrictEqual({ id: stop?.lessonId, kind: "lesson-writing" });
     expect(stop).toMatchObject({ kind: "lesson", status: "todo" });
 
     await expect(
-      startStop({ goalId, setId: next.set.id, stopKey: next.nextKey ?? "", timeZone: "UTC" }),
+      startStop({ goalId, stopKey: next.nextKey ?? "", timeZone: "UTC" }),
     ).resolves.toStrictEqual({
       status: "writingNeeded",
       writing: { kind: "lesson", lessonId: opening?.id },
@@ -190,10 +174,11 @@ describe("a persona's copy on a path in a named scenario state", () => {
       status: "ready",
     });
 
-    const next = await readSet(goalId);
+    const next = await readNext(goalId);
 
-    expect(next.set).toMatchObject({ kind: "mock" });
-    expect(next.set.stops).toMatchObject([{ blockId: opening?.id, status: "active" }]);
+    expect(next.block.stops).toMatchObject([
+      { blockId: opening?.id, kind: "mock", status: "active" },
+    ]);
 
     await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });

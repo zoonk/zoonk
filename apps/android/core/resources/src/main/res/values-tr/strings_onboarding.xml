@@ -203,14 +203,13 @@
   "onboarding_reveal_choosing": "1fe8005381f6e3446a038f65f64ddf832e6924319712faf8227a3b873e6f0a53",
   "onboarding_reveal_getting_ready": "61efc92540d5a8e2298c5ff77daf85a5935fa6712e6df66eb27e6eb3fdb06434",
   "onboarding_reveal_no_sitting": "845771bad9af314ef4dfabe8d891a4aaa95809b31ebe9484b41866692de06f32",
-  "onboarding_reveal_phases": "4587c32456aa037173244995b9fa1ab8942afd8a7a070415f42ad6035d4e5662",
   "onboarding_reveal_reading_done_step": "d76cbd954d3835491fba120db2227212dcaf1bca1dd24c30534fd6d6da8c1333",
   "onboarding_reveal_reading_last_title": "0f388cc18778d268ad14e8b8d54b6d28fd22d78064ebe48f763705bef89556dd",
   "onboarding_reveal_reading_step": "67e051345fd77857bbb9c78cb32c5000ccff533a2bbe87f6e661adef8179d4a4",
   "onboarding_reveal_reading_title": "f7b88ccaeb78947663a6ff4a0d25454f3d11854750b5d35d84a4813bd7d0a391",
+  "onboarding_reveal_stages": "9f52b6d80741ebf91f6a531c661a9da9cead9d813d872b60e49e4605a283f308",
   "onboarding_reveal_start": "cf1d5489f55a69dd4bdb49074cd7f86fea3e95334cf0a01bd5ea86ec1101ca3c",
   "onboarding_reveal_start_here": "20cba9a08a3fc5766740dc7acc8e8792ae16714d8e11dc901de88b8df3d36449",
-  "onboarding_reveal_subjects": "6d1ca0cccbf565391897529fe0b009170b93781c3fb2a47d444bb5e92606971c",
   "onboarding_rewrite_hint": "2af415ea69ca1cfd259146bc336d242a098feb34fa1355d824ea1660b11b6803",
   "onboarding_role_now_placeholder": "3763786292dc1fd75d43163458014668dd878f67b6efed84b476b7a3d5d7e61c",
   "onboarding_role_placeholder": "6d21ca39184a25826ce383dd46918e29c2ed629af13b5ed48e06041410881038",
@@ -551,7 +550,6 @@
     <string name="onboarding_reveal_start">Başla</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">1. derse başla</string>
-    <string name="onboarding_reveal_phases">Aşamalar</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$s için sınav tarihi yok</string>
     <string name="onboarding_intent_label">Materyalinle ne yapmak istediğin</string>
@@ -701,11 +699,6 @@
     <string name="onboarding_reveal_start_here">Buradan başla</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">Hazırlıyoruz…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="one">%d branş</item>
-        <item quantity="other">%d branş</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">Sınav tarihin bu mu?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -748,4 +741,9 @@
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="onboarding_done">Tamam</string>
     <string name="onboarding_tailor_my_plan">Planımı özelleştir</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d aşama</item>
+        <item quantity="other">%d aşama</item>
+    </plurals>
 </resources>

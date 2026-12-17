@@ -58,9 +58,7 @@ export function keepPastBasicsBands({
 
   const skillIds = new Set(
     graph.skills
-      .filter(
-        (skill) => areas.has(getSkillArea({ graph, skill })) && !keepSkillIds.has(skill.skillId),
-      )
+      .filter((skill) => areas.has(getSkillArea(skill)) && !keepSkillIds.has(skill.skillId))
       .map((skill) => skill.skillId),
   );
 

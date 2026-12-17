@@ -12,9 +12,7 @@ export function findBeyondNoticeSkillIds({
   graph: PlanGraph;
   prerequisites?: ReadonlyMap<string, readonly string[]>;
 }): Set<string> {
-  const listed = new Set(
-    graph.skills.filter(hasTopics).map((skill) => getSkillArea({ graph, skill })),
-  );
+  const listed = new Set(graph.skills.filter(hasTopics).map((skill) => getSkillArea(skill)));
 
   const bases = new Set(prerequisites ? [...prerequisites.values()].flat() : []);
 
@@ -27,7 +25,7 @@ export function findBeyondNoticeSkillIds({
       return false;
     }
 
-    const named = listed.has(getSkillArea({ graph, skill }));
+    const named = listed.has(getSkillArea(skill));
     return skill.topics?.length === 0 || (named ? !skill.outlined : bases.has(skill.skillId));
   };
 

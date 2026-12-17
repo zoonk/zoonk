@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
-import { playBlock } from "../sets/_test-utils/play-stop";
+import { playBlock } from "../stops/_test-utils/play-stop";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
 import { readBlockPayload } from "./block-payload";
@@ -16,7 +16,7 @@ import { QUESTION_CAP } from "./question-cap";
 
 async function setup({ itemsPerSkill = 2 }: { itemsPerSkill?: number } = {}) {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill, phases: [2, 2], userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill, rounds: [2, 2], userId: user.id });
 
   await Promise.all(
     fixture.skills.map((skill) =>
@@ -47,7 +47,7 @@ describe(addAreaPracticeBlock, () => {
     vi.useRealTimers();
   });
 
-  it("starts the practice in the goal's record of today, outside its set", async () => {
+  it("starts the practice in the goal's record of today, outside its block", async () => {
     const { chapters, goal, user } = await setup();
 
     const started = await addAreaPracticeBlock({
@@ -72,8 +72,6 @@ describe(addAreaPracticeBlock, () => {
       localDate: new Date("2026-09-30"),
       userId: user.id,
     });
-
-    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
   });
 
   it("requires a session, the learner's own goal and a known area", async () => {
@@ -256,7 +254,7 @@ describe(addAreaPracticeBlock, () => {
 
   it("opens the area's next lesson when nothing there is studied yet", async () => {
     const user = await userFixture();
-    const { goal, lessons } = await sessionGoalFixture({ lessons: 2, userId: user.id });
+    const { goal, lessons, skills } = await sessionGoalFixture({ lessons: 2, userId: user.id });
     const first = lessons[0]?.id ?? "";
 
     await Promise.all([
@@ -268,7 +266,7 @@ describe(addAreaPracticeBlock, () => {
 
     const result = await addAreaPracticeBlock({
       goalId: goal.id,
-      input: { areaId: "phase:0", timeZone: "UTC" },
+      input: { areaId: `skill:${skills[0]?.id}`, timeZone: "UTC" },
     });
 
     expect(result).toMatchObject({
@@ -279,7 +277,7 @@ describe(addAreaPracticeBlock, () => {
 
   it("says when an area has nothing left to practice or learn", async () => {
     const user = await userFixture();
-    const { chapters, goal, plan } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const { chapters, goal, plan } = await learnerGoalFixture({ rounds: [1], userId: user.id });
     await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
     mockSession(user.id);
 

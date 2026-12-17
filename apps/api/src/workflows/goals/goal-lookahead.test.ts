@@ -2,17 +2,20 @@ import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-c
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { pick, setGoalFixture } from "../../../../../packages/core/src/sets/_test-utils/set-goal";
+import {
+  pathGoalFixture,
+  pick,
+} from "../../../../../packages/core/src/stops/_test-utils/path-goal";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { followPlanStart, startLikelyLessons } from "./goal-lookahead";
 
 /**
- * A guest's goal whose path runs A1, B1, B2, A2: lesson 1 (A1) is finished before any set opens, so
- * the set the goal opens next goes on with A2, which isn't written.
+ * A guest's goal whose path runs A1, A2, B1, B2: lesson 1 (A1) is finished on its own, so the goal
+ * goes on with A2, which isn't written.
  */
 async function guestAfterLessonOne({ written }: { written: boolean }) {
-  const { goal, items, lessons, user } = await setGoalFixture({
+  const { goal, lessons, user } = await pathGoalFixture({
     chapters: [
       { lessons: 2, title: "A" },
       { lessons: 2, title: "B" },
@@ -21,16 +24,6 @@ async function guestAfterLessonOne({ written }: { written: boolean }) {
   });
 
   const [first, next] = [pick(lessons, 0), pick(lessons, 1)];
-
-  for (const [index, position] of [
-    [1, 10],
-    [2, 1],
-    [3, 2],
-    [1, 3],
-  ] as const) {
-    // oxlint-disable-next-line no-await-in-loop -- Each move frees the position the next one takes.
-    await prisma.planItem.update({ data: { position }, where: { id: pick(items, index).id } });
-  }
 
   await Promise.all([
     prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } }),
@@ -55,9 +48,9 @@ async function guestAfterLessonOne({ written }: { written: boolean }) {
       update: { countedAt: new Date() },
       where: { userUsageTarget: { kind: "lessonStart", targetId: first.id, userId: user.id } },
     }),
-    prisma.planItem.update({
+    prisma.planItem.updateMany({
       data: { completedAt: new Date(), status: "done" },
-      where: { id: pick(items, 0).id },
+      where: { lessonId: first.id, plan: { goalId: goal.id } },
     }),
   ]);
 

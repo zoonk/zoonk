@@ -524,7 +524,7 @@ private struct MindMapCreateSection: View {
         words: unfolded.contains(Self.foldedKey)
           ? Text(
             "Show fewer chapters", tableName: "Plan",
-            comment: "Folds a phase's chapters back to the ones around the next")
+            comment: "Folds a stage's chapters back to the ones around the next")
           : Text(
             "\(away.count) chapters with no map", tableName: "MindMaps",
             comment:
@@ -548,11 +548,11 @@ private struct MindMapCreateSection: View {
             } else if unfolded.contains(group.key) {
               Text(
                 "Show fewer chapters", tableName: "Plan",
-                comment: "Folds a phase's chapters back to the ones around the next")
+                comment: "Folds a stage's chapters back to the ones around the next")
             } else {
               Text(
                 "\(group.chapters.count) more chapters", tableName: "Plan",
-                comment: "Shows the phase's chapters left out around the next one")
+                comment: "Shows the stage's chapters left out around the next one")
             }
           }
           .typeStyle(group.name == nil ? .body : .rowTitle)

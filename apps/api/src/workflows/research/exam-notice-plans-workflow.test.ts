@@ -55,10 +55,7 @@ describe(examNoticePlansWorkflow, () => {
 
     const extra = { ...strategy, area: "Strategy", skillId: outside.id, topics: [] };
 
-    const graph = {
-      phases: [{ milestone: null, name: "Exam preparation" }],
-      skills: [finance, extra],
-    };
+    const graph = { skills: [finance, extra] };
 
     const [plan, shared] = await Promise.all([
       planFixture({ goalId: goal.id, graph }),
@@ -104,7 +101,7 @@ describe(examNoticePlansWorkflow, () => {
     const extraSkills = [extra];
 
     await prisma.examSkillGraph.update({
-      data: { graph: { extraSkills, phases: graph.phases, skills: [finance] } },
+      data: { graph: { extraSkills, skills: [finance] } },
       where: { id: shared.id },
     });
 

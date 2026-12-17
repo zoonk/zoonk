@@ -1,9 +1,8 @@
 "use client";
 
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
-import { type LessonLimit, needsAccount, useLiveLimit } from "../_components/help-limit-notice";
+import { type LessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
-import { type NextStopState } from "../_components/stops-line";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
 import { type NextStopLesson, type NextStopView } from "./next-stop-screen";
@@ -31,26 +30,6 @@ function getLimit({
   refused: LessonNotWritten | null;
 }): LessonLimit | null {
   return (refused?.status === "refused" ? refused.limit : null) ?? toLessonLimit(availability);
-}
-
-function getStopState({
-  isReady,
-  locked,
-  shown,
-}: {
-  isReady: boolean;
-  locked: boolean;
-  shown: NextStopLesson;
-}): NextStopState {
-  if (locked) {
-    return "locked";
-  }
-
-  if (isReady) {
-    return "ready";
-  }
-
-  return shown === "failed" ? "failed" : "waiting";
 }
 
 /**
@@ -92,7 +71,6 @@ export function useNextStop({
   const cap = getLimit({ availability, refused });
   const limit = useLiveLimit(cap);
   const isReady = (shown === "ready" || (shown === "notStarted" && cap !== null)) && !limit;
-  const waitsForAccount = limit !== null && needsAccount(limit);
   const failed = shown === "failed" && !limit;
   const written = useWrittenWhileWaiting({ lesson: readiness.lesson, stopId: stop.id });
   const held = Boolean(refused) || Boolean(limit) || failed;
@@ -100,20 +78,5 @@ export function useNextStop({
 
   useVisibleWait({ contentKind: "lesson", enabled: showsWait, goalId, surface: "nextStop", track });
 
-  return {
-    failed,
-    isReady,
-    limit,
-    readiness,
-    refused,
-    shown,
-    showsWait,
-    // An account is a way on, not a lock: the lesson keeps its own mark while it waits for one.
-    state: getStopState({
-      isReady: isReady || waitsForAccount,
-      locked: Boolean(limit) && !waitsForAccount,
-      shown,
-    }),
-    written,
-  };
+  return { failed, isReady, limit, readiness, refused, shown, showsWait, written };
 }

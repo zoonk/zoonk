@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -27,7 +27,8 @@ async function learnerWithGoal({ open = true }: { open?: boolean } = {}) {
     userId: user.id,
   });
 
-  await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+  const plan = await planFixture({ goalId: goal.id });
+  await planItemFixture({ planId: plan.id });
 
   if (!open) {
     const other = await goalFixture({ title: `Open ${randomUUID()}`, userId: user.id });
@@ -42,10 +43,10 @@ async function plannedLearner({ open = true }: { open?: boolean } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Math", "Biology"],
+    rounds: ["Math", "Biology"],
     skills: [
-      { area: "Math", lessons: 2, phase: 0 },
-      { area: "Biology", lessons: 2, phase: 1 },
+      { area: "Math", lessons: 2, round: 0 },
+      { area: "Biology", lessons: 2, round: 1 },
     ],
   });
 
@@ -126,7 +127,7 @@ describe("the learner's data the buddy looks up", () => {
       kind: "learn",
       link: { kind: "page", page: "plan" },
       open: true,
-      plan: { lessonsStudied: 0, lessonsTestedOut: 0, lessonsTotal: 0 },
+      plan: { lessonsStudied: 0, lessonsTestedOut: 0, lessonsTotal: 1 },
       status: "active",
       thisGoal: true,
       title: goal.title,

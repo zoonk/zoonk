@@ -235,7 +235,7 @@ private fun ReadyPlan(
     val farTopics = viewModel(key = "far-topics-${goal.id}") { FarTopicViewModel(app.plans, goal.id) }
     val viewModel = planViewModel(app, goal.id)
 
-    WhileShown(plan.isPhaseBeingWritten) {
+    WhileShown(plan.isStageBeingWritten) {
         while (true) {
             delay(WRITING_REFRESH)
             app.plans.refreshIfChanged(goal.id)

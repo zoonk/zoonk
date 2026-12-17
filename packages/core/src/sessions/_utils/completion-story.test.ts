@@ -20,7 +20,7 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
     userId: user.id,
   });
 
-  await prisma.plan.update({ data: { inputsKey: "path:saved" }, where: { id: plan.id } });
+  await prisma.plan.update({ data: { inputsKey: "stages:saved" }, where: { id: plan.id } });
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
   const completedAt = new Date();
   const block = await studySessionBlockFixture({ sessionId: session.id });
@@ -52,11 +52,13 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
   return { block, completedAt, goal, user };
 }
 
-const FINISHED_SET = {
+const FINISHED_BLOCK = {
   brainPower: 90,
+  chapterId: null,
+  id: "block:1",
+  kind: "block",
   lessonsDone: 2,
   nextKind: null,
-  setId: crypto.randomUUID(),
   stops: [
     { kind: "lesson", status: "done" },
     { kind: "lesson", status: "known" },
@@ -64,13 +66,13 @@ const FINISHED_SET = {
     { kind: "practice", status: "skipped" },
   ],
   title: "Inside the atom",
-} satisfies StoryFacts["finishedSet"];
+} satisfies StoryFacts["finishedBlock"];
 
-describe("a finish that ends its set and its goal", () => {
-  it("plays the finished set and the next level after an award carried from earlier", async () => {
+describe("a finish that ends its block and its goal", () => {
+  it("plays the finished block and the next level after an award carried from earlier", async () => {
     const { block, completedAt, goal, user } = await finishedBlock((goalId) => ({
+      finishedBlock: FINISHED_BLOCK,
       finishedGoalId: goalId,
-      finishedSet: FINISHED_SET,
     }));
 
     await milestoneFixture({
@@ -96,7 +98,7 @@ describe("a finish that ends its set and its goal", () => {
     expect(beats).toMatchObject([
       { kind: "done" },
       { carried: true, key: "yellow", kind: "milestone" },
-      { ...FINISHED_SET, kind: "setDone" },
+      FINISHED_BLOCK,
       { kind: "nextLevel", offer: { goalId: goal.id, kind: "level", level: "beginner" } },
     ]);
 

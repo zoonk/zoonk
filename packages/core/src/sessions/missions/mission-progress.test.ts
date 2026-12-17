@@ -66,8 +66,8 @@ describe("progress of missions done outside the day's blocks", () => {
     const user = await userFixture();
 
     const [mine, other] = await Promise.all([
-      learnerGoalFixture({ phases: [1], userId: user.id }),
-      learnerGoalFixture({ phases: [1], userId: user.id }),
+      learnerGoalFixture({ rounds: [1], userId: user.id }),
+      learnerGoalFixture({ rounds: [1], userId: user.id }),
     ]);
 
     const missions = {

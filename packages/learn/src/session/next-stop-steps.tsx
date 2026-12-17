@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
+import { type LearnKind } from "../_components/kind-tile";
 import { type PhaseStatus, getPhaseProgress } from "../generation/_utils/phase-progress";
 import {
   type GenerationKind,
@@ -24,6 +26,19 @@ export type StopWritingKind =
   | Extract<GenerationKind, "challengeQuestions" | "mockPaper">
   | "writingPrompt";
 
+/** A practice and a test wait for questions as a fight does, each under its own name. */
+function useQuestionsName() {
+  const t = useExtracted();
+
+  return (stopKind: LearnKind): string => {
+    if (stopKind === "practice") {
+      return t("Writing your practice");
+    }
+
+    return stopKind === "test" ? t("Writing your test") : t("Writing your challenge");
+  };
+}
+
 /**
  * The next stop being written, as one line under its title: a dot for each of the run's real steps
  * and the name of the one it's on.
@@ -31,17 +46,21 @@ export type StopWritingKind =
 export function WritingSteps({
   kind,
   run,
+  stopKind,
 }: {
   kind: LessonKind | StopWritingKind;
   run: GenerationRun;
+  stopKind: LearnKind;
 }) {
   const copy = useGenerationCopy(kind);
+  const questionsName = useQuestionsName();
+  const name = kind === "challengeQuestions" ? questionsName(stopKind) : copy.name;
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run });
   const step = getActiveStepLabel({ copy: copy.phases, progress, run });
 
   return (
-    <div className="flex min-h-6 items-center gap-4" data-slot="writing-steps">
-      <ol aria-label={copy.name} className="flex shrink-0 items-center gap-2.5 px-0.5">
+    <div className="flex min-h-6 items-center justify-center gap-4" data-slot="writing-steps">
+      <ol aria-label={name} className="flex shrink-0 items-center gap-2.5 px-0.5">
         {progress.phases.map((phase) => (
           <li
             className={cn(
@@ -62,7 +81,7 @@ export function WritingSteps({
         aria-live="polite"
         className="text-muted-foreground min-w-0 text-base leading-6 lg:text-xl"
       >
-        {step ?? copy.name}
+        {step ?? name}
       </p>
     </div>
   );

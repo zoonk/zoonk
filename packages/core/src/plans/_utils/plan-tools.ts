@@ -17,7 +17,7 @@ import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type PlanToolView } from "../plan-view-contract";
 import { type PlanReadItem } from "./plan-read-projection";
 
-type ToolItem = Pick<PlanReadItem, "chapterId" | "phase" | "status">;
+type ToolItem = Pick<PlanReadItem, "chapterId" | "stage" | "status">;
 
 export type PlanTool = {
   chapterIds: string[];
@@ -31,17 +31,16 @@ export type PlanTool = {
 const LEFT_OUT: ReadonlySet<PlanItemStatus> = new Set(["skipped", "testedOut"]);
 
 function getPlanChapters(items: readonly ToolItem[]) {
-  const phaseByChapter = items
-    .filter((item) => !LEFT_OUT.has(item.status))
-    .reduce(
-      (phases, item) =>
-        item.chapterId && !phases.has(item.chapterId)
-          ? phases.set(item.chapterId, item.phase)
-          : phases,
-      new Map<string, number>(),
-    );
+  const current = items.find((item) => item.status === "todo")?.stage ?? null;
+  const end = items.findLastIndex((item) => item.stage === current);
 
-  return { chapterIds: [...phaseByChapter.keys()], phaseByChapter };
+  const listChapters = (rows: readonly ToolItem[]) =>
+    rows.flatMap((item) => (item.chapterId && !LEFT_OUT.has(item.status) ? [item.chapterId] : []));
+
+  const near = new Set(listChapters(items.slice(0, end + 1)));
+  const chapterIds = [...new Set(listChapters(items))];
+
+  return { chapterIds, later: new Set(chapterIds.filter((id) => !near.has(id))) };
 }
 
 export function usesTools({
@@ -81,12 +80,10 @@ export async function goalUsesTools(
 
 export async function loadPlanTools({
   blueprint,
-  currentPhase,
   goal,
   items,
 }: {
   blueprint?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null;
-  currentPhase: number | null;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   items: readonly ToolItem[];
 }): Promise<PlanTool[]> {
@@ -94,7 +91,7 @@ export async function loadPlanTools({
     return [];
   }
 
-  const { chapterIds, phaseByChapter } = getPlanChapters(items);
+  const { chapterIds, later } = getPlanChapters(items);
 
   const chapters = await prisma.chapter.findMany({
     select: { id: true, ownerId: true, tools: true },
@@ -122,7 +119,7 @@ export async function loadPlanTools({
       essential: own.some((use) => use.tool.essential),
       isPrivate: own.every((use) => use.isPrivate),
       key,
-      later: own.every((use) => (phaseByChapter.get(use.chapterId) ?? 0) > (currentPhase ?? 0)),
+      later: own.every((use) => later.has(use.chapterId)),
       name: own[0]?.tool.name ?? key,
     };
   });

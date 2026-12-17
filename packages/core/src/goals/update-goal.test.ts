@@ -108,7 +108,7 @@ describe(updatePathGoal, () => {
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
-    expect(saved.inputsKey).toMatch(/^path:/u);
+    expect(saved.inputsKey).toMatch(/^stages:/u);
 
     await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
       timezone: "Pacific/Kiritimati",

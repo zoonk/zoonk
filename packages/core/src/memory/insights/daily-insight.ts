@@ -26,12 +26,12 @@ export type InsightDay = {
   date: string;
   endedAt: string;
   goalId: string;
-  setId?: string;
+  itemId?: string;
   timeZone: string;
   userId: string;
 };
 
-export type InsightClaim = { goalId: string; id: string; setId?: string };
+export type InsightClaim = { goalId: string; id: string; itemId?: string };
 
 export type WrittenInsight = { provenance: InsightProvenance; tip: InsightTip | null };
 
@@ -40,16 +40,16 @@ function hashInput(input: unknown): string {
 }
 
 /** Provenance marks a finished check, including one that found nothing worth saying. */
-function toOpenClaim(row: MemoryInsight, setId?: string): InsightClaim | null {
-  const savedSetId = isJsonObject(row.payload) ? row.payload.setId : undefined;
+function toOpenClaim(row: MemoryInsight, itemId?: string): InsightClaim | null {
+  const savedItemId = isJsonObject(row.payload) ? row.payload.itemId : undefined;
 
-  return row.generatedAt === null && row.goalId && savedSetId === setId
-    ? { goalId: row.goalId, id: row.id, ...(setId && { setId }) }
+  return row.generatedAt === null && row.goalId && savedItemId === itemId
+    ? { goalId: row.goalId, id: row.id, ...(itemId && { itemId }) }
     : null;
 }
 
-function loadActivity({ endedAt, goalId, setId, timeZone, userId }: Omit<InsightDay, "date">) {
-  return loadGoalActivity({ goalId, now: new Date(endedAt), setId, timeZone, userId });
+function loadActivity({ endedAt, goalId, itemId, timeZone, userId }: Omit<InsightDay, "date">) {
+  return loadGoalActivity({ goalId, itemId, now: new Date(endedAt), timeZone, userId });
 }
 
 async function loadCoachContext({ activity, userId }: { activity: GoalActivity; userId: string }) {
@@ -69,12 +69,12 @@ async function loadCoachContext({ activity, userId }: { activity: GoalActivity; 
 async function claimNewDay({
   activity,
   localDate,
-  setId,
+  itemId,
   userId,
 }: {
   activity: GoalActivity;
   localDate: Date;
-  setId?: string;
+  itemId?: string;
   userId: string;
 }): Promise<InsightClaim | null> {
   const context = await loadCoachContext({ activity, userId });
@@ -94,7 +94,7 @@ async function claimNewDay({
         goalId: activity.goal.id,
         inputHash,
         localDate,
-        ...(setId && { payload: { setId } }),
+        ...(itemId && { payload: { itemId } }),
         userId,
       },
     }),
@@ -108,7 +108,7 @@ async function claimNewDay({
     throw claim.error;
   }
 
-  return { goalId: activity.goal.id, id: claim.data.id, ...(setId && { setId }) };
+  return { goalId: activity.goal.id, id: claim.data.id, ...(itemId && { itemId }) };
 }
 
 /**
@@ -116,7 +116,7 @@ async function claimNewDay({
  * never finished is resumed with its own goal. Null when there is nothing to check.
  */
 export async function claimDailyInsight(day: InsightDay): Promise<InsightClaim | null> {
-  const { date, setId, userId } = day;
+  const { date, itemId, userId } = day;
   const localDate = parseLocalDate(date);
 
   const [enabled, claimed] = await Promise.all([
@@ -129,16 +129,16 @@ export async function claimDailyInsight(day: InsightDay): Promise<InsightClaim |
   }
 
   if (claimed) {
-    return toOpenClaim(claimed, setId);
+    return toOpenClaim(claimed, itemId);
   }
 
   const activity = await loadActivity(day);
 
-  if (!activity || !hasEnoughActivity(activity.signals, setId)) {
+  if (!activity || !hasEnoughActivity(activity.signals, itemId)) {
     return null;
   }
 
-  return claimNewDay({ activity, localDate, setId, userId });
+  return claimNewDay({ activity, itemId, localDate, userId });
 }
 
 /** The model call; it saves nothing, so a failure throws and its step retries. */
@@ -147,13 +147,13 @@ export async function writeDailyInsight({
   endedAt,
   timeZone,
   userId,
-}: Omit<InsightDay, "date" | "goalId" | "setId"> & {
+}: Omit<InsightDay, "date" | "goalId" | "itemId"> & {
   claim: InsightClaim;
 }): Promise<WrittenInsight | null> {
   const activity = await loadActivity({
     endedAt,
     goalId: claim.goalId,
-    setId: claim.setId,
+    itemId: claim.itemId,
     timeZone,
     userId,
   });

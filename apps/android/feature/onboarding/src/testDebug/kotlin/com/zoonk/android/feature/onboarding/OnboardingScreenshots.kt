@@ -1194,10 +1194,7 @@ class OnboardingScreenshots {
                             shownPlan =
                                 planOf(
                                     targetDate = null,
-                                    phases =
-                                        listOf(
-                                            phaseOf(0, "learn", "current", chapters),
-                                        ),
+                                    stages = listOf(stageOf(1, "current", chapters)),
                                 )
                         },
                     )
@@ -1524,7 +1521,7 @@ class OnboardingScreenshots {
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
             goal: com.zoonk.api.models.PathGoal = examGoal(),
             buddy: BuddyLook? = BuddyLook(),
-            next: String? = "first-set",
+            next: String? = "first-block",
         ) {
             val store = rememberStore(FakeOnboardingApi())
             val stops = next?.let { rememberStops(it) }

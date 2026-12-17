@@ -3,6 +3,7 @@ import { type Task } from "@/lib/types";
 import { generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { SKILL_GRAPH_CRITERIA } from "./criteria";
 import { type SkillGraphCase, toLibraryLookup } from "./library-cases";
+import { repairSurveyNotice } from "./notice-cases";
 import { type SkillGraphOutput, checkSkillGraphOutput, scoreSkillGraph } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -10,7 +11,7 @@ import { TEST_CASES } from "./test-cases";
  * As in production, a shared exam graph lists every course other exams use, its library's too, and
  * one with a notice writes its frame first even when that list is empty.
  */
-async function generate({ library, libraryCourses, ...params }: SkillGraphCase) {
+async function generate({ library, libraryCourses, repairSurvey, ...params }: SkillGraphCase) {
   const listed = [
     ...(libraryCourses ?? []),
     ...(library ?? []).map((course) => ({
@@ -23,20 +24,24 @@ async function generate({ library, libraryCourses, ...params }: SkillGraphCase) 
   const framed = shared && params.examBlueprint !== undefined;
   const findLibrarySkills = framed ? toLibraryLookup(library ?? []) : undefined;
 
-  const { repaired, ...result } = await generateSkillGraph({
-    ...params,
-    findLibrarySkills,
-    libraryCourses: listed,
-  });
+  const result =
+    repairSurvey && params.examBlueprint
+      ? await repairSurveyNotice({ outline: params.examBlueprint, params })
+      : await generateSkillGraph({ ...params, findLibrarySkills, libraryCourses: listed });
 
-  return { ...result, data: { ...result.data, repaired } };
+  const { phases: _phases, ...data } = result.data;
+
+  return {
+    ...result,
+    data: { ...data, ...("repaired" in result && { repaired: result.repaired }) },
+  };
 }
 
 export const skillGraphTask: Task<SkillGraphCase, SkillGraphOutput> = {
   codeChecks: checkSkillGraphOutput,
   criteria: SKILL_GRAPH_CRITERIA,
   description:
-    "Turn a goal into a skill graph: skills with prerequisites, the courses that teach them and phases sized in hours",
+    "Map a goal to courses and skills ordered by round and prerequisite, with lesson estimates",
   generate,
   id: "skill-graph",
   name: "Skill graph",

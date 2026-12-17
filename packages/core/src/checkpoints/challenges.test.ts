@@ -3,14 +3,12 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { type SavedItemFacts } from "../plans/_utils/selected-item-contract";
 import {
   SESSION_NOW,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
-import { getCheckpointMinutes } from "./checkpoint-minutes";
 import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
@@ -19,7 +17,7 @@ async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
   const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
   const [first, second, third] = fixture.planItems;
 
-  await prisma.planItem.update({ data: { phase: 1, position: 5 }, where: { id: third?.id } });
+  await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } });
 
   await prisma.planItem.updateMany({
     data: { status: "done" },
@@ -27,24 +25,7 @@ async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
   });
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
-  const minutes = getCheckpointMinutes(10);
-  const skillIds = fixture.skills.slice(0, 2).map((skill) => skill.id);
-
-  const facts: SavedItemFacts = {
-    boss: {
-      kind: "text",
-      minutes,
-      questions: 10,
-      testedKeys: [],
-      testedSkillIds: skillIds,
-      waiting: false,
-    },
-  };
-
-  await Promise.all([
-    prisma.planItem.update({ data: { facts }, where: { id: boss.id } }),
-    prisma.plan.update({ data: { inputsKey: "path:test" }, where: { id: fixture.plan.id } }),
-  ]);
+  await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
 
   mockSession(user.id);
 
@@ -61,7 +42,7 @@ async function challengeOf(planItemId: string) {
   return result.challenge;
 }
 
-describe("a phase checkpoint's challenge", () => {
+describe("a stage's fight", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
@@ -75,8 +56,8 @@ describe("a phase checkpoint's challenge", () => {
     const { boss, skills } = await bossSetup({ itemsPerSkill: 1 });
 
     await expect(challengeOf(boss.id)).resolves.toMatchObject({
-      passMark: 7,
-      questions: 10,
+      passMark: 5,
+      questions: 7,
       status: "ready",
     });
 

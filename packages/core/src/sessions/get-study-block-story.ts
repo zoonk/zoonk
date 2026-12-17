@@ -5,10 +5,9 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { withLiveAwards } from "./_utils/completion-story";
 import { findLessonFinish } from "./_utils/lesson-block";
-import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
+import { getNetScore } from "./_utils/net-score";
 import { getBlockAnswers, loadSessionAnswers } from "./_utils/session-answers";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { readBlockPayload } from "./block-payload";
@@ -29,7 +28,6 @@ async function readLegacyStory({
     });
 
     return basicStory({
-      chapter: run ? await readFinishedChapter(run.contentIds) : null,
       completionId: block.id,
       opening: doneBeat({
         brainPower: block.brainPower,
@@ -48,12 +46,7 @@ async function readLegacyStory({
   });
 
   const answers = getBlockAnswers({ answers: sessionAnswers, block });
-  const netItemIds = getNetScoredItemIds([block]);
-
-  const netScore =
-    netItemIds.length > 0
-      ? await getNetScore({ itemIds: netItemIds, sessionId: session.id, userId })
-      : null;
+  const netScore = await getNetScore({ answers, block, userId });
 
   return basicStory({
     completionId: block.id,

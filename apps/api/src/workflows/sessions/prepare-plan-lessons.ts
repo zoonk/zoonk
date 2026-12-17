@@ -13,7 +13,6 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { requestGuestLessonStep } from "./steps/preparation-decision-step";
 import {
   createSessionGenerationManifestStep,
-  ensureOpenSetStep,
   listGoalPreparationStep,
 } from "./steps/session-preparation-steps";
 
@@ -207,8 +206,6 @@ export async function outlineAndReselect({
   // A later course or personalization can outlive the outline the learner is waiting for.
   handoff?.dispose();
   await startAll(waiting.map((runId) => waitForOutline(runId)));
-
-  await ensureOpenSetStep({ goalId: input.goalId, userId: input.userId });
 
   return retryPlanConflicts(startLessonWork, { analytics, input, previous: preparation });
 }

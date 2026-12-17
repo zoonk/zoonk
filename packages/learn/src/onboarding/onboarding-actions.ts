@@ -9,7 +9,7 @@ import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/materia
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { type GoalNext } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   type OnboardingAnswerInput,
@@ -189,9 +189,7 @@ export type InitialTest =
 export type RevealedPlan = {
   /** What Start opens: the first set. Null when it can't be read. */
   next: GoalNext | null;
-  plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "phases" | "ready">;
-  /** An exam's subjects with their topics; null for a goal drawn by its phases. */
-  subjects: { key: string; kind: "topics" | "chapters"; name: string; names: string[] }[] | null;
+  plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "ready" | "stages">;
 };
 
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
@@ -235,11 +233,7 @@ export type OnboardingRoutes = {
 };
 
 /** Starts a stop and opens it. False only for a failure to show. */
-export type OpenStop = (input: {
-  goalId: string;
-  setId: string;
-  stopKey: string;
-}) => Promise<boolean>;
+export type OpenStop = (input: { goalId: string; stopKey: string }) => Promise<boolean>;
 
 export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
 

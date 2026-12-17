@@ -27,12 +27,11 @@ export async function waitingGoal(...skills: Skill[]) {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Phase" }],
       skills: skills.map((skill) => ({
         area: "Physics",
         lessons: 2,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

@@ -16,9 +16,9 @@ class GoalNextCompatibilityTest {
         val fixtures = File(System.getProperty("zoonk.goalNextFixtures").orEmpty())
         ApiJson.parseToJsonElement(fixtures.readText()).jsonObject.forEach { (name, response) ->
             when (val next = ApiJson.decodeFromJsonElement<GoalNext>(response)) {
-                is GoalNext.GoalNextSetValue -> {
+                is GoalNext.GoalNextStudyValue -> {
                     val keys =
-                        next.value.set.stops
+                        next.value.block.stops
                             .map { it.key } + listOfNotNull(next.value.review?.key, next.value.datedMock?.key)
                     assertTrue(name, next.value.nextKey in keys)
                 }
@@ -28,7 +28,7 @@ class GoalNextCompatibilityTest {
                 }
 
                 is GoalNext.GoalNextFinishedValue -> {
-                    assertEquals(name, name == "finished", next.value.offer == null)
+                    assertEquals(name, name in setOf("finished", "finished-fights-left", "dated-mock-finished"), next.value.offer == null)
                     assertTrue(name, next.value.offer !is NextLevelOffer.NextLevelOfferUnknownValue)
                 }
 

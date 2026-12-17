@@ -81,7 +81,7 @@ internal sealed interface PairDoor {
 internal val CollectionGlasses.door: PairDoor?
     get() =
         when (val to = opens) {
-            is CollectionOpens.CollectionOpensStopValue -> PairDoor.Stop(StopRef(to.value.goalId, to.value.setId, to.value.stopKey))
+            is CollectionOpens.CollectionOpensStopValue -> PairDoor.Stop(StopRef(to.value.goalId, to.value.stopKey))
             is CollectionOpens.CollectionOpensCallValue -> PairDoor.Page(AppRoute.LanguageUnit(to.value.chapterId.toString()))
             is CollectionOpens.CollectionOpensBuddyValue -> PairDoor.Page(AppRoute.Buddy())
             is CollectionOpens.CollectionOpensExamSpeakingValue -> PairDoor.Page(AppRoute.Exam(speaking = true))

@@ -50,8 +50,6 @@ export type {
   StaffJobItemStatus,
   StaffJobKind,
   Goal,
-  GoalSet,
-  GoalSetStop,
   GoalSource,
   InstrumentWaitlistEntry,
   Item,

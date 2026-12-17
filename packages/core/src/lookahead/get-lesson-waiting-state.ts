@@ -14,7 +14,7 @@ type ReadyAlternative =
   | { dueSkills: number; kind: "review" };
 
 type LessonWaitingState = {
-  /** A challenge's run reports its own steps, so its wait shows the challenge's phases. */
+  /** A challenge's run reports its own steps, so its wait shows those. */
   kind: "challenge" | "lesson";
   status: LessonGenerationState["status"];
   /** The run writing the lesson: stream `/v1/generations/{generationId}/events` for live progress. */

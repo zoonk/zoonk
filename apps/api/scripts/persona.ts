@@ -189,7 +189,6 @@ async function describePersona({
       "lesson-writing": "learn",
       "mock-answered": "mock",
       "mock-in-progress": "mock",
-      "mock-ready": "challenge",
       "plan-building": "start",
     }[opening.kind];
 

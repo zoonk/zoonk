@@ -27,9 +27,9 @@ const DONT_KNOW = { dontKnow: true } as const;
 /** The right option, wherever placement shows it. */
 const RIGHT = "right" as const;
 
-async function setup(phases = [3, 2]) {
+async function setup(rounds = [3, 2]) {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ phases, userId: user.id });
+  const fixture = await learnerGoalFixture({ rounds, userId: user.id });
   mockSession(user.id);
 
   return { ...fixture, user };
@@ -41,7 +41,7 @@ type PlanSkill = {
   area: string | null;
   band?: "beginner" | "intermediate" | "overview";
   builds: number | null;
-  phase?: number;
+  round?: number;
 };
 
 async function graphGoalFixture({
@@ -67,15 +67,11 @@ async function graphGoalFixture({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [
-        { milestone: null, name: "Phase 1" },
-        { milestone: null, name: "Phase 2" },
-      ],
       skills: skills.map((skill, index) => ({
         area: planSkills[index]?.area ?? null,
         lessons: 1,
         name: skill.name,
-        phase: planSkills[index]?.phase ?? 0,
+        round: planSkills[index]?.round ?? 0,
         skillId: skill.id,
         weight: null,
       })),
@@ -106,7 +102,7 @@ async function graphGoalFixture({
     ),
     Promise.all(
       (inPlan ?? planSkills.map((_, index) => index)).map((index, position) =>
-        planItemFixture({ phase: 0, planId: plan.id, position, skillId: skillAt(index) }),
+        planItemFixture({ planId: plan.id, position, skillId: skillAt(index), stage: 1 }),
       ),
     ),
   ]);
@@ -381,7 +377,7 @@ describe(finishGoalPlacement, () => {
     });
   });
 
-  it("starts every phase at its beginning from scratch and changes nothing", async () => {
+  it("starts every area at its beginning from scratch and changes nothing", async () => {
     const { goal, plan, planItems, skills, user } = await setup();
 
     await prisma.lesson.deleteMany({
@@ -405,10 +401,6 @@ describe(finishGoalPlacement, () => {
       focusTest: null,
       knownSkillIds: [],
       lessonsSkipped: 0,
-      phases: [
-        { confident: true, phase: 0, startSkillId: skills[0]?.id },
-        { confident: true, phase: 1, startSkillId: skills[3]?.id },
-      ],
       testedOutPlanItemIds: [],
     });
 

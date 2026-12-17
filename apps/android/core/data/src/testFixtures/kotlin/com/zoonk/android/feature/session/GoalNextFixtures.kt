@@ -22,7 +22,7 @@ fun goalNextJson(name: String): JsonObject = scenarios("zoonk.goalNextFixtures")
 /** Core's `goal-next.json` scenario [name], as the app reads it. */
 fun goalNext(name: String): GoalNext = ApiJson.decodeFromJsonElement(goalNextJson(name))
 
-fun onSet(name: String): GoalNextView.OnSet = goalNext(name).toView() as GoalNextView.OnSet
+fun studyNext(name: String): GoalNextView.Study = goalNext(name).toView() as GoalNextView.Study
 
 /** Core's `today.json` scenario [name] with [overrides] on top. */
 fun todayResponse(

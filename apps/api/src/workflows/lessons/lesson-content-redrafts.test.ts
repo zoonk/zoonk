@@ -128,13 +128,13 @@ describe("lesson content redrafts", () => {
 
     const [stored, planItem] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      prisma.planItem.findUnique({ where: { id: item.id } }),
     ]);
 
     expect(stored.contentStatus).toBe("failed");
     expect(stored.setAsideAt).toBeInstanceOf(Date);
     expect(stored.heldBackDrafts).toHaveLength(3);
-    expect(planItem.status).toBe("skipped");
+    expect(planItem).toBeNull();
 
     expect(getStreamedEvents().at(-1)).toMatchObject({ status: "error", step: "workflowError" });
   });
@@ -154,12 +154,12 @@ describe("lesson content redrafts", () => {
 
     const [stored, planItem] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      prisma.planItem.findUnique({ where: { id: item.id } }),
     ]);
 
     expect(stored.setAsideAt).toBeInstanceOf(Date);
     expect(stored.heldBackDrafts).toHaveLength(1);
-    expect(planItem.status).toBe("skipped");
+    expect(planItem).toBeNull();
   });
 
   it("finishes the drafts an earlier run left: a lesson held back once gets two more", async () => {

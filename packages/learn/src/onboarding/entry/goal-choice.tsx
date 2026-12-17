@@ -22,8 +22,8 @@ import {
 } from "../onboarding-frame";
 import { type UnderstandingDraft } from "../understood/understanding-draft";
 import { useCardLimit } from "../understood/understood-limit";
+import { GoalActions, GoalErrorMessage } from "./goal-error";
 import { GoalLimitBar } from "./goal-limit-notice";
-import { GoalActions, GoalErrorMessage } from "./goal-outcomes";
 
 const CARD_CLASS = cn(
   SURFACE_CLASS,

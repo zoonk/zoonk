@@ -4,6 +4,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
+import { waitForFullPrefetch } from "./full-prefetch";
 import { type StreamEvent, followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import {
@@ -17,22 +18,24 @@ import {
 } from "./study-flow";
 import { createStudySet, findTodayStart, seedPracticeStop } from "./study-set";
 
-function todayMeter(page: Page, name: string) {
-  return page.getByRole("region", { name }).getByRole("img", { name: /of \d+ done/u });
+function stageHeading(page: Page, lessonsDone: number) {
+  return page.getByRole("heading", { name: `Stage 1, ${lessonsDone} of 9 lessons` });
 }
 
-test.describe("A set of lessons", () => {
-  test("starts and resumes a lesson from Today, then finishing the three opens the next set", async ({
+test.describe("A block of lessons", () => {
+  test("starts and resumes a lesson from Today, then its practice closes the block and opens the next one", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
+    const prefetched = waitForFullPrefetch(page, `/learn/${lesson.id}`);
     await page.goto("/today");
 
-    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("0 of 3 done");
+    await expect(stageHeading(page, 0)).toBeVisible();
 
+    // React marks the link before the screen's Enter shortcut is listening.
+    await prefetched;
     const started = waitForLessonStart(page, lesson.id);
-    await expectHydrated(findTodayStart(page));
     await page.keyboard.press("Enter");
 
     await expect(page.getByText(LESSON_QUESTION)).toBeVisible();
@@ -49,9 +52,12 @@ test.describe("A set of lessons", () => {
     await playStudyLesson(page);
 
     await goOnTo(page, "Finding the new price");
+
+    await expect(storyTitle(page, "Finding the new price")).toBeFocused();
+
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("1 of 3 done");
+    await expect(stageHeading(page, 1)).toBeVisible();
 
     await findTodayStart(page).click();
     await playStudyLesson(page);
@@ -60,13 +66,22 @@ test.describe("A set of lessons", () => {
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await playStudyLesson(page);
     await goOnTo(page, "Percentages");
+    const practice = page.getByRole("button", { name: "More options for Practice" });
 
+    await expect(practice).toBeVisible();
+
+    await page.reload();
+    await practice.click();
+    await page.getByRole("menuitem", { name: "Skip this practice" }).click();
+
+    await expect(storyTitle(page, "Percentages")).toBeVisible();
     await expect(page.getByRole("img", { name: "3 of 3 done" })).toBeVisible();
 
     await goOnTo(page, "Reading a ratio");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(todayMeter(page, "Ratios")).toHaveAccessibleName("0 of 4 done");
+    await expect(stageHeading(page, 3)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ratios" })).toBeVisible();
     await expect(page.getByRole("link", { exact: true, name: "Reading a ratio" })).toBeVisible();
   });
 
@@ -76,7 +91,7 @@ test.describe("A set of lessons", () => {
     const page = await openAs(browser, user);
     await page.goto("/session");
 
-    await expect(storyTitle(page, "Practice")).toBeVisible();
+    await expect(storyTitle(page, "Ratios")).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await page.waitForURL((url) => url.searchParams.has("block"));
@@ -91,11 +106,28 @@ test.describe("A set of lessons", () => {
 
     expect(itemIds.length).toBeGreaterThan(0);
 
-    await Promise.all(
-      itemIds.map((itemId) =>
-        attemptFixture({ itemId, studySessionId: block.sessionId, userId: user.id }),
-      ),
+    const answers = await Promise.all(
+      itemIds.map(async (itemId) => {
+        const attempt = await attemptFixture({
+          itemId,
+          studySessionId: block.sessionId,
+          userId: user.id,
+        });
+
+        return { attemptId: attempt.id, itemId };
+      }),
     );
+
+    // A block's closing practice counts only the answers it recorded.
+    await prisma.studySessionBlock.update({
+      data: {
+        payload: {
+          ...(isJsonObject(block.payload) ? block.payload : {}),
+          checkpointAnswers: answers,
+        },
+      },
+      where: { id: block.id },
+    });
 
     await page.reload();
     const finish = page.getByRole("button", { exact: true, name: "Finish" });
@@ -118,7 +150,62 @@ test.describe("A set of lessons", () => {
     await goOnTo(page, "Finding the average");
   });
 
-  test("a tap on a stop another device already skipped draws what's next", async ({ browser }) => {
+  test("Undo brings a skipped lesson back to the path", async ({ browser }) => {
+    const { goal, lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+
+    await page.getByRole("button", { name: `More options for ${lesson.title}` }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
+
+    await expect(storyTitle(page, "Finding the new price")).toBeVisible();
+
+    const status = () =>
+      prisma.planItem
+        .findFirstOrThrow({ where: { lessonId: lesson.id, plan: { goalId: goal.id } } })
+        .then((item) => item.status);
+
+    await expect.poll(status).toBe("skipped");
+
+    await page.getByRole("button", { exact: true, name: "Undo" }).click();
+
+    await expect.poll(status).toBe("todo");
+
+    await page.goto("/today");
+
+    await expect(stageHeading(page, 0)).toBeVisible();
+    await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+
+    await page.context().close();
+  });
+
+  test("Add back on the Plan returns a skipped lesson to its stage at once", async ({
+    browser,
+  }) => {
+    const { lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+
+    await page.getByRole("button", { name: `More options for ${lesson.title}` }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
+
+    await expect(storyTitle(page, "Finding the new price")).toBeVisible();
+
+    await page.goto("/plan");
+    const skipped = page.getByRole("region", { name: "Skipped" });
+    await skipped.getByRole("button", { name: /Skipped/u }).click();
+    await skipped.getByRole("button", { name: "Add back" }).click();
+
+    await expect(skipped).toHaveCount(0);
+
+    await expect(
+      page.getByRole("link", { name: /Percentages 0 of 3 lessons done/u }),
+    ).toBeVisible();
+  });
+
+  test("a tap on a lesson another device already skipped opens the lesson that was tapped", async ({
+    browser,
+  }) => {
     const { user } = await createStudySet();
     const [page, other] = await Promise.all([openAs(browser, user), openAs(browser, user)]);
     await Promise.all([page.goto("/session"), other.goto("/session")]);
@@ -132,7 +219,8 @@ test.describe("A set of lessons", () => {
 
     await other.getByRole("button", { exact: true, name: "Start" }).click();
 
-    await expect(storyTitle(other, "Finding the new price")).toBeVisible();
+    await expect(other.getByRole("main", { name: "Lesson content" })).toBeVisible();
+    await expect(storyTitle(other, "Discounts in your head")).toBeVisible();
   });
 });
 
@@ -166,7 +254,7 @@ test.describe("A lesson that isn't written yet", () => {
     await page.reload();
 
     await expect(writing).toBeVisible();
-    await expect(start).toHaveCount(0);
+    await expect(start).toBeDisabled();
     expect(await readRunId(lesson.id)).toBe(runId);
 
     await page.context().close();

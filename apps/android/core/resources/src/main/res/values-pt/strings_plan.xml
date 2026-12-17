@@ -6,6 +6,7 @@
   "plan_activity_speaking": "eb37c324f3f479d98dae60655f965699c0ff90cbd897f1371b2b1e7f3aac346a",
   "plan_activity_vocabulary": "0a011e817bce86287f52100fd05285391980aa9db5c2a5836db69d383e90f442",
   "plan_activity_writing": "36532204a4676e38399c62503f0142c028948eeb99af1eaef5b1aadffff1be4d",
+  "plan_add_back": "f2422d7ad9bc94f4395fc6f4a2a0344e93405d010882ba9782ea38f51205fa82",
   "plan_add_exam_date": "beea4e9df1ba1e39b7505770956638dd829d92a88ea521815e36985dc7dad2c4",
   "plan_add_lessons": "d0f374aa193a388eda8a4cb47e4e7351342f6e0adf751f7c9248fd888318c04d",
   "plan_adjust_plan": "dac44c472fb5b88c940b8a8d6840e7b2b71b21e6224b503e4d36923f5b5fdf9f",
@@ -34,7 +35,7 @@
   "plan_ask_lessons_professionals": "63936706316899901d0cc55cab0a21f4d8aa9fb8ef184eaa7219b0002ebd956a",
   "plan_ask_mock_dates": "0687e4b7fe2f113e1f1dbd51a0d6f3dc87acfe0dbf9928b6c0131c50f37ac1a2",
   "plan_ask_mock_off": "8c2dbc43133a2c0cb4827e185e79f0bce5a214027ef722c0459bd7d11d95d7fe",
-  "plan_ask_mock_usual": "0c9120d1fb9c84c32642fff13356e454e9ad88dc89efe24792263c4c4759af8d",
+  "plan_ask_mock_usual": "a71fd6d30b1ab5c5d64171dee25ff9ff872e9a822c811bff19e08a661d9d2119",
   "plan_ask_mock_weekly": "eb8935d55654ea53a69c29529a8fa4840845e0bfd326d4d0d678f73bfa5adb2f",
   "plan_ask_practice_less": "619e6867a2c25b84d7467df83ce73532ec67ce7efb93adf0abb31a057f78dc31",
   "plan_ask_practice_less_until": "789036accd90ac0977ab11fe4bb05a83a62bdd2d8d11dd4e729b86114b836c2a",
@@ -72,7 +73,6 @@
   "plan_cadence_lessons": "04ebaae246e6d22b5b9a2d30d195eeeb3e0d703293765105a88a5b1ebba2817d",
   "plan_cadence_lessons_recommended": "82fb306e1909acd0805e4cf92bdb122abd9065a1236fbd37d7b8d7d5209c6461",
   "plan_cancel": "3204f6dc1e721d751ec9f07cd67190a0459f04f34f1417d39ae67bb6b37bff1c",
-  "plan_challenge_won": "ce8e7a9c9b1ef5599dab5c902d487bb648bf05880ec3d36eabd7b4441a37b377",
   "plan_change_activities_back": "b9ee91d6cf25108a2af31b231fbf2663c94caf4d27db895cc18c14767c4ab43b",
   "plan_change_activities_left_out": "78f5df617c04fbeda53bd0a52f7c44ced4b4a1546c1d065b25f55b97250c282b",
   "plan_change_after_official_date": "a5d52c0084de242e8f04358a5080bb26f237830aa0a955b32830a8b81b87d32b",
@@ -106,7 +106,7 @@
   "plan_change_likely_date": "69d0d8f8c13ae06f59f52a8484b49ce5c4b3199dbecc04d9a30a2343e3a169c2",
   "plan_change_mock_dates": "2c5defc6e242b2029f6a589277400300dc9a6857125b4647642e20548e8bec7e",
   "plan_change_mock_off": "e02a936f3c406b0e164dade66e04a0cbbc160229b6e8a81181a886bba568562c",
-  "plan_change_mock_usual": "cccc2e4b5dea6d7ebc32ab7d98b773fc82341e89b993febbdcd13586464eb1cc",
+  "plan_change_mock_usual": "d5903bb1e7b1dc2dc35f96c57e7705fa1cd219626dcdd124bb4153a1544c3097",
   "plan_change_mock_weekly": "f56efea8551cba83a8b2b79d14886589ddd5573f9456930fa612c8c18c75e69c",
   "plan_change_more_time_for": "217c6571a4af6838e9cfc3c964749b6691bedd98a973169c5a68301256f3b877",
   "plan_change_names_and_more_topics": "56531cf0c9ba819e8d7248c1b73c2a502419be95be4ec6c4cf06476e27757019",
@@ -204,7 +204,6 @@
   "plan_full_course_switch": "30f416806f444f1422364917938bc21285a4bed62551893653199b4bdc9d1378",
   "plan_full_mocks": "7205896931e4ee5d637f0f97eaf776b2a9396ec265e899f52f433db096cd4bb7",
   "plan_goal_limit_reached": "4b34a8ecb47ebb1fc7b454ece3a7387808ab907c1694d0529e1f0a159db25da8",
-  "plan_going_deeper": "96976af3c3af0fdc25023e378a1df3248578b96103ea989f28ac4bd942c973bb",
   "plan_how_calculated": "8f1826f1734a9d89e098c1f0ecc8a9efdc753040ac49caf6e63f658d4f52463e",
   "plan_in_progress_suffix": "5647cbf34b1f75941e73c9d74d467a3b924c4fe49391499ab65d7d659e736a31",
   "plan_keep_studying": "66727ed373fc280dc4eb251a8ed91daf2438508e830eb119688c0c944f8e5668",
@@ -227,8 +226,8 @@
   "plan_more": "c8ff63d12e79c84b50bd2c214c7f30b3b212a2e2e3d7dc4bffd7134c2b6824b6",
   "plan_more_chapters": "61e0fc53533833cb2bff7238da8fbdb5ae26363272e801b9e672ba54edf93b0c",
   "plan_more_lessons": "7b9ff255631536415cbbb93f6235d776419489a86659fc96dfb9682eabe54a76",
+  "plan_more_stages": "43818c4ab841dd973d685960a1a4229d826000dec9b5a1bce3b33992c859485d",
   "plan_more_tools_later": "683a5a310c16c030d78a624836d4c08663cea8917282428bc3c94cc37ccf9f16",
-  "plan_more_units": "9d373a036af2e7e9411b91642c865b22d0ff41b849f55b85930f55141094fed5",
   "plan_named_month_note": "2d88c17e6fc9ffce0160c1af79da8ffd0bba1af2b0695a7578afb1360a47f80b",
   "plan_next": "de9e6fb7e0457539611baf1a7faf846b86eb6123f7604e5ec8d4e158a929b8a8",
   "plan_next_keep_going": "5d523cbbfcd4477803f2f49831de35127aee7956d8ea8ff28521d08867fd733f",
@@ -250,10 +249,7 @@
   "plan_outside_skipped_module": "cc3f7f880e6665ab54b25620487ce32f8a929435280b84a843d6c1bb7fbadec8",
   "plan_pause_goal": "7166c166b8b2ccd6c67311ae590c2df49727b70e64585454fb8270f5834cf4e9",
   "plan_paused": "b4d5678a2f4c6f05ef7353b3fa883acbfbf8119c42eaf409750f44a5d8a5932a",
-  "plan_phase_foundations": "af60859c6b2bb2db5cfb33a23ce8ff6750c03cc65b4dc3079ddccbdea16b790e",
-  "plan_phase_gaps": "09efc686e19507ee00082b5e93d4d84235c508fde2384b0b968f60d1cc1615b6",
-  "plan_phase_number": "dcdb686f5d6c3acb8152cebf13d92ea2865cee4f1d045e21072878db435d6a7a",
-  "plan_phase_practice": "26631c26a0b295b37566b542014e4d0304ffb6a074d45ba581265e635e3ca520",
+  "plan_practice": "e3a621074a56daf85f68ec3c38acc97063cccfeaba8f18c0fc04fc9a7fdfa936",
   "plan_practice_more": "1c08663c05d193c7d80cabf9c0c25731a9f067f5bb7ea08da31090bd69ef13e6",
   "plan_prerequisites": "98874176f004c84c9a4e581c2b6321c74a172b32e3bc84c50abc6446935727fd",
   "plan_prerequisites_description": "129962fc1c146cd81461090a6e574b3d5a49e8245be0655f6fc4d34eaa2a39b8",
@@ -285,11 +281,14 @@
   "plan_short_mocks": "80d54a7be937999fc4c365927334bd08135da5ee8130199f86b06729cbfc3466",
   "plan_short_mocks_count": "91b682207f48a611c25aa2343e94b329f406a96010f450be3455ebb175a6292e",
   "plan_show_fewer_chapters": "3b4d1e015ff17b5686bef2825286cb720084b1845df66640415d62b9c5d836d2",
-  "plan_show_fewer_units": "37e76dd231f7bd9ee90dfb2fb2be92e90cdad8b510e073197d06df203f34638a",
   "plan_skills_you_know": "32e377dbbaf4e147769dd2480494f8b7c352603fb6413849ce54f18883d06e58",
   "plan_skipped": "57af5682488225642aa7973e204c5b397431dfb73714266e37e936201ae4296c",
+  "plan_skipped_fold": "f53d8eb6903bd402eba1d15bb0f6c08f4cb105c36df43f7f0d68c11d22b17cf1",
   "plan_skipped_known": "1e021bdb5ade2458525ceb3670383b6a539cf93190157be733eacafbea463308",
   "plan_sources": "4612656a652af7880f59864af22ba9d22923a5a26fbd0ca1ca9a61643ff3b62c",
+  "plan_stage_number": "6394dbafc57ae7b46ea62fecfb79e46e979c563ab66332b5b945989f1b40f9c3",
+  "plan_stage_spoken": "6393b48ebed19584a2712e553820ad21483afd5d28f4fa391f3e49e4d7ed336b",
+  "plan_stages_range": "a1bd36ee635f3812d5ee4370a413c75ceb56c2fda833634b43e3801721249b9a",
   "plan_stays_as_it_is": "9a6f994e17a1a0d66428d3f35f158cb452c32a340fced25a698eb89455d10d9e",
   "plan_still_first_challenge": "94669bd2cee87ae0df7a3e55d623a857ac8f4010cb26b48c45cdbfda459b2fee",
   "plan_still_first_mock": "103f315228c277449f29ffb10b2a1157ac4b25570d2da34d899363549fe78f25",
@@ -325,7 +324,6 @@
   "plan_undo_failed": "fb8c5c6e813dea503feac9bb19a99e6c2dffbf6a6e5f70c158a1f0e2fdc67347",
   "plan_undo_refused": "2a13ae9475a9f5716b8dccddac5e9359502964568e637fc5c6ed34d71380ce96",
   "plan_up_next": "e7d754e3aeca64e1034ac7602afd28194560a3aef937c5fba158c6c96ead4338",
-  "plan_up_next_suffix": "0b53050641d7d4ab2dc7afb2ee7eafa38dc06b4c123d34ad4cde26eac9b84fb7",
   "plan_updated_sentence": "79c18daa0354e3a75e8595ebaa8ea7fc1d8077507f81224266517614b1948724",
   "plan_use_this_date": "b5416d9d202014eb87c4cd426468415ca3f7d69e2d749e7a716d9876272ad9fe",
   "plan_usual": "d178a5abc30655e5e7d33e9473e44f86969e662c79ccc0f8d92dece0662fa5db",
@@ -419,12 +417,10 @@
     <string name="plan_done_suffix">, concluído</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, em andamento</string>
-    <string name="plan_up_next_suffix">, próxima fase</string>
-    <string name="plan_phase_number">Fase %1$d</string>
-    <string name="plan_phase_foundations">Fundamentos</string>
-    <string name="plan_phase_gaps">Preencher lacunas</string>
-    <!-- [noun] Name of a practice section, phase, block, or study step. -->
-    <string name="plan_phase_practice">Prática</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <string name="plan_stage_number">Fase %1$d</string>
+    <!-- [noun] Name of a practice section, block, or study step. -->
+    <string name="plan_practice">Prática</string>
     <string name="plan_your_path">Sua trilha</string>
     <string name="plan_lessons_to_redo">Aulas para refazer</string>
     <plurals name="plan_lessons_done_of">
@@ -436,6 +432,8 @@
     <string name="plan_up_next">A seguir</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Pulado</string>
+    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Puladas</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Concluído</string>
     <plurals name="plan_skills_you_know">
@@ -446,7 +444,6 @@
     <string name="plan_more_lessons">Mais aulas</string>
     <string name="plan_lessons_on_the_way">Aulas a caminho</string>
     <string name="plan_skipped_known">Pulado · você já sabe</string>
-    <string name="plan_going_deeper">Mais sobre um tópico anterior</string>
     <plurals name="plan_far_lessons">
         <item quantity="one">%d aula</item>
         <item quantity="many">%d aulas</item>
@@ -463,14 +460,6 @@
         <item quantity="other">Mais %d capítulos</item>
     </plurals>
     <string name="plan_show_fewer_chapters">Mostrar menos capítulos</string>
-    <plurals name="plan_more_units">
-        <item quantity="one">Mais %d unidade</item>
-        <item quantity="many">Mais %d unidades</item>
-        <item quantity="other">Mais %d unidades</item>
-    </plurals>
-    <string name="plan_show_fewer_units">Mostrar menos unidades</string>
-    <!-- Status beside a phase challenge the learner has won. -->
-    <string name="plan_challenge_won">Venceu</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d de %2$d aula</item>
@@ -589,7 +578,7 @@
     <string name="plan_change_review_on">Sua revisão diária voltou.</string>
     <string name="plan_change_mock_weekly">Um simulado por semana.</string>
     <string name="plan_change_mock_off">Sem simulados automáticos.</string>
-    <string name="plan_change_mock_usual">Simulados no ritmo de sempre.</string>
+    <string name="plan_change_mock_usual">Simulados como de costume.</string>
     <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
     <string name="plan_change_mock_dates">Simulado completo: %1$s.</string>
     <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
@@ -826,7 +815,7 @@
     <string name="plan_ask_review_on">Voltar com a revisão diária?</string>
     <string name="plan_ask_mock_weekly">Um simulado por semana?</string>
     <string name="plan_ask_mock_off">Sem simulados automáticos?</string>
-    <string name="plan_ask_mock_usual">Simulados no ritmo de sempre?</string>
+    <string name="plan_ask_mock_usual">Simulados como de costume?</string>
     <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
     <string name="plan_ask_mock_dates">Simulado completo: %1$s?</string>
     <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
@@ -916,4 +905,20 @@
     <string name="plan_lessons_added">No seu plano</string>
     <!-- Over a far topic's chapters once they're written and can be opened. -->
     <string name="plan_ready_to_start">Pronto para começar</string>
+    <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <plurals name="plan_stage_spoken">
+        <item quantity="one">Fase %1$s, %2$s de %3$s aula</item>
+        <item quantity="many">Fase %1$s, %2$s de %3$s aulas</item>
+        <item quantity="other">Fase %1$s, %2$s de %3$s aulas</item>
+    </plurals>
+    <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <string name="plan_stages_range">Fases %1$s–%2$s</string>
+    <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <plurals name="plan_more_stages">
+        <item quantity="one">Mais %d fase</item>
+        <item quantity="many">Mais %d fases</item>
+        <item quantity="other">Mais %d fases</item>
+    </plurals>
+    <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
+    <string name="plan_add_back">Adicionar de volta</string>
 </resources>

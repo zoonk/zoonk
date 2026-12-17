@@ -4,13 +4,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { type DifficultyBias } from "../plans/path/plan-state";
+import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { readBlockPayload } from "./block-payload";
 
 const DIFFICULTIES = { easy: -1, hard: 1, medium: 0 } as const;
@@ -19,7 +19,7 @@ async function practiceDay(difficultyBias: DifficultyBias) {
   const user = await userFixture();
 
   const { goal, plan, planItems, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
     lessons: 1,
     userId: user.id,
@@ -45,7 +45,7 @@ async function practiceDay(difficultyBias: DifficultyBias) {
 }
 
 async function getPracticeItemIds(goalId: string): Promise<string[]> {
-  const block = await setPracticeFixture(goalId);
+  const block = await blockPracticeFixture(goalId);
 
   return readBlockPayload(block).itemIds;
 }

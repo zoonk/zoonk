@@ -17,7 +17,7 @@ enum DuelDecision: Equatable {
 }
 
 extension Components.Schemas.Checkpoint {
-  /// Mirrors core's `isTricksterDuel`: a phase's fight or the week's. An older weekly question set
+  /// Mirrors core's `isTricksterDuel`: a stage's fight or the week's. An older weekly question set
   /// has no duel.
   var isDuel: Bool { kind != .weekly || weeklyActivity == .trickster }
 }

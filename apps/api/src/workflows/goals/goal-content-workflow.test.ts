@@ -32,6 +32,7 @@ import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { getNoticeWaitState } from "@zoonk/core/plans/notice-wait";
 import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { refreshGoalPath } from "@zoonk/core/plans/refresh-goal-path";
 import { prisma } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -84,7 +85,7 @@ import * as noticeSteps from "./steps/notice-steps";
 function loadPlanLessons(goalId: string) {
   return prisma.planItem.findMany({
     orderBy: { position: "asc" },
-    select: { lessonId: true, phase: true },
+    select: { lessonId: true },
     where: { kind: "lesson", plan: { goalId }, status: "todo" },
   });
 }
@@ -354,6 +355,8 @@ async function testOutPlanStart({
       },
     });
   });
+
+  await refreshGoalPath({ goalId });
 }
 
 /** The plan's start is followed with more sleeps once the first lesson is on its way. */
@@ -699,8 +702,6 @@ describe(goalContentWorkflow, () => {
 
     expect(stored.generationRunId).toStrictEqual(expect.any(String));
 
-    expect(plan.phases).toHaveLength(graph.phases.length);
-
     const { skills } = planCoursesSchema.parse(plan.graph);
 
     expect(skills.map((skill) => skill.courseIds)).toStrictEqual(
@@ -719,7 +720,7 @@ describe(goalContentWorkflow, () => {
       }),
     ]);
 
-    expect(plan.inputsKey).toMatch(/^path:/u);
+    expect(plan.inputsKey).toMatch(/^stages:/u);
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
 
@@ -1034,7 +1035,7 @@ describe(goalContentWorkflow, () => {
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-    ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^path:/u), setupTasks: [] });
+    ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^stages:/u), setupTasks: [] });
   });
 
   it("reports a goal that no longer exists without building anything", async () => {
@@ -1111,23 +1112,7 @@ describe(goalContentWorkflow, () => {
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
     const { skills } = planCoursesSchema.parse(plan.graph);
-    const courseIds = new Set(skills.flatMap((skill) => skill.courseIds));
-    const [firstCourseId, laterCourseId] = [...courseIds];
-
-    const laterFirst = await prisma.planItem.findFirstOrThrow({
-      orderBy: { position: "asc" },
-      where: {
-        kind: "lesson",
-        plan: { goalId: goal.id },
-        skillId: {
-          in: skills
-            .filter((skill) => skill.courseIds.includes(laterCourseId ?? ""))
-            .map((skill) => skill.skillId),
-        },
-      },
-    });
-
-    expect(laterFirst).toMatchObject({ phase: 1 });
+    const [firstCourseId] = skills.flatMap((skill) => skill.courseIds);
 
     const outlined = getStartMock().mock.calls.flatMap(([workflow, args]) =>
       workflow === courseOutlineWorkflow
@@ -1525,13 +1510,12 @@ describe(goalContentWorkflow, () => {
     const plan = await prisma.plan.update({
       data: {
         graph: {
-          phases: [{ milestone: null, name: "Phase 1" }],
           skills: skills.map((skill) => ({
             area: null,
             courseIds: [course.id],
             lessons: 1,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           })),
@@ -1594,14 +1578,13 @@ describe(goalContentWorkflow, () => {
     const plan = await prisma.plan.update({
       data: {
         graph: {
-          phases: [{ milestone: null, name: "Phase 1" }],
           skills: [
             {
               area: null,
               courseIds: [course.id],
               lessons: 1,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
               weight: null,
             },
@@ -3099,13 +3082,12 @@ describe(goalContentWorkflow, () => {
     await prisma.plan.update({
       data: {
         graph: {
-          phases: [{ milestone: null, name: "Phase" }],
           skills: [
             {
               area: null,
               lessons: 1,
               name: "Skill",
-              phase: 0,
+              round: 0,
               skillId: crypto.randomUUID(),
               weight: null,
             },

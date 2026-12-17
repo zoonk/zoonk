@@ -52,12 +52,11 @@ const asSubjects = structureOf(
 
 function graphIn(areaOf: (domain: string) => string): PlanGraph {
   return {
-    phases: [{ milestone: null, name: SECTION }],
     skills: DOMAINS.map(({ name }, index) => ({
       area: areaOf(name),
       lessons: 5,
       name,
-      phase: 0,
+      round: 0,
       skillId: `skill-${index}`,
       topics: [topicOf(name)],
       weight: null,
@@ -146,13 +145,12 @@ describe(sizeExamDomains, () => {
       sizeLessons({
         areasBySubject: new Map(papers.map(({ name }) => [name, [name]])),
         graph: {
-          phases: [{ milestone: null, name: "Paper" }],
           skills: papers.flatMap(({ name }) =>
             ["theory", "lab", "practice"].map((kind) => ({
               area: name,
               lessons: 10,
               name: `${name} ${kind}`,
-              phase: 0,
+              round: 0,
               skillId: `${name}-${kind}`,
               topics: kind === "practice" ? [`${name} practice`] : ["Thermodynamics"],
               weight: null,

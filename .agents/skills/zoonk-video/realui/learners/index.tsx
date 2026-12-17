@@ -32,7 +32,7 @@ function GoalScreen({ q }: ViewProps) {
   );
 }
 
-/** "Your plan is ready": the first set as a line of stops, its lessons, and the path or the exam's subjects. */
+/** "Your plan is ready": the first block as a line of stops, its lessons, and the path or the exam's subjects. */
 function RevealScreen({ q }: ViewProps) {
   const learner = getLearner(q.get("learner"));
   const revealed = revealedPlan(learner);

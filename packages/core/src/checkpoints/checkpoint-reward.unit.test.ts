@@ -3,12 +3,11 @@ import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { getCheckpointReward } from "./checkpoint-reward";
 
 describe(getCheckpointReward, () => {
-  it("promises the Star glasses and a badge for the first boss won", () => {
+  it("promises the Star glasses and a badge for the first fight won", () => {
     expect(getCheckpointReward({ kind: "boss", owned: ["round"] })).toStrictEqual({
       badge: true,
-      brainPower: BRAIN_POWER_BONUS.phaseBoss,
+      brainPower: BRAIN_POWER_BONUS.stageFight,
       glasses: "star",
-      phaseComplete: true,
     });
   });
 
@@ -19,40 +18,17 @@ describe(getCheckpointReward, () => {
     });
   });
 
-  it("puts the Monocle on the final boss until it's won", () => {
+  it("puts the Monocle on the last stage's fight until it's won", () => {
     expect(getCheckpointReward({ kind: "finalBoss", owned: ["round", "star"] })).toStrictEqual({
       badge: true,
-      brainPower: BRAIN_POWER_BONUS.finalBoss,
+      brainPower: BRAIN_POWER_BONUS.stageFight,
       glasses: "monocle",
-      phaseComplete: true,
     });
   });
 
-  it("offers the Aviator glasses for the first Trickster fight", () => {
-    expect(
-      getCheckpointReward({ kind: "weekly", owned: ["round"], weeklyActivity: "trickster" }),
-    ).toStrictEqual({
-      badge: true,
-      brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
-      glasses: "aviator",
-      phaseComplete: false,
+  it("offers no glasses for a call", () => {
+    expect(getCheckpointReward({ kind: "weekly", owned: ["round"] })).toMatchObject({
+      glasses: null,
     });
-
-    expect(
-      getCheckpointReward({
-        kind: "weekly",
-        owned: ["round", "aviator"],
-        weeklyActivity: "trickster",
-      }),
-    ).toMatchObject({ glasses: null });
   });
-
-  it.each(["conversation"] as const)(
-    "offers no Aviator glasses for weekly activity %s",
-    (weeklyActivity) => {
-      expect(
-        getCheckpointReward({ kind: "weekly", owned: ["round"], weeklyActivity }),
-      ).toMatchObject({ glasses: null });
-    },
-  );
 });

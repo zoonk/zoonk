@@ -25,7 +25,7 @@ async function reachedBoss() {
   const [first, second, third] = fixture.planItems;
 
   await Promise.all([
-    prisma.planItem.update({ data: { phase: 1, position: 5 }, where: { id: third?.id } }),
+    prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
     prisma.planItem.updateMany({
       data: { status: "done" },
       where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
@@ -34,10 +34,10 @@ async function reachedBoss() {
 
   const [boss] = await Promise.all([
     checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 }),
-    checkpointItemFixture({ kind: "boss", phase: 1, planId: fixture.plan.id, position: 6 }),
+    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 6, stage: 2 }),
   ]);
 
-  await prisma.plan.update({ data: { inputsKey: "path:test" }, where: { id: fixture.plan.id } });
+  await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
   mockSession(user.id);
 
   const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
@@ -71,19 +71,13 @@ describe(getCheckpoint, () => {
         checklist: [],
         kind: "boss",
         mock: false,
-        nextPhase: { index: 1, name: "Practice" },
         passMark: 5,
-        phase: { index: 0, name: "Basics" },
         reinforcementLessons: 0,
         rematch: false,
         result: null,
-        reward: {
-          badge: true,
-          brainPower: BRAIN_POWER_BONUS.phaseBoss,
-          glasses: "star",
-          phaseComplete: true,
-        },
+        reward: { badge: true, brainPower: BRAIN_POWER_BONUS.stageFight, glasses: "star" },
         sessionId,
+        stage: 1,
       },
       status: "ready",
     });
@@ -110,7 +104,7 @@ describe(getCheckpoint, () => {
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
       checkpoint: {
-        result: { brainPower: 540, correct: 6, passed: true, total: 6 },
+        result: { brainPower: 440, correct: 6, passed: true, total: 6 },
         reward: { brainPower, glasses: null },
         status: "completed",
       },

@@ -75,7 +75,7 @@ async function examGoal({
 
   await planFixture({
     goalId: goal.id,
-    graph: { skills: [{ lessons: 1, name: skill.name, phase: 0, skillId: skill.id }] },
+    graph: { skills: [{ lessons: 1, name: skill.name, round: 0, skillId: skill.id }] },
   });
 
   return { blueprint, goal, skill };

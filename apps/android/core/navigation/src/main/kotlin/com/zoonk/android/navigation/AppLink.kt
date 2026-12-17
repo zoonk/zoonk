@@ -314,7 +314,7 @@ object AppLink {
 
                     "learn" -> {
                         val blockId = query["block"]
-                        if (blockId == null && listOf("goal", "day", "ref", "set", "stop").any { it in query }) {
+                        if (blockId == null && listOf("goal", "day", "ref", "stop").any { it in query }) {
                             null
                         } else {
                             AppRoute.Lesson(

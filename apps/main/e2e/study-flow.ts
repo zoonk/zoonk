@@ -113,5 +113,10 @@ export async function playStudyLesson(page: Page) {
   await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
   await page.getByRole("button", { name: /^(?:Continue|Finish)$/u }).click();
 
-  await expect(storyTitle(page, "Lesson complete")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /^(?:Lesson complete|\d+ lessons? (?:left|to the (?:call|Trickster)))$/u,
+    }),
+  ).toBeVisible();
 }

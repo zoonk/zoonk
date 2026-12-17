@@ -13,7 +13,8 @@ import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.LessonLimitAction
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.PathStop
+import com.zoonk.android.feature.session.PracticeInsteadButton
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.isLong
@@ -30,7 +31,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 /** The page's one action; nothing to do leaves the page without a bar. */
 internal sealed interface TodayMainAction {
     data class Start(
-        val stop: SetStop,
+        val stop: PathStop,
     ) : TodayMainAction
 
     data class KeepGoing(
@@ -67,7 +68,7 @@ internal fun TodayActionBar(
     noteRoom: BarNoteRoom,
 ) {
     val action = model.action ?: return
-    val wait = rememberWaitState(viewModel.pending == TodayTap.Next)
+    val wait = rememberWaitState(viewModel.pending == TodayTap.Next || viewModel.pending == TodayTap.PracticeInstead)
     val failure = failure(viewModel.failed)
 
     BottomBar(
@@ -119,7 +120,7 @@ internal fun TodayActionBar(
 @StringRes
 private fun failure(tap: TodayTap?): Int? =
     when (tap) {
-        TodayTap.Next -> R.string.today_open_failed
+        TodayTap.Next, TodayTap.PracticeInstead -> R.string.today_open_failed
         TodayTap.Prepare, TodayTap.KeepGoing -> R.string.today_save_failed
         is TodayTap.Stop, is TodayTap.Mission, null -> null
     }
@@ -127,7 +128,7 @@ private fun failure(tap: TodayTap?): Int? =
 /** One press starts the next stop or goes on with it, and a long task is as fine to skip as to start. */
 @Composable
 private fun StartActions(
-    stop: SetStop,
+    stop: PathStop,
     viewModel: TodayViewModel,
     skipping: Boolean,
     actions: TodayActions,
@@ -141,10 +142,19 @@ private fun StartActions(
     }
     val title = stopTitle(stop)
     val busy = viewModel.pending == TodayTap.Next
+    val failed = viewModel.failed == TodayTap.Next
     val waiting = skipping || (viewModel.pending != null && !busy)
     TaskActions(
         back =
-            if (stop.canSkip && stop.kind.isLong) {
+            if (stop.practiceKey != null) {
+                {
+                    PracticeInsteadButton(
+                        busy = viewModel.pending == TodayTap.PracticeInstead,
+                        enabled = !skipping && viewModel.pending == null,
+                        onClick = { actions.start(stop, TodayTap.PracticeInstead) },
+                    )
+                }
+            } else if (stop.canSkip && (stop.kind.isLong || failed)) {
                 {
                     OutlinedButton(onClick = { actions.skip(stop) }, busy = skipping, enabled = viewModel.pending == null) {
                         Text(stringResource(R.string.today_skip))
@@ -163,7 +173,7 @@ private fun StartActions(
         ) {
             val action =
                 when {
-                    stop.needsIntro -> R.string.today_view_test
+                    failed -> R.string.load_failed_try_again
                     stop.status == StopStatus.Active -> R.string.today_continue_session
                     else -> R.string.today_start_session
                 }

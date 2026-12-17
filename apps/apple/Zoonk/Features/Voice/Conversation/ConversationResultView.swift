@@ -269,7 +269,7 @@ private struct CallSteps {
 }
 
 /// Main's `StarsStep`: a call's three stars, each over what earned it, then its title and kind;
-/// only a phase's boss call has a pass mark, so only it says whether it passed.
+/// only an older boss call has a pass mark, so only it says whether it passed.
 private struct CallStarsStep: View {
   let conversation: LanguageConversation
   let result: Components.Schemas.LanguageConversation.ResultPayload

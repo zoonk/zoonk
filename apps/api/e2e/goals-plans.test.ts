@@ -13,7 +13,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import {
   goalCreateResponseSchema,
   goalListResponseSchema,
@@ -25,7 +25,6 @@ import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
 const LESSONS = 12;
-const LESSONS_PER_DAY = 4;
 
 /** A fixed layout, not the planner's own: reads keep a layout the learner saw while its inputs stay the same. */
 async function createPlannedGoal(userId: string) {
@@ -56,34 +55,21 @@ async function createPlannedGoal(userId: string) {
   );
 
   const goal = await goalFixture({ primaryCourseId: course.id, userId });
-  const today = Math.floor(Date.now() / MS_PER_DAY) * MS_PER_DAY;
-  const lastDay = new Date(today + (LESSONS / LESSONS_PER_DAY - 1) * MS_PER_DAY);
 
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: "Read the market's news", name: "The basics" }],
       skills: [
         {
           area: "Markets",
           lessons: LESSONS,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },
       ],
     },
-    phases: [
-      {
-        endDate: lastDay.toISOString().slice(0, 10),
-        kind: "learn",
-        milestone: "Read the market's news",
-        minutes: 0,
-        name: "The basics",
-        startDate: new Date(today).toISOString().slice(0, 10),
-      },
-    ],
   });
 
   await Promise.all([
@@ -413,14 +399,7 @@ test.describe("Goals and plans API", () => {
       schema: planLinkResponseSchema,
     });
 
-    expect(outline).toMatchObject({
-      outline: {
-        phases: [{ name: "The basics" }],
-        skillCount: 1,
-        subject: { title: course.title },
-      },
-      owner: null,
-    });
+    expect(outline).toMatchObject({ outline: { subject: { title: course.title } }, owner: null });
 
     expect(JSON.stringify(outline)).not.toContain(goal.id);
 

@@ -1,59 +1,47 @@
 "use client";
 
-import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
-import { useLiveLimit } from "../_components/help-limit-notice";
-import { useSetProgressText } from "../_components/set-meter";
-import { useStopLine, useStopTitle } from "../_components/stop-copy";
+import { useQuestionCount, useStopTitle } from "../_components/stop-copy";
 import { StopRow, StopRows } from "../_components/stop-row";
+import { useFormatDuration } from "../_utils/time-format";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
-import { ReviewIntro, noteReviewStart, useNewToReviewsLine } from "./review-intro";
+import { ReviewIntro } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
-import { type ShownStop, getSetLine, getShownStops, getStopKind } from "./set-stops";
+import { type StartStop, getSetRows, getStopKind, getStopStarts } from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
-  defer?: (shown: ShownStop) => Promise<boolean>;
+  defer?: (day: number | null) => Promise<boolean>;
   /** Reads a lesson still being written again; left out where the stop is always ready. */
   readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
   refresh: () => void;
-  skip?: (shown: ShownStop) => Promise<void>;
+  skip?: (stop: GoalStop) => Promise<void>;
   /** False only for a failure to show. */
-  start: (shown: ShownStop) => Promise<boolean>;
+  start: StartStop;
 };
 
 /** Facts only a lesson being written, or refused, has. */
 type DefaultedFact = "generationId" | "lesson" | "notWritten";
 
 /**
- * The set beside Up next from a laptop up: every stop as a row, the one shown highlighted. A dated
- * mock isn't part of the set, so its list has no set's name over it.
+ * The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. A dated
+ * mock isn't part of the block, so it's listed alone, with no block's name over it.
  */
 function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): TaskFrameAside {
   const t = useExtracted();
-  const isDated = next.datedMock?.key === stopKey;
-
-  const rows = getShownStops(next).filter(
-    ({ stop }) => isDated || stop.key !== next.datedMock?.key,
-  );
-
-  const cap = rows.find(({ stop }) => stop.hold)?.stop.hold?.limit;
-  const limited = useLiveLimit(cap ?? null);
-  // As on the hero, an account is a way on, not a lock: the rows keep their minutes.
-  const locks = limited !== null && limited.tier !== "guest";
-  const title = next.status === "set" && !isDated ? next.set.title : null;
+  const dated = next.datedMock?.key === stopKey ? next.datedMock : null;
+  const block = next.status === "study" && !dated ? next : null;
+  const rows = block ? getSetRows(block) : [dated].filter((stop) => stop !== null);
+  const title = block?.block.title ?? null;
 
   return {
     children: (
       <StopRows>
-        {rows.map(({ stop }) => (
-          <StopRow
-            current={stop.key === stopKey ? "row" : undefined}
-            key={stop.key}
-            locked={locks && Boolean(stop.hold)}
-            stop={stop}
-          />
+        {rows.map((stop) => (
+          <StopRow current={stop.key === stopKey ? "row" : undefined} key={stop.key} stop={stop} />
         ))}
       </StopRows>
     ),
@@ -82,11 +70,37 @@ function useAlternativeAction() {
   };
 }
 
+/** How long a stop takes and how many questions it asks, once they're known. */
+function useStopFacts() {
+  const formatDuration = useFormatDuration();
+  const questionCount = useQuestionCount();
+
+  return function stopFacts({ kind, minutes, questions }: GoalStop): string | null {
+    return (
+      [minutes && formatDuration(minutes), questions && questionCount(questions, kind)]
+        .filter(Boolean)
+        .join(FACT_SEPARATOR) || null
+    );
+  };
+}
+
+/** A practice goes by what it's on, which its mark can't say; any other stop by its own name. */
+function getShownTitle({
+  next,
+  stop,
+  title,
+}: {
+  next: GoalNext;
+  stop: GoalStop;
+  title: string;
+}): string {
+  return (stop.kind === "practice" && next.status === "study" && next.block.title) || title;
+}
+
 /**
- * What comes next in a goal: the set as a line of stops with the next one large, its minutes,
- * its title and one sentence, and one Start. It's the last screen of the story after a task
- * (`story`), and the session's screen on its own. `shown` is the one it's about: what's next, or another
- * the learner picked.
+ * What comes next in a goal: the stop's mark, its title, its size and one Start. It's the last
+ * screen of the story after a task (`story`), and the session's screen on its own. `stop` is the one
+ * shown: what's next, or another the learner picked.
  */
 export function UpNext({
   actions,
@@ -94,35 +108,25 @@ export function UpNext({
   generationId = null,
   next,
   notWritten = null,
-  shown,
+  stop,
   writing = null,
-  lesson = shown.stop.wait === "writing" || writing ? "writing" : "ready",
+  lesson = stop.wait === "writing" || writing ? "writing" : "ready",
   ...facts
 }: Omit<NextStopFacts, DefaultedFact> &
   Partial<Pick<NextStopFacts, DefaultedFact>> & {
     actions: UpNextActions;
     /** Another stop that can start while this one's lesson is written, or past the free lessons. */
-    alternative?: ShownStop | null;
+    alternative?: GoalStop | null;
+    /** What comes next in the goal: a dated mock can be due with no block to study. */
     next: GoalNext;
-    shown: ShownStop;
+    stop: GoalStop;
   }) {
-  const { stop } = shown;
-  const { goalId } = facts;
   const title = useStopTitle();
-  const stopLine = useStopLine();
-  const progressText = useSetProgressText();
+  const stopFacts = useStopFacts();
   const alternativeAction = useAlternativeAction();
-  const newToReviews = useNewToReviewsLine(goalId);
+  const starts = getStopStarts({ start: actions.start, stop });
+  const skip = starts.practice ? undefined : actions.skip;
   const aside = useSetAside({ next, stopKey: stop.key });
-  const isReview = stop.kind === "review";
-
-  const start = (started: ShownStop) => {
-    if (started.stop.kind === "review") {
-      noteReviewStart(goalId);
-    }
-
-    return actions.start(started);
-  };
 
   return (
     <NextStopScreen
@@ -130,37 +134,37 @@ export function UpNext({
       actions={actions}
       alternative={
         alternative && {
-          action: alternativeAction(alternative.stop),
-          kind: getStopKind(alternative.stop),
-          minutes: alternative.stop.minutes,
-          start: () => start(alternative),
-          title: title(alternative.stop),
+          action: alternativeAction(alternative),
+          kind: getStopKind(alternative),
+          minutes: alternative.minutes,
+          start: getStopStarts({ start: actions.start, stop: alternative }).start,
+          title: title(alternative),
         }
       }
       aside={aside}
       generationId={generationId}
       lesson={lesson}
-      line={{
-        label: progressText(next.status === "set" ? next.set.stops : [stop]),
-        onward: next.status === "set" ? next.following !== null : next.status === "preparing",
-        stops: getSetLine({ next, stopKey: stop.key }),
-      }}
-      menu={
-        <StopSkipMenu onSkip={actions.skip?.bind(null, shown)} stop={stop} title={title(stop)} />
-      }
+      menu={<StopSkipMenu onSkip={skip?.bind(null, stop)} stop={stop} title={title(stop)} />}
       notWritten={notWritten}
       writing={writing}
       stop={{
-        about: isReview && <ReviewIntro />,
-        defer: stop.paper?.canDefer && actions.defer ? actions.defer.bind(null, shown) : undefined,
+        about: stop.kind === "review" && <ReviewIntro />,
+        defer:
+          stop.paper?.canDefer && actions.defer
+            ? actions.defer.bind(null, stop.paper.day)
+            : undefined,
+        deferTo: next.datedMock?.key === stop.key ? "nextDay" : "nextLessons",
+        facts: stopFacts(stop),
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,
-        line: (isReview ? newToReviews : null) ?? stopLine(stop),
+        // A lesson says what it teaches on the row that led here and on its first screen.
+        line: stop.kind === "lesson" ? null : stop.summary,
         minutes: stop.minutes,
-        start: () => start(shown),
+        skip: stop.canSkip && skip ? skip.bind(null, stop) : undefined,
+        ...starts,
         started: stop.status === "active",
-        title: title(stop),
+        title: getShownTitle({ next, stop, title: title(stop) }),
       }}
     />
   );

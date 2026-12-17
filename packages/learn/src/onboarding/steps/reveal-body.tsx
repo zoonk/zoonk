@@ -1,17 +1,17 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
-import { useSetProgressText } from "../../_components/set-meter";
 import { StepOpenFailed } from "../../_components/step-open-failed";
 import { StopRow, StopRows } from "../../_components/stop-row";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
-import { type GoalNextSet, getSetLine } from "../../session/set-stops";
+import { useSetProgressText } from "../../_components/use-set-progress-text";
+import { type GoalNextStudy, getSetLine } from "../../session/set-stops";
 import { type OpenStop, type RevealedPlan } from "../onboarding-actions";
 import {
   OnboardingActions,
@@ -24,7 +24,7 @@ import {
 } from "../onboarding-frame";
 import { useOnboardingSection } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
-import { RevealPathParts, RevealPathRow, useRevealPath } from "./reveal-path";
+import { RevealPathParts, RevealPathRow } from "./reveal-path";
 import { keepShownStops } from "./reveal-stops";
 
 const PREPARING_STOPS: readonly LineStop[] = [
@@ -33,15 +33,15 @@ const PREPARING_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "later" },
 ];
 
-type FirstSet = { next: GoalNextSet; stop: GoalStop };
+type FirstSet = { next: GoalNextStudy; stop: GoalStop };
 
-/** The first set with the stop Start opens; null while its lessons are being chosen. */
+/** The first block with the stop Start opens; null while its lessons are being chosen. */
 export function getFirstSet(next: RevealedPlan["next"]): FirstSet | null {
-  if (next?.status !== "set") {
+  if (next?.status !== "study") {
     return null;
   }
 
-  const stop = next.set.stops.find(({ key }) => key === next.nextKey);
+  const stop = next.block.stops.find(({ key }) => key === next.nextKey);
   return stop ? { next, stop } : null;
 }
 
@@ -51,7 +51,7 @@ function FirstSetLine({ next }: FirstSet) {
 
   return (
     <StopsLine
-      label={progressText(next.set.stops)}
+      label={progressText(next.block.stops)}
       onward
       state="ready"
       stops={getSetLine({ next })}
@@ -63,7 +63,7 @@ function useShownNext(read: RevealedPlan["next"]): RevealedPlan["next"] {
   const [shown, setShown] = useState(read);
   const next = keepShownStops(shown, read);
 
-  if (next !== shown && shown?.status !== "set") {
+  if (next !== shown && shown?.status !== "study") {
     setShown(next);
   }
 
@@ -88,7 +88,7 @@ function FirstSetRows({
 }: FirstSet & { onStart: () => Promise<boolean> }) {
   const t = useExtracted();
   const titleId = useId();
-  const isUntouched = next.set.stops[0]?.key === startStop.key;
+  const isUntouched = next.block.stops[0]?.key === startStop.key;
 
   return (
     <PageSection aria-labelledby={titleId} className="gap-2" data-slot="first-set">
@@ -105,7 +105,7 @@ function FirstSetRows({
       </PageSectionHeader>
 
       <StopRows>
-        {next.set.stops
+        {next.block.stops
           .filter(isAhead)
           .map((stop) =>
             stop.key === startStop.key ? (
@@ -177,7 +177,7 @@ function useStart({
       return "opened";
     }
 
-    const opened = await openStop({ goalId, setId: first.next.set.id, stopKey: first.stop.key });
+    const opened = await openStop({ goalId, stopKey: first.stop.key });
 
     return opened ? "opened" : "openFailed";
   };
@@ -207,7 +207,7 @@ function useStart({
 }
 
 /**
- * The plan's first screen: its first set as a line of stops, the set's lessons with the one Start
+ * The plan's first screen: its first block as a line of stops, the block's lessons with the one Start
  * opens highlighted, and what the rest of the plan holds behind one row (beside the column from
  * 72rem).
  */
@@ -231,7 +231,8 @@ export function RevealBody({
   const t = useExtracted();
   const pathTitleId = useId();
   const embedded = useOnboardingSection();
-  const path = useRevealPath(revealed);
+  const { stages } = revealed.plan;
+  const hasPath = stages.length > 0;
   const next = useShownNext(revealed.next);
   const first = getFirstSet(next);
   const preparing = next?.status === "preparing";
@@ -268,9 +269,9 @@ export function RevealBody({
       }
       className="gap-8"
       rail={
-        path && (
+        hasPath && (
           <OnboardingRailSection id={pathTitleId} title={t("Your path")}>
-            <RevealPathParts path={path} />
+            <RevealPathParts stages={stages} />
           </OnboardingRailSection>
         )
       }
@@ -294,9 +295,9 @@ export function RevealBody({
       {first && <FirstSetRows {...first} onStart={startFromTile} />}
       {preparing && <FirstSetSkeleton />}
 
-      {path && (
+      {hasPath && (
         <div className="min-[72rem]:hidden">
-          <RevealPathRow path={path} />
+          <RevealPathRow stages={stages} />
         </div>
       )}
     </OnboardingColumn>

@@ -39,7 +39,6 @@
   "placementtest_test_out": "5938c797a204e1ba2dc716cc78c83fad14e1f35ffedfe5e0ba37218126cd4b46",
   "placementtest_test_out_description": "4f0a2a17138bfb535b1209daa37106cb561b3b8193ae8e76fdfa2c1023da2b6f",
   "placementtest_title": "91fa4b0bc74b7ba1efd42fd5eee58dc8737ecf44dee078c012a3eac62ec4cad7",
-  "placementtest_up_next": "080e102fad6e336c7bf87743b3a8d011c813c20287f6ab380fa500f6e162f249",
   "placementtest_up_to_questions": "ccc4a2870e3f4f0c32d779670844b3118bf74acee65b51452385e857739b9162",
   "placementtest_upper_intermediate": "7a39b842d9038da1617d6dd8af529fb7764728c1b76f309d2f5ba701b9f98a91",
   "placementtest_where_to_start": "7d26cd014b2e8b151e3cdd55411c90bc9d32e085cf2eb2ad7fd362d06068e6f6",
@@ -76,7 +75,6 @@
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">どれもすでに知っている内容です。練習でも引き続き復習できます。</string>
     <string name="placementtest_retake_tomorrow">今日スキップを取り消したレッスンは、明日もう一度答えるとスキップできます。</string>
-    <string name="placementtest_up_next">次の学習</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">完了</string>
     <string name="placementtest_not_now">今はやめておく</string>

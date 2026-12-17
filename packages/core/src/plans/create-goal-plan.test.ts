@@ -35,8 +35,8 @@ async function setup({ day = "2020-09-28" }: { day?: string } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Advanced"],
-    skills: [{ lessons: 2 }, { lessons: 1 }, { lessons: 0, phase: 1, size: 4 }],
+    rounds: ["Basics", "Advanced"],
+    skills: [{ lessons: 2 }, { lessons: 1 }, { lessons: 0, round: 1, size: 4 }],
   });
 
   const { goal, plan } = await unplannedGoalFixture({
@@ -98,7 +98,7 @@ describe(createGoalPath, () => {
     expect(items.map((item) => item.status)).toStrictEqual(["todo", "todo", "todo"]);
   });
 
-  it("plans the graph's lessons in order with placeholders and phase checkpoints", async () => {
+  it("plans the graph's lessons in order with placeholders, in stages of blocks", async () => {
     const { goal, library, plan } = await setup();
 
     await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
@@ -115,7 +115,7 @@ describe(createGoalPath, () => {
       ["lesson", true, library.skills[0]?.id],
       ["lesson", true, library.skills[0]?.id],
       ["lesson", true, library.skills[1]?.id],
-      ["boss", false, null],
+      ["practice", false, null],
       ["lesson", false, library.skills[2]?.id],
       ["boss", false, null],
     ]);
@@ -123,9 +123,7 @@ describe(createGoalPath, () => {
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(stored.graph).toMatchObject({ skills: library.graph.skills });
-
-    expect(stored.phases).toMatchObject([{ name: "Basics" }, { name: "Advanced" }]);
-    expect(stored.inputsKey).toMatch(/^path:/u);
+    expect(stored.inputsKey).toMatch(/^stages:/u);
   });
 
   it("never shows a lesson another course made first as its own chapter next to this plan's", async () => {
@@ -155,12 +153,11 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: "Explain entanglement", name: "Entanglement" }],
         skills: [described, correlations].map((skill) => ({
           area: null,
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -218,9 +215,8 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: "Use Ohm's law", name: "Electricity" }],
         skills: [
-          { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
         ],
       },
     });
@@ -268,12 +264,11 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Cells" }],
         skills: skills.map((skill, index) => ({
           area: "Biology",
           lessons: index + 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -384,7 +379,7 @@ describe(createGoalPath, () => {
     const result = await getGoalPath(goal.id);
     const read = result.status === "ready" ? result.plan : null;
 
-    expect(read?.phases.reduce((done, phase) => done + phase.lessonsDone, 0)).toBe(1);
+    expect(read?.numbers).toMatchObject({ known: 0, studied: 1 });
   });
 
   it("asks for the next lessons when lesson 1 was finished before the plan existed", async () => {
@@ -480,12 +475,11 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: "Can read a stock", name: "Basics" }],
         skills: [owning, holder, selling].map((skill) => ({
           area: null,
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -509,7 +503,7 @@ describe(createGoalPath, () => {
 
   it("reports a goal that doesn't exist", async () => {
     await expect(
-      createGoalPath({ goalId: crypto.randomUUID(), graph: { phases: [], skills: [] } }),
+      createGoalPath({ goalId: crypto.randomUUID(), graph: { skills: [] } }),
     ).resolves.toStrictEqual({ setupTasks: [], status: "notFound" });
   });
 });
@@ -528,48 +522,29 @@ describe(getGoalPath, () => {
     const { goal } = await setup();
     const result = await getGoalPath(goal.id);
 
-    expect(result.status === "ready" && result.plan).toMatchObject({ phases: [], ready: false });
+    expect(result.status === "ready" && result.plan).toMatchObject({ ready: false, stages: [] });
   });
 
-  it("shows every phase and the current chapter", async () => {
+  it("shows the plan's stages and the current chapter", async () => {
     const { goal, library } = await setup();
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const result = await getGoalPath(goal.id);
-
-    expect(result.status).toBe("ready");
-
     const plan = result.status === "ready" ? result.plan : null;
 
-    expect(plan).toMatchObject({ currentPhase: 0, ready: true });
+    expect(plan).toMatchObject({
+      ready: true,
+      stages: [{ lessonsDone: 0, lessonsTotal: 7, number: 1, state: "current" }],
+    });
 
-    expect(
-      plan?.phases.map((phase) => [phase.name, phase.state, phase.lessonsTotal]),
-    ).toStrictEqual([
-      ["Basics", "current", 3],
-      ["Advanced", "upcoming", 4],
-    ]);
-
-    expect(plan?.phases[0]?.chapters).toStrictEqual([
+    expect(plan?.stages[0]?.chapters).toMatchObject([
       {
-        cells: ["next", "todo", "todo"],
         chapterId: library.chapters[0]?.id,
-        deeper: false,
-        far: false,
-        lessonsDone: 0,
         lessonsTotal: 3,
-        skillId: null,
-        skills: [],
         state: "current",
-        testedOut: false,
         title: library.chapters[0]?.title,
-        unitCall: null,
-        writing: false,
       },
+      { chapterId: null, lessonsTotal: 4, state: "upcoming", writing: true },
     ]);
-
-    expect(
-      plan?.phases[1]?.chapters.map((chapter) => [chapter.state, chapter.writing]),
-    ).toStrictEqual([["upcoming", true]]);
   });
 });

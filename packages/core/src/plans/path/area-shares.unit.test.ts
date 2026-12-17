@@ -3,11 +3,10 @@ import { weighGraphByAreaShares } from "./area-shares";
 import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 
 function skill(skillId: string, attrs: Partial<PlanGraphSkill>): PlanGraphSkill {
-  return { area: null, lessons: 10, name: skillId, phase: 0, skillId, weight: 3, ...attrs };
+  return { area: null, lessons: 10, name: skillId, round: 0, skillId, weight: 3, ...attrs };
 }
 
 const graph: PlanGraph = {
-  phases: [{ milestone: null, name: "Everything" }],
   skills: [
     ...Array.from({ length: 6 }, (_, index) =>
       skill(`natureza-${index}`, { area: "Natureza", weight: index === 0 ? 4 : 2 }),

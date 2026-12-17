@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
+import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   NET_SCORED_EXAM_STRUCTURE,
   SESSION_NOW,
@@ -13,7 +14,6 @@ import {
   sessionGoalFixture,
   statementContent,
 } from "./_test-utils/session-goal";
-import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { finishStudyBlock } from "./finish-study-block";
@@ -27,7 +27,7 @@ async function netScoredPracticeDay() {
   ]);
 
   const { goal, planItems, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
     itemsPerSkill: 0,
     lessons: 1,
@@ -68,7 +68,7 @@ describe("net-scored practice", () => {
 
   it("lets a Cebraspe goal's practice leave statements blank and scores it net", async () => {
     const { goal, ids } = await netScoredPracticeDay();
-    const practice = await setPracticeFixture(goal.id);
+    const practice = await blockPracticeFixture(goal.id);
     const ref = { blockId: practice.id, sessionId: practice.sessionId };
 
     await startStudyBlock({ ...ref, input: {} });
@@ -132,8 +132,8 @@ describe("net-scored practice", () => {
     const user = await userFixture();
 
     const { chapters, goal, skills } = await learnerGoalFixture({
-      challengesDone: true,
-      phases: [2, 2],
+      fightsDone: true,
+      rounds: [2, 2],
       userId: user.id,
     });
 

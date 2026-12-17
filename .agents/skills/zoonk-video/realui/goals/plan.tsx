@@ -5,7 +5,7 @@ import { toSyllabusSection } from "@repo/packages/learn/src/syllabus/syllabus-se
 import { type SyllabusView } from "@repo/packages/learn/src/syllabus/syllabus-types.ts";
 import { type ComponentProps, useEffect } from "react";
 import { actions } from "../learn/common";
-import { cells, chapter, pathPlan, phase, preparationAt } from "../learn/plan";
+import { cells, chapter, pathPlan, pathStage, preparationAt } from "../learn/plan";
 import { areaColor, story, type Lang } from "../story";
 import { AppFrame, NOOP } from "./shell";
 
@@ -19,20 +19,20 @@ function slug(text: string) {
     .replace(/[^a-z0-9]+/g, "-");
 }
 
-/** The exam's path: its phases sized by their lessons, the first under way, its date as a fact. */
+/** The exam's path: its stages sized by their lessons, the first under way, its date as a fact. */
 export function examPlanView(lang: Lang): Props["plan"] {
   const exam = story[lang].exam;
-  const phases: [Props["plan"]["phases"][number]["kind"], number, number][] = [
-    ["foundations", 9, 40],
-    ["gaps", 0, 36],
-    ["learn", 0, 30],
-    ["practice", 0, 14],
+  const stages: [number, number][] = [
+    [9, 11],
+    [0, 10],
+    [0, 12],
+    [0, 9],
   ];
 
   const plan = pathPlan({
     goalId: "exam",
-    phases: phases.map(([kind, done, total], index) =>
-      phase({
+    stages: stages.map(([done, total], index) =>
+      pathStage({
         chapters: [
           chapter({
             cells: index === 0 ? cells(done % 6, 6) : null,
@@ -42,11 +42,9 @@ export function examPlanView(lang: Lang): Props["plan"] {
             title: exam.subjects[index % exam.subjects.length]!.name,
           }),
         ],
-        index,
-        kind,
         lessonsDone: done,
         lessonsTotal: total,
-        name: null,
+        number: index + 1,
         state: index === 0 ? "current" : "upcoming",
       }),
     ),

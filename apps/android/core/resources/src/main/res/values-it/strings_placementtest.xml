@@ -39,7 +39,6 @@
   "placementtest_test_out": "d2251381e8fedb25af9b9c4944e79f106d4fab3c126a489f87272def30dac367",
   "placementtest_test_out_description": "d2fdda710997421d57fa9e0cd86f76e4fa6a3fb1cf9dea42de1d00e7cbe9d1e8",
   "placementtest_title": "cc5f17e9971bc0690fe402fbffeb009b300c30d72253991bdb15846d52909943",
-  "placementtest_up_next": "ea4cca9e2439a9afec9ead58380b2d4d491479938b57563cbf164fced4679705",
   "placementtest_up_to_questions": "c524f6eee99f3768c5f5bcd60d41ed011c194d47e7483d7e930ec458fec5a58a",
   "placementtest_upper_intermediate": "b8bc03409ebd92e5af87fbfc28df6fa1d4da647be1fe71a4d9dff2b2fcca23c6",
   "placementtest_where_to_start": "21a2c07feafacd494f1f0ccde0cf2d369b1fb458a4ea377a6da4725dda94e4d6",
@@ -78,7 +77,6 @@
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">Le conosci già. Restano nei tuoi ripassi.</string>
     <string name="placementtest_retake_tomorrow">Oggi hai annullato queste lezioni. Rispondi di nuovo domani per saltarle.</string>
-    <string name="placementtest_up_next">A seguire</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Fine</string>
     <string name="placementtest_not_now">Non ora</string>

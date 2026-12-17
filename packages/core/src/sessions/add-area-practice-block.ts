@@ -39,8 +39,8 @@ async function loadPracticeArea(goalId: string, areaId: string) {
   const titles = await loadAreaTitles({
     entries,
     from: prisma,
+    graph: parsePlanGraph(plan.graph),
     items: plan.items,
-    phases: plan.phases,
   });
 
   const title = titles.get(areaId);

@@ -14,18 +14,8 @@ function skill(overrides: Partial<CheckedGraphSkill> & { key: string }): Checked
   };
 }
 
-const phases = [{ milestone: "Use the basics", title: "Basics" }];
-
 function codes(skills: CheckedGraphSkill[], exam = true) {
-  return findSkillGraphProblems({ exam, phases, skills }).map((problem) => problem.code);
-}
-
-function phaseProblems(titles: string[], skills: CheckedGraphSkill[]) {
-  return findSkillGraphProblems({
-    exam: false,
-    phases: titles.map((title) => ({ milestone: "Do it", title })),
-    skills,
-  }).map(({ code, keys, problem }) => ({ code, keys, problem }));
+  return findSkillGraphProblems({ exam, skills }).map((problem) => problem.code);
 }
 
 describe(findSkillGraphProblems, () => {
@@ -137,42 +127,7 @@ describe(findSkillGraphProblems, () => {
     ).toStrictEqual(["emDash", "placeholder", "markdown"]);
   });
 
-  it("finds a phase named like another phase, a skill or an area instead of its own stage", () => {
-    const skills = [
-      skill({ area: "Inglês", key: "aluguel", name: "Alugar um apartamento" }),
-      skill({ area: "Inglês", key: "banco", name: "Abrir uma conta no banco", phase: 2 }),
-    ];
-
-    expect(phaseProblems(["Chegando ao Canadá", "alugar o Apartamento!"], skills)).toStrictEqual([
-      {
-        code: "repeatedPhaseName",
-        keys: [],
-        problem:
-          'Phase 2 is titled "alugar o Apartamento!", like the skill "Alugar um apartamento"; title the stage of the path, not something it teaches.',
-      },
-    ]);
-
-    expect(
-      phaseProblems(["Inglês", "Primeiros passos", "Primeiros  passos"], skills),
-    ).toStrictEqual([
-      {
-        code: "repeatedPhaseName",
-        keys: [],
-        problem:
-          'Phase 1 is titled "Inglês", like the area "Inglês"; title the stage of the path, not something it teaches.',
-      },
-      {
-        code: "repeatedPhaseName",
-        keys: [],
-        problem:
-          'Phase 3 is titled "Primeiros  passos", like phase 2; title the stage of the path, not something it teaches.',
-      },
-    ]);
-
-    expect(phaseProblems(["Chegando ao Canadá", "Vida no dia a dia"], skills)).toStrictEqual([]);
-  });
-
-  it("names the skills each problem is about, and none for a problem in the phases", () => {
+  it("names the skills each problem is about", () => {
     const chained = ["a", "b", "c", "d", "e", "f"].map((key, index, keys) =>
       skill({
         area: "Direito Tributário",
@@ -184,21 +139,19 @@ describe(findSkillGraphProblems, () => {
 
     const problems = findSkillGraphProblems({
       exam: true,
-      phases: [{ milestone: "[Inserir marco]", title: "Base" }],
       skills: [...chained, skill({ description: "TODO", key: "g", topics: ["7 Tópico"] })],
     });
 
     expect(problems.map(({ code, keys }) => [code, keys])).toStrictEqual([
       ["textbookChain", ["a", "b", "c", "d", "e", "f"]],
       ["placeholder", ["g"]],
-      ["placeholder", []],
     ]);
 
     const long = Array.from({ length: 14 }, (_, index) =>
       skill({ key: `s${index}`, prerequisites: index === 0 ? [] : [`s${index - 1}`] }),
     );
 
-    const [deep] = findSkillGraphProblems({ exam: false, phases, skills: long });
+    const [deep] = findSkillGraphProblems({ exam: false, skills: long });
 
     expect(deep?.keys).toStrictEqual(long.map((item) => item.key).toReversed());
   });

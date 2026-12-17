@@ -8,13 +8,13 @@ export type DuelCompletion = NonNullable<Awaited<ReturnType<DuelActions["finish"
 export type DuelState = React.ComponentProps<typeof CheckpointProvider>["value"]["duel"]["state"];
 type Question = DuelCheckpoint["questions"][number];
 
-export type FightSize = "phase" | "weekly";
+export type FightSize = "stage" | "weekly";
 
 /** Every question's right answer is its second option, so a specimen can be played to either end. */
 export const RIGHT_OPTION = 1;
 
 export const DUEL_SIZES = {
-  phase: { brainPower: 500, passMark: 7, questions: 10 },
+  stage: { brainPower: 400, passMark: 5, questions: 7 },
   weekly: { brainPower: 300, passMark: 4, questions: 5 },
 } as const;
 
@@ -119,9 +119,7 @@ export function duelCheckpoint({
     checklist: [],
     kind: size === "weekly" ? "weekly" : "boss",
     mock: false,
-    nextPhase: null,
     passMark: fight.passMark,
-    phase: null,
     planItemId: "plan-item",
     questions: Array.from({ length: fight.questions }, (_, index) =>
       question(index, answered[index]),
@@ -130,8 +128,9 @@ export function duelCheckpoint({
     rematch: false,
     result,
     retry,
-    reward: { badge: true, brainPower: fight.brainPower, glasses: null, phaseComplete: false },
+    reward: { badge: true, brainPower: fight.brainPower, glasses: null },
     sessionId: "session",
+    stage: null,
     status: result ? "completed" : "active",
     timeLimitMinutes: null,
     title: null,

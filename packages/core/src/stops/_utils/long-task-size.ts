@@ -1,0 +1,91 @@
+import "server-only";
+import { type Goal } from "@zoonk/db";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { toListeningExam } from "../../exams/listening/listening-exam";
+import { countFinishedMocksBefore } from "../../exams/mocks/_utils/mock-number";
+import { readMockSpeakingFormat } from "../../exams/mocks/_utils/mock-speaking-format";
+import { mockPaperKey, readMockSupplyRequest } from "../../exams/mocks/_utils/mock-supply-request";
+import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
+import { getFullDayOption, isWrittenDay } from "../../exams/mocks/mock-day-options";
+import { getMockDays } from "../../exams/mocks/mock-plan";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
+import { loadExamFacts } from "../../sessions/_utils/exam-structure";
+import { NO_MOCK_DAYS } from "./due-long-task";
+import { type PathFacts } from "./path-facts";
+
+/** A mock moves behind the block at hand while the goal has that block's lessons to do and days to spare. */
+export function canDeferMock(facts: PathFacts): boolean {
+  const { longTask } = facts;
+
+  return Boolean(
+    longTask?.mocksAllowed &&
+    (longTask.daysToExam === null || longTask.daysToExam > NO_MOCK_DAYS + 1) &&
+    facts.items.some((item) => item.kind === "lesson" && item.status === "todo" && item.lessonId),
+  );
+}
+
+/** A mock stop is always the exam's whole real paper, on the exam day its turn falls on. */
+export async function loadMockPaper({
+  day,
+  goal,
+  known,
+}: {
+  day?: number | null;
+  goal: Goal;
+  known?: { blueprint?: Promise<LearnerExamBlueprint | null>; picks: ExamPicks };
+}) {
+  const [facts, finished] = await Promise.all([
+    loadExamFacts(goal, known),
+    countFinishedMocksBefore({ goalId: goal.id }),
+  ]);
+
+  const blueprint = facts?.blueprint ?? null;
+  const structure = facts ? readMockStructure({ ...facts, includePendingWriting: true }) : null;
+  const sections = structure?.mock?.sections ?? [];
+
+  const listening = sections.some(({ kind }) => kind === "listening")
+    ? toListeningExam({ ...goal, examBlueprint: blueprint })
+    : null;
+
+  const speaking = await readMockSpeakingFormat({ blueprint, goal, structure });
+  const days = getMockDays(structure);
+
+  const paper = getFullDayOption({
+    day: day !== undefined && days.includes(day) ? day : (days[finished % days.length] ?? null),
+    listening: new Set(listening?.parts.map((part) => part.sectionName)),
+    pace: null,
+    speaking: speaking !== null,
+    structure,
+    subjects: [],
+    typed: [],
+    unpicked: [],
+  });
+
+  const { planned, papers } = readMockSupplyRequest(goal.requestedMock);
+  const key = mockPaperKey(paper);
+  const written = isWrittenDay(paper);
+
+  const tasks = (paper.sections ?? [])
+    .flatMap((section) => section.tasks ?? [])
+    .map(({ count, description }) => (count > 1 ? `${count} × ${description}` : description));
+
+  return {
+    identity: { day: paper.day, fullLength: true as const },
+    minutes: paper.minutes,
+    number: finished + 1,
+    questions: paper.questions,
+    requested: planned === key && papers.includes(key),
+    summary: tasks.join(FACT_SEPARATOR) || null,
+    title: written ? paper.written.join(FACT_SEPARATOR) : null,
+  };
+}
+
+/** The exam's paper days in order, `[null]` for a one-day exam. A notice may list day 2 first. */
+export async function loadPaperDays(goal: Goal): Promise<(number | null)[]> {
+  const facts = await loadExamFacts(goal);
+
+  return getMockDays(
+    facts ? readMockStructure({ ...facts, includePendingWriting: true }) : null,
+  ).toSorted((a, b) => (a ?? 0) - (b ?? 0));
+}

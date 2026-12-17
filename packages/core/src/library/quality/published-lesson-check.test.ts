@@ -382,7 +382,7 @@ describe(checkPublishedLesson, () => {
       lesson: writtenWrong(),
       prepare: (lessonId) =>
         Promise.all([
-          planItemFixture({ lessonId, phase: 0, planId: plan.id, position: 0 }),
+          planItemFixture({ lessonId, planId: plan.id, position: 0, stage: 1 }),
           learnerSourceFixture({
             goalId: goal.id,
             origin: "research",
@@ -706,7 +706,7 @@ describe(citePublishedLesson, () => {
       ownerId: user.id,
       prepare: (lessonId) =>
         Promise.all([
-          planItemFixture({ lessonId, phase: 0, planId: plan.id, position: 0 }),
+          planItemFixture({ lessonId, planId: plan.id, position: 0, stage: 1 }),
           learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id }),
         ]),
     });
@@ -760,9 +760,9 @@ describe(setAsidePublishedLesson, () => {
 
     const item = await planItemFixture({
       lessonId: lesson.id,
-      phase: 0,
       planId: plan.id,
       position: 0,
+      stage: 1,
     });
 
     const heldBackDrafts = [
@@ -786,7 +786,7 @@ describe(setAsidePublishedLesson, () => {
 
     const [stored, planItem, steps] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      prisma.planItem.findUnique({ where: { id: item.id } }),
       listSteps(lesson.id),
     ]);
 
@@ -796,7 +796,7 @@ describe(setAsidePublishedLesson, () => {
       setAsideAt: expect.any(Date),
     });
 
-    expect(planItem.status).toBe("skipped");
+    expect(planItem).toBeNull();
     expect(steps.every((step) => step.retiredAt === null)).toBe(true);
 
     await expect(
@@ -1016,9 +1016,9 @@ describe("set-aside selection admission", () => {
       ),
     );
 
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
-    ).resolves.toMatchObject({ status: "todo" });
+    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+      status: "todo",
+    });
 
     await expect(
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),

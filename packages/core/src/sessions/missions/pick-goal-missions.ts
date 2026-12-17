@@ -1,6 +1,6 @@
 import { type PathItem } from "../../plans/path/path-items";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
-import { type GoalAgenda, type GoalStop, type StopKind } from "../../sets/set-contract";
+import { type GoalAgenda, type GoalStop, type StopKind } from "../../stops/goal-next-contract";
 import {
   FIRST_STEP_KINDS,
   type FirstStepKind,
@@ -22,7 +22,7 @@ const STOP_MISSIONS: Readonly<Record<StopKind, MissionKind>> = {
   trickster: "challenge",
 };
 
-/** What only some sets hold, so it's offered whenever the open one does. */
+/** What only some blocks hold, so it's offered whenever the current one does. */
 const DISTINCTIVE: readonly MissionKind[] = ["challenge", "mock", "essay"];
 
 const ROTATION: readonly MissionKind[] = [
@@ -38,7 +38,6 @@ export type GoalMissionFacts = {
   firstStepsLeft: readonly FirstStepKind[];
   items: readonly PathItem[];
   next: GoalAgenda;
-  /** Work outside the set that the learner can do today. */
   outside: readonly MissionPick[];
   /** The goal's earlier days, most recent first. */
   recentPicks: readonly (readonly MissionKind[])[];
@@ -49,8 +48,8 @@ function isLeft({ status }: Pick<GoalStop, "status">): boolean {
 }
 
 export function listStopsLeft(next: GoalAgenda): GoalStop[] {
-  return next.status === "set"
-    ? [...next.set.stops, ...(next.review ? [next.review] : [])].filter((stop) => isLeft(stop))
+  return next.status === "study"
+    ? [...next.block.stops, ...(next.review ? [next.review] : [])].filter((stop) => isLeft(stop))
     : [];
 }
 
@@ -58,7 +57,7 @@ export function getStopMission(stop: Pick<GoalStop, "kind">): MissionKind {
   return STOP_MISSIONS[stop.kind];
 }
 
-/** A chapter the open set can finish: its last lessons, one or two of them, all in the set. */
+/** A chapter the current block can finish: its last lessons, one or two of them, all in the block. */
 function findChapterMission({
   items,
   stops,
@@ -76,15 +75,15 @@ function findChapterMission({
 
   const chapter = left.filter((item) => item.chapterId === next.chapterId);
 
-  const inSet = chapter.flatMap(({ lessonId }) =>
+  const inBlock = chapter.flatMap(({ lessonId }) =>
     lessonId && lessonIds.has(lessonId) ? lessonId : [],
   );
 
-  return inSet.length === chapter.length && chapter.length <= MAX_CHAPTER_LESSONS
+  return inBlock.length === chapter.length && chapter.length <= MAX_CHAPTER_LESSONS
     ? {
-        anchor: { chapterId: next.chapterId, lessonIds: inSet },
+        anchor: { chapterId: next.chapterId, lessonIds: inBlock },
         kind: "finishChapter",
-        total: inSet.length,
+        total: inBlock.length,
       }
     : null;
 }

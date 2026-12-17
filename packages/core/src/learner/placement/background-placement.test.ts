@@ -238,10 +238,7 @@ describe("a background in the goal's field", () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Foundations" }],
-        skills: plannedSkills([await skillFixture()]),
-      },
+      graph: { skills: plannedSkills([await skillFixture()]) },
       placementPreparedAt: new Date(),
     });
 

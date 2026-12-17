@@ -81,7 +81,7 @@ function trackCheckpointCompleted({
         : {
             name: "Boss Finished",
             properties: {
-              boss: checkpoint.kind === "finalBoss" ? "final" : "phase",
+              boss: checkpoint.kind === "finalBoss" ? "final" : "stage",
               passed: checkpoint.passed,
             },
           },

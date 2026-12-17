@@ -223,6 +223,7 @@ private struct PlanContent: View {
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
+  @State private var addBack = PlanAddBack()
   @State private var testedOutUndo = VisitRequest<TestedOutUndo>()
   @State private var rebuildRetry = VisitRequest<Bool>()
   /// The new plan arrived while the learner watched; gone on the next visit.
@@ -244,7 +245,7 @@ private struct PlanContent: View {
       var context = PlanContext(
         goal: goal, plan: plan, adjust: { adjusting = $0 },
         show: { sheet = $0 }, claimCertificate: claimCertificate, showClaim: show,
-        slotChecks: slotChecks, alphabetSkip: alphabetSkip)
+        slotChecks: slotChecks, alphabetSkip: alphabetSkip, addBack: addBack)
       let openingContext = context
       context.slotOpening = {
         SuggestionOpening(
@@ -326,6 +327,7 @@ private struct PlanContent: View {
       decisions.leave()
       buddyAnswers = []
       alphabetSkip.leave()
+      addBack.request.leave()
       rebuildRetry.leave()
       testedOutUndo.leave()
       slotChecks.leave()
@@ -459,12 +461,16 @@ private struct PlanContent: View {
       OptionalChapters(chapters: product.chapters)
     }
 
+    if !context.plan.stages.isEmpty {
+      PlanPathSection(context: context)
+    }
+
     if let structure {
       PlanSyllabusSection(
         goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
-    } else {
-      PlanPathSection(context: context, course: context.plan.libraryCourse)
     }
+
+    PlanSkippedSection(context: context)
   }
 }
 
@@ -522,6 +528,8 @@ struct PlanContext {
   var slotOpening: (() -> SuggestionOpening)?
   /// A language plan's "I can already read it"; true once the alphabet is skipped.
   var alphabetSkip = VisitRequest<Bool>()
+  /// "Add back" on the skipped rows.
+  var addBack = PlanAddBack()
 
   var isPaused: Bool { goal.status == .paused }
 }

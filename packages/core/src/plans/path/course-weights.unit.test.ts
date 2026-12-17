@@ -19,11 +19,10 @@ const found = {
 };
 
 function skill(skillId: string, area: string | null, weight: number | null) {
-  return { area, lessons: 3, name: skillId, phase: 0, skillId, weight };
+  return { area, lessons: 3, name: skillId, round: 0, skillId, weight };
 }
 
 const graph: PlanGraph = {
-  phases: [],
   skills: [
     skill("genetica", NATUREZA, 3),
     skill("brasil-colonia", HUMANAS, 3),

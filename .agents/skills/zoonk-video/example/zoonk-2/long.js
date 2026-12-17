@@ -227,7 +227,7 @@ __build((Z) => {
     cam(p, c0, 330, 1.9, 0.55);
     cam(p, c0 + 1.3, 430, 2.2, 1.2);
     cam(p, d0, 300, 1.8, 0.55);
-    // Two lessons check off; the third finishes the set and the next one opens.
+    // This clip cuts from the third check to the next block.
     [d0 + 1.3, d0 + 2.3].forEach((x) => Z.sfx("check", x));
     cam(p, e0, 250, 1.9, 0.55);
     cam(p, e0 + 2.6, 430, 1.9, 1.0);

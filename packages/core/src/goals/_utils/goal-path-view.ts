@@ -1,11 +1,8 @@
 import "server-only";
-import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
-import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
-import { readActiveSubscription } from "../../learner/facts/subscription";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
-import { getPathPhaseStates, isPathLesson } from "../../plans/path/path-progress";
+import { isPathLesson } from "../../plans/path/path-stages";
 import { getSession } from "../../users/get-session";
 import { type GoalPathView, type GoalView } from "../goal-contract";
 
@@ -23,38 +20,20 @@ export async function readGoalPathView(projected: GoalView): Promise<GoalPathVie
     return projected;
   }
 
-  const [items, required, openSetKey] = await Promise.all([
-    readPathItems(userId, projected.id),
-    arePhaseChallengesRequired({
-      goalKind: goal.kind,
-      readSubscription: readActiveSubscription,
-      userId,
-    }),
-    readOpenSetLessonKey(userId, projected.id),
-  ]);
+  const items = await readPathItems(userId, projected.id);
 
   if (!items) {
     return projected;
   }
 
-  const phaseCount = Math.max(projected.plan.phaseCount, ...items.map((item) => item.phase + 1));
-  const lessons = items.filter((item) => isPathLesson(item));
-
-  const counts = countLessonProgress(lessons);
+  const { known, studied, total } = countLessonProgress(items.filter((item) => isPathLesson(item)));
 
   return {
     ...projected,
     plan: {
-      currentPhase: getPathPhaseStates({
-        items,
-        openSetKey,
-        phaseChallengesRequired: required,
-        phases: phaseCount,
-      }).current,
-      lessonsDone: counts.known + counts.studied,
-      lessonsKnown: counts.known,
-      lessonsTotal: counts.total,
-      phaseCount,
+      lessonsDone: known + studied,
+      lessonsKnown: known,
+      lessonsTotal: total,
       ready: projected.plan.ready,
     },
   };

@@ -60,7 +60,11 @@ function toSubjectProgress({
   };
 }
 
-/** `placeOf` says which subject and plan area a skill's answers count for. */
+/**
+ * `placeOf` says which subject and plan area a skill's answers count for. `sittingOutcomes` holds
+ * every answer in the open sitting, oldest first, even on a topic a re-plan has since dropped,
+ * since saving an answer counts those too.
+ */
 export function getTestProgress({
   sittingOutcomes,
   placeOf,
@@ -75,7 +79,7 @@ export function getTestProgress({
   sittingOutcomes: readonly ("correct" | "dontKnow" | "wrong")[];
 }): TestProgress {
   const answered = testSkills.reduce((sum, skill) => sum + skill.answered, 0);
-  const sittingAnswers = testSkills.reduce((sum, skill) => sum + skill.sittingAnswers, 0);
+  const sittingAnswers = sittingOutcomes.length;
   const sitting = record?.sitting ?? null;
 
   return {

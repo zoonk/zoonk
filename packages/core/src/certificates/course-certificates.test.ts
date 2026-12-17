@@ -49,7 +49,7 @@ type ItemSpec = {
   completedAt?: Date;
   kind?: PlanItem["kind"];
   minutes?: number | null;
-  phase?: number;
+  stage?: number;
   status?: PlanItem["status"];
 };
 
@@ -114,8 +114,6 @@ async function courseGoal({
     userId: user.id,
   });
 
-  const phases = Math.max(1, ...items.map((item) => (item.phase ?? 0) + 1));
-
   const plan = await planFixture({
     goalId: goal.id,
     items: items.map((item, index) => {
@@ -129,11 +127,10 @@ async function courseGoal({
         kind: item.kind ?? "lesson",
         lessonId: isChallenge ? null : (lessons[index]?.lesson.id ?? null),
         minutes: item.minutes === undefined ? 30 : item.minutes,
-        phase: item.phase ?? 0,
+        stage: item.stage ?? 1,
         status: item.status ?? "todo",
       };
     }),
-    phases: Array.from({ length: phases }, (_phase, index) => ({ name: `Phase ${index + 1}` })),
   });
 
   await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
@@ -330,7 +327,7 @@ describe("course certificates", () => {
         goalId: fixture.goal.id,
         items: [{ ...todo, skillIds: [todo.skillId ?? ""] }],
         knownSkillIds: new Set([todo.skillId ?? "", placed.id]),
-        placedSkills: [{ id: placed.id, phase: 0 }],
+        placedSkills: [{ id: placed.id, round: 0 }],
         testedOutAt: new Date(),
         timeZone: TIME_ZONE,
       }),
@@ -357,7 +354,7 @@ describe("course certificates", () => {
         goalId: fixture.goal.id,
         items: [{ ...todo, skillIds: [todo.skillId ?? ""] }],
         knownSkillIds: new Set([todo.skillId ?? "", placed.id]),
-        placedSkills: [{ id: placed.id, phase: 0 }],
+        placedSkills: [{ id: placed.id, round: 0 }],
         testedOutAt: new Date(),
         timeZone: TIME_ZONE,
       }),
@@ -368,14 +365,14 @@ describe("course certificates", () => {
 });
 
 describe("level and plan certificates", () => {
-  it("awards each level as its phase finishes, and no plan certificate the levels cover", async () => {
+  it("awards each level as its stages finish, and no plan certificate the levels cover", async () => {
     const fixture = await courseGoal({
       chapters: TWO_LEVELS,
       items: [
         { chapter: 0 },
         { kind: "boss" },
-        { chapter: 1, phase: 1 },
-        { kind: "boss", phase: 1 },
+        { chapter: 1, stage: 2 },
+        { kind: "boss", stage: 2 },
       ],
     });
 
@@ -561,8 +558,8 @@ describe(claimCourseCertificate, () => {
       items: [
         { chapter: 0, completedAt: new Date("2026-10-20T12:00:00Z"), status: "done" },
         { completedAt: new Date("2026-10-20T12:00:00Z"), kind: "boss", status: "done" },
-        { chapter: 1, completedAt: new Date("2026-10-25T12:00:00Z"), phase: 1, status: "done" },
-        { completedAt: new Date("2026-10-25T12:00:00Z"), kind: "boss", phase: 1, status: "done" },
+        { chapter: 1, completedAt: new Date("2026-10-25T12:00:00Z"), stage: 2, status: "done" },
+        { completedAt: new Date("2026-10-25T12:00:00Z"), kind: "boss", stage: 2, status: "done" },
       ],
     });
 
@@ -863,7 +860,7 @@ async function sharedLevelsPlan({ shared = true }: { shared?: boolean } = {}) {
     graph: {
       skills: plannedSkills([
         { ...basics, lessons: 8 },
-        { ...advanced, lessons: 6, phase: 1 },
+        { ...advanced, lessons: 6, round: 1 },
       ]).map((skill) => ({ ...skill, courseIds: [course.id], outlined: true })),
     },
     items: [
@@ -872,14 +869,13 @@ async function sharedLevelsPlan({ shared = true }: { shared?: boolean } = {}) {
         completedAt: index < 4 ? new Date() : null,
         lessonId: lesson.id,
         minutes: 4,
-        phase: index < 2 ? 0 : 1,
         skillId: index < 2 ? basics.id : advanced.id,
+        stage: index < 2 ? 1 : 2,
         status: getSharedStatus(index),
       })),
-      { completedAt: new Date(), kind: "boss" as const, phase: 0, status: "done" as const },
-      { kind: "boss" as const, phase: 1, status: "todo" as const },
+      { completedAt: new Date(), kind: "boss" as const, stage: 1, status: "done" as const },
+      { kind: "boss" as const, stage: 2, status: "todo" as const },
     ],
-    phases: [{ name: "Beginner" }, { name: "Intermediate" }],
   });
 
   mockSession(user.id);
@@ -942,15 +938,14 @@ describe("a course level, its skills where its course teaches them", () => {
       graph: {
         skills: plannedSkills([
           { ...basics, lessons: 6 },
-          { ...advanced, lessons: 6, phase: 1 },
+          { ...advanced, lessons: 6, round: 1 },
         ]).map((skill) => ({ ...skill, outlined: true })),
       },
       items: [
-        { completedAt: new Date(), kind: "boss", phase: 0, status: "done" },
-        { chapterId: chapter.id, kind: "chapter", phase: 1, skillId: advanced.id },
-        { kind: "boss", phase: 1 },
+        { completedAt: new Date(), kind: "boss", stage: 1, status: "done" },
+        { chapterId: chapter.id, kind: "chapter", skillId: advanced.id, stage: 2 },
+        { kind: "boss", stage: 2 },
       ],
-      phases: [{ name: "Beginner" }, { name: "Intermediate" }],
     });
 
     await writeLearnerChange({ userId: user.id }, (tx) =>
@@ -961,7 +956,7 @@ describe("a course level, its skills where its course teaches them", () => {
           skillIds: item.skillId ? [item.skillId] : [],
         })),
         knownSkillIds: new Set([basics.id]),
-        placedSkills: [{ id: basics.id, phase: 0 }],
+        placedSkills: [{ id: basics.id, round: 0 }],
         testedOutAt: new Date(),
         timeZone: TIME_ZONE,
       }),
@@ -976,10 +971,10 @@ describe("a course level, its skills where its course teaches them", () => {
         planItemFixture({
           completedAt: index < 2 ? new Date() : null,
           lessonId: lesson.id,
-          phase: 1,
           planId: plan.id,
           position: 4 + index,
           skillId: advanced.id,
+          stage: 2,
           status: index < 2 ? "done" : "todo",
         }),
       ]),
@@ -995,7 +990,7 @@ describe("a course level, its skills where its course teaches them", () => {
     const { course, lessons, plan, user } = await sharedLevelsPlan();
 
     const own = plan.items.filter(
-      (item) => item.phase === 0 && (item.status === "testedOut" || item.kind === "boss"),
+      (item) => item.stage === 1 && (item.status === "testedOut" || item.kind === "boss"),
     );
 
     await prisma.planItem.updateMany({

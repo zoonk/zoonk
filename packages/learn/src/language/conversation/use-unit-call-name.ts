@@ -18,9 +18,8 @@ export function useUnitCallName() {
           values: { name: call.characterName },
         })
       : t({
-          description:
-            "A short live voice call after a unit whose character and situation aren't written yet.",
-          message: "Practice call",
+          description: "The name of a study step: a live voice call in the language being learned.",
+          message: "Call",
         }),
   });
 }

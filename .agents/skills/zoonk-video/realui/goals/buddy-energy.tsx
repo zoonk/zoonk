@@ -63,17 +63,11 @@ export function buddyStatus({
       state: getBuddyEnergyState(energy, { studiedToday: studied }),
       studiedToday: studied,
     },
-    // The round pair everyone starts with, plus each pair these counts earn; one phase challenge won.
+    // The round pair everyone starts with, plus each pair these counts earn; one stage's fight won.
     collection: {
       pairs:
         1 +
-        getEarnedGlasses({
-          bigChallenges: 0,
-          bossesWon: 1,
-          capsulesOpened: 12,
-          daysStudied: 4,
-          finalBossesWon: 0,
-        }).length,
+        getEarnedGlasses({ capsulesOpened: 12, daysStudied: 4, finalStages: 0, stages: 1 }).length,
       wins: 1,
     },
     thisWeek: { fixes: 3, newIdeas: 6, reviews: 4 },

@@ -38,13 +38,13 @@ export async function pickItemSetTargets({
     return [];
   }
 
-  const { blueprint, firstPhase, graph, listening } = plan;
+  const { blueprint, firstRound, graph, listening } = plan;
 
   const needed = mockSkillIds && new Set(mockSkillIds);
 
   const firstSkills = graph.skills.filter(
     (skill) =>
-      (needed ? needed.has(skill.skillId) : skill.phase === firstPhase) &&
+      (needed ? needed.has(skill.skillId) : skill.round === firstRound) &&
       !listening.has(skill.skillId),
   );
 
@@ -70,11 +70,7 @@ export async function pickItemSetTargets({
   const areas = Map.groupBy(firstSkills, (skill) => {
     const row = rows.find((candidate) => candidate.id === skill.skillId);
 
-    return JSON.stringify([
-      getSkillArea({ graph, skill }),
-      row?.audience ?? null,
-      row?.country ?? null,
-    ]);
+    return JSON.stringify([getSkillArea(skill), row?.audience ?? null, row?.country ?? null]);
   });
 
   const targets = [...areas.values()]

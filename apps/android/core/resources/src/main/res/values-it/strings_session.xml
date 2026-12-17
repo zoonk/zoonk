@@ -15,15 +15,15 @@
   "session_block_review": "4043edfe57bfffbcad95ab158a96d08c48e9e0d32b1dc4c3c6e7c681bcb140b9",
   "session_block_what_you_know": "cb5e042632c802c3c1ff5141ba94599313830eb1e175367f47d4018519a545f5",
   "session_day_done_caption": "6b3ccca0d39190741c0b42a022bb21dfcecfda854f05588d2284977a59574bf3",
-  "session_defer_mock": "baa2810ae5439267c88e0152c602358ea5b4985c8e26bc1bb0240552f9f1e06b",
+  "session_defer_dated_mock": "c1758e5857230ad5f1c020fbe5c6756836d2d983efb68dd350d50e42869e600a",
+  "session_defer_mock": "f3ad8dc9f19eb6dff0955200d852e324feefa2ac303e5b173a9236f549583f38",
   "session_next_continue": "9d4ac3fc01a84e9ee87083349c1437c1adb2dcbd249b6444b6ba084c6ebb2d95",
-  "session_next_lesson_failed": "7305052d97e56fcf7e48715bbc33a890ee186c3ec4a62899fbe34acc8467d3d2",
+  "session_next_lesson_failed": "0f2b4ae82398162b7ccd379e533df081ca4ccef105cfc66f64babdd9fc8c69c0",
   "session_next_lesson_ready": "5847d644c59487063c2014a636d4ff4ca45ee7dfba1b7e7ff03ac7d54dce1fd1",
   "session_next_review_now": "710a80b79762b8297c4aa3cd84d9029093203d0c4862a08393c68d579d466553",
   "session_next_start": "de5d9f1ccb04562d8a2c666c94f465bd0987e52694e12a1fc2980f2b25215c3f",
   "session_opening_slow": "9cdf7c9eb11c35fa1e33eacf0aaf9673f27c25756c2fed5d62a07275e4cc5193",
   "session_opening_very_slow": "33adaf594e5452d2a088e0dd4b93bb6f0796677a743e021d1598c05682c60ac6",
-  "session_review_intro_early": "c3fb4ef32bfd8faaa6abb918f1118bc405c85ed5bd7b27e68851a9314f085a59",
   "session_review_intro_forget": "5c292738dbdac614e142d5edeef70b65863f4520fe98954e7f72f5b20dc22910",
   "session_review_intro_forget_title": "cc988b55099f560722be1b09104c14cc4ca128088db07578445c2e7eae599b6c",
   "session_review_intro_short": "391ffe5b8b5cebe54e62d016c54d9b36cfb918cf4479dfc421972c9f820a543c",
@@ -78,7 +78,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Inizia</string>
     <string name="session_next_continue">Continua</string>
-    <string name="session_next_lesson_failed">La scrittura di questa lezione non è stata completata.</string>
+    <string name="session_next_lesson_failed">Non siamo riusciti a preparare questa lezione</string>
     <string name="session_review_intro_title">Come funzionano i ripassi</string>
     <string name="session_review_intro_forget_title">Poco prima di dimenticare</string>
     <string name="session_review_intro_forget">Ogni concetto che studi torna poco prima che inizi a dimenticarlo.</string>
@@ -86,7 +86,6 @@
     <string name="session_review_intro_spacing">Se rispondi bene, lo rivedi dopo qualche giorno, poi dopo settimane e infine mesi. Se sbagli, lo rivedi prima.</string>
     <string name="session_review_intro_short_title">Sempre breve</string>
     <string name="session_review_intro_short">Al massimo 10 domande, anche dopo qualche giorno di pausa.</string>
-    <string name="session_review_intro_early">Domande su quello che hai già studiato, per ricordarlo a lungo.</string>
     <string name="session_next_lesson_ready">La tua lezione è pronta.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Ripassa ora</string>
@@ -114,6 +113,7 @@
         <item quantity="many">%1$s lezioni</item>
         <item quantity="other">%1$s lezioni</item>
     </plurals>
-    <!-- [button] Moves an unstarted mock exam to later: past the next lessons, or to tomorrow for one the learner dated. -->
-    <string name="session_defer_mock">Rimanda</string>
+    <string name="session_defer_mock">Fai prima le prossime lezioni</string>
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">Rimanda</string>
 </resources>

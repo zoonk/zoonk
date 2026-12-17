@@ -4,9 +4,11 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { logRefusedInput } from "@/lib/refused-input";
 import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { addBackToPlan } from "@zoonk/core/plans/add-back-to-plan";
 import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
 import { decidePathChange } from "@zoonk/core/plans/decide-plan-change";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import {
   type PlanChangeAnswer,
@@ -23,7 +25,6 @@ import {
   type PlanChangeReply,
   type PlanDecideReply,
 } from "@zoonk/learn/journey/journey-screen";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 export async function changePlanAction(
@@ -43,9 +44,7 @@ export async function changePlanAction(
     return null;
   }
 
-  // A choice another device already made: the page reads the plan again.
   if (result.status === "unchanged") {
-    refresh();
     return { reason: result.reason ?? null, status: "unchanged" };
   }
 
@@ -55,6 +54,22 @@ export async function changePlanAction(
   }
 
   return result.status === "applied" ? { change: result.change, status: "applied" } : null;
+}
+
+/**
+ * Resolves to whether the row is back on the path; one already back counts as added. Core expires
+ * the plan's reads, so the page this action answers with is the plan with the row back.
+ */
+export async function addBackToPlanAction(goalId: string, key: unknown): Promise<boolean> {
+  const input = planAdditionSchema.safeParse({ key });
+
+  if (!input.success) {
+    await logRefusedInput("addBackToPlanAction", input.error);
+    return false;
+  }
+
+  const result = await addBackToPlan({ goalId, key: input.data.key });
+  return result.status === "applied";
 }
 
 /** Nothing is saved, so it's safe to ask while the learner weighs their choice. */

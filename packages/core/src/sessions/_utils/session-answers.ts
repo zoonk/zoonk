@@ -6,7 +6,10 @@ import {
   prisma,
   sql,
 } from "@zoonk/db";
-import { restoreCheckpointAnswers } from "../../checkpoints/_utils/checkpoint-answer-evidence";
+import {
+  countsOwnAnswersOnly,
+  restoreCheckpointAnswers,
+} from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { writingTaskSchema } from "../../exams/essays/writing-contract";
 import { classifyAnswers } from "../answer-material";
 import { getBlockItemIds, readBlockPayload } from "../block-payload";
@@ -134,10 +137,9 @@ export function getBlockAnswers({
 
   const ids = new Set(payload.checkpointAnswers.map((answer) => answer.attemptId));
 
-  const own =
-    payload.checkpoint?.weeklyActivity === "trickster"
-      ? answers.filter((answer) => answer.id === recordedAttemptId || ids.has(answer.id))
-      : answers;
+  const own = countsOwnAnswersOnly(payload)
+    ? answers.filter((answer) => answer.id === recordedAttemptId || ids.has(answer.id))
+    : answers;
 
   const sayItAttemptId = payload.sayIt?.attemptId;
 

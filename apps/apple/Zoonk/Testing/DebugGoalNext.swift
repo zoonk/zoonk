@@ -16,7 +16,7 @@
       func quoted(_ text: String?) -> String { text.map { "\"\($0)\"" } ?? "null" }
 
       return """
-        {"answeredShare": \(share), "big": false, "blockId": null, "canSkip": true,
+        {"answeredShare": \(share), "blockId": null, "canSkip": true,
           "fullPaper": \(kind == "mock"), "key": "\(key)", "kind": "\(kind)", "lessonId": null,
           "minutes": \(minutes.map(String.init) ?? "null"), "number": \(number.map(String.init) ?? "null"), "planItemId": null,
           "questions": \(questions.map(String.init) ?? "null"), "sessionId": null,
@@ -27,13 +27,12 @@
 
     private static func lessons(
       _ stops: [String], next: String, review: String? = nil
-    ) -> NextSet {
+    ) -> StudyNext {
       debugDecode(
         """
-        {"exam": null, "following": {"lessons": 3, "title": "Picking dividend payers"},
-          "nextKey": "\(next)", "review": \(review ?? "null"),
-          "set": {"id": "set", "kind": "lessons", "stops": [\(stops.joined(separator: ","))],
-            "title": "How shares work"}}
+        {"block": {"stops": [\(stops.joined(separator: ","))], "title": "How shares work"},
+          "exam": null, "following": {"lessons": 3, "title": "Picking dividend payers"},
+          "nextKey": "\(next)", "review": \(review ?? "null")}
         """)
     }
 
@@ -63,9 +62,13 @@
 
     private static let practice = stop("practice", kind: "practice", questions: 6)
 
-    static let firstSet = lessons([owning("todo"), price("todo"), dividends("todo")], next: "a")
+    static let stage = PathStage(
+      end: PathStageEnd(kind: .trickster, planItemId: nil, state: .todo), lessonsDone: 5,
+      lessonsTotal: 12, number: 4)
 
-    static let midSet = lessons(
+    static let firstBlock = lessons([owning("todo"), price("todo"), dividends("todo")], next: "a")
+
+    static let midBlock = lessons(
       [owning("done"), price("todo"), dividends("todo"), practice], next: "b",
       review: stop(
         "review:2026-12-10", kind: "review", status: "later", questions: 8,
@@ -78,18 +81,18 @@
     static let skipped = lessons(
       [owning("skipped"), price("todo"), dividends("todo", wait: "writing"), practice], next: "b")
 
-    static let mockNext: NextSet = debugDecode(
+    static let mockNext: StudyNext = debugDecode(
       """
       {"exam": {"daysLeft": 23, "estimated": false, "name": "CGU"},
         "following": {"lessons": 3, "title": "Internal control"}, "nextKey": "mock", "review": null,
-        "set": {"id": "set", "kind": "mock", "title": null,
+        "block": {"title": null,
           "stops": [\(stop("mock", kind: "mock", minutes: 240, questions: 120, number: 2))]}}
       """)
 
-    static let testNext: NextSet = debugDecode(
+    static let testNext: StudyNext = debugDecode(
       """
       {"exam": null, "following": null, "nextKey": "test", "review": null,
-        "set": {"id": "set", "kind": "test", "title": null,
+        "block": {"title": null,
           "stops": [\(stop("test", kind: "test", minutes: 60, questions: 40, number: 1))]}}
       """)
 
@@ -106,11 +109,11 @@
     static let missions: [StudyMission] = debugDecode(
       """
       [{"detail": {"title": "Where a price comes from"}, "done": 0, "kind": "somethingNew",
-        "opens": {"goalId": "g", "kind": "stop", "setId": "set", "stopKey": "b"}, "status": "todo",
+        "opens": {"goalId": "g", "kind": "stop", "stopKey": "b"}, "status": "todo",
         "total": 1},
        {"done": 1, "kind": "askBuddy", "opens": {"kind": "buddy"}, "status": "done", "total": 1},
        {"detail": {"count": 8}, "done": 0, "kind": "review",
-        "opens": {"goalId": "g", "kind": "stop", "setId": "set", "stopKey": "review:2026-12-10"},
+        "opens": {"goalId": "g", "kind": "stop", "stopKey": "review:2026-12-10"},
         "status": "todo", "total": 1}]
       """)
 
@@ -125,10 +128,10 @@
         """)
     }
 
-    static func setDone(skips: Bool) -> StoryBeat {
+    static func blockDone(skips: Bool) -> StoryBeat {
       debugDecode(
         """
-        {"kind": "setDone", "id": "debug-set", "brainPower": \(skips ? 60 : 86),
+        {"kind": "block", "id": "debug-block", "chapterId": null, "brainPower": \(skips ? 60 : 86),
           "lessonsDone": \(skips ? 2 : 3), "nextKind": "lesson", "title": "How shares work",
           "stops": [{"kind": "lesson", "status": "done"},
             {"kind": "lesson", "status": "\(skips ? "known" : "done")"},
@@ -149,7 +152,7 @@
   }
 
   private struct DebugSetList: View {
-    let next: NextSet
+    let next: StudyNext
 
     var body: some View {
       ForEach(next.stops) { stop in
@@ -166,23 +169,23 @@
     }
   }
 
-  /// A goal's set as Today lists it, with the missions and the week under it.
+  /// A goal's block as Today lists it, with the missions and the week under it.
   struct DebugTodaySet: View {
     @State private var showsMissions = false
     @State private var showsWeek = false
 
-    private let next = DebugGoalNext.midSet
+    private let next = DebugGoalNext.midBlock
 
     var body: some View {
       ZoonkList {
         PageHeader(Text(verbatim: "Today"))
 
         Section {
-          SetMeter(next: next)
+          PathStageBar(stage: DebugGoalNext.stage)
             .listRowSeparator(.hidden)
           DebugSetList(next: next)
         } header: {
-          SectionTitle(Text(verbatim: next.set.title ?? ""))
+          SectionTitle(Text(verbatim: next.block.title ?? ""))
         }
 
         Section {
@@ -194,17 +197,17 @@
     }
   }
 
-  /// Every state of the set's pieces.
+  /// Every state of the block's pieces.
   struct DebugSetSections: View {
     var body: some View {
-      section("setUnderWay", "Set: one known, one under way", DebugGoalNext.underWay)
-      section("setSkipped", "Set: one skipped, one being written", DebugGoalNext.skipped)
-      section("setMock", "Set: a mock exam", DebugGoalNext.mockNext)
-      section("setTest", "Set: a test", DebugGoalNext.testNext)
+      section("setUnderWay", "Block: one known, one under way", DebugGoalNext.underWay)
+      section("setSkipped", "Block: one skipped, one being written", DebugGoalNext.skipped)
+      section("setMock", "Block: a mock exam", DebugGoalNext.mockNext)
+      section("setTest", "Block: a test", DebugGoalNext.testNext)
 
       Section {
         VStack(spacing: 40) {
-          UpNextLine(next: DebugGoalNext.firstSet)
+          UpNextLine(next: DebugGoalNext.firstBlock)
           UpNextLine(next: DebugGoalNext.underWay)
           UpNextLine(next: DebugGoalNext.skipped, state: .waiting)
         }
@@ -214,10 +217,8 @@
       .id("stopsLines")
     }
 
-    private func section(_ id: String, _ title: String, _ next: NextSet) -> some View {
+    private func section(_ id: String, _ title: String, _ next: StudyNext) -> some View {
       Section {
-        SetMeter(next: next)
-          .listRowSeparator(.hidden)
         DebugSetList(next: next)
       } header: {
         SectionTitle(Text(verbatim: title))
