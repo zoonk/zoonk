@@ -9,7 +9,7 @@ struct ComingPlanLine: View {
     ReachBack {
       StopsLine(
         stops: [.init(.later), .init(.later), .init(.later, kind: .practice), .init(.later)],
-        next: nil, state: .later, runsOn: true, label: Text(verbatim: "")
+        next: nil, runsOn: true, label: Text(verbatim: "")
       )
     }
     .frame(maxWidth: .infinity)
@@ -20,10 +20,10 @@ struct ComingPlanLine: View {
 /// Lays the line out wider than its column by `reach` and starts it that far before the column, in
 /// one layout pass, so the line, its stops and its fade always share one width.
 private struct ReachBack: Layout {
-  /// Four cells share the line's width, the fade running on in the last one's second half, and a
-  /// later stop's mark is 28 wide: reaching back this far starts the first mark on the edge.
+  /// Four cells share the line's width less its fade's 40, and a later stop's mark is 28 wide in the
+  /// middle of its cell: reaching back this far starts the first mark on the edge.
   private static func reach(_ width: CGFloat) -> CGFloat {
-    max(0, (width - 112) / 7)
+    max(0, (width - 152) / 7)
   }
 
   private static func proposal(_ width: CGFloat, height: CGFloat?) -> ProposedViewSize {
