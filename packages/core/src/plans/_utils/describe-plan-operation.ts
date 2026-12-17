@@ -123,7 +123,7 @@ const PRACTICE_WORDS = {
 
 const MOCK_CADENCE_WORDS = {
   off: "no mock exams on their own",
-  usual: "mock exams at the usual pace",
+  usual: "mock exams as usual",
   weekly: "a mock exam every week",
 } as const;
 

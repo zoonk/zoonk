@@ -11158,14 +11158,14 @@ msgid "No mock exams on their own."
 msgstr "Aucun examen blanc ajouté automatiquement."
 
 #: src/plan/use-study-words.ts
-msgctxt "FLbSHj"
-msgid "Mock exams at the usual pace?"
-msgstr "Des examens blancs au rythme habituel ?"
+msgctxt "68VLGh"
+msgid "Mock exams as usual?"
+msgstr ""
 
 #: src/plan/use-study-words.ts
-msgctxt "0Cloze"
-msgid "Mock exams at the usual pace."
-msgstr "Des examens blancs au rythme habituel."
+msgctxt "SQhOHn"
+msgid "Mock exams as usual."
+msgstr ""
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"

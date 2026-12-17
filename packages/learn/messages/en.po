@@ -11158,14 +11158,14 @@ msgid "No mock exams on their own."
 msgstr "No mock exams on their own."
 
 #: src/plan/use-study-words.ts
-msgctxt "FLbSHj"
-msgid "Mock exams at the usual pace?"
-msgstr "Mock exams at the usual pace?"
+msgctxt "68VLGh"
+msgid "Mock exams as usual?"
+msgstr "Mock exams as usual?"
 
 #: src/plan/use-study-words.ts
-msgctxt "0Cloze"
-msgid "Mock exams at the usual pace."
-msgstr "Mock exams at the usual pace."
+msgctxt "SQhOHn"
+msgid "Mock exams as usual."
+msgstr "Mock exams as usual."
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"

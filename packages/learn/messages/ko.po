@@ -11158,14 +11158,14 @@ msgid "No mock exams on their own."
 msgstr "모의고사가 자동으로 추가되지 않아요."
 
 #: src/plan/use-study-words.ts
-msgctxt "FLbSHj"
-msgid "Mock exams at the usual pace?"
-msgstr "평소 속도로 모의고사를 볼까요?"
+msgctxt "68VLGh"
+msgid "Mock exams as usual?"
+msgstr ""
 
 #: src/plan/use-study-words.ts
-msgctxt "0Cloze"
-msgid "Mock exams at the usual pace."
-msgstr "평소 속도로 모의고사를 봐요."
+msgctxt "SQhOHn"
+msgid "Mock exams as usual."
+msgstr ""
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"
