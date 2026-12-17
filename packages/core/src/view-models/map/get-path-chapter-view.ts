@@ -24,6 +24,7 @@ import { type PathItem, readPathItems } from "../../plans/path/path-items";
 import { isPathLesson } from "../../plans/path/path-stages";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { buildChapterLessons, buildChapterSummaries } from "../chapter/_utils/chapter-lessons";
+import { listChapterClosers, orderByPlan } from "../chapter/_utils/chapter-path";
 import { loadChapterContent } from "../chapter/_utils/load-chapter-content";
 import { releaseChapterLocation } from "../chapter/_utils/release-chapter";
 import { type MapSkill } from "./map-contract";
@@ -163,7 +164,9 @@ export async function getPathChapterView({
     return { status: "notFound" };
   }
 
-  const { chapter, lessons, numbering } = await loadChapterContent({ chapterId, goal });
+  const content = await loadChapterContent({ chapterId, goal });
+  const { chapter, numbering } = content;
+  const lessons = orderByPlan({ chapterId, items, lessons: content.lessons });
 
   if (!chapter) {
     return { status: "notFound" };
@@ -218,6 +221,7 @@ export async function getPathChapterView({
           subject: number.subject && { key: number.subject.key, name: number.subject.shortName },
           title: chapter.title,
         },
+        closers: listChapterClosers({ chapterId, items: path ?? [] }),
         counts: countSkillStates(mapSkills),
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
         lessonChange: chapterSelection({

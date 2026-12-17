@@ -51732,6 +51732,13 @@
             ],
             "additionalProperties": false
           },
+          "closers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChapterCloser"
+            },
+            "description": "What closes the chapter's blocks on the plan's path, each after the lessons it closes. Empty without a plan"
+          },
           "counts": {
             "$ref": "#/components/schemas/SkillStateCounts"
           },
@@ -51854,6 +51861,7 @@
         },
         "required": [
           "chapter",
+          "closers",
           "counts",
           "goal",
           "lessons",
@@ -51862,6 +51870,40 @@
           "skills",
           "summaries",
           "testOut"
+        ],
+        "additionalProperties": false
+      },
+      "ChapterCloser": {
+        "type": "object",
+        "properties": {
+          "afterLessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The last of the lessons it closes"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "trickster"
+            ],
+            "description": "`trickster`: the fight that ends the lessons' stage"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "skipped"
+            ],
+            "description": "`done`: finished or won. `skipped`: passed over or lost, and it can still be played"
+          }
+        },
+        "required": [
+          "afterLessonId",
+          "kind",
+          "state"
         ],
         "additionalProperties": false
       },
@@ -55431,6 +55473,13 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "stages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlanLinkStage"
+                },
+                "description": "The plan's topics cut into numbered stages as a new plan's path is cut, the first stage first. A topic longer than a stage spans several"
+              },
               "subject": {
                 "nullable": true,
                 "description": "The public course or exam, for the page's title and preview",
@@ -55468,6 +55517,7 @@
               "language",
               "lessons",
               "skillCount",
+              "stages",
               "subject",
               "targetLanguage",
               "topics"
@@ -55494,6 +55544,28 @@
         "required": [
           "outline",
           "owner"
+        ],
+        "additionalProperties": false
+      },
+      "PlanLinkStage": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanLinkTopic"
+            },
+            "description": "Its topics in the order it teaches them"
+          }
+        },
+        "required": [
+          "lessons",
+          "topics"
         ],
         "additionalProperties": false
       },

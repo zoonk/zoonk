@@ -23,7 +23,7 @@ import {
 } from "../onboarding-frame";
 import { useOnboardingSection } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
-import { RevealPathParts, RevealPathRow, useRevealPath } from "./reveal-path";
+import { RevealPathParts, RevealPathRow } from "./reveal-path";
 
 const PREPARING_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "next" },
@@ -208,7 +208,8 @@ export function RevealBody({
   const t = useExtracted();
   const pathTitleId = useId();
   const embedded = useOnboardingSection();
-  const path = useRevealPath(revealed);
+  const { stages } = revealed.plan;
+  const hasPath = stages.length > 0;
   const first = getFirstSet(revealed.next);
   const preparing = revealed.next?.status === "preparing";
 
@@ -239,9 +240,9 @@ export function RevealBody({
       }
       className="gap-8"
       rail={
-        path && (
+        hasPath && (
           <OnboardingRailSection id={pathTitleId} title={t("Your path")}>
-            <RevealPathParts path={path} />
+            <RevealPathParts stages={stages} />
           </OnboardingRailSection>
         )
       }
@@ -265,9 +266,9 @@ export function RevealBody({
       {first && <FirstSetRows {...first} onStart={startFromTile} />}
       {preparing && <FirstSetSkeleton />}
 
-      {path && (
+      {hasPath && (
         <div className="min-[72rem]:hidden">
-          <RevealPathRow path={path} />
+          <RevealPathRow stages={stages} />
         </div>
       )}
     </OnboardingColumn>
