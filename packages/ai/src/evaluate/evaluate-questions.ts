@@ -8,6 +8,7 @@ import {
   type Experimental_DecisionModel,
   type Experimental_DecisionQuestion,
   type Experimental_DecisionResult,
+  type Experimental_DecisionState,
   experimental_decide,
   wrapLanguageModel,
 } from "ai";
@@ -32,6 +33,25 @@ import { EvaluationTimeoutError } from "./evaluation-timeout";
 import { formatUntrustedInput } from "./untrusted-input";
 
 type EvaluationQuestions = Record<string, Exclude<Experimental_DecisionQuestion, { type: "box" }>>;
+
+type EvaluationFile = { data: Uint8Array; mediaType: string };
+
+function toDecisionState({
+  files,
+  state,
+}: {
+  files: readonly EvaluationFile[];
+  state: string;
+}): Experimental_DecisionState {
+  if (files.length === 0) {
+    return state;
+  }
+
+  return [
+    { text: state, type: "text" },
+    ...files.map((file) => ({ data: file.data, mediaType: file.mediaType, type: "file" as const })),
+  ];
+}
 
 function getEvaluationModel(modelId: string): Experimental_DecisionModel {
   if (isNativeEvaluationModel(modelId)) {
@@ -101,7 +121,7 @@ async function runModel<QUESTIONS extends EvaluationQuestions>({
   analytics?: AiGenerationContext;
   model: string;
   questions: QUESTIONS;
-  state: string;
+  state: Experimental_DecisionState;
   task: string;
 }) {
   const deadline = AbortSignal.timeout(TIMEOUT_MS);
@@ -200,6 +220,7 @@ async function logEvaluation({
 export async function evaluateQuestions<const QUESTIONS extends EvaluationQuestions>({
   analytics,
   fallbackModel,
+  files = [],
   input,
   keepInput = false,
   model = JEV_MODEL_ID,
@@ -208,6 +229,8 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
 }: {
   analytics?: AiGenerationContext;
   fallbackModel?: string;
+  /** Pictures or other media the questions are about, read after `input`. */
+  files?: readonly EvaluationFile[];
   /** Untrusted fields by name, such as `{ USER_INPUT: prompt }`. */
   input: Readonly<Record<string, string>>;
   /**
@@ -223,9 +246,10 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
   const startedAt = performance.now();
   const state = formatUntrustedInput(input);
   const primaryModel = selectModel({ fallbackModel, model, questions, state });
+  const decisionState = toDecisionState({ files, state });
 
   const primary = await safeAsync(() =>
-    runModel({ analytics, model: primaryModel, questions, state, task }),
+    runModel({ analytics, model: primaryModel, questions, state: decisionState, task }),
   );
 
   if (
@@ -244,7 +268,13 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
 
   const result =
     primary.data ??
-    (await runModel({ analytics, model: fallbackModel ?? primaryModel, questions, state, task }));
+    (await runModel({
+      analytics,
+      model: fallbackModel ?? primaryModel,
+      questions,
+      state: decisionState,
+      task,
+    }));
 
   const run: EvaluationRun<QUESTIONS> = {
     answers: result.answers,
