@@ -479,8 +479,8 @@ private struct EssayContent: View {
   }
 }
 
-/// The field fills the screen; the line count graders would read stays under it, in view while the
-/// keyboard is up.
+/// The field fills the screen; the line count graders would read stays under the bar, in view
+/// while the keyboard is up.
 struct WritingEditorPage: View {
   @Bindable var writer: EssayWriter
   let essay: EssayView
@@ -511,12 +511,7 @@ struct WritingEditorPage: View {
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
 
-      Text(count.words)
-        .typeStyle(.data)
-        .foregroundStyle(count.isOver ? .warningText : .mutedForeground)
-        .accessibilityHidden(true)
-
-      // The bar's note floats over the page: the field gives it room so the count stays in view.
+      // The bar's note floats over the page: the field gives it room.
       if let note {
         note.barNoteLines(isWide: false)
           .barNoteBackdrop()
@@ -528,6 +523,7 @@ struct WritingEditorPage: View {
     .padding(.top, 8)
     .padding(.bottom, 4)
     .readableColumn(640)
+    .taskProgressBar(WritingLineCount(count: count).accessibilityHidden(true))
     .bottomBar(note: note) {
       BusyButton(isBusy: writer.status == .grading) {
         onSend()
@@ -589,6 +585,28 @@ struct WritingEditorPage: View {
         tone: .status)
     case .idle:
       nil
+    }
+  }
+}
+
+/// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, warning once
+/// it's past the limit; the words alone without a limit. `meter: false` leaves the meter to a
+/// header that already draws the task's own.
+struct WritingLineCount: View {
+  let count: WritingCount
+  var meter = true
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      if meter, let share = count.share {
+        Meter(value: share, fill: count.isOver ? .warning : .success, height: 4)
+          .accessibilityHidden(true)
+      }
+
+      Text(count.words)
+        .typeStyle(.data)
+        .foregroundStyle(count.isOver ? .warningText : .mutedForeground)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }

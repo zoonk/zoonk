@@ -2668,7 +2668,7 @@ msgstr "Die Kurse unten sind Beispiele. Sag uns, was du lernen möchtest, und wi
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "a6cgWE"
 msgid "A course for <em>anything</em> you want to learn."
-msgstr "Ein Kurs für <em>alles</em>, was du lernen möchtest."
+msgstr "Ein Kurs für alles, was du <em>lernen möchtest.</em>"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "HtSqLE"
@@ -4924,7 +4924,7 @@ msgstr "Die ersten Lektionen eines Plans, mit dem du Datenanalyst wirst."
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.wopnk-"
 msgid "Know what to study today."
-msgstr "Weißt du, was du heute lernen sollst?"
+msgstr "Weißt du, was heute dran ist?"
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.G6ez7a"
@@ -5037,7 +5037,7 @@ msgstr "Ein Abschlusszertifikat mit dem Namen der lernenden Person."
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
 msgid "Everything it takes to <em>finish</em> what you start."
-msgstr "Alles, damit du <em>zu Ende bringst</em>, was du anfängst."
+msgstr "Alles, damit du <em>abschließt,</em> was du anfängst."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "W7CWW1"
@@ -5047,7 +5047,7 @@ msgstr "Die heutigen Lektionen in einem Plan zur Quantenphysik, die nächste sch
 #: src/components/marketing/home-chapters.tsx
 msgctxt "wopnk-"
 msgid "Know what to study today."
-msgstr "Weißt du, was du heute lernen sollst?"
+msgstr "Weißt du, was heute dran ist?"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "oGaVq3"
@@ -6825,7 +6825,7 @@ msgstr "Sag Zoonk, was dein Ziel ist. Zoonk erstellt einen Lernplan, der alles o
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Kg6Me3"
 msgid "Know what to study <em>today.</em>"
-msgstr "Weißt du, was du <em>heute</em> lernen sollst?"
+msgstr "Weißt du, was <em>heute dran ist?</em>"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.-suPrU"
@@ -6901,7 +6901,7 @@ msgstr "Wähle eine Uhrzeit aus und Zoonk erinnert dich ans Lernen. Deine nächs
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.aDfmkw"
 msgid "A nudge at <em>your</em> time."
-msgstr "Ein kleiner Anstoß zu <em>deiner</em> Zeit."
+msgstr "Ein kleiner Anstoß <em>zur Wunschzeit.</em>"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.1IJgYS"
