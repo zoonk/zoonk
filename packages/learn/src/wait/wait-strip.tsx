@@ -39,6 +39,9 @@ const MARK_CLASS = "flex size-10 shrink-0 items-center justify-center rounded-fu
 
 const SECONDS_PER_MINUTE = 60;
 
+/** Something still being written never draws a full ring, which means done. */
+const MOST_SHARE = 0.9;
+
 /** Past this the estimate is nearly spent, and a minute more would be a promise. */
 const LAST_SECONDS = 15;
 
@@ -124,7 +127,11 @@ export function WaitStrip({
     <WaitPanel>
       <Drawer>
         <DrawerTrigger className={cn(LINE_CLASS, PRESS_CLASS)}>
-          <ProgressRing className="text-success-text size-10" share={value / 100}>
+          <ProgressRing
+            className="text-success-text size-10"
+            moving={minutes === null}
+            share={Math.min(value / 100, MOST_SHARE)}
+          >
             <BookOpenIcon aria-hidden="true" className="size-4" />
           </ProgressRing>
           <span className="min-w-0 flex-1 text-sm font-medium wrap-break-word">{label}</span>
