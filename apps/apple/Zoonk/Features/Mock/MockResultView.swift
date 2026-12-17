@@ -1199,6 +1199,8 @@ private struct MockEssaySections: View {
       } header: {
         SectionTitle(Text(verbatim: [place, essay.writing.title].joinedFacts()))
       }
+      // The score reads with its question's name, as main's does.
+      .sectionSpacing(0)
 
       WritingResultSections(
         grade: grade, prompt: essay.writing, text: essay.text ?? "",
