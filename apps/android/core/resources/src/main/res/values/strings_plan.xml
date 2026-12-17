@@ -518,4 +518,6 @@
         <item quantity="one">%d more stage</item>
         <item quantity="other">%d more stages</item>
     </plurals>
+    <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
+    <string name="plan_add_back">Add back</string>
 </resources>

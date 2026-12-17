@@ -15,22 +15,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MeterPart
-import com.zoonk.android.ui.components.MeterParts
+import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.listRowWordsStart
+import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.api.models.PlanLinkOutline
+import com.zoonk.api.models.PlanLinkStage
 import com.zoonk.api.models.PlanLinkTopic
+import com.zoonk.api.models.PlanPathStage
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,23 +59,63 @@ fun SharedPlanReadout(
     }
 }
 
-/** Main's `SharedPlanPath`: a shared plan's topics on the rail, in the order they're studied. Nobody has walked it yet. */
+/**
+ * Main's `SharedPlanPath`: a shared plan as the numbered stages a new plan starts with, the first open on its topics, as the
+ * Plan shows them every day. Nobody has walked it yet. A course that gives its own length shows no stage counts.
+ */
 @Composable
 fun SharedPlanPath(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    val topics = outline.topics
+    val counts = outline.estimatedMinutes == null
+    val numbered = outline.stages.mapIndexed { index, stage -> (index + 1L) to stage }
 
     Column(modifier) {
-        topics.forEachIndexed { index, topic ->
-            val edge =
-                when (index) {
-                    0 -> RailEdge.Start
-                    topics.lastIndex -> RailEdge.End
-                    else -> null
+        listPathStageRows(numbered) { false }.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            when (row) {
+                is PathStageRow.Stage -> {
+                    SharedStageItem(row.stage.first, row.stage.second, counts)
                 }
-            SharedTopicRow(topic, edge, showLessonCounts = outline.estimatedMinutes == null)
+
+                is PathStageRow.Far -> {
+                    PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), done = false) {
+                        row.stages.forEachIndexed { farIndex, (number, stage) ->
+                            if (farIndex > 0) ListDivider()
+                            SharedStageItem(number, stage, counts)
+                        }
+                    }
+                }
+
+                // Nobody has walked a shared plan, so none of its stages is finished.
+                is PathStageRow.Finished -> {}
+            }
+        }
+    }
+}
+
+@Composable
+private fun SharedStageItem(
+    number: Long,
+    stage: PlanLinkStage,
+    counts: Boolean,
+) {
+    var open by rememberSaveable(number) { mutableStateOf(number == 1L) }
+    Column {
+        PathStageRowContent(
+            number,
+            PlanPathStage.State.UPCOMING,
+            value = if (counts) lessonCount(stage.lessons.toInt()) else null,
+            onClick = { open = !open },
+            expanded = open,
+        )
+        if (open) {
+            ListDivider()
+            stage.topics.forEachIndexed { index, topic ->
+                if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT))
+                SharedTopicRow(topic, counts)
+            }
         }
     }
 }
@@ -84,17 +123,12 @@ fun SharedPlanPath(
 @Composable
 private fun SharedTopicRow(
     topic: PlanLinkTopic,
-    edge: RailEdge?,
-    showLessonCounts: Boolean,
+    counts: Boolean,
 ) {
-    val lessons = topic.lessons.toInt()
-
     ListRow(
-        modifier = Modifier.rail(RailState.Ahead, edge, gap = railNode() / 2),
-        headline = { Text(topic.name, fontWeight = FontWeight.SemiBold) },
-        leading = { PlanStageNode(PlanStageProgress.NotStarted) },
-        meta = if (showLessonCounts) ({ Text(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons)) }) else null,
-        // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
-        headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },
+        headline = { Text(topic.name, fontWeight = FontWeight.Normal) },
+        indent = ROWS_INDENT,
+        leading = { StatusMark(MarkStatus.Todo) },
+        meta = if (counts) ({ Text(lessonCount(topic.lessons.toInt())) }) else null,
     )
 }

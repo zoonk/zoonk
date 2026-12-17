@@ -141,6 +141,10 @@ internal data class PlanEdits(
     val sheetRefusals: Set<UUID> = emptySet(),
     /** What the saves asked from here lead to, which the screen acts on. */
     val outcomes: PlanOutcomes = PlanOutcomes(),
+    /** The skipped rows on their way back to the path, and the one whose Add back didn't save. */
+    val addingBack: Set<String> = emptySet(),
+    val addBackFailure: String? = null,
+    val addBack: (String) -> Unit = {},
 ) {
     fun isPending(part: PlanPart) = part in pending
 

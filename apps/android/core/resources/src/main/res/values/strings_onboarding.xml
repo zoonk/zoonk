@@ -431,4 +431,9 @@
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">I don’t know yet</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d stage</item>
+        <item quantity="other">%d stages</item>
+    </plurals>
 </resources>

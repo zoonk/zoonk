@@ -3,12 +3,13 @@ package com.zoonk.android.feature.plan
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.unitCallName
 import com.zoonk.android.ui.components.DoneMark
@@ -25,22 +26,13 @@ import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathUnitCall
 
 /**
- * Main's `getUnitCallRail`: a unit's call sits on its unit's stretch of the line, walked behind a finished unit, so the
- * line stays whole past a call never made, and ahead of the learner's place otherwise.
- */
-internal fun unitCallRail(
-    stageRail: RailState?,
-    state: PathChapter.State,
-): RailState? = chapterRail(stageRail, state).let { if (it == RailState.Place) RailState.Ahead else it }
-
-/**
  * Main's `UnitCallRow`: a unit's call, right after its unit. It opens its setup only while a day holds it, and otherwise it only says it's there.
  */
 @Composable
 internal fun UnitCallRow(
     call: PathUnitCall,
     links: PlanLinks?,
-    rail: RailState?,
+    indent: Dp = 0.dp,
 ) {
     val todo = call.state == PathUnitCall.State.TODO
     val block = call.block?.takeIf { todo && links != null }
@@ -49,7 +41,7 @@ internal fun UnitCallRow(
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
 
     ListRow(
-        modifier = Modifier.rail(rail),
+        indent = indent,
         headline = {
             Text(
                 buildAnnotatedString {

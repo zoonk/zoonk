@@ -414,8 +414,6 @@ class GoalContentScreenshots {
                             Modifier.padding(vertical = 16.dp),
                         )
                     },
-                "reveal-exam-kept-subjects" to
-                    { RevealStructure(plan(), examSyllabus(strategy = true), Modifier.padding(16.dp)) },
                 "subject-module-partly-left-out" to {
                     val syllabus = modulesWithTopicsLeftOut()
                     val (menu, ask) = tools(TutorScope.Subject(GOAL, "data", module = true))

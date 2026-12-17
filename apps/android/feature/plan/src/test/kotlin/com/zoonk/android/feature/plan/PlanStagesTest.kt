@@ -9,17 +9,28 @@ class PlanStagesTest {
     private val plan = learnPlan()
 
     @Test
-    fun aStageMarkSaysHowFarItsOwnLessonsHaveCome() {
-        val leftWithLessonsDone = stage(1, "upcoming", 3, 6)
-        val untouched = stage(2, "upcoming", 0, 5)
-        val thePlace = stage(3, "current", 0, 4)
-        val done = stage(4, "done", 5, 5)
-        val stages = plan(""""stages":[$leftWithLessonsDone,$untouched,$thePlace,$done]""").stages
+    fun finishedStagesFoldWhereTheySitAndFarStagesFoldBehindTheirCount() {
+        val done = { stage: Int -> stage in setOf(1, 2, 5) }
+        val rows = listPathStageRows((1..10).toList(), done)
 
         assertEquals(
-            listOf(PlanStageProgress.Started, PlanStageProgress.NotStarted, PlanStageProgress.Started, PlanStageProgress.Finished),
-            stages.map { it.progress },
+            listOf(
+                PathStageRow.Finished(listOf(1, 2)),
+                PathStageRow.Stage(3),
+                PathStageRow.Stage(4),
+                PathStageRow.Finished(listOf(5)),
+                PathStageRow.Stage(6),
+                PathStageRow.Far((7..10).toList()),
+            ),
+            rows,
         )
+    }
+
+    @Test
+    fun fewerThanThreeFarStagesKeepTheirOwnRows() {
+        val rows = listPathStageRows((1..5).toList()) { false }
+
+        assertEquals((1..5).map { PathStageRow.Stage(it) }, rows)
     }
 
     @Test

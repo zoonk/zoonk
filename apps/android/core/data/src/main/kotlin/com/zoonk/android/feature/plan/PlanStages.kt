@@ -3,32 +3,68 @@ package com.zoonk.android.feature.plan
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPathStage
-import kotlin.math.max
-import kotlin.math.min
-
-/** A stage's mark: its own progress, so one the learner started stays marked after the plan's place moves on. */
-enum class PlanStageProgress { NotStarted, Started, Finished }
-
-/** Finished once done; started while it's the learner's place or once a lesson in it is done; not started otherwise. */
-val PlanPathStage.progress: PlanStageProgress
-    get() =
-        when {
-            state == PlanPathStage.State.DONE -> PlanStageProgress.Finished
-            state == PlanPathStage.State.CURRENT || lessonsDone > 0 -> PlanStageProgress.Started
-            else -> PlanStageProgress.NotStarted
-        }
 
 val PathChapter.isSkipped: Boolean get() = skills.isNotEmpty() || (lessonsTotal > 0 && lessonsKnown == lessonsTotal)
 
-fun chapterWindow(states: List<PathChapter.State>): IntRange {
-    val current = states.indexOf(PathChapter.State.CURRENT)
-    val focus = if (current == -1) states.indexOfFirst { it != PathChapter.State.DONE } else current
-    val anchor = max(0, focus - 1)
-    val start = max(0, min(anchor, states.size - SHOWN_CHAPTERS))
-    return start until min(states.size, start + SHOWN_CHAPTERS)
+/**
+ * One row of the Plan's path: a run of finished stages folded into one row, a stage of its own, or the far stages folded
+ * behind their count.
+ */
+sealed interface PathStageRow<S> {
+    data class Finished<S>(
+        val stages: List<S>,
+    ) : PathStageRow<S>
+
+    data class Stage<S>(
+        val stage: S,
+    ) : PathStageRow<S>
+
+    data class Far<S>(
+        val stages: List<S>,
+    ) : PathStageRow<S>
 }
 
-private const val SHOWN_CHAPTERS = 4
+/** Main's `foldFinishedStages`: each run of finished stages becomes one row where it sits; every other stage keeps its own. */
+fun <S> foldFinishedStages(
+    stages: List<S>,
+    done: (S) -> Boolean,
+): List<PathStageRow<S>> =
+    stages.fold(emptyList()) { rows, stage ->
+        val last = rows.lastOrNull()
+        when {
+            !done(stage) -> rows + PathStageRow.Stage(stage)
+            last is PathStageRow.Finished -> rows.dropLast(1) + PathStageRow.Finished(last.stages + stage)
+            else -> rows + PathStageRow.Finished(listOf(stage))
+        }
+    }
+
+/**
+ * Main's `listPathStageRows`: finished stages folded where they sit, the stage that holds the learner's place, the next two,
+ * then the rest behind one row, since a long plan has more than a hundred stages. Folding fewer than three saves no room.
+ */
+fun <S> listPathStageRows(
+    stages: List<S>,
+    done: (S) -> Boolean,
+): List<PathStageRow<S>> {
+    val open = stages.indexOfFirst { !done(it) }
+    val farStart =
+        if (open == -1) {
+            stages.size
+        } else {
+            stages.indices
+                .filter { it > open && !done(stages[it]) }
+                .getOrNull(NEAR_STAGES) ?: stages.size
+        }
+    val nearEnd = if (stages.size - farStart < SMALLEST_FAR_FOLD) stages.size else farStart
+    val near = foldFinishedStages(stages.take(nearEnd), done)
+    val far = stages.drop(nearEnd)
+    return if (far.isEmpty()) near else near + PathStageRow.Far(far)
+}
+
+private const val NEAR_STAGES = 2
+private const val SMALLEST_FAR_FOLD = 3
+
+val PlanPathStage.isDone: Boolean get() = state == PlanPathStage.State.DONE
 
 val Plan.nextChapter: PathChapter?
     get() = stages.flatMap { it.chapters }.firstOrNull { it.state == PathChapter.State.CURRENT }

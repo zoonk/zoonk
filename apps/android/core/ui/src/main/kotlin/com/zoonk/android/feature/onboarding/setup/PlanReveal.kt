@@ -36,12 +36,10 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.goalcontent.RevealStructure
-import com.zoonk.android.feature.goalcontent.revealChapters
-import com.zoonk.android.feature.goalcontent.revealSubjects
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.plan.PathStageList
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.session.GoalNextView
@@ -77,7 +75,6 @@ import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.PathGoal
-import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -209,9 +206,6 @@ class FirstSet(
 class RevealShown(
     val plan: Plan,
     val goal: PathGoal,
-    val syllabus: PathSyllabus?,
-    /** The path waits for the syllabus, so it never shows the stages and then swaps to subjects. */
-    val syllabusRead: Boolean,
     val first: FirstSet?,
     /** The first lessons are still being picked. */
     val preparing: Boolean,
@@ -248,12 +242,9 @@ fun rememberRevealShown(
     val preparing = nextState.value is GoalNextView.Preparing
     // The first set is being chosen, or its first lesson written: read again until it's there.
     rememberPoll(active = resource != null && (preparing || first?.stop?.writing == true)) { resource?.refreshed() == true }
-    val syllabus by plans.syllabus[goal.id].collectShown()
     return RevealShown(
         plan = plan,
         goal = goal,
-        syllabus = syllabus.value,
-        syllabusRead = syllabus != LoadState.Idle && syllabus != LoadState.Loading,
         first = first,
         preparing = reading || preparing,
         starting = reveal.starting || reading,
@@ -284,7 +275,6 @@ private fun FollowRevealRebuild(
     LaunchedEffect(preparing, goal.id) {
         if (!preparing && followed) {
             plans.plan[goal.id].refresh()
-            plans.syllabus[goal.id].refresh()
             stops?.next?.get(goal.id)?.refresh()
             followed = false
         }
@@ -315,7 +305,7 @@ fun ColumnScope.RevealContent(
         )
     }
     first?.let { FirstSetRows(it, busy = shown.starting, onStart = shown.onStart) }
-    if (pathInline && shown.syllabusRead) RevealPathRow(shown)
+    if (pathInline) RevealPathRow(shown)
 }
 
 @Composable
@@ -367,7 +357,7 @@ private fun FirstSetRows(
     }
 }
 
-/** Main's `RevealPathRow`: what the plan holds, opened without leaving the screen. */
+/** Main's `RevealPathRow`: the plan's stages, opened without leaving the screen as the Plan draws them; nothing opens from there. */
 @Composable
 private fun RevealPathRow(shown: RevealShown) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -381,25 +371,17 @@ private fun RevealPathRow(shown: RevealShown) {
     )
     if (open) {
         TitledSheet(stringResource(R.string.plan_your_path), onDismiss = { open = false }) {
-            RevealStructure(shown.plan, shown.syllabus)
+            PathStageList(shown.plan.stages, links = null, Modifier.bleed(LIST_ITEM_INSET))
         }
     }
 }
 
-/** An exam's subjects, or the path's chapters. */
+/** How many stages the plan holds; none while it has none yet. */
 @Composable
-private fun pathCount(shown: RevealShown): String? {
-    val subjects =
-        shown.syllabus
-            ?.revealSubjects
-            .orEmpty()
-            .size
-    if (subjects > 0) {
-        return pluralStringResource(R.plurals.onboarding_reveal_subjects, subjects, subjects)
-    }
-    val chapters = shown.plan.stages.sumOf { it.revealChapters.size }
-    return chapters.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.onboarding_course_chapters, it, it) }
-}
+private fun pathCount(shown: RevealShown): String? =
+    shown.plan.stages.size
+        .takeIf { it > 0 }
+        ?.let { pluralStringResource(R.plurals.onboarding_reveal_stages, it, it) }
 
 /** The action says where it leads: the first stop, or on into a set already started. */
 @Composable
@@ -455,10 +437,10 @@ private fun RevealFailureLine(failure: RevealFailure) {
 /** The supporting pane: "Your path", with its own scroll and margins, as the setup's plan-so-far pane has. */
 @Composable
 fun RevealPathPane(shown: RevealShown) {
-    if (!shown.syllabusRead || pathCount(shown) == null) return
+    if (pathCount(shown) == null) return
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_your_path))
-        RevealStructure(shown.plan, shown.syllabus)
+        PathStageList(shown.plan.stages, links = null, Modifier.bleed(LIST_ITEM_INSET))
     }
 }
 

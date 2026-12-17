@@ -1,0 +1,497 @@
+package com.zoonk.android.feature.plan
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.session.StopKind
+import com.zoonk.android.feature.session.stopKindName
+import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.ProgressMark
+import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.api.models.ChapterCloser
+import com.zoonk.api.models.PathChapter
+import com.zoonk.api.models.PathCloser
+import com.zoonk.api.models.PathStageEnd
+import com.zoonk.api.models.PlanPathStage
+
+/** Where a list of the path's stages opens its rows; with none (a plan just revealed) a row opens nothing. */
+@Stable
+interface PathListLinks {
+    /** What a press on the chapter's row opens, or null when it opens nothing. */
+    fun chapter(chapter: PathChapter): (() -> Unit)?
+
+    /** The Trickster's fight, by its plan item. */
+    fun challenge(planItemId: String)
+}
+
+/**
+ * Main's `PathStageList`: the path's stages as the Plan draws them, finished runs folded where they sit, the learner's stage
+ * open on its chapters and closers, the next two, then the rest behind their count. [finish] ends it with the goal's flag;
+ * [unitCall] draws a language unit's call under its unit.
+ */
+@Composable
+fun PathStageList(
+    stages: List<PlanPathStage>,
+    links: PathListLinks?,
+    modifier: Modifier = Modifier,
+    finish: String? = null,
+    unitCall: @Composable (PathChapter) -> Unit = {},
+) {
+    Column(modifier) {
+        listPathStageRows(stages, PlanPathStage::isDone).forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            StageRowItem(row, links, unitCall)
+        }
+        finish?.let { name ->
+            if (stages.isNotEmpty()) ListDivider()
+            ListRow(headline = { Text(name) }, leading = { MarkColumn { MarkIcon(R.drawable.ic_flag) } }, leadingIsGlyph = false)
+        }
+    }
+}
+
+@Composable
+private fun StageRowItem(
+    row: PathStageRow<PlanPathStage>,
+    links: PathListLinks?,
+    unitCall: @Composable (PathChapter) -> Unit,
+) {
+    when (row) {
+        is PathStageRow.Stage -> {
+            StageItem(row.stage, links, unitCall)
+        }
+
+        is PathStageRow.Finished -> {
+            PathStagesFold(stagesName(row.stages.first().number, row.stages.last().number), done = true) {
+                row.stages.forEachIndexed { index, stage ->
+                    if (index > 0) ListDivider()
+                    StageItem(stage, links, unitCall)
+                }
+            }
+        }
+
+        is PathStageRow.Far -> {
+            PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), done = false) {
+                foldFinishedStages(row.stages, PlanPathStage::isDone).forEachIndexed { index, farRow ->
+                    if (index > 0) ListDivider()
+                    StageRowItem(farRow, links, unitCall)
+                }
+            }
+        }
+    }
+}
+
+/** A stage's row; the one the learner is in starts open on its chapters, and a far stage that came without them opens nothing. */
+@Composable
+private fun StageItem(
+    stage: PlanPathStage,
+    links: PathListLinks?,
+    unitCall: @Composable (PathChapter) -> Unit,
+) {
+    val current = stage.state == PlanPathStage.State.CURRENT
+    // Keyed by whether it's the stage the learner is in, so one opened or shut by hand keeps it until the plan moves on.
+    var open by rememberSaveable(stage.number, current) { mutableStateOf(current) }
+    val opens = stage.chapters.isNotEmpty()
+
+    Column {
+        PathStageRowContent(
+            stage.number,
+            stage.state,
+            value = stageValue(stage),
+            lessonsDone = stage.lessonsDone,
+            onClick = if (opens) ({ open = !open }) else null,
+            expanded = open.takeIf { opens },
+        )
+        if (opens && open) {
+            ListDivider()
+            StageChapters(stage, links, unitCall)
+        }
+    }
+}
+
+@Composable
+private fun stageValue(stage: PlanPathStage): String =
+    if (stage.state == PlanPathStage.State.CURRENT) {
+        stageCount(stage.lessonsDone.toInt(), stage.lessonsTotal.toInt())
+    } else {
+        lessonCount(stage.lessonsTotal.toInt())
+    }
+
+/**
+ * Main's `PathStageRowContent`: a stage's number on its tile, its name, and its lessons as [value] ("5 of 12" where the
+ * learner is). The reveal, the placement result and a shared plan draw the same row.
+ */
+@Composable
+fun PathStageRowContent(
+    number: Long,
+    state: PlanPathStage.State,
+    value: String?,
+    modifier: Modifier = Modifier,
+    lessonsDone: Long = 0,
+    onClick: (() -> Unit)? = null,
+    expanded: Boolean? = null,
+) {
+    val name = stageName(number)
+    val spoken =
+        when {
+            state == PlanPathStage.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
+            state == PlanPathStage.State.DONE -> stringResource(R.string.plan_done_suffix)
+            lessonsDone > 0 -> stringResource(R.string.plan_in_progress_suffix)
+            else -> ""
+        }
+    ListRow(
+        modifier = modifier,
+        headline = {
+            Text(
+                name,
+                Modifier.clearAndSetSemantics { contentDescription = name + spoken },
+                color =
+                    if (state ==
+                        PlanPathStage.State.DONE
+                    ) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                fontWeight = FontWeight.Normal,
+            )
+        },
+        onClick = onClick,
+        expanded = expanded,
+        leadingIsGlyph = false,
+        leading = { MarkColumn(Alignment.CenterStart) { NumberTile(number, current = state == PlanPathStage.State.CURRENT) } },
+        meta = value?.let { { Text(it) } },
+    )
+}
+
+/** The stage's tile, a check or the goal's flag share this column, as wide as the tile. */
+@Composable
+private fun MarkColumn(
+    alignment: Alignment = Alignment.Center,
+    content: @Composable () -> Unit,
+) {
+    Box(Modifier.width(MARK_COLUMN), contentAlignment = alignment) { content() }
+}
+
+/** Main's fold row of stages: "Stages 1–3" behind a check, or the far stages behind their count. */
+@Composable
+fun PathStagesFold(
+    label: String,
+    done: Boolean,
+    content: @Composable () -> Unit,
+) {
+    var open by rememberSaveable(label) { mutableStateOf(false) }
+    Column {
+        ListRow(
+            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Normal) },
+            onClick = { open = !open },
+            expanded = open,
+            leadingIsGlyph = false,
+            leading = { MarkColumn { if (done) DoneMark() } },
+        )
+        if (open) {
+            ListDivider()
+            content()
+        }
+    }
+}
+
+/** Main's `JourneyChapters`: a stage's chapters in path order, each followed by what closes its blocks, then what ends the stage. */
+@Composable
+private fun StageChapters(
+    stage: PlanPathStage,
+    links: PathListLinks?,
+    unitCall: @Composable (PathChapter) -> Unit,
+) {
+    val end = stage.end
+    // A unit's call ends the stage on its unit's row, when there is one.
+    val endsOnUnit = end?.kind == PathStageEnd.Kind.CALL && stage.chapters.any { it.unitCall != null }
+    val rows =
+        buildList<Pair<Boolean, @Composable () -> Unit>> {
+            stage.chapters.forEach { chapter ->
+                add((chapter.state == PathChapter.State.CURRENT) to { PathChapterRow(chapter, links) })
+                val closers = chapter.closers.filter { chapter.unitCall == null || it.kind != PathCloser.Kind.CALL }
+                closers.firstOrNull()?.let { first ->
+                    add(false to { CloserRow(first.kind.closer, closersState(closers.map { it.state.closer }), indent = ROWS_INDENT) })
+                }
+                if (chapter.unitCall != null) add(false to { unitCall(chapter) })
+            }
+            if (end != null && !endsOnUnit) add(false to { StageEndRow(end, links) })
+        }
+    rows.forEachIndexed { index, (highlighted, row) ->
+        if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT), besideHighlight = highlighted || rows[index - 1].first)
+        row()
+    }
+}
+
+/** Main's `ChapterRow`: where the learner is, highlighted with its cells; ahead, how many lessons; an exam's subject as its chip. */
+@Composable
+private fun PathChapterRow(
+    chapter: PathChapter,
+    links: PathListLinks?,
+) {
+    val current = chapter.state == PathChapter.State.CURRENT
+    val done = chapter.state == PathChapter.State.DONE
+    val known = chapter.skills.isNotEmpty() && links != null
+    var open by rememberSaveable(chapter.key) { mutableStateOf(false) }
+    val pending = chapter.writing && !chapter.far && chapter.chapterId == null
+
+    Column {
+        ListRow(
+            headline = {
+                Text(
+                    chapterTitle(chapter),
+                    color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Normal,
+                )
+            },
+            onClick = if (known) ({ open = !open }) else links?.chapter(chapter),
+            expanded = open.takeIf { known },
+            chevron = false,
+            highlighted = current,
+            indent = ROWS_INDENT,
+            supporting = if (pending) ({ Text(stringResource(R.string.plan_outside_not_ready)) }) else null,
+            leading = { PathChapterMark(chapter, current) },
+            meta = chapterValue(chapter),
+        )
+        if (known && open) FoldedNames(chapter.skills, ROWS_INDENT)
+    }
+}
+
+@Composable
+private fun chapterValue(chapter: PathChapter): (@Composable () -> Unit)? {
+    val subject = chapter.subject
+    val cells = chapter.cells
+    return when {
+        subject != null -> ({ Eyebrow(subject) })
+        cells != null -> ({ ChapterCells(cells) })
+        chapter.state == PathChapter.State.DONE || chapter.writing -> null
+        chapter.lessonsDone > 0 -> stageCount(chapter.lessonsDone.toInt(), chapter.lessonsTotal.toInt()).let { { Text(it) } }
+        else -> lessonCount(chapter.lessonsTotal.toInt()).let { { Text(it) } }
+    }
+}
+
+@Composable
+private fun PathChapterMark(
+    chapter: PathChapter,
+    current: Boolean,
+) {
+    val words = chapterLine(chapter)
+    Box(if (words != null) Modifier.clearAndSetSemantics { contentDescription = words } else Modifier) {
+        ChapterMark(
+            isNext = current,
+            done = chapter.state == PathChapter.State.DONE,
+            skipped = chapter.isSkipped,
+            writing = chapter.writing,
+            lessonsDone = chapter.lessonsDone,
+            lessonsTotal = chapter.lessonsTotal,
+        )
+    }
+}
+
+/** Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined. */
+@Composable
+fun ChapterCells(cells: List<PathChapter.Cells>) {
+    val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
+    val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
+    val success = MaterialTheme.colorScheme.tertiary
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val shape = RoundedCornerShape(2.dp)
+    Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        cells.forEach { cell ->
+            val box = Modifier.size(8.dp)
+            when (cell) {
+                PathChapter.Cells.DONE, PathChapter.Cells.KNOWN -> Box(box.background(success, shape))
+                PathChapter.Cells.NEXT -> Box(box.border(1.5.dp, success, shape))
+                else -> Box(box.background(track, shape))
+            }
+        }
+    }
+}
+
+/** A chapter's mark wherever it's listed: next, part done as a ring, known, done or ahead. */
+@Composable
+fun ChapterMark(
+    isNext: Boolean,
+    done: Boolean,
+    skipped: Boolean,
+    writing: Boolean,
+    lessonsDone: Long,
+    lessonsTotal: Long,
+) {
+    when {
+        isNext -> {
+            StatusMark(MarkStatus.Next, contentDescription = stringResource(R.string.plan_up_next))
+        }
+
+        !done && !writing && lessonsDone > 0 && lessonsTotal > 0 -> {
+            ProgressMark(lessonsDone.toFloat() / lessonsTotal, contentDescription = lessonsDoneSpoken(lessonsDone, lessonsTotal))
+        }
+
+        done && skipped -> {
+            StatusMark(MarkStatus.Skipped, contentDescription = stringResource(R.string.plan_skipped))
+        }
+
+        done -> {
+            StatusMark(MarkStatus.Done, contentDescription = stringResource(R.string.plan_done))
+        }
+
+        else -> {
+            StatusMark(MarkStatus.Todo)
+        }
+    }
+}
+
+/** What closes a run of lessons on the path: a practice, a unit's call or the Trickster's fight. */
+enum class CloserKind { Practice, Call, Trickster }
+
+enum class CloserState { Todo, Done, Skipped }
+
+val PathCloser.Kind.closer: CloserKind
+    get() =
+        when (this) {
+            PathCloser.Kind.TRICKSTER -> CloserKind.Trickster
+            PathCloser.Kind.CALL -> CloserKind.Call
+            else -> CloserKind.Practice
+        }
+
+val PathCloser.State.closer: CloserState
+    get() =
+        when (this) {
+            PathCloser.State.DONE -> CloserState.Done
+            PathCloser.State.SKIPPED -> CloserState.Skipped
+            else -> CloserState.Todo
+        }
+
+val ChapterCloser.Kind.closer: CloserKind get() = if (this == ChapterCloser.Kind.TRICKSTER) CloserKind.Trickster else CloserKind.Practice
+
+val ChapterCloser.State.closer: CloserState
+    get() =
+        when (this) {
+            ChapterCloser.State.DONE -> CloserState.Done
+            ChapterCloser.State.SKIPPED -> CloserState.Skipped
+            else -> CloserState.Todo
+        }
+
+/** Done once every one is, passed over once every one is over and one was skipped. */
+fun closersState(states: List<CloserState>): CloserState =
+    when {
+        states.all { it == CloserState.Done } -> CloserState.Done
+        states.none { it == CloserState.Todo } -> CloserState.Skipped
+        else -> CloserState.Todo
+    }
+
+/**
+ * Main's `CloserRowContent`: a closer's row on a list of the path, the Plan's and a chapter's page alike: its kind's mark, a
+ * check once it's done or a hollow ring once it's passed over, and its name.
+ */
+@Composable
+fun CloserRow(
+    kind: CloserKind,
+    state: CloserState,
+    modifier: Modifier = Modifier,
+    indent: Dp = 0.dp,
+    onClick: (() -> Unit)? = null,
+) {
+    val name =
+        stopKindName(
+            when (kind) {
+                CloserKind.Practice -> StopKind.Practice
+                CloserKind.Call -> StopKind.Call
+                CloserKind.Trickster -> StopKind.Trickster
+            },
+        )
+    ListRow(
+        modifier = modifier,
+        headline = {
+            Text(
+                name,
+                color = if (state == CloserState.Done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Normal,
+            )
+        },
+        onClick = onClick,
+        chevron = false,
+        indent = indent,
+        stateDescription =
+            when (state) {
+                CloserState.Done -> stringResource(R.string.plan_done)
+                CloserState.Skipped -> stringResource(R.string.plan_skipped)
+                CloserState.Todo -> null
+            },
+        leading = {
+            when {
+                state == CloserState.Done -> DoneMark()
+                state == CloserState.Skipped -> StatusMark(MarkStatus.SkippedBlock)
+                kind == CloserKind.Trickster -> Trickster(Modifier.size(rowMarkSize()), face = true)
+                kind == CloserKind.Call -> KindMark(LearnKind.Conversation)
+                else -> KindMark(LearnKind.Practice)
+            }
+        },
+    )
+}
+
+/** What ends a stage; the Trickster's fight opens its intro, so it can be played any time. */
+@Composable
+private fun StageEndRow(
+    end: PathStageEnd,
+    links: PathListLinks?,
+) {
+    val kind =
+        when (end.kind) {
+            PathStageEnd.Kind.TRICKSTER -> CloserKind.Trickster
+            PathStageEnd.Kind.CALL -> CloserKind.Call
+            else -> CloserKind.Practice
+        }
+    val state =
+        when (end.state) {
+            PathStageEnd.State.DONE -> CloserState.Done
+            PathStageEnd.State.SKIPPED -> CloserState.Skipped
+            else -> CloserState.Todo
+        }
+    val planItemId = end.planItemId?.toString()
+    CloserRow(
+        kind,
+        state,
+        indent = ROWS_INDENT,
+        onClick = if (links != null && planItemId != null && kind == CloserKind.Trickster) ({ links.challenge(planItemId) }) else null,
+    )
+}
+
+private val MARK_COLUMN = 24.dp
+
+/** A stage's rows sit under its title, so their marks line up with the stage's name. */
+val ROWS_INDENT = 36.dp

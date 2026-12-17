@@ -8,7 +8,7 @@ import com.zoonk.api.models.PathChapter
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
 @Composable
-internal fun chapterTitle(chapter: PathChapter): String =
+fun chapterTitle(chapter: PathChapter): String =
     when {
         chapter.skills.isNotEmpty() -> pluralStringResource(R.plurals.plan_skills_you_know, chapter.skills.size, chapter.skills.size)
         chapter.title.isNotEmpty() -> chapter.title
@@ -16,7 +16,7 @@ internal fun chapterTitle(chapter: PathChapter): String =
     }
 
 @Composable
-internal fun chapterLine(chapter: PathChapter): String? =
+fun chapterLine(chapter: PathChapter): String? =
     when {
         chapter.writing && chapter.far -> farTopicLine(chapter.lessonsTotal.toInt())
         chapter.isSkipped && chapter.skills.isEmpty() -> stringResource(R.string.plan_skipped_known)
@@ -25,10 +25,10 @@ internal fun chapterLine(chapter: PathChapter): String? =
 
 /** Main's far topic line: about how many lessons it holds. */
 @Composable
-internal fun farTopicLine(lessons: Int?): String? = lessons?.let { pluralStringResource(R.plurals.plan_far_lessons, it, it) }
+fun farTopicLine(lessons: Int?): String? = lessons?.let { pluralStringResource(R.plurals.plan_far_lessons, it, it) }
 
 @Composable
-internal fun lessonsDoneSpoken(
+fun lessonsDoneSpoken(
     done: Long,
     total: Long,
 ): String = pluralStringResource(R.plurals.plan_lessons_done_of, total.toInt(), done.toInt(), total.toInt())
