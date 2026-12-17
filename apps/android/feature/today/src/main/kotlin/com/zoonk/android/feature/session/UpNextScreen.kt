@@ -28,13 +28,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
-import com.zoonk.android.feature.player.LessonWritingProgress
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.lessonWaitWords
 import com.zoonk.android.feature.story.StoryDots
@@ -47,6 +47,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
+import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -60,6 +61,7 @@ import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.WritingSteps
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.hasWayOn
@@ -338,9 +340,7 @@ internal fun UpNextScreen(
                         }
 
                         stopRun != null && wait != StopWait.Mock -> {
-                            Column(Modifier.padding(top = 24.dp)) {
-                                LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null)
-                            }
+                            StopWriting(waitKind, stopRun, Modifier.padding(top = 24.dp))
                         }
 
                         wait != StopWait.Mock && !pending && waiting -> {
@@ -351,14 +351,7 @@ internal fun UpNextScreen(
                                 } else {
                                     lessonRun
                                 }
-                            Column(Modifier.padding(top = 24.dp)) {
-                                LessonWritingProgress(
-                                    waitKind,
-                                    run,
-                                    { start(stop) },
-                                    stringResource(R.string.session_next_writing_note),
-                                )
-                            }
+                            StopWriting(waitKind, run, Modifier.padding(top = 24.dp))
                         }
                     }
                     lessons?.let { SampleLessons(it.lessons, it.play, Modifier.padding(top = 24.dp)) }
@@ -368,6 +361,25 @@ internal fun UpNextScreen(
                 }
             }
         }
+    }
+}
+
+/** Main's `Waiting` for a stop that isn't a paper: its writing steps, or why its writing stopped. */
+@Composable
+private fun StopWriting(
+    kind: GenerationKind,
+    run: GenerationRun,
+    modifier: Modifier = Modifier,
+) {
+    if (run.status == GenerationRun.Status.Failed) {
+        GenerationFailureNotice(
+            run.failure ?: GenerationFailure.Generation,
+            onRetry = null,
+            modifier = modifier,
+            standalone = kind != GenerationKind.Lesson && kind != GenerationKind.Challenge,
+        )
+    } else {
+        WritingSteps(kind, run, modifier)
     }
 }
 
