@@ -166,7 +166,7 @@ private fun ScoreHeading(
 ) {
     val first = firstDraft?.points
     if (first != null || firstDraft?.zeroReason != null) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(
                 Modifier.semantics(mergeDescendants = true) {},
                 verticalArrangement = Arrangement.spacedBy(8.dp),
