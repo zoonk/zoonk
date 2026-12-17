@@ -155,16 +155,17 @@ private struct WritingPointsSection: View {
   }
 
   private func scoreRow(_ label: Text, value: String) -> some View {
-    LabeledContent {
+    AccessibilityStack(alignment: .firstTextBaseline, spacing: 16, stackedSpacing: 4) {
+      label
+        .layoutPart(.label, text: label)
+        .frame(maxWidth: .infinity, alignment: .leading)
       Text(verbatim: value)
         .layoutPart(.value)
         .typeStyle(.data)
-        .foregroundStyle(Color(.foreground))
-    } label: {
-      label
-        .layoutPart(.label, text: label)
+        .capitalsLevel(.data, with: .body)
     }
     .layoutRow(.listGroup)
+    .accessibilityElement(children: .combine)
   }
 }
 
