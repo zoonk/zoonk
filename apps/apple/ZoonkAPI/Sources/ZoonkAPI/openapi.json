@@ -42974,7 +42974,7 @@
           },
           "reminder": {
             "nullable": true,
-            "description": "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+            "description": "The daily reminder this learner can be asked about: no channel is on, none was ever offered and the lesson belongs to a plan of theirs. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
             "type": "object",
             "properties": {
               "channel": {
@@ -43626,7 +43626,7 @@
           },
           "reminder": {
             "nullable": true,
-            "description": "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+            "description": "The daily reminder this learner can be asked about: no channel is on, none was ever offered and the lesson belongs to a plan of theirs. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
             "type": "object",
             "properties": {
               "channel": {
@@ -89569,7 +89569,7 @@
           },
           "reminder": {
             "nullable": true,
-            "description": "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+            "description": "The daily reminder this learner can be asked about: no channel is on, none was ever offered and the lesson belongs to a plan of theirs. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
             "type": "object",
             "properties": {
               "channel": {

@@ -131,7 +131,7 @@ export const storyBeatSchema = z
         .nullable()
         .meta({
           description:
-            "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+            "The daily reminder this learner can be asked about: no channel is on, none was ever offered and the lesson belongs to a plan of theirs. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
         }),
       today: z.iso.date().meta({ description: "The day the activity was finished on" }),
     }),

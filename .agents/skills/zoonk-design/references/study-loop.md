@@ -28,7 +28,7 @@ Every task (a lesson, a review, a practice, a call, a mock, a fight) ends as a s
 - **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen. Sound waits for the learner's Sounds setting and motion for Reduce Motion ([sound](../../zoonk-motion/references/sound.md)).
 - While the result saves, the last button is busy and the story waits; a failed save says so in the bar's note with "Try again".
 
-**The week** (`WeekScreen`) plays after the day's first finished activity in any goal. After the learner's first finished lesson it carries the reminder's ask, once per learner: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
+**The week** (`WeekScreen`) plays after the day's first finished activity in any goal. After their own plan's first lesson (never a tried one) it asks about the reminder once: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
 
 **A finished set** (`SetDoneScreen`) follows its last stop's Done: its stops as checks running on to the next set, titled by its name, with "N lessons done" and its Brain Power; a skipped stop is an open ring and a known lesson counts in neither. **The next level** (`NextLevelScreen`) follows a goal's last stop.
 
