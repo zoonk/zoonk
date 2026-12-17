@@ -702,7 +702,7 @@
     <string name="onboarding_date_dont_know">아직 모르겠어요</string>
     <!-- A lesson that can be opened at once. -->
     <!-- How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
-    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions and a level test · about 5 min". -->
+    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions, a level test · about 5 min". -->
     <!-- Tailoring the plan asks only the level test, as one fact in a line such as "A level test · about 5 min". -->
     <!-- [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game. -->
     <!-- Button that asks for the learner's first lesson, which is then written for them. -->

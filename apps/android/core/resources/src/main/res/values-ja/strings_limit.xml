@@ -179,4 +179,5 @@
     <plurals name="limit_left">
         <item quantity="other">残り%1$s</item>
     </plurals>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>
