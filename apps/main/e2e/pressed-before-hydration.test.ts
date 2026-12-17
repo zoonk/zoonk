@@ -7,6 +7,8 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
 import { ANSWERED, createMappedGoal } from "./onboarding-fixtures";
+import { LESSON_QUESTION, openAs } from "./study-flow";
+import { createStudySet, findTodayStart } from "./study-set";
 
 function isFeedbackSend(request: Request) {
   return request.method() === "POST" && new URL(request.url()).pathname === "/v1/feedback";
@@ -206,6 +208,24 @@ test.describe("Presses made before the page hydrates", () => {
 
     expect(submissions).toHaveLength(0);
     expect(saves).toHaveLength(1);
+  });
+
+  test("Enter on Today's Start opens its lesson", async ({ browser }) => {
+    const { lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    const release = await holdScripts(page);
+
+    await page.goto("/today", { waitUntil: "domcontentloaded" });
+
+    await expect(findTodayStart(page)).toBeVisible();
+
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}`, "u"));
+
+    await release();
+
+    await expect(page.getByText(LESSON_QUESTION)).toBeVisible();
   });
 
   test("a buddy picked, changed and picked again before the page hydrates, then sent as it hydrates, saves the last pick", async ({
