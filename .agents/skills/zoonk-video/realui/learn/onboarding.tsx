@@ -232,7 +232,6 @@ function RevealView({ lang }: ViewProps) {
             actions={actions<OnboardingActions>({
               getPlan: async () => ({ status: "ready", ...revealed }),
               markPlanRevealed: async () => true,
-              readWarmUp: async () => null,
             })}
             firstLesson={null}
             goalId={CAREER_ID}

@@ -45,7 +45,6 @@ function RevealScreen({ q }: ViewProps) {
             actions={actions<OnboardingActions>({
               getPlan: async () => ({ status: "ready", ...revealed }),
               markPlanRevealed: async () => true,
-              readWarmUp: async () => null,
             })}
             firstLesson={null}
             goalId={learner.goalId}
