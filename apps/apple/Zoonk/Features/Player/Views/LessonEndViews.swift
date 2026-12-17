@@ -158,7 +158,8 @@ struct LessonCompletionView: View {
     }
     .taskProgressBar(end.dots)
     .bottomBar {
-      if let back = end.back {
+      // As on main, "See plan" is the bar's one action.
+      if planReveal == nil, let back = end.back {
         StepBackButton(
           label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
           action: back)
