@@ -47,7 +47,7 @@ export function StopTile({
       aria-hidden={label ? undefined : true}
       aria-label={label}
       className={cn(
-        "flex size-24 items-center justify-center rounded-3xl [@media(height<36em)]:size-16",
+        "flex size-24 items-center justify-center rounded-2xl [@media(height<36em)]:size-16",
         getTone({ failed, kind }),
         className,
       )}

@@ -232,7 +232,12 @@ export function NextStopScreen({
       >
         {opening ?? (
           <CelebrationScope play={arrives}>
-            <Stage data-slot="next-stop" data-state={barState}>
+            <Stage
+              // What runs on below the room scrolls, and its bar takes room on both sides alike.
+              className="[scrollbar-gutter:stable_both-edges]"
+              data-slot="next-stop"
+              data-state={barState}
+            >
               <StageObject>
                 <StopTile
                   className={arrives ? "animate-settle [--settle-from:0.92]" : undefined}
