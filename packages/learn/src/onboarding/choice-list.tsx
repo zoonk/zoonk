@@ -18,7 +18,7 @@ import {
 } from "../_components/list-group";
 import { CHOICE_GROUP_CLASS, CHOICE_PICKED_ROW_CLASS } from "./choice-styles";
 import { useOnboardingAnnounce } from "./onboarding-announcer";
-import { useQuestionTouch } from "./question-wait";
+import { useQuestionTouch } from "./question-touch";
 
 export type Choice<Value extends string> = {
   /** What the choice asks for, such as a field. Shown under the list, so picking moves no row. */

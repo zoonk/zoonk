@@ -34,7 +34,7 @@ import { OnboardingFrame } from "./onboarding-frame";
 import { OnboardingRailProvider } from "./onboarding-rail";
 import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
-import { QuestionWaitLessons, QuestionWaitProvider } from "./question-wait";
+import { QuestionWaitLessons, QuestionWaitProvider } from "./question-wait-lessons";
 import { StepsBarEnd } from "./start-over-menu";
 import { useProfileStepState } from "./steps/profile-step";
 import { useFollowUpPage } from "./steps/question-steps";
