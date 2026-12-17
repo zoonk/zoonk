@@ -272,6 +272,42 @@ describe("mocks a learner dates through the buddy", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ datedMock: null });
   });
 
+  it("brings a dated mock back when the learner undoes taking it out", async () => {
+    freezeClock();
+    const { goal, plan } = await examGoal({ days: 1, targetDate: "2026-11-15" });
+    const thursday = [{ day: null, from: "2026-10-01" }];
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ kind: "addMockTurns", turns: thursday }] },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    const dated = await readTurns(plan.id);
+
+    const removed = await changeGoalPath({
+      goalId: goal.id,
+      input: { operations: [{ froms: ["2026-10-01"], kind: "removeMockTurns" }] },
+    });
+
+    if (removed.status !== "applied") {
+      throw new Error(`Expected the change to apply, got ${removed.status}`);
+    }
+
+    await expect(readTurns(plan.id)).resolves.toStrictEqual([]);
+
+    await expect(
+      decidePathChange({
+        changeId: removed.changeId,
+        decision: { status: "undone", timeZone: SET_ZONE },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(readTurns(plan.id)).resolves.toStrictEqual(dated);
+  });
+
   it("keeps a started dated mock through a skip and an undo, so its day gets no second paper", async () => {
     freezeClock();
     const { goal, plan } = await examGoal({ days: 1, targetDate: "2026-11-15" });

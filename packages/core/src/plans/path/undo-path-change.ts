@@ -89,7 +89,8 @@ async function restoreTestedOutItems({
 
 /**
  * The mocks a learner dated move on their own after the change (one taken, skipped or moved), so
- * undoing keeps them as they are now, less the unstarted ones the undone change dated.
+ * undoing keeps them as they are now, less the unstarted ones the undone change dated, plus the
+ * ones it took out.
  */
 function keepLiveTurns({
   live,
@@ -107,7 +108,21 @@ function keepLiveTurns({
   );
 
   // A dated mock whose sitting started stays, even when the change that dated it is undone.
-  const turns = live.settings.mocks.turns.filter((turn) => turn.blockId || !added.has(turn.id));
+  const kept = live.settings.mocks.turns.filter((turn) => turn.blockId || !added.has(turn.id));
+
+  const removed = new Set(
+    operations.flatMap((operation) =>
+      operation.kind === "removeMockTurns" ? operation.froms : [],
+    ),
+  );
+
+  const dated = new Set(kept.map((turn) => turn.from));
+
+  const back = restored.settings.mocks.turns.filter(
+    (turn) => removed.has(turn.from) && !dated.has(turn.from),
+  );
+
+  const turns = [...kept, ...back].toSorted((a, b) => a.from.localeCompare(b.from));
 
   return {
     ...restored,
