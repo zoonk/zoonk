@@ -299,7 +299,7 @@ model PlanItem {
   plan          Plan           @relation(fields: [planId], references: [id], onDelete: Cascade)
   position      Int
   /// Unused.
-  phase         Int            @default(0) @db.SmallInt @ignore
+  phase         Int            @default(0) @ignore @db.SmallInt
   /// The stage's id in its plan, which never changes and is never given to another stage; its number
   /// on screen is its place among the stages that hold a lesson. Null outside a stage.
   stage         Int?           @db.SmallInt
