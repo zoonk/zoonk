@@ -7,6 +7,7 @@ import { useFormatScore } from "../essay/essay-labels";
 import {
   LEVEL_CELLS,
   LEVEL_CELL_COUNT,
+  WRITING_LEVELS,
   type WritingLevel,
   useFormatPointsRange,
   useLevelName,
@@ -41,6 +42,25 @@ function LevelCells({ level }: { level: WritingLevel }) {
           )}
           key={index}
         />
+      ))}
+    </span>
+  );
+}
+
+/** As wide as the longest level's name, so the marks before it start at one place on every row. */
+function LevelName({ className, level }: { className?: string; level: WritingLevel }) {
+  const levelName = useLevelName();
+
+  return (
+    <span className={cn("text-muted-foreground grid text-xs", className)}>
+      {WRITING_LEVELS.map((other) => (
+        <span
+          aria-hidden={other !== level}
+          className={cn("col-start-1 row-start-1", other !== level && "invisible")}
+          key={other}
+        >
+          {levelName(other)}
+        </span>
       ))}
     </span>
   );
@@ -90,8 +110,6 @@ export function ScoredName({
   scoresWidth: string;
   stacked: boolean;
 }) {
-  const levelName = useLevelName();
-
   return (
     <div
       className={cn(
@@ -113,7 +131,10 @@ export function ScoredName({
         ) : (
           <>
             <LevelCells level={level} />
-            <span className="text-muted-foreground text-xs">{levelName(level)}</span>
+            <LevelName
+              className={cn("sm:justify-items-end", !stacked && "justify-items-end")}
+              level={level}
+            />
           </>
         )}
       </span>

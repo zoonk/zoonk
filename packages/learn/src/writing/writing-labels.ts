@@ -18,6 +18,8 @@ export const LEVEL_CELLS: Record<WritingLevel, number> = {
 
 export const LEVEL_CELL_COUNT = 4;
 
+export const WRITING_LEVELS = ["complete", "strong", "partial", "missing"] as const;
+
 export function useLevelName() {
   const t = useExtracted();
 
