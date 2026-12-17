@@ -40,24 +40,17 @@ export function usePathStageName() {
     });
 }
 
-/** A run of finished stages under one row: "Stages 1–3", or one stage's name. */
+/** A run of finished stages under one row: "Stages 1–3". */
 export function usePathStagesName() {
   const t = useExtracted();
-  const stageName = usePathStageName();
 
-  return (stages: readonly Pick<PathStageView, "number">[]): string => {
-    const first = stages[0]?.number ?? 0;
-    const last = stages.at(-1)?.number ?? first;
-
-    return first === last
-      ? stageName(first)
-      : t({
-          description:
-            "Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.",
-          message: "Stages {first, number}–{last, number}",
-          values: { first, last },
-        });
-  };
+  return (stages: readonly Pick<PathStageView, "number">[]): string =>
+    t({
+      description:
+        "Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.",
+      message: "Stages {first, number}–{last, number}",
+      values: { first: stages[0]?.number ?? 0, last: stages.at(-1)?.number ?? 0 },
+    });
 }
 
 function useStageValue() {

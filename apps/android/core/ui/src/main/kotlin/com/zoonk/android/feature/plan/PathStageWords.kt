@@ -64,13 +64,12 @@ fun lessonsToStageEnd(stage: PathStageView): String {
     }
 }
 
-/** Main's `usePathStagesName`: a run of finished stages under one row, "Stages 1–3", or one stage's name. */
+/** Main's `usePathStagesName`: a run of finished stages under one row, "Stages 1–3". */
 @Composable
 fun stagesName(
     first: Long,
     last: Long,
 ): String {
-    if (first == last) return stageName(first)
     val locale = currentLocale()
     return stringResource(R.string.plan_stages_range, formatNumber(first.toDouble(), locale), formatNumber(last.toDouble(), locale))
 }

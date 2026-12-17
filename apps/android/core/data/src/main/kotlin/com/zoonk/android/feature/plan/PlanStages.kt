@@ -7,8 +7,8 @@ import com.zoonk.api.models.PlanPathStage
 val PathChapter.isSkipped: Boolean get() = skills.isNotEmpty() || (lessonsTotal > 0 && lessonsKnown == lessonsTotal)
 
 /**
- * One row of the Plan's path: a run of finished stages folded into one row, a stage of its own, or the far stages folded
- * behind their count.
+ * One row of the Plan's path: a run of two or more finished stages folded into one row, a stage of its own, or the far
+ * stages folded behind their count.
  */
 sealed interface PathStageRow<S> {
     data class Finished<S>(
@@ -24,7 +24,10 @@ sealed interface PathStageRow<S> {
     ) : PathStageRow<S>
 }
 
-/** Main's `foldFinishedStages`: each run of finished stages becomes one row where it sits; every other stage keeps its own. */
+/**
+ * Main's `foldFinishedStages`: each run of finished stages becomes one row where it sits; a lone finished stage, and every
+ * other stage, keeps its own, since a fold around one stage would only repeat its name.
+ */
 fun <S> foldFinishedStages(
     stages: List<S>,
     done: (S) -> Boolean,
@@ -32,9 +35,17 @@ fun <S> foldFinishedStages(
     stages.fold(emptyList()) { rows, stage ->
         val last = rows.lastOrNull()
         when {
-            !done(stage) -> rows + PathStageRow.Stage(stage)
-            last is PathStageRow.Finished -> rows.dropLast(1) + PathStageRow.Finished(last.stages + stage)
-            else -> rows + PathStageRow.Finished(listOf(stage))
+            done(stage) && last is PathStageRow.Finished -> {
+                rows.dropLast(1) + PathStageRow.Finished(last.stages + stage)
+            }
+
+            done(stage) && last is PathStageRow.Stage && done(last.stage) -> {
+                rows.dropLast(1) + PathStageRow.Finished(listOf(last.stage, stage))
+            }
+
+            else -> {
+                rows + PathStageRow.Stage(stage)
+            }
         }
     }
 

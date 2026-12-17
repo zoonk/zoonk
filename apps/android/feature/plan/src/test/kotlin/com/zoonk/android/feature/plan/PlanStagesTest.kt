@@ -9,7 +9,7 @@ class PlanStagesTest {
     private val plan = learnPlan()
 
     @Test
-    fun finishedStagesFoldWhereTheySitAndFarStagesFoldBehindTheirCount() {
+    fun finishedRunsFoldWhereTheySitALoneFinishedStageKeepsItsRowAndFarStagesFoldBehindTheirCount() {
         val done = { stage: Int -> stage in setOf(1, 2, 5) }
         val rows = listPathStageRows((1..10).toList(), done)
 
@@ -18,7 +18,7 @@ class PlanStagesTest {
                 PathStageRow.Finished(listOf(1, 2)),
                 PathStageRow.Stage(3),
                 PathStageRow.Stage(4),
-                PathStageRow.Finished(listOf(5)),
+                PathStageRow.Stage(5),
                 PathStageRow.Stage(6),
                 PathStageRow.Far((7..10).toList()),
             ),

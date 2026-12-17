@@ -81,8 +81,8 @@ struct PlanPathRows: View {
   }
 }
 
-/// One row of the Plan's path: a run of finished stages folded into one row, a stage of its own,
-/// or the far stages folded behind their count.
+/// One row of the Plan's path: a run of two or more finished stages folded into one row, a stage of
+/// its own, or the far stages folded behind their count.
 enum PathStageRow: Identifiable {
   case finished([PlanStage])
   case stage(PlanStage)
@@ -109,15 +109,22 @@ enum PathStageRow: Identifiable {
     }
   }
 
-  /// Each run of finished stages becomes one row where it sits; every other stage keeps its own.
+  /// Each run of finished stages becomes one row where it sits; a lone finished stage, and every
+  /// other stage, keeps its own, since a fold around one stage would only repeat its name.
   static func foldFinished(_ stages: [PlanStage]) -> [PathStageRow] {
     stages.reduce(into: []) { rows, stage in
-      if stage.state != .done {
+      guard stage.state == .done else {
         rows.append(.stage(stage))
-      } else if case .finished(let run)? = rows.last {
+        return
+      }
+
+      switch rows.last {
+      case .finished(let run):
         rows[rows.count - 1] = .finished(run + [stage])
-      } else {
-        rows.append(.finished([stage]))
+      case .stage(let previous) where previous.state == .done:
+        rows[rows.count - 1] = .finished([previous, stage])
+      default:
+        rows.append(.stage(stage))
       }
     }
   }
@@ -461,18 +468,16 @@ extension PlanChapter {
 }
 
 extension PlanStage {
-  /// A run of finished stages under one row: "Stages 1–3", or one stage's name.
+  /// A run of finished stages under one row: "Stages 1–3".
   static func names(_ stages: [PlanStage]) -> String {
     let first = stages.first?.number ?? 0
     let last = stages.last?.number ?? first
 
-    return first == last
-      ? PathStage.name(first)
-      : String(
-        localized: "Stages \(first)–\(last)", table: "Plan", locale: .appLanguage,
-        comment:
-          "Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”."
-      )
+    return String(
+      localized: "Stages \(first)–\(last)", table: "Plan", locale: .appLanguage,
+      comment:
+        "Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”."
+    )
   }
 }
 

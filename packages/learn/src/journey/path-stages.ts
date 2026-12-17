@@ -6,8 +6,8 @@ export type PathChapterView = PathStageView["chapters"][number];
 type ListedStage = Pick<PathStageView, "number" | "state">;
 
 /**
- * One row of the Plan's path: a run of finished stages folded into one row, a stage of its own, or
- * the far stages folded behind their count.
+ * One row of the Plan's path: a run of two or more finished stages folded into one row, a stage of
+ * its own, or the far stages folded behind their count.
  */
 export type PathStageRow<Stage extends ListedStage> =
   | { kind: "finished"; stages: readonly Stage[] }
@@ -25,17 +25,23 @@ function addStage<Stage extends ListedStage>(
   stage: Stage,
 ): PathStageRow<Stage>[] {
   const last = rows.at(-1);
+  const earlier = rows.slice(0, -1);
 
-  if (stage.state !== "done") {
-    return [...rows, { kind: "stage", stage }];
+  if (stage.state === "done" && last?.kind === "finished") {
+    return [...earlier, { kind: "finished", stages: [...last.stages, stage] }];
   }
 
-  return last?.kind === "finished"
-    ? [...rows.slice(0, -1), { kind: "finished", stages: [...last.stages, stage] }]
-    : [...rows, { kind: "finished", stages: [stage] }];
+  if (stage.state === "done" && last?.kind === "stage" && last.stage.state === "done") {
+    return [...earlier, { kind: "finished", stages: [last.stage, stage] }];
+  }
+
+  return [...rows, { kind: "stage", stage }];
 }
 
-/** Each run of finished stages becomes one row where it sits; every other stage keeps its own. */
+/**
+ * Each run of finished stages becomes one row where it sits; a lone finished stage, and every other
+ * stage, keeps its own, since a fold around one stage would only repeat its name.
+ */
 export function foldFinishedStages<Stage extends ListedStage>(
   stages: readonly Stage[],
 ): PathStageRow<Stage>[] {

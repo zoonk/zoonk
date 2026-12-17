@@ -40,7 +40,7 @@ describe(listPathStageRows, () => {
       describeRows(
         listPathStageRows(stages("done cur done done done next done done next next next next")),
       ),
-    ).toStrictEqual(["finished 1–1", "2", "finished 3–5", "6", "finished 7–8", "9", "far 10–12"]);
+    ).toStrictEqual(["1", "2", "finished 3–5", "6", "finished 7–8", "9", "far 10–12"]);
   });
 
   it("folds a finished plan into one row", () => {
