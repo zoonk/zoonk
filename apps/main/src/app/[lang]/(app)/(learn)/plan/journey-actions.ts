@@ -59,7 +59,10 @@ export async function changePlanAction(
   return result.status === "applied" ? { change: result.change, status: "applied" } : null;
 }
 
-/** Resolves to whether the row is back on the path; one already back counts as added. */
+/**
+ * Resolves to whether the row is back on the path; one already back counts as added. Core expires
+ * the plan's reads, so the page this action answers with is the plan with the row back.
+ */
 export async function addBackToPlanAction(goalId: string, key: unknown): Promise<boolean> {
   const input = planAdditionSchema.safeParse({ key });
 
@@ -69,13 +72,7 @@ export async function addBackToPlanAction(goalId: string, key: unknown): Promise
   }
 
   const result = await addBackToPlan({ goalId, key: input.data.key });
-
-  if (result.status !== "applied") {
-    return false;
-  }
-
-  refresh();
-  return true;
+  return result.status === "applied";
 }
 
 /** Nothing is saved, so it's safe to ask while the learner weighs their choice. */

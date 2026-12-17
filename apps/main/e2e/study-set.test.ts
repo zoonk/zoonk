@@ -159,6 +159,30 @@ test.describe("A block of lessons", () => {
     await page.context().close();
   });
 
+  test("Add back on the Plan returns a skipped lesson to its stage at once", async ({
+    browser,
+  }) => {
+    const { lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+
+    await page.getByRole("button", { name: `More options for ${lesson.title}` }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
+
+    await expect(storyTitle(page, "Finding the new price")).toBeVisible();
+
+    await page.goto("/plan");
+    const skipped = page.getByRole("region", { name: "Skipped" });
+    await skipped.getByRole("button", { name: /Skipped/u }).click();
+    await skipped.getByRole("button", { name: "Add back" }).click();
+
+    await expect(skipped).toHaveCount(0);
+
+    await expect(
+      page.getByRole("link", { name: /Percentages 0 of 3 lessons done/u }),
+    ).toBeVisible();
+  });
+
   test("a tap on a lesson another device already skipped opens the lesson that was tapped", async ({
     browser,
   }) => {
