@@ -1,8 +1,8 @@
 import Foundation
 
 /// Main's `useUnitCallName`: a unit's call, named on the Plan, on Today and on its button by who
-/// the learner calls, with the situation beside it once both are written; until then, by what it
-/// is.
+/// the learner calls, with the situation beside it once both are written; until then, by its kind,
+/// as Today names it.
 struct UnitCallName: Equatable {
   let title: String
   let situation: String?
@@ -14,7 +14,7 @@ struct UnitCallName: Equatable {
         comment: "Starts a live call with the character")
       situation = scenarioTitle
     } else {
-      title = String(localized: "Practice call", table: "Voice", comment: "A practice call's title")
+      title = LearnKind.conversation.name
       situation = nil
     }
   }

@@ -1,5 +1,6 @@
 import "server-only";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
+import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
 import {
   type PathBlock,
@@ -114,14 +115,21 @@ export async function toCloserStopView({
   const { active, calls } = context.facts;
   const unitMode = getUnitMode({ active, calls, item });
   const block = findActiveBlock({ active, item, unitMode });
+  const kind = unitMode ?? getCloserKind({ calls, kind: item.kind });
+
+  const [progress, unitCalls] = await Promise.all([
+    loadProgress({ ...context, block }),
+    kind === "call" ? readPlanUnitCalls({ calls, goal: context.goal, items: [item] }) : null,
+  ]);
 
   return toCloserStop({
     block,
     callMinutes: item.facts?.unitCall?.minutes ?? null,
+    characterName: unitCalls?.get(item.key)?.characterName ?? null,
     closes: stage.end === item ? "stage" : "block",
     item,
-    kind: unitMode ?? getCloserKind({ calls, kind: item.kind }),
-    progress: await loadProgress({ ...context, block }),
+    kind,
+    progress,
   });
 }
 

@@ -62,8 +62,14 @@ fun stopKindName(kind: StopKind): String =
         },
     )
 
+/** A call goes by who the learner calls once that's written, as the Plan names it. */
 @Composable
-fun stopTitle(stop: PathStop): String = stopTitle(stop.kind, stop.title, stop.number)
+fun stopTitle(stop: PathStop): String =
+    if (stop.title == null && stop.kind == StopKind.Call) {
+        unitCallName(stop.characterName, scenarioTitle = null).title
+    } else {
+        stopTitle(stop.kind, stop.title, stop.number)
+    }
 
 /** A stop's own title, or the name Today's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
 @Composable

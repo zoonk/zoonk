@@ -31,6 +31,13 @@ export const stopSchema = z
         description:
           "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps",
       }),
+    characterName: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
+      }),
     closes: z
       .enum(["block", "stage"])
       .nullable()

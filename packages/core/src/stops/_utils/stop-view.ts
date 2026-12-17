@@ -17,6 +17,7 @@ const PLAIN: Omit<GoalStop, "key" | "kind"> = {
   answeredShare: 0,
   blockId: null,
   canSkip: true,
+  characterName: null,
   closes: null,
   fullPaper: false,
   hold: null,
@@ -103,12 +104,14 @@ export function toLessonStop({
 
 export function toCloserStop({
   callMinutes,
+  characterName,
   closes,
   item,
   kind,
   ...work
 }: Work & {
   callMinutes: number | null;
+  characterName: string | null;
   closes: GoalStop["closes"];
   item: PathItem;
   kind: Extract<StopKind, "call" | "practice" | "trickster">;
@@ -122,6 +125,7 @@ export function toCloserStop({
     ...PLAIN,
     ...(over ? { answeredShare: 1, status } : { status, ...toWorkFields(work, questions) }),
     canSkip: status === "todo",
+    characterName: kind === "call" ? characterName : null,
     closes,
     key,
     kind,

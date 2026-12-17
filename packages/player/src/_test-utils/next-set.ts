@@ -7,6 +7,7 @@ export const LESSON_STOP: GoalNextStudy["block"]["stops"][number] = {
   answeredShare: 0,
   blockId: null,
   canSkip: true,
+  characterName: null,
   closes: null,
   fullPaper: false,
   hold: null,

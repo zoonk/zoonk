@@ -269,6 +269,8 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let answeredShare: Double
   let blockId: String?
   let canSkip: Bool
+  /// A call's: who the learner talks to, once its situation is written.
+  var characterName: String?
   let fullPaper: Bool
   /// Core's answer to whether the lesson cap holds it: one already started, from the Library
   /// too, never is.
@@ -314,6 +316,7 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
     practice.key = practiceKey
     practice.kind = .practice
     practice.practiceKey = nil
+    practice.characterName = nil
     practice.minutes = nil
     practice.summary = nil
     practice.title = nil
