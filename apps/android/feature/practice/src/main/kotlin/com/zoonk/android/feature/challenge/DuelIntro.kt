@@ -110,7 +110,8 @@ private fun Shield(
     val result = challenge.result
     val landed = if (won) passMark else 0
     val chances = questions - passMark + 1
-    val missed = result?.let { minOf((it.total - it.correct).toInt(), chances) } ?: 0
+    // A fight still to win starts with every miss unspent, a rematch included.
+    val missed = result?.takeIf { won }?.let { minOf((it.total - it.correct).toInt(), chances) } ?: 0
 
     Column(Modifier.widthIn(max = 288.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

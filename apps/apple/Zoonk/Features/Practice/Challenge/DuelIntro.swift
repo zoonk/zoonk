@@ -57,7 +57,8 @@ struct DuelIntroStage: View {
     {
       let landed = won ? passMark : 0
       let chances = questions - passMark + 1
-      let missed = challenge.result.map { min($0.total - $0.correct, chances) } ?? 0
+      // A fight still to win starts with every miss unspent, a rematch included.
+      let missed = won ? challenge.result.map { min($0.total - $0.correct, chances) } ?? 0 : 0
 
       VStack(spacing: 8) {
         HStack(spacing: 12) {
