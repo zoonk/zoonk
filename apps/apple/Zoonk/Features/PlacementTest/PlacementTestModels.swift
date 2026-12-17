@@ -28,21 +28,13 @@ struct CoursePlacementOffer: Decodable, Equatable, Sendable {
   let questions: Int
 }
 
-/// A course as a test's result draws it: its chapters in plan order, each with its lessons, the
-/// lessons the learner starts past and whether it holds the next lesson.
+/// A course as a test's result draws it: its lessons, and the ones behind the learner.
 struct PlacementCourse: Decodable, Equatable, Sendable {
-  struct Chapter: Decodable, Equatable, Sendable {
-    let lessons: Int
-    /// Lessons already behind the learner for any other reason than this start, such as studied.
-    let done: Int
-    /// Lessons the learner starts past.
-    let skipped: Int
-    /// Holds the lesson the learner starts on.
-    let start: Bool
-  }
-
+  /// Lessons already behind the learner for any other reason than this start, such as studied.
+  let done: Int
   let lessons: Int
-  let chapters: [Chapter]
+  /// Lessons the learner starts past.
+  let skipped: Int
 }
 
 /// The last finished test, which stays readable while another is open. A language course's also
@@ -65,8 +57,8 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
   var startingSkill: String?
   var levelsSkipped: [String]?
   var nextLesson: NextLesson?
-  /// The chapter a course's learner starts in; nil before the plan has one.
-  var chapter: String?
+  /// The number of the stage the course goes on from; nil before the plan has one.
+  var stage: Int?
   /// The course as the result draws it; nil when the result came before the plan.
   var course: PlacementCourse?
   var ranges: [String: LevelRange]?
@@ -87,14 +79,14 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
     startingSkill = try container.decodeIfPresent(String.self, forKey: .startingSkill)
     levelsSkipped = try container.decodeIfPresent([String].self, forKey: .levelsSkipped)
     nextLesson = try container.decodeIfPresent(NextLesson.self, forKey: .nextLesson)
-    chapter = try container.decodeIfPresent(String.self, forKey: .chapter)
     course = try container.decodeIfPresent(PlacementCourse.self, forKey: .course)
     ranges = try container.decodeIfPresent([String: LevelRange].self, forKey: .ranges)
+    stage = try container.decodeIfPresent(Int.self, forKey: .stage)
   }
 
   private enum CodingKeys: String, CodingKey {
-    case attemptId, changeId, chapter, course, finishedAt, heldUntilTomorrow, lessonsSkipped,
-      levelsSkipped, nextLesson, ranges, startLevel, startingSkill
+    case attemptId, changeId, course, finishedAt, heldUntilTomorrow, lessonsSkipped,
+      levelsSkipped, nextLesson, ranges, stage, startLevel, startingSkill
   }
 
   struct SkillRange: Hashable, Sendable {

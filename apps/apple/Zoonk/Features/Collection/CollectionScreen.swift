@@ -183,7 +183,7 @@ private struct CollectionContent: View {
   private func open(_ opens: CollectionOpens) {
     switch opens {
     case .CollectionOpensStop(let stop):
-      let request = StopRequest(goalID: stop.goalId, setID: stop.setId, stopKey: stop.stopKey)
+      let request = StopPlace(goalID: stop.goalId, stopKey: stop.stopKey)
 
       opening.run { [today] in
         switch await today.start(request) {

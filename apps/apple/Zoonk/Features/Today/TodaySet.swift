@@ -1,9 +1,7 @@
 import SwiftUI
 
 struct TodaySetSection: View {
-  @Environment(AppRouter.self) private var router
-
-  let next: NextSet
+  let next: StudyNext
   let goalID: String
   let missions: [StudyMission]
   let busy: TodayGoalView.Tap?
@@ -20,7 +18,7 @@ struct TodaySetSection: View {
         FollowingRow(following: following)
       }
     } header: {
-      if let title = next.set.title {
+      if let title = next.block.title {
         VStack(alignment: .leading, spacing: 10) {
           SectionTitle(Text(verbatim: title))
           Color.clear.frame(height: 6)
@@ -31,16 +29,35 @@ struct TodaySetSection: View {
     }
   }
 
-  @ViewBuilder
   private func row(_ stop: GoalStop) -> some View {
-    let isNext = stop.key == next.nextKey
-    let isLocked = stop.hold != nil
+    let place = StopPlace(stop, goalID: goalID)
 
-    if next.opens(stop), isNext || !isLocked {
+    return TodayStopRow(
+      stop: stop, isNext: stop.key == next.nextKey,
+      mission: !stop.isOver && missions.contains { !$0.isDone && $0.opens?.stop == place },
+      busy: busy, failed: failed, start: start)
+  }
+}
+
+private struct TodayStopRow: View {
+  @Environment(AppRouter.self) private var router
+
+  let stop: GoalStop
+  var isNext = false
+  var mission = false
+  let busy: TodayGoalView.Tap?
+  let failed: TodayGoalView.Tap?
+  let start: (GoalStop) -> Void
+
+  private var isLocked: Bool { stop.hold != nil }
+
+  @ViewBuilder var body: some View {
+
+    if stop.canStart, isNext || !isLocked {
       Button {
         start(stop)
       } label: {
-        content(stop, isNext: isNext, isLocked: isLocked)
+        content
           .contentShape(.rect)
       }
       .tint(.primary)
@@ -50,21 +67,19 @@ struct TodaySetSection: View {
       Button {
         router.open(.lesson(lessonId: lessonID))
       } label: {
-        content(stop, isNext: false, isLocked: false)
+        content
           .contentShape(.rect)
       }
       .tint(.primary)
     } else {
-      content(stop, isNext: isNext, isLocked: isLocked)
+      content
     }
   }
 
   @ViewBuilder
-  private func content(_ stop: GoalStop, isNext: Bool, isLocked: Bool) -> some View {
+  private var content: some View {
     let isBusy = busy == .stop(stop.key)
     let didFail = failed == .stop(stop.key)
-    let request = StopRequest(stop, in: next, goalID: goalID)
-    let mission = !stop.isOver && missions.contains { !$0.isDone && $0.opens?.stop == request }
 
     if isNext {
       StopTile(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy, failed: didFail)
@@ -111,11 +126,14 @@ struct TodayNextWait: View {
 /// Under Today's title, as main's: the way on the story of the goal's last stop offered, else that the
 /// plan is finished.
 struct TodayFinished: View {
-  let offer: NextLevelOffer?
+  let next: FinishedNext
+  let busy: TodayGoalView.Tap?
+  let failed: TodayGoalView.Tap?
+  let start: (GoalStop) -> Void
 
   var body: some View {
     Section {
-      if let offer, !offer.isEmpty {
+      if let offer = next.offer, !offer.isEmpty {
         NextLevelStage(offer: offer, isUnderTitle: true)
       } else {
         ListRow(
@@ -130,6 +148,14 @@ struct TodayFinished: View {
       }
     }
     .listRowSeparator(.hidden)
+
+    if !next.stops.isEmpty {
+      Section {
+        ForEach(next.stops) { stop in
+          TodayStopRow(stop: stop, busy: busy, failed: failed, start: start)
+        }
+      }
+    }
   }
 }
 
@@ -147,7 +173,7 @@ struct TodayActions: View {
 
   var body: some View {
     switch next {
-    case .set(let next):
+    case .study(let next):
       if let limit = next.next?.hold?.helpLimit {
         LimitWayOn(limit: limit)
           .buttonStyle(.mainAction)
@@ -190,8 +216,8 @@ struct TodayActions: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
-    case .finished(let offer, _):
-      if offer?.isOneStep == true {
+    case .finished(let next, _):
+      if next.offer?.isOneStep == true {
         button(.keepGoing) {
           Text(
             "Keep going", tableName: "Session",
@@ -206,9 +232,9 @@ struct TodayActions: View {
   /// Whether the bar holds a filled action, which an answer on the page gives way to.
   static func hasMainAction(next: GoalNext, isWriting: Bool) -> Bool {
     switch next {
-    case .set(let next): next.next?.hold?.helpLimit.hasWayOn ?? (next.next != nil)
+    case .study(let next): next.next?.hold?.helpLimit.hasWayOn ?? (next.next != nil)
     case .preparing: !isWriting
-    case .finished(let offer, _): offer?.isOneStep == true
+    case .finished(let next, _): next.offer?.isOneStep == true
     }
   }
 

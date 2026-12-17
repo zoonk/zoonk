@@ -67,7 +67,7 @@ final class TodayStore {
     return view
   }
 
-  /// Search can start a step missing from Today's cached set. A skip or a changed plan
+  /// Search can start a step missing from Today's cached block. A skip or a changed plan
   /// already supplied what comes next, even while the rest of Today refreshes.
   func sessionState(for place: StopPlace?) -> LoadState<TodayContent> {
     guard let place, writing(place) != nil else { return today.state }
@@ -97,7 +97,7 @@ final class TodayStore {
   }
 
   /// A start the learner walked away from before it answered opens nothing.
-  func start(_ request: StopRequest, afterWriting: Bool = false) async
+  func start(_ request: StopPlace, afterWriting: Bool = false) async
     -> MutationResult<StudyDestination>
   {
     let result = await cache.mutate(invalidating: Self.stopDomains) { [api] identity in
@@ -125,10 +125,10 @@ final class TodayStore {
     }
   }
 
-  private func opened(_ start: StopStart, writing: WritingStart?, request: StopRequest)
+  private func opened(_ start: StopStart, writing: WritingStart?, request: StopPlace)
     -> StudyDestination
   {
-    writings[request.place] = nil
+    writings[request] = nil
 
     switch start {
     case .started(let opening, let next):
@@ -145,10 +145,10 @@ final class TodayStore {
     case .waiting(let writing):
       // `mutate` answers `done` only while the learner who tapped is still the one signed in.
       if let owner = cache.session.authenticatedSession {
-        writings[request.place] = (owner, writing)
+        writings[request] = (owner, writing)
       }
 
-      return .upNext(request.place)
+      return .upNext(request)
     case .plusRequired:
       return .subscription
     case .needsChoice:
@@ -157,28 +157,28 @@ final class TodayStore {
   }
 
   func startNext() async -> MutationResult<StudyDestination> {
-    guard let view, case .set(let next) = view.next, let stop = next.next else {
+    guard let view, case .study(let next) = view.next, let stop = next.next else {
       return .done(.today)
     }
 
     if stop.needsIntro { return .done(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key))) }
-    return await start(StopRequest(stop, in: next, goalID: view.goal.id))
+    return await start(StopPlace(stop, goalID: view.goal.id))
   }
 
-  func deferMock(_ request: StopRequest, day: Int?) async -> MutationResult<GoalNext> {
+  func deferMock(_ request: StopPlace, day: Int?) async -> MutationResult<GoalNext> {
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in
         try await api.deferMock(token: identity.bearerToken, request: request, day: day)
       }
     }
     if case .done(let next) = result {
-      writings.removeValue(forKey: request.place)
+      writings.removeValue(forKey: request)
       show(next, goalID: request.goalID)
     }
     return result
   }
 
-  func skip(_ request: StopRequest) async -> MutationResult<StopSkip> {
+  func skip(_ request: StopPlace) async -> MutationResult<StopSkip> {
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in
         try await api.skipStop(token: identity.bearerToken, request: request)
@@ -186,7 +186,7 @@ final class TodayStore {
     }
 
     if case .done(let skip) = result {
-      writings[request.place] = nil
+      writings[request] = nil
       show(skip.next, goalID: request.goalID)
     }
 
@@ -211,14 +211,12 @@ final class TodayStore {
     }
   }
 
-  func stop(blockID: String) -> (stop: GoalStop, request: StopRequest)? {
-    guard let view, case .set(let next) = view.next,
-      let stop = next.stops.first(where: { $0.blockId == blockID })
-    else {
+  func stop(blockID: String) -> (stop: GoalStop, request: StopPlace)? {
+    guard let view, let stop = view.next.stops.first(where: { $0.blockId == blockID }) else {
       return nil
     }
 
-    return (stop, StopRequest(stop, in: next, goalID: view.goal.id))
+    return (stop, StopPlace(stop, goalID: view.goal.id))
   }
 
   /// A link to a study block from outside Today: the stop it serves opens, and a finished one tells

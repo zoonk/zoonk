@@ -5,88 +5,106 @@ import XCTest
 final class GoalNextTests: XCTestCase {
   private func goalNexts() throws -> [String: GoalNext] {
     try JSONDecoder().decode(
-      [String: Components.Schemas.GoalNext].self, from: SetFixtures.data("goal-next")
+      [String: Components.Schemas.GoalNext].self, from: StudyFixtures.data("goal-next")
     ).mapValues { try GoalNext($0) }
   }
 
-  private func set(_ name: String) throws -> NextSet {
-    guard case .set(let set) = try goalNexts()[name] else { return try XCTUnwrap(nil, name) }
-    return set
+  private func study(_ name: String) throws -> StudyNext {
+    guard case .study(let next) = try goalNexts()[name] else { return try XCTUnwrap(nil, name) }
+    return next
   }
 
   func testEveryFixtureKeepsItsStopsThroughTheGeneratedClient() throws {
     let generated = try JSONDecoder().decode(
-      [String: Components.Schemas.GoalNext].self, from: SetFixtures.data("goal-next"))
+      [String: Components.Schemas.GoalNext].self, from: StudyFixtures.data("goal-next"))
 
     for (name, next) in try goalNexts() {
-      guard case .set(let set) = next else { continue }
-      guard case .GoalNextSet(let sent) = generated[name] else {
-        XCTFail("\(name) isn't a set in the client")
+      guard case .study(let study) = next else { continue }
+      guard case .GoalNextStudy(let sent) = generated[name] else {
+        XCTFail("\(name) has no block in the client")
         continue
       }
 
-      XCTAssertEqual(set.set.stops.map(\.key), sent.set.stops.map(\.key), name)
-      XCTAssertEqual(set.review?.stop.key, sent.review?.value1.key, name)
-      XCTAssertNotNil(set.next, name)
+      XCTAssertEqual(study.block.stops.map(\.key), sent.block.stops.map(\.key), name)
+      XCTAssertEqual(study.review?.stop.key, sent.review?.value1.key, name)
+      XCTAssertEqual(study.returning?.key, sent.returning?.value1.key, name)
+      XCTAssertNotNil(study.next, name)
     }
   }
 
   func testOnlyTheLessonsCoreHoldsAreHeld() throws {
-    let stops = try set("lesson-held").set.stops
+    let stops = try study("lesson-held").block.stops
 
-    XCTAssertEqual(stops.map { $0.hold != nil }, [false, true, true])
+    XCTAssertEqual(stops.map { $0.hold != nil }, [false, true, true, false])
     XCTAssertEqual(stops[1].hold?.helpLimit, .limitReached(period: .total, tier: .guest))
   }
 
-  func testTheDaysReviewTakesItsPlaceAmongTheSetsStops() throws {
-    let next = try set("review-next")
+  func testTheDaysReviewTakesItsPlaceAmongTheBlocksStops() throws {
+    let next = try study("review-next")
 
     XCTAssertEqual(next.next?.kind, .review)
     XCTAssertEqual(next.stops.map(\.kind), [.lesson, .lesson, .review, .lesson, .practice])
-    XCTAssertEqual(next.set.stops.count, 4)
+    XCTAssertEqual(next.block.stops.count, 4)
   }
 
   func testEveryTodayFixtureReadsWithWhatComesNext() throws {
     let views = try JSONDecoder().decode(
-      [String: TodayView].self, from: SetFixtures.data("today"))
+      [String: TodayView].self, from: StudyFixtures.data("today"))
 
-    XCTAssertEqual(views["mid-set"]?.week.daysStudied, 3)
+    XCTAssertEqual(views["mid-block"]?.week.daysStudied, 3)
     XCTAssertEqual(
-      views["mid-set"]?.missions.first?.opens?.stop?.stopKey,
-      try set("mid-set-review-later").nextKey)
+      views["mid-block"]?.missions.first?.opens?.stop?.stopKey,
+      try study("mid-block-review-later").nextKey)
     XCTAssertEqual(views["mock-next"]?.next.open?.next?.kind, .mock)
     XCTAssertEqual(views["mock-next"]?.next.open?.exam?.daysLeft, 23)
     XCTAssertNil(views["preparing"]?.next.open)
     XCTAssertNil(views["finished"]?.next.open)
   }
 
-  func testTheSetKeepsItsPlaceWhileTheReviewComesNext() throws {
-    let next = try set("review-next")
+  func testTheBlockKeepsItsPlaceWhileTheReviewComesNext() throws {
+    let next = try study("review-next")
 
     XCTAssertNotEqual(next.placeKey, next.nextKey)
-    XCTAssertEqual(next.placeKey, next.set.stops.first(where: \.canStart)?.key)
+    XCTAssertEqual(next.placeKey, next.block.stops.first(where: \.isOpen)?.key)
   }
 
-  func testASetsPracticeOpensOnceItsLessonsAreOver() throws {
-    let next = try set("mid-set-review-later")
-    let practice = try XCTUnwrap(next.set.stops.first { $0.kind == .practice })
-    let later = try XCTUnwrap(next.set.stops.last { $0.kind == .lesson })
+  func testEveryStopOfABlockIsFreeToStartAndADaysReviewWaitsForItsLesson() throws {
+    let next = try study("mid-block-review-later")
 
-    XCTAssertFalse(next.opens(practice))
-    XCTAssertTrue(next.opens(later), "Lessons are free to take in any order")
-    XCTAssertFalse(
-      next.opens(try XCTUnwrap(next.review?.stop)), "It waits for the day's first lesson")
+    XCTAssertTrue(next.block.stops.filter { $0.status != .done }.allSatisfy(\.canStart))
+    XCTAssertEqual(next.review?.stop.canStart, false, "It waits for the day's first lesson")
+  }
+
+  func testALessonThatCameBackIsOfferedAfterTheBlockAndNeverCounted() throws {
+    let next = try study("returning-lesson")
+    let returning = try XCTUnwrap(next.returning)
+
+    XCTAssertEqual(next.stops.last?.key, returning.key)
+    XCTAssertFalse(next.block.stops.contains(returning))
+  }
+
+  func testAFinishedGoalKeepsTheFightsStillToWin() throws {
+    guard case .finished(let finished, _) = try goalNexts()["finished-fights-left"] else {
+      return XCTFail("The goal isn't finished")
+    }
+
+    XCTAssertFalse(finished.fights.isEmpty)
+    XCTAssertTrue(finished.stops.allSatisfy { $0.kind == .trickster && $0.canStart })
   }
 
   func testAFinishedGoalKeepsItsOffer() throws {
     let nexts = try goalNexts()
 
-    XCTAssertEqual(nexts["finished"], .finished(nil))
+    XCTAssertEqual(nexts["finished"], .finished(FinishedNext()))
     XCTAssertEqual(nexts["preparing-writing"], .preparing(writing: true))
 
-    guard case .finished(.level(let level)?, _) = nexts["finished-level"],
-      case .finished(.aim(let aim)?, _) = nexts["finished-aim"],
-      case .finished(.related(let related)?, _) = nexts["finished-related"]
+    func offer(_ name: String) -> NextLevelOffer? {
+      if case .finished(let next, _) = nexts[name] { next.offer } else { nil }
+    }
+
+    guard case .level(let level)? = offer("finished-level"),
+      case .aim(let aim)? = offer("finished-aim"),
+      case .related(let related)? = offer("finished-related")
     else { return XCTFail("An offer was lost") }
 
     XCTAssertEqual(level.title, "Living on dividends")
@@ -95,7 +113,7 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(related.courses.map(\.title), ["Personal finance", "Accounting"])
   }
 
-  /// An exam's last 30 days show on Today whatever comes next: a set, lessons still on the way, or
+  /// An exam's last 30 days show on Today whatever comes next: a block, lessons still on the way, or
   /// a finished goal.
   func testTheExamLineComesWithLessonsOnTheWayAndAFinishedGoal() throws {
     let exam = #"{"daysLeft": 12, "estimated": false, "name": "ENEM"}"#
@@ -103,7 +121,10 @@ final class GoalNextTests: XCTestCase {
       GoalNext.self,
       from: Data(#"{"status": "preparing", "writing": true, "exam": \#(exam)}"#.utf8))
     let finished = try JSONDecoder().decode(
-      GoalNext.self, from: Data(#"{"status": "finished", "offer": null, "exam": \#(exam)}"#.utf8))
+      GoalNext.self,
+      from: Data(
+        #"{"status": "finished", "fights": [], "offer": null, "returning": null, "exam": \#(exam)}"#
+          .utf8))
 
     XCTAssertEqual(preparing.exam?.daysLeft, 12)
     XCTAssertTrue(preparing.isWriting)
@@ -113,7 +134,8 @@ final class GoalNextTests: XCTestCase {
   /// The story leaves out a beat it can't read, so a lost one would show as a missing screen.
   func testEveryStoryFixtureKeepsItsBeats() throws {
     let stories = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: SetFixtures.data("completion-stories")) as? [String: Any])
+      JSONSerialization.jsonObject(with: StudyFixtures.data("completion-stories")) as? [String: Any]
+    )
     var screens = Set<String>()
 
     for (name, value) in stories {
@@ -126,6 +148,6 @@ final class GoalNextTests: XCTestCase {
       screens.formUnion(read.beats.map(\.screen))
     }
 
-    XCTAssertTrue(screens.isSuperset(of: ["week", "setDone", "nextLevel"]))
+    XCTAssertTrue(screens.isSuperset(of: ["week", "block", "stageWon", "nextLevel"]))
   }
 }

@@ -60,9 +60,8 @@ struct PlacementTestResultView: View {
   }
 }
 
-/// The course on a test's result: one line of chapters in plan order, each as wide as its
-/// lessons and filled as far as its lessons are behind the learner, and how many lessons the test
-/// skipped; none draws no count.
+/// The course on a test's result: one bar filled as far as its lessons are behind the learner, and
+/// how many lessons the test skipped; none draws no count.
 struct PlacementCourseLine: View {
   /// The lessons behind the learner, studied or started past, in progress blue as the language
   /// result's level meters draw a level reached.
@@ -73,17 +72,10 @@ struct PlacementCourseLine: View {
 
   var body: some View {
     SkippedCaption(lessons: lessonsSkipped) {
-      MeterParts(
-        parts: course.chapters.map { chapter in
-          MeterParts.Part(
-            weight: Double(max(chapter.lessons, 1)),
-            fill: .share(
-              chapter.lessons > 0
-                ? Double(chapter.done + chapter.skipped) / Double(chapter.lessons) : 0,
-              color: Self.behindTone),
-            ringed: chapter.start)
-        },
-        height: 6, gap: 3)
+      Meter(
+        value: course.lessons > 0
+          ? Double(course.done + course.skipped) / Double(course.lessons) : 0,
+        fill: Self.behindTone)
     }
     // Main's line sits closer to the title than to what follows: with the heading's own room
     // under it, a section's step.

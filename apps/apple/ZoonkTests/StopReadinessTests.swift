@@ -4,7 +4,7 @@ import XCTest
 
 final class StopReadinessTests: XCTestCase {
   func testALessonNothingIsKnownAgainstCanStart() throws {
-    let lesson = try XCTUnwrap(try SetFixtures.set("first-set").next)
+    let lesson = try XCTUnwrap(try StudyFixtures.study("first-block").next)
 
     XCTAssertEqual(readiness(lesson), .ready)
     XCTAssertEqual(
@@ -12,7 +12,7 @@ final class StopReadinessTests: XCTestCase {
   }
 
   func testALessonBeingWrittenWaitsUntilReadinessSaysItsDone() throws {
-    let set = try SetFixtures.set("lesson-being-written")
+    let set = try StudyFixtures.study("lesson-being-written")
     let lesson = try XCTUnwrap(set.stops.first { $0.wait == .writing })
 
     XCTAssertEqual(readiness(lesson), .writing)
@@ -24,7 +24,7 @@ final class StopReadinessTests: XCTestCase {
   }
 
   func testAStartIsNewerThanASetThatSaysNothingOfTheLesson() throws {
-    let lesson = try XCTUnwrap(try SetFixtures.set("first-set").next)
+    let lesson = try XCTUnwrap(try StudyFixtures.study("first-block").next)
 
     XCTAssertEqual(readiness(lesson, writing: .writing(.lesson, run: nil)), .writing)
     XCTAssertEqual(readiness(lesson, writing: .setAside), .setAside)
@@ -34,7 +34,7 @@ final class StopReadinessTests: XCTestCase {
   }
 
   func testAMocksPaperStartsOnceItsRunEndsWhateverItWrote() throws {
-    let mock = try XCTUnwrap(try SetFixtures.set("mock-next").next)
+    let mock = try XCTUnwrap(try StudyFixtures.study("mock-next").next)
 
     XCTAssertEqual(readiness(mock, writing: .writing(.mock, run: nil)), .writing)
     XCTAssertEqual(readiness(mock, writing: .writing(.mock, run: nil), runEnded: true), .ready)

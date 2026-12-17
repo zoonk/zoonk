@@ -344,7 +344,7 @@ struct StopTile: View {
 
 /// What the set after this one teaches, as the list's last, quiet row.
 struct FollowingRow: View {
-  let following: NextSet.Following
+  let following: StudyNext.Following
 
   var body: some View {
     let lessons = Text(

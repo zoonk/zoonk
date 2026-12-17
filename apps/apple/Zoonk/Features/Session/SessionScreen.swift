@@ -42,14 +42,14 @@ struct SessionScreen: View {
     .onDisappear { playback.leave() }
   }
 
-  /// What the set teaches, while Up next stands on its own; a story's bar holds only its dots.
+  /// What the block teaches, while Up next stands on its own; a story's bar holds only its dots.
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
       case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
-      case .set(let next) = view.next
+      case .study(let next) = view.next
     else { return "" }
 
-    return next.set.title ?? ""
+    return next.block.title ?? ""
   }
 }
 
@@ -150,7 +150,7 @@ struct SessionStory: View {
     }
   }
 
-  private func told(_ upNext: (goalID: String, next: NextSet)?) -> some View {
+  private func told(_ upNext: (goalID: String, next: StudyNext)?) -> some View {
     Story(
       beats: story.beats, goalID: story.goalID, testedOut: testedOut, rematch: rematch, live: live,
       soundsOverride: story.soundsEnabled,

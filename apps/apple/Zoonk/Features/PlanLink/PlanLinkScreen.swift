@@ -107,7 +107,7 @@ struct PlanLinkScreen: View {
       if outline.estimatedMinutes != 0 {
         PlanLinkReadout(
           estimatedMinutes: outline.estimatedMinutes, lessons: outline.lessons,
-          phases: outline.phases.map(\.lessons))
+          topics: outline.topics.count)
       }
     }
   }
@@ -139,7 +139,7 @@ struct PlanLinkScreen: View {
           Text("Your goals", tableName: "PlanLink", comment: "Over the goals that fill every slot"))
       }
 
-      phasesSection(link.outline)
+      topicsSection(link.outline)
     }
     .bottomBar {
       SubscribeButton()
@@ -180,7 +180,7 @@ struct PlanLinkScreen: View {
         }
       }
 
-      phasesSection(outline)
+      topicsSection(outline)
     }
     .bottomBar(
       note: error.flatMap {
@@ -206,19 +206,16 @@ struct PlanLinkScreen: View {
     }
   }
 
-  private func phasesSection(_ outline: Components.Schemas.PlanLink.OutlinePayload) -> some View {
+  private func topicsSection(_ outline: Components.Schemas.PlanLink.OutlinePayload) -> some View {
     Section {
-      ForEach(Array(outline.phases.enumerated()), id: \.offset) { index, phase in
+      ForEach(Array(outline.topics.enumerated()), id: \.offset) { index, topic in
         IconLabeledContent {
-          if outline.estimatedMinutes == nil, phase.lessons > 0 {
-            Text(verbatim: planLessonCount(phase.lessons))
+          if outline.estimatedMinutes == nil, topic.lessons > 0 {
+            Text(verbatim: planLessonCount(topic.lessons))
               .monospacedDigit()
           }
         } title: {
-          Text(phase.name)
-          if let milestone = phase.milestone {
-            Text(milestone)
-          }
+          Text(topic.name)
         } icon: {
           Text(index + 1, format: .number)
             .monospacedDigit()
@@ -288,26 +285,20 @@ struct PlanLinkScreen: View {
 private struct PlanLinkReadout: View {
   let estimatedMinutes: Int?
   let lessons: Int
-  let phases: [Int]
+  let topics: Int
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .lastTextBaseline) {
-          lessonCount
-          Spacer(minLength: 16)
-          count
-        }
-
-        VStack(alignment: .leading, spacing: 4) {
-          lessonCount
-          count
-        }
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .lastTextBaseline) {
+        lessonCount
+        Spacer(minLength: 16)
+        count
       }
 
-      MeterParts(
-        parts: phases.map { MeterParts.Part(weight: Double(max($0, 1)), fill: .track) }, height: 8,
-        minimumWidth: 24)
+      VStack(alignment: .leading, spacing: 4) {
+        lessonCount
+        count
+      }
     }
     .accessibilityElement(children: .combine)
   }
@@ -329,8 +320,8 @@ private struct PlanLinkReadout: View {
     } else {
       FigureLine(
         AttributedString(
-          localized: "**\(phases.count)** phases", table: "PlanLink",
-          comment: "How many phases a shared plan has, its number drawn large"),
+          localized: "**\(topics)** topics", table: "PlanLink",
+          comment: "How many topics a shared plan has, its number drawn large"),
         figure: .pageTitle.monospacedDigit())
     }
   }

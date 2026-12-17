@@ -57,7 +57,7 @@ extension AppRouter {
 
   /// Main's link to a written lesson of the set: the lesson opens at once and its stop starts with
   /// its run.
-  func openLesson(_ lessonID: String, startingStop stop: StopRequest) {
+  func openLesson(_ lessonID: String, startingStop stop: StopPlace) {
     openStep(.lesson(lessonId: lessonID, activated: true, stop: stop))
   }
 
@@ -110,8 +110,8 @@ extension AppRouter {
 }
 
 extension StudyMission.Opens {
-  var stop: StopRequest? {
-    guard kind == "stop", let goalId, let setId, let stopKey else { return nil }
-    return StopRequest(goalID: goalId, setID: setId, stopKey: stopKey)
+  var stop: StopPlace? {
+    guard kind == "stop", let goalId, let stopKey else { return nil }
+    return StopPlace(goalID: goalId, stopKey: stopKey)
   }
 }

@@ -10,7 +10,7 @@ struct SearchItem: Equatable, Identifiable {
     case present(AppSheet)
     case select(AppTab)
     /// The goal's next stop, started as a tap on Today starts it.
-    case startStop(StopRequest)
+    case startStop(StopPlace)
     case switchGoal(String)
   }
 
@@ -99,7 +99,7 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
       SearchItem(
         id: "continue", title: next.displayTitle, systemImage: "play",
         meta: next.minutes.map { studyDuration(minutes: $0) },
-        action: .startStop(StopRequest(goalID: goalID, setID: next.setID, stopKey: next.key))))
+        action: .startStop(StopPlace(goalID: goalID, stopKey: next.key))))
   }
 
   if places.exam {

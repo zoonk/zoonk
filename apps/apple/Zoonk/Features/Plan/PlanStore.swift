@@ -22,13 +22,13 @@ final class PlanStore {
   @ObservationIgnored private var planEnds: [String: Resource<PlanEnd>] = [:]
   @ObservationIgnored private var syllabi: [String: Resource<GoalSyllabus>] = [:]
   /// What the learner opened on a plan's path, kept above the panes a fold rebuilds.
-  private var phaseDisclosures: [String: [Int: PhaseDisclosure]] = [:]
+  private var stageDisclosures: [String: [Int: StageDisclosure]] = [:]
   /// What the learner paged to, put off or ticked among a plan's suggestions, kept the same way, for
   /// the session that did it.
   private var suggestionStates: [SuggestionKey: SuggestionState] = [:]
 
-  struct PhaseDisclosure {
-    /// Nil until the learner opens or closes it: the phase they're in starts open.
+  struct StageDisclosure {
+    /// Nil until the learner opens or closes it: the stage they're in starts open.
     var isExpanded: Bool?
     var showsAllChapters = false
   }
@@ -79,12 +79,12 @@ final class PlanStore {
     return plan
   }
 
-  func phaseDisclosure(goalId: String, phase: Int) -> PhaseDisclosure {
-    phaseDisclosures[goalId]?[phase] ?? PhaseDisclosure()
+  func stageDisclosure(goalId: String, stage: Int) -> StageDisclosure {
+    stageDisclosures[goalId]?[stage] ?? StageDisclosure()
   }
 
-  func setPhaseDisclosure(goalId: String, phase: Int, _ change: (inout PhaseDisclosure) -> Void) {
-    change(&phaseDisclosures[goalId, default: [:]][phase, default: PhaseDisclosure()])
+  func setStageDisclosure(goalId: String, stage: Int, _ change: (inout StageDisclosure) -> Void) {
+    change(&stageDisclosures[goalId, default: [:]][stage, default: StageDisclosure()])
   }
 
   func suggestionKey(goalId: String) -> SuggestionKey {

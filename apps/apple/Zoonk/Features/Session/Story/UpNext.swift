@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Up next's line: the set's stops, the one shown large and how it stands. The day's review joins
-/// them only as that stop. Each screen gives it its own room.
+/// Up next's line: the block's stops, the one shown large and how it stands. A stop from outside the
+/// block joins them only as that stop. Each screen gives it its own room.
 struct UpNextLine: View {
-  let next: NextSet
+  let next: StudyNext
   /// Nil for what comes next.
   var stopKey: String?
   var state = StopsLine.NextState.ready
@@ -11,10 +11,11 @@ struct UpNextLine: View {
 
   var body: some View {
     let key = stopKey ?? next.nextKey
-    let stops = next.review?.stop.key == key ? next.stops : next.set.stops
+    let inBlock = Set(next.block.stops.map(\.key))
+    let stops = next.stops.filter { $0.key == key || inBlock.contains($0.key) }
     let stop = stops.first { $0.key == key }
     let kind = stop?.learnKind.name
-    let counted = next.set.stops.filter { $0.status != .skipped }
+    let counted = next.block.stops.filter { $0.status != .skipped }
 
     StopsLine(
       stops: stops.map(\.lineStop), next: stops.firstIndex { $0.key == key }, state: state,

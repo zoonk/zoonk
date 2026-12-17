@@ -318,8 +318,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let access: Access?
   let areas: [Area]
   let bases: Bases?
-  /// Challenges the goal still needs won once every lesson is done.
-  let challengesLeft: Int
   let buddyProposals: [Components.Schemas.PlanChange]?
   let changes: [Change]
   let course: Course?
@@ -347,10 +345,11 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let notice: Notice?
   let numbers: Numbers
   let pendingRedos: [PendingRedo]
-  let phases: [PlanPhase]
   let planId: String
   let productCourses: [ProductCourse]?
   let ready: Bool
+  /// The whole plan in order.
+  let stages: [PlanStage]
   let state: State?
   let steering: Steering
   let tools: [Tool]
@@ -377,12 +376,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     examExtraLabel(hasNotice: hasNotice ?? true, document: examDocument)
   }
 
-  var walkedPhases: [PlanPhase] {
-    phases.filter { $0.lessonsTotal > 0 || $0.checkpoint != nil }
-  }
-
   var nextChapter: PlanChapter? {
-    phases.lazy.flatMap(\.chapters).first { $0.state == .current }
+    stages.lazy.flatMap(\.chapters).first { $0.state == .current }
   }
 
   func isExamOver(at now: Date) -> Bool {
@@ -391,49 +386,46 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   }
 }
 
-struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
-  enum Kind: String, Decodable, Sendable {
-    case foundations
-    case gaps
-    case learn
-    case practice
-  }
-
+/// One numbered stage of the plan: a few chapters' lessons and what ends them.
+struct PlanStage: Decodable, Equatable, Identifiable, Sendable {
   enum State: String, Decodable, Sendable {
     case current
     case done
     case upcoming
   }
 
-  struct Checkpoint: Decodable, Equatable, Sendable {
-    enum State: String, Decodable, Sendable {
-      case done
-      case upcoming
+  /// What ends the stage.
+  struct End: Decodable, Equatable, Sendable {
+    enum Kind: String, Decodable, Sendable {
+      case call
+      case practice
+      case trickster
     }
 
-    let locked: Bool
-    /// Nil before its plan item exists: it has no page yet.
+    enum State: String, Decodable, Sendable {
+      case done
+      /// Passed over, or a fight that was lost: still free to take.
+      case skipped
+      case todo
+    }
+
+    let kind: Kind
+    /// Nil before the plan is saved: it has no page yet.
     let planItemId: String?
-    /// Every lesson of its phase is done and it isn't won yet.
-    let startable: Bool
     let state: State
   }
 
   let chapters: [PlanChapter]
-  let checkpoint: Checkpoint?
-  let index: Int
-  let kind: Kind
-  /// Its lessons over all of the plan's: sizes it on the phases meter.
-  let lessonShare: Double
+  /// Nil when a test found all of it known.
+  let end: End?
+  /// Studied or known.
   let lessonsDone: Int
   let lessonsTotal: Int
-  /// What the learner can do once the phase is done, as a new plan's path names it.
-  let milestone: String?
-  /// Exam phases come without a name; see `PlanPhase.title`.
-  let name: String?
+  /// Its place in the plan, from 1.
+  let number: Int
   let state: State
 
-  var id: Int { index }
+  var id: Int { number }
 
   enum Progress {
     case finished
@@ -449,14 +441,13 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
     return state == .current || lessonsDone > 0 ? .started : .notStarted
   }
 
-  /// How far its own lessons are done.
-  var doneShare: Double {
-    if state == .done {
-      return 1
-    }
-
-    return lessonsTotal > 0 ? min(1, Double(lessonsDone) / Double(lessonsTotal)) : 0
+  static func name(_ number: Int) -> String {
+    String(
+      localized: "Stage \(number)", table: "Plan", locale: .appLanguage,
+      comment: "Names one of the numbered parts of a learning plan, each about ten lessons long")
   }
+
+  var name: String { Self.name(number) }
 }
 
 struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
@@ -478,26 +469,27 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   let cells: [Cell]?
   /// Nil for lessons still being written: they have no page yet.
   let chapterId: String?
-  /// Going deeper into an earlier topic.
-  let deeper: Bool
-  /// Not outlined yet, after the sets the plan outlines ahead: an outline the learner can ask for.
+  /// Not outlined yet, after the blocks the plan outlines ahead: an outline the learner can ask for.
   let far: Bool
+  /// Unique in the plan: a chapter whose lessons sit in two stages is listed in both.
+  let key: String
   let lessonsDone: Int
+  /// Of those done, the ones a test found known.
+  var lessonsKnown: Int?
   let lessonsTotal: Int
   let skillId: String?
   /// Skills placement tested out before their lessons were written, named by the row instead of
   /// its course.
   let skills: [String]
   let state: State
-  let testedOut: Bool
   let title: String
-  /// The unit's short call after its last lesson, in a plan that leans toward conversation.
+  /// The call that ends a language's unit, for a learner with Plus.
   var unitCall: PlanUnitCall?
   let writing: Bool
 
-  var id: String { chapterId ?? skillId ?? title }
+  var id: String { key }
 
-  var isSkipped: Bool { !skills.isEmpty || testedOut }
+  var isSkipped: Bool { !skills.isEmpty || (lessonsTotal > 0 && lessonsKnown == lessonsTotal) }
 }
 
 /// A unit's call on the Plan: tappable only while a study day holds its block.
@@ -515,7 +507,6 @@ struct PlanUnitCall: Decodable, Equatable, Sendable {
 
   let minutes: Int
   let state: State
-  let locked: Bool
   let planItemId: String?
   /// Who the learner calls, once the unit's scenario is written.
   let characterName: String?

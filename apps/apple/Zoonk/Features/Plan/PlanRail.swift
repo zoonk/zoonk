@@ -67,26 +67,26 @@ enum RailEdge {
   case end
 }
 
-/// Where the rail runs through a path: the phase that holds the learner's place, and whether it's
-/// drawn at all (a phase's sheet draws no line).
+/// Where the rail runs through a path: the stage that holds the learner's place, and whether it's
+/// drawn at all (a stage's sheet draws no line).
 struct PathRail {
   let place: Int?
 
-  /// Main's `findPlacePhase`: the phase the learner is in, or the one with the next chapter when
-  /// that comes first, so a next chapter in a later phase never draws the phase still being worked
+  /// Main's `findPlaceStage`: the stage the learner is in, or the one with the next chapter when
+  /// that comes first, so a next chapter in a later stage never draws the stage still being worked
   /// through as done.
-  init(phases: [PlanPhase]) {
-    let withNext = phases.first { phase in phase.chapters.contains { $0.state == .current } }
-    let current = phases.first { $0.state == .current }
-    place = [withNext?.index, current?.index].compactMap(\.self).min()
+  init(stages: [PlanStage]) {
+    let withNext = stages.first { stage in stage.chapters.contains { $0.state == .current } }
+    let current = stages.first { $0.state == .current }
+    place = [withNext?.number, current?.number].compactMap(\.self).min()
   }
 
-  func state(_ phase: PlanPhase) -> RailState {
-    if phase.state == .done || place.map({ phase.index < $0 }) == true {
+  func state(_ stage: PlanStage) -> RailState {
+    if stage.state == .done || place.map({ stage.number < $0 }) == true {
       return .walked
     }
 
-    return phase.index == place ? .place : .ahead
+    return stage.number == place ? .place : .ahead
   }
 
   static func edge(position: Int, total: Int, continues: Bool = false) -> RailEdge? {
@@ -98,10 +98,10 @@ struct PathRail {
   }
 }
 
-/// Main's `PhaseNode`: a green check once done, a green ring once started or while it holds the
+/// Main's `PathStageNode`: a green check once done, a green ring once started or while it holds the
 /// learner's place, a gray ring before.
-struct PhaseNode: View {
-  let progress: PlanPhase.Progress
+struct PlanStageNode: View {
+  let progress: PlanStage.Progress
 
   @ScaledMetric(relativeTo: .body) private var size = 16.0
 

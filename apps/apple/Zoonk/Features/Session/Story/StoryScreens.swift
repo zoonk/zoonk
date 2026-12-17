@@ -83,8 +83,10 @@ struct StoryBeatScreen: View {
       StoryChapterScreen(chapter: chapter, goalID: facts.goalID)
     case .week(let beat):
       StoryWeekScreen(week: beat.week, ask: ask)
-    case .setDone(let beat):
-      StorySetDoneScreen(beat: beat, arrives: arrives)
+    case .block(let beat):
+      StoryBlockScreen(beat: beat, goalID: facts.goalID, arrives: arrives)
+    case .stageWon(let beat):
+      StoryStageWonScreen(beat: beat)
     case .nextLevel(let beat):
       NextLevelStage(offer: beat.offer, arrives: arrives)
     }
@@ -518,7 +520,7 @@ private struct StoryChapterScreen: View {
         "Chapter finished", table: "Session",
         comment: "A story screen's title: the task finished a chapter.")
     ) {
-      ChapterLine(lessons: chapter.lessons)
+      ChapterLine(lessons: nil)
     } readouts: {
       VStack(spacing: 16) {
         Text(chapter.title)
@@ -632,12 +634,13 @@ private struct StoryWeekScreen: View {
   }
 }
 
-// MARK: - Finished set
+// MARK: - Finished block
 
-/// The set's stops as a line of checks running on to the next one's first stop, then only what it
+/// The block's stops as a line of checks running on to the next one's first stop, then only what it
 /// earned.
-private struct StorySetDoneScreen: View {
-  let beat: StoryBeat.SetDone
+private struct StoryBlockScreen: View {
+  let beat: StoryBeat.Block
+  let goalID: String?
   let arrives: Bool
 
   var body: some View {
@@ -653,15 +656,52 @@ private struct StorySetDoneScreen: View {
       .frame(maxWidth: 480)
       .padding(.bottom, 16)
     } readouts: {
-      if beat.lessonsDone > 0 || beat.brainPower > 0 {
-        StageReadouts {
-          if beat.lessonsDone > 0 {
-            lessons
-          }
+      VStack(spacing: 16) {
+        StoryPathReadouts(lessonsDone: beat.lessonsDone, brainPower: beat.brainPower)
 
-          if beat.brainPower > 0 {
-            StageBrainPower(points: beat.brainPower)
-          }
+        if let goalID, let chapterID = beat.chapterId {
+          StoryChapterMap(
+            goalID: goalID,
+            chapter: StoryBeat.Chapter(id: beat.id, chapterId: chapterID, title: beat.title ?? ""))
+        }
+      }
+    }
+  }
+}
+
+/// A stage of the plan completed, with what its lessons earned.
+private struct StoryStageWonScreen: View {
+  let beat: StoryBeat.StageWon
+
+  var body: some View {
+    Stage(
+      title: LocalizedStringResource(
+        "Stage \(beat.number) complete", table: "Session", locale: .appLanguage,
+        comment:
+          "The learner finished one of the numbered parts of their plan, each about ten lessons long."
+      )
+    ) {
+      ChapterLine(lessons: beat.lessonsDone > 0 ? beat.lessonsDone : nil)
+    } readouts: {
+      StoryPathReadouts(lessonsDone: beat.lessonsDone, brainPower: beat.brainPower)
+    }
+  }
+}
+
+/// What a part of the path earned; a readout with nothing earned isn't drawn.
+private struct StoryPathReadouts: View {
+  let lessonsDone: Int
+  let brainPower: Int
+
+  var body: some View {
+    if lessonsDone > 0 || brainPower > 0 {
+      StageReadouts {
+        if lessonsDone > 0 {
+          lessons
+        }
+
+        if brainPower > 0 {
+          StageBrainPower(points: brainPower)
         }
       }
     }
@@ -669,13 +709,13 @@ private struct StorySetDoneScreen: View {
 
   private var lessons: some View {
     let line = AttributedString(
-      localized: "**\(beat.lessonsDone)** lessons done", table: "Session",
+      localized: "**\(lessonsDone)** lessons done", table: "Session",
       comment:
         "What the learner just finished: the number in bold is drawn large, with the words small under it, like “3 lessons done”."
     )
 
     return StageReadout(label: Text(verbatim: line.aroundStrong.joined(separator: " "))) {
-      Text(beat.lessonsDone, format: .number)
+      Text(lessonsDone, format: .number)
         .stageReadoutStyle()
         .foregroundStyle(Color(.foreground))
     }
@@ -683,7 +723,7 @@ private struct StorySetDoneScreen: View {
   }
 }
 
-extension StoryBeat.SetDone.Stop.Status {
+extension StoryBeat.Block.Stop.Status {
   fileprivate var lineMark: StopsLine.Stop.Mark {
     switch self {
     case .done: .done

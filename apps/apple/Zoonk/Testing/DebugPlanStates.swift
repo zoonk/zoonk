@@ -56,7 +56,9 @@
         }
         .sectionSpacing(0)
 
-        TodayFinished(offer: DebugPlanStates.offer(section))
+        TodayFinished(
+          next: FinishedNext(offer: DebugPlanStates.offer(section)), busy: nil, failed: nil,
+          start: { _ in })
 
         Section {
           WeekRow(week: DebugGoalNext.week, isOpen: $showsWeek) { EmptyView() }
@@ -80,7 +82,7 @@
       ScrollView {
         DuelShowdown(
           facts: DuelShowdownFacts(
-            answered: 10, badge: false, brainPower: 40, correct: 4, outcome: .lost, passMark: 7,
+            answered: 6, badge: false, brainPower: 40, correct: 3, outcome: .lost, passMark: 5,
             rematch: .open(planItemID: "debug")),
           buddy: BuddyLook(kind: .zu, belt: .blue, energy: 50), arrives: false,
           soundsEnabled: false)

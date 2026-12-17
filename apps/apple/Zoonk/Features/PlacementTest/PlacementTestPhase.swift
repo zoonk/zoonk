@@ -14,8 +14,8 @@ struct PlacementTestEnd: Equatable {
   /// counts.
   var changeId: String?
   var heldUntilTomorrow = false
-  /// The chapter the learner starts in, the result's title.
-  var chapter: String?
+  /// The number of the stage the course goes on from.
+  var stage: Int?
   /// The course as the result draws it; nil when the result came before the plan.
   var course: PlacementCourse?
   var nextLesson: PlacementTestResult.NextLesson?
@@ -154,7 +154,7 @@ extension PlacementTestEnd {
   init(read result: PlacementTestResult) {
     self.init(
       lessonsSkipped: result.lessonsSkipped, changeId: result.changeId,
-      heldUntilTomorrow: result.heldUntilTomorrow == true, chapter: result.chapter,
+      heldUntilTomorrow: result.heldUntilTomorrow == true, stage: result.stage,
       course: result.course, nextLesson: result.nextLesson, attemptId: result.attemptId)
   }
 
@@ -167,18 +167,16 @@ extension PlacementTestEnd {
       lessonsSkipped: lessonsSkipped,
       changeId: finished.lessonsSkipped == lessonsSkipped ? finished.changeId : nil,
       heldUntilTomorrow: result?.heldUntilTomorrow ?? finished.heldUntilTomorrow,
-      chapter: result?.chapter, course: result?.course, nextLesson: result?.nextLesson,
+      stage: result?.stage, course: result?.course, nextLesson: result?.nextLesson,
       attemptId: attemptId)
   }
 
   /// The lessons Undo gives back.
   var undoLessons: Int { changeId == nil ? 0 : lessonsSkipped }
 
-  /// The plan's stop the learner starts in: its name, or the plan's own name for a stop with none
-  /// ("Phase 2", by its place among the course's stops).
+  /// Where the learner starts: the next lesson's chapter, or its stage while that has no name yet.
   var startName: String? {
-    if let chapter { return chapter }
-    return course?.chapters.firstIndex(where: \.start).map(PlanPhase.placeName(at:))
+    nextLesson?.chapter ?? stage.map(PlanStage.name)
   }
 }
 

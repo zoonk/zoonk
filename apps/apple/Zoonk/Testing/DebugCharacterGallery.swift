@@ -5,7 +5,7 @@
   /// duel (a new rim at 5 and 25 wins), a level, Energy, the missions, a milestone (a new one each
   /// round), the certificates the local API serves for the codes in `ZOONK_DEBUG_CERTIFICATES`
   /// (comma-separated), a chapter, a finished set, the next level (each offer in turn) and Up next.
-  /// `=week` starts at the week's rings with the reminder's ask, `=setDone` and `=nextLevel` at
+  /// `=week` starts at the week's rings with the reminder's ask, `=blockDone` and `=nextLevel` at
   /// theirs, `=upNext` at Up next. Also a launch argument (`-ZOONK_DEBUG_CHARACTERS story`).
   struct DebugCharacterGallery: ViewModifier {
     private let mode = debugLaunchValue("ZOONK_DEBUG_CHARACTERS")
@@ -173,7 +173,7 @@
   }
 
   private struct StoryPreview: View {
-    enum Start: String { case story, week, setDone, nextLevel, upNext }
+    enum Start: String { case story, week, blockDone, nextLevel, upNext }
 
     let start: Start
 
@@ -232,7 +232,7 @@
       let beats =
         [.duelOutcome(duel), .done(done), DebugGoalNext.week(asks: round == 0)] + earned
         + [
-          DebugGoalNext.setDone(skips: !round.isMultiple(of: 2)),
+          DebugGoalNext.blockDone(skips: !round.isMultiple(of: 2)),
           DebugGoalNext.nextLevel(round: round),
         ]
       let shown = beats.drop { start != .story && $0.screen != start.rawValue }
@@ -252,7 +252,7 @@
     }
 
     private func upNext(_ end: StoryEnd) -> some View {
-      let next = round.isMultiple(of: 2) ? DebugGoalNext.midSet : DebugGoalNext.mockNext
+      let next = round.isMultiple(of: 2) ? DebugGoalNext.midBlock : DebugGoalNext.mockNext
 
       return ZoonkList {
         Section {

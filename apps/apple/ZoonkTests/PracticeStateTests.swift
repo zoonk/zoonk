@@ -285,9 +285,9 @@ final class CheckpointDuelTests: XCTestCase {
 
     let weeklyField = weekly.map { #""weeklyActivity":"\#($0)","# } ?? ""
     let json = #"""
-      {"blockId":"b","checklist":[],"kind":"\#(kind)",\#(weeklyField)"mock":false,"nextPhase":null,"passMark":\#(passMark),
-       "phase":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":\#(result),
-       "retry":null,"reward":{"badge":true,"brainPower":500,"glasses":null,"phaseComplete":true},
+      {"blockId":"b","checklist":[],"kind":"\#(kind)",\#(weeklyField)"mock":false,"passMark":\#(passMark),
+       "stage":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":\#(result),
+       "retry":null,"reward":{"badge":true,"brainPower":500,"glasses":null},
        "sessionId":"s","status":"\#(status)","timeLimitMinutes":null,"title":null,"trueFalseLabels":"trueFalse"}
       """#
     let checkpoint = try JSONDecoder().decode(

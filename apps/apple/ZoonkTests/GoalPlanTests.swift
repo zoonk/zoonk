@@ -17,23 +17,23 @@ final class GoalPlanTests: XCTestCase {
   /// and a plan without them still reads.
   func testAUnitCallAndTheFocusReadFromThePlan() throws {
     let chapter = """
-      { "cells": null, "chapterId": "unit", "deeper": false, "far": false, "lessonsDone": 4,
-        "lessonsTotal": 4, "skillId": null, "skills": [], "state": "done", "testedOut": false,
+      { "cells": null, "chapterId": "unit", "far": false, "key": "unit", "lessonsDone": 4,
+        "lessonsTotal": 4, "skillId": null, "skills": [], "state": "done",
         "title": "Ordering food", "writing": false,
-        "unitCall": { "minutes": 2, "state": "todo", "locked": false, "planItemId": null,
+        "unitCall": { "minutes": 2, "state": "todo", "planItemId": null,
           "characterName": "Ana", "scenarioTitle": "Booking a table",
           "block": { "blockId": "block", "sessionId": "session" } } }
       """
 
-    let plain = try goalPlanFixture(phases: [phaseFixture(chapters: [chapter])])
-    let call = try XCTUnwrap(plain.phases.first?.chapters.first?.unitCall)
+    let plain = try goalPlanFixture(stages: [stageFixture(chapters: [chapter])])
+    let call = try XCTUnwrap(plain.stages.first?.chapters.first?.unitCall)
     XCTAssertEqual(call.block, PlanUnitCall.Block(blockId: "block", sessionId: "session"))
     XCTAssertEqual(call.state, .todo)
     XCTAssertNil(plain.languageFocus)
     XCTAssertNil(plain.access?.callsRequirePlus)
 
     let focused = try goalPlanFixture(
-      phases: [phaseFixture(chapters: [chapter])], languageFocus: "conversation")
+      stages: [stageFixture(chapters: [chapter])], languageFocus: "conversation")
     XCTAssertEqual(focused.languageFocus, .conversation)
     XCTAssertEqual(focused.access?.callsRequirePlus, true)
   }
@@ -81,28 +81,16 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertEqual(object, ["kind": "setTargetDate", "targetDate": "2027-11-14"])
   }
 
-  func testPathSkipsEmptyPhasesButKeepsAChallengeAndTheOriginalIndices() throws {
-    let challenge = #"{"locked":false,"planItemId":null,"startable":true,"state":"upcoming"}"#
-    let plan = try goalPlanFixture(phases: [
-      phaseFixture(index: 0),
-      phaseFixture(index: 1, lessonsTotal: 0),
-      phaseFixture(index: 2, checkpoint: challenge, lessonsTotal: 0),
-      phaseFixture(index: 3),
+  /// A stage's mark says what the learner did of it, whichever stage holds their place.
+  func testAStageMarkSaysWhatTheLearnerDidOfIt() throws {
+    let plan = try goalPlanFixture(stages: [
+      stageFixture(number: 1, state: "upcoming", lessonsDone: 4),
+      stageFixture(number: 2, state: "current"),
+      stageFixture(number: 3, state: "upcoming"),
+      stageFixture(number: 4, state: "done", lessonsDone: 6),
     ])
 
-    XCTAssertEqual(plan.walkedPhases.map(\.index), [0, 2, 3])
-  }
-
-  /// A phase's mark says what the learner did of it, whichever phase holds their place.
-  func testAPhaseMarkSaysWhatTheLearnerDidOfIt() throws {
-    let plan = try goalPlanFixture(phases: [
-      phaseFixture(index: 0, state: "upcoming", lessonsDone: 4),
-      phaseFixture(index: 1, state: "current"),
-      phaseFixture(index: 2, state: "upcoming"),
-      phaseFixture(index: 3, state: "done", lessonsDone: 6),
-    ])
-
-    XCTAssertEqual(plan.phases.map(\.progress), [.started, .started, .notStarted, .finished])
+    XCTAssertEqual(plan.stages.map(\.progress), [.started, .started, .notStarted, .finished])
   }
 
   /// A day's year stands apart, so the readout draws it small.
@@ -115,21 +103,20 @@ final class GoalPlanTests: XCTestCase {
   }
 }
 
-/// A phase of a path, with these chapters.
-func phaseFixture(
-  index: Int = 0, state: String = "current", chapters: [String] = [],
-  checkpoint: String? = nil, lessonShare: Double = 1, lessonsDone: Int = 0, lessonsTotal: Int = 10
+/// A stage of a path, with these chapters.
+func stageFixture(
+  number: Int = 1, state: String = "current", chapters: [String] = [], lessonsDone: Int = 0,
+  lessonsTotal: Int = 10
 ) -> String {
   """
-  { "chapters": [\(chapters.joined(separator: ","))], "checkpoint": \(checkpoint ?? "null"),
-    "index": \(index), "kind": "learn", "lessonShare": \(lessonShare), "lessonsDone": \(lessonsDone),
-    "lessonsTotal": \(lessonsTotal), "milestone": null, "name": "Phase", "state": "\(state)" }
+  { "chapters": [\(chapters.joined(separator: ","))], "end": null, "lessonsDone": \(lessonsDone),
+    "lessonsTotal": \(lessonsTotal), "number": \(number), "state": "\(state)" }
   """
 }
 
 /// A plan as a path, with these fields and nothing else to say.
 func goalPlanFixture(
-  phases: [String] = [], examDate: String? = nil, state: String? = nil,
+  stages: [String] = [], examDate: String? = nil, state: String? = nil,
   keepsStudying: Bool = false, examChoices: [String] = [], known: Int = 0, studied: Int = 0,
   total: Int = 10, languageFocus: String? = nil, planId: String = "plan"
 ) throws -> GoalPlan {
@@ -137,12 +124,12 @@ func goalPlanFixture(
     {
       "access": { "mocksRequirePlus": false\(languageFocus == nil ? "" : #", "callsRequirePlus": true"#) },
       "languageFocus": \(languageFocus.map { "\"\($0)\"" } ?? "null"),
-      "areas": [], "bases": null, "challengesLeft": 0, "changes": [], "course": null,
+      "areas": [], "bases": null, "changes": [], "course": null,
       "examChoices": [\(examChoices.joined(separator: ","))], "examDate": \(examDate ?? "null"),
       "examDocument": "notice", "goalId": "goal", "keepsStudying": \(keepsStudying),
       "next": null, "notice": null,
       "numbers": { "known": \(known), "studied": \(studied), "total": \(total) },
-      "pendingRedos": [], "phases": [\(phases.joined(separator: ","))], "planId": "\(planId)",
+      "pendingRedos": [], "stages": [\(stages.joined(separator: ","))], "planId": "\(planId)",
       "ready": true, "state": \(state.map { "\"\($0)\"" } ?? "null"),
       "steering": {
         "difficultyBias": "standard", "lessonsStudied": \(studied), "practiceBias": "balanced",

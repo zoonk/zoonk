@@ -615,7 +615,7 @@ private struct PlanReveal: View {
       return
     }
 
-    let request = first.map { StopRequest($0.stop, in: $0.next, goalID: view.goal.id) }
+    let request = first.map { StopPlace($0.stop, goalID: view.goal.id) }
     let starter = RevealStarter(
       router: router,
       markRevealed: { [onboarding, goalID = view.goal.id] in

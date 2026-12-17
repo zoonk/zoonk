@@ -8769,65 +8769,6 @@
         }
       }
     },
-    "Opens when you finish the lessons before it" : {
-      "comment" : "A challenge waiting for the lessons before it.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird freigeschaltet, sobald du die Lektionen davor abgeschlossen hast"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se desbloquea cuando termines las lecciones anteriores"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se débloque quand tu as terminé les leçons précédentes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si sblocca quando completi le lezioni precedenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここまでのレッスンをすべて終えると挑戦できます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞에 있는 레슨을 마치면 열려요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odblokuje się, gdy ukończysz wcześniejsze lekcje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fica disponível quando você concluir as aulas anteriores"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki dersleri bitirince açılır"
-          }
-        }
-      }
-    },
     "Other questions" : {
       "localizations" : {
         "de" : {

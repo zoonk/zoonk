@@ -7,7 +7,7 @@ struct UpNextScreen: View {
   @Environment(TodayStore.self) private var today
 
   let goalID: String
-  let read: NextSet
+  let read: StudyNext
   var stopKey: String?
   var story: StoryEnd?
   /// The cap the task's completion said holds the next stop.
@@ -15,7 +15,7 @@ struct UpNextScreen: View {
   var offer: (() -> AnyView)?
   var onLeave: (() -> Void)?
 
-  @State private var came: (from: NextSet, next: NextSet)?
+  @State private var came: (from: StudyNext, next: StudyNext)?
   @State private var starting = VisitRequest<Bool>()
   @State private var moving = VisitRequest<Bool>()
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
@@ -28,7 +28,7 @@ struct UpNextScreen: View {
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
 
-  private var next: NextSet {
+  private var next: StudyNext {
     if let came, came.from == read { came.next } else { read }
   }
 
@@ -85,7 +85,7 @@ struct UpNextScreen: View {
     .announcesStatus(refusedLine(readiness))
     .studySkipOptions(
       stop.canSkip && !starting.isRunning && !moving.isRunning
-        ? .next(StopRequest(stop, in: next, goalID: goalID), stop, skipped: skipped) : nil,
+        ? .next(StopPlace(stop, goalID: goalID), stop, skipped: skipped) : nil,
       showsOptions: false,
       label: Text("More options for \(stop.displayTitle)", tableName: "Today")
     ) {
@@ -112,7 +112,7 @@ struct UpNextScreen: View {
       }
 
     return NextStopWait(
-      dots: story?.dots, set: next,
+      dots: story?.dots, next: next,
       kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
@@ -392,7 +392,7 @@ struct UpNextScreen: View {
   private func move(_ stop: GoalStop, day: Int?) {
     guard !starting.isRunning, !moving.isRunning else { return }
     starting.outcome = nil
-    let request = StopRequest(stop, in: next, goalID: goalID)
+    let request = StopPlace(stop, goalID: goalID)
     moving.run {
       switch await today.deferMock(request, day: day) {
       case .done(let next):
@@ -413,7 +413,7 @@ struct UpNextScreen: View {
       ReviewIntro.noteStart(goalID: goalID)
     }
 
-    let request = StopRequest(stop, in: next, goalID: goalID)
+    let request = StopPlace(stop, goalID: goalID)
     let shown = self.stop?.key
     let afterWriting = ended == stop.key
 
@@ -541,20 +541,20 @@ private struct FirstLessonWarmUp {
 
 private struct UpNextProgress: ViewModifier {
   let dots: StepDots?
-  let set: NextSet
+  let next: StudyNext
 
   func body(content: Content) -> some View {
     if let dots {
       content.taskProgressBar(dots)
     } else {
-      content.taskProgressBar(set.set.stops.count > 1 ? SetMeter(next: set, height: 4) : nil)
+      content.taskProgressBar(next.block.stops.count > 1 ? SetMeter(next: next, height: 4) : nil)
     }
   }
 }
 
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
-  let set: NextSet
+  let next: StudyNext
   let kind: GenerationWait.Kind
   let deckID: String?
   let goalID: String?
@@ -596,7 +596,7 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       .waitBar(bar(.page, deal, ready: ready))
       .bottomBar(note: note) { actions() }
     }
-    .modifier(UpNextProgress(dots: dots, set: set))
+    .modifier(UpNextProgress(dots: dots, next: next))
     .waitProgress(deal, title: title, progress: { progress }, bar: bar(.pushed, deal, ready: ready))
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }

@@ -7,27 +7,15 @@ struct StopPlace: Hashable, Sendable {
   let stopKey: String
 }
 
-struct StopRequest: Hashable, Sendable {
-  let goalID: String
-  let setID: String
-  let stopKey: String
-
-  var place: StopPlace { StopPlace(goalID: goalID, stopKey: stopKey) }
-
-  init(goalID: String, setID: String, stopKey: String) {
-    self.goalID = goalID
-    self.setID = setID
-    self.stopKey = stopKey
-  }
-
-  init(_ stop: GoalStop, in next: NextSet, goalID: String) {
-    self.init(goalID: goalID, setID: next.set.id, stopKey: stop.key)
+extension StopPlace {
+  init(_ stop: GoalStop, goalID: String) {
+    self.init(goalID: goalID, stopKey: stop.key)
   }
 }
 
 enum StopStart: Equatable, Sendable {
   case started(StudyBlockOpening, next: GoalNext)
-  /// The set or the stop the learner saw is gone: `next` is what's there.
+  /// The stop the learner saw is gone: `next` is what's there.
   case changed(GoalNext)
   case waiting(StopWriting)
   case plusRequired
@@ -52,7 +40,7 @@ struct StopSkip: Equatable, Sendable {
   let next: GoalNext
   /// False when the stop was already gone, so nothing was skipped.
   let skipped: Bool
-  /// What skipping the set's last stop finished; nil while the set has stops left.
+  /// What skipping the block's last stop finished; nil while the block has stops left.
   let story: CompletionStory?
 }
 

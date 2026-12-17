@@ -178,7 +178,7 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
     LearnerSummary(
       activeGoalID: PageServer.goalID,
       analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planPhase: nil, usageDataSharing: nil,
+        disabled: false, goalKind: nil, plan: "free", planStage: nil, usageDataSharing: nil,
         username: nil),
       buddy: BuddyLook(), buddyName: nil,
       goals: [

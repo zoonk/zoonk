@@ -16,7 +16,7 @@ extension Resource where Value == GoalSyllabus {
   }
 }
 
-extension PlanPhase {
+extension PlanStage {
   var revealChapters: [String] {
     chapters.map(\.title).filter { !$0.isEmpty }
   }
@@ -58,10 +58,10 @@ struct RevealStructure: View {
           topics: topics)
       }
     }
-    return context.plan.walkedPhases.compactMap { phase in
-      let names = phase.revealChapters
+    return context.plan.stages.compactMap { stage in
+      let names = stage.revealChapters
       guard !names.isEmpty else { return nil }
-      return Part(id: "phase:\(phase.index)", name: phase.label, names: names)
+      return Part(id: "stage:\(stage.number)", name: stage.name, names: names)
     }
   }
 

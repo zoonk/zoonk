@@ -308,11 +308,11 @@ final class StudyAPITests: XCTestCase {
 
   func testAFinishedBlockSaysWhatComesNextWithoutTheOldDaysFields() throws {
     var finished = try XCTUnwrap(
-      (JSONSerialization.jsonObject(with: SetFixtures.data("completion-stories"))
-        as? [String: Any])?["set-done"] as? [String: Any])
+      (JSONSerialization.jsonObject(with: StudyFixtures.data("completion-stories"))
+        as? [String: Any])?["block-done"] as? [String: Any])
     finished["goalNext"] = try XCTUnwrap(
-      (JSONSerialization.jsonObject(with: SetFixtures.data("goal-next")) as? [String: Any])?[
-        "first-set"])
+      (JSONSerialization.jsonObject(with: StudyFixtures.data("goal-next")) as? [String: Any])?[
+        "first-block"])
     for field in ["fullMeal", "sessionBar", "dayProgress", "blocks", "minutes", "next"] {
       finished[field] = nil
     }
@@ -320,13 +320,12 @@ final class StudyAPITests: XCTestCase {
     let moment = try JSONDecoder().decode(
       BlockMoment.self, from: JSONSerialization.data(withJSONObject: finished))
 
-    XCTAssertEqual(moment.goalNext, try SetFixtures.next("first-set"))
-    XCTAssertTrue(ToldStory(moment).beats.contains { $0.screen == "setDone" })
+    XCTAssertEqual(moment.goalNext, try StudyFixtures.next("first-block"))
+    XCTAssertTrue(ToldStory(moment).beats.contains { $0.screen == "block" })
   }
 
-  private static let stop = StopRequest(
-    goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1",
-    setID: "289775ed-1f10-4589-9c4d-e429b219deaa", stopKey: "lesson:l1")
+  private static let stop = StopPlace(
+    goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1", stopKey: "lesson:l1")
 
   private static func formValue(_ name: String, in body: Data) -> String? {
     let part = String(decoding: body, as: UTF8.self)

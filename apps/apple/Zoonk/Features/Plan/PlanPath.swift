@@ -109,35 +109,30 @@ struct PlanPathRows: View {
   let context: PlanContext
 
   var body: some View {
-    let phases = context.plan.walkedPhases
+    let stages = context.plan.stages
     let open =
-      (phases.first { phase in phase.chapters.contains { $0.state == .current } }
-      ?? phases.first { $0.state == .current })?.index
-    let rail = PathRail(phases: phases)
+      (stages.first { stage in stage.chapters.contains { $0.state == .current } }
+      ?? stages.first { $0.state == .current })?.number
+    let rail = PathRail(stages: stages)
     let separatorStart = isStacked ? 0 : markWidth + MarkColumnMetrics.gap
 
     Group {
-      rows(phases: phases, open: open, rail: rail)
+      ForEach(Array(stages.enumerated()), id: \.element.id) { position, stage in
+        PlanStageRow(
+          context: context, stage: stage, isOpen: stage.number == open, rail: rail.state(stage),
+          edge: position == 0 ? .start : nil)
+      }
+
+      // The goal's flag ends the line.
+      finishRow.railNode(
+        context.plan.state == .finished ? .walked : .ahead, edge: stages.isEmpty ? .start : .end)
     }
     .alignmentGuide(.rowSeparatorStart) {
       $0[explicit: .rowSeparatorStart] ?? separatorStart
     }
     .railPath()
-    // As main's path: once a phase opens, every row keeps the chevron's column.
-    .keepsChevronColumn(phases.contains(where: \.opens))
-  }
-
-  @ViewBuilder
-  private func rows(phases: [PlanPhase], open: Int?, rail: PathRail) -> some View {
-    ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
-      PlanPhaseRow(
-        context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
-        edge: position == 0 ? .start : nil)
-    }
-
-    // The goal's flag ends the line.
-    finishRow.railNode(
-      context.plan.state == .finished ? .walked : .ahead, edge: phases.isEmpty ? .start : .end)
+    // As main's path: once a stage opens, every row keeps the chevron's column.
+    .keepsChevronColumn(!stages.isEmpty)
   }
 
   @ViewBuilder private var finishRow: some View {
@@ -152,23 +147,17 @@ struct PlanPathRows: View {
   }
 }
 
-extension PlanPhase {
-  var opens: Bool {
-    !chapters.isEmpty || checkpoint != nil
-  }
-}
-
-private struct PlanPhaseRow: View {
+private struct PlanStageRow: View {
   @Environment(PlanStore.self) private var store
 
   let context: PlanContext
-  let phase: PlanPhase
+  let stage: PlanStage
   let isOpen: Bool
   let rail: RailState
   let edge: RailEdge?
 
-  private var disclosure: PlanStore.PhaseDisclosure {
-    store.phaseDisclosure(goalId: context.goal.id, phase: phase.index)
+  private var disclosure: PlanStore.StageDisclosure {
+    store.stageDisclosure(goalId: context.goal.id, stage: stage.number)
   }
 
   private var isExpanded: Bool { disclosure.isExpanded ?? isOpen }
@@ -177,46 +166,26 @@ private struct PlanPhaseRow: View {
     Binding {
       isExpanded
     } set: { isExpanded in
-      store.setPhaseDisclosure(goalId: context.goal.id, phase: phase.index) {
+      store.setStageDisclosure(goalId: context.goal.id, stage: stage.number) {
         $0.isExpanded = isExpanded
       }
     }
   }
 
   var body: some View {
-    if let own = ownChapter, let chapterId = own.chapterId {
-      PlanRouteLink(
-        route: context.goal.kind == .language
-          ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
-      ) {
-        header(next: own.state == .current ? own : nil, rail: rail.chapter(own.state))
-      }
-      .currentRow(own.state == .current, keepsSeparators: true)
-
-      if isOpen {
-        checkpointRow()
-      }
-    } else if !phase.opens {
-      header()
-    } else {
-      DisclosureGroup(isExpanded: expansion) {
-        chapterRows()
-        checkpointRow()
-      } label: {
-        // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
-        // the same; the current phase keeps its name, as main's does.
-        header(
-          byPlace: isExpanded && phase.state != .current && phase.milestone == nil
-            && phase.chapters.contains { Self.isSameName($0.title, phase.title) },
-          rail: isExpanded && rail == .place ? .walked : rail)
-      }
-      .disclosureGroupStyle(.foldOnRail)
+    DisclosureGroup(isExpanded: expansion) {
+      chapterRows
+      endRow
+    } label: {
+      PlanStageLabel(
+        stage: stage, rail: isExpanded && rail == .place ? .walked : rail, edge: edge)
     }
+    .disclosureGroupStyle(.foldOnRail)
   }
 
   @ViewBuilder
-  private func chapterRows() -> some View {
-    let rows = phase.chapters
+  private var chapterRows: some View {
+    let rows = stage.chapters
     let window = planChapterWindow(states: rows.map(\.state))
     let hidden = rows.count - window.count
 
@@ -238,7 +207,7 @@ private struct PlanPhaseRow: View {
         isUnfolded: Binding {
           showsAll
         } set: { shows in
-          store.setPhaseDisclosure(goalId: context.goal.id, phase: phase.index) {
+          store.setStageDisclosure(goalId: context.goal.id, stage: stage.number) {
             $0.showsAllChapters = shows
           }
         }
@@ -264,75 +233,41 @@ private struct PlanPhaseRow: View {
     }
   }
 
+  /// A unit's call is the row under its unit already.
   @ViewBuilder
-  private func checkpointRow() -> some View {
-    if let checkpoint = phase.checkpoint {
-      PlanCheckpointRow(
-        checkpoint: checkpoint, isLanguage: context.goal.kind == .language,
-        isPlace: rail == .place && checkpoint.startable && !checkpoint.locked
-      )
-      .railNode(rail == .place && (!checkpoint.startable || checkpoint.locked) ? .ahead : rail)
+  private var endRow: some View {
+    if let end = stage.end, end.kind != .call {
+      let isPlace =
+        rail == .place && end.state == .todo && stage.lessonsDone == stage.lessonsTotal
+
+      PlanStageEndRow(end: end, isPlace: isPlace)
+        .railNode(rail == .place && !isPlace ? .ahead : rail)
     }
-  }
-
-  /// The phase's own chapter: a language's unit, or a course's chapter the phase is named after.
-  private var ownChapter: PlanChapter? {
-    guard phase.chapters.count == 1, let only = phase.chapters.first, only.chapterId != nil,
-      Self.isSameName(only.title, phase.title)
-    else {
-      return nil
-    }
-
-    return only
-  }
-
-  private static func isSameName(_ first: String, _ second: String) -> Bool {
-    first.compare(second, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive])
-      == .orderedSame
-  }
-
-  private func header(next: PlanChapter? = nil, byPlace: Bool = false, rail: RailState? = nil)
-    -> some View
-  {
-    PlanPhaseLabel(
-      phase: phase, next: next, byPlace: byPlace, rail: rail ?? self.rail, edge: edge)
   }
 }
-/// A phase's row on the path: its mark, and what the learner can do once it's done (else its name).
-private struct PlanPhaseLabel: View {
-  let phase: PlanPhase
-  let next: PlanChapter?
-  let byPlace: Bool
+
+/// A stage's row on the path: its mark and its number.
+private struct PlanStageLabel: View {
+  let stage: PlanStage
   let rail: RailState
   let edge: RailEdge?
 
   var body: some View {
-    let title = Text(byPlace ? phase.placeName : phase.label)
-      .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
+    let title = Text(verbatim: stage.name)
+      .foregroundStyle(stage.state == .done ? Color.mutedForeground : Color(.foreground))
 
-    ListRow(
-      title, titleStyle: .sectionTitle, stackedLeadingSpacing: 4,
-      valuePart: next?.cells?.isEmpty == false ? .glyphs : .inferred
-    ) {
-      if let next {
-        PlanChapterMark(chapter: next, status: .next)
-      } else {
-        PhaseNode(progress: phase.progress)
-      }
-    } trailing: {
-      if let cells = next?.cells, !cells.isEmpty {
-        ChapterCells(cells: cells)
-      }
+    ListRow(title, titleStyle: .sectionTitle, stackedLeadingSpacing: 4) {
+      PlanStageNode(progress: stage.progress)
     }
     .railNode(rail, edge: edge)
     .accessibilityElement(children: .combine)
     .accessibilityValue(Text(verbatim: spokenState))
   }
 
-  /// "You are here" on the current phase, "Done" on one behind the learner, "In progress" on
+  /// "You are here" on the current stage, "Done" on one behind the learner, "In progress" on
   /// another the learner started.
   private var spokenState: String {
-    switch (phase.state, phase.progress) {
+    switch (stage.state, stage.progress) {
     case (.current, _):
       String(
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
@@ -441,7 +376,7 @@ struct PlanChapterRow: View {
       LocalizedStringResource(
         "\(chapter.lessonsDone) of \(chapter.lessonsTotal) lessons done", table: "Plan",
         locale: .appLanguage, comment: "Spoken on a started chapter, before its title")
-    case .todo, .currentPhase, .skippedBlock:
+    case .todo, .skippedBlock:
       nil
     }
   }
@@ -452,12 +387,6 @@ struct PlanChapterRow: View {
 
   /// What its mark says that no other words do; its skipped mark is spoken as `markWords`.
   private var spokenNote: Text? {
-    if chapter.deeper && chapter.state == .upcoming && !chapter.writing {
-      return Text(
-        "More on an earlier topic", tableName: "Plan",
-        comment: "A chapter that goes further into an earlier one")
-    }
-
     if chapter.chapterId == nil, chapter.far {
       return planNotReadyLine(lessons: chapter.lessonsTotal)
     }
@@ -483,8 +412,7 @@ struct PlanChapterRow: View {
   }
 }
 
-/// Main's `ChapterRowMark`: what a chapter's row says by its mark, where it once said it in a line:
-/// more on an earlier topic (the review mark), part done (a ring).
+/// Main's `ChapterRowMark`: what a chapter's row says by its mark, such as part done (a ring).
 struct PlanChapterMark: View {
   let chapter: PlanChapter
   let status: StatusMark.Status
@@ -493,15 +421,12 @@ struct PlanChapterMark: View {
   @ScaledMetric(relativeTo: .body) private var ring = 14.0
 
   static func isPlain(_ chapter: PlanChapter, status: StatusMark.Status) -> Bool {
-    status == .todo && !chapter.deeper && chapter.lessonsDone == 0
+    status == .todo && chapter.lessonsDone == 0
   }
 
   var body: some View {
     if isNode {
       ChapterNode()
-    } else if chapter.deeper && chapter.state == .upcoming {
-      KindMark(kind: .review)
-        .accessibilityHidden(true)
     } else if status == .todo && !chapter.writing && chapter.lessonsDone > 0
       && chapter.lessonsTotal > 0
     {
@@ -514,24 +439,42 @@ struct PlanChapterMark: View {
   }
 }
 
-/// Main's `CheckpointRow`: the challenge that ends a phase, the learner's place once the phase's
-/// lessons are done.
-private struct PlanCheckpointRow: View {
-  let checkpoint: PlanPhase.Checkpoint
-  let isLanguage: Bool
+/// Main's `StageEndRow`: what ends a stage, the learner's place once the stage's lessons are done.
+private struct PlanStageEndRow: View {
+  let end: PlanStage.End
   let isPlace: Bool
 
   var body: some View {
-    let label = PlanChallengeLabel(
-      isDone: checkpoint.state == .done, isLanguage: isLanguage, locked: checkpoint.locked)
-
-    if let planItemId = checkpoint.planItemId {
+    if end.kind == .trickster, let planItemId = end.planItemId {
       PlanRouteLink(route: .challenge(planItemId: planItemId)) {
-        label
+        content
       }
       .currentRow(isPlace, keepsSeparators: true)
     } else {
-      label
+      content
+    }
+  }
+
+  private var content: some View {
+    ListRow(
+      name.foregroundStyle(end.state == .done ? Color.mutedForeground : Color(.foreground))
+    ) {
+      if end.state == .done {
+        StatusMark(status: .done)
+      } else {
+        PlanStageEndMark(kind: end.kind)
+      }
+    }
+  }
+
+  private var name: Text {
+    switch end.kind {
+    case .trickster:
+      Text(
+        "The Trickster", tableName: "Plan",
+        comment: "The challenge that closes a phase, named after its character, the Trickster")
+    case .call: Text(verbatim: GoalStop.Kind.call.name)
+    case .practice: Text(verbatim: GoalStop.Kind.practice.name)
     }
   }
 }
@@ -924,53 +867,23 @@ struct PlanMarkedRow<Mark: View>: View {
   }
 }
 
-/// Main's `PhaseCheckpointMark`: what ends a phase, a call for a language (the conversation mark
-/// every call wears) and the Trickster's face otherwise.
-struct PhaseCheckpointMark: View {
-  let isLanguage: Bool
+/// Main's `StageEndMark`: the Trickster's face, else the mark every call or practice wears.
+private struct PlanStageEndMark: View {
+  let kind: PlanStage.End.Kind
 
   @ScaledMetric(relativeTo: .body) private var faceSize = 20.0
 
   var body: some View {
     Group {
-      if isLanguage {
-        KindMark(kind: .conversation)
-      } else {
+      switch kind {
+      case .trickster:
         TricksterCharacter(faceOnly: true)
           .frame(width: faceSize, height: faceSize)
+      case .call: KindMark(kind: .conversation)
+      case .practice: KindMark(kind: .practice)
       }
     }
     .accessibilityHidden(true)
-  }
-}
-
-struct PlanChallengeLabel: View {
-  let isDone: Bool
-  let isLanguage: Bool
-  var locked = false
-
-  var body: some View {
-    ListRow(
-      name.foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground))
-    ) {
-      PhaseCheckpointMark(isLanguage: isLanguage)
-    } trailing: {
-      if locked && !isDone {
-        Image(systemName: "lock.fill").accessibilityLabel(CallLock.planned.title)
-      } else if isDone {
-        Text("Won", tableName: "Plan", comment: "A phase challenge the learner won")
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-  }
-
-  private var name: Text {
-    isLanguage
-      ? Text("Call", tableName: "Plan", comment: "The live call that closes a language phase")
-      : Text(
-        "The Trickster", tableName: "Plan",
-        comment: "The challenge that closes a phase, named after its character, the Trickster")
   }
 }
 

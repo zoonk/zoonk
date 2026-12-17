@@ -46,7 +46,7 @@ private struct StudySkipButton: View {
 enum StudySkipSource {
   case task(blockID: String)
   /// The stop Up next shows, which draws what came back itself.
-  case next(StopRequest, GoalStop, skipped: (StopSkip) -> Void)
+  case next(StopPlace, GoalStop, skipped: (StopSkip) -> Void)
 }
 
 extension View {
@@ -122,7 +122,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     if case .task = source { true } else { false }
   }
 
-  private var offer: (stop: GoalStop, request: StopRequest)? {
+  private var offer: (stop: GoalStop, request: StopPlace)? {
     switch source {
     case .task(let blockID):
       today.stop(blockID: blockID).flatMap { $0.stop.canSkip ? $0 : nil }
@@ -133,7 +133,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     }
   }
 
-  private func skip(_ request: StopRequest, kind: GoalStop.Kind) {
+  private func skip(_ request: StopPlace, kind: GoalStop.Kind) {
     guard !action.isRunning else { return }
 
     let source = source

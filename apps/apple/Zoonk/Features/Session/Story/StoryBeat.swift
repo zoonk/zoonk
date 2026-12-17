@@ -11,7 +11,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   case certificate(CertificateBeat)
   case chapter(Chapter)
   case week(Week)
-  case setDone(SetDone)
+  case block(Block)
+  case stageWon(StageWon)
   case nextLevel(NextLevel)
 
   enum TaskKind: String, Decodable, Sendable {
@@ -145,11 +146,11 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var shownAt: String?
   }
 
-  struct Chapter: Decodable, Hashable, Sendable {
+  /// The chapter a result finished, where the result carries no story of its block.
+  struct Chapter: Hashable, Sendable {
     let id: String
     let chapterId: String
     let title: String
-    var lessons: Int?
   }
 
   /// The week's rings, once a day after the first thing finished.
@@ -169,7 +170,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var week: StudiedWeek { StudiedWeek(days: days, today: today) }
   }
 
-  struct SetDone: Decodable, Hashable, Sendable {
+  /// A finished block of a goal's path.
+  struct Block: Decodable, Hashable, Sendable {
     struct Stop: Decodable, Hashable, Sendable {
       enum Status: String, Decodable, Sendable { case done, skipped, known }
 
@@ -179,11 +181,21 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
     let id: String
     let brainPower: Int
+    /// The chapter the block finished; nil while it has lessons left.
+    let chapterId: String?
     let lessonsDone: Int
     /// The stop that comes next; nil when none is ready.
     let nextKind: GoalStop.Kind?
     let stops: [Stop]
     let title: String?
+  }
+
+  /// A stage of the plan completed without a fight, whose win has its own screen.
+  struct StageWon: Decodable, Hashable, Sendable {
+    let id: String
+    let brainPower: Int
+    let lessonsDone: Int
+    let number: Int
   }
 
   struct NextLevel: Decodable, Hashable, Sendable {
@@ -202,7 +214,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .certificate(let beat): beat.id
     case .chapter(let beat): beat.id
     case .week(let beat): beat.id
-    case .setDone(let beat): beat.id
+    case .block(let beat): beat.id
+    case .stageWon(let beat): beat.id
     case .nextLevel(let beat): beat.id
     }
   }
@@ -219,7 +232,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .certificate: "certificate"
     case .chapter: "chapter"
     case .week: "week"
-    case .setDone: "setDone"
+    case .block: "block"
+    case .stageWon: "stageWon"
     case .nextLevel: "nextLevel"
     }
   }
@@ -229,7 +243,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     switch self {
     case .done: .done
     case .duelOutcome, .nextLevel: nil
-    case .level, .chapter, .setDone: .level
+    case .level, .chapter, .block, .stageWon: .level
     case .energy, .missions, .week: .mission
     case .milestone, .certificate: .fanfare
     }
@@ -252,9 +266,9 @@ extension StoryBeat: Decodable {
     case "missions": self = .missions(try Missions(from: decoder))
     case "milestone": self = .milestone(try MilestoneBeat(from: decoder))
     case "certificate": self = .certificate(try CertificateBeat(from: decoder))
-    case "chapter": self = .chapter(try Chapter(from: decoder))
     case "week": self = .week(try Week(from: decoder))
-    case "setDone": self = .setDone(try SetDone(from: decoder))
+    case "block": self = .block(try Block(from: decoder))
+    case "stageWon": self = .stageWon(try StageWon(from: decoder))
     case "nextLevel": self = .nextLevel(try NextLevel(from: decoder))
     default:
       throw DecodingError.dataCorruptedError(
@@ -324,7 +338,7 @@ extension StoryBeat {
 
   /// What a result with a page of its own (a mock's report, a call's stars, a test's score) earned,
   /// read from the fields it carries, in the story's order: the week's rings, level, Energy,
-  /// missions, milestone, certificates, chapter.
+  /// missions, milestone, certificates, chapter, then the block or stage a call finished.
   static func earned(
     from day: DayResult?, week: Week? = nil, chapter: (id: String, title: String)? = nil,
     id: String
@@ -370,6 +384,12 @@ extension StoryBeat {
       beats.append(
         .chapter(
           Chapter(id: "chapter:\(id):\(chapter.id)", chapterId: chapter.id, title: chapter.title)))
+    }
+
+    if let stage = day?.stageWon {
+      beats.append(.stageWon(stage))
+    } else if let block = day?.finishedBlock {
+      beats.append(.block(block))
     }
 
     return shown(beats)
