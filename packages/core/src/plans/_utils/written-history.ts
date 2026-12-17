@@ -40,14 +40,16 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
 
   return history.toReversed().map(({ first, versions }) => {
     const { lines, taskKey, title, unit } = first.prompt;
-    const latest = [...versions.values()].at(-1);
+    const latest = [...versions.values()].at(-1) ?? first;
+    const [firstResult, latestResult] = [versionResult(first), versionResult(latest)];
+    const comparable = (firstResult.range === null) === (latestResult.range === null);
 
     return {
-      ...versionResult(first),
-      attemptId: (latest ?? first).id,
+      ...(comparable ? firstResult : latestResult),
+      attemptId: latest.id,
       date: toIsoDate(first.localDate),
-      estimatedLines: first.answer.conditions.estimatedLines,
-      ...(latest && versions.size > 1 && { latestRewrite: versionResult(latest) }),
+      estimatedLines: latest.answer.conditions.estimatedLines,
+      ...(versions.size > 1 && comparable && { latestRewrite: latestResult }),
       lines,
       taskKey,
       title,

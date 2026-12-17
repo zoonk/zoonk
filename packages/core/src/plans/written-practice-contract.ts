@@ -24,10 +24,12 @@ const writtenSubjectSchema = z.object({
     writtenVersionSchema.extend({
       attemptId: uuidSchema().describe("The answer's latest version"),
       date: z.iso.date(),
-      estimatedLines: z.int().nonnegative().optional(),
+      estimatedLines: z.int().nonnegative().optional().describe("The latest version's length"),
       latestRewrite: writtenVersionSchema
         .optional()
-        .describe("The latest grade after feedback, excluded from the estimate"),
+        .describe(
+          "The latest version's result, excluded from the estimate; absent when there is one version, or when the first was graded in another unit and the answer's own result is the latest's",
+        ),
       lines: z.int().positive().nullable(),
       taskKey: z.string(),
       title: z.string(),

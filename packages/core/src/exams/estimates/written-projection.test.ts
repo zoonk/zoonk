@@ -130,6 +130,18 @@ describe(projectWritten, () => {
     expect(writtenHistory(samples)).toMatchObject([
       { latestRewrite: { range: { high: 21, low: 21 } }, range: { high: 2, low: 2 }, versions: 3 },
     ]);
+
+    const tooShortForPoints = sample({ high: 2, key: "short", low: 2, numericEligible: false });
+    tooShortForPoints.answer.conditions.estimatedLines = 4;
+    const [switched] = writtenHistory([rewrite(21), tooShortForPoints]);
+
+    expect(switched).toMatchObject({
+      estimatedLines: 30,
+      range: { high: 21, low: 21 },
+      versions: 2,
+    });
+
+    expect(switched).not.toHaveProperty("latestRewrite");
   });
 
   it("retains the objective and measured question while naming the missing written task", () => {
