@@ -81,10 +81,12 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
           description: "The word beside an idea's number: essays placed in the study plan.",
           message: "Your plan",
         }),
-        lead: t("After a few lessons, write one and get your next step."),
+        lead: t("Between your lessons, write one and get your next step."),
         scene: (
           <IdeaPlate
-            alt={t("Today’s lessons in an exam plan, with an essay to write after them.")}
+            alt={t(
+              "Today in an exam plan, partway through a stage, with an essay to write up next.",
+            )}
             name="writingPlan"
           />
         ),

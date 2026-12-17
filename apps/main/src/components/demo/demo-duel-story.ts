@@ -1,15 +1,20 @@
 import "server-only";
+import { getAppLocale } from "@/i18n/locale";
+import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
+import { getPassMark } from "@zoonk/core/checkpoints/checkpoint-rules";
 import completionStories from "@zoonk/core/fixtures/completion-stories.json";
+import { BRAIN_POWER_BONUS } from "@zoonk/core/sessions/brain-power";
 import {
   type StudyBlockCompletionView,
   studyBlockCompletionSchema,
 } from "@zoonk/core/sessions/completion-contract";
-import { getExtracted } from "next-intl/server";
+import { getDuelQuestions } from "./demo-duel-questions";
 
 /**
- * A three-question challenge against the Trickster, graded on the device. `won` opens on a fixed
- * win; a played one ends on `completions[correct]`, the result of the visitor's own answers.
+ * The Trickster's fight that ends stage 2 of the plan about light, graded on the device. `won` opens
+ * as the pass mark's last right answer decides it, so its next press finishes the fight and the
+ * stage; either ends on `completions[correct]`, the result of the answers given.
  */
 export type DemoDuelStory = {
   checkpoint: CheckpointView;
@@ -17,103 +22,26 @@ export type DemoDuelStory = {
   rightIndexes: readonly number[];
 };
 
-const PASS_MARK = 2;
-const BRAIN_POWER = 150;
+const BRAIN_POWER = BRAIN_POWER_BONUS.stageFight;
 const BRAIN_POWER_PER_RIGHT_ANSWER = 2;
+/** The stage the fight ends: the one the plan about light's Today is in (`demo-plan-story.ts`). */
+const STAGE = 2;
+/** The next stage's lessons, as core's fixture has them. */
+const NEXT_STAGE_LESSONS = 8;
 const BLOCK_ID = "00000000-0000-4000-8000-000000000d01";
-
-type Question = { options: [string, string, string]; question: string; right: number };
-
-async function getDuelQuestions(): Promise<Question[]> {
-  const t = await getExtracted("marketing");
-
-  return [
-    {
-      options: [
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "It spreads out like a wave",
-        }),
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "It always travels in a straight line",
-        }),
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "It can’t pass through two slits",
-        }),
-      ],
-      question: t({
-        description:
-          "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-        message: "What did the double-slit experiment show about light?",
-      }),
-      right: 0,
-    },
-    {
-      options: [
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "A kind of electron",
-        }),
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "A packet of light’s energy",
-        }),
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "A wave of sound",
-        }),
-      ],
-      question: t({
-        description:
-          "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-        message: "What is a photon?",
-      }),
-      right: 1,
-    },
-    {
-      options: [
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "The electron splits in two",
-        }),
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "Nothing changes",
-        }),
-        t({
-          description:
-            "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "The wave pattern disappears",
-        }),
-      ],
-      question: t({
-        description:
-          "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-        message: "What happens when you watch which slit each electron goes through?",
-      }),
-      right: 2,
-    },
-  ];
-}
 
 function getCompletion({
   correct,
+  next,
   total,
 }: {
   correct: number;
+  /** The first chapter of the stage after this one. */
+  next: string;
   total: number;
 }): StudyBlockCompletionView {
-  const passed = correct >= PASS_MARK;
+  const passMark = getPassMark(total);
+  const passed = correct >= passMark;
   const brainPower = passed ? BRAIN_POWER : correct * BRAIN_POWER_PER_RIGHT_ANSWER;
   const fixture = completionStories["duel-won"];
 
@@ -121,14 +49,7 @@ function getCompletion({
     ...fixture,
     blockId: BLOCK_ID,
     brainPower,
-    checkpoint: {
-      ...fixture.checkpoint,
-      correct,
-      kind: "weekly",
-      passMark: PASS_MARK,
-      passed,
-      total,
-    },
+    checkpoint: { ...fixture.checkpoint, correct, passMark, passed, total },
     correct,
     story: {
       ...fixture.story,
@@ -137,9 +58,16 @@ function getCompletion({
         answered: total,
         badgeId: passed ? beat.badgeId : null,
         brainPower,
+        completes: passed
+          ? {
+              ...beat.completes,
+              next: { lessons: NEXT_STAGE_LESSONS, number: STAGE + 1, title: next },
+              number: STAGE,
+            }
+          : null,
         correct,
         outcome: passed ? "won" : "lost",
-        passMark: PASS_MARK,
+        passMark,
       })),
       completionId: BLOCK_ID,
     },
@@ -148,18 +76,21 @@ function getCompletion({
 }
 
 export async function getDuelStory({ won }: { won: boolean }): Promise<DemoDuelStory> {
-  const questions = await getDuelQuestions();
+  const [questions, locale] = await Promise.all([getDuelQuestions(), getAppLocale()]);
   const total = questions.length;
+  const next = getLocaleExampleSet(locale).topic.chapters[2];
+
+  const passMark = getPassMark(total);
 
   const checkpoint: CheckpointView = {
     blockId: BLOCK_ID,
     checklist: [],
-    kind: "weekly",
+    kind: "boss",
     mock: false,
-    passMark: PASS_MARK,
+    passMark,
     planItemId: null,
     questions: questions.map((item, index) => ({
-      answered: won ? { blank: false, isCorrect: true } : null,
+      answered: won && index < passMark ? { blank: false, isCorrect: true } : null,
       capsuleKey: null,
       citation: null,
       context: null,
@@ -184,20 +115,19 @@ export async function getDuelStory({ won }: { won: boolean }): Promise<DemoDuelS
     })),
     reinforcementLessons: 0,
     rematch: false,
-    result: won ? { correct: total, passed: true, total } : null,
+    result: null,
     retry: null,
     reward: { badge: true, brainPower: BRAIN_POWER, glasses: null },
     sessionId: "00000000-0000-4000-8000-000000000d02",
-    stage: null,
-    status: won ? "completed" : "active",
+    stage: STAGE,
+    status: "active",
     timeLimitMinutes: null,
     title: null,
     trueFalseLabels: "trueFalse",
-    weeklyActivity: "trickster",
   };
 
   const completions = Array.from({ length: total + 1 }, (_, correct) =>
-    getCompletion({ correct, total }),
+    getCompletion({ correct, next, total }),
   );
 
   return { checkpoint, completions, rightIndexes: questions.map((item) => item.right) };

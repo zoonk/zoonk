@@ -95,7 +95,7 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t("A rival to beat along the way"),
       name: t({
         description:
-          "A page about the Trickster, a rival the learner fights every few topics, and the bigger fight at the end of each part of a plan.",
+          "A page about the Trickster, a rival the learner fights at the end of each stage of a plan.",
         message: "Challenges",
       }),
     },

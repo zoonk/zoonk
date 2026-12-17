@@ -3503,6 +3503,102 @@ msgctxt "marketing.qkrfJ4"
 msgid "What happens when you watch which slit each electron goes through?"
 msgstr "Que se passe-t-il quand on observe par quelle fente passe chaque électron ?"
 
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.gK5ODl"
+msgid "Its frequency"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.TSyGkP"
+msgid "How bright the light is"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.9yZKCn"
+msgid "How far it has traveled"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing._BUoIz"
+msgid "What does a photon’s energy depend on?"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.2QQhJs"
+msgid "Brighter light frees faster electrons"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.pZ9J1Y"
+msgid "Light’s energy arrives in packets"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.8q8162"
+msgid "Metals give off light when cold"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.KQUZeD"
+msgid "What did the photoelectric effect show?"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.1_CUAz"
+msgid "Every measurement is a little wrong"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.4O6a2M"
+msgid "Particles stop moving when measured"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.1HaU4s"
+msgid "Position and momentum can’t both be known exactly"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.zlCgzV"
+msgid "What does the uncertainty principle say?"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.gs5gaC"
+msgid "An electron"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.fFmwI8"
+msgid "Nothing but light"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.kHLEm9"
+msgid "Only sound"
+msgstr ""
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.O2oMqQ"
+msgid "Which of these also behaves like a wave?"
+msgstr ""
+
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.eLSmPx"
@@ -5104,9 +5200,9 @@ msgid "Before you forget it"
 msgstr "Avant que tu ne l’oublies"
 
 #: src/components/marketing/home-chapters.tsx
-msgctxt "v9xaB0"
-msgid "A challenge won against the Trickster, a rival along the way."
-msgstr "Un défi remporté contre le Farceur, un rival que tu croises en chemin."
+msgctxt "7gKgMr"
+msgid "A challenge won against the Trickster, which completes a stage of the plan."
+msgstr ""
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "kdu-Oo"
@@ -5429,7 +5525,7 @@ msgctxt "marketing.evO1AY"
 msgid "A rival to beat along the way"
 msgstr "Un rival à battre en chemin"
 
-#. A page about the Trickster, a rival the learner fights every few topics, and the bigger fight at the end of each part of a plan.
+#. A page about the Trickster, a rival the learner fights at the end of each stage of a plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.___zLu"
 msgid "Challenges"
@@ -5737,9 +5833,9 @@ msgid "understand how light works"
 msgstr "comprendre le fonctionnement de la lumière"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.VUH8g3"
-msgid "Every Zoonk plan has challenges along the way: a few questions against the Trickster on what you just learned. Start free."
-msgstr "Chaque plan Zoonk propose des défis : quelques questions sur ce que tu viens d’apprendre, contre le Farceur. Commence gratuitement."
+msgctxt "marketing.Adi709"
+msgid "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free."
+msgstr ""
 
 #. The Challenges page's headline: a rival, the Trickster, to beat along the way. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/challenges.tsx
@@ -5773,14 +5869,14 @@ msgid "A challenge against the Trickster: what the double-slit experiment shows 
 msgstr "Un défi contre le Farceur : ce que l’expérience des fentes de Young révèle sur la lumière, avec trois réponses."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.mn3-Vd"
-msgid "The challenge won: you beat the Trickster, with the Brain Power and the answers it took."
-msgstr "Défi remporté : tu as battu le Farceur grâce à la Puissance Mentale et aux réponses qu’il fallait."
+msgctxt "marketing.h7TGVM"
+msgid "The challenge won: a stage of the plan complete, with its lessons, the Brain Power and the stage that comes next."
+msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.NpEL-p"
-msgid "Every few lessons, and after each part."
-msgstr "Toutes les quelques leçons et après chaque partie."
+msgctxt "marketing.S_DiZN"
+msgid "At the end of each stage."
+msgstr ""
 
 #. The word beside an idea's number: where challenges come in a study plan.
 #: src/components/marketing/pages/challenges.tsx
@@ -5789,24 +5885,34 @@ msgid "Along the way"
 msgstr "En chemin"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.wghi21"
-msgid "The Trickster waits in your plan, after the lessons it asks about."
-msgstr "Le Farceur t’attend dans ton plan, après les leçons sur lesquelles il t’interroge."
+msgctxt "marketing.sPJzIX"
+msgid "Your plan comes in short stages of about ten lessons. The Trickster waits at the end of each one and asks about its lessons."
+msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.D5Y8Qe"
-msgid "Today’s lessons in a plan about light, with the Trickster after them."
-msgstr "Les leçons du jour dans un plan sur la lumière, avec le Farceur après."
+msgctxt "marketing.ZSepw-"
+msgid "The last lessons of a stage in a plan about light, with the Trickster after them."
+msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.1xA7MT"
-msgid "Along your plan, after a few lessons, and a bigger one at the end of each part."
-msgstr "Au fil de ton plan, après quelques leçons, puis avec un défi plus important à la fin de chaque partie."
+msgctxt "marketing.BT7wPC"
+msgid "At the end of each stage of your plan, after the lessons it asks about."
+msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.71QuWk"
 msgid "When is there a challenge?"
 msgstr "À quel moment est-ce que je fais un défi ?"
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.5hABAd"
+msgid "Your plan goes on, and nothing is locked. Take the challenge again whenever you like."
+msgstr ""
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.Rvb4YK"
+msgid "What if I lose?"
+msgstr ""
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.eMlM9m"
@@ -6233,9 +6339,9 @@ msgid "Mock exams come up between your lessons, so you see where you stand as yo
 msgstr "Des examens blancs sont prévus entre tes leçons, pour que tu voies où tu en es au fil de ton plan."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.hN1nPm"
-msgid "Today’s lessons in an exam plan, with a mock exam after them."
-msgstr "Les leçons du jour dans un plan de préparation à l’examen, suivies d’un examen blanc."
+msgctxt "marketing.k60ym2"
+msgid "Today in an exam plan, partway through a stage, with a mock exam up next."
+msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.9xmOp3"
@@ -6818,9 +6924,30 @@ msgstr "Exemples d’objectifs"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.EDsqK_"
-msgid "Today’s lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "Les leçons du jour dans un plan pour {goal} : une leçon terminée, la suivante prête, une révision et un entraînement parmi elles, et la suite."
+msgctxt "marketing.tvQsHE"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
+msgstr ""
+
+#: src/components/marketing/pages/study-plan.tsx
+msgctxt "marketing.RVJvRb"
+msgid "See how far you’ve come."
+msgstr ""
+
+#. The word beside an idea's number on the Study plan page: the whole plan, as numbered stages.
+#: src/components/marketing/pages/study-plan.tsx
+msgctxt "marketing.4WP0V_"
+msgid "Your path"
+msgstr ""
+
+#: src/components/marketing/pages/study-plan.tsx
+msgctxt "marketing.nhEdvF"
+msgid "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back."
+msgstr ""
+
+#: src/components/marketing/pages/study-plan.tsx
+msgctxt "marketing.u1xsoU"
+msgid "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped."
+msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/solutions/career-change.tsx
@@ -7017,14 +7144,14 @@ msgid "Essays come with your lessons."
 msgstr "Des rédactions sont prévues dans tes leçons."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing._B326O"
-msgid "After a few lessons, write one and get your next step."
-msgstr "Après quelques leçons, écris une rédaction pour connaître la prochaine étape."
+msgctxt "marketing.QCNMiK"
+msgid "Between your lessons, write one and get your next step."
+msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.ZyUFyP"
-msgid "Today’s lessons in an exam plan, with an essay to write after them."
-msgstr "Les leçons du jour dans un plan de préparation à l’examen, avec une rédaction à écrire ensuite."
+msgctxt "marketing.0oru1a"
+msgid "Today in an exam plan, partway through a stage, with an essay to write up next."
+msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"
@@ -7363,9 +7490,9 @@ msgid "The fun part"
 msgstr "La partie amusante"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.FVR9ke"
-msgid "Every few topics, a rival challenges you on what you’ve learned."
-msgstr "Tous les quelques sujets, un rival te met au défi sur ce que tu as appris."
+msgctxt "marketing.a9mNqS"
+msgid "Every ten lessons or so, a rival challenges you on what you’ve learned."
+msgstr ""
 
 #. The Any subject page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/any-subject.tsx
