@@ -293,7 +293,6 @@ private fun UnitRow(
         ListRow(
             headline = { Text(unit.title) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
-            highlighted = current,
             leading = { MarkIcon(R.drawable.ic_call) },
             supporting = if (who.isEmpty()) null else ({ Text(who.factsLine()) }),
             meta =
