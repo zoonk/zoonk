@@ -1,4 +1,5 @@
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -64,5 +65,12 @@ describe(repairLanguagePlanBands, () => {
 
     expect(listed).toContain(short);
     expect(listed).not.toContain(whole);
+
+    const named = await repairLanguagePlanBands({
+      apply: false,
+      goalId: (await prisma.plan.findUniqueOrThrow({ where: { id: short } })).goalId,
+    });
+
+    expect(named).toMatchObject({ checked: 1, short: [{ missing: ["advanced"], planId: short }] });
   });
 });

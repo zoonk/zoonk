@@ -67,6 +67,23 @@ function languagePlanSizeRepair(args: string[], { apply, graph }: Options): Comm
   };
 }
 
+function languagePlanBandsRepair(args: string[], { apply }: Options): Command {
+  const [goalId, ...rest] = args;
+
+  if (rest.length > 0) {
+    throw usageError(
+      "Name at most one goal: pnpm zoonk staff repair-language-plan-bands [goalId] [--apply]",
+    );
+  }
+
+  return {
+    apply: apply === true,
+    ...(goalId && { body: { goalId } }),
+    name: "repair",
+    path: "/staff/language-plan-bands-repair",
+  };
+}
+
 const COMMANDS = new Map<string, CommandSpec>([
   ["login", { arguments: 0, build: () => ({ name: "login" }), options: [] }],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
@@ -96,15 +113,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   [
     "staff repair-language-plan-bands",
-    {
-      arguments: 0,
-      build: (_args, { apply }) => ({
-        apply: apply === true,
-        name: "repair",
-        path: "/staff/language-plan-bands-repair",
-      }),
-      options: ["apply"],
-    },
+    { arguments: "any", build: languagePlanBandsRepair, options: ["apply"] },
   ],
   [
     "staff repair-language-plan-sizes",

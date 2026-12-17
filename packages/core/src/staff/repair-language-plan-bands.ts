@@ -19,21 +19,23 @@ export type LanguagePlanBandsRepair =
 
 /**
  * Lists the language plans made before every graph had to reach the highest aim, a page at a time
- * after the `after` id. Applying needs the repair scope; the API then writes each one's missing
+ * after the `after` id, or the one plan of `goalId`. Applying needs the repair scope; the API then writes each one's missing
  * bands, which costs one skill graph call per plan unless a goal with the same answers has a whole
  * graph to share. Running it again after those runs finish finds nothing left.
  */
 export async function repairLanguagePlanBands({
   after,
   apply,
+  goalId,
 }: {
   after?: string;
   apply: boolean;
+  goalId?: string;
 }): Promise<LanguagePlanBandsRepair> {
   const { actor, audit } = await getRepairActor({
     apply,
     event: "staff.language-plan-bands-repair",
-    target: { after: after ?? null },
+    target: { after: after ?? null, goalId: goalId ?? null },
   });
 
   if (actor.status !== "ready") {
@@ -45,7 +47,7 @@ export async function repairLanguagePlanBands({
     orderBy: { id: "asc" },
     select: { goalId: true, graph: true, id: true },
     take: PAGE_SIZE,
-    where: { goal: { kind: "language" }, id: after ? { gt: after } : undefined },
+    where: { goal: { kind: "language" }, goalId, id: after ? { gt: after } : undefined },
   });
 
   const listed = await Promise.all(
