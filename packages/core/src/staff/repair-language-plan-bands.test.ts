@@ -66,10 +66,8 @@ describe(repairLanguagePlanBands, () => {
     expect(listed).toContain(short);
     expect(listed).not.toContain(whole);
 
-    const named = await repairLanguagePlanBands({
-      apply: false,
-      goalId: (await prisma.plan.findUniqueOrThrow({ where: { id: short } })).goalId,
-    });
+    const { goalId } = await prisma.plan.findUniqueOrThrow({ where: { id: short } });
+    const named = await repairLanguagePlanBands({ apply: false, goalId });
 
     expect(named).toMatchObject({ checked: 1, short: [{ missing: ["advanced"], planId: short }] });
   });
