@@ -18,6 +18,10 @@ export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center s
 /** A stage's rows sit under its title, so its marks line up with the stage's name. */
 export const STAGE_ROWS_CLASS = "ps-9";
 
+/** A stage with no lessons given, such as where a test starts the learner, shows no count. */
+type ListedStage = Pick<PathStageView, "number" | "state"> &
+  Partial<Pick<PathStageView, "lessonsDone" | "lessonsTotal">>;
+
 export function usePathStageName() {
   const t = useExtracted();
 
@@ -54,37 +58,35 @@ function useStageValue() {
   const t = useExtracted();
   const lessonCount = useLessonCount();
 
-  return (stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">): string =>
-    stage.state === "current"
-      ? t("{done, number} of {total, number}", {
-          done: stage.lessonsDone,
-          total: stage.lessonsTotal,
-        })
-      : lessonCount(stage.lessonsTotal);
+  return function stageValue({ lessonsDone = 0, lessonsTotal, state }: ListedStage) {
+    if (lessonsTotal === undefined) {
+      return null;
+    }
+
+    return state === "current"
+      ? t("{done, number} of {total, number}", { done: lessonsDone, total: lessonsTotal })
+      : lessonCount(lessonsTotal);
+  };
 }
 
 function useStageState() {
   const t = useExtracted();
 
-  return (stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">): string => {
-    if (stage.state === "current") {
+  return ({ lessonsDone = 0, state }: ListedStage): string => {
+    if (state === "current") {
       return t(", you are here");
     }
 
-    if (stage.state === "done") {
+    if (state === "done") {
       return t(", done");
     }
 
-    return stage.lessonsDone > 0 ? t(", in progress") : "";
+    return lessonsDone > 0 ? t(", in progress") : "";
   };
 }
 
 /** A stage's row: its number's tile, its name, and its lessons, as "5 of 12" where the learner is. */
-export function PathStageRowContent({
-  stage,
-}: {
-  stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "number" | "state">;
-}) {
+export function PathStageRowContent({ stage }: { stage: ListedStage }) {
   const name = usePathStageName()(stage.number);
   const value = useStageValue()(stage);
   const state = useStageState()(stage);
@@ -107,7 +109,7 @@ export function PathStageRowContent({
             {state && <span className="sr-only">{state}</span>}
           </ListRowTitle>
         </ListRowContent>
-        <ListRowTrailing>{value}</ListRowTrailing>
+        {value && <ListRowTrailing>{value}</ListRowTrailing>}
       </ListRowBody>
     </>
   );

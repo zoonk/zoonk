@@ -14,7 +14,7 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { TaskMeta } from "../_components/task-meta";
-import { usePathStageName } from "../journey/path-stage-row";
+import { PathStageRowContent, STAGE_ROWS_CLASS, usePathStageName } from "../journey/path-stage-row";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentences";
@@ -55,20 +55,40 @@ export function SkippedCaption({
   );
 }
 
-export function UpNextLesson({ title }: { title: string }) {
+function NextLessonRow({ title }: { title: string }) {
   const t = useExtracted();
 
   return (
+    <ListRow data-highlighted="">
+      <ListRowLeading>
+        <StatusMark status="next" />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+        <ListRowDescription>{t("Up next")}</ListRowDescription>
+      </ListRowContent>
+    </ListRow>
+  );
+}
+
+/** The lesson a test starts the learner on, under its stage's row as the Plan shows it. */
+export function UpNextLesson({ stage = null, title }: { stage?: number | null; title: string }) {
+  if (stage === null) {
+    return (
+      <ListGroup>
+        <NextLessonRow title={title} />
+      </ListGroup>
+    );
+  }
+
+  return (
     <ListGroup>
-      <ListRow data-highlighted="">
-        <ListRowLeading>
-          <StatusMark status="next" />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{title}</ListRowTitle>
-          <ListRowDescription>{t("Up next")}</ListRowDescription>
-        </ListRowContent>
+      <ListRow>
+        <PathStageRowContent stage={{ number: stage, state: "current" }} />
       </ListRow>
+      <div className={STAGE_ROWS_CLASS}>
+        <NextLessonRow title={title} />
+      </div>
     </ListGroup>
   );
 }
@@ -192,7 +212,7 @@ export function PlacementResult({
         </SkippedCaption>
       )}
 
-      {course && nextLesson && <UpNextLesson title={nextLesson.title} />}
+      {course && nextLesson && <UpNextLesson stage={result.stage} title={nextLesson.title} />}
 
       {onRetake && (
         <Button

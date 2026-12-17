@@ -20,6 +20,7 @@ import { DoneMark } from "../_components/status-mark";
 import { usePlanScreen } from "../plan/plan-context";
 import { JourneyChapters } from "./journey-chapters";
 import { type JourneyPathLinks } from "./journey-links";
+import { PathListProvider } from "./path-list-context";
 import {
   PathStageRowContent,
   STAGE_MARK_CLASS,
@@ -36,7 +37,7 @@ import {
 /** What a fold opens: its rows under a hairline, the fold's own row above it. */
 const FOLD_CONTENT_CLASS = "-mx-bleed px-bleed";
 
-function StageItem({ links, stage }: { links: JourneyPathLinks; stage: PathStageView }) {
+function StageItem({ stage }: { stage: PathStageView }) {
   const current = stage.state === "current";
 
   return (
@@ -51,7 +52,7 @@ function StageItem({ links, stage }: { links: JourneyPathLinks; stage: PathStage
 
         <CollapsibleContent className={FOLD_CONTENT_CLASS}>
           <div className={`border-t ${STAGE_ROWS_CLASS}`}>
-            <JourneyChapters links={links} stage={stage} />
+            <JourneyChapters stage={stage} />
           </div>
         </CollapsibleContent>
       </Collapsible>
@@ -97,25 +98,19 @@ function getRowKey(row: PathStageRow<PathStageView>): string {
   return row.kind === "stage" ? String(row.stage.number) : `${row.kind}:${row.stages[0]?.number}`;
 }
 
-function StageRowItem({
-  links,
-  row,
-}: {
-  links: JourneyPathLinks;
-  row: PathStageRow<PathStageView>;
-}) {
+function StageRowItem({ row }: { row: PathStageRow<PathStageView> }) {
   const t = useExtracted();
   const stagesName = usePathStagesName();
 
   if (row.kind === "stage") {
-    return <StageItem links={links} stage={row.stage} />;
+    return <StageItem stage={row.stage} />;
   }
 
   if (row.kind === "finished") {
     return (
       <FoldItem label={stagesName(row.stages)} mark={<DoneMark />}>
         {row.stages.map((stage) => (
-          <StageItem key={stage.number} links={links} stage={stage} />
+          <StageItem key={stage.number} stage={stage} />
         ))}
       </FoldItem>
     );
@@ -129,7 +124,7 @@ function StageRowItem({
       mark={null}
     >
       {foldFinishedStages(row.stages).map((farRow) => (
-        <StageRowItem key={getRowKey(farRow)} links={links} row={farRow} />
+        <StageRowItem key={getRowKey(farRow)} row={farRow} />
       ))}
     </FoldItem>
   );
@@ -154,17 +149,38 @@ function FinishItem() {
   );
 }
 
-/** The plan as one run of numbered stages, ending at the goal's flag. */
-export function JourneyPathList({ links }: { links: JourneyPathLinks }) {
+/**
+ * The path's stages as the Plan draws them: finished runs folded where they sit, the learner's stage
+ * open on its chapters, the next two, then the rest behind their count. `children` end the list.
+ */
+export function PathStageList({
+  children,
+  stages,
+}: {
+  children?: React.ReactNode;
+  stages: readonly PathStageView[];
+}) {
   const t = useExtracted();
-  const { plan } = usePlanScreen();
 
   return (
     <ListGroup aria-label={t("Your path")} as="ol" data-slot="journey-path-list">
-      {listPathStageRows(plan.stages).map((row) => (
-        <StageRowItem key={getRowKey(row)} links={links} row={row} />
+      {listPathStageRows(stages).map((row) => (
+        <StageRowItem key={getRowKey(row)} row={row} />
       ))}
-      <FinishItem />
+      {children}
     </ListGroup>
+  );
+}
+
+/** The plan as one run of numbered stages, ending at the goal's flag. */
+export function JourneyPathList({ links }: { links: JourneyPathLinks }) {
+  const { plan } = usePlanScreen();
+
+  return (
+    <PathListProvider value={{ links }}>
+      <PathStageList stages={plan.stages}>
+        <FinishItem />
+      </PathStageList>
+    </PathListProvider>
   );
 }

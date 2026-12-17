@@ -15,7 +15,7 @@ import {
 import { DoneMark, SkippedMark } from "../_components/status-mark";
 import { useFormatDuration } from "../_utils/time-format";
 import { useUnitCallName } from "../language/conversation/use-unit-call-name";
-import { type JourneyPathLinks } from "./journey-links";
+import { usePathList } from "./path-list-context";
 import { type PathChapterView } from "./path-stages";
 
 type UnitCall = NonNullable<PathChapterView["unitCall"]>;
@@ -71,8 +71,10 @@ function UnitCallContent({ call }: { call: UnitCall }) {
 }
 
 /** A unit's call on the path; one under way opens where it was left. */
-export function UnitCallRow({ call, links }: { call: UnitCall; links: JourneyPathLinks }) {
-  if (call.block && call.state === "todo") {
+export function UnitCallRow({ call }: { call: UnitCall }) {
+  const { links } = usePathList();
+
+  if (links && call.block && call.state === "todo") {
     return (
       <ListRowLink end={false} href={links.call(call.block)}>
         <UnitCallContent call={call} />

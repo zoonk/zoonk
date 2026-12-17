@@ -25,13 +25,12 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { usePlanScreen } from "../plan/plan-context";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
 import { useWritingLine } from "../topic-outline/use-far-topic-line";
 import { ChapterCells } from "./chapter-cells";
-import { type JourneyPathLinks } from "./journey-links";
+import { usePathList } from "./path-list-context";
 import { type PathChapterView, type PathStageView } from "./path-stages";
 import { UnitCallRow } from "./unit-call-row";
 
@@ -52,7 +51,7 @@ function useChapterTitle() {
 }
 
 /** Names under a fold, read and never tapped. */
-export function FoldedNames({ names }: { names: readonly string[] }) {
+function FoldedNames({ names }: { names: readonly string[] }) {
   return (
     <ul className="text-muted-foreground flex list-disc flex-col gap-1 pb-2 pl-7 text-sm">
       {names.map((name) => (
@@ -70,9 +69,8 @@ function isKnown(chapter: PathChapterView): boolean {
 function ChapterValue({ chapter }: { chapter: PathChapterView }) {
   const t = useExtracted();
   const lessonCount = useLessonCount();
-  const { goal } = usePlanScreen();
 
-  if (goal.kind === "exam" && chapter.subject) {
+  if (chapter.subject) {
     return <span className={CHIP_CLASS}>{chapter.subject}</span>;
   }
 
@@ -128,12 +126,13 @@ function ChapterContent({ chapter }: { chapter: PathChapterView }) {
   );
 }
 
-function ChapterRow({ chapter, links }: { chapter: PathChapterView; links: JourneyPathLinks }) {
+function ChapterRow({ chapter }: { chapter: PathChapterView }) {
+  const { links } = usePathList();
   const title = useChapterTitle();
   const outlineActions = useTopicOutlineActions();
   const current = chapter.state === "current" ? CURRENT_ROW_CLASS : undefined;
 
-  if (chapter.skillId && outlineActions) {
+  if (chapter.skillId && outlineActions && links) {
     return (
       <FarTopicSheet
         actions={outlineActions}
@@ -162,7 +161,7 @@ function ChapterRow({ chapter, links }: { chapter: PathChapterView; links: Journ
     );
   }
 
-  if (!chapter.chapterId) {
+  if (!chapter.chapterId || !links) {
     return (
       <ListRow className={current}>
         <ChapterContent chapter={chapter} />
@@ -211,8 +210,10 @@ function ClosersRow({ closers }: { closers: readonly PathCloser[] }) {
 }
 
 /** What ends a stage; the Trickster's fight opens its intro, so it can be played any time. */
-function StageEndRow({ end, links }: { end: PathStageEnd; links: JourneyPathLinks }) {
-  if (end.kind === "trickster" && end.planItemId) {
+function StageEndRow({ end }: { end: PathStageEnd }) {
+  const { links } = usePathList();
+
+  if (links && end.kind === "trickster" && end.planItemId) {
     return (
       <ListRowLink end={false} href={links.challenge(end.planItemId)}>
         <CloserRowContent kind={end.kind} state={end.state} />
@@ -228,13 +229,7 @@ function StageEndRow({ end, links }: { end: PathStageEnd; links: JourneyPathLink
 }
 
 /** A stage's chapters in path order, each followed by what closes its blocks, then what ends it. */
-export function JourneyChapters({
-  links,
-  stage,
-}: {
-  links: JourneyPathLinks;
-  stage: Pick<PathStageView, "chapters" | "end">;
-}) {
+export function JourneyChapters({ stage }: { stage: Pick<PathStageView, "chapters" | "end"> }) {
   const { chapters, end } = stage;
   // A unit's call ends the stage on its unit's row, when there is one.
   const endsOnUnit = end?.kind === "call" && chapters.some((chapter) => chapter.unitCall);
@@ -247,7 +242,7 @@ export function JourneyChapters({
           data-state={chapter.state}
           key={chapter.key}
         >
-          <ChapterRow chapter={chapter} links={links} />
+          <ChapterRow chapter={chapter} />
         </li>,
         getOwnClosers(chapter).length > 0 && (
           <li key={`${chapter.key}:closers`}>
@@ -256,14 +251,14 @@ export function JourneyChapters({
         ),
         chapter.unitCall && (
           <li key={`${chapter.key}:call`}>
-            <UnitCallRow call={chapter.unitCall} links={links} />
+            <UnitCallRow call={chapter.unitCall} />
           </li>
         ),
       ])}
 
       {end && !endsOnUnit && (
         <li>
-          <StageEndRow end={end} links={links} />
+          <StageEndRow end={end} />
         </li>
       )}
     </ListGroup>

@@ -190,8 +190,6 @@ export type RevealedPlan = {
   /** What Start opens: the first set. Null when it can't be read. */
   next: GoalNext | null;
   plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "ready" | "stages">;
-  /** An exam's subjects with their topics; null for a goal drawn by its stages. */
-  subjects: { key: string; kind: "topics" | "chapters"; name: string; names: string[] }[] | null;
 };
 
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
