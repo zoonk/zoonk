@@ -7,6 +7,7 @@ final class StartAccountGateTests: XCTestCase {
     let gate = StartAccountGate.shown(nil, reading: true)
     let signingIn = StartAccountGate.shown(gate, reading: nil)
 
+    XCTAssertNil(signingIn)
     XCTAssertEqual(StartAccountGate.shown(signingIn, reading: false), false)
   }
 
