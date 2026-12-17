@@ -6,10 +6,7 @@ struct WritingCriteriaSection: View {
 
   /// A zeroed answer's criteria don't count, and one too short to grade has none marked.
   private var isMarked: Bool {
-    switch step {
-    case .short, .zero: false
-    case .criterion, .done, .limit: !grade.criteria.isEmpty
-    }
+    !step.isUngraded && !grade.criteria.isEmpty
   }
 
   var body: some View {

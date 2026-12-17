@@ -416,7 +416,7 @@ private struct EssayContent: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       } else {
-        BusyButton(isBusy: finishing.isRunning) {
+        BusyButton(isBusy: finishing.isRunning, icon: hasUnsentEdits ? .skip : nil) {
           finish()
         } label: {
           hasUnsentEdits
@@ -445,13 +445,14 @@ private struct EssayContent: View {
   }
 
   /// A whole answer is an hour's work, so its rewrite waits for another day (the answer's own page
-  /// offers it) unless there was too little to grade. Edits this device still holds keep the bar
-  /// that brings them back.
+  /// offers it) unless it got no grade to learn from: too short, or zeroed. Edits this device still
+  /// holds keep the bar that brings them back.
   private func onlyContinues(from answer: WritingAnswer) -> Bool {
     guard !hasUnsentEdits else { return false }
 
     let step = WritingNextStep(grade: answer.grade, text: answer.text)
-    return step == .done || (essay.writing.unit == .answer && step != .short)
+    return [.done, .corrections].contains(step)
+      || (essay.writing.unit == .answer && !step.isUngraded)
   }
 
   private var todayButton: some View {

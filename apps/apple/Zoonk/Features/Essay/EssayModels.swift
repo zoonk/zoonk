@@ -243,12 +243,14 @@ struct WritingResult: Hashable, Decodable, Sendable {
   }
 }
 
-/// The one thing to work on next. "Nothing left" only when every criterion is complete and every
-/// line is read; a zeroed answer's step is the rule it broke; text past the limit is the step when
-/// nothing else is. A quote is kept only when it's in the text, where it's underlined. Older saved
+/// The one thing to work on next. "Nothing left" only when every criterion is complete, every line
+/// is read and there's nothing to correct; a zeroed answer's step is the rule it broke; text past the
+/// limit is the step when nothing else is. A quote is kept only when it's in the text, where it's underlined. Older saved
 /// answers have no `kind` or `title`, so the same rules read them (main's `getNextStep`).
 enum WritingNextStep: Equatable {
   case done
+  /// Every criterion complete: only the language errors cost points.
+  case corrections
   case limit
   case short
   case zero(text: String, zeroKind: WritingResult.ZeroKind?, example: String?)
@@ -271,13 +273,21 @@ enum WritingNextStep: Equatable {
         quote: step.quote.flatMap { text.contains($0) ? $0 : nil },
         example: step.example)
     } else if grade.isComplete {
-      self = .done
+      self = grade.errors.isEmpty ? .done : .corrections
     } else {
       // Graded before the grader always named one: the first criterion still short of complete.
       let criterion = grade.criteria.first { $0.level != .complete }
       self = .criterion(
         id: criterion?.id, title: criterion?.name, text: criterion?.comment ?? "", quote: nil,
         example: nil)
+    }
+  }
+
+  /// Too short or zeroed: no grade to learn from.
+  var isUngraded: Bool {
+    switch self {
+    case .short, .zero: true
+    case .done, .corrections, .limit, .criterion: false
     }
   }
 

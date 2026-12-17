@@ -193,12 +193,22 @@ final class WritingResultDecodingTests: XCTestCase {
       .zero(text: "Name at least two powers.", zeroKind: .offTopic, example: nil))
   }
 
-  func testNothingLeftOnlyWhenEveryCriterionIsCompleteAndEveryLineIsRead() throws {
+  func testNothingLeftOnlyWhenEveryCriterionIsCompleteEveryLineIsReadAndNothingIsToCorrect() throws
+  {
     let complete = WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")
       .replacingOccurrences(of: #""strong""#, with: #""complete""#)
+    let error = #"[{"correction":"branches","kind":"agreement","quote":"branch","start":0}]"#
 
     XCTAssertEqual(
       WritingNextStep(grade: try decode(WritingResult.self, complete), text: ""), .done)
+    XCTAssertEqual(
+      WritingNextStep(
+        grade: try decode(
+          WritingResult.self,
+          WritingLinesTests.levels(ignoredFrom: nil, errors: error)
+            .replacingOccurrences(of: #""strong""#, with: #""complete""#)),
+        text: "branch"),
+      .corrections)
     XCTAssertEqual(
       WritingNextStep(
         grade: try decode(

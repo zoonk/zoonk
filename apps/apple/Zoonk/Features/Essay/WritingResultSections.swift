@@ -22,11 +22,16 @@ struct WritingResultSections: View {
     }
 
     WritingProgressSection(grade: grade)
-    if step != .done || grade.errors.isEmpty {
+    // When only corrections cost points, they're the next step: they come before the criteria.
+    if step == .corrections {
+      WritingCorrectionsSection(errors: grade.errors)
+    } else {
       WritingNextStepSection(step: step, lines: prompt.lines)
     }
     WritingCriteriaSection(grade: grade, step: step)
-    WritingCorrectionsSection(errors: grade.errors)
+    if step != .corrections {
+      WritingCorrectionsSection(errors: grade.errors)
+    }
     WritingClosingSection(
       grade: grade, prompt: prompt, text: text, question: question, goalId: goalId,
       isFresh: isFresh, opened: $opened)
@@ -146,7 +151,9 @@ private struct WritingPointsSection: View {
       if grade.zeroReason == nil, points.deduction.high > 0 {
         scoreRow(
           Text("Content", tableName: "Essay"),
-          value: WritingLabels.range(points.content, decimals: points.decimals))
+          value: WritingLabels.range(points.content, decimals: points.decimals)
+        )
+        .listRowSeparator(.hidden, edges: .top)
         scoreRow(
           Text("Language errors", tableName: "Essay"),
           value: WritingLabels.deduction(points.deduction))
@@ -242,7 +249,7 @@ private struct WritingNextStepSection: View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
         switch step {
-        case .done:
+        case .done, .corrections:
           PageHeader(
             LocalizedStringResource(
               "Nothing left to work on", table: "Essay", comment: "Full marks"),

@@ -71,7 +71,11 @@ struct WritingAnswerScreen: View {
     .questionOptions(.written(itemId: answer.itemId, screen: .result))
 
     return Group {
-      if let blockId = answer.blockId {
+      // An answer with nothing left to work on has nothing to rewrite, unless edits wait for it.
+      if let blockId = answer.blockId,
+        WritingNextStep(grade: answer.grade, text: answer.text) != .done
+          || KeptWriting.edits(after: answer) != nil
+      {
         result.bottomBar(note: note) { action(answer, blockId: blockId) }
       } else {
         result
