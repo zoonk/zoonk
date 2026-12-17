@@ -184,7 +184,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         let range: WritingRange?
         let taskKey: String
         let title: String
-        let unit: WritingPrompt.Unit?
         let versions: Int
 
         var id: String { attemptId }

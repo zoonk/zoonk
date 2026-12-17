@@ -20,7 +20,7 @@ final class WrittenStandingRenderTests: XCTestCase {
   private static let prompt = """
     {"charactersPerLine":87,"keySource":"notice","lines":30,"maxCharactersPerLine":160,\
     "minimumWords":30,"points":100,"taskKey":"q1","title":"Internal and external control",\
-    "unit":"answer","criteria":[{"id":"c1","name":"Argument","points":40},\
+    "criteria":[{"id":"c1","name":"Argument","points":40},\
     {"id":"c2","name":"Cohesion","points":30},{"id":"c3","name":"Language","points":30}]}
     """
 

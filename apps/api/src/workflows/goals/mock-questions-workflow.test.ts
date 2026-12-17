@@ -231,15 +231,7 @@ describe(mockSupplyWorkflow, () => {
       async ({ failure, outcome }) => {
         const sent = recordFailureReports();
 
-        const writing = [
-          {
-            count: 1,
-            goalId: GOAL_ID,
-            taskKey: "policy",
-            unit: "answer" as const,
-            userId: "learner",
-          },
-        ];
+        const writing = [{ count: 1, goalId: GOAL_ID, taskKey: "policy", userId: "learner" }];
 
         const waited = paper(DAY_1, { later: false, writes: [], writing });
         plan([waited], failure ? [waited] : []);

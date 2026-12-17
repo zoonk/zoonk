@@ -764,7 +764,7 @@ private actor MockTransport: ClientTransport {
       [{"area":null,"context":null,"grade":null,"grading":true,"itemId":"\(itemIds[0])",
         "question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":false,
         "writing":{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,
-        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport","unit":"answer",
+        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport",
         "criteria":[{"id":"c1","name":"Argument","points":null}]}}]
       """
       : "[]"

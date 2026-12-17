@@ -128,7 +128,6 @@ function oabQuestion(cases: WritingCase[]): SourceQuestion {
     writerInput: {
       board: "FGV",
       choices: [{ group: "Área de opção da prova prático-profissional", subject }],
-      drillSkillId: null,
       exam: OAB_EXAMS[exam] ?? exam,
       language: "pt",
       skills: [SKILL],
@@ -146,7 +145,6 @@ function oabQuestion(cases: WritingCase[]): SourceQuestion {
         section: "Prova prático-profissional",
         session: null,
       },
-      unit: "answer",
       usedTitles: [],
     },
   };
@@ -189,7 +187,6 @@ function cacdQuestion(cases: WritingCase[]): SourceQuestion {
     writerInput: {
       board: "Cebraspe",
       choices: [],
-      drillSkillId: null,
       exam: `Concurso de Admissão à Carreira de Diplomata (CACD) ${year}, Segunda Fase`,
       language: "pt",
       skills: [SKILL],
@@ -206,7 +203,6 @@ function cacdQuestion(cases: WritingCase[]): SourceQuestion {
         section: `Prova escrita de ${subject}`,
         session: null,
       },
-      unit: "answer",
       usedTitles: [],
     },
   };

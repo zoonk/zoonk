@@ -108,7 +108,7 @@ function getWritingFields({
   payload: ReturnType<typeof readBlockPayload>;
   savedWritingTasks?: ReadonlyMap<string, BlockView["writingTask"] | null>;
   writingTasks?: ReturnType<typeof indexWritingTasks>;
-}): Pick<BlockView, "hasWritingDraft" | "writingAvailability" | "writingTask" | "writingUnit"> {
+}): Pick<BlockView, "hasWritingDraft" | "writingAvailability" | "writingTask"> {
   const { writing } = payload;
 
   if (!writing) {
@@ -132,7 +132,6 @@ function getWritingFields({
     hasWritingDraft,
     ...(writingTask && { writingTask }),
     writingAvailability: { status: continuing ? "continue" : "available" },
-    writingUnit: writing.unit,
   };
 }
 

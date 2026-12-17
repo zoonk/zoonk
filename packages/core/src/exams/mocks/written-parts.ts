@@ -40,7 +40,7 @@ export function getDayWrittenParts({
 
 export function listWrittenRequests(input: Parameters<typeof getDayWrittenParts>[0]) {
   return getDayWrittenParts(input).flatMap((part) =>
-    part.tasks.map((task) => ({ count: task.count, taskKey: task.key, unit: "answer" as const })),
+    part.tasks.map((task) => ({ count: task.count, taskKey: task.key })),
   );
 }
 
