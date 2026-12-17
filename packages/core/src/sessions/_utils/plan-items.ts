@@ -2,6 +2,7 @@ import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
+import { oweFirstSetLessons } from "../../follow-ups/owe-goal-lessons";
 import { trackLessonCanDos } from "../../language/units/can-do-events";
 import { skipSettledLessonBlocks } from "./skip-tested-out-blocks";
 
@@ -70,6 +71,8 @@ export async function completeLessonPlanItems(
   }
 
   const certificateCodes = await awardPlanCertificates(tx, checked);
+
+  await oweFirstSetLessons(tx, { planIds: [...new Set(checked.map((item) => item.planId))] });
 
   const languageGoals = await tx.goal.findMany({
     select: { id: true },

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
+import { oweFirstSetLessons } from "../follow-ups/owe-goal-lessons";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
 import { unpinnedCourseSourceId } from "../goals/course-start-details";
 import { type GoalRebuildFollowUp } from "../goals/goal-rebuild-follow-up";
@@ -256,7 +257,13 @@ export async function createGoalPath({
 
   if (built.status === "created" && built.isFirst && (await hasEarlierFinish(goalId))) {
     // Saving marks lessons finished before the plan existed; the path then goes on with their chapter.
-    await refreshGoalPath({ goalId });
+    await refreshGoalPath({
+      extraWrites: async (tx) => {
+        const plan = await tx.plan.findUniqueOrThrow({ select: { id: true }, where: { goalId } });
+        await oweFirstSetLessons(tx, { planIds: [plan.id] });
+      },
+      goalId,
+    });
   }
 
   if (built.status === "created" && built.isFirst) {

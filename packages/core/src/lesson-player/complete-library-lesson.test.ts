@@ -934,6 +934,32 @@ describe(completeLibraryLesson, () => {
     ).resolves.toMatchObject({ completedAt: expect.any(Date), status: "done" });
   });
 
+  it("asks for a goal's next lessons when its lesson 1 ends before any set opened", async () => {
+    const setup = await setupPlayableLesson({ steps: ["explanation"] });
+    const goal = await goalFixture({ timezone: TIME_ZONE, userId: setup.user.id });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      items: [{ lessonId: setup.lesson.id, skillId: setup.skill.id }],
+    });
+
+    await finishStaticLesson(setup.lesson.id);
+
+    const [asked, owed] = await Promise.all([
+      prisma.plan.findUniqueOrThrow({ select: { lessonsAskedAt: true }, where: { id: plan.id } }),
+      prisma.followUp.findMany({
+        select: { input: true },
+        where: { kind: "prepareGoalLessons", userId: setup.user.id },
+      }),
+    ]);
+
+    expect(asked.lessonsAskedAt).toBeInstanceOf(Date);
+
+    expect(owed).toStrictEqual([
+      { input: { goalId: goal.id, lessonsAskedAt: asked.lessonsAskedAt?.getTime() } },
+    ]);
+  });
+
   it.each(["active", "paused"] as const)(
     "finishes a quick explanation with its lesson and moves the tabs to the %s plan",
     async (status) => {
