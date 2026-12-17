@@ -31,7 +31,7 @@ test.describe("Example challenge", () => {
       await answerWrong(page, number);
     }
 
-    await expect(page.getByRole("heading", { name: "Not this time" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The Trickster won this one" })).toBeVisible();
     await expect(page.getByText("You beat the Trickster!")).toHaveCount(0);
   });
 });

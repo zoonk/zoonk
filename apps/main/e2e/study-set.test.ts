@@ -4,6 +4,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
+import { waitForFullPrefetch } from "./full-prefetch";
 import { type StreamEvent, followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import {
@@ -27,12 +28,14 @@ test.describe("A block of lessons", () => {
   }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
+    const prefetched = waitForFullPrefetch(page, `/learn/${lesson.id}`);
     await page.goto("/today");
 
     await expect(stageHeading(page, 0)).toBeVisible();
 
+    // React marks the link before the screen's Enter shortcut is listening.
+    await prefetched;
     const started = waitForLessonStart(page, lesson.id);
-    await expectHydrated(findTodayStart(page));
     await page.keyboard.press("Enter");
 
     await expect(page.getByText(LESSON_QUESTION)).toBeVisible();
@@ -60,9 +63,12 @@ test.describe("A block of lessons", () => {
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await playStudyLesson(page);
     await goOnTo(page, "Percentages");
-    await page.reload();
+    const practice = page.getByRole("button", { name: "More options for Practice" });
 
-    await page.getByRole("button", { name: "More options for Practice" }).click();
+    await expect(practice).toBeVisible();
+
+    await page.reload();
+    await practice.click();
     await page.getByRole("menuitem", { name: "Skip this practice" }).click();
 
     await expect(storyTitle(page, "Percentages")).toBeVisible();
