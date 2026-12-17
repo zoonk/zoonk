@@ -337,7 +337,7 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
 
   await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
 
-  await page.getByRole("link", { name: "View test" }).click();
+  await page.getByRole("link", { exact: true, name: "Start" }).click();
   const upNext = page.locator('[data-slot="next-stop"]');
 
   await expect(upNext).toContainText("Mock exam");
@@ -349,7 +349,7 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
   await page.goto("/today");
 
   await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View test" })).toBeHidden();
+  await expect(page.getByRole("link", { name: /^Mock exam\b/u })).toBeHidden();
 
   const tomorrow = new Date(Date.now() + MS_PER_DAY).toISOString().slice(0, "YYYY-MM-DD".length);
 
