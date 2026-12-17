@@ -7,6 +7,7 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
 const STILLS = join(MAIN, "public/marketing/stills");
@@ -105,7 +106,9 @@ export async function openScreen({
   });
 
   const page = await context.newPage();
-  await page.goto(`${base}/${locale}/demo/${screen}`, { waitUntil: "networkidle" });
+  const network = watchNetwork(page);
+  await page.goto(`${base}/${locale}/demo/${screen}`);
+  await waitForNetworkIdle(page, network);
 
   // Next's development badge, should the script run against `pnpm dev`.
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });

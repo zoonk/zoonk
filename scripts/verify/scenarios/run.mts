@@ -10,6 +10,7 @@ import { readAlignment, webCapture } from "../alignment-probe.mts";
 import { alignmentLines, summaryLine } from "../alignment-summary.mts";
 import { WEB_TABLE } from "../alignment-table.mts";
 import { evaluateFile } from "../alignment.mts";
+import { waitForNetworkIdle, watchNetwork } from "../network-quiet.mts";
 import { installPageHelpers } from "../page-helpers.mts";
 import { launchCaptureBrowser, screenshot } from "../screenshot.mts";
 import { signIn } from "../sign-in.mts";
@@ -187,7 +188,9 @@ async function capture(
 
     await installFailure({ failure: scenario.failure, page });
 
-    await page.goto(path, { waitUntil: "networkidle" });
+    const network = watchNetwork(page);
+    await page.goto(path);
+    await waitForNetworkIdle(page, network);
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
     const failure = await takeSteps({ page, steps: scenario.reach ?? [] });

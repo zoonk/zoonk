@@ -10,6 +10,7 @@ import {
   recordNextClick,
   takeRecordedClick,
 } from "./keys-probe.mts";
+import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 
 /**
  * The measured checkout's own keys (`packages/ui/src/lib/shortcuts.ts`), so the walk presses what
@@ -239,10 +240,12 @@ async function pressGroups(page: Page) {
  * keycap's key) with every click swallowed and a changed address loaded again, so nothing acts.
  */
 export async function pressKeys(page: Page, url: string, shortcuts: Shortcuts): Promise<Finding[]> {
+  const network = watchNetwork(page);
+
   async function back() {
     if (page.url() !== url) {
       await page.goto(url);
-      await page.waitForLoadState("networkidle").catch(() => null);
+      await waitForNetworkIdle(page, network);
       await page.evaluate(readHooks);
     }
   }
@@ -258,7 +261,7 @@ export async function pressKeys(page: Page, url: string, shortcuts: Shortcuts): 
 
   if (groups.length > 0) {
     await page.goto(url);
-    await page.waitForLoadState("networkidle").catch(() => null);
+    await waitForNetworkIdle(page, network);
     await page.evaluate(readHooks);
   } else {
     await back();
