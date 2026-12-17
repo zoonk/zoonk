@@ -106,7 +106,7 @@ final class ResultStepsPictures: XCTestCase {
       let dependencies = AppDependencies.hosted(transport: MockResultTransport(settling: settling))
       let run = MockRun(
         store: dependencies.examStore, blockId: MockResultTransport.blockId,
-        defaults: try XCTUnwrap(UserDefaults(suiteName: "result-steps-pictures")))
+        defaults: ownDefaults())
       await run.mock.load()
       let view = try XCTUnwrap(run.view)
       for size in Size.allCases {

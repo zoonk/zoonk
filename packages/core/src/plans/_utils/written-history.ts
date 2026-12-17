@@ -39,7 +39,7 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
   }
 
   return history.toReversed().map(({ first, versions }) => {
-    const { lines, taskKey, title, unit } = first.prompt;
+    const { lines, taskKey, title } = first.prompt;
     const latest = [...versions.values()].at(-1);
 
     return {
@@ -51,7 +51,6 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
       lines,
       taskKey,
       title,
-      unit,
       versions: versions.size,
     };
   });

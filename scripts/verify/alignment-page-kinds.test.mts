@@ -110,13 +110,35 @@ describe("what a web capture says the page is", () => {
     return { marketing: marketing ?? false, specimen: specimen ?? false };
   };
 
-  it("marks the landing, the catalog, pricing and the blog as marketing, and an app screen not", () => {
+  const drawn = (app: string, path: string, publicPage?: boolean) =>
+    webCapture({
+      app,
+      page: { ...page, ...(publicPage ? { publicPage } : {}) },
+      path,
+      scheme: "light",
+      viewport: "phone",
+    }).publicPage ?? false;
+
+  it("distinguishes marketing pages from app screens", () => {
     assert.deepEqual(kind("main", "/"), { marketing: true, specimen: false });
+
+    assert.deepEqual(kind("main", "/pl/features/conversation-practice"), {
+      marketing: true,
+      specimen: false,
+    });
+
+    assert.deepEqual(kind("main", "/solutions/exam-prep"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/pt/courses/law"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/pricing"), { marketing: true, specimen: false });
     assert.deepEqual(kind("blog", "/2026/zoonk-2"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/today"), { marketing: false, specimen: false });
     assert.deepEqual(kind("admin", "/"), { marketing: false, specimen: false });
+  });
+
+  it("says a page is public by what Main drew, so the catalog's missing page is an app screen", () => {
+    assert.equal(drawn("main", "/pt/courses/no-such-category"), false);
+    assert.equal(drawn("main", "/de/features", true), true);
+    assert.equal(drawn("blog", "/2026/zoonk-2"), true);
   });
 
   it("marks the design site's pages as a specimen gallery, and the playground's lesson preview not", () => {

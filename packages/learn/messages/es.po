@@ -2417,12 +2417,6 @@ msgctxt "VJA_YD"
 msgid "Start this course"
 msgstr "Empezar este curso"
 
-#: src/certificates/certificate-meaning.tsx
-#: src/onboarding/free-start-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Empieza gratis, sin necesidad de una cuenta."
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -9389,6 +9383,11 @@ msgctxt "l5pR0E"
 msgid "{exam, select, abitur {Pass the Abitur} bac {Pass the bac} enem {Pass the ENEM} exani {Pass the EXANI-II} kyotsu {Do well on the Common Test} matura {Pass the matura} maturita {Pass the maturità} suneung {Do well on the CSAT} yks {Do well on the YKS} other {Pass the SAT}}"
 msgstr "{exam, select, abitur {Aprobar el Abitur} bac {Aprobar el bac} enem {Aprobar el ENEM} exani {Aprobar el EXANI-II} kyotsu {Sacar un buen puntaje en el Common Test} matura {Aprobar la matura} maturita {Aprobar la maturità} suneung {Sacar un buen puntaje en el CSAT} yks {Sacar un buen puntaje en el YKS} other {Aprobar el SAT}}"
 
+#: src/onboarding/free-start-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Empieza gratis, sin necesidad de una cuenta."
+
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"
 msgid "No more new goals today"
@@ -13370,12 +13369,6 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "A esta respuesta le sobran {count} caracteres. Acórtala para guardarla y calificarla."
 
-#. A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.
-#: src/writing/writing-header.ts
-msgctxt "k2IfPK"
-msgid "Short writing exercise"
-msgstr "Ejercicio breve de redacción"
-
 #. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
 #: src/writing/writing-header.ts
 msgctxt "Ys6nu8"
@@ -13395,7 +13388,6 @@ msgid "Write the question"
 msgstr "Responder la pregunta"
 
 #: src/writing/writing-header.ts
-#: src/writing/writing-start.tsx
 msgctxt "Jo0iJd"
 msgid "Writing practice"
 msgstr "Práctica de redacción"
@@ -13609,21 +13601,6 @@ msgid "This question is no longer on your exam"
 msgstr "Esta pregunta ya no está en tu examen"
 
 #: src/writing/writing-start.tsx
-msgctxt "9ScfUD"
-msgid "A short exercise on what you just learned. It opens here when it’s ready."
-msgstr "Un ejercicio breve sobre lo que acabas de aprender. Aparecerá aquí cuando esté listo."
-
-#: src/writing/writing-start.tsx
-msgctxt "P2iN4r"
-msgid "We couldn’t write your exercise"
-msgstr "No pudimos preparar tu ejercicio"
-
-#: src/writing/writing-start.tsx
-msgctxt "CzL4pW"
-msgid "Writing your exercise…"
-msgstr "Preparando tu ejercicio…"
-
-#: src/writing/writing-start.tsx
 msgctxt "B2rCCp"
 msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "Una pregunta nueva, similar a las de tu examen. Aparecerá aquí cuando esté lista."
@@ -13637,11 +13614,6 @@ msgstr "No pudimos preparar tu pregunta"
 msgctxt "xj8ORz"
 msgid "Writing your question…"
 msgstr "Preparando tu pregunta…"
-
-#: src/writing/writing-start.tsx
-msgctxt "lECQ5R"
-msgid "With one, we write your exercise and grade what you write."
-msgstr "Con una cuenta, preparamos tu ejercicio y calificamos lo que escribes."
 
 #: src/writing/writing-start.tsx
 msgctxt "KyaG5d"

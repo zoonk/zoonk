@@ -40,7 +40,7 @@ import {
   summarizePrefetches,
 } from "./requests.mts";
 import { readRoleFacts, roleFindings } from "./role-checks.mts";
-import { readCpuMs } from "./server-process.mts";
+import { measureServerCpu } from "./server-cpu.mts";
 import { type WalkCoverage } from "./states.mts";
 import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS } from "./tap.mts";
 import { type Scheme, type ViewportName } from "./viewports.mts";
@@ -107,8 +107,8 @@ export function slug(path: string): string {
 }
 
 /**
- * An unmeasured load first, so the measured one's server CPU is the page's steady cost rather than
- * the first request's compiling and cache filling.
+ * An unmeasured load first, so the measured ones time the page's steady cost rather than the first
+ * request's compiling and cache filling.
  */
 export async function warmUp(target: Target, path: string) {
   const context = await target.browser.newContext({ storageState: target.storageState });
@@ -177,14 +177,12 @@ export async function measureLoad(
   const screencast = await recordScreencast(cdp);
 
   try {
-    const cpuBefore = target.serverPid ? readCpuMs(target.serverPid) : null;
     const workBefore = await readMainThreadMs(cdp);
     const from = Date.now();
     const url = new URL(path, target.baseUrl).toString();
     const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
     await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     const settled = await waitForQuiet(page, traffic);
-    const cpuAfter = target.serverPid ? readCpuMs(target.serverPid) : null;
     const window = { from, to: Date.now() };
     const mainThreadMs = (await readMainThreadMs(cdp)) - workBefore;
     await screencast.stop();
@@ -206,6 +204,21 @@ export async function measureLoad(
     });
 
     const appearances = await checkSchemes(page, { name, schemes });
+    const html = (await response?.text().catch(() => "")) ?? "";
+
+    // Read before the tab closes, so what it still polls reaches neither this report nor the
+    // server while its CPU is read.
+    const seen = {
+      console: [...traffic.console],
+      pageErrors: [...traffic.pageErrors],
+      requests: traffic.requests.map((request) => ({ ...request })),
+    };
+
+    await page.close();
+
+    const serverCpuMs = target.serverPid
+      ? await measureServerCpu({ context, serverPid: target.serverPid, url })
+      : null;
 
     const widths = await readWidths(target.browser, {
       app: target.app,
@@ -234,13 +247,13 @@ export async function measureLoad(
     const measurement: LoadMeasurement = {
       ...measured,
       accessibility: appearances.accessibility,
-      console: traffic.console,
+      console: seen.console,
       lastPaintMs: paints.at(-1) ?? null,
-      pageErrors: traffic.pageErrors,
+      pageErrors: seen.pageErrors,
       regularContrast: appearances.regularContrast,
-      requests: traffic.requests,
-      rscBytes: inlineRscCharacters((await response?.text().catch(() => "")) ?? ""),
-      serverCpuMs: cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore,
+      requests: seen.requests,
+      rscBytes: inlineRscCharacters(html),
+      serverCpuMs,
       settled,
       ttfbMs: responseStart >= 0 ? responseStart : null,
     };

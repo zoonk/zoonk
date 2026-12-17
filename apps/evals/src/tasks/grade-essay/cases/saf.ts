@@ -83,7 +83,6 @@ export const SAF_KEY_SOURCES = [
     question,
     writerInput: {
       choices: [],
-      drillSkillId: null,
       exam: "Kurzantworten zum deutschen Sozialrecht (Rechtsstand der zum Fall gehörenden Unterlagen)",
       language: "de",
       skills: assessedSkillIds.map((skillId) => ({
@@ -103,7 +102,6 @@ export const SAF_KEY_SOURCES = [
         section: "Kurzfragen",
         session: null,
       },
-      unit: "answer" as const,
       usedTitles: [],
     },
   };

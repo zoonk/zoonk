@@ -64,9 +64,13 @@ final class EssayWriter {
   @ObservationIgnored private var saving: Task<Bool, Never>?
   @ObservationIgnored private let store: ExamStore
   @ObservationIgnored private let blockId: String
+  @ObservationIgnored private let defaults: UserDefaults
 
-  init(store: ExamStore, view: EssayView, admissionId: String?) {
+  init(
+    store: ExamStore, view: EssayView, admissionId: String?, defaults: UserDefaults = .standard
+  ) {
     self.store = store
+    self.defaults = defaults
     blockId = view.blockId
     essay = store.essay(blockId: view.blockId)
     answers = view.drafts
@@ -76,7 +80,7 @@ final class EssayWriter {
     savedText = view.draft?.text ?? ""
     var text = view.draft?.text ?? ""
 
-    let kept = KeptWriting.read(view.blockId)
+    let kept = KeptWriting.read(view.blockId, in: defaults)
     switch KeptWriting.recover(
       kept, saved: view.draft, admissionId: admissionId,
       graded: view.drafts.first?.text)
@@ -260,7 +264,7 @@ final class EssayWriter {
     let next = KeptWriting.Kept(
       admissionId: admissionId, base: revision, text: text, sending: sending, version: UUID())
     if typed {
-      KeptWriting.keep(next, blockId: blockId)
+      KeptWriting.keep(next, blockId: blockId, in: defaults)
       keptByEditor = next
     } else {
       replaceKept(next)
@@ -268,11 +272,11 @@ final class EssayWriter {
   }
 
   private func replaceKept(_ next: KeptWriting.Kept?) {
-    guard KeptWriting.read(blockId) == keptByEditor else { return }
+    guard KeptWriting.read(blockId, in: defaults) == keptByEditor else { return }
     if let next {
-      KeptWriting.keep(next, blockId: blockId)
+      KeptWriting.keep(next, blockId: blockId, in: defaults)
     } else {
-      KeptWriting.clear(blockId)
+      KeptWriting.clear(blockId, in: defaults)
     }
     keptByEditor = next
   }
@@ -445,18 +449,18 @@ enum KeptWriting {
 
   private static func key(_ blockId: String) -> String { "writing.\(blockId)" }
 
-  static func read(_ blockId: String) -> Kept? {
-    UserDefaults.standard.data(forKey: key(blockId)).flatMap {
+  static func read(_ blockId: String, in defaults: UserDefaults) -> Kept? {
+    defaults.data(forKey: key(blockId)).flatMap {
       try? JSONDecoder().decode(Kept.self, from: $0)
     }
   }
 
-  static func keep(_ kept: Kept, blockId: String) {
-    UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: key(blockId))
+  static func keep(_ kept: Kept, blockId: String, in defaults: UserDefaults) {
+    defaults.set(try? JSONEncoder().encode(kept), forKey: key(blockId))
   }
 
-  static func clear(_ blockId: String) {
-    UserDefaults.standard.removeObject(forKey: key(blockId))
+  static func clear(_ blockId: String, in defaults: UserDefaults) {
+    defaults.removeObject(forKey: key(blockId))
   }
 
   /// An edit belongs to the admission it was typed under: one from another (a rewrite since, or

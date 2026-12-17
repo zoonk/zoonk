@@ -26339,7 +26339,7 @@
             }
           },
           "409": {
-            "description": "The writing block or rewrite is unavailable. The error includes the writing unit in `details.unit`.",
+            "description": "The writing block or rewrite is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -30530,13 +30530,6 @@
             "type": "string",
             "minLength": 1
           },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer"
-            ]
-          },
           "part": {
             "description": "The written test this task belongs to, when known",
             "nullable": true,
@@ -30588,7 +30581,6 @@
           "points",
           "taskKey",
           "title",
-          "unit",
           "charactersPerLine",
           "maxCharactersPerLine"
         ]
@@ -38669,15 +38661,6 @@
               "__unknown_api_value__"
             ],
             "description": "A run that stopped without ending (no progress for 30 minutes, as after a crash) reads `failed`: start the work again, and the new run takes its place."
-          },
-          "unit": {
-            "description": "The unit a writing prompt generation prepares",
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -48794,15 +48777,6 @@
                 "$ref": "#/components/schemas/WritingTask"
               }
             ]
-          },
-          "writingUnit": {
-            "description": "The size of this writing block, when it is a writing drill or a whole answer",
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -52500,14 +52474,6 @@
                       },
                       "title": {
                         "type": "string"
-                      },
-                      "unit": {
-                        "type": "string",
-                        "enum": [
-                          "drill",
-                          "answer",
-                          "__unknown_api_value__"
-                        ]
                       },
                       "versions": {
                         "type": "integer",
@@ -62862,14 +62828,6 @@
             "type": "string",
             "minLength": 1
           },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
-          },
           "part": {
             "description": "The written test this task belongs to, when known",
             "nullable": true,
@@ -62921,7 +62879,6 @@
           "points",
           "taskKey",
           "title",
-          "unit",
           "charactersPerLine",
           "maxCharactersPerLine"
         ]
@@ -92849,14 +92806,6 @@
             "enum": [
               "writing"
             ]
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -92926,14 +92875,6 @@
                 "maximum": 9007199254740991,
                 "description": "The number of questions in the written test, counting repeats"
               },
-              "unit": {
-                "type": "string",
-                "enum": [
-                  "drill",
-                  "answer",
-                  "__unknown_api_value__"
-                ]
-              },
               "writingTask": {
                 "allOf": [
                   {
@@ -92947,16 +92888,7 @@
               "lines",
               "minutes",
               "points",
-              "taskKey",
-              "unit"
-            ]
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
+              "taskKey"
             ]
           }
         },

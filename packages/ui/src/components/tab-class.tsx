@@ -25,8 +25,10 @@ export const TAB_ROW_COUNT_CLASS =
   "text-muted-foreground ml-auto pl-3 font-mono text-xs tabular-nums";
 
 /**
- * A row of tabs that scrolls sideways: a tab's fill starts 10 px before its label, so the row
- * starts that much early and the labels start on the column, and on a phone it runs to the screen's edges.
+ * A row of tabs that scrolls sideways: a tab's fill starts `bleed` before its label, so the row
+ * starts that much early and the labels start on the column, and on a phone it runs to the screen's
+ * edges. The bleed stays 10px at any text size while the gutter grows with it, so the row's inset
+ * is what's left of the gutter.
  */
 export const TAB_SCROLL_ROW_CLASS =
-  "-mx-4 [--scroll-inset:--spacing(1.5)] sm:-mx-2.5 sm:[--scroll-inset:0px]";
+  "-mx-4 [--scroll-inset:calc(--spacing(4)-var(--spacing-bleed))] sm:-mx-bleed sm:[--scroll-inset:0px]";

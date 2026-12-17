@@ -1,6 +1,7 @@
 import { TreeLines } from "@/components/marketing/tree-lines";
 import { CheckItem } from "@/components/public/check-mark";
 import { PageStartMark } from "@/components/public/page-start";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
 import { getAppLocale } from "@/i18n/locale";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
@@ -233,14 +234,13 @@ async function PlusPlate({
  * The two plans hanging from the goal box: the box is how to start free, and the hairlines end on
  * Free and Plus. Prices come from the billing provider; each reader sees their own next step.
  */
-export async function StudioPlans({
+export function StudioPlans({
   monthlyPrice,
   yearlyPrice,
 }: {
   monthlyPrice: PriceInfo | null;
   yearlyPrice: PriceInfo | null;
 }) {
-  const t = await getExtracted("marketing");
   const currency = (monthlyPrice ?? yearlyPrice)?.currency ?? null;
 
   return (
@@ -248,7 +248,7 @@ export async function StudioPlans({
       <div className="st-tree" style={TREE_STYLE}>
         <TreeLines active={null} count={2} />
         <p className="st-note st-tree-note" id="goal-note">
-          {t("Start free, no account needed.")}
+          <StartFreeNote />
         </p>
       </div>
 

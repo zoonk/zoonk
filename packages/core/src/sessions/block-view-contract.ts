@@ -186,9 +186,5 @@ export const studyBlockSchema = z
       }),
     writingAvailability: writingAvailabilitySchema.optional(),
     writingTask: writingTaskSchema.optional(),
-    writingUnit: z
-      .enum(["drill", "answer"])
-      .optional()
-      .describe("The size of this writing block, when it is a writing drill or a whole answer"),
   })
   .meta({ id: "StudyBlock" });

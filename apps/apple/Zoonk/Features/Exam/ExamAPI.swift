@@ -219,14 +219,14 @@ struct ExamAPI {
     }
   }
 
-  /// False when refused: its time ran out, or the answer is locked.
+  /// False when refused: its time ran out, the answer is locked, or it's one the server never takes.
   func saveAnswer(token: String, blockId: String, draft: MockDraft) async throws -> Bool {
     let body: Components.Schemas.MockAnswerInput = try PracticeJSON.recode(MockAnswerRequest(draft))
 
     return try await clients.perform(token: token, sendingNull: ["answer"]) { client in
       switch try await client.saveMockAnswer(path: .init(blockId: blockId), body: .json(body)) {
       case .noContent: return true
-      case .conflict, .unprocessableContent: return false
+      case .badRequest, .conflict, .unprocessableContent: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
@@ -468,14 +468,13 @@ struct WritingStartWire: Decodable {
   let runId: String?
   let status: String
   let task: WritingStart.Task?
-  let unit: WritingPrompt.Unit?
 
   static func recode(_ payload: some Encodable) throws -> WritingStart {
     let wire: Self = try PracticeJSON.recode(payload)
 
     switch (wire.status, wire.admissionId, wire.runId, wire.returnsOn) {
     case ("ready", let id?, _, _): return .ready(admissionId: id)
-    case ("writing", _, let run?, _): return .writing(generationId: run, unit: wire.unit)
+    case ("writing", _, let run?, _): return .writing(generationId: run)
     case ("limitReached", _, _, let day?): return .limitReached(returnsOn: day, task: wire.task)
     default: throw APIError.unavailable
     }
