@@ -141,7 +141,7 @@ internal fun ColumnScope.QuestionWaitLessons(
     SetupContent {
         WaitLessons(
             strip = { SetupStrip(wait, value.goalKind, value.run, arrives = wait.key != opened, onStartLesson = value.onStartLesson) },
-            subject = subject,
+            title = subject,
             lessons = lessons,
         ) {}
         if (wait is SetupWait.LessonReady) {

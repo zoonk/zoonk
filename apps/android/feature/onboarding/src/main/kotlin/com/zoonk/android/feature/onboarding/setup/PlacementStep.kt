@@ -150,7 +150,7 @@ internal fun ColumnScope.PlacementWaiting(
             }
         }
     SetupContent {
-        WaitLessons(strip, subject = null, lessons = LocalSetupWait.current.lessons) {
+        WaitLessons(strip, title = null, lessons = LocalSetupWait.current.lessons) {
             OnboardingHeading(title)
             if (!ready) {
                 if (run.status == GenerationRun.Status.Failed) strip() else GenerationWait(kind, run, onRetry, focusRetry = startFailed)

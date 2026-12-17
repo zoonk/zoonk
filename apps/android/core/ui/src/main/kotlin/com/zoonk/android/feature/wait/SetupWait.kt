@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.wait
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationFirstLesson
@@ -233,13 +230,14 @@ fun SetupStrip(
 }
 
 /**
- * Main's `WaitLessons`: the strip over "Try a lesson" and its rows. Where no lesson can be played meanwhile, the column
- * holds the wait's [own] progress instead. [subject] is what the learner waits for, where no other title says it.
+ * Main's `WaitLessons`: what the wait is for leads (the goal's name as the page's [title], then the strip), and the lessons
+ * to try sit under it as a side section, titled as on every other screen. Where none can be played meanwhile, the column
+ * holds the wait's [own] progress instead.
  */
 @Composable
 fun ColumnScope.WaitLessons(
     strip: @Composable () -> Unit,
-    subject: String?,
+    title: String?,
     lessons: TryLessons?,
     own: @Composable ColumnScope.() -> Unit,
 ) {
@@ -247,11 +245,9 @@ fun ColumnScope.WaitLessons(
         own()
         return
     }
+    title?.let { StepHeading(it) }
     strip()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        StepHeading(stringResource(R.string.wait_try_lesson), subject = subject)
-        SampleLessonRows(lessons.lessons, lessons.play, playing = lessons.playing)
-    }
+    SampleLessons(lessons.lessons, lessons.play, playing = lessons.playing)
 }
 
 private const val TICK_MILLIS = 1_000L

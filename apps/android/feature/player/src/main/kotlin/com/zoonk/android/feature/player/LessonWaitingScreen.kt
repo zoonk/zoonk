@@ -315,7 +315,7 @@ private fun ColumnScope.FirstLessonWait(
                 }
             }
         },
-        subject = null,
+        title = null,
         lessons = lessons,
     ) {}
 }
