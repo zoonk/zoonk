@@ -242,9 +242,11 @@ final class PastingTextView: UITextView {
   private(set) var isPasting = false
 
   private let fade = CAGradientLayer()
+  private var grownHeight: CGFloat = 0
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    keepCaretInViewAsItGrows()
     let above = contentOffset.y > 1
     let below = contentSize.height - bounds.maxY > 1
     guard bounds.height > 0, above || below else {
@@ -262,6 +264,18 @@ final class PastingTextView: UITextView {
     fade.locations = [0, NSNumber(value: edge), NSNumber(value: 1 - edge), 1]
     layer.mask = fade
     CATransaction.commit()
+  }
+
+  /// A field that grows instead of scrolling takes its new height a layout after the edit that
+  /// asked for it, while UIKit brought the caret into view with the old one: a new last line would
+  /// stay under the bar until the next keystroke.
+  private func keepCaretInViewAsItGrows() {
+    guard !isScrollEnabled else { return }
+    defer { grownHeight = bounds.height }
+    guard bounds.height > grownHeight, grownHeight > 0, isFirstResponder,
+      let caret = selectedTextRange?.end
+    else { return }
+    scrollRectToVisible(caretRect(for: caret), animated: false)
   }
 
   private static let edits: Set<Selector> = [
