@@ -27,7 +27,7 @@ export type QuestionWait = {
 const QuestionWaitContext = createContext<QuestionWait | null>(null);
 
 /** Tells the question's bar the learner started answering it: its own actions come back. */
-const QuestionTouchContext = createContext<() => void>(() => undefined);
+const QuestionTouchContext = createContext<(() => void) | null>(null);
 
 export function QuestionTouchProvider({
   children,
@@ -40,7 +40,8 @@ export function QuestionTouchProvider({
 }
 
 export function useQuestionTouch(): () => void {
-  return use(QuestionTouchContext);
+  const touch = use(QuestionTouchContext);
+  return () => touch?.();
 }
 
 /** What the wait shows now: a touch counts for the bar only while it still shows the same. */

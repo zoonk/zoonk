@@ -133,6 +133,20 @@ function LessonEnd({
   );
 }
 
+type PlanReveal = ComponentProps<typeof SeePlanAction>["reveal"];
+
+/**
+ * A plan ready by now is the reward itself, one press away from the story's last screen: only one
+ * still being built gets a screen of its own.
+ */
+function getPlanEnd(reveal: PlanReveal | null) {
+  return {
+    building: reveal && !reveal.planReady ? reveal : null,
+    lastAction: reveal ? <SeePlanLink reveal={reveal} /> : <NextLessonLink />,
+    secondAction: reveal ? null : <ChapterLink />,
+  };
+}
+
 /** A lesson's end outside the day's session: the wait until it's saved, then its story. */
 export function LessonCompletionMoment(props: LessonEndSlotProps) {
   const { completion, onRetry } = props;
@@ -179,9 +193,8 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
     />
   );
 
-  // A plan ready by now is the reward itself, one press away: only one still being built gets a screen.
-  const planBuilding = planReveal && !planReveal.planReady;
-  const hasEnd = Boolean(planBuilding || offer || details || slots.completionActions);
+  const plan = getPlanEnd(planReveal);
+  const hasEnd = Boolean(plan.building || offer || details || slots.completionActions);
 
   return (
     <Story
@@ -194,7 +207,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         hasEnd
           ? (story) => (
               <LessonEnd {...props} planReveal={planReveal} story={story}>
-                {planBuilding && <LessonCompletionPlan reveal={planReveal} />}
+                {plan.building && <LessonCompletionPlan reveal={plan.building} />}
                 {offer}
                 {details}
               </LessonEnd>
@@ -208,8 +221,8 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         testedOut: completion.testedOut,
       }}
       hosted
-      lastActions={planReveal ? <SeePlanLink reveal={planReveal} /> : <NextLessonLink />}
-      lastSecondAction={!planReveal && <ChapterLink />}
+      lastActions={plan.lastAction}
+      lastSecondAction={plan.secondAction}
       link={LinkComponent}
       live
       openingSound={false}

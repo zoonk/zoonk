@@ -99,10 +99,12 @@ test("lesson 1 getting ready behind a question keeps the answer picked, and answ
 
   // Made for the question's own buttons, so it doesn't open the lesson however late it lands.
   await start.evaluate(deliverTap, { afterMs: 500, tap });
+
   await expect(page).toHaveURL((url) => url.pathname === `/start/${goal.id}`);
 
   // Touching the question gives the bar back to it, with the answer still picked.
   await basics.click();
+
   await expect(basics).toBeChecked();
   await expect(start).toBeHidden();
 
