@@ -107,7 +107,7 @@ test.describe("Sending a goal", () => {
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
     await sendGoal(page, goal);
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
 
     const release = Promise.withResolvers<null>();
 
@@ -122,7 +122,7 @@ test.describe("Sending a goal", () => {
       },
     );
 
-    await page.getByRole("button", { name: /^Looks right/u }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page.getByRole("button", { name: /^Back\b/u })).toBeDisabled();
 
@@ -131,8 +131,8 @@ test.describe("Sending a goal", () => {
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     const first = page.url();
-    await page.getByRole("button", { name: /^Back to Here/u }).click();
-    await page.getByRole("button", { name: /^Looks right/u }).click();
+    await page.getByRole("button", { name: "Back to Quantum physics" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(first);
     await expect(prisma.goal.count({ where: { prompt: goal } })).resolves.toBe(1);
@@ -191,7 +191,7 @@ test.describe("Coming back", () => {
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Quantum physics" })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
 
@@ -207,7 +207,7 @@ test.describe("Coming back", () => {
     await offer.getByRole("link", { name: "Continue" }).click();
 
     await expect(page).toHaveURL(`/start?draft=${draft.id}`);
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
   });
 
   test("a goal that needs one more detail asks for it, and the answer is read with the goal", async ({
@@ -348,7 +348,6 @@ test.describe("Coming back", () => {
 
     release.resolve(null);
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
-    await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Juggling" })).toBeVisible();
   });
 });

@@ -7,6 +7,7 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { stopTest, testQuestion } from "./onboarding-fixtures";
@@ -316,7 +317,11 @@ test("a start that doesn't go through once the questions are written offers Try 
     writeQuestions: () => mapExamGoal({ examBlueprintId: goal.examBlueprintId, goalId: goal.id }),
   });
 
-  await expect.poll(refused, { timeout: NEXT_CHECK_TIMEOUT_MS }).toBe(true);
+  await pressArrived(page.getByRole("button", { exact: true, name: "Start" }), {
+    timeout: NEXT_CHECK_TIMEOUT_MS,
+  });
+
+  await expect.poll(refused).toBe(true);
 
   await expect(
     page.getByRole("alert").filter({ hasText: "Something went wrong on our side" }),

@@ -115,15 +115,21 @@ test.describe("A goal sent with the learner's material", () => {
 
     const material = page.getByText("Your material", { exact: true });
 
-    await expect(page.getByText("Cell cycle", { exact: true })).toBeVisible();
+    const edit = page.getByRole("button", { exact: true, name: "Edit" });
+
+    await expect(page.getByRole("heading", { level: 1, name: "Cell cycle" })).toBeVisible();
+
+    await edit.click();
+
     await expect(material).toBeVisible();
 
     await page.reload();
+    await edit.click();
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
     await expect(material).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
@@ -135,16 +141,19 @@ test.describe("A goal sent with the learner's material", () => {
     await expect(attached).toContainText(NOTES_TITLE);
 
     await send.click();
+    await edit.click();
 
     await expect(material).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(setup);
 
     await page.goBack();
 
-    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+    await edit.click();
+
     await expect(material).toBeVisible();
 
     const goal = await prisma.goal.findFirstOrThrow({

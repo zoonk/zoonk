@@ -480,30 +480,30 @@ test("Back reopens an answered question with the learner's answer, before and af
   await mapGoalSkills({ goalId: goal.id });
   await page.goto(`/start/${goal.id}`);
 
-  const back = page.getByRole("button", { name: "Back to What you want from it" });
-  const overview = page.getByRole("radio", { name: "Get an overview" });
-  const level = page.getByRole("heading", { name: "How much do you already know?" });
+  const back = page.getByRole("button", { name: "Back to Your level" });
+  const basics = page.getByRole("radio", { name: /^The basics/u });
+  const purpose = page.getByRole("heading", { name: "What do you want from it?" });
 
-  await overview.click();
+  await basics.click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(level).toBeVisible();
+  await expect(purpose).toBeVisible();
 
   await back.click();
 
-  await expect(overview).toBeChecked();
+  await expect(basics).toBeChecked();
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect
     .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
-    .toMatchObject({ details: { purpose: "overview" } });
+    .toMatchObject({ details: { level: "basic" } });
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(level).toBeVisible();
+  await expect(purpose).toBeVisible();
 
   await back.click();
 
-  await expect(overview).toBeChecked();
+  await expect(basics).toBeChecked();
 });

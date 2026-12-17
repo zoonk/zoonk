@@ -4,11 +4,11 @@ export type StreamEvent = {
   at?: number;
   entityId?: string;
   lessonId?: string;
+  lessonMinutes?: number;
   lessonTitle?: string;
   reason?: string;
   status: string;
   step: string;
-  warmUpId?: string;
 };
 
 export function reply(route: Route, response: Parameters<Route["fulfill"]>[0]) {

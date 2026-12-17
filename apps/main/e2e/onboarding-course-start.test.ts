@@ -152,14 +152,15 @@ test.describe("Starting a course from its page", () => {
 
     await expect(page).toHaveURL(/\/today$/u);
 
-    const resume = page.getByRole("link", { name: /^Continue\b/u });
-
-    await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
+    // The questions left never hold the plan back: Today shows it, with the way to answer them.
+    await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
     await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
 
-    await resume.click();
+    await page.getByRole("button", { name: "Tailor my plan" }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
+    await expect(page).toHaveURL(
+      (url) => url.pathname === `/start/${goalId}` && url.searchParams.get("tailor") === "true",
+    );
 
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 

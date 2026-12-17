@@ -1,0 +1,230 @@
+import { randomUUID } from "node:crypto";
+import { type Locator } from "@playwright/test";
+import { prisma } from "@zoonk/db";
+import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { pressArrived } from "./arrived-action";
+import { type Page, expect, test } from "./fixtures";
+import { type StreamEvent, followRun } from "./generation-run";
+import { ANSWERED, mapGoalSkills, planReveal } from "./onboarding-fixtures";
+import { openAs, playStudyLesson, pressThrough, storyOnward } from "./study-flow";
+import { createStudySet } from "./study-set";
+
+/** A wait asks the plan and lesson 1 every 3 s, and the run's stream reconnects about as often. */
+const NEXT_CHECK_TIMEOUT_MS = 15_000;
+
+const ALL_ANSWERED = [...ANSWERED, "placement"];
+
+/** A goal whose lesson 1 is being written by a run whose `events` the test adds to. */
+async function createWaitingGoal({
+  answered = [],
+  page,
+  userId,
+}: {
+  answered?: string[];
+  page: Page;
+  userId: string;
+}) {
+  const runId = `e2e-first-lesson-${randomUUID()}`;
+
+  const { lesson } = await playableLessonFixture({
+    lesson: { contentStatus: "running", title: "Why birds sing at dawn" },
+    steps: ["check"],
+  });
+
+  const goal = await goalFixture({
+    details: { answered },
+    generationRunId: runId,
+    openingLessonId: lesson.id,
+    planRevealedAt: null,
+    prompt: `learn birdsong ${randomUUID()}`,
+    title: "Learn birdsong",
+    userId,
+  });
+
+  // As creating the goal does: an empty plan its build replaces.
+  await prisma.plan.create({ data: { goalId: goal.id } });
+
+  const events: StreamEvent[] = [
+    { entityId: goal.id, status: "started", step: "understandGoal" },
+    {
+      lessonId: lesson.id,
+      lessonMinutes: lesson.estimatedMinutes,
+      lessonTitle: lesson.title,
+      status: "started",
+      step: "writeFirstLesson",
+    },
+  ];
+
+  await followRun({ events, page, runId });
+
+  const finishLesson = async () => {
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+
+    events.push({ lessonId: lesson.id, status: "completed", step: "firstLessonReady" });
+  };
+
+  return { events, finishLesson, goal, lesson };
+}
+
+/** Plays the lesson to the screen of its ending where `arrived` shows. */
+async function finishTo(page: Page, arrived: Locator) {
+  await playStudyLesson(page);
+
+  await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), arrived);
+}
+
+test("lesson 1 getting ready behind a question keeps the answer picked, and either way on works", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { finishLesson, goal, lesson } = await createWaitingGoal({
+    page,
+    userId: noProgressUser.id,
+  });
+
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(page.getByRole("button", { name: /^Writing lesson 1/u })).toBeVisible();
+
+  const basics = page.getByRole("radio", { name: /^The basics/u });
+  await basics.click();
+  await finishLesson();
+
+  const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
+
+  await expect(start).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+  await expect(basics).toBeChecked();
+
+  await pressArrived(page.getByRole("button", { name: "Answer first" }));
+
+  await expect(basics).toBeChecked();
+
+  // Pressed in the moments after "Answer first" left its place, Continue would count for nothing.
+  await expect(async () => {
+    await page.getByRole("button", { exact: true, name: "Continue" }).click({ timeout: 1000 });
+
+    await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
+
+  await page.getByRole("link", { name: lesson.title }).click();
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+test("lesson 1 can start while the rest of the plan has stopped", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, finishLesson, goal, lesson } = await createWaitingGoal({
+    answered: ALL_ANSWERED,
+    page,
+    userId: noProgressUser.id,
+  });
+
+  await finishLesson();
+  events.push({ reason: "aiGenerationFailed", status: "error", step: "workflowError" });
+  await page.goto(`/start/${goal.id}`);
+
+  await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+test("finishing lesson 1 leads to the plan with no question before it, and Tailor my plan asks what's left", async ({
+  browser,
+}) => {
+  const { goal, lesson, user } = await createStudySet({
+    goal: { details: { answered: ["level"] }, planRevealedAt: null },
+  });
+
+  await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
+
+  const page = await openAs(browser, user);
+
+  // The learner saw the question first, so coming back must not show it again from memory.
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
+
+  await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
+  const see = page.getByRole("link", { exact: true, name: "See plan" });
+  await finishTo(page, see);
+  await see.click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeHidden();
+
+  await page.getByRole("button", { name: "Tailor my plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
+
+  await page.context().close();
+});
+
+test("a lesson tried while lesson 1 is written counts for the goal and ends on lesson 1", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const [{ finishLesson, goal, lesson }, { lesson: tried }] = await Promise.all([
+    createWaitingGoal({ page, userId: noProgressUser.id }),
+    playableLessonFixture({ steps: ["check"] }),
+  ]);
+
+  await page.goto(`/learn/${tried.id}?from=${encodeURIComponent(`/start/${goal.id}`)}`);
+  await finishTo(page, page.getByRole("button", { name: /^Writing lesson 1/u }));
+
+  await expect
+    .poll(() => prisma.learningEvent.count({ where: { goalId: goal.id, kind: "lesson" } }))
+    .toBeGreaterThan(0);
+
+  await finishLesson();
+
+  await page
+    .getByRole("link", { exact: true, name: "Start" })
+    .click({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+test("a visitor who tried a lesson goes on to a plan for something else", async ({ page }) => {
+  await ensureGuest(page);
+  const { lesson } = await playableLessonFixture({ steps: ["check"] });
+
+  await page.goto(`/learn/${lesson.id}?from=${encodeURIComponent("/")}`);
+  const another = page.getByRole("link", { exact: true, name: "Learn something else" });
+  await finishTo(page, another);
+  await another.click();
+
+  await expect(page).toHaveURL(/\/start$/u);
+  await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
+});
+
+test("a plan that gets ready waits for the learner to open it", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await goalFixture({
+    details: { answered: ALL_ANSWERED },
+    planRevealedAt: null,
+    prompt: `learn birdsong ${randomUUID()}`,
+    title: "Learn birdsong",
+    userId: noProgressUser.id,
+  });
+
+  await prisma.plan.create({ data: { goalId: goal.id } });
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(page.getByRole("heading", { name: "Getting lesson 1 ready" })).toBeVisible();
+
+  await mapGoalSkills({ goalId: goal.id });
+
+  await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }), {
+    timeout: NEXT_CHECK_TIMEOUT_MS,
+  });
+
+  await expect(planReveal(page)).toBeVisible();
+});

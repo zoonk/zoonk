@@ -54,7 +54,9 @@ test.describe("Content country", () => {
 
     await continueButton.click();
 
-    await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "How much do you already know?" }),
+    ).toBeVisible();
 
     // The next question shows while the pick saves.
     await expect

@@ -10,6 +10,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
+import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { addOrderQuestions, mapGoalSkills, planReveal } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
@@ -73,12 +74,15 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Spanish" })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
+
     await expect(page.getByText("Spanish (Argentina)", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Edit Language" }).click();
 
-    await expect(page.getByRole("button", { name: "Looks right" })).toBeHidden();
+    await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeHidden();
 
     await page.getByLabel("Country", { exact: true }).selectOption("ES");
     await page.getByRole("button", { exact: true, name: "Save" }).click();
@@ -87,7 +91,8 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(language).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -98,13 +103,15 @@ test.describe("Onboarding from a typed goal", () => {
 
     const first = page.url();
     await page.goBack();
-    await page.getByRole("button", { name: "Fix something" }).click();
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
     await page.getByRole("textbox", { name: "What you wrote" }).press("Enter");
 
     await expect(language).toBeVisible();
 
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
     await page.getByRole("button", { name: "Back to What’s your goal?" }).click();
     await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
 
     await expect(language).toBeVisible();
 
@@ -115,7 +122,8 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page.getByText("No more new goals today without an account.")).toBeVisible();
     await expect(language).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(first);
 
@@ -135,12 +143,13 @@ test.describe("Onboarding from a typed goal", () => {
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
     const original = page.url();
     await page.goBack();
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
     await page.getByRole("button", { name: "Edit Language" }).click();
     await page.getByLabel("Country", { exact: true }).selectOption("ES");
     await page.getByRole("button", { exact: true, name: "Save" }).click();
@@ -149,7 +158,8 @@ test.describe("Onboarding from a typed goal", () => {
       page.getByRole("listitem").getByText("Spanish (Spain)", { exact: true }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
     await expect(page).not.toHaveURL(original);
@@ -174,14 +184,14 @@ test.describe("Onboarding from a typed goal", () => {
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
     const original = page.url();
     await usageRecordsFixture({ count: 2, createdAt: new Date(), kind: "goal", userId });
     await page.goBack();
-    await page.getByRole("button", { name: "Fix something" }).click();
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
     const words = page.getByRole("textbox", { name: "What you wrote" });
     await words.fill(`study physics ${uniqueTag()}`);
     await words.press("Enter");
@@ -189,7 +199,8 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page.getByText(/No more new goals today/u)).toBeVisible();
     await expect(page.getByText(/Without an account/u)).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(original);
   });
@@ -206,7 +217,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -225,14 +236,15 @@ test.describe("Onboarding from a typed goal", () => {
       await route.continue();
     });
 
-    await page.getByRole("button", { name: "Fix something" }).click();
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
     const words = page.getByRole("textbox", { name: "What you wrote" });
     await words.fill(correction);
     await words.press("Enter");
 
     await expect(page.getByText(/We couldn’t read your goal/u)).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
     await expect(page).not.toHaveURL(original);
@@ -254,20 +266,20 @@ test.describe("Onboarding from a typed goal", () => {
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Looks right" }).click();
-    await page.getByRole("button", { name: "Back to Here’s what we understood" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await page.getByRole("button", { name: "Back to Spanish" }).click();
 
-    await expect(page.getByRole("button", { name: "Fix something" })).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Edit" })).toBeVisible();
 
     await page.reload();
-    await page.getByRole("button", { name: "Fix something" }).click();
+    await page.getByRole("button", { exact: true, name: "Edit" }).click();
     const words = page.getByRole("textbox", { name: "What you wrote" });
     await words.fill(correction);
     await words.press("Enter");
 
-    await expect(page.getByText(correction, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -285,15 +297,20 @@ test.describe("Onboarding from a typed goal", () => {
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
     const { id } = await prisma.goal.findFirstOrThrow({ where: { prompt: goal } });
     const proceed = page.getByRole("button", { exact: true, name: "Continue" });
+    await page.getByRole("radio", { name: /^The basics/u }).click();
+    await proceed.click();
     await page.getByRole("radio", { name: /Change careers/u }).click();
     await proceed.click();
-    await page.getByRole("radio", { name: /^The basics/u }).click();
+    const role = page.getByRole("textbox", { name: "The role you want" });
+
+    await expect(role).toBeVisible();
+
     const saving = Promise.withResolvers<null>();
     const release = Promise.withResolvers<null>();
 
@@ -303,28 +320,40 @@ test.describe("Onboarding from a typed goal", () => {
       await route.continue();
     });
 
+    await role.fill("Data analyst");
     await proceed.click();
     await saving.promise;
-    await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
-    await proceed.click();
 
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
+    // Queued behind the role's write, which is still on its way.
+    await page.getByRole("button", { exact: true, name: "Skip" }).press("Enter");
+
+    await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Back to What do you do now?" }).click();
     await page.getByRole("button", { name: "Back to Change careers" }).click();
-    await page.getByRole("button", { name: "Back to Your level" }).click();
     await page.getByRole("button", { name: "Back to What you want from it" }).click();
-    const back = page.getByRole("button", { name: "Back to Here’s what we understood" });
+    await page.getByRole("button", { name: "Back to Your level" }).click();
+    const back = page.getByRole("button", { name: "Back to Quantum physics" });
     await back.click();
 
     await expect(back).toBeDisabled();
 
     release.resolve(null);
 
-    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Get lesson 1" })).toBeVisible();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id } })).resolves.toMatchObject({
-      details: { targetPosition: "Data analyst" },
-    });
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id } });
+
+    expect(saved.details).toMatchObject({ targetPosition: "Data analyst" });
+
+    await expect(
+      prisma.profileAnswer.findMany({
+        select: { outcome: true, question: true },
+        where: { userId: saved.userId },
+      }),
+    ).resolves.toStrictEqual([{ outcome: "declined", question: "work" }]);
   });
 
   test("a visitor goes from a goal in their words to a plan", async ({ page }) => {
@@ -339,13 +368,18 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Get lesson 1" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
     const created = await prisma.goal.findFirstOrThrow({ where: { prompt: goal } });
+
+    await expect(
+      page.getByRole("heading", { name: "How much do you already know?" }),
+    ).toBeVisible();
+
+    await page.getByRole("radio", { name: /^The basics/u }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
 
@@ -358,15 +392,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.getByRole("radio", { name: /Change careers/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(
-      page.getByRole("heading", { name: "How much do you already know?" }),
-    ).toBeVisible();
-
     await purposeSaved;
-
-    await page.getByRole("radio", { name: /^The basics/u }).click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
 
@@ -384,7 +410,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     // No test is offered while its questions can't be asked yet: setup goes on.
-    await expect(page.getByRole("heading", { name: "Building your plan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Getting lesson 1 ready" })).toBeVisible();
 
     await mapGoalSkills({ goalId: created.id });
     // No question writer runs here: these stand in for what it writes, questions a guess rarely passes.
@@ -429,7 +455,7 @@ test.describe("Onboarding from a typed goal", () => {
             .map((event) => event.data.question),
         ),
       ])
-      .toEqual(["purpose", "level", "role", "work", "buddy", "placement"]);
+      .toEqual(["level", "purpose", "role", "work", "buddy", "placement"]);
 
     expect(events).toContainEqual(
       expect.objectContaining({
@@ -505,7 +531,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   await page.getByRole("textbox", { name: "I want to" }).fill(words);
   await page.getByRole("button", { name: "Build my plan" }).click();
-  await page.getByRole("button", { name: "Looks right" }).click();
+  await page.getByRole("button", { name: "Get lesson 1" }).click();
 
   await expect(page).toHaveURL(GOAL_URL);
 
@@ -518,11 +544,11 @@ test("a learner who starts another goal from Today lands on it, never on the goa
       new URL(response.url()).pathname === `/v1/goals/${created.id}/onboarding/answers`,
   );
 
+  await page.getByRole("radio", { name: /^The basics/u }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
   await page.getByRole("radio", { name: /Change careers/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
   await purposeSaved;
-  await page.getByRole("radio", { name: /^The basics/u }).click();
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
   await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
   await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -532,11 +558,15 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-  await expect(page.getByRole("heading", { name: "Building your plan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Getting lesson 1 ready" })).toBeVisible();
 
   await mapGoalSkills({ goalId: created.id });
 
-  await expect(planReveal(page)).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+  await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }), {
+    timeout: NEXT_CHECK_TIMEOUT_MS,
+  });
+
+  await expect(planReveal(page)).toBeVisible();
 
   await page.evaluate((text) => {
     const showsPrevious = () =>
