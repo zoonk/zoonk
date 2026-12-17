@@ -197,9 +197,14 @@
   letter-spacing: -0.012em;
 }
 
-/* A learner's line in a button's place is as tall as the button, so it sits on the other plan's button's line. */
+/*
+ * A learner's line in a button's place is as tall as the button, so it sits on the other plan's
+ * button's line, and starts where the notes do: centered on a laptop, on the start edge in a column.
+ */
 .st .st-plan-next p:not(.st-pnote) {
   min-height: 56px;
+  justify-content: var(--st-align-flex);
+  text-align: var(--st-align);
 }
 
 .st .st-plan-inc {
