@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -620,7 +619,7 @@ internal fun WriteScreen(
             if (!taskAsideBeside()) {
                 TextButton(onClick = { questionOpen = true }) { Text(stringResource(R.string.essay_question)) }
             }
-            if (ui.send != WritingSend.Pending) WritingMenu(blockSkip, report)
+            WritingMenu(if (ui.send == WritingSend.Pending) StudyBlockSkipAction() else blockSkip, report)
         },
         aside =
             TaskAside(title = essay.writing.title) {
@@ -869,7 +868,8 @@ internal fun WritingResultScreen(
     // Changes the grade isn't for still have a rewrite to go to.
     val step = remember(grade, latest.text) { grade?.nextStep(latest.text) }
     val onlyContinues =
-        grade == null || step == NextStep.Done || (essay.writing.unit == WritingPromptOutput.Unit.ANSWER && step != NextStep.Short)
+        grade == null || step == NextStep.Done || step == NextStep.Corrections ||
+            (essay.writing.unit == WritingPromptOutput.Unit.ANSWER && !grade.turnedBack)
     val exit = { navigator.showRoot(AppTab.Today) }
 
     LaunchedEffect(latest) { if (ui.switched) moveFocus(heading) }
@@ -988,7 +988,6 @@ internal fun WritingRefused(
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionHeader(stringResource(R.string.essay_left_for_tomorrow))
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                    HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
                     ListRow(
                         headline = { Text(title) },
                         leading = { KindMark(LearnKind.Essay) },
@@ -1004,7 +1003,6 @@ internal fun WritingRefused(
                                 null
                             },
                     )
-                    HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
                 }
             }
         }
@@ -1103,7 +1101,7 @@ internal fun answersAction(
     if (goalId == null) return null
     val summary by app.learnerSummary.summary.collectShown()
     if (summary.value?.planGoal?.id != goalId) return null
-    return { navigator.open(AppRoute.Subject(taskKey)) }
+    return { navigator.openOver(AppRoute.Subject(taskKey), beneath = navigator.currentRoute) }
 }
 
 @Composable
@@ -1189,6 +1187,11 @@ private fun WritingAnswer(
     val writing = answer.writing
     val block = answer.blockId
     val grade = remember(answer.grade) { answer.grade.toGrade() }
+    val session = app.sessions.current
+    val kept = remember(session, block) { if (session != null && block != null) app.essays.keptText(session, block) else null }
+    val pending = kept?.value?.collectAsStateWithLifecycle(initialValue = null)?.value
+    val unsent = pending?.changesTo(answer.admissionId, answer.text) == true
+    val allClear = grade?.nextStep(answer.text) == NextStep.Done
     rewrite.refused.value?.let { limit ->
         WritingRefused(
             writingTaskTitle(
@@ -1210,16 +1213,13 @@ private fun WritingAnswer(
             title = { LessonTitle(writing.title.ifBlank { writingLabel(writing) }) },
             actions = { ReportProblemMenu(writingReport(app, "writing-result", answer.itemId)) },
             bottomBar =
-                block?.let {
+                block?.takeIf { !allClear || unsent }?.let {
                     @Composable {
                         TaskActionBar {
                             val issue = rewrite.issue.value
-                            val session = app.sessions.current
-                            val kept = remember(session, block) { session?.let { app.essays.keptText(it, block) } }
-                            val pending = kept?.value?.collectAsStateWithLifecycle(initialValue = null)?.value
                             if (issue != null) {
                                 RewriteNote(issue)
-                            } else if (pending?.changesTo(answer.admissionId, answer.text) == true) {
+                            } else if (unsent) {
                                 UnsentNote()
                             }
                             TaskActions { width ->

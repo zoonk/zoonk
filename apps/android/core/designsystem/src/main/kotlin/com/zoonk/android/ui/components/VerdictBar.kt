@@ -371,11 +371,24 @@ private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
         SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.LineThrough)
     val fix = SpanStyle(color = MaterialTheme.colorScheme.onTertiaryContainer)
     return buildAnnotatedString {
-        parts.forEach { part ->
+        parts.forEachIndexed { index, part ->
             when (part.kind) {
-                AnswerDiffKind.Same -> append(part.text)
-                AnswerDiffKind.Wrong -> withStyle(struck) { append(part.text) }
-                AnswerDiffKind.Right -> withStyle(fix) { append(part.text) }
+                AnswerDiffKind.Same -> {
+                    val before = parts.getOrNull(index - 1)
+                    val after = parts.getOrNull(index + 1)
+                    val pair =
+                        part.text == " " && before?.kind == AnswerDiffKind.Wrong && after?.kind == AnswerDiffKind.Right &&
+                            before.text.length + after.text.length <= SHORT_PAIR
+                    append(if (pair) "\u00a0" else part.text)
+                }
+
+                AnswerDiffKind.Wrong -> {
+                    withStyle(struck) { append(part.text) }
+                }
+
+                AnswerDiffKind.Right -> {
+                    withStyle(fix) { append(part.text) }
+                }
             }
         }
     }
@@ -383,6 +396,7 @@ private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
 
 /** Main's `bg-success/15` behind a fix. */
 private const val FIX_TINT = 0.15f
+private const val SHORT_PAIR = 32
 
 @Composable
 private fun verdictAnswerStyle(): TextStyle =

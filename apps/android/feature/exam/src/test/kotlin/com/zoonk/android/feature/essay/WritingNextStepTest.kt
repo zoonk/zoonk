@@ -28,5 +28,11 @@ class WritingNextStepTest {
     fun fullMarksPastTheLimitAskToFitIt() = assertEquals(NextStep.Limit, result(LIMIT_RESULT).toGrade()!!.nextStep(ANSWER_TEXT))
 
     @Test
+    fun fullMarksWithCorrectionsStillOfferARewriteInHistory() {
+        val grade = result(DONE_RESULT).toGrade()!!.copy(errors = result(LEVELS_RESULT).toGrade()!!.errors)
+        assertEquals(NextStep.Corrections, grade.nextStep(ANSWER_TEXT))
+    }
+
+    @Test
     fun everyCriterionCompleteIsDone() = assertEquals(NextStep.Done, result(DONE_RESULT).toGrade()!!.nextStep(ANSWER_TEXT))
 }

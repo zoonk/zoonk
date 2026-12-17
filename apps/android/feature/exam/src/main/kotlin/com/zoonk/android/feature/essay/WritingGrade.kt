@@ -49,6 +49,8 @@ data class WritingPoints(
 )
 
 sealed interface NextStep {
+    data object Corrections : NextStep
+
     data object Done : NextStep
 
     data object Limit : NextStep
@@ -83,12 +85,7 @@ val WritingGrade.zeroed: Boolean
 val WritingGrade.turnedBack: Boolean
     get() = zeroed || nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT
 
-/**
- * The one thing to work on next. "Nothing left" only when every criterion is complete and every
- * line is read; a zeroed answer's step is the rule it broke; text past the limit is the step when
- * nothing else is. A quote shows only when it's in [text], where it's underlined. Older saved
- * answers have no `kind` or `title`, so the same rules read them.
- */
+/** Older saved answers can lack a step. Show a quote only when it can be underlined in [text]. */
 fun WritingGrade.nextStep(text: String): NextStep {
     val step = nextStep
     if (zeroed) {
@@ -97,7 +94,7 @@ fun WritingGrade.nextStep(text: String): NextStep {
     if (step?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT) return NextStep.Short
     if (step?.kind == WritingResultOutputLevelsNextStep.Kind.LIMIT || (ignoredFrom != null && isComplete())) return NextStep.Limit
     if (step == null) {
-        if (isComplete()) return NextStep.Done
+        if (isComplete()) return if (errors.isEmpty()) NextStep.Done else NextStep.Corrections
         // Answers graded before the grader always named a step: the first criterion short of complete.
         val criterion = criteria.firstOrNull { it.level != WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
         return NextStep.Criterion(criterion?.id, criterion?.name, criterion?.comment.orEmpty(), quote = null, example = null)

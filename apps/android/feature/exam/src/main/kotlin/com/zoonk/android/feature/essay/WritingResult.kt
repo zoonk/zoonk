@@ -104,7 +104,9 @@ internal fun WritingResultView(
     eyebrow: String? = null,
     note: (@Composable () -> Unit)? = null,
 ) {
-    val step = remember(grade, text) { grade.nextStep(text).takeUnless { it == NextStep.Done && grade.errors.isNotEmpty() } }
+    val step = remember(grade, text) { grade.nextStep(text) }
+    val onlyCorrections = step == NextStep.Corrections
+    val corrections = remember(grade.errors) { grade.errors.map { diffCorrection(it.quote, it.correction) } }
     val score: @Composable () -> Unit = {
         if (eyebrow != null || note != null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -128,15 +130,19 @@ internal fun WritingResultView(
     val hasScore = grade.points != null || grade.zeroReason != null
     val hasResult = hasScore || hasCriteria
     val criteria: @Composable () -> Unit = {
-        if (hasCriteria) WritingCriteria(grade, step as? NextStep.Criterion, headingFirst = !hasScore && step == null)
+        if (hasCriteria) WritingCriteria(grade, step as? NextStep.Criterion)
     }
+    val fixes: @Composable () -> Unit = {
+        if (corrections.isNotEmpty()) WritingCorrections(grade, corrections, headingFirst = onlyCorrections && !hasScore)
+    }
+    val first = if (onlyCorrections) fixes else criteria
+    val second = if (onlyCorrections) criteria else fixes
     val next: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(40.dp)) {
             if (!split) score()
-            if (step != null && (!split || hasResult)) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = !hasScore)
-            if (!split) criteria()
-            val corrections = remember(grade.errors) { grade.errors.map { diffCorrection(it.quote, it.correction) } }
-            if (corrections.isNotEmpty()) WritingCorrections(grade, corrections)
+            if (!split || hasResult) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = !hasScore)
+            if (!split) first()
+            second()
             ClosingRows(grade, prompt, context, question, text, corrections, onAnswers, reopened)
         }
     }
@@ -150,8 +156,8 @@ internal fun WritingResultView(
             done = {
                 if (split) {
                     score()
-                    criteria()
-                    if (!hasResult && step != null) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = true)
+                    first()
+                    if (!hasResult) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = true)
                 }
             },
             next = { next() },
@@ -313,6 +319,10 @@ private fun WritingNextStep(
     val heading = if (headingFirst) Modifier.stepHeading() else Modifier
     val (title, text) =
         when (step) {
+            NextStep.Corrections -> {
+                return
+            }
+
             NextStep.Done -> {
                 stringResource(R.string.essay_nothing_left) to stringResource(R.string.essay_full_marks)
             }
@@ -460,10 +470,9 @@ private data class Score(
 private fun WritingCriteria(
     grade: WritingGrade,
     focus: NextStep.Criterion?,
-    headingFirst: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.essay_grading_criteria), if (headingFirst) Modifier.stepHeading() else Modifier)
+        SectionHeader(stringResource(R.string.essay_grading_criteria))
         val scores =
             grade.criteria.map { criterion ->
                 grade.points?.let { points ->
@@ -584,7 +593,13 @@ private fun scoreWidth(scores: List<Score?>): Dp {
     val measure = rememberTextMeasurer()
     val style = MaterialTheme.zoonkType.data
     val labels = scores.filterNotNull().map { it.label() }
-    val width = labels.maxOfOrNull { measure.measure(it, style).size.width } ?: 0
+    val levels = if (labels.size < scores.size) Level.entries.map { levelName(it) } else emptyList()
+    val levelStyle = MaterialTheme.typography.bodySmall
+    val width =
+        maxOf(
+            labels.maxOfOrNull { measure.measure(it, style).size.width } ?: 0,
+            levels.maxOfOrNull { measure.measure(it, levelStyle).size.width } ?: 0,
+        )
     return with(LocalDensity.current) { width.toDp() }
 }
 
@@ -632,7 +647,13 @@ private fun ScoredName(
                             Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(color))
                         }
                     }
-                    Text(levelName(level), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        levelName(level),
+                        Modifier.width(width),
+                        textAlign = if (stack) TextAlign.Start else TextAlign.End,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         }
@@ -656,15 +677,26 @@ private const val LONG_NAME = 32
 private fun WritingCorrections(
     grade: WritingGrade,
     corrections: List<List<AnswerDiffPart>>,
+    headingFirst: Boolean,
 ) {
     Column {
-        SectionHeader(stringResource(R.string.essay_corrections), detail = corrections.size.toString())
+        SectionHeader(
+            stringResource(R.string.essay_corrections),
+            if (headingFirst) Modifier.stepHeading() else Modifier,
+            detail = corrections.size.toString(),
+        )
         grade.errors.forEachIndexed { index, error ->
             if (index > 0) HorizontalDivider()
             val description = stringResource(R.string.essay_correction, error.quote, error.correction)
             BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                val kindWidth = maxWidth * 0.4f
-                Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                val stack = LocalDensity.current.fontScale > 1.3f
+                val kindWidth = if (stack) maxWidth else maxWidth * 0.4f
+                FlowRow(
+                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    maxItemsInEachRow = if (stack) 1 else 2,
+                ) {
                     AnswerDiffText(
                         corrections[index],
                         Modifier.weight(1f).clearAndSetSemantics { contentDescription = description },
