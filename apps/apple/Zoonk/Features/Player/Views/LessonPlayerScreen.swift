@@ -404,7 +404,8 @@ private struct LessonPlayerContent: View {
           LessonCompletionView(
             completion: completion, correct: state.correctCount, answered: state.answeredCount,
             soundsEnabled: store.soundsEnabled,
-            guestEnding: guestEnding, chapterRoute: chapter?.value.map(chapterRoute),
+            guestEnding: guestEnding, triedGoalID: store.tried?.goalID,
+            chapterRoute: chapter?.value.map(chapterRoute),
             nextLessonID: next?.lessonId,
             isChapterLoading: chapter?.state == .idle || chapter?.state == .loading,
             lesson: store.lesson,
@@ -517,11 +518,11 @@ private struct LessonPlayerContent: View {
   }
 
   private var guestEnding: LessonGuestEnding? {
-    guard store.endsAsGuest, let lesson = store.lesson else {
+    guard store.endsAsGuest || store.endsAsTried, let lesson = store.lesson else {
       return nil
     }
 
-    return LessonGuestEnding(lessonTitle: lesson.title, fit: store.fit)
+    return LessonGuestEnding(lessonTitle: lesson.title, fit: store.fit, isTried: store.endsAsTried)
   }
 
   @ViewBuilder

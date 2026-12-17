@@ -104,6 +104,8 @@ final class LessonPlayerStore {
   /// The learner's active goal, whose clock this visit's first scene and first answer join.
   var goalID: String?
   var endsAsGuest: Bool { isGuest && fromCatalog }
+  /// A lesson tried where a goal is typed ends on the course it's part of, as a guest's does.
+  var endsAsTried: Bool { tried == .entry }
   /// From a send that failed until every held answer is saved, so a lesson that opens with answers
   /// held and sends them at once never shows it.
   var hasUnsavedAnswers: Bool { sendFailed && !held.isEmpty }
@@ -314,7 +316,9 @@ final class LessonPlayerStore {
     hasLeft = false
     let identity = session.authenticatedSession
 
-    if fromCatalog, case .signedOut(sessionEnded: false) = session.state, self.identity == nil {
+    if fromCatalog || endsAsTried, case .signedOut(sessionEnded: false) = session.state,
+      self.identity == nil
+    {
       screen = .sessionRequired(nil)
       return
     }
@@ -1439,7 +1443,7 @@ final class LessonPlayerStore {
         blockFinished(studySessionId, block)
       }
 
-      if endsAsGuest {
+      if endsAsGuest || endsAsTried {
         fit = await api.getLessonFit(id: lessonId, token: token)
       }
     case .done(.incomplete):

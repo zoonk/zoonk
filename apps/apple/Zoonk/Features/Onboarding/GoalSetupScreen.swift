@@ -427,6 +427,13 @@ private struct GoalSteps: View {
       }
       .zoonkSheet()
     }
+    // Once lesson 1 was started, setup is only the plan: "See plan" never shows the question the
+    // learner left for the lesson.
+    .onChange(of: !tailor && view.steps == [.plan], initial: true) { _, onlyPlan in
+      if onlyPlan, step != .plan, flow.answers.queue.answers.isEmpty {
+        flow.open(.plan)
+      }
+    }
     .onChange(of: readyLesson != nil) { _, isReady in
       readyArrivedAt = isReady && !openedReady ? .now : nil
     }
