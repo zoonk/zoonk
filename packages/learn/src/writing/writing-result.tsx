@@ -3,7 +3,7 @@
 import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { useExtracted } from "next-intl";
 import { PageSectionTitle } from "../_components/page";
-import { StepRow, StepRows } from "../_components/step-card";
+import { StepRow, StepRows, StepTitle } from "../_components/step-card";
 import { type NextStep, getNextStep } from "./next-step";
 import { type AnsweredQuestion, WritingClosingRows } from "./writing-closing-rows";
 import { WritingCorrections } from "./writing-corrections";
@@ -24,6 +24,12 @@ function WritingNextStep({
   const t = useExtracted();
   const zeroTitle = useZeroStepTitle();
   const hasScore = grade.kind === "points" || Boolean(grade.zeroReason);
+
+  if (step.kind === "done" && grade.errors.length > 0) {
+    return hasScore ? null : (
+      <StepTitle className="sr-only">{t("Every criterion is complete.")}</StepTitle>
+    );
+  }
 
   if (step.kind === "done") {
     return <NothingLeftComment hasScore={hasScore} />;
@@ -145,7 +151,6 @@ export function WritingResultView({
   reopened = false,
   text,
 }: {
-  /** The plan's page of the written test, which lists this answer with the others. */
   answersHref?: string | null;
   /** Which answer this is, where a result shows several (a written test). */
   eyebrow?: string | null;
@@ -162,24 +167,22 @@ export function WritingResultView({
 
   return (
     <div className="flex flex-col gap-10" data-slot="writing-result">
-      <div className="flex flex-col gap-10">
-        {/* A heading, not a chip: one chip sits over a title, and the next step has its own. */}
-        {(eyebrow || note) && (
-          <div className="flex flex-col gap-1">
-            {eyebrow && <PageSectionTitle>{eyebrow}</PageSectionTitle>}
-            {note}
-          </div>
-        )}
-        {grade.kind === "points" && (
-          <PointsHeader firstDraft={firstDraft} grade={grade} prompt={prompt} />
-        )}
-        {grade.kind === "levels" && grade.zeroReason && (
-          <ZeroHeader firstDraft={firstDraft} quote={grade.zeroQuote} reason={grade.zeroReason} />
-        )}
-        {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
-        {step.kind !== "zero" && <WritingProgress grade={grade} />}
-        <WritingNextStep grade={grade} lines={prompt.lines} step={step} />
-      </div>
+      {/* A heading, not a chip: one chip sits over a title, and the next step has its own. */}
+      {(eyebrow || note) && (
+        <div className="flex flex-col gap-1">
+          {eyebrow && <PageSectionTitle>{eyebrow}</PageSectionTitle>}
+          {note}
+        </div>
+      )}
+      {grade.kind === "points" && (
+        <PointsHeader firstDraft={firstDraft} grade={grade} prompt={prompt} />
+      )}
+      {grade.kind === "levels" && grade.zeroReason && (
+        <ZeroHeader firstDraft={firstDraft} quote={grade.zeroQuote} reason={grade.zeroReason} />
+      )}
+      {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
+      {step.kind !== "zero" && <WritingProgress grade={grade} />}
+      <WritingNextStep grade={grade} lines={prompt.lines} step={step} />
       <WritingCriteria grade={grade} step={step} />
       <WritingCorrections errors={grade.errors} />
       <WritingClosingRows
