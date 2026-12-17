@@ -202,6 +202,8 @@
 }
 
 .st-nav-word {
+  @apply hit-area;
+  position: relative;
   display: inline-flex;
   align-items: center;
   margin-inline: -4px;
@@ -325,10 +327,6 @@
 }
 
 /* An open panel hangs from its word by the tree's hairline, from under the word to the panel. */
-.st-nav-word {
-  position: relative;
-}
-
 .st-nav-word:has(+ :popover-open)::after {
   content: "";
   position: absolute;
