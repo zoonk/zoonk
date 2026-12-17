@@ -173,24 +173,23 @@ describe(keepStoredFacts, () => {
     ]);
   });
 
-  it("gives a re-read's unnumbered task the stored tasks of its points, as many as it counts", () => {
+  it("gives a re-read's unnumbered task the stored tasks of its points and subjects, as many as it counts", () => {
     const tasks = [
       writtenTask("21", { grading: sheet(), key: "written-21", points: 3 }),
-      writtenTask("22", { grading: sheet(), key: "written-22", points: 2 }),
-      writtenTask("23", { grading: sheet(), key: "written-23", points: 2 }),
+      writtenTask("22", { grading: sheet(), key: "written-22", points: 2, subjects: ["Optics"] }),
+      writtenTask("23", { grading: sheet(), key: "written-23", points: 2, subjects: ["Heat"] }),
       writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
     ];
-
-    const stored = content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks }]) });
 
     const pair = {
       count: 2,
       description: "Calculation tasks",
       grading: sheet([0, 1, 2]),
       points: 2,
+      subjects: ["Heat", "Optics"],
     };
 
-    const keptWith = (group: Task) =>
+    const keptWith = (group: Task, storedTasks = tasks) =>
       keepStoredFacts({
         isCited: () => true,
         read: content({
@@ -199,17 +198,25 @@ describe(keepStoredFacts, () => {
             { ...PAPER[1]!, tasks: [writtenTask("21", { grading: sheet([0, 1, 2, 3]) }), group] },
           ]),
         }),
-        stored,
+        stored: content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: storedTasks }]) }),
       }).structure.mock?.sections[1]?.tasks;
 
-    expect(keptWith(pair)).toStrictEqual([
-      writtenTask("21", { grading: sheet([0, 1, 2, 3]), key: "written-21", points: 3 }),
-      writtenTask("22", { grading: sheet([0, 1, 2]), key: "written-22", points: 2 }),
-      writtenTask("23", { grading: sheet([0, 1, 2]), key: "written-23", points: 2 }),
-      tasks[3],
-    ]);
+    const graded = writtenTask("21", {
+      grading: sheet([0, 1, 2, 3]),
+      key: "written-21",
+      points: 3,
+    });
 
-    expect(keptWith({ ...pair, count: 3 })).toStrictEqual(tasks);
+    const levels = (task: Task) => ({ ...task, grading: sheet([0, 1, 2]) });
+
+    expect(keptWith(pair)).toStrictEqual([graded, levels(tasks[1]!), levels(tasks[2]!), tasks[3]]);
+
+    expect(keptWith({ ...pair, count: 3 })).toStrictEqual([graded, ...tasks.slice(1)]);
+    expect(keptWith({ ...pair, subjects: ["Optics"] })).toStrictEqual([graded, ...tasks.slice(1)]);
+
+    const unscored = [...tasks.slice(0, 3), { ...tasks[3]!, points: undefined }];
+
+    expect(keptWith(pair, unscored)).toStrictEqual([graded, ...unscored.slice(1)]);
   });
 
   it("pairs parts only by kind, name and day in the same place, so reordered parts keep their own grading", () => {
@@ -279,10 +286,17 @@ describe(keepStoredFacts, () => {
     expect(task?.grading).toStrictEqual(full);
   });
 
-  it("keeps the conventions both readings of the same notice confirmed beside the richer scale", () => {
-    const [units, steps, ratio] = ["Units count.", "Steps count.", "Ratios count."].map((text) =>
-      convention(text),
-    );
+  it("keeps a re-read's confirmed levels and the conventions both readings of the same notice confirmed", () => {
+    const rules = [
+      "Units count.",
+      "Steps count.",
+      "Ratios count.",
+      "Signs count.",
+      "Graphs count.",
+    ];
+
+    const [units, ...others] = rules.map((text) => convention(text));
+    const shared = others.map((rule) => ({ ...rule, citation: CITATION }));
 
     const grading = (conventions: Sheet["conventions"], awards?: number[]) =>
       writtenTask("21", { grading: { ...sheet(awards), conventions }, points: 3 });
@@ -293,11 +307,11 @@ describe(keepStoredFacts, () => {
         conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([units!], [0, 1, 2, 3])] }]),
       }),
       stored: content({
-        conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([steps!, ratio!, units!])] }]),
+        conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([...shared, units!])] }]),
       }),
     }).structure.mock?.sections[1]?.tasks?.[0]?.grading;
 
-    expect(kept).toStrictEqual({ ...sheet([0, 1, 2, 3]), conventions: [units, steps, ratio] });
+    expect(kept).toStrictEqual({ ...sheet([0, 1, 2, 3]), conventions: [units, ...shared] });
   });
 
   it("keeps an adaptive exam adaptive when a re-read of the same notice didn't confirm it", () => {

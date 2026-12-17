@@ -187,24 +187,30 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
-  it("confirms an exam's only objective part by a kept total that equals its count", () => {
+  it("confirms the one part with questions in a paper of written parts by a kept total that equals its count", () => {
     const base = blueprintExtraction();
     const [objective, second] = base.mock?.sections ?? [];
 
-    const extraction = {
-      ...base,
-      mock: base.mock && {
-        ...base.mock,
-        sections: [objective!, { ...second!, kind: "written" as const, questions: null }],
-        totalQuestions: 45,
-      },
+    const parts = (kind: "listening" | "written", keep: (id: string) => boolean) => {
+      const extraction = {
+        ...base,
+        mock: base.mock && {
+          ...base.mock,
+          sections: [objective!, { ...second!, kind, questions: null }],
+          totalQuestions: 45,
+        },
+      };
+
+      return readWith({ extraction, keep }).structure.mock?.sections.map((section) => section.name);
     };
 
-    const parts = (keep: (id: string) => boolean) =>
-      readWith({ extraction, keep }).structure.mock?.sections.map((section) => section.name);
+    expect(parts("written", keepsUnnamedPart)).toStrictEqual(["Linguagens", "Matemática"]);
 
-    expect(parts(keepsUnnamedPart)).toStrictEqual(["Linguagens", "Matemática"]);
-    expect(parts((id) => keepsUnnamedPart(id) && id !== "mock.totalQuestions")).toStrictEqual([]);
+    expect(
+      parts("written", (id) => keepsUnnamedPart(id) && id !== "mock.totalQuestions"),
+    ).toStrictEqual([]);
+
+    expect(parts("listening", keepsUnnamedPart)).toStrictEqual([]);
   });
 
   it("keeps the language the exam tests as a code, only when its claim was kept", () => {

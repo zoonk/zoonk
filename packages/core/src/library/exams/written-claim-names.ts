@@ -46,11 +46,25 @@ function hasInOrder({ line, stretches }: { line: string; stretches: string[] }):
   });
 }
 
+/** Where `stretch` occurs in `line` over the character at `position`, or -1. */
+function findCovering({
+  line,
+  position,
+  stretch,
+}: {
+  line: string;
+  position: number;
+  stretch: string;
+}): number {
+  const at = line.indexOf(stretch, Math.max(0, position - stretch.length + 1));
+  return at !== -1 && at <= position ? at : -1;
+}
+
 /**
- * The passage in order around the row, its stretches in the row running over the rule's first word
- * and its last. Stretches that open the passage before the row, such as its criterion's name, count
- * only when the row's own first stretch doesn't occur between them and the row, so another task's
- * heading above it doesn't.
+ * The passage in order from the rule's start, its stretches in the row running over the rule's first
+ * word and its last. Stretches that open the passage before the rule, such as its criterion's name,
+ * count only when the rule's own first stretch doesn't occur between them and the rule, so another
+ * task's heading above it doesn't.
  */
 function quotesRow({
   ends,
@@ -70,9 +84,11 @@ function quotesRow({
   return stretches.some((_, split) => {
     const [before, inRow] = [stretches.slice(0, split), stretches.slice(split)];
     const [last, first] = [before.at(-1), inRow[0] ?? ""];
+    const start = findCovering({ line: row, position: ends[0] ?? 0, stretch: first });
 
     if (
-      !hasInOrder({ line: row, stretches: inRow }) ||
+      start === -1 ||
+      !hasInOrder({ line: row.slice(start), stretches: inRow }) ||
       !ends.every((position) => coversPosition({ line: row, position, stretches: inRow }))
     ) {
       return false;
@@ -82,12 +98,13 @@ function quotesRow({
       return true;
     }
 
-    const at = line.lastIndexOf(last, from);
+    const opening = from + start;
+    const at = line.lastIndexOf(last, opening - last.length + 1);
 
     return (
       at !== -1 &&
       hasInOrder({ line: line.slice(0, at + last.length), stretches: before }) &&
-      !line.slice(at + last.length - 1, from).includes(first)
+      !line.slice(at + last.length - 1, opening).includes(first)
     );
   });
 }
@@ -102,10 +119,7 @@ function coversPosition({
   position: number;
   stretches: string[];
 }): boolean {
-  return stretches.some((stretch) => {
-    const at = line.indexOf(stretch, Math.max(0, position - stretch.length + 1));
-    return at !== -1 && at <= position;
-  });
+  return stretches.some((stretch) => findCovering({ line, position, stretch }) !== -1);
 }
 
 let lastLines: { lines: string[]; text: string } | null = null;
@@ -121,9 +135,8 @@ function documentLines(text: string): string[] {
 /**
  * The rule word for word in the document, in the row its passage quotes around "…": a stretch of the
  * passage runs over the rule's first word, and one over its last or right after it, such as the row's
- * points. Only punctuation, spacing and
- * footnote marks may differ, so another row that opens the same way, such as another task's level,
- * doesn't count.
+ * points. Only punctuation, spacing and footnote marks may differ, so another row that opens the same
+ * way, such as another task's level, doesn't count.
  */
 export function isQuotedInRow({
   passage,

@@ -54,15 +54,13 @@ function toSections({
   const ids = mock.sections.map((_, index) => `mock.sections.${index}`);
 
   // A part's question count and tasks are each claimed under its own name, so a kept one confirms
-  // the part as well as the bare name does; its time can be the whole sitting's. The exam's only
-  // objective part is also confirmed by a kept total that equals its count.
-  const objective = mock.sections.filter((section) => section.kind === "objective");
-
+  // the part as well as the bare name does; its time can be the whole sitting's. In a paper whose
+  // other parts are all written, the one part with questions is also confirmed by a kept total equal
+  // to its count.
   const holdsTotal = (section: (typeof mock.sections)[number]) =>
-    objective.length === 1 &&
-    section.kind === "objective" &&
     section.questions === mock.totalQuestions &&
-    kept.has("mock.totalQuestions");
+    kept.has("mock.totalQuestions") &&
+    mock.sections.every((other) => other === section || other.kind === "written");
 
   const confirmedSections = mock.sections.map(
     (section, index) =>

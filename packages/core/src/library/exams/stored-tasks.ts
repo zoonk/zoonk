@@ -1,6 +1,6 @@
 import { type ExamStructure } from "./blueprint-contract";
 import { normalizeText } from "./passage-check";
-import { fillGaps, saysMore } from "./reading-merge";
+import { countFacts, fillGaps, saysMore } from "./reading-merge";
 
 type MockTask = NonNullable<
   NonNullable<ExamStructure["mock"]>["sections"][number]["tasks"]
@@ -31,18 +31,18 @@ type Convention = NonNullable<NonNullable<MockTask["grading"]>["conventions"]>[n
 function joinConventions(sheets: Convention[][]): Convention[] {
   const seen = new Set<string>();
 
-  return sheets.flat().filter(({ citation, text }) => {
-    const keys = [text, citation.passage].map((value) => normalizeText(value));
-    const isNew = keys.every((key) => !seen.has(key));
-    keys.forEach((key) => seen.add(key));
+  return sheets.flat().filter(({ text }) => {
+    const key = normalizeText(text);
+    const isNew = !seen.has(key);
+    seen.add(key);
     return isNew;
   });
 }
 
 /**
  * A sheet whose criteria give other maxima is a correction. One whose maxima are all among the
- * stored sheet's read the same scale and the check dropped the rest, so the richer of the two stays,
- * with the conventions either reading confirmed.
+ * stored sheet's read the same scale and the check dropped the rest, so the one that says more about
+ * its criteria stays, with the conventions either reading confirmed.
  */
 function keepStoredGrading({
   read,
@@ -59,7 +59,10 @@ function keepStoredGrading({
     return read;
   }
 
-  const richer = saysMore({ read, stored });
+  const criteriaFacts = (sheet: NonNullable<MockTask["grading"]>) =>
+    countFacts({ ...sheet, conventions: [] });
+
+  const richer = criteriaFacts(stored) > criteriaFacts(read) ? stored : read;
   const conventions = joinConventions([read.conventions ?? [], stored.conventions ?? []]);
 
   return conventions.length > 0 ? { ...richer, conventions } : richer;
@@ -75,43 +78,50 @@ function isUnnumbered(task: MockTask): boolean {
   return task.officialIdentifier === undefined;
 }
 
-function pairsWith({ read, stored }: { read: MockTask; stored: MockTask }): boolean {
-  return isUnnumbered(read)
-    ? read.points !== undefined && stored.points === read.points
-    : stored.officialIdentifier === read.officialIdentifier;
+/** The stored tasks an unnumbered task stands for: those left of its points, its subjects among them. */
+function findGroup({ left, task }: { left: MockTask[]; task: MockTask }): MockTask[] {
+  if (task.points === undefined || left.some((candidate) => candidate.points === undefined)) {
+    return [];
+  }
+
+  const group = left.filter(
+    ({ points, subjects }) =>
+      points === task.points &&
+      (!subjects || !task.subjects || subjects.every((name) => task.subjects?.includes(name))),
+  );
+
+  const count = group.reduce((sum, candidate) => sum + candidate.count, 0);
+  return count === task.count ? group : [];
 }
 
 /**
  * A reading can list tasks graded alike as one task without a number ("22 and 23 – 2 points"),
- * while the stored mock numbers each. Such a task pairs with the stored tasks of its points when
- * exactly its count of them is left, and gives each its grading; they keep their own number, key and
- * subjects. Null when any task doesn't pair that way.
+ * while the stored mock numbers each. Such a task gives its grading to the stored tasks of its points
+ * and subjects when they hold exactly its count of answers; they keep their own number, key and
+ * subjects, and one that matches no such group adds nothing. Null when a numbered task isn't stored.
  */
 function keepStoredNumbers({ read, stored }: { read: MockTask[]; stored: MockTask[] }) {
-  const left = new Set(stored);
+  const numbered = read.filter((task) => !isUnnumbered(task));
+  const byNumber = new Map(stored.map((task) => [task.officialIdentifier, task]));
 
-  const ordered = [
-    ...read.filter((task) => !isUnnumbered(task)),
-    ...read.filter((task) => isUnnumbered(task)),
-  ];
-
-  const pairs = ordered.map((task) => {
-    const matched = [...left].filter((candidate) => pairsWith({ read: task, stored: candidate }));
-    const count = isUnnumbered(task) ? task.count : 1;
-
-    if (matched.length !== count) {
-      return null;
-    }
-
-    matched.forEach((candidate) => left.delete(candidate));
-    return matched.map((candidate) => [candidate, task] as const);
-  });
-
-  if (pairs.some((pair) => pair === null)) {
+  if (numbered.some((task) => !byNumber.has(task.officialIdentifier))) {
     return null;
   }
 
-  const byStored = new Map(pairs.flatMap((pair) => pair ?? []));
+  const pairs: (readonly [MockTask, MockTask])[] = numbered.flatMap((task) => {
+    const storedTask = byNumber.get(task.officialIdentifier);
+    return storedTask ? [[storedTask, task] as const] : [];
+  });
+
+  const paired = new Set(pairs.map(([storedTask]) => storedTask));
+
+  for (const task of read.filter((item) => isUnnumbered(item))) {
+    const group = findGroup({ left: stored.filter((item) => !paired.has(item)), task });
+    group.forEach((candidate) => paired.add(candidate));
+    pairs.push(...group.map((candidate) => [candidate, task] as const));
+  }
+
+  const byStored = new Map(pairs);
 
   return stored.map((task) => {
     const readTask = byStored.get(task);
