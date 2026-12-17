@@ -517,9 +517,12 @@
     scrollbar-gutter: stable;
   }
 
-  /* A sidebar can fold its rows into the page. Keep room for that scrollbar from the first paint. */
+  /*
+   * A sidebar can fold its rows into the page, and a written answer's result opens its folded rows.
+   * Keep room for that scrollbar from the first paint.
+   */
   @media (width >= 64rem) {
-    :root:has([data-aside]) {
+    :root:has([data-aside], [data-slot="writing-result"]) {
       scrollbar-gutter: stable;
     }
   }
