@@ -232,11 +232,11 @@ private fun TodayPathStage(
                 contentDescription = words
             },
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stageName(stage.number), Modifier.weight(1f).alignByBaseline(), style = MaterialTheme.typography.titleLarge)
+            Text(stageName(stage.number), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             Text(
                 stageCount(stage.lessonsDone, stage.lessonsTotal),
-                Modifier.alignByBaseline(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.zoonkType.data,
             )

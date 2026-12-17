@@ -33,7 +33,7 @@ export function TodayPathStage({
 
   return (
     <section className={cn("flex flex-col gap-2.5", className)} data-slot="today-path-stage">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-section">
           <span aria-hidden="true">{name(stage.number)}</span>
           <span className="sr-only">{text(stage)}</span>

@@ -37,7 +37,8 @@ struct SectionTitle<Trailing: View>: View {
         ViewThatFits(in: .horizontal) {
           HStack(alignment: alignment) {
             heading.fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-            detail.fixedSize()
+            // Its capitals on the title's, as main's header centers them (craft E6).
+            detail.fixedSize().capitalsLevel(.data, with: role)
           }
           stacked
         }
