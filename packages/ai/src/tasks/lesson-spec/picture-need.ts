@@ -5,9 +5,9 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import instructions from "./picture-need.prompt.md";
 
 /**
- * At the 0.35 cutoff on 63 cases × 3 runs (17 Dec 2026), Jev got 176 of 189 at $0.0637 per 1k,
- * Gemini Decision 2 180 at $0.1345, Jev 1.16.0 173 at $0.0325 (dropping 6 more pictures that teach)
- * and Elephant, the fallback before, 165 (passing 12 more decorative ones) at $0.0463.
+ * At the 0.35 cutoff on 63 cases × 3 runs (17 Dec 2026), Jev got 175 of 189 at $0.0651 per 1k,
+ * Gemini Decision 2 180 at $0.1345, Jev 1.16.0 175 at $0.0325 but dropping 6 more pictures that
+ * teach, and Elephant, the fallback before, 165, passing 10 more decorative ones, at $0.0467.
  */
 const fallbackModel = "google/gemini-decision-2";
 

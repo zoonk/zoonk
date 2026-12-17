@@ -12,12 +12,12 @@ import { type MemoryFactText, formatMemoryFact, formatMemoryFactList } from "./m
 import instructions from "./memory-reconcile.prompt.md";
 
 /**
- * On 31 cases × 3 runs (17 Dec 2026), Jev 1.16.0 matched all 93 actions at $0.0206 per 1k; Jev,
- * Mammoth and Gemini Decision 2 each got 90, all three times replacing a fact that "graduated" should
- * sit beside, at $0.0416, $0.0738 and $0.0721. Decider V1.2 had kept an old fact beside the one replacing it (8 Nov 2026).
+ * On 31 cases × 3 runs (17 Dec 2026), Decider V1.3 and Jev 1.16.0 matched all 93 actions at $0.0142
+ * and $0.0206 per 1k; Jev, Mammoth and Gemini Decision 2 each got 90, all three times replacing a
+ * fact that "graduated" should sit beside, at $0.0416, $0.0738 and $0.0721.
  */
-const EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
-const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";
+const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
+const FALLBACK_EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
 
 export type MemoryReconcileInput = {
   fact: MemoryFactText & { intent: MemoryFactIntent };
