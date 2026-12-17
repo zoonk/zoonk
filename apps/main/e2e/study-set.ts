@@ -26,7 +26,9 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 
 const QUESTIONS_PER_SKILL = 2;
+const LESSONS_PER_CHAPTER = 3;
 const LEGACY_PLAN_START_DAYS_AGO = 7;
+const LESSONS_BEFORE_A_MOCK = 15;
 
 type ChapterSpec = { lessons: readonly string[]; title: string };
 
@@ -91,7 +93,8 @@ function utcDay(days: number) {
   return daysAfterLearnerToday({ days, timeZone: "UTC" });
 }
 
-async function writeDatedPlan({
+/** The previous release saved a path with a fight at each phase's end and no stages. */
+async function writeEarlierPlan({
   goalId,
   planId,
   practiceItems,
@@ -107,7 +110,7 @@ async function writeDatedPlan({
   const withdrawn = rows[1];
 
   if (!withdrawn) {
-    throw new Error("The dated plan needs a withdrawn lesson");
+    throw new Error("The earlier plan needs a withdrawn lesson");
   }
 
   const past = utcDay(-1);
@@ -115,18 +118,14 @@ async function writeDatedPlan({
   const [session] = await Promise.all([
     studySessionFixture({ goalId, localDate: past, startedAt: past, userId }),
     prisma.lesson.update({ data: { setAsideAt: past }, where: { id: withdrawn.lessonId } }),
-    ...rows.map((row, position) => {
-      const skipped = position < 2;
-
-      return planItemFixture({
-        ...row,
-        minutes: skipped ? 0 : 3,
-        planId,
-        position,
-        status: skipped ? "skipped" : "todo",
-      });
+    ...rows.map((row, position) => planItemFixture({ ...row, planId, position, stage: null })),
+    planItemFixture({
+      kind: "boss",
+      planId,
+      position: rows.length,
+      stage: null,
+      titleSnapshot: "Everyday maths",
     }),
-    planItemFixture({ kind: "boss", planId, position: rows.length, titleSnapshot: "" }),
   ]);
 
   await studySessionBlockFixture({
@@ -145,7 +144,29 @@ type StudySetOptions = {
   written?: boolean;
 };
 
-/** A path through three chapters of three lessons. Only the later sets have a closing activity. */
+function closerAfter(chapter: number, rows: readonly LessonRow[]) {
+  const first = rows[chapter * LESSONS_PER_CHAPTER];
+  const facts = { firstLessonKey: `lesson:${first?.lessonId}` };
+  const last = chapter === CHAPTERS.length - 1;
+
+  return {
+    kind: last ? ("boss" as const) : ("practice" as const),
+    titleSnapshot: "",
+    ...(!last && { facts }),
+  };
+}
+
+/** One stage of three blocks: a chapter's lessons, then what closes them. */
+async function writePath({ planId, rows }: { planId: string; rows: readonly LessonRow[] }) {
+  const items = CHAPTERS.flatMap((_, chapter) => [
+    ...rows.slice(chapter * LESSONS_PER_CHAPTER, (chapter + 1) * LESSONS_PER_CHAPTER),
+    closerAfter(chapter, rows),
+  ]);
+
+  await Promise.all(items.map((item, position) => planItemFixture({ ...item, planId, position })));
+}
+
+/** A path through three chapters of three lessons. */
 export async function createStudySet({
   goal: goalAttrs,
   legacy = false,
@@ -167,19 +188,15 @@ export async function createStudySet({
     details: { placementDeclined: true, ...goalAttrs?.details },
   });
 
-  const phase = { milestone: null, name: "Everyday maths" };
-
   const [plan] = await Promise.all([
     planFixture({
       goalId: goal.id,
       graph: {
-        phases: [phase],
         skills: plannedSkills(
           chapters.map(({ lessons, skill }) => ({ ...skill, lessons: lessons.length })),
         ),
       },
-      inputsKey: legacy ? null : "path:e2e",
-      phases: [phase],
+      inputsKey: legacy ? "path:e2e" : "stages:e2e",
       ...(legacyStart && {
         generatedAt: legacyStart,
         settings: {
@@ -201,7 +218,7 @@ export async function createStudySet({
   );
 
   if (legacy) {
-    await writeDatedPlan({
+    await writeEarlierPlan({
       goalId: goal.id,
       planId: plan.id,
       practiceItems: chapters[0]?.items.map(({ id }) => id) ?? [],
@@ -209,15 +226,7 @@ export async function createStudySet({
       userId: user.id,
     });
   } else {
-    await Promise.all([
-      ...rows.map((row, position) => planItemFixture({ ...row, planId: plan.id, position })),
-      planItemFixture({
-        kind: "boss",
-        planId: plan.id,
-        position: rows.length,
-        titleSnapshot: phase.name,
-      }),
-    ]);
+    await writePath({ planId: plan.id, rows });
   }
 
   const lesson = chapters[0]?.lessons[0];
@@ -235,63 +244,42 @@ export function findTodayStart(page: Page) {
   return main.getByRole("button", { name }).or(main.getByRole("link", { name }));
 }
 
-/** Two sets of lessons have been studied; the second set's practice is still to do. */
+/** Two blocks' lessons have been studied; the second block's practice is still to do. */
 export async function seedPracticeStop(goalId: string) {
   const items = await prisma.planItem.findMany({
     orderBy: { position: "asc" },
-    where: { kind: "lesson", plan: { goalId } },
+    where: { plan: { goalId } },
   });
 
-  const lessonsPerSet = CHAPTERS[0].lessons.length;
-  const studied = items.slice(0, lessonsPerSet * 2);
-  const now = new Date();
+  const practice = items.findLast((item) => item.kind === "practice");
 
-  await prisma.$transaction([
-    prisma.planItem.updateMany({
-      data: { completedAt: now, status: "done" },
-      where: { id: { in: studied.map((item) => item.id) } },
-    }),
-    ...[0, 1].map((index) =>
-      prisma.goalSet.create({
-        data: {
-          finishedAt: index === 0 ? now : null,
-          goalId,
-          number: index + 1,
-          phase: 0,
-          stops: {
-            create: [
-              ...studied
-                .slice(index * 3, index * 3 + 3)
-                .map((item, position) => ({
-                  finishedAt: now,
-                  key: `lesson:${item.lessonId}`,
-                  kind: "lesson" as const,
-                  lessonId: item.lessonId,
-                  planItemId: item.id,
-                  position,
-                  status: "done" as const,
-                  titleSnapshot: item.titleSnapshot,
-                })),
-              ...(index === 1
-                ? [{ key: "practice", kind: "practice" as const, position: lessonsPerSet }]
-                : []),
-            ],
-          },
-          title: CHAPTERS[index]?.title,
-        },
-      }),
-    ),
-  ]);
+  await prisma.planItem.updateMany({
+    data: { completedAt: new Date(), status: "done" },
+    where: { plan: { goalId }, position: { lt: practice?.position ?? 0 } },
+  });
 }
 
+/** Enough lessons studied before the path's own for the first mock to be due. */
 export async function seedMockStop(goalId: string) {
-  return prisma.goalSet.create({
-    data: {
-      goalId,
-      kind: "mock",
-      number: 5,
-      phase: 0,
-      stops: { create: { key: "mock", kind: "mock", position: 0 } },
-    },
+  const [plan, lessons] = await Promise.all([
+    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
+    Promise.all(
+      Array.from({ length: LESSONS_BEFORE_A_MOCK }, (_, index) =>
+        libraryLessonFixture({ title: `Studied lesson ${index + 1}` }),
+      ),
+    ),
+  ]);
+
+  await prisma.planItem.createMany({
+    data: lessons.map((lesson, index) => ({
+      completedAt: new Date(),
+      kind: "lesson" as const,
+      lessonId: lesson.id,
+      planId: plan.id,
+      position: index - LESSONS_BEFORE_A_MOCK,
+      stage: 0,
+      status: "done" as const,
+      titleSnapshot: lesson.title,
+    })),
   });
 }

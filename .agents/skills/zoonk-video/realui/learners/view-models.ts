@@ -3,7 +3,7 @@
 
 import { type GoalView } from "@repo/packages/core/src/goals/goal-contract.ts";
 import { type PlanPathView } from "@repo/packages/core/src/plans/plan-path-view-contract.ts";
-import { type GoalNext, type GoalStop } from "@repo/packages/core/src/sets/set-contract.ts";
+import { type GoalNext, type GoalStop } from "@repo/packages/core/src/stops/goal-next-contract.ts";
 import { type GoalMission } from "@repo/packages/learn/src/missions/mission-links.ts";
 import { type RevealedPlan } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
 import { type TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
@@ -13,8 +13,8 @@ import { TODAY } from "../story";
 import { type SampleLearner } from "./learners";
 
 type GoalTodayView = ComponentProps<typeof TodayScreen>["today"];
-type GoalNextSet = Extract<GoalNext, { status: "set" }>;
-type PathPhase = PlanPathView["phases"][number];
+type GoalNextStudy = Extract<GoalNext, { status: "study" }>;
+type PathStage = PlanPathView["stages"][number];
 
 const today = TODAY.slice(0, 10);
 
@@ -59,15 +59,15 @@ export function goalView(learner: SampleLearner): GoalView {
   };
 }
 
-/** The plan's first set, before any lesson: its first three lessons and what follows them. */
-export function firstSet(learner: SampleLearner): GoalNextSet {
+/** The plan's first block, before any lesson: its first three lessons and what follows them. */
+export function firstBlock(learner: SampleLearner): GoalNextStudy {
   const stops: GoalStop[] = learner.lessons
     .slice(0, 3)
     .map((lesson, position) => ({
       answeredShare: 0,
-      big: false,
       blockId: null,
       canSkip: true,
+      closes: null,
       fullPaper: false,
       hold: null,
       key: `lesson:${uuid(`${learner.goalId}-lesson-${position}`)}`,
@@ -76,6 +76,7 @@ export function firstSet(learner: SampleLearner): GoalNextSet {
       minutes: lesson.minutes,
       number: null,
       planItemId: null,
+      practiceKey: null,
       questions: null,
       sessionId: null,
       status: "todo",
@@ -85,58 +86,59 @@ export function firstSet(learner: SampleLearner): GoalNextSet {
     }));
 
   return {
+    block: { kind: "lessons", stops, subject: null, title: learner.set },
     exam: null,
     following: learner.following,
     nextKey: stops[0]?.key ?? null,
+    returning: null,
     review: null,
-    set: { id: uuid(`${learner.goalId}-set-1`), kind: "lessons", stops, title: learner.set },
-    status: "set",
+    stage: null,
+    status: "study",
   };
 }
 
-/** Every lesson of the path: its phases' chapters, or an exam's first lessons when it has no phases. */
+/** Every lesson of the path: its stages' chapters, or an exam's first lessons when it has none. */
 function lessonTotal(learner: SampleLearner): number {
-  return learner.phases.reduce(
-    (sum, item) => sum + item.chapters.reduce((total, { lessons }) => total + lessons, 0),
+  return learner.stages.reduce(
+    (sum, chapters) => sum + chapters.reduce((total, { lessons }) => total + lessons, 0),
     0,
   );
 }
 
-function phase(learner: SampleLearner, index: number): PathPhase {
-  const input = learner.phases[index]!;
-  const lessons = input.chapters.reduce((sum, item) => sum + item.lessons, 0);
+function stage(learner: SampleLearner, index: number): PathStage {
+  const chapters = learner.stages[index]!;
+  const lessons = chapters.reduce((sum, item) => sum + item.lessons, 0);
   const current = index === 0;
   return {
-    chapters: input.chapters.map((item, position) =>
+    chapters: chapters.map((item, position) =>
       chapter({
         lessonsTotal: item.lessons,
         state: current && position === 0 ? "current" : "upcoming",
         title: item.title,
       }),
     ),
-    checkpoint: { locked: false, planItemId: null, startable: false, state: "upcoming" },
-    index,
-    kind: "learn",
-    lessonShare: lessons / lessonTotal(learner),
+    end: {
+      kind: learner.goal.kind === "language" ? "call" : "trickster",
+      planItemId: null,
+      state: "todo",
+      stopKey: `boss:${index + 1}`,
+    },
     lessonsDone: 0,
     lessonsTotal: lessons,
-    milestone: input.milestone,
-    name: input.name,
+    number: index + 1,
     state: index === 0 ? "current" : "upcoming",
   };
 }
 
 export function planView(learner: SampleLearner): PlanPathView {
   const { goal } = learner;
-  const phases = learner.phases.map((_, index) => phase(learner, index));
+  const stages = learner.stages.map((_, index) => stage(learner, index));
   return {
     access: { mocksRequirePlus: false },
     areas: [],
     bases: null,
-    challengesLeft: 0,
     changes: [],
     course: null,
-    currentPhase: phases.length > 0 ? 0 : null,
     examChoices: learner.choice
       ? [
           {
@@ -176,9 +178,10 @@ export function planView(learner: SampleLearner): PlanPathView {
     numbers: { known: 0, studied: 0, total: lessonTotal(learner) },
     ownLevel: null,
     pendingRedos: [],
-    phases,
     planId: learner.planId,
     ready: true,
+    skipped: { lessons: 0, rows: [] },
+    stages,
     state: null,
     steering: {
       difficultyBias: "standard",
@@ -191,10 +194,10 @@ export function planView(learner: SampleLearner): PlanPathView {
   };
 }
 
-/** What onboarding's last screen reads: the first set, the path's phases and an exam's subjects. */
+/** What onboarding's last screen reads: the first block, the path's stages and an exam's subjects. */
 export function revealedPlan(learner: SampleLearner): RevealedPlan {
   return {
-    next: firstSet(learner),
+    next: firstBlock(learner),
     plan: planView(learner),
     subjects:
       learner.subjects.length > 0
@@ -209,17 +212,12 @@ export function revealedPlan(learner: SampleLearner): RevealedPlan {
 
 /** Today on the plan's first day, before any lesson: the first set, the missions and the week. */
 export function todayView(learner: SampleLearner): GoalTodayView {
-  const next = firstSet(learner);
-  const first = next.set.stops[0]!;
+  const next = firstBlock(learner);
+  const first = next.block.stops[0]!;
   const monday = new Date(`${today}T12:00:00Z`);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
 
-  const opens = {
-    goalId: learner.goalId,
-    kind: "stop",
-    setId: next.set.id,
-    stopKey: first.key,
-  } as const;
+  const opens = { goalId: learner.goalId, kind: "stop", stopKey: first.key } as const;
   // A new learner's day as core picks it (pickGoalMissions): the lesson, as finishing a chapter when
   // the set holds that chapter's last lessons, then the buddy, which they've never asked.
   const lesson: GoalMission = learner.finishesChapter
@@ -271,7 +269,7 @@ export function todayView(learner: SampleLearner): GoalTodayView {
     },
     insight: null,
     lessonStatus: Object.fromEntries(
-      next.set.stops.flatMap(({ lessonId }) => (lessonId ? [[lessonId, "ready"] as const] : [])),
+      next.block.stops.flatMap(({ lessonId }) => (lessonId ? [[lessonId, "ready"] as const] : [])),
     ),
     missions,
     next,

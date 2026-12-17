@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { MeterParts } from "@zoonk/ui/components/meter";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
@@ -14,13 +14,11 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { TaskMeta } from "../_components/task-meta";
+import { usePathStageName } from "../journey/path-stage-row";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
-import { usePhaseName } from "../plan/use-phase-name";
 import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentences";
 import { type ResultUndo, useResultUndo } from "../questions/undo-button";
-import { DaySegment } from "../today/day-segments";
-import { toCourseSegments } from "./course-line";
 import { type PlacementResultPhase } from "./placement-test-phase";
 import { type TestPressed } from "./test-offer";
 
@@ -28,12 +26,9 @@ type Course = NonNullable<PlacementResultPhase["course"]>;
 
 function CourseLine({ course }: { course: Course }) {
   return (
-    <MeterParts data-slot="course-line">
-      {toCourseSegments(course.chapters).map((segment, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Chapters are positions in the plan.
-        <DaySegment key={index} {...segment} />
-      ))}
-    </MeterParts>
+    <Meter data-slot="course-line">
+      <MeterFill className="bg-success" share={(course.done + course.skipped) / course.lessons} />
+    </Meter>
   );
 }
 
@@ -130,20 +125,10 @@ function ResultLead({
   );
 }
 
-/** The stop the learner starts in, named as the Plan names it, also when it has no saved name. */
-function useStartStopName() {
-  const phaseName = usePhaseName();
-
-  return ({ chapter, course }: Pick<PlacementResultPhase, "chapter" | "course">) => {
-    const index = course?.chapters.findIndex((stop) => stop.start) ?? -1;
-
-    if (chapter || index === -1) {
-      return chapter;
-    }
-
-    // A course test runs only on a learn goal, whose stops are all of that kind.
-    return phaseName({ index, kind: "learn", name: null });
-  };
+/** Where the learner starts: the next lesson's chapter, or its stage while that has no name yet. */
+function useStartName({ nextLesson, stage }: PlacementResultPhase): string | null {
+  const stageName = usePathStageName();
+  return nextLesson?.chapter ?? (stage === null ? null : stageName(stage));
 }
 
 export function PlacementResult({
@@ -172,13 +157,13 @@ export function PlacementResult({
   const t = useExtracted();
   const sentences = useSkippedLessonsSentences();
   const { button, pending: undoing, undone } = useResultUndo(undo);
-  const stopName = useStartStopName();
+  const startName = useStartName(result);
   const { course, lessonsSkipped } = result;
   const nextLesson = undone ? null : result.nextLesson;
   const action = useResultAction({ nextLesson: result.saved ? null : nextLesson, onboarding });
   const { lessonId } = action;
   // Undone, the start is back at the course's first lesson, which this result doesn't name.
-  const place = undone ? null : stopName(result);
+  const place = undone ? null : startName;
 
   return (
     <TestOutcome
@@ -200,7 +185,7 @@ export function PlacementResult({
       }
       title={place ?? sentences.skipped(undone ? 0 : lessonsSkipped)}
     >
-      {/* With nothing skipped the line and its ring say it; with no start the title says it. */}
+      {/* With nothing skipped the bar says it; with no start the title says it. */}
       {course && !undone && (
         <SkippedCaption className="-mt-1" lessons={place ? lessonsSkipped : 0}>
           <CourseLine course={course} />

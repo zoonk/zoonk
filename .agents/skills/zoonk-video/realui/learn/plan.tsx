@@ -37,8 +37,8 @@ declare global {
 
 const TODAY = "2026-11-03";
 
-type PathPhase = PlanPathView["phases"][number];
-type PathChapter = PathPhase["chapters"][number];
+type PathStage = PlanPathView["stages"][number];
+type PathChapter = PathStage["chapters"][number];
 
 function slug(text: string): string {
   return text
@@ -66,31 +66,32 @@ export function chapter(input: Partial<PathChapter> & { title: string }): PathCh
   return {
     cells: null,
     chapterId: uuid(`chapter-${input.title}`),
-    deeper: false,
+    closers: [],
     far: false,
+    key: uuid(`chapter-${input.title}`),
     lessonsDone: 0,
     lessonsTotal: 0,
     skillId: null,
     skills: [],
     state: "upcoming",
-    testedOut: false,
+    subject: null,
     unitCall: null,
     writing: false,
     ...input,
   };
 }
 
-export function phase(
-  input: Partial<PathPhase> & { index: number; name: string | null },
-): PathPhase {
+export function pathStage(input: Partial<PathStage> & { number: number }): PathStage {
   return {
     chapters: [],
-    checkpoint: { locked: false, planItemId: null, startable: false, state: "upcoming" },
-    kind: "learn",
-    lessonShare: 0,
+    end: {
+      kind: "trickster",
+      planItemId: null,
+      state: input.state === "done" ? "done" : "todo",
+      stopKey: `boss:${input.number}`,
+    },
     lessonsDone: 0,
     lessonsTotal: 0,
-    milestone: null,
     state: "upcoming",
     ...input,
   };
@@ -98,20 +99,18 @@ export function phase(
 
 export function pathPlan(input: {
   goalId: string;
-  phases: PathPhase[];
+  stages: PathStage[];
   tools?: PlanPathView["tools"];
 }): PlanPathView {
-  const total = input.phases.reduce((sum, item) => sum + item.lessonsTotal, 0);
-  const studied = input.phases.reduce((sum, item) => sum + item.lessonsDone, 0);
+  const total = input.stages.reduce((sum, item) => sum + item.lessonsTotal, 0);
+  const studied = input.stages.reduce((sum, item) => sum + item.lessonsDone, 0);
 
   return {
     access: { mocksRequirePlus: false },
     areas: [],
     bases: null,
-    challengesLeft: 0,
     changes: [],
     course: null,
-    currentPhase: input.phases.find((item) => item.state === "current")?.index ?? null,
     examChoices: [],
     examDate: null,
     examDocument: "notice",
@@ -124,9 +123,10 @@ export function pathPlan(input: {
     numbers: { known: 0, studied, total },
     ownLevel: null,
     pendingRedos: [],
-    phases: input.phases.map((item) => ({ ...item, lessonShare: item.lessonsTotal / total })),
     planId: uuid(`plan-${input.goalId}`),
     ready: true,
+    skipped: { lessons: 0, rows: [] },
+    stages: input.stages,
     state: null,
     steering: {
       difficultyBias: "standard",
@@ -141,7 +141,7 @@ export function pathPlan(input: {
 
 // ---------- Career goal (modules) ----------
 
-/** Lessons each module teaches; the first is the three lessons of Today's first set. */
+/** Lessons each module teaches; the first is the three lessons of Today's first block. */
 const CAREER_LESSONS = [3, 14, 18, 12, 12, 10, 9, 7];
 
 /** Every lesson of the career plan. */
@@ -150,11 +150,11 @@ export const careerLessonTotal = () => CAREER_LESSONS.reduce((sum, lessons) => s
 export function careerPlan(lang: "en" | "pt", tools?: PlanPathView["tools"]): PlanPathView {
   const career = S(lang).career;
 
-  const phases = career.modules.map((module, position) => {
+  const stages = career.modules.map((module, position) => {
     const lessons = CAREER_LESSONS[position] ?? 8;
     const current = position === 0;
 
-    return phase({
+    return pathStage({
       chapters: [
         chapter({
           cells: current ? cells(0, lessons) : null,
@@ -163,14 +163,13 @@ export function careerPlan(lang: "en" | "pt", tools?: PlanPathView["tools"]): Pl
           title: module.name,
         }),
       ],
-      index: position,
       lessonsTotal: lessons,
-      name: module.name,
+      number: position + 1,
       state: current ? "current" : "upcoming",
     });
   });
 
-  return pathPlan({ goalId: CAREER_GOAL_ID, phases, tools });
+  return pathPlan({ goalId: CAREER_GOAL_ID, stages, tools });
 }
 
 export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
@@ -234,17 +233,11 @@ export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
 function learnPlan(lang: "en" | "pt"): PlanPathView {
   const learn = S(lang).learn;
 
-  const phases = learn.chapters.map(([title, counts], position) => {
+  const stages = learn.chapters.map(([title, counts], position) => {
     const [done, total] = counts.split("/").map((part) => Number(part.trim())) as [number, number];
     const state = done >= total ? "done" : position === 1 ? "current" : "upcoming";
 
-    return phase({
-      checkpoint: {
-        locked: false,
-        planItemId: null,
-        startable: false,
-        state: state === "done" ? "done" : "upcoming",
-      },
+    return pathStage({
       chapters: [
         chapter({
           cells: state === "current" ? cells(done, total) : null,
@@ -254,15 +247,14 @@ function learnPlan(lang: "en" | "pt"): PlanPathView {
           title,
         }),
       ],
-      index: position,
       lessonsDone: done,
       lessonsTotal: total,
-      name: title,
+      number: position + 1,
       state,
     });
   });
 
-  return pathPlan({ goalId: LEARN_GOAL_ID, phases });
+  return pathPlan({ goalId: LEARN_GOAL_ID, stages });
 }
 
 // ---------- Screen wiring ----------

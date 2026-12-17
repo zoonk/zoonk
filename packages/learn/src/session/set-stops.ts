@@ -1,15 +1,10 @@
-import {
-  type GoalNext,
-  type GoalSetView,
-  type GoalStop,
-  type StopKind,
-} from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LineStop } from "../_components/stops-line";
 import { type DayMeterPart } from "../today/day-segments";
 
-/** What's next in a goal while it has a set to study. */
-export type GoalNextSet = Extract<GoalNext, { status: "set" }>;
+/** What's next in a goal while it has a block to study. */
+export type GoalNextStudy = Extract<GoalNext, { status: "study" }>;
 
 const KIND_BY_STOP: Readonly<Record<StopKind, LearnKind>> = {
   call: "conversation",
@@ -26,16 +21,16 @@ export function getStopKind({ kind }: Pick<GoalStop, "kind">): LearnKind {
   return KIND_BY_STOP[kind];
 }
 
-type SetPlace = Pick<GoalNextSet, "nextKey" | "set">;
+type SetPlace = Pick<GoalNextStudy, "block" | "nextKey">;
 
 function isOpen({ status }: GoalStop): boolean {
   return status === "active" || status === "todo";
 }
 
-/** The set's own place: while the day's review comes next, the stop that follows it. */
-function getPlaceKey({ nextKey, set }: SetPlace): string | null {
-  const next = set.stops.find((stop) => stop.key === nextKey);
-  const open = set.stops.filter(isOpen);
+/** The block's own place: while the day's review comes next, the stop that follows it. */
+function getPlaceKey({ block, nextKey }: SetPlace): string | null {
+  const next = block.stops.find((stop) => stop.key === nextKey);
+  const open = block.stops.filter(isOpen);
   const lesson = open.find((stop) => stop.kind === "lesson" && !stop.hold);
   return (next ?? lesson ?? open[0])?.key ?? null;
 }
@@ -59,7 +54,7 @@ export function countSetStops(stops: readonly StopStatus[]): { done: number; tot
 export function getSetMeterParts(next: SetPlace): DayMeterPart[] {
   const placeKey = getPlaceKey(next);
 
-  return next.set.stops
+  return next.block.stops
     .filter((stop) => isCounted(stop))
     .map((stop): DayMeterPart => {
       if (isDone(stop)) {
@@ -72,40 +67,37 @@ export function getSetMeterParts(next: SetPlace): DayMeterPart[] {
     });
 }
 
-/** The set's stops with the day's review where it comes. */
-export function getSetRows({ review, set }: Pick<GoalNextSet, "review" | "set">): GoalStop[] {
-  if (!review) {
-    return set.stops;
-  }
+type SetRows = Pick<GoalNextStudy, "block" | "returning" | "review">;
 
-  const after = set.stops.findIndex((stop) => stop.key === review.afterKey);
-  return set.stops.toSpliced(after + 1, 0, review);
+/** The block's stops with the day's review where it comes, then the lesson that came back. */
+export function getSetRows({ block, returning, review }: SetRows): GoalStop[] {
+  const after = block.stops.findIndex((stop) => stop.key === review?.afterKey);
+  const stops = review ? block.stops.toSpliced(after + 1, 0, review) : block.stops;
+  return returning ? [...stops, returning] : stops;
 }
 
-/** One of the set's stops, or the day's review. */
-export function findSetStop(
-  next: Pick<GoalNextSet, "review" | "set">,
-  matches: (stop: GoalStop) => boolean,
-): GoalStop | null {
+/** Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win. */
+export function getNextStops(next: GoalNext): GoalStop[] {
+  switch (next.status) {
+    case "study":
+      return getSetRows(next);
+    case "finished":
+      return [...(next.returning ? [next.returning] : []), ...next.fights];
+    case "preparing":
+      return [];
+    default:
+      return next satisfies never;
+  }
+}
+
+/** One of the block's stops, the day's review or the lesson that came back. */
+export function findSetStop(next: SetRows, matches: (stop: GoalStop) => boolean): GoalStop | null {
   return getSetRows(next).find((stop) => matches(stop)) ?? null;
 }
 
-const CLOSING_KINDS: ReadonlySet<StopKind> = new Set(["call", "practice", "trickster"]);
-
-/** A set's closing stop asks about its lessons, so it opens once they're over. */
-export function canStartStop({
-  set,
-  stop,
-}: {
-  set: Pick<GoalSetView, "stops">;
-  stop: GoalStop;
-}): boolean {
-  return (
-    isOpen(stop) &&
-    (!CLOSING_KINDS.has(stop.kind) ||
-      stop.status === "active" ||
-      set.stops.every((other) => other.kind !== "lesson" || !isOpen(other)))
-  );
+/** A skipped stop is still the learner's to take. */
+export function canStartStop(stop: GoalStop): boolean {
+  return isOpen(stop) || stop.status === "skipped";
 }
 
 function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {
@@ -114,18 +106,20 @@ function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {
     : "later";
 }
 
-/** The set as a line with the stop at `stopKey` large. The day's review joins it only as that stop. */
+/** The block as a line, the stop at `stopKey` large; one from outside the block joins only as that stop. */
 export function getSetLine({
   next,
   stopKey = next.nextKey,
 }: {
-  next: GoalNextSet;
+  next: GoalNextStudy;
   stopKey?: string | null;
 }): LineStop[] {
-  const stops = next.review?.key === stopKey ? getSetRows(next) : next.set.stops;
+  const inBlock = new Set(next.block.stops.map((stop) => stop.key));
 
-  return stops.map((stop) => ({
-    kind: getStopKind(stop),
-    state: stop.key === stopKey ? "next" : getLineState(stop),
-  }));
+  return getSetRows(next)
+    .filter((stop) => stop.key === stopKey || inBlock.has(stop.key))
+    .map((stop) => ({
+      kind: getStopKind(stop),
+      state: stop.key === stopKey ? "next" : getLineState(stop),
+    }));
 }

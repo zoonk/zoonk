@@ -16,7 +16,7 @@ const SessionLessonMoment = dynamic(() =>
 
 /**
  * A lesson's end tells its story from Main: what it marks as seen, plays and links to, and, for a
- * stop of the goal's set, Up next as its last screen. The session screen's frame is static, so it's
+ * stop of the goal's path, Up next as its last screen. The session screen's frame is static, so it's
  * prefetched for the step that opens there.
  */
 export function useLessonStorySlots({

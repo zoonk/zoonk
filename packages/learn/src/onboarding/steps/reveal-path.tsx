@@ -22,18 +22,17 @@ import {
   ROW_FOLD_CLASS,
 } from "../../_components/list-group";
 import { FoldedNames } from "../../journey/journey-chapters";
-import { listWalkedPhases } from "../../journey/path-phases";
-import { usePhaseName } from "../../plan/use-phase-name";
+import { usePathStageName } from "../../journey/path-stage-row";
 import { type RevealedPlan } from "../onboarding-actions";
 
 type PathPart = { id: string; line: string; name: string; names: string[] };
 
 type Path = { count: string; parts: PathPart[] };
 
-/** An exam's subjects with their topics, or the path's phases with their chapters. */
+/** An exam's subjects with their topics, or the path's stages with their chapters. */
 export function useRevealPath({ plan, subjects }: RevealedPlan): Path | null {
   const t = useExtracted();
-  const phaseName = usePhaseName();
+  const stageName = usePathStageName();
 
   const chapterCount = (count: number) =>
     t("{count, plural, one {# chapter} other {# chapters}}", { count });
@@ -53,11 +52,11 @@ export function useRevealPath({ plan, subjects }: RevealedPlan): Path | null {
     };
   }
 
-  const parts = listWalkedPhases(plan.phases)
-    .map((phase) => ({
-      id: String(phase.index),
-      name: phase.milestone ?? phaseName(phase),
-      names: phase.chapters.flatMap(({ title }) => title || []),
+  const parts = plan.stages
+    .map((stage) => ({
+      id: String(stage.number),
+      name: stageName(stage.number),
+      names: stage.chapters.flatMap(({ title }) => title || []),
     }))
     .filter(({ names }) => names.length > 0);
 

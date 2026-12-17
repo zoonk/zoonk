@@ -1,18 +1,20 @@
 "use client";
 
+import { type PathStageEnd } from "@zoonk/core/plans/path-stage-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LockIcon, RotateCcwIcon } from "lucide-react";
+import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindIcon } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { useChallengeCallGateTitle } from "../language/conversation/challenge-call-gate";
+import { DoneMark } from "../_components/status-mark";
+import { useStopTitle } from "../_components/stop-copy";
 import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { type JourneyPathLinks } from "./journey-links";
-import { type PathPhaseView } from "./path-phases";
+import { type PathStageView } from "./path-stages";
 import { RAIL_ROW_CLASS, type RailState, railProps } from "./rail";
 
 export const PATH_ROW_CLASS = cn(
@@ -82,57 +84,64 @@ export function PendingRedoSection() {
   );
 }
 
-function PhaseCheckpointMark() {
-  const { goal } = usePlanScreen();
+function StageEndMark({ end }: { end: PathStageEnd }) {
+  if (end.state === "done") {
+    return <DoneMark />;
+  }
 
-  return goal.kind === "language" ? (
-    <KindIcon kind="conversation" />
-  ) : (
+  return end.kind === "trickster" ? (
     <Trickster className="size-4" view="face" />
+  ) : (
+    <KindIcon kind={end.kind === "call" ? "conversation" : "practice"} />
   );
 }
 
-/** The challenge that ends a phase: the learner's place once the phase's lessons are done. */
-export function CheckpointRow({
-  checkpoint,
+function useStageEndName() {
+  const t = useExtracted();
+  const stopTitle = useStopTitle();
+
+  return (end: PathStageEnd): string =>
+    end.kind === "trickster"
+      ? t("The Trickster")
+      : stopTitle({ kind: end.kind, number: null, title: null });
+}
+
+/** What ends a stage: the learner's place once the stage's lessons are done. */
+export function StageEndRow({
+  end,
   links,
-  phaseRail,
+  stage,
+  stageRail,
 }: {
-  checkpoint: NonNullable<PathPhaseView["checkpoint"]>;
+  end: PathStageEnd;
   links: JourneyPathLinks;
-  phaseRail: RailState | null;
+  stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal">;
+  stageRail: RailState | null;
 }) {
   const t = useExtracted();
-  const { goal } = usePlanScreen();
-  const isDone = checkpoint.state === "done";
-  const gateTitle = useChallengeCallGateTitle();
-  const locked = checkpoint.locked && !isDone;
-  const isPlace = phaseRail === "place" && checkpoint.startable && !locked;
-  const rail = railProps(phaseRail === "place" && !isPlace ? "ahead" : phaseRail);
+  const name = useStageEndName()(end);
+
+  const isPlace =
+    stageRail === "place" && end.state === "todo" && stage.lessonsDone === stage.lessonsTotal;
+
+  const rail = railProps(stageRail === "place" && !isPlace ? "ahead" : stageRail);
 
   const content = (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-        <PhaseCheckpointMark />
+        <StageEndMark end={end} />
       </span>
-      <PathRowBody
-        value={
-          isDone && (
-            <span className="text-muted-foreground text-xs">
-              {t({ description: "The learner won this phase challenge.", message: "Won" })}
-            </span>
-          )
-        }
-      >
-        <span className={cn("font-medium", isDone && "text-muted-foreground")}>
-          {goal.kind === "language" ? t("Call") : t("The Trickster")}
+      <PathRowBody>
+        <span className={cn("font-medium", end.state === "done" && "text-muted-foreground")}>
+          {name}
+          {end.state === "done" && <span className="sr-only">{t(", done")}</span>}
           {isPlace && <span className="sr-only">{t(", up next")}</span>}
         </span>
       </PathRowBody>
     </>
   );
 
-  if (!checkpoint.planItemId) {
+  if (!end.planItemId || end.kind !== "trickster") {
     return (
       <div className={PATH_ROW_CLASS} data-slot="path-row" {...rail}>
         {content}
@@ -147,19 +156,11 @@ export function CheckpointRow({
       data-bleed={isPlace || undefined}
       data-highlighted={isPlace || undefined}
       data-slot="path-row"
-      href={links.challenge(checkpoint.planItemId)}
+      href={links.challenge(end.planItemId)}
       {...rail}
     >
       {content}
-      {locked ? (
-        <LockIcon
-          aria-label={gateTitle}
-          className="text-muted-foreground size-4 shrink-0"
-          role="img"
-        />
-      ) : (
-        <RowChevron />
-      )}
+      <RowChevron />
     </LearnLink>
   );
 }

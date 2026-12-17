@@ -2,8 +2,7 @@ import {
   PRACTICE_MINUTES_PER_QUESTION,
   toMinutes,
 } from "@repo/packages/core/src/sessions/block-minutes.ts";
-import { SET_PRACTICE_QUESTIONS } from "@repo/packages/core/src/sets/_utils/set-practice-rules.ts";
-import { type GoalNext, type GoalStop } from "@repo/packages/core/src/sets/set-contract.ts";
+import { type GoalNext, type GoalStop } from "@repo/packages/core/src/stops/goal-next-contract.ts";
 // Today (/today) on a phone for the career goal, from the repo's TodayScreen with a realistic GoalTodayView.
 import { type GoalMission } from "@repo/packages/learn/src/missions/mission-links.ts";
 import { type TodayActions } from "@repo/packages/learn/src/today/today-context.tsx";
@@ -14,7 +13,7 @@ import { careerLessonTotal } from "./plan";
 
 type GoalTodayView = ComponentProps<typeof TodayScreen>["today"];
 
-const SET_IDS = ["5b0e8a52-6f0b-4a8e-9a43-1f2d3c4b5a01", "5b0e8a52-6f0b-4a8e-9a43-1f2d3c4b5a02"];
+const PRACTICE_QUESTIONS = 6;
 /** Each lesson's minutes, in path order: inside the 2 to 5 a lesson's outline allows. */
 const LESSON_MINUTES = [3, 4, 3, 4, 3, 4];
 const lessonId = (index: number) => `5b0e8a52-6f0b-4a8e-9a43-1f2d3c4b5b0${index}`;
@@ -36,16 +35,16 @@ function week({
   return { days, daysStudied: Object.keys(studied).length, today };
 }
 
-type GoalNextSet = Extract<GoalNext, { status: "set" }>;
+type GoalNextStudy = Extract<GoalNext, { status: "study" }>;
 
 function lessonStop(lang: "en" | "pt", index: number, done: boolean): GoalStop {
   const [title] = S(lang).career.lessons[index]!;
 
   return {
     answeredShare: done ? 1 : 0,
-    big: false,
     blockId: null,
     canSkip: !done,
+    closes: null,
     fullPaper: false,
     hold: null,
     key: `lesson:${lessonId(index)}`,
@@ -54,6 +53,7 @@ function lessonStop(lang: "en" | "pt", index: number, done: boolean): GoalStop {
     minutes: LESSON_MINUTES[index]!,
     number: null,
     planItemId: null,
+    practiceKey: null,
     questions: null,
     sessionId: null,
     status: done ? "done" : "todo",
@@ -63,21 +63,22 @@ function lessonStop(lang: "en" | "pt", index: number, done: boolean): GoalStop {
   };
 }
 
-/** The six questions on what a set taught that close every set after the goal's first (core's set practice). */
+/** The questions on what a block taught that close it. */
 const PRACTICE: GoalStop = {
   answeredShare: 0,
-  big: false,
   blockId: null,
   canSkip: true,
+  closes: "block",
   fullPaper: false,
   hold: null,
   key: "practice",
   kind: "practice",
   lessonId: null,
-  minutes: toMinutes(SET_PRACTICE_QUESTIONS * PRACTICE_MINUTES_PER_QUESTION),
+  minutes: toMinutes(PRACTICE_QUESTIONS * PRACTICE_MINUTES_PER_QUESTION),
   number: null,
   planItemId: null,
-  questions: SET_PRACTICE_QUESTIONS,
+  practiceKey: null,
+  questions: PRACTICE_QUESTIONS,
   sessionId: null,
   status: "todo",
   summary: null,
@@ -86,39 +87,40 @@ const PRACTICE: GoalStop = {
 };
 
 /**
- * The goal's sets as core cuts them: the first chapter's three lessons, then the next chapter's three
- * and its practice. A goal's first set closes with nothing; the next set's name is the muted row
- * under it. `done` finishes that many of the first set's lessons; with all three done, the second set
- * is the open one.
+ * The goal's blocks as core cuts them: a chapter's three lessons and the practice that closes them.
+ * The next block's name is the muted row under it. `done` finishes that many of the first block's
+ * lessons; with all three done, the second block is the open one.
  */
-export function firstSet({ done, lang }: { done: number; lang: "en" | "pt" }): GoalNextSet {
+export function firstBlock({ done, lang }: { done: number; lang: "en" | "pt" }): GoalNextStudy {
   const career = S(lang).career;
   const second = done >= 3;
   const first = second ? 3 : 0;
   const stops: GoalStop[] = [first, first + 1, first + 2].map((index) =>
     lessonStop(lang, index, !second && index < done),
   );
-  const all = second ? [...stops, PRACTICE] : stops;
+  const all = [...stops, PRACTICE];
 
   return {
+    block: { kind: "lessons", stops: all, subject: null, title: career.lessons[first]![1] },
     exam: null,
-    // The second module has more lessons than one set takes, so the set after it is its own too.
+    // The second module has more lessons than one block takes, so the block after it is its own too.
     following: { lessons: 3, title: career.lessons[3]![1] },
     nextKey: all.find((stop) => stop.status !== "done")?.key ?? null,
+    returning: null,
     review: null,
-    set: {
-      id: SET_IDS[second ? 1 : 0]!,
-      kind: "lessons",
-      stops: all,
-      title: career.lessons[first]![1],
+    stage: {
+      end: { kind: "trickster", planItemId: null, state: "todo", stopKey: "boss:1" },
+      lessonsDone: done,
+      lessonsTotal: 9,
+      number: 1,
     },
-    status: "set",
+    status: "study",
   };
 }
 
 /**
  * A new goal's day as core picks it: the lesson to start and, until the learner first asks the
- * buddy something, asking it. The plan's first set can't finish a chapter in two lessons, and a
+ * buddy something, asking it. The plan's first block can't finish a chapter in two lessons, and a
  * first day has no review, practice or weak spot to offer.
  */
 function dayMissions({
@@ -128,11 +130,11 @@ function dayMissions({
 }: {
   lang: "en" | "pt";
   lessonDone: boolean;
-  next: GoalNextSet;
+  next: GoalNextStudy;
 }): GoalMission[] {
-  const stop = next.set.stops.find((candidate) => candidate.key === next.nextKey) ?? null;
+  const stop = next.block.stops.find((candidate) => candidate.key === next.nextKey) ?? null;
   const opens = stop
-    ? { goalId: CAREER_GOAL_ID, kind: "stop" as const, setId: next.set.id, stopKey: stop.key }
+    ? { goalId: CAREER_GOAL_ID, kind: "stop" as const, stopKey: stop.key }
     : undefined;
 
   return [
@@ -165,8 +167,8 @@ function buildToday({
   today: string;
 }): GoalTodayView {
   const career = S(lang).career;
-  const next = firstSet({ done, lang });
-  const lessonStops = next.set.stops.filter((stop) => stop.lessonId);
+  const next = firstBlock({ done, lang });
+  const lessonStops = next.block.stops.filter((stop) => stop.lessonId);
   const total = careerLessonTotal();
 
   return {
@@ -248,7 +250,7 @@ const minutesOf = (done: number) => LESSON_MINUTES.slice(0, done).reduce((sum, m
 
 /**
  * Tue, Nov 3, the plan's first day: its first three lessons. `done` finishes that many in order;
- * at 3 the next set has opened.
+ * at 3 the next block has opened.
  */
 function TodayView({ lang, q }: ViewProps) {
   const done = Math.max(0, Math.min(3, Number(q.get("done") ?? 0)));
@@ -270,7 +272,7 @@ function TodayView({ lang, q }: ViewProps) {
 }
 
 /**
- * Thu, Nov 5, back after a day away, where `today&done=3` left Tuesday: the set it opened, Tuesday's
+ * Thu, Nov 5, back after a day away, where `today&done=3` left Tuesday: the block it opened, Tuesday's
  * study time on its ring, Wednesday a plain ring, nothing owed, and a new day's missions.
  */
 function TodayBackView({ lang, q }: ViewProps) {

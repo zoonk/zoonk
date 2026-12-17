@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useExamQuestionCount } from "../exam/use-exam-question-count";

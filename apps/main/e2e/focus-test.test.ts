@@ -43,7 +43,6 @@ async function mapExamGoal({
   const plan = await planFixture({
     goalId,
     graph: {
-      phases: [{ milestone: null, name: "Foundations" }],
       skills: skills.map((skill, index) => ({
         area: SUBJECTS[index] ?? "",
         lessons: 2,
@@ -58,7 +57,7 @@ async function mapExamGoal({
 
   await Promise.all([
     ...skills.map((skill, position) =>
-      planItemFixture({ phase: 0, planId: plan.id, position, skillId: skill.id }),
+      planItemFixture({ planId: plan.id, position, skillId: skill.id }),
     ),
     ...skills.flatMap((skill) =>
       Array.from({ length: written ? QUESTIONS_PER_SUBJECT : 0 }, () =>

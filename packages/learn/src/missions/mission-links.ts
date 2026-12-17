@@ -8,7 +8,7 @@ export type GoalMission = ReturnType<typeof goalMissionSchema.parse>;
 
 type MissionOpens = NonNullable<GoalMission["opens"]>;
 
-/** Where a mission done in a goal's path starts: one of the set's stops, or the day's review. */
+/** Where a mission done in a goal's path starts: one of the block's stops, or the day's review. */
 export type MissionStop = Omit<Extract<MissionOpens, { kind: "stop" }>, "kind">;
 
 /**
@@ -53,7 +53,7 @@ export function useMissionOpen({
 
   switch (opens.kind) {
     case "stop": {
-      const { goalId, setId, stopKey } = opens;
+      const { goalId, stopKey } = opens;
 
       return {
         failed,
@@ -61,9 +61,7 @@ export function useMissionOpen({
           setFailed(false);
 
           startTransition(async () => {
-            const { data: opened } = await safeAsync(() =>
-              links.openStop({ goalId, setId, stopKey }),
-            );
+            const { data: opened } = await safeAsync(() => links.openStop({ goalId, stopKey }));
 
             setFailed(!opened);
           });

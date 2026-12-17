@@ -3,8 +3,8 @@ import nextFixtures from "@zoonk/core/fixtures/goal-next.json";
 import todayFixtures from "@zoonk/core/fixtures/today.json";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
-import { goalNextSchema } from "@zoonk/core/sets/set-contract";
-import { type GoalNextSet } from "@zoonk/learn/session/set-stops";
+import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalNextStudy } from "@zoonk/learn/session/set-stops";
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 
 /** The states core's own tests and the native apps decode, so every platform draws the same ones. */
@@ -13,9 +13,9 @@ export function readGoalNext(name: string) {
   return fixture ? goalNextSchema.parse(fixture) : null;
 }
 
-export function readSet(name: string): GoalNextSet | null {
+export function readSet(name: string): GoalNextStudy | null {
   const next = readGoalNext(name);
-  return next?.status === "set" ? next : null;
+  return next?.status === "study" ? next : null;
 }
 
 type StoryName = Exclude<keyof typeof stories, "no-story">;
@@ -37,6 +37,6 @@ export function readBeat<Kind extends StoryBeat["kind"]>(name: StoryName, kind: 
   return beat;
 }
 
-export const TODAY_MISSIONS = goalMissionSchema.array().parse(todayFixtures["mid-set"].missions);
+export const TODAY_MISSIONS = goalMissionSchema.array().parse(todayFixtures["mid-block"].missions);
 
-export const TODAY_WEEK = todayFixtures["mid-set"].week;
+export const TODAY_WEEK = todayFixtures["mid-block"].week;

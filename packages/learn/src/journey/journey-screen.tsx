@@ -33,7 +33,7 @@ import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-actions";
 import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
-import { PendingRedoSection } from "./journey-phase-events";
+import { PendingRedoSection } from "./path-rows";
 import { PlanHeader } from "./plan-header";
 import { MoreSection, PathSection, ProductCourses } from "./plan-sections";
 import { PlanSummary } from "./plan-summary";

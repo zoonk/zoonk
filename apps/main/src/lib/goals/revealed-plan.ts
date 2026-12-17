@@ -1,7 +1,7 @@
 import "server-only";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
-import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
+import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { type PathSyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
@@ -41,11 +41,11 @@ export async function readRevealedPlan(goalId: string): Promise<RevealedPlan | n
     return null;
   }
 
-  const { examDate, examDocument, notice, phases, ready } = path.plan;
+  const { examDate, examDocument, notice, ready, stages } = path.plan;
 
   return {
     next: next.status === "ready" ? next.next : null,
-    plan: { examDate, examDocument, notice, phases, ready },
+    plan: { examDate, examDocument, notice, ready, stages },
     subjects: syllabus.status === "ready" ? toRevealedSubjects(syllabus.syllabus) : null,
   };
 }

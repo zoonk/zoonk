@@ -1,13 +1,14 @@
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { readBeat, readGoalNext } from "./next-fixtures";
 
-export const DONE: StoryBeat = {
+export const DONE: Extract<StoryBeat, { kind: "done" }> = {
   brainPower: 12,
   correct: 8,
   id: "done:lesson",
   kind: "done",
   marks: ["right", "right", "right", "right", "right", "wrong", "right", "right", "wrong", "right"],
   netScore: null,
+  stage: null,
   taskKind: "learn",
   total: 10,
 };
@@ -93,7 +94,6 @@ const CHAPTER: StoryBeat = {
   chapterId: "50000000-0000-4000-8000-000000000001",
   id: "chapter",
   kind: "chapter",
-  lessons: 6,
   title: "Atoms and what they're made of",
 };
 
@@ -123,7 +123,6 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
   belt: [BELT],
   certificate: [CERTIFICATE_BEAT],
   chapter: [CHAPTER],
-  "chapter-uncounted": [{ ...CHAPTER, id: "chapter:uncounted", lessons: undefined }],
   "done-hard": [{ ...DONE, brainPower: 4, correct: 3, id: "done:hard", marks: undefined }],
   "done-lesson": [DONE],
   "done-practice": [
@@ -138,6 +137,7 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
       answered: 8,
       badgeId: null,
       brainPower: 200,
+      completes: null,
       correct: 6,
       id: "duel",
       kind: "duelOutcome",
@@ -150,6 +150,7 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
       answered: 8,
       badgeId: "9d3e0b2a-8e3f-4c73-9b90-3f4b5c6d7e8f",
       brainPower: 200,
+      completes: null,
       correct: 7,
       id: "duel-wins",
       kind: "duelOutcome",
@@ -165,10 +166,11 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
   "next-aim": [nextLevel("finished-aim")],
   "next-level": [nextLevel("finished-level")],
   "next-related": [nextLevel("finished-related")],
-  "set-done": [readBeat("set-done", "setDone")],
-  "set-done-one": [readBeat("next-level", "setDone")],
-  "set-done-skipped": [readBeat("set-done-skipped-and-known", "setDone")],
+  "set-done": [readBeat("block-done", "block")],
+  "set-done-one": [readBeat("next-level", "block")],
+  "set-done-skipped": [readBeat("block-done-skipped-and-known", "block")],
   stage: [BUDDY_STAGE],
+  "stage-won": [readBeat("stage-won-by-practice", "stageWon")],
   week: [readBeat("first-lesson-of-the-day", "week")],
   "week-ask": [WEEK_ASK],
   "week-ask-sunday": [WEEK_ASK_SUNDAY],
@@ -184,5 +186,5 @@ export const EVERY: readonly StoryBeat[] = [
   BELT,
   CERTIFICATE_BEAT,
   CHAPTER,
-  readBeat("set-done", "setDone"),
+  readBeat("block-done", "block"),
 ];

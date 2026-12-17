@@ -31,7 +31,6 @@ async function createLearner() {
     planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Statistics basics" }],
         skills: [
           { area: "Charts", size: 2, skill: now },
           { area: "Inference", size: 30, skill: far },
@@ -45,7 +44,6 @@ async function createLearner() {
           weight: null,
         })),
       },
-      phases: [{ name: "Statistics basics" }],
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);

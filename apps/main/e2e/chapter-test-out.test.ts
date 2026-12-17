@@ -69,25 +69,23 @@ async function createTestOutLearner() {
     planFixture({
       goalId: goal.id,
       graph: { skills: plannedSkills(skills.map((skill, round) => ({ ...skill, round }))) },
-      phases: CHAPTERS.map((name) => ({ name })),
     }),
     skillPrerequisiteFixture({ prerequisiteId: skills[0]?.id ?? "", skillId: skills[1]?.id ?? "" }),
   ]);
 
   await Promise.all(
-    skills.map(async (skill, phase) => {
-      const chapterId = chapters[phase]?.id ?? "";
+    skills.map(async (skill, position) => {
+      const chapterId = chapters[position]?.id ?? "";
       const lesson = await libraryLessonFixture({ homeChapterId: chapterId, title: skill.name });
 
       await Promise.all([
-        chapterLessonFixture({ chapterId, lessonId: lesson.id, position: phase }),
+        chapterLessonFixture({ chapterId, lessonId: lesson.id, position }),
         lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
         planItemFixture({
           chapterId,
           lessonId: lesson.id,
-          phase,
           planId: plan.id,
-          position: phase,
+          position,
           skillId: skill.id,
           titleSnapshot: lesson.title,
         }),

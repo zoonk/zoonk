@@ -42,7 +42,7 @@ const OPTIONS: Record<Lang, ({ options: string[]; right: number } | null)[]> = {
 
 const PASS_MARK = 7;
 const QUESTIONS = 10;
-const REWARD = { badge: false, brainPower: 200, glasses: null, phaseComplete: true };
+const REWARD = { badge: false, brainPower: 200, glasses: null };
 
 /** The duel's order: the trap question comes fourth, after two right answers and one wrong. */
 const ORDER = [0, 1, 4, 2, 3];

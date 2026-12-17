@@ -41,7 +41,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
     anchors: [PINNED_ACTION],
     evidence: ['[data-slot=stops-line][aria-label="3 of 3 done"]'],
     from: "/today",
-    id: "session.set-done",
+    id: "session.block-done",
     prerequisites: FIRST_SET_PERSONA,
     proof: "Continue",
     proofWithin: "[data-slot=bottom-bar]",

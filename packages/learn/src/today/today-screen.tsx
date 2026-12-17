@@ -1,7 +1,7 @@
 "use client";
 
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
-import { type GoalNext } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -10,6 +10,7 @@ import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
+import { getNextStops } from "../session/set-stops";
 import { PageWithAside } from "../shell/learn-shell";
 import { useTodayAction } from "./today-action";
 import {
@@ -40,15 +41,13 @@ const NOTICE_CLASS = "max-[72rem]:-mt-4";
 /** A mock that's the next stop is the tile itself, so "Practice anytime" doesn't offer another. */
 function isMockNext(next: GoalNext): boolean {
   return (
-    next.status === "set" &&
-    next.set.stops.some((stop) => stop.key === next.nextKey && stop.kind === "mock")
+    next.status === "study" &&
+    next.block.stops.some((stop) => stop.key === next.nextKey && stop.kind === "mock")
   );
 }
 
 function getLessonsBeingWritten(next: GoalNext): string[] {
-  return next.status === "set"
-    ? next.set.stops.flatMap((stop) => (stop.wait === "writing" && stop.lessonId) || [])
-    : [];
+  return getNextStops(next).flatMap((stop) => (stop.wait === "writing" && stop.lessonId) || []);
 }
 
 /** A row says a lesson is being written only while the API confirms it; any other answer reads Today again. */
@@ -100,7 +99,7 @@ function TodayMain() {
   if (next.status === "finished") {
     return (
       <div className={TODAY_MAIN_CLASS}>
-        <TodayFinished offer={next.offer} />
+        <TodayFinished next={next} />
       </div>
     );
   }
@@ -108,7 +107,7 @@ function TodayMain() {
   return (
     <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
-      {next.status === "set" ? (
+      {next.status === "study" ? (
         <TodaySet className="mt-7" next={next} />
       ) : (
         <TodayNextWait className="mt-5" />
@@ -162,7 +161,7 @@ export function TodayScreen({
   unfinishedGoal = null,
 }: {
   actions: TodayActions;
-  /** Above the set, for what the host needs to say first, such as a reminder's other goal. */
+  /** Above the block, for what the host needs to say first, such as a reminder's other goal. */
   banner?: React.ReactNode;
   buddy: LearnBuddy | null;
   examOver?: boolean;

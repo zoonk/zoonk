@@ -47,7 +47,7 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
 };
 
 /**
- * A plan's next lessons as the learner's Today draws them: its title and its set. `pictured` draws
+ * A plan's next lessons as the learner's Today draws them: its title and its block. `pictured` draws
  * it inside another page, which keeps its own heading.
  */
 export function DemoPlan({
@@ -70,7 +70,7 @@ export function DemoPlan({
     >
       <div className="pb-6">
         <TodayHeading pictured={pictured} />
-        {today.next.status === "set" && (
+        {today.next.status === "study" && (
           <div className="mt-7">
             <TodaySet next={today.next} />
           </div>

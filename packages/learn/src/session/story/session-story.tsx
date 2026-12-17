@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { type StoryMoment } from "../session-types";
-import { type GoalNextSet, findSetStop } from "../set-stops";
+import { type GoalNextStudy, findSetStop } from "../set-stops";
 import { Story, type StoryEnd, type StoryOpening } from "./story";
 import { type StoryBeat, getShownBeats } from "./story-beats";
 import { useStoryHost } from "./story-host";
@@ -14,8 +14,8 @@ import { type StoryScreenFacts } from "./story-screens";
  * What's next in the goal, when its stop starts from Up next as it is. A lesson still being written
  * waits on the session's own screen, which follows its run and holds the wait's quiz.
  */
-function getReadyNext({ goalNext }: StoryMoment): GoalNextSet | null {
-  if (goalNext?.status !== "set") {
+function getReadyNext({ goalNext }: StoryMoment): GoalNextStudy | null {
+  if (goalNext?.status !== "study") {
     return null;
   }
 
@@ -24,7 +24,7 @@ function getReadyNext({ goalNext }: StoryMoment): GoalNextSet | null {
 }
 
 /**
- * The story after a stop of the goal's set. It ends on Up next, drawn in place from what the result
+ * The story after a stop of the goal's path. It ends on Up next, drawn in place from what the result
  * says comes next. With nothing ready, the last Continue goes on elsewhere instead (`onContinue`).
  */
 export function SessionStory({

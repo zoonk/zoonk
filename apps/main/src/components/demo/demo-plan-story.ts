@@ -5,7 +5,7 @@ import { type ExampleLessons } from "@/lib/public/examples/example-set";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type SolutionSlug } from "@/lib/public/marketing-pages";
 import todayFixtures from "@zoonk/core/fixtures/today.json";
-import { goalNextSchema } from "@zoonk/core/sets/set-contract";
+import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
 import { getExtracted } from "next-intl/server";
@@ -15,24 +15,24 @@ export type DemoPlan = { goal: string; lessons: ExampleLessons };
 
 export type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 
-/** What can end a set in place of its practice: the Trickster's fight, a mock, a call or an essay. */
+/** What can end a block in place of its practice: the Trickster's fight, a mock, a call or an essay. */
 export type DemoSetEnd = "call" | "essay" | "mock" | "trickster";
 
 /**
- * The Today every platform's tests draw (core's `today.json`, a learner partway through a set),
+ * The Today every platform's tests draw (core's `today.json`, a learner partway through a block),
  * with this example's lessons in it: the first done, the second next, a practice after the third,
  * or what `end` names in the practice's place.
  */
 export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalTodayView {
-  const fixture = todayFixtures["mid-set"];
+  const fixture = todayFixtures["mid-block"];
   const base = todayViewSchema.parse(fixture);
   const next = goalNextSchema.parse(fixture.next);
 
-  if (next.status !== "set") {
-    throw new Error("The mid-set fixture has no set");
+  if (next.status !== "study") {
+    throw new Error("The mid-block fixture has no block");
   }
 
-  const stops = next.set.stops.map((stop, index) => ({
+  const stops = next.block.stops.map((stop, index) => ({
     ...stop,
     ...(end && stop.kind === "practice" ? { key: end, kind: end, questions: null } : {}),
     summary: null,
@@ -47,8 +47,8 @@ export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalToda
     insight: null,
     next: {
       ...next,
+      block: { ...next.block, stops, title: lessons.title },
       following: next.following && { ...next.following, title: lessons.next },
-      set: { ...next.set, stops, title: lessons.title },
     },
     notice: null,
     uploadRequest: null,
@@ -56,7 +56,7 @@ export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalToda
 }
 
 /**
- * A plan's first set before anything in it is done, as Today shows it: these lessons under the set's
+ * A plan's first block before anything in it is done, as Today shows it: these lessons under the block's
  * name, the first one next, no review and nothing after them.
  */
 export function toFirstToday({
@@ -66,12 +66,12 @@ export function toFirstToday({
   lessons: readonly { id: string; title: string }[];
   title: string;
 }): GoalTodayView {
-  const base = todayViewSchema.parse(todayFixtures["mid-set"]);
-  const next = goalNextSchema.parse(todayFixtures["mid-set"].next);
-  const template = next.status === "set" ? next.set.stops[0] : undefined;
+  const base = todayViewSchema.parse(todayFixtures["mid-block"]);
+  const next = goalNextSchema.parse(todayFixtures["mid-block"].next);
+  const template = next.status === "study" ? next.block.stops[0] : undefined;
 
-  if (next.status !== "set" || !template) {
-    throw new Error("The mid-set fixture has no set");
+  if (next.status !== "study" || !template) {
+    throw new Error("The mid-block fixture has no block");
   }
 
   const stops = lessons.map((lesson) => ({
@@ -97,10 +97,10 @@ export function toFirstToday({
     insight: null,
     next: {
       ...next,
+      block: { ...next.block, stops, title },
       following: null,
       nextKey: stops[0]?.key ?? null,
       review: null,
-      set: { ...next.set, stops, title },
     },
     notice: null,
     uploadRequest: null,

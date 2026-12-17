@@ -24,12 +24,16 @@ function readOptions(content: unknown): ChoiceOption[] {
 }
 
 /**
- * The mock a persona in the `mock-in-progress` state is sitting: its stop's block, and the right and
+ * The mock a persona in the `mock-in-progress` state is sitting: its block, and the right and
  * wrong option of each question its paper asks.
  */
 export async function readRunningMock({ goalId, userId }: { goalId: string; userId: string }) {
-  const stop = await prisma.goalSetStop.findFirstOrThrow({
-    where: { blockId: { not: null }, kind: "mock", set: { finishedAt: null, goalId } },
+  const block = await prisma.studySessionBlock.findFirstOrThrow({
+    where: {
+      payload: { equals: "mock", path: ["longTask", "kind"] },
+      session: { goalId },
+      status: "active",
+    },
   });
 
   const paper = await prisma.item.findMany({
@@ -58,7 +62,7 @@ export async function readRunningMock({ goalId, userId }: { goalId: string; user
     }),
   );
 
-  return { answers, blockId: stop.blockId ?? "" };
+  return { answers, blockId: block.id };
 }
 
 type MockAnswers = Awaited<ReturnType<typeof readRunningMock>>["answers"];

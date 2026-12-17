@@ -71,7 +71,7 @@ async function seedPaused({ userId }: SeedContext) {
 
 async function seedFailedPlan({ goal }: SeedContext) {
   await prisma.plan.update({
-    data: { buildFailedAt: new Date(), graph: {}, phases: [] },
+    data: { buildFailedAt: new Date(), graph: {} },
     where: { goalId: goal.id },
   });
 
@@ -104,7 +104,6 @@ async function seedGoalLimit({ goal, userId }: SeedContext) {
   const shared = await planFixture({
     goalId: sharedGoal.id,
     graph: isJsonObject(goal.plan?.graph) ? goal.plan.graph : {},
-    phases: Array.isArray(goal.plan?.phases) ? goal.plan.phases : [],
   });
 
   const count = await prisma.goal.count({ where: { status: "active", userId } });
@@ -146,7 +145,7 @@ async function seedUnit({ state, userId }: SeedContext) {
   if (state === "unit") {
     await prisma.planItem.updateMany({
       data: { completedAt: new Date(), status: "done" },
-      where: { phase: 0, planId: language.plan.id },
+      where: { chapterId: language.arriving.id, planId: language.plan.id },
     });
 
     return `/content/units/${language.arriving.id}`;
@@ -185,27 +184,18 @@ async function seedChallenge({ goal, localDate, now, state, userId }: SeedContex
       }),
       prisma.planItem.updateMany({
         data: { completedAt: now, status: "done" },
-        where: {
-          kind: { in: ["chapter", "lesson"] },
-          phase: boss.phase,
-          planId: boss.planId,
-          status: "todo",
-        },
+        where: { planId: boss.planId, position: { lt: boss.position }, status: "todo" },
       }),
     ]);
+
+    await prisma.planItem.update({ data: { status: "skipped" }, where: { id: boss.id } });
 
     const block = await studySessionBlockFixture({
       completedAt: now,
       finishedOn: localDate,
       kind: "checkpoint",
       payload: {
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 7,
-          phase: boss.phase,
-          timeLimitMinutes: null,
-        },
+        checkpoint: { kind: "boss", mock: false, passMark: 5, timeLimitMinutes: null },
         planItemId: boss.id,
       },
       sessionId: session.id,
@@ -220,7 +210,7 @@ async function seedChallenge({ goal, localDate, now, state, userId }: SeedContex
       },
       correctAnswers: 0,
       endedAt: now,
-      incorrectAnswers: 10,
+      incorrectAnswers: 3,
       kind: "checkpoint",
       localDate,
       userId,

@@ -2,18 +2,17 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { usePhaseName } from "../plan/use-phase-name";
-import { type PathPhaseView, getPhaseMark } from "./path-phases";
+import { type PathStageView, getPathStageMark } from "./path-stages";
 
-function usePhaseState() {
+function usePathStageState() {
   const t = useExtracted();
 
-  return (phase: Pick<PathPhaseView, "lessonsDone" | "state">): string => {
-    if (phase.state === "current") {
+  return (stage: Pick<PathStageView, "lessonsDone" | "state">): string => {
+    if (stage.state === "current") {
       return t(", you are here");
     }
 
-    const mark = getPhaseMark(phase);
+    const mark = getPathStageMark(stage);
 
     if (mark === "finished") {
       return t(", done");
@@ -23,64 +22,34 @@ function usePhaseState() {
   };
 }
 
-/**
- * A phase with a milestone is named by what the learner can do once it's done, wherever it's
- * shown, so a screen never shows a phase under two names.
- */
-function usePhaseRowName() {
-  const phaseName = usePhaseName();
+export function usePathStageName() {
+  const t = useExtracted();
 
-  return (phase: Pick<PathPhaseView, "index" | "kind" | "milestone" | "name">): string =>
-    phase.milestone ?? phaseName(phase);
+  return (number: number): string =>
+    t({
+      description:
+        "Names one of the numbered parts of a learning plan, each about ten lessons long.",
+      message: "Stage {number, number}",
+      values: { number },
+    });
 }
 
-const FINAL_WORD_PAIR = /(?<=\s)\S+\s+\S+$/u;
-
-export function PhaseTitleText({ name }: { name: string }) {
-  const phrase = FINAL_WORD_PAIR.exec(name)?.[0];
-
-  if (!phrase) {
-    return name;
-  }
-
-  return (
-    <>
-      {name.slice(0, -phrase.length)}
-      <span className="contents @max-[8rem]/path-words:inline-block @max-[8rem]/path-words:max-w-full">
-        {phrase}
-      </span>
-    </>
-  );
-}
-
-export function PhaseName({
-  byPlace = false,
-  phase,
+export function PathStageName({
+  stage,
 }: {
-  byPlace?: boolean;
-  phase: Pick<PathPhaseView, "index" | "kind" | "lessonsDone" | "milestone" | "name" | "state">;
+  stage: Pick<PathStageView, "lessonsDone" | "number" | "state">;
 }) {
-  const phaseName = usePhaseName();
-  const name = usePhaseRowName()(phase);
-  const state = usePhaseState()(phase);
+  const name = usePathStageName()(stage.number);
+  const state = usePathStageState()(stage);
 
   return (
     <span
       className={cn(
         "font-semibold tracking-[-0.01em]",
-        phase.state === "done" && "text-muted-foreground",
+        stage.state === "done" && "text-muted-foreground",
       )}
     >
-      {byPlace && !phase.milestone && phase.state !== "current" ? (
-        <>
-          <span className="in-data-panel-open:hidden">
-            <PhaseTitleText name={name} />
-          </span>
-          <span className="hidden in-data-panel-open:inline">{phaseName(phase, { byPlace })}</span>
-        </>
-      ) : (
-        <PhaseTitleText name={name} />
-      )}
+      {name}
       {state && <span className="sr-only">{state}</span>}
     </span>
   );

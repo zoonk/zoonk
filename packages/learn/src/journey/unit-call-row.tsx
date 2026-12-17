@@ -1,32 +1,17 @@
 "use client";
 
-import {
-  Drawer,
-  DrawerContent,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindIcon } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
-import { SheetHeader } from "../_components/sheet-header";
 import { DoneMark, SkippedMark } from "../_components/status-mark";
-import { SubscribeMainLink } from "../_components/subscribe-gate";
 import { useFormatDuration } from "../_utils/time-format";
-import {
-  ChallengeCallGateLine,
-  useChallengeCallGateTitle,
-} from "../language/conversation/challenge-call-gate";
 import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { LearnLink } from "../learn-link";
 import { type JourneyPathLinks } from "./journey-links";
-import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS, PathRowBody } from "./journey-phase-events";
-import { type PathChapterView } from "./path-phases";
+import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS, PathRowBody } from "./path-rows";
+import { type PathChapterView } from "./path-stages";
 import { type RailState, railProps } from "./rail";
 
 type UnitCall = NonNullable<PathChapterView["unitCall"]>;
@@ -89,7 +74,7 @@ function UnitCallContent({ call }: { call: UnitCall }) {
           )
         }
       >
-        <span className={cn("line-clamp-2", (settled || call.locked) && "text-muted-foreground")}>
+        <span className={cn("line-clamp-2", settled && "text-muted-foreground")}>
           <span className="font-medium">{name.title}</span>
           {name.situation && (
             <span className="text-muted-foreground">
@@ -104,44 +89,6 @@ function UnitCallContent({ call }: { call: UnitCall }) {
   );
 }
 
-function LockedUnitCallRow({ call, rail }: { call: UnitCall; rail: RailState | null }) {
-  const title = useChallengeCallGateTitle();
-
-  return (
-    <Drawer>
-      <DrawerTrigger
-        render={
-          <button
-            className={OPEN_ROW_CLASS}
-            data-slot="path-row"
-            type="button"
-            {...railProps(rail)}
-          />
-        }
-      >
-        <UnitCallContent call={call} />
-        <LockIcon
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-          data-slot="path-row-lock"
-        />
-      </DrawerTrigger>
-
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="text-muted-foreground pt-2 text-sm">
-          <ChallengeCallGateLine />
-        </DrawerContent>
-        <DrawerFooter>
-          <SubscribeMainLink />
-        </DrawerFooter>
-      </DrawerPopup>
-    </Drawer>
-  );
-}
-
 export function UnitCallRow({
   call,
   links,
@@ -151,10 +98,6 @@ export function UnitCallRow({
   links: JourneyPathLinks;
   rail: RailState | null;
 }) {
-  if (call.locked && call.state === "todo") {
-    return <LockedUnitCallRow call={call} rail={rail} />;
-  }
-
   if (call.block && call.state === "todo") {
     return (
       <LearnLink

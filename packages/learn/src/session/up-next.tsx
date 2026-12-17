@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useExtracted } from "next-intl";
 import { useLiveLimit } from "../_components/help-limit-notice";
 import { useSetProgressText } from "../_components/set-meter";
@@ -10,7 +10,7 @@ import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
 import { ReviewIntro, noteReviewStart, useNewToReviewsLine } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
-import { type GoalNextSet, getSetLine, getSetRows, getStopKind } from "./set-stops";
+import { type GoalNextStudy, getSetLine, getSetRows, getStopKind } from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
@@ -26,10 +26,10 @@ export type UpNextActions = {
 /** Facts only a lesson being written, or refused, has. */
 type DefaultedFact = "generationId" | "lesson" | "notWritten";
 
-/** The set beside Up next from a laptop up: every stop as a row, the one shown highlighted. */
-function useSetAside({ next, stopKey }: { next: GoalNextSet; stopKey: string }): TaskFrameAside {
+/** The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. */
+function useSetAside({ next, stopKey }: { next: GoalNextStudy; stopKey: string }): TaskFrameAside {
   const t = useExtracted();
-  const cap = next.set.stops.find((stop) => stop.hold)?.hold?.limit;
+  const cap = next.block.stops.find((stop) => stop.hold)?.hold?.limit;
   const limited = useLiveLimit(cap ?? null);
 
   return {
@@ -45,8 +45,8 @@ function useSetAside({ next, stopKey }: { next: GoalNextSet; stopKey: string }):
         ))}
       </StopRows>
     ),
-    label: next.set.title ?? t("Up next"),
-    title: next.set.title,
+    label: next.block.title ?? t("Up next"),
+    title: next.block.title,
   };
 }
 
@@ -71,7 +71,7 @@ function useAlternativeAction() {
 }
 
 /**
- * What comes next in a goal: the set as a line of stops with the next one large, its minutes,
+ * What comes next in a goal: the block as a line of stops with the next one large, its minutes,
  * its title and one sentence, and one Start. It's the last screen of the story after a task
  * (`story`), and the session's screen on its own. `stop` is the one shown: what's next, or another
  * the learner picked.
@@ -91,7 +91,7 @@ export function UpNext({
     actions: UpNextActions;
     /** Another stop that can start while this one's lesson is written, or past the free lessons. */
     alternative?: GoalStop | null;
-    next: GoalNextSet;
+    next: GoalNextStudy;
     stop: GoalStop;
   }) {
   const { goalId } = facts;
@@ -128,7 +128,7 @@ export function UpNext({
       generationId={generationId}
       lesson={lesson}
       line={{
-        label: progressText(next.set.stops),
+        label: progressText(next.block.stops),
         onward: next.following !== null,
         stops: getSetLine({ next, stopKey: stop.key }),
       }}

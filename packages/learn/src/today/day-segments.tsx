@@ -11,7 +11,7 @@ const SEGMENT_STATE_CLASS: Record<DaySegmentState, string> = {
   done: "bg-success",
 };
 
-/** `share` is 0 to 1. Server components draw it too (the public pages' example and plan phases). */
+/** `share` is 0 to 1. Server components draw it too (the public pages' example). */
 export function DaySegment({
   className,
   share = 0,

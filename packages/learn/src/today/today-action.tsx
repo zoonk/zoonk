@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { EnterButton, EnterLink } from "../_components/enter-button";
@@ -53,20 +53,20 @@ function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction
 type SessionAction = ReturnType<typeof useSessionAction>;
 
 /** The next stop's bar: one press starts it or goes on with it, and a long task can be skipped here. */
-function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
+function StartStop({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
   const title = useStopTitle();
   const switching = useGoalSwitchPending();
-  const open = actions.open({ setId, stop });
+  const open = actions.open(stop);
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
   });
 
-  const skip = useSessionAction({ action: () => actions.skip({ setId, stop }) });
+  const skip = useSessionAction({ action: () => actions.skip(stop) });
   const wait = useSlowWait(start.isPending);
 
   const note = (start.failed || skip.failed || wait !== "none") && (
@@ -174,5 +174,5 @@ export function useTodayAction(): React.ReactNode {
     ) : null;
   }
 
-  return stop && <StartStop key={stop.key} setId={next.set.id} stop={stop} />;
+  return stop && <StartStop key={stop.key} stop={stop} />;
 }

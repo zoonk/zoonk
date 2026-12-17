@@ -5,7 +5,7 @@ import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { type StudyBlockKind } from "@zoonk/db/enums";
 import { type OpenStop } from "@zoonk/learn/onboarding/onboarding-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -22,7 +22,7 @@ import { answerHere, openingHere, stayingHere } from "./tap-answer";
 import { SESSION_PATH, useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
 import { useTellStory } from "./use-tell-story";
 
-type TappedStop = { goalId: string; setId: string; stopKey: string };
+type TappedStop = { goalId: string; stopKey: string };
 
 const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
   essay: "essay",
@@ -116,15 +116,15 @@ const BLOCK_KINDS: Readonly<Record<StopKind, StudyBlockKind>> = {
   trickster: "checkpoint",
 };
 
-/** A set whose every stop was skipped, such as a long task passed over, earned nothing to tell. */
+/** A block whose every stop was skipped, such as a long task passed over, earned nothing to tell. */
 function earnedSomething({ beats }: CompletionStory): boolean {
   return beats.some(
-    (beat) => beat.kind !== "setDone" || beat.stops.some(({ status }) => status !== "skipped"),
+    (beat) => beat.kind !== "block" || beat.stops.some(({ status }) => status !== "skipped"),
   );
 }
 
 /**
- * Skips a stop. One that ended a set the learner studied tells that set's story; otherwise `onNext` draws what's next.
+ * Skips a stop. One that ended a block the learner studied tells that block's story; otherwise `onNext` draws what's next.
  * Resolves to false only for a failure to show.
  */
 export function useSkipStop({
@@ -139,17 +139,13 @@ export function useSkipStop({
   return useCallback(
     async ({
       goalId,
-      setId,
       stop,
     }: {
       goalId: string;
-      setId: string;
       stop: Pick<GoalStop, "key" | "kind">;
     }): Promise<boolean> => {
       const answered = await answerHere(
-        noteAppWrite(
-          skipStopAction({ goalId, setId, stopKey: stop.key, timeZone: getLocalTimeZone() }),
-        ),
+        noteAppWrite(skipStopAction({ goalId, stopKey: stop.key, timeZone: getLocalTimeZone() })),
         stayingHere(),
       );
 
@@ -191,7 +187,7 @@ export function useOpenStop(learner?: string): OpenStop {
   return useCallback((tapped) => startStop(tapped), [startStop]);
 }
 
-/** Every tap a goal's set takes on Today: start a stop, skip one, or ask for what's next. */
+/** Every tap a goal's stops take on Today: start a stop, skip one, or ask for what's next. */
 export function useStopTaps({
   goalId,
   learner,
@@ -222,10 +218,8 @@ export function useStopTaps({
 
         return prepared.answer !== null;
       },
-      skip: ({ setId, stop }: { setId: string; stop: GoalStop }) =>
-        skipStop({ goalId, setId, stop }),
-      start: ({ setId, stop }: { setId: string; stop: GoalStop }) =>
-        startStop({ goalId, setId, stopKey: stop.key }),
+      skip: (stop: GoalStop) => skipStop({ goalId, stop }),
+      start: (stop: GoalStop) => startStop({ goalId, stopKey: stop.key }),
       startStop,
     }),
     [goalId, learner, onNext, skipStop, startStop],

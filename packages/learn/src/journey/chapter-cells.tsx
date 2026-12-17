@@ -1,7 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { type PathChapterView } from "./path-phases";
+import { type PathChapterView } from "./path-stages";
 
 type Cell = NonNullable<PathChapterView["cells"]>[number];
 

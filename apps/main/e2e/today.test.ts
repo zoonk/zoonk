@@ -70,7 +70,7 @@ test.describe("Today", () => {
       deviceDay,
     );
 
-    await expect(page.getByRole("img", { name: "1 of 3 done" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "1 of 4 done" })).toBeVisible();
 
     await expect(page.getByRole("link", { name: "Finding the new price" })).toHaveAttribute(
       "href",
@@ -132,7 +132,7 @@ test.describe("Today", () => {
     await context.close();
   });
 
-  test("the day's first finished lesson offers a Review, and Skip returns to the set", async ({
+  test("the day's first finished lesson offers a Review, and Skip returns to the block", async ({
     browser,
   }) => {
     const { chapters, user } = await createStudySet({
@@ -192,7 +192,7 @@ test.describe("Today", () => {
     await goOnTo(page, "Comparing discounts");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(page.getByRole("img", { name: "2 of 3 done" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "2 of 4 done" })).toBeVisible();
     await expect(review).toBeHidden();
 
     await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
@@ -220,10 +220,10 @@ test.describe("Today", () => {
     const main = page.getByRole("main");
 
     expect(before).toMatchObject({
-      inputsKey: null,
+      inputsKey: expect.stringMatching(/^path:/u),
       items: expect.arrayContaining([
-        expect.objectContaining({ lessonId: lesson.id, status: "skipped" }),
-        expect.objectContaining({ status: "skipped", titleSnapshot: withdrawn }),
+        expect.objectContaining({ lessonId: lesson.id, stage: null }),
+        expect.objectContaining({ stage: null, titleSnapshot: withdrawn }),
       ]),
     });
 
@@ -254,9 +254,9 @@ test.describe("Today", () => {
     await expect
       .poll(readPlan)
       .toMatchObject({
-        inputsKey: expect.stringMatching(/^path:/u),
+        inputsKey: expect.stringMatching(/^stages:/u),
         items: expect.arrayContaining([
-          expect.objectContaining({ lessonId: lesson.id, status: "todo" }),
+          expect.objectContaining({ lessonId: lesson.id, stage: 1, status: "todo" }),
         ]),
       });
 
@@ -307,8 +307,13 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeHidden();
 
   await expect(
-    prisma.goalSetStop.findFirstOrThrow({ where: { kind: "mock", set: { goalId: goal.id } } }),
-  ).resolves.toMatchObject({ blockId: null, status: "skipped" });
+    prisma.studySessionBlock.findFirstOrThrow({
+      where: {
+        payload: { equals: "mock", path: ["longTask", "kind"] },
+        session: { goalId: goal.id },
+      },
+    }),
+  ).resolves.toMatchObject({ startedAt: null, status: "skipped" });
 });
 
 test("Today opens the written day for a decision and moving it leaves the clock stopped", async ({

@@ -1,7 +1,7 @@
 /** Every state the playground shows of a finished task's story and Up next. */
 export const STORY_STATES = [
   { id: "plain", label: "A plain lesson" },
-  { id: "set-end", label: "A set's last task" },
+  { id: "set-end", label: "A block's last task" },
   { id: "goal-end", label: "A goal's last task" },
   { id: "every", label: "Every screen" },
   { id: "limit-after", label: "Then a cap" },
@@ -24,10 +24,10 @@ export const STORY_STATES = [
   { id: "glasses", label: "New glasses" },
   { id: "certificate", label: "Certificate" },
   { id: "chapter", label: "Chapter" },
-  { id: "chapter-uncounted", label: "Chapter, no count" },
-  { id: "set-done", label: "A finished set" },
-  { id: "set-done-skipped", label: "A finished set, one skipped" },
-  { id: "set-done-one", label: "A finished set of one" },
+  { id: "set-done", label: "A finished block" },
+  { id: "set-done-skipped", label: "A finished block, one skipped" },
+  { id: "set-done-one", label: "A finished block of one" },
+  { id: "stage-won", label: "A stage complete" },
   { id: "next-level", label: "Next level" },
   { id: "next-aim", label: "Next level, a language" },
   { id: "next-related", label: "Related courses" },

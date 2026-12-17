@@ -3,7 +3,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { createContext, use } from "react";
-import { type PathPhaseView, type PhaseMark } from "./path-phases";
+import { type PathStageMark, type PathStageView } from "./path-stages";
 
 /**
  * Where a row sits against the learner's place on the path: `walked` is behind it (the line blue
@@ -46,14 +46,14 @@ export function railProps(state: RailState | null, edge?: "end" | "start") {
   return { "data-rail": state ?? undefined, "data-rail-edge": state ? edge : undefined };
 }
 
-/** A phase's node: a blue check once finished, a blue ring once started, a gray ring before. */
-export function PhaseNode({ mark }: { mark: PhaseMark }) {
+/** A stage's node: a blue check once finished, a blue ring once started, a gray ring before. */
+export function PathStageNode({ mark }: { mark: PathStageMark }) {
   if (mark === "finished") {
     return (
       <span
         aria-hidden="true"
         className="bg-success text-background flex size-4 items-center justify-center rounded-full"
-        data-slot="phase-node"
+        data-slot="path-stage-node"
       >
         <CheckIcon className="size-3" strokeWidth={3} />
       </span>
@@ -67,7 +67,7 @@ export function PhaseNode({ mark }: { mark: PhaseMark }) {
         "bg-background size-3.5 rounded-full border-[2.5px]",
         mark === "started" ? "border-success" : "border-surface-3",
       )}
-      data-slot="phase-node"
+      data-slot="path-stage-node"
     />
   );
 }
@@ -83,11 +83,11 @@ export function ChapterNode() {
   );
 }
 
-/** The phase that holds the learner's place: rows before it are walked, rows after it are ahead. */
-export function findPlacePhase(
-  phases: readonly Pick<PathPhaseView, "index" | "state">[],
+/** The stage that holds the learner's place: rows before it are walked, rows after it are ahead. */
+export function findPlaceStage(
+  stages: readonly Pick<PathStageView, "number" | "state">[],
 ): number | null {
-  return phases.find((phase) => phase.state === "current")?.index ?? null;
+  return stages.find((stage) => stage.state === "current")?.number ?? null;
 }
 
 /** Null outside a path drawn as a rail, whose rows draw no line. */
@@ -95,36 +95,36 @@ const RailContext = createContext<{ place: number | null } | null>(null);
 
 export const RailProvider = RailContext.Provider;
 
-/** Where a phase sits against the learner's place: before it, holding it, or after it. */
-export function usePhaseRail(phase: Pick<PathPhaseView, "index" | "state">): RailState | null {
+/** Where a stage sits against the learner's place: before it, holding it, or after it. */
+export function usePathStageRail(stage: Pick<PathStageView, "number" | "state">): RailState | null {
   const rail = use(RailContext);
 
   if (!rail) {
     return null;
   }
 
-  if (phase.state === "done" || (rail.place !== null && phase.index < rail.place)) {
+  if (stage.state === "done" || (rail.place !== null && stage.number < rail.place)) {
     return "walked";
   }
 
-  return phase.index === rail.place ? "place" : "ahead";
+  return stage.number === rail.place ? "place" : "ahead";
 }
 
 /**
- * A chapter's row on the rail, from its phase's. In the phase that holds the learner's place the line
+ * A chapter's row on the rail, from its stage's. In the stage that holds the learner's place the line
  * is blue up to the current chapter, so one finished out of order further on sits on the line ahead.
  */
 export function getChapterRail({
   chapters,
   index,
-  phaseRail,
+  stageRail,
 }: {
   chapters: readonly { state: "current" | "done" | "upcoming" }[];
   index: number;
-  phaseRail: RailState | null;
+  stageRail: RailState | null;
 }): RailState | null {
-  if (phaseRail !== "place") {
-    return phaseRail;
+  if (stageRail !== "place") {
+    return stageRail;
   }
 
   const place = chapters.findIndex((chapter) => chapter.state === "current");

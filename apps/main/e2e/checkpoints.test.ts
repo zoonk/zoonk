@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import {
   CHECKPOINT_QUESTIONS,
@@ -13,29 +12,11 @@ import { findTodayStart } from "./study-set";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
-test.describe("A phase's challenge", () => {
-  test("Today starts the phase's challenge, and the last challenge's story ends on Today", async ({
+test.describe("A stage's fight", () => {
+  test("Today starts the stage's fight, and the last fight's story ends on Today", async ({
     browser,
   }) => {
-    const { block, boss, goal, user } = await createCheckpointLearner();
-
-    await prisma.goalSet.create({
-      data: {
-        goalId: goal.id,
-        number: 2,
-        phase: boss.phase,
-        stops: {
-          create: {
-            blockId: block.id,
-            key: `boss:${boss.phase}`,
-            kind: "phaseEvent",
-            planItemId: boss.id,
-            position: 0,
-            titleSnapshot: boss.titleSnapshot,
-          },
-        },
-      },
-    });
+    const { block, user } = await createCheckpointLearner();
 
     const page = await openAs(browser, user);
     await page.goto("/today");
@@ -55,7 +36,7 @@ test.describe("A phase's challenge", () => {
     const enter = () => page.keyboard.press("Enter");
 
     // What the fight earned follows the showdown one screen at a time: the first win's glasses,
-    // then the certificate of the course the plan's last challenge finished.
+    // then the certificate of the course the plan's last fight finished.
     await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "Star glasses!" }));
 
     await expect(page.getByRole("button", { name: /^Wear them/u })).toBeVisible();

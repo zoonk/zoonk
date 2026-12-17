@@ -249,7 +249,7 @@ async function OtherGoalFocus({ searchParams }: Props) {
 
   const { goal, plan } = result.view;
 
-  return <JourneyFocusClient goal={goal} key={goal.id} plan={{ ...plan, phases: [] }} />;
+  return <JourneyFocusClient goal={goal} key={goal.id} plan={{ ...plan, stages: [] }} />;
 }
 
 async function JourneyContent() {
@@ -286,8 +286,8 @@ async function JourneyContent() {
       ? toSyllabusSection(readySyllabus)
       : null;
 
-  const outliningNext = plan.phases.some((phase) =>
-    phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
+  const outliningNext = plan.stages.some((stage) =>
+    stage.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
   );
 
   const certificates = await loadCertificates({ finished: plan.state === "finished", goal });
@@ -315,7 +315,7 @@ async function JourneyContent() {
       outliningNext={outliningNext}
       plan={
         subjects
-          ? { ...plan, phases: plan.phases.map((phase) => ({ ...phase, chapters: [] })) }
+          ? { ...plan, stages: plan.stages.map((stage) => ({ ...stage, chapters: [] })) }
           : plan
       }
       readAt={readAt}

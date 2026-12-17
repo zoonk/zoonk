@@ -1,8 +1,8 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { type GoalNextSet, getSetRows } from "@zoonk/learn/session/set-stops";
+import { type GoalNextStudy, getSetRows } from "@zoonk/learn/session/set-stops";
 import { SessionStory } from "@zoonk/learn/session/story/session-story";
 import { Story } from "@zoonk/learn/session/story/story";
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
@@ -48,14 +48,14 @@ const ACTIONS: UpNextProps["actions"] = {
   start: succeed,
 };
 
-function getNextStop(next: GoalNextSet): GoalStop | null {
+function getNextStop(next: GoalNextStudy): GoalStop | null {
   return getSetRows(next).find((stop) => stop.key === next.nextKey) ?? null;
 }
 
 function Next({
   next,
   ...props
-}: Partial<Omit<UpNextProps, "next" | "stop">> & { next: GoalNextSet | null }) {
+}: Partial<Omit<UpNextProps, "next" | "stop">> & { next: GoalNextStudy | null }) {
   const stop = next && getNextStop(next);
 
   return (
@@ -133,19 +133,19 @@ const LIVE_BEATS: ReadonlySet<string> = new Set(["week-ask", "week-ask-sunday"])
 function Specimen({ state }: { state: string }) {
   switch (state) {
     case "plain":
-      return <Played beats={[DONE]} next="mid-set-review-later" />;
+      return <Played beats={[DONE]} next="mid-block-review-later" />;
     case "set-end":
-      return <Played beats={readStory("set-done")} next="first-set" />;
+      return <Played beats={readStory("block-done")} next="first-block" />;
     case "goal-end":
       return <Played beats={readStory("next-level")} next="finished-level" />;
     case "every":
-      return <Played beats={EVERY} next="first-set" />;
+      return <Played beats={EVERY} next="first-block" />;
     case "limit-after":
-      return <Played beats={[DONE]} held={HELD} next="mid-set-review-later" />;
+      return <Played beats={[DONE]} held={HELD} next="mid-block-review-later" />;
     case "next-lesson":
-      return <Next next={readSet("mid-set-review-later")} />;
+      return <Next next={readSet("mid-block-review-later")} />;
     case "next-first":
-      return <Next next={readSet("first-set")} />;
+      return <Next next={readSet("first-block")} />;
     case "next-review":
       return <Next next={readSet("review-next")} />;
     case "next-active":
@@ -163,7 +163,7 @@ function Specimen({ state }: { state: string }) {
         <Next
           alternative={getReview()}
           availability={HELD}
-          next={readSet("mid-set-review-later")}
+          next={readSet("mid-block-review-later")}
         />
       );
     case "week-ask-guest":

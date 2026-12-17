@@ -98,10 +98,7 @@ async function openExamPlan(
 
   const [context, plan] = await Promise.all([
     browser.newContext({ storageState: user.storageState, timezoneId: "UTC" }),
-    planFixture({
-      goalId: goal.id,
-      graph: { phases: [{ milestone: null, name: "Reading" }], skills },
-    }),
+    planFixture({ goalId: goal.id, graph: { skills } }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 

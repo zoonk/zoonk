@@ -21,19 +21,10 @@ import { ChapterCells } from "./chapter-cells";
 import { ChapterRowMark } from "./chapter-row-mark";
 import { getChapterWindow } from "./chapter-window";
 import { type JourneyPathLinks } from "./journey-links";
-import {
-  CheckpointRow,
-  PATH_ROW_CLASS,
-  PATH_ROW_LEADING_CLASS,
-  PathRowBody,
-} from "./journey-phase-events";
-import { type PathChapterView, type PathPhaseView } from "./path-phases";
-import { RailLine, type RailState, getChapterRail, railProps, usePhaseRail } from "./rail";
+import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS, PathRowBody, StageEndRow } from "./path-rows";
+import { type PathChapterView, type PathStageView } from "./path-stages";
+import { RailLine, type RailState, getChapterRail, railProps, usePathStageRail } from "./rail";
 import { UnitCallRow } from "./unit-call-row";
-
-function getChapterKey(chapter: PathChapterView): string {
-  return chapter.chapterId ?? `${chapter.skillId ?? chapter.state}:${chapter.title}`;
-}
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
 function useChapterTitle() {
@@ -179,24 +170,24 @@ function useShowMoreLabel({ hidden, showAll }: { hidden: number; showAll: boolea
     : t("{count, plural, one {# more chapter} other {# more chapters}}", { count: hidden });
 }
 
-/** A phase's chapters around the learner's place, the rest behind a fold, and its challenge at the end. */
+/** A stage's chapters around the learner's place, the rest behind a fold, and what ends it. */
 export function JourneyChapters({
   links,
-  phase,
+  stage,
 }: {
   links: JourneyPathLinks;
-  phase: PathPhaseView;
+  stage: PathStageView;
 }) {
-  const { chapters, checkpoint } = phase;
+  const { chapters, end } = stage;
   const [showAll, setShowAll] = useState(false);
   const listId = useId();
-  const phaseRail = usePhaseRail(phase);
+  const stageRail = usePathStageRail(stage);
   const range = getChapterWindow({ states: chapters.map((chapter) => chapter.state) });
   const hidden = chapters.length - (range.end - range.start);
 
   const rows = chapters.map((chapter, index) => ({
     chapter,
-    rail: getChapterRail({ chapters, index, phaseRail }),
+    rail: getChapterRail({ chapters, index, stageRail }),
   }));
 
   const shown = showAll ? rows : rows.slice(range.start, range.end);
@@ -205,7 +196,7 @@ export function JourneyChapters({
   return (
     <ul className="flex flex-col" id={listId}>
       {shown.map(({ chapter, rail }) => (
-        <Fragment key={getChapterKey(chapter)}>
+        <Fragment key={chapter.key}>
           <li>
             <ChapterRow chapter={chapter} links={links} rail={rail} />
           </li>
@@ -223,20 +214,20 @@ export function JourneyChapters({
 
       {hidden > 0 && (
         <li className="relative">
-          <RailLine state={rows.at(-1)?.rail === "walked" ? "walked" : phaseRail && "ahead"} />
+          <RailLine state={rows.at(-1)?.rail === "walked" ? "walked" : stageRail && "ahead"} />
           <FoldRow
             controls={listId}
             label={showMoreLabel}
-            mark={phaseRail ? "rail" : undefined}
+            mark={stageRail ? "rail" : undefined}
             onToggle={() => setShowAll((open) => !open)}
             open={showAll}
           />
         </li>
       )}
 
-      {checkpoint && (
+      {end && end.kind !== "call" && (
         <li>
-          <CheckpointRow checkpoint={checkpoint} links={links} phaseRail={phaseRail} />
+          <StageEndRow end={end} links={links} stage={stage} stageRail={stageRail} />
         </li>
       )}
     </ul>

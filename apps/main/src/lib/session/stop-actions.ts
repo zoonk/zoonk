@@ -5,9 +5,9 @@ import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { logRefusedInput } from "@/lib/refused-input";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
-import { deferMock } from "@zoonk/core/sets/defer-mock";
-import { type GoalNext, goalNextSchema } from "@zoonk/core/sets/set-contract";
-import { skipStop } from "@zoonk/core/sets/skip-stop";
+import { deferMock } from "@zoonk/core/stops/defer-mock";
+import { type GoalNext, goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
+import { skipStop } from "@zoonk/core/stops/skip-stop";
 import {
   type DeferMockInput,
   type SkipStopInput,
@@ -18,7 +18,7 @@ import {
   skipStopBodySchema,
   startStopBodySchema,
   startedStopSchema,
-} from "@zoonk/core/sets/stop-action-contract";
+} from "@zoonk/core/stops/stop-action-contract";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
@@ -115,7 +115,7 @@ export async function prepareGoalNextAction({
   }
 
   return response.status === ACCEPTED
-    ? { status: "preparing", writing: true }
+    ? { stage: null, status: "preparing", writing: true }
     : (goalNextSchema.safeParse(response.json).data ?? null);
 }
 

@@ -26,7 +26,7 @@ import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { type JourneyPathLinks } from "./journey-links";
 import { JourneyPathList } from "./journey-path-list";
-import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./journey-phase-events";
+import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./path-rows";
 
 type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
   lessons: string | null;

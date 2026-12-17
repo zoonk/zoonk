@@ -1,11 +1,11 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PageSectionTitle } from "../_components/page";
 import { SetMeter } from "../_components/set-meter";
 import { FollowingSetRow, type StopOpen, StopRow, StopRows } from "../_components/stop-row";
-import { type GoalNextSet, canStartStop, getSetRows } from "../session/set-stops";
+import { type GoalNextStudy, canStartStop, getSetRows } from "../session/set-stops";
 import { type TodayActions, useTodayScreen } from "./today-context";
 
 const SET_TITLE_ID = "today-set-title";
@@ -16,21 +16,21 @@ function getStopOpen({
   stop,
 }: {
   actions: TodayActions;
-  next: GoalNextSet;
+  next: GoalNextStudy;
   stop: GoalStop;
 }): StopOpen | undefined {
   if (stop.kind === "lesson" && stop.status === "done" && stop.lessonId) {
     return { href: actions.lessonAgainHref(stop.lessonId), lessonWritten: true, prefetch: false };
   }
 
-  if (!canStartStop({ set: next.set, stop }) || (stop.hold && stop.key !== next.nextKey)) {
+  if (!canStartStop(stop) || (stop.hold && stop.key !== next.nextKey)) {
     return;
   }
 
-  return actions.open({ setId: next.set.id, stop });
+  return actions.open(stop);
 }
 
-function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
+function TodayStop({ next, stop }: { next: GoalNextStudy; stop: GoalStop }) {
   const { actions, today } = useTodayScreen();
 
   const mission = today.missions.some(
@@ -38,7 +38,6 @@ function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
       entry.status === "todo" &&
       entry.opens?.kind === "stop" &&
       entry.opens.goalId === today.goal.id &&
-      entry.opens.setId === next.set.id &&
       entry.opens.stopKey === stop.key,
   );
 
@@ -54,11 +53,11 @@ function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
 }
 
 /**
- * What the learner studies now: the set by the name of what it teaches, its meter, and its stops
+ * What the learner studies now: the block by the name of what it teaches, its meter, and its stops
  * with the next one as the tile. A long task is the tile alone, with no name or meter over it.
  */
-export function TodaySet({ className, next }: { className?: string; next: GoalNextSet }) {
-  const { title } = next.set;
+export function TodaySet({ className, next }: { className?: string; next: GoalNextStudy }) {
+  const { title } = next.block;
 
   return (
     <section

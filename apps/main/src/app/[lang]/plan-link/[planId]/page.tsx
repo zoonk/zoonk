@@ -14,7 +14,6 @@ import { getPathLink } from "@zoonk/core/plans/get-plan-link";
 import { type PathLinkOutline } from "@zoonk/core/plans/plan-link-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import { PhasesMeter } from "@zoonk/learn/_components/phases-meter";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -59,8 +58,8 @@ async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
         {outline.estimatedMinutes === null ? (
           <p className={READOUT_CLASS}>
             {t.rich(
-              "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}",
-              { count: outline.phases.length, strong: strongCount },
+              "{count, plural, one {<strong>#</strong> topic} other {<strong>#</strong> topics}}",
+              { count: outline.topics.length, strong: strongCount },
             )}
           </p>
         ) : (
@@ -69,13 +68,6 @@ async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
           </BigQuantity>
         )}
       </div>
-      <PhasesMeter
-        className="h-2"
-        parts={outline.phases.map((phase, index) => ({
-          key: index,
-          weight: Math.max(phase.lessons, 1),
-        }))}
-      />
     </div>
   );
 }
@@ -214,7 +206,7 @@ async function PlanLinkBody({ params }: Props) {
         </div>
 
         <CatalogAsideBlock
-          id="plan-link-phases"
+          id="plan-link-topics"
           title={t({
             description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
             message: "What’s in it",
@@ -222,8 +214,8 @@ async function PlanLinkBody({ params }: Props) {
         >
           <ClientMessagesProvider scope="learn">
             <SharedPlanPath
-              phases={outline.phases}
               showLessonCounts={outline.estimatedMinutes === null}
+              topics={outline.topics}
             />
           </ClientMessagesProvider>
         </CatalogAsideBlock>

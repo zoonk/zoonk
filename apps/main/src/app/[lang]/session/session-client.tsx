@@ -13,12 +13,12 @@ import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
 import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import { type GoalNextSet } from "@zoonk/learn/session/set-stops";
+import { type GoalNextStudy } from "@zoonk/learn/session/set-stops";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
 import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
@@ -38,7 +38,7 @@ export function SessionBlockClient({
   detail: StudyBlockDetail;
   offer: ShownStop | null;
   sessionId: string;
-  /** The stop these questions are; null for questions outside the goal's set. */
+  /** The stop these questions are; null for questions outside what the goal has next. */
   stop: GoalStop | null;
   tutor: QuestionTutorViewer;
 }) {
@@ -113,7 +113,7 @@ export function SessionNextClient({
   goalId: string;
   readback?: CompletionStory | null;
   storyId: string | null;
-} & ({ next: GoalNextSet; stop: GoalStop } | { next?: undefined; stop?: undefined })) {
+} & ({ next: GoalNextStudy; stop: GoalStop } | { next?: undefined; stop?: undefined })) {
   const router = useRouter();
   const locale = useAppLocale();
   const handed = useHandedStory(storyId);

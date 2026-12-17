@@ -28,12 +28,13 @@ import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
 import { useStopTaps } from "@/lib/session/use-stop-taps";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
-import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
+import { getNextStops } from "@zoonk/learn/session/set-stops";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { currentVisit } from "@zoonk/utils/page-visit";
@@ -135,13 +136,11 @@ function opensUpNext(stop: GoalStop): boolean {
  * holds opens Up next, which says when more come back.
  */
 function toStopOpen({
-  setId,
   start,
   stop,
   today,
 }: {
-  setId: string;
-  start: (shown: { setId: string; stop: GoalStop }) => Promise<boolean>;
+  start: (stop: GoalStop) => Promise<boolean>;
   stop: GoalStop;
   today: GoalTodayView;
 }): StopOpen {
@@ -151,8 +150,8 @@ function toStopOpen({
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
-  const href = writtenLessonHref({ setId, stop, today });
-  return href ? { href, lessonWritten: true } : { start: () => start({ setId, stop }) };
+  const href = writtenLessonHref({ stop, today });
+  return href ? { href, lessonWritten: true } : { start: () => start(stop) };
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */
@@ -183,12 +182,8 @@ export function TodayClient({
   const missionLinks = useMissionLinks({
     goalId,
     openStop: (request) => {
-      const { setId, stopKey } = request;
-
-      const stop =
-        next.status === "set" && next.set.id === setId
-          ? next.set.stops.find((item) => item.key === stopKey)
-          : null;
+      const { stopKey } = request;
+      const stop = getNextStops(next).find((item) => item.key === stopKey);
 
       if (stop && opensUpNext(stop)) {
         router.push(getSessionHref({ goalId, limit: null, stopKey }));
@@ -249,7 +244,7 @@ export function TodayClient({
           lessonsHref: "/lessons",
           missionLinks,
           mistakesHref: "/mistakes",
-          open: ({ setId, stop }) => toStopOpen({ setId, start: taps.start, stop, today }),
+          open: (stop) => toStopOpen({ start: taps.start, stop, today }),
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           refresh: refreshOnPlanChange,

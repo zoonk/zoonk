@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
+import { type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { safeAsync } from "@zoonk/utils/error";
 import { FastForwardIcon } from "lucide-react";
