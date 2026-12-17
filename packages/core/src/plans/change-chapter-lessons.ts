@@ -39,7 +39,10 @@ function insertLessons({
       ? items.findLastIndex((item) => item.kind === "lesson" || item.kind === "chapter")
       : own;
 
+  // Added lessons are in no stage until the path is cut again, so a stage the learner started keeps
+  // only the lessons it held, and the new ones follow it in short stages of their own.
   const stage = items[index]?.stage ?? null;
+  const end = stage === null ? index : items.findLastIndex((item) => item.stage === stage);
 
   const additions = lessons.map((lesson): PathItem => ({
     chapterId,
@@ -51,12 +54,12 @@ function insertLessons({
     lessonId: lesson.id,
     lessons: null,
     skillId: null,
-    stage,
+    stage: null,
     status: finishes.has(lesson.id) ? "done" : "todo",
     title: lesson.title,
   }));
 
-  return items.toSpliced(index + 1, 0, ...additions);
+  return items.toSpliced(end + 1, 0, ...additions);
 }
 
 async function editLessons({

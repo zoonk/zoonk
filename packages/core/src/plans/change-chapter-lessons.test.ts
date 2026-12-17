@@ -10,12 +10,13 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
-import { readNext } from "../stops/_test-utils/play-stop";
+import { listItems, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
+import { readNext, startedStop } from "../stops/_test-utils/play-stop";
 import { getLanguageUnitView } from "../view-models/language/get-language-unit-view";
 import { getPathChapterView } from "../view-models/map/get-path-chapter-view";
 import { changeChapterLessons } from "./change-chapter-lessons";
 import { changeGoalPath } from "./change-goal-plan";
+import { isPathLesson } from "./path/path-stages";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 describe(changeChapterLessons, () => {
@@ -87,6 +88,51 @@ describe(changeChapterLessons, () => {
     await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: { practiceBias: "morePractice" },
     });
+  });
+
+  it("cuts lessons added to a started stage's chapters into short stages after it", async () => {
+    const { chapters, goal, items, plan } = await pathGoalFixture({
+      chapters: ["Shares", "Bonds", "Dividends"].map((title) => ({ lessons: 3, title })),
+    });
+
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(items, 0).lessonId}` });
+
+    for (const { chapter } of chapters) {
+      const target = { chapterId: chapter.id, goalId: goal.id };
+
+      // oxlint-disable-next-line no-await-in-loop -- Each chapter is changed after the one before.
+      await Promise.all(
+        Array.from({ length: 7 }, async (_, index) => {
+          const extra = await libraryLessonFixture({ title: `${chapter.title} ${index + 4}` });
+
+          await chapterLessonFixture({
+            chapterId: chapter.id,
+            lessonId: extra.id,
+            position: index + 3,
+          });
+        }),
+      );
+
+      // oxlint-disable-next-line no-await-in-loop -- Each chapter is changed after the one before.
+      const view = await getPathChapterView(target);
+      const change = view.status === "ready" ? view.chapter.lessonChange : null;
+
+      // oxlint-disable-next-line no-await-in-loop -- Each chapter is changed after the one before.
+      await expect(
+        changeChapterLessons({ ...target, quote: change?.quote ?? "" }),
+      ).resolves.toMatchObject({ status: "applied" });
+    }
+
+    const rows = await listItems(plan.id);
+    const stages = Map.groupBy(rows, (row) => row.stage);
+    const sizes = [...stages.values()].map(
+      (stage) => stage.filter((row) => isPathLesson(row)).length,
+    );
+
+    expect(rows.filter((row) => isPathLesson(row))).toHaveLength(30);
+    expect(sizes[0]).toBe(9);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(14);
+    expect(rows.filter((row) => row.kind === "boss")).toHaveLength(stages.size);
   });
 
   it("requires a fresh decision when a unit gains a lesson and never enrolls later lessons", async () => {
