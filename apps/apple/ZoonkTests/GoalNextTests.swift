@@ -47,6 +47,24 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(next.block.stops.count, 4)
   }
 
+  /// A dated mock is over the block, in place of the wait for lessons and of a finished plan, and
+  /// starts, skips and moves by its own key.
+  func testADatedMockComesNextWithOrWithoutABlock() throws {
+    let nexts = try goalNexts()
+
+    for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
+      let next = try XCTUnwrap(nexts[name], name)
+      let mock = try XCTUnwrap(next.upNext, name)
+      let shown = try XCTUnwrap(next.open, name)
+
+      XCTAssertEqual(mock.kind, .mock, name)
+      XCTAssertEqual(mock.key, next.datedMock?.key, name)
+      XCTAssertEqual(shown.startableStop(mock.key)?.key, mock.key, name)
+      XCTAssertTrue(shown.isDated(mock), name)
+      XCTAssertFalse(shown.blockStops.contains { $0.key == mock.key }, name)
+    }
+  }
+
   func testEveryTodayFixtureReadsWithWhatComesNext() throws {
     let views = try JSONDecoder().decode(
       [String: TodayView].self, from: StudyFixtures.data("today"))

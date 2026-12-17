@@ -162,7 +162,7 @@ final class TodayStore {
   }
 
   func startNext() async -> MutationResult<StudyDestination> {
-    guard let view, case .study(let next) = view.next, let stop = next.next else {
+    guard let view, let stop = view.next.upNext else {
       return .done(.today)
     }
 
@@ -304,7 +304,9 @@ final class TodayStore {
             today.revision == revision, let view, view.goal.id == goalID, view.next.isWriting
           else { return }
           show(
-            .preparing(writing: false, exam: view.next.exam, stage: view.next.stage),
+            .preparing(
+              writing: false, exam: view.next.exam, stage: view.next.stage,
+              datedMock: view.next.datedMock),
             goalID: goalID)
           return
         }

@@ -47,15 +47,21 @@ final class PlanChangeShots: XCTestCase {
     }
 
     for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
-      var day = try SetFixtures.today("mid-set")
-      day.next = try SetFixtures.next(name)
+      var day = try StudyFixtures.today("mid-block")
+      day.next = try StudyFixtures.next(name)
       try await shoot("today-\(name)", in: folder) { _ in
         NavigationStack { TodayGoalView(view: day) }
       }
     }
 
+    var practiceOff = try StudyFixtures.today("mid-block")
+    practiceOff.next = .study(try Self.withoutPractice(StudyFixtures.study("first-block")))
+    try await shoot("today-practice-off", in: folder) { _ in
+      NavigationStack { TodayGoalView(view: practiceOff) }
+    }
+
     for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
-      let next = try XCTUnwrap(try SetFixtures.next(name).open)
+      let next = try XCTUnwrap(try StudyFixtures.next(name).open)
       try await shoot("up-next-\(name)", in: folder) { _ in
         NavigationStack { UpNextScreen(goalID: PageServer.goalID, read: next) }
       }
@@ -90,6 +96,16 @@ final class PlanChangeShots: XCTestCase {
       try writeRender(scenario: shot, named: shot, in: folder)
       window.isHidden = true
     }
+  }
+
+  /// Core leaves the block's practice out while the learner has practice off.
+  private static func withoutPractice(_ next: StudyNext) -> StudyNext {
+    StudyNext(
+      block: StudyBlock(
+        stops: next.block.stops.filter { $0.kind != .practice }, subject: next.block.subject,
+        title: next.block.title),
+      datedMock: nil, exam: next.exam, following: next.following, nextKey: next.nextKey,
+      returning: nil, review: nil, stage: next.stage)
   }
 
   private static let practiceOff = #"{"amount": "off", "kind": "setPractice", "until": null}"#

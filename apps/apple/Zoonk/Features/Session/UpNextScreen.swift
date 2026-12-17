@@ -191,9 +191,17 @@ struct UpNextScreen: View {
           BusyButton(isBusy: moving.isRunning) {
             move(stop, day: paper.day)
           } label: {
-            Text(
-              "Do the next lessons first", tableName: "Session",
-              comment: "Moves this mock exam so the learner can do the next lessons first.")
+            if next.isDated(stop) {
+              Text(
+                LocalizedStringResource(
+                  "putOffMock", defaultValue: "Later", table: "Session",
+                  comment:
+                    "[button] Moves a mock exam the learner asked for on a day to their next day."))
+            } else {
+              Text(
+                "Do the next lessons first", tableName: "Session",
+                comment: "Moves this mock exam so the learner can do the next lessons first.")
+            }
           }
           .buttonStyle(.outline)
           .disabled(starting.isRunning)
@@ -560,13 +568,16 @@ struct UpNextScreen: View {
 }
 
 /// Beside Up next where there's room: the block by its name and its stops, the one shown highlighted.
+/// A dated mock isn't part of the block, so it's listed alone, with no block's name over it.
 private struct UpNextBlock: View {
   let next: StudyNext
   let stopKey: String
 
   var body: some View {
+    let dated = next.datedMock.flatMap { $0.key == stopKey ? $0 : nil }
+
     Section {
-      ForEach(next.blockStops) { stop in
+      ForEach(dated.map { [$0] } ?? next.blockStops) { stop in
         if stop.key == stopKey {
           StopRow(stop: stop)
             .currentRow(keepsSeparators: true, fill: .surface3)
@@ -575,7 +586,7 @@ private struct UpNextBlock: View {
         }
       }
     } header: {
-      if let title = next.block.title {
+      if dated == nil, let title = next.block.title {
         SectionTitle(Text(verbatim: title))
       }
     }
