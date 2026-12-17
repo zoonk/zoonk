@@ -44,8 +44,7 @@ const { positionals, values } = parseArgs({
 
 const repository = resolve(import.meta.dirname, "../..");
 
-/** How many pages pass between two lines of progress. */
-const PROGRESS_EVERY = 20;
+const PAGES_PER_PROGRESS_LINE = 20;
 
 async function sitemapPaths(baseUrl: string) {
   const response = await fetch(new URL("/sitemap.xml", baseUrl));
@@ -95,7 +94,7 @@ async function readAll({
 
       const done = total - queue.length;
 
-      if (done % (pointers.length * PROGRESS_EVERY) === 0) {
+      if (done % (pointers.length * PAGES_PER_PROGRESS_LINE) === 0) {
         console.error(`${done / pointers.length} of ${paths.length} pages read`);
       }
     }

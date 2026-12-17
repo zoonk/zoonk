@@ -7613,7 +7613,7 @@ msgstr "Eine falsch beantwortete Frage kommt an einem anderen Tag wieder und ble
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L2QgN7"
 msgid "<line>Your exam has a date.</line> <line>Now it has <em>a plan.</em></line>"
-msgstr "<line>Deine Prüfung hat einen Termin.</line> <line>Jetzt hat sie auch <em>einen Plan.</em></line>"
+msgstr "<line>Die Prüfung hat ein Datum.</line> <line>Jetzt hat sie <em>einen Plan.</em></line>"
 
 #. The Exam prep page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/exam-prep.tsx
