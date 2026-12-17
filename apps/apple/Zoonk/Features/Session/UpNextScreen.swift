@@ -205,6 +205,9 @@ struct UpNextScreen: View {
           }
           .buttonStyle(.outline)
           .disabled(starting.isRunning)
+          // It sits under the stop's centered words, so it centers with them, as on web and Android.
+          .frame(maxWidth: .infinity)
+          .listRowSeparator(.hidden)
           if moving.outcome == true {
             FailureLine(
               message: LocalizedStringResource(

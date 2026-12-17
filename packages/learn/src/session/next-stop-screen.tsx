@@ -128,8 +128,9 @@ function MoveButton({
 }) {
   const t = useExtracted();
 
+  // It sits under the stop's centered words, so it centers with them.
   return (
-    <div>
+    <div className="flex flex-col items-center gap-2">
       <Button variant="outline" disabled={disabled} busy={move.isPending} onClick={move.run}>
         {to === "nextDay"
           ? t({
