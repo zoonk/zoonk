@@ -4,6 +4,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { type LongTaskKind } from "../sessions/block-identity";
@@ -171,7 +172,7 @@ async function skipPathStop(
   const { active, item } = target;
   const { goal, input, now } = skip;
 
-  if (item.status !== "todo" || !item.id) {
+  if (item.status !== "todo" || !item.id || isOnlyPathLesson({ item, items: before.items })) {
     return { status: "changed" };
   }
 

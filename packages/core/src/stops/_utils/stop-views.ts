@@ -1,7 +1,12 @@
 import "server-only";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
-import { type PathBlock, type PathStageRows, getCloserKind } from "../../plans/path/path-stages";
+import {
+  type PathBlock,
+  type PathStageRows,
+  getCloserKind,
+  isOnlyPathLesson,
+} from "../../plans/path/path-stages";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
 import { buildTopicTest } from "./block-practice";
@@ -150,6 +155,7 @@ async function toLessonStops({
         key,
         lesson: (lessonId && details.get(lessonId)) || null,
         lessonId,
+        onlyLesson: isOnlyPathLesson({ item, items: facts.items }),
         progress: await loadProgress({ ...context, block, lessonId }),
         title,
       });

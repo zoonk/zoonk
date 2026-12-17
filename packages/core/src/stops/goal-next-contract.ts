@@ -29,7 +29,7 @@ export const stopSchema = z
       .boolean()
       .meta({
         description:
-          "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, and for lessons not outlined yet",
+          "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps",
       }),
     closes: z
       .enum(["block", "stage"])

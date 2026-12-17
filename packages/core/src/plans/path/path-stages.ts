@@ -77,6 +77,17 @@ export function findNextItem<Item extends Pick<PathItem, "status">>(
   return items.find((item) => item.status === "todo");
 }
 
+/** A plan keeps at least one lesson, so its only one left can't be skipped. */
+export function isOnlyPathLesson({
+  item,
+  items,
+}: {
+  item: Pick<PathItem, "key" | "kind" | "status">;
+  items: readonly Pick<PathItem, "key" | "kind" | "status">[];
+}): boolean {
+  return isPathLesson(item) && items.every((row) => !isPathLesson(row) || row.key === item.key);
+}
+
 /** A goal is finished once nothing on its path is left to do, won or not. */
 export function isPathFinished(items: readonly Pick<PathItem, "kind" | "status">[]): boolean {
   return items.some((item) => isPathLesson(item)) && !findNextItem(items);

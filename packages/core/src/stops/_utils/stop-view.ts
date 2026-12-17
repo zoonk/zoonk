@@ -67,6 +67,7 @@ export function toLessonStop({
   key,
   lesson,
   lessonId,
+  onlyLesson = false,
   title,
   ...work
 }: Work & {
@@ -75,6 +76,8 @@ export function toLessonStop({
   key: string;
   lesson: StopLesson | null;
   lessonId: string | null;
+  /** The plan's only lesson left, which it keeps. */
+  onlyLesson?: boolean;
   title: string;
 }): GoalStop {
   const status = item ? ITEM_STATUS[item.status] : "todo";
@@ -85,7 +88,7 @@ export function toLessonStop({
     ...(over
       ? { answeredShare: 1, status }
       : { status, ...toWorkFields(work, work.progress.screens) }),
-    canSkip: !over && lessonId !== null,
+    canSkip: !over && lessonId !== null && !onlyLesson,
     hold,
     key,
     kind: "lesson",

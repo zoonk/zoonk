@@ -139,23 +139,32 @@ describe(skipStop, () => {
   it("owes a skipped stage's fight again once its lessons are studied from the Library", async () => {
     setClock();
 
-    const { chapters, goal, lessons } = await pathGoalFixture({
-      chapters: [{ lessons: 2, title: "How shares work" }],
+    const { chapters, goal, items } = await pathGoalFixture({
+      chapters: ["Shares", "Bonds", "Funds", "Taxes", "Pensions"].map((title) => ({
+        lessons: 1,
+        title,
+      })),
     });
 
     const course = await courseFixture({ isPublished: true, visibility: "public" });
+    const firstFight = items.findIndex(({ kind }) => kind === "boss");
 
-    await prisma.chapter.update({
-      data: { homeCourseId: course.id },
-      where: { id: pick(chapters, 0).chapter.id },
-    });
+    await Promise.all([
+      prisma.chapter.updateMany({
+        data: { homeCourseId: course.id },
+        where: { id: { in: chapters.map(({ chapter }) => chapter.id) } },
+      }),
+      settleItems({ ids: items.slice(0, firstFight + 1).map(({ id }) => id) }),
+    ]);
 
-    for (const lesson of lessons) {
+    const later = chapters.slice(3).flatMap(({ rows }) => rows);
+
+    for (const { lesson } of later) {
       // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
     }
 
-    for (const { lesson, steps } of pick(chapters, 0).rows) {
+    for (const { lesson, steps } of later) {
       // oxlint-disable-next-line no-await-in-loop -- The learner plays one lesson after the other.
       await playLesson({ lessonId: lesson.id, steps });
     }
@@ -170,8 +179,22 @@ describe(skipStop, () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       nextKey: expect.stringMatching(/^boss:/u),
-      stage: { end: { kind: "trickster", state: "todo" }, lessonsDone: 2 },
+      stage: { end: { kind: "trickster", state: "todo" }, lessonsDone: 2, number: 2 },
     });
+  });
+
+  it("keeps a plan's only lesson, which its stop doesn't offer to skip", async () => {
+    setClock();
+
+    const { goal, lessons } = await pathGoalFixture({ chapters: [{ lessons: 1, title: "One" }] });
+    const stopKey = `lesson:${pick(lessons, 0).id}`;
+    const next = await readNext(goal.id);
+
+    expect(next.block.stops[0]).toMatchObject({ canSkip: false, key: stopKey });
+
+    await expect(
+      skipStop({ goalId: goal.id, stopKey, timeZone: PATH_ZONE }),
+    ).resolves.toMatchObject({ next: { nextKey: stopKey }, status: "changed" });
   });
 
   it("passes over a practice, whose block then says what was studied in it", async () => {
