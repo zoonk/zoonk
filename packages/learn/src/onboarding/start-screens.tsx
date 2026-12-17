@@ -1,18 +1,26 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { useOptimistic, useRef } from "react";
+import { Suspense, lazy, useOptimistic, useRef } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useDraftGoals } from "./entry/draft-goals";
 import { GoalExamples } from "./entry/goal-examples";
 import { type StartAttachment, type useStartMaterial } from "./entry/material-goal";
-import { type MaterialIntent, MaterialIntentScreen } from "./entry/material-intent";
-import { MaterialQuestions } from "./entry/material-questions";
+import { type MaterialIntent } from "./entry/material-intent";
 import { type useGoalCreation } from "./entry/use-goal-creation";
 import { OnboardingHowItWorks } from "./how-it-works";
+import { loadAfterSend } from "./load-after-send";
 import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
 import { useOnboardingSection } from "./onboarding-host";
 import { type StartState } from "./start-state";
+
+const MaterialIntentScreen = lazy(() =>
+  loadAfterSend().then((screens) => ({ default: screens.MaterialIntentScreen })),
+);
+
+const MaterialQuestions = lazy(() =>
+  loadAfterSend().then((screens) => ({ default: screens.MaterialQuestions })),
+);
 
 /** Embedded in another page, the goal box has no room for examples, so they go beside it. */
 function SectionExamples({
@@ -87,17 +95,23 @@ export function MaterialScreen({
   state: StartState;
 }) {
   if (state.kind === "choose") {
-    return <MaterialIntentScreen items={items} onChoose={onChoose} />;
+    return (
+      <Suspense>
+        <MaterialIntentScreen items={items} onChoose={onChoose} />
+      </Suspense>
+    );
   }
 
   return state.kind === "questions" ? (
-    <MaterialQuestions
-      ask={ask}
-      buddy={buddy}
-      firstQuestion={state.firstQuestion}
-      input={question}
-      sources={items}
-    />
+    <Suspense>
+      <MaterialQuestions
+        ask={ask}
+        buddy={buddy}
+        firstQuestion={state.firstQuestion}
+        input={question}
+        sources={items}
+      />
+    </Suspense>
   ) : null;
 }
 
