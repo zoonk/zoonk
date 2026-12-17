@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -38,6 +40,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.Generation
 import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -112,6 +115,37 @@ class PlayFirstScreenshots {
         write("choice-edit-compact", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
+    /** Lesson 1's reads kept failing after its run's updates ended: the wait offers Reconnect over the question. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun lostCompact() = lost("compact")
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun lostMedium() = lost("medium")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun lostExpanded() = lost("expanded")
+
+    private fun lost(name: String) {
+        var reads = 0
+        val api =
+            FakeOnboardingApi().apply {
+                setup = {
+                    reads++
+                    if (reads > 1) throw ApiException(ApiError.Network)
+                    setupView(listOf("level", "purpose", "plan"), planReady = false, firstLesson = WRITING)
+                }
+                generationId = { "run-1" }
+                generationStatus = Generation.Status.COMPLETED
+            }
+        compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
+        compose.mainClock.advanceTimeBy(LOST_AFTER_MILLIS)
+        compose.waitForIdle()
+        write("wait-lost-$name", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
     private fun capture(
         name: String,
         dark: Boolean = false,
@@ -141,6 +175,7 @@ class PlayFirstScreenshots {
     }
 
     private companion object {
+        const val LOST_AFTER_MILLIS = 10_000L
         const val OPENING = """{"lessonId":"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d","title":"Hello and goodbye","minutes":3}"""
         const val TAILOR = """{"questions":3,"testMinutes":3,"minutes":4}"""
         const val LESSON_ONE = """"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"An empire that outlived Rome","minutes":4"""
