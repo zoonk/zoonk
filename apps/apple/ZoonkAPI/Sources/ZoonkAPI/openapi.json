@@ -6688,7 +6688,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Available practice, saved situations and remaining call time",
+            "description": "Available practice and saved situations",
             "content": {
               "application/json": {
                 "schema": {
