@@ -32,7 +32,7 @@ export type ActiveBlock = Pick<
   "estimatedMinutes" | "id" | "kind" | "lessonId" | "sessionId" | "startedAt" | "status"
 > & { payload: BlockPayload };
 
-export type LongTaskFacts = {
+type LongTaskFacts = {
   daysToExam: number | null;
   /** Null for a goal that practises no written answer. */
   essayCadence: WrittenCadence | null;

@@ -49,7 +49,7 @@ function isBlockUntouched({ block, facts }: { block: PathBlock<PathItem>; facts:
   );
 }
 
-export function getLongTaskKey({ kind, lessons }: LongTask): string {
+function getLongTaskKey({ kind, lessons }: LongTask): string {
   return `${kind}:${lessons}`;
 }
 

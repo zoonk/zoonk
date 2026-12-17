@@ -216,6 +216,7 @@ type MechanicsEvents = {
     length: number;
     position: number;
     screen:
+      | "block"
       | "certificate"
       | "chapter"
       | "dayDone"
@@ -230,7 +231,7 @@ type MechanicsEvents = {
       | "missions"
       | "next"
       | "nextLevel"
-      | "setDone"
+      | "stageWon"
       | "week";
   };
   "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };

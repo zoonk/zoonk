@@ -104,7 +104,7 @@ async function planReturningLesson({
     : { status: "gone" };
 }
 
-export async function loadAskedSkillIds({
+async function loadAskedSkillIds({
   facts,
   lessonIds,
 }: {
@@ -148,7 +148,7 @@ async function buildUnitPractice({
 }
 
 /** Questions on `lessons` in place of what closes them; finishing it completes the stop. */
-export async function planPractice({
+async function planPractice({
   item,
   lessons,
   ...input

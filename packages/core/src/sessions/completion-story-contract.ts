@@ -137,7 +137,7 @@ export const weekBeatSchema = beat.extend({
   today: z.iso.date().meta({ description: "The day the activity was finished on" }),
 });
 
-export const storyBeatSchema = z
+const storyBeatSchema = z
   .discriminatedUnion("kind", [
     doneBeatSchema,
     duelOutcomeBeatSchema,

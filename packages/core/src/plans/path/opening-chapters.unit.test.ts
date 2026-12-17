@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { type ChapterLesson } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
-import { type SavedLesson, listOpeningChapters } from "./opening-chapters";
+import { listOpeningChapters } from "./opening-chapters";
 
-function stop(key: string, chapterId: string): SavedLesson & { stage: null } {
+function stop(key: string, chapterId: string): ChapterLesson & { stage: null } {
   return { chapterId, key, lessons: null, round: 1, skillId: null, stage: null, status: "todo" };
 }
 

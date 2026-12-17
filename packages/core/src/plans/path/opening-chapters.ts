@@ -1,7 +1,7 @@
 import { isWorkFinished } from "../_utils/work-progress";
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
 
-export type SavedLesson = ChapterLesson & { kind?: "lesson"; offset?: number };
+type SavedLesson = ChapterLesson & { kind?: "lesson"; offset?: number };
 
 export type Closer = {
   started?: boolean;

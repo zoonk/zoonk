@@ -8,7 +8,7 @@ import { listPathStages } from "./path-stages";
 import { LEARN_KINDS } from "./plan-item-rules";
 import { type PlanState } from "./plan-state";
 
-export type SkippedRow = PlanPathFields["skipped"]["rows"][number];
+type SkippedRow = PlanPathFields["skipped"]["rows"][number];
 
 /** How to bring a row back: by the items it holds, or by the plan's choice that left it out. */
 export type AddBack =

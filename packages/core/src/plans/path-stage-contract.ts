@@ -26,7 +26,7 @@ const closerFields = {
 
 export const pathCloserSchema = z.object(closerFields).meta({ id: "PathCloser" });
 
-export const pathStageEndSchema = z.object(closerFields).meta({ id: "PathStageEnd" });
+const pathStageEndSchema = z.object(closerFields).meta({ id: "PathStageEnd" });
 
 export const pathStageSchema = z
   .object({

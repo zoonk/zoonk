@@ -123,7 +123,7 @@ export const stopSchema = z
   })
   .meta({ id: "GoalStop" });
 
-export const studyBlockViewSchema = z
+const studyBlockViewSchema = z
   .object({
     kind: z
       .enum(["lessons", "longTask"])
@@ -249,7 +249,7 @@ export const goalNextSchema = z
 
 export type StopKind = z.infer<typeof stopKindSchema>;
 export type GoalStop = z.infer<typeof stopSchema>;
-export type StudyBlockView = z.infer<typeof studyBlockViewSchema>;
+type StudyBlockView = z.infer<typeof studyBlockViewSchema>;
 export type GoalNext = z.infer<typeof goalNextSchema>;
 
 /** The current stops shared by the day, its missions, and the learner summary. */
