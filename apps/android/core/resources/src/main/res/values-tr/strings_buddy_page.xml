@@ -13,8 +13,6 @@
   "buddy_page_conversations_more_failed": "8ed22e2f073cb38ec57e9e9434146854681977ffc12d971384d805111f275aa8",
   "buddy_page_energy_named": "3a95d95b3c592f65dd3f668ad413f2e2827a953ff815ffcb1ec82910256a837f",
   "buddy_page_goal_greeting": "1195a4f4ceca0bf087fb413db485ca09e8c28410f8c6290a0f6eb29bcfe72ca8",
-  "buddy_page_goal_label": "7d32247cc33e53fb281692b749dcba950a5f8810f000925b0b08e05dfd85bc02",
-  "buddy_page_goal_placeholder": "c3e7fc18c8875cfd3ebf3c11ff0c54d7e62de4db55493eda5fd8042f6ed1d4ad",
   "buddy_page_greeting": "5ea461ca35548d05af73beaf746ef14c6309713f91a026783f7704271bbb6b0d",
   "buddy_page_new_conversation": "f55c57ed3cc62f5285c11643429903aef242ab1729272a1bb6cfcaa983ead469",
   "buddy_page_past_conversations": "55e64c3d0d24a69555d2b486c4d20e909a65f00acd39c1ac496d3906230e85f9",
@@ -35,8 +33,6 @@
     <string name="buddy_page_past_conversations">Geçmiş yazışmalar</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Merhaba! Ben %1$s, yapay zekâ ders arkadaşın. Bana istediğini sor ya da planında neyi değiştirmemi istediğini söyle.</string>
-    <string name="buddy_page_goal_placeholder">Öğrenmek istediğin şey</string>
-    <string name="buddy_page_goal_label">Hedefin</string>
     <string name="buddy_page_goal_greeting">Merhaba! Ben %1$s, yapay zekâ ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım.</string>
     <string name="buddy_page_placeholder">İstediğini sor</string>
     <string name="buddy_page_suggest_next">Sırada ne çalışmalıyım?</string>
