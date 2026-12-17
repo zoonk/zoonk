@@ -177,8 +177,9 @@ private struct GoalSteps: View {
   @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
-  /// The learner chose to go on with the questions, so Start waits on the strip.
-  @State private var answersFirst = false
+  /// The question the learner started answering while lesson 1 was ready: its own bar comes back,
+  /// and Start waits on the strip. A pick made before lesson 1 was ready doesn't count.
+  @State private var answeredWhileReady: Components.Schemas.PathOnboardingStep?
   @State private var showsLessons = false
   @State private var showsSteps = false
   /// When "Start lesson 1" came in by itself, so a press made before it showed starts nothing.
@@ -351,8 +352,13 @@ private struct GoalSteps: View {
       firstLesson: firstLesson, plan: SetupWait.PlanReadiness(view), stop: run.failure,
       tailor: false)
     let wait = isQuestion ? questionWait(setupWait) : nil
+    // As on main, tailoring keeps the question's own bar: the strip plays lesson 1.
     let readyLesson: GenerationWait.FirstLesson? =
-      if case .lessonReady(let lesson)? = wait, !answersFirst { lesson } else { nil }
+      if case .lessonReady(let lesson)? = wait, !tailor, answeredWhileReady != shown {
+        lesson
+      } else {
+        nil
+      }
     let lessons = sampleLessons.shown(goalID: view.goal.id)
 
     return Group {
@@ -389,14 +395,14 @@ private struct GoalSteps: View {
     )
     .environment(
       \.setupLessonStart,
-      readyLesson.map { lesson in
-        SetupLessonStart(
-          tailor: tailor, start: { startLesson(lesson) },
-          answerFirst: {
-            flow.pressedBar()
-            flow.changedBar()
-            answersFirst = true
-          })
+      readyLesson.map { lesson in SetupLessonStart(start: { startLesson(lesson) }) }
+    )
+    .environment(
+      \.touchesAnswer,
+      AnswerTouches {
+        if case .lessonReady? = wait {
+          answeredWhileReady = shown
+        }
       }
     )
     .environment(\.onboardingAside, .planSoFar(planFacts))

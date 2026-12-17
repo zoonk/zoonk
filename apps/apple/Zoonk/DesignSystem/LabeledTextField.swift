@@ -9,8 +9,12 @@ struct LabeledTextField: View {
   var axis: Axis = .horizontal
   @ViewBuilder let label: Text
 
+  @Environment(\.touchesAnswer) private var touchesAnswer
+
   var body: some View {
-    field.accessibilityLabel(label)
+    field
+      .accessibilityLabel(label)
+      .onChange(of: text) { touchesAnswer?() }
   }
 
   @ViewBuilder

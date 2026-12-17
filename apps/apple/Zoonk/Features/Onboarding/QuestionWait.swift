@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// "Start lesson 1" in a question's bar, a control apart from Continue, so a press already under way
-/// can't start it; "Answer first" keeps the question. Tailoring swaps their weight.
+/// Main's `QuestionWaitActions`: "Start lesson 1" alone in a question's bar until the learner starts
+/// answering it, a control apart from Continue, so a press already under way can't start it.
 struct SetupLessonStart {
-  let tailor: Bool
   let start: () -> Void
-  let answerFirst: () -> Void
 }
 
 extension EnvironmentValues {

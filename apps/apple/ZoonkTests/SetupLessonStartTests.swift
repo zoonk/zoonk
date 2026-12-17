@@ -23,8 +23,10 @@ final class SetupLessonStartTests: XCTestCase {
         .environment(router)
         .zoonkStyles())
 
-    // Lesson 1 ready puts Start beside the question; the learner answers first.
-    try await activate(String(localized: "Answer first", table: "Onboarding"), in: window)
+    // Lesson 1 ready leaves Start alone in the bar until the learner answers the question here,
+    // which brings back its own Continue.
+    try await activate("Documentaries", in: window)
+    try await activate("Documentaries", in: window)
     try await activate(String(localized: "Continue", table: "Onboarding"), in: window)
     try await waitForTestCondition("The answer never went out") { await server.isAnswering }
     XCTAssertTrue(router.tasks.isEmpty, "A ready lesson waits for the plan")

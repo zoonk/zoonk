@@ -398,29 +398,13 @@ struct StepButtons: View {
     }
   }
 
-  /// Main's `QuestionWaitActions`: lesson 1 is ready over a question.
-  @ViewBuilder
+  /// Main's `QuestionWaitActions`: lesson 1 is ready over a question nobody touched.
   private func startButtons(_ lessonStart: SetupLessonStart) -> some View {
-    let start = Text("Start lesson 1", tableName: "Onboarding")
-    let answer = Text(
-      "Answer first", tableName: "Onboarding",
-      comment:
-        "Button beside Start lesson 1: go on with the question on screen before opening the lesson."
-    )
-
-    if lessonStart.tailor {
-      Button(action: lessonStart.start) { start }
-        .buttonStyle(.outline)
-      Button(action: lessonStart.answerFirst) { answer }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-    } else {
-      Button(action: lessonStart.answerFirst) { answer }
-        .buttonStyle(.outline)
-      Button(action: lessonStart.start) { start }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
+    Button(action: lessonStart.start) {
+      Text("Start lesson 1", tableName: "Onboarding")
     }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
   }
 
   @ViewBuilder private var answerButtons: some View {
@@ -1036,6 +1020,7 @@ private struct DateQuestion: View {
   let today: String
   let onAnswer: ([String: Any]) -> Void
 
+  @Environment(\.touchesAnswer) private var touchesAnswer
   @State private var picksOtherDate = false
   @State private var date: Date?
   @State private var pickedSitting: String?
@@ -1084,6 +1069,7 @@ private struct DateQuestion: View {
               selection: Binding {
                 date
               } set: {
+                touchesAnswer?()
                 self.date = $0
               }, in: GoalDate.range(today: today),
               displayedComponents: .date
