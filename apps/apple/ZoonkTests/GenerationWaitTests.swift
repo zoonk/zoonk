@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -18,6 +19,15 @@ final class GenerationWaitTests: XCTestCase {
     wait.apply(GenerationEvent(status: "completed", step: "understandingReady"))
 
     XCTAssertTrue(wait.isDone)
+  }
+
+  /// A seeded goal names a run the API answers 404 for: Reconnect could never reach it, so the wait
+  /// offers Try again, which starts it again.
+  @MainActor
+  func testARunTheAPICantFindIsStartedAgainNotReconnected() {
+    XCTAssertTrue(GenerationFollower<EmptyView>.endsRun(APIError.notFound))
+    XCTAssertTrue(GenerationFollower<EmptyView>.endsRun(GenerationStopped()))
+    XCTAssertFalse(GenerationFollower<EmptyView>.endsRun(APIError.network))
   }
 
   /// Main's finding: a reconnect's own `Date` moved when the run began, and the time shown with it.
