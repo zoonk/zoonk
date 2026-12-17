@@ -15,8 +15,8 @@ import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getRunStop } from "../onboarding/steps/wait-run";
 import { SampleLessons } from "../sample-lessons/sample-lessons";
 import { LessonOneFacts, LessonOneReadyStatus } from "../wait/wait-strip";
-import { NEXT_LESSONS } from "./today-next-wait";
 import { TodayPageHeader } from "./today-at-rest";
+import { NEXT_LESSONS } from "./today-next-wait";
 
 /** Lesson 1 as the start of the line it leads into, the way Today draws the lessons up next. */
 function LessonOne({ lesson }: { lesson: GenerationFirstLesson }) {
