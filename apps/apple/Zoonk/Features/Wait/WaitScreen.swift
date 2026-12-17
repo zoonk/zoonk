@@ -16,11 +16,12 @@ extension EnvironmentValues {
   @Entry var showWaitSteps: WaitSteps?
 }
 
-/// Main's `WaitLessons`, one screen for every wait: the strip over "Try a lesson" and its rows, so
+/// Main's `WaitLessons`, one screen for every wait: what it waits for leads (the goal's name and the
+/// strip), and the lessons to try sit under it as a side offer, titled as on every other screen, so
 /// there's a real lesson to play meanwhile. Where none can be played, the column holds the wait's
 /// own progress. A press on the strip shows the work's steps in a sheet.
 struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
-  /// What the learner waits for, over the lessons' title, where no other title on the screen says it.
+  /// The goal's name as the page's title, on a page no other title names it on.
   var subject: String?
   /// A goal's wait shows the goal's own lessons to try, which leave its course out.
   let tried: TriedLesson
@@ -45,17 +46,17 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
       if lessons.isEmpty || !showsLessons {
         progress()
       } else {
+        if let subject {
+          WaitTitle(subject: subject)
+        }
+
         Section {
           strip()
             .environment(\.showWaitSteps, WaitSteps { showsSteps = true })
         }
         .listRowSeparator(.hidden)
 
-        Section {
-          SampleLessonRows(lessons: lessons, tried: tried)
-        } header: {
-          WaitLessonsTitle(subject: subject)
-        }
+        SampleLessonsSection(tried: tried)
       }
     }
     .bottomBar(note: note) {
@@ -90,23 +91,15 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
   }
 }
 
-/// The lessons' title, with what the learner waits for over it when the screen says it nowhere else.
-struct WaitLessonsTitle: View {
-  var subject: String?
+/// Main's `WaitLessons` heading: the goal's name, the page's title over the strip.
+struct WaitTitle: View {
+  let subject: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      if let subject {
-        Chip(Text(verbatim: subject))
-      }
-
-      Text(TryLessonWords.title)
-        .typeStyle(.pageTitle)
-        .foregroundStyle(Color(.foreground))
-        .accessibilityAddTraits(.isHeader)
+    Section {
+      PageHeader(subject)
     }
-    .textCase(nil)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .sectionSpacing(0)
   }
 }
 

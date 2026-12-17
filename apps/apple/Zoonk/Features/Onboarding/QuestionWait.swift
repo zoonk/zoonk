@@ -152,7 +152,6 @@ struct SetupLessonsPage: View {
   let goalID: String
   let startLesson: (GenerationWait.FirstLesson) -> Void
 
-  @Environment(SampleLessonsStore.self) private var sampleLessons
   @State private var openedReady: Bool?
 
   var body: some View {
@@ -160,6 +159,8 @@ struct SetupLessonsPage: View {
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
 
     ZoonkList {
+      WaitTitle(subject: subject)
+
       Section {
         SetupStrip(
           wait: wait, goalKind: goalKind, run: run, arrives: (openedReady ?? true) == false,
@@ -167,12 +168,7 @@ struct SetupLessonsPage: View {
       }
       .listRowSeparator(.hidden)
 
-      Section {
-        SampleLessonRows(
-          lessons: sampleLessons.shown(goalID: goalID), tried: .wait(goalId: goalID))
-      } header: {
-        WaitLessonsTitle(subject: subject)
-      }
+      SampleLessonsSection(tried: .wait(goalId: goalID))
     }
     .bottomBar {
       if let ready {
@@ -186,7 +182,7 @@ struct SetupLessonsPage: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .barName(Text(TryLessonWords.title))
+    .barName(Text(verbatim: subject))
     .onAppear {
       if openedReady == nil { openedReady = ready != nil }
     }
