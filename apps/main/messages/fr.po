@@ -2642,7 +2642,7 @@ msgstr "Écris ce que tu veux apprendre dans la case au-dessus et nous créerons
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "FZhDOV"
 msgid "In every course"
-msgstr "Dans chaque cours"
+msgstr "Dans tous les cours"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "fWSnJE"

@@ -8586,7 +8586,7 @@ msgstr "Kursy online: {category}"
 #: src/lib/categories/category.ts
 msgctxt "BBu_dn"
 msgid "Courses in {category}"
-msgstr "Kursy z kategorii: {category}"
+msgstr "Kursy: {category}"
 
 #. After “Topics covered” when the certificate lists only the first six topics.
 #: src/lib/certificates/certificate-fit.ts

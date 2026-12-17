@@ -79,8 +79,11 @@
   }
 }
 
+/* Where a long language's two periods don't fit one row, each takes a row of its own. */
 .st .st-bill {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 4px;
   border-radius: 12px;
   background: var(--st-fill);
@@ -91,7 +94,9 @@
 
   & label {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     height: 32px;
     padding: 0 12px;
