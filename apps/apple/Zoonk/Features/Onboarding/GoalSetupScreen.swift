@@ -308,10 +308,9 @@ private struct GoalSteps: View {
       },
       onRunEnd: { [onboarding, goalID = view.goal.id, tailor] in
         Task { await onboarding.onboarding(goalID: goalID, tailor: tailor).refresh() }
-      }
-    ) { run in
-      steps(run)
-    }
+      },
+      content: { run in steps(run) }
+    )
   }
 
   private func firstLesson(_ run: FollowedRun) -> GenerationWait.FirstLesson? {
