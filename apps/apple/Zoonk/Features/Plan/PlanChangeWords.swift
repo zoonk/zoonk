@@ -320,22 +320,22 @@ enum PlanChangeWords {
       String(
         localized: "Practice half as often until \(date)?", table: "Plan",
         comment:
-          "Asks to practice half as often, after every second set of lessons, through a day such as \"December 17\""
+          "Asks to practice half as often, after every second block of lessons, through a day such as \"December 17\""
       )
     case ("less", nil):
       String(
         localized: "Practice half as often?", table: "Plan",
-        comment: "Asks to practice half as often: after every second set of lessons")
+        comment: "Asks to practice half as often: after every second block of lessons")
     case ("more", let date?):
       String(
         localized: "Longer practice after your lessons until \(date)?", table: "Plan",
         comment:
-          "Asks for more practice questions after each set of lessons, through a day such as \"December 17\""
+          "Asks for more practice questions after each block of lessons, through a day such as \"December 17\""
       )
     case ("more", nil):
       String(
         localized: "Longer practice after your lessons?", table: "Plan",
-        comment: "Asks for more practice questions after each set of lessons")
+        comment: "Asks for more practice questions after each block of lessons")
     case (_, let date?):
       String(
         localized: "Back to the usual practice until \(date)?", table: "Plan",
@@ -582,21 +582,22 @@ enum PlanChangeWords {
       String(
         localized: "Practice half as often until \(date).", table: "Plan",
         comment:
-          "Says practice follows every second set of lessons through a day such as \"December 17\"")
+          "Says practice follows every second block of lessons through a day such as \"December 17\""
+      )
     case ("less", nil):
       String(
         localized: "Practice half as often.", table: "Plan",
-        comment: "Says practice follows every second set of lessons")
+        comment: "Says practice follows every second block of lessons")
     case ("more", let date?):
       String(
         localized: "Longer practice after your lessons until \(date).", table: "Plan",
         comment:
-          "Says each set of lessons ends with more practice questions through a day such as \"December 17\""
+          "Says each block of lessons ends with more practice questions through a day such as \"December 17\""
       )
     case ("more", nil):
       String(
         localized: "Longer practice after your lessons.", table: "Plan",
-        comment: "Says each set of lessons ends with more practice questions")
+        comment: "Says each block of lessons ends with more practice questions")
     case (_, let date?):
       String(
         localized: "The usual practice after your lessons until \(date).", table: "Plan",
@@ -605,7 +606,7 @@ enum PlanChangeWords {
     default:
       String(
         localized: "The usual practice after your lessons.", table: "Plan",
-        comment: "Says the practice after each set of lessons is back to the usual")
+        comment: "Says the practice after each block of lessons is back to the usual")
     }
   }
 
