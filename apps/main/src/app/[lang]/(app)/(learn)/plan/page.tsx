@@ -16,6 +16,7 @@ import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
+import { withoutFarChapters } from "@zoonk/learn/journey/path-stages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -313,7 +314,7 @@ async function JourneyContent() {
       language={language}
       lessons={activeGoal?.id === goal.id && activeGoal.lessons}
       outliningNext={outliningNext}
-      plan={plan}
+      plan={{ ...plan, stages: withoutFarChapters(plan.stages) }}
       readAt={readAt}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
       shareHref={`/plan-link/${plan.planId}`}

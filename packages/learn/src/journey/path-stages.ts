@@ -72,3 +72,19 @@ export function listPathStageRows<Stage extends ListedStage>(
 
   return far.length > 0 ? [...near, { kind: "far", stages: far }] : near;
 }
+
+/**
+ * The far stages' chapters left out: their rows show only their number and count, so a plan of a
+ * hundred stages doesn't send every chapter of them to draw a few.
+ */
+export function withoutFarChapters<Stage extends ListedStage & { chapters: readonly unknown[] }>(
+  stages: readonly Stage[],
+): Stage[] {
+  const far = new Set(
+    listPathStageRows(stages).flatMap((row) =>
+      row.kind === "far" ? row.stages.map((stage) => stage.number) : [],
+    ),
+  );
+
+  return stages.map((stage) => (far.has(stage.number) ? { ...stage, chapters: [] } : stage));
+}

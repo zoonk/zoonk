@@ -56,7 +56,7 @@ function UnitCallContent({ call }: { call: UnitCall }) {
           <ListRowTitle className={cn("line-clamp-2", settled && "text-muted-foreground")}>
             {name.title}
             {name.situation && (
-              <span className="text-muted-foreground font-normal">
+              <span className="text-muted-foreground">
                 {" · "}
                 {name.situation}
               </span>

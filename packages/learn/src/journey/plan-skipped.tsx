@@ -17,6 +17,7 @@ import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowTitle,
   ListRowTrailing,
@@ -59,12 +60,15 @@ function AddBackButton({ itemKey }: { itemKey: string }) {
 /** A row the learner can bring back, its Add back outside whatever its title opens. */
 function SkippedLine({ children, itemKey }: { children: React.ReactNode; itemKey: string }) {
   return (
-    <div className="flex items-center gap-3" data-slot="skipped-row">
+    <div className={cn(LIST_ROW_CLASS, "items-center")} data-slot="skipped-row">
       {children}
       <AddBackButton itemKey={itemKey} />
     </div>
   );
 }
+
+const GROUP_TRIGGER_CLASS =
+  "focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-[3px]";
 
 function SkippedTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -78,9 +82,7 @@ function SkippedLesson({ item }: { item: SkippedRow["items"][number] }) {
   return (
     <li>
       <SkippedLine itemKey={item.key}>
-        <div className={cn(LIST_ROW_CLASS, "min-w-0 flex-1")}>
-          <SkippedTitle>{item.title}</SkippedTitle>
-        </div>
+        <SkippedTitle>{item.title}</SkippedTitle>
       </SkippedLine>
     </li>
   );
@@ -92,7 +94,7 @@ function SkippedGroup({ row, title }: { row: SkippedRow; title: string }) {
   return (
     <Collapsible>
       <SkippedLine itemKey={row.key}>
-        <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-w-0 flex-1")}>
+        <CollapsibleTrigger className={GROUP_TRIGGER_CLASS}>
           <ListRowBody>
             <SkippedTitle>{title}</SkippedTitle>
             <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>
@@ -123,12 +125,11 @@ function SkippedItem({ row }: { row: SkippedRow }) {
 
   return (
     <SkippedLine itemKey={row.key}>
-      <div className={cn(LIST_ROW_CLASS, "min-w-0 flex-1")}>
-        <ListRowBody>
-          <SkippedTitle>{title}</SkippedTitle>
-          {row.lessons > 1 && <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>}
-        </ListRowBody>
-      </div>
+      <ListRowBody>
+        <SkippedTitle>{title}</SkippedTitle>
+        {row.lessons > 1 && <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>}
+      </ListRowBody>
+      <ListRowChevronSpace />
     </SkippedLine>
   );
 }

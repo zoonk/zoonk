@@ -12,11 +12,17 @@ import { NumberTile } from "../_components/number-tile";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { type PathStageView } from "./path-stages";
 
-/** The stage's tile, a check or the goal's flag share this column, as wide as the tile. */
+/**
+ * The stage's tile, a check or the goal's flag share this column, as wide as the tile; a tile of
+ * three digits grows into the gap after it, never past the column's start.
+ */
 export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center self-center";
 
-/** A stage's rows sit under its title, so its marks line up with the stage's name. */
-export const STAGE_ROWS_CLASS = "ps-9";
+/**
+ * A stage's rows sit under its title, so their marks line up with the stage's name, and their fills
+ * still reach the column as any row under another does.
+ */
+export const STAGE_ROWS_CLASS = "ps-(--row-indent) [--row-indent:--spacing(9)]";
 
 /** A stage with no lessons given, such as where a test starts the learner, shows no count. */
 type ListedStage = Pick<PathStageView, "number" | "state"> &
@@ -94,17 +100,12 @@ export function PathStageRowContent({ stage }: { stage: ListedStage }) {
 
   return (
     <>
-      <span className={STAGE_MARK_CLASS} data-slot="list-row-leading">
+      <span className={cn(STAGE_MARK_CLASS, "justify-start")} data-slot="list-row-leading">
         <NumberTile current={current} value={stage.number} />
       </span>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle
-            className={cn(
-              current && "font-semibold",
-              stage.state === "done" && "text-muted-foreground",
-            )}
-          >
+          <ListRowTitle className={cn(stage.state === "done" && "text-muted-foreground")}>
             {name}
             {state && <span className="sr-only">{state}</span>}
           </ListRowTitle>

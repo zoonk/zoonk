@@ -103,13 +103,7 @@ function ChapterContent({ chapter }: { chapter: PathChapterView }) {
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle
-            className={cn(
-              "wrap-anywhere",
-              current && "font-semibold",
-              done && "text-muted-foreground",
-            )}
-          >
+          <ListRowTitle className={cn("wrap-anywhere", done && "text-muted-foreground")}>
             {title(chapter)}
           </ListRowTitle>
           {chapter.writing && !chapter.far && !chapter.chapterId && (

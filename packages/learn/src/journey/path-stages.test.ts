@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PathStageRow, listPathStageRows } from "./path-stages";
+import { type PathStageRow, listPathStageRows, withoutFarChapters } from "./path-stages";
 
 type Stage = { number: number; state: "current" | "done" | "upcoming" };
 
@@ -46,6 +46,19 @@ describe(listPathStageRows, () => {
   it("folds a finished plan into one row", () => {
     expect(describeRows(listPathStageRows(stages("done done done done")))).toStrictEqual([
       "finished 1–4",
+    ]);
+  });
+});
+
+describe(withoutFarChapters, () => {
+  it("keeps the chapters of every stage the path draws near the learner, and only theirs", () => {
+    const listed = stages("done cur next next next next next").map((stage) => ({
+      ...stage,
+      chapters: ["chapter"],
+    }));
+
+    expect(withoutFarChapters(listed).map((stage) => stage.chapters.length)).toStrictEqual([
+      1, 1, 1, 1, 0, 0, 0,
     ]);
   });
 });
