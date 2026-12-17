@@ -344,6 +344,20 @@ describe("planning the checks a diff needs", () => {
     assert.equal(commands(result)["test:main"], undefined);
   });
 
+  it("reads every public page at every width when the public site's words or layout change", () => {
+    const changes = [
+      "apps/main/messages/pt.po",
+      "apps/main/src/components/public/public-site.css",
+      "apps/main/src/app/[lang]/features/[slug]/page.tsx",
+    ];
+
+    for (const path of changes) {
+      assert.equal(commands(plan([file(path)])).widths, "pnpm verify:widths", path);
+    }
+
+    assert.equal(commands(plan([file("packages/learn/messages/pt.po")])).widths, undefined);
+  });
+
   it("translates a workspace whose code adds a string", () => {
     const result = plan([file("apps/main/src/components/x.tsx", ['  const label = t("Start");'])]);
 

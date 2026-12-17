@@ -4,7 +4,7 @@ import { openPage, recordScreencast, saveFrames, waitForQuiet } from "./browser.
 import { type Finding } from "./checks.mts";
 import { contentFrameAt, countFlashes } from "./content-frames.mts";
 import { holdNavigationRequest } from "./held-navigation.mts";
-import { NETWORK_IDLE_MS, type Target } from "./measure.mts";
+import { type Target } from "./measure.mts";
 import {
   type NavigationMeasurement,
   type NavigationMode,
@@ -13,7 +13,7 @@ import {
 import { navigationFramesFolder } from "./navigation-frames.mts";
 import { isNextDev, readProbe } from "./probe.mts";
 import { pathOf, redactQuery } from "./requests.mts";
-import { LOAD_TIMEOUT_MS, revealLinkTo, tapTo } from "./tap.mts";
+import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS, revealLinkTo, tapTo } from "./tap.mts";
 import { type ViewportName } from "./viewports.mts";
 
 export type NavigationReport = NavigationMeasurement & {

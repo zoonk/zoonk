@@ -29,7 +29,8 @@ export const USAGE = `Usage: pnpm verify:pages [path...] [options]
 Loads each path of this checkout's app (/ when none is named) fresh on
 ${VIEWPORT_NAMES.join(", ")}
 (the first three with touch), in each color scheme, waits until it stops changing, measures it and
-writes a report. Exits 1 when a check or the alignment verdict fails. Speed, late changes and
+writes a report. Alignment is also judged at the widths between those sizes, in a second tab resized
+through them (pnpm verify:widths makes only that pass, on many pages at once). Exits 1 when a check or the alignment verdict fails. Speed, late changes and
 prefetching are judged only on a production build (pnpm start).
 
 Who, and which app

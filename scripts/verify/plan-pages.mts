@@ -23,6 +23,10 @@ const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;
 const MIGRATION = /^packages\/db\/src\/prisma\/migrations\/.*\.sql$/u;
 const PAGES_PER_LAYOUT = 3;
 
+/** The public site's words, type and layout: where a line breaks there differs by language and by width. */
+const PUBLIC_SITE =
+  /^apps\/main\/(?:messages\/[\w-]+\.po$|src\/(?:components|lib)\/public\/|src\/app\/\[lang\]\/(?:\(home\)|\(courses\)|features|solutions|pricing)\/)/u;
+
 const NATIVE_SCREEN =
   /^apps\/(?:apple\/Zoonk|android\/(?:app|core|feature))\/.*\.(?:swift|kt|xml|xcstrings)$/u;
 
@@ -159,6 +163,19 @@ export function pageChecks(input: PlanInput, paths: string[]): PlannedCheck[] {
       stage: "ready" as const,
       why: "pages the changed route files belong to; `<name>` is a value to fill",
     })),
+    ...(paths.some((path) => PUBLIC_SITE.test(path))
+      ? [
+          {
+            command: "pnpm verify:widths",
+            evidence: "its last line, and what changed for each fault it printed",
+            id: "widths",
+            kind: "command" as const,
+            needs: ["`pnpm start` serving this checkout"],
+            stage: "ready" as const,
+            why: "the public site's words or layout changed: every public page in every language, at every width from a small phone to a wide screen",
+          },
+        ]
+      : []),
     ...(entry
       ? [
           {

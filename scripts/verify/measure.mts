@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
-import { type Capture } from "./alignment-capture.mts";
+import { type AlignmentFinding, type Capture } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
 import { WEB_TABLE } from "./alignment-table.mts";
 import { type DiscoveryLead, readDiscovery } from "./alignment-web.mts";
+import { readWidths } from "./alignment-widths.mts";
 import {
   type Traffic,
   checkSchemes,
@@ -41,7 +42,7 @@ import {
 import { readRoleFacts, roleFindings } from "./role-checks.mts";
 import { readCpuMs } from "./server-process.mts";
 import { type WalkCoverage } from "./states.mts";
-import { LOAD_TIMEOUT_MS } from "./tap.mts";
+import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS } from "./tap.mts";
 import { type Scheme, type ViewportName } from "./viewports.mts";
 import {
   type PageWords,
@@ -52,8 +53,6 @@ import {
   titleTopFindings,
   wordFindings,
 } from "./words.mts";
-
-export const NETWORK_IDLE_MS = 15_000;
 
 export type Target = {
   actions: Map<string, string>;
@@ -71,6 +70,8 @@ export type Target = {
 
 export type LoadReport = LoadMeasurement & {
   alignment: Capture;
+  /** What the load's size fails at the other widths it stands for. */
+  widths: AlignmentFinding[];
   discovery: DiscoveryLead[];
   bytes: { html: number; scripts: number; total: number };
   mainThreadMs: number;
@@ -206,6 +207,15 @@ export async function measureLoad(
 
     const appearances = await checkSchemes(page, { name, schemes });
 
+    const widths = await readWidths(context, {
+      app: target.app,
+      own: false,
+      path: redactQuery(path),
+      scheme: schemes[0] ?? "light",
+      sizes: [viewport],
+      url,
+    });
+
     const {
       alignment,
       bytes,
@@ -266,6 +276,7 @@ export async function measureLoad(
       readable,
       screenshots: appearances.screenshots,
       viewport,
+      widths,
       words,
     };
   } finally {

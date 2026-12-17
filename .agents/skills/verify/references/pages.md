@@ -11,6 +11,7 @@
 | A page anyone can open     | Leave out `--email`                                                            |
 | Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /today`  |
 | Fixing one failure         | Add `--viewports phone,laptop --schemes light --failures`                      |
+| The whole public site      | `pnpm verify:widths`                                                           |
 
 - To compare with the base, `pnpm pr:prove --measure <paths> --email <persona>@zoonk.test` builds and measures the base in a checkout of its own, then this branch with the base's run as its `--baseline`; `--pages="--throttle --nav"` passes both runs more flags ([capturing screens](../../zoonk-commit/references/capture.md)).
 - `--throttle` is what "instant on slower devices" means; use it on production builds. A throttled phone hydrates seconds after its first paint, so a bug that needs a fast hydration (a script and React racing for one element) shows only without it: run `--nav` once unthrottled too.
@@ -68,55 +69,14 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 
 ## Alignment
 
-Alignment is measured, not looked at. Every load reads the shared pieces `scripts/verify/alignment-table.mts` declares and checks how their parts line up; failures come only from those declarations. The run prints the verdict as its last line, and a `FAIL` fails it. `pnpm verify:alignment --help` judges saved captures from any platform the same way.
-
-**Read a failure** by its three parts: the rule and the piece (`end-edge`, `plan-roadmap`), where it showed (screen, size, pointer, rows), and the number against its tolerance (`[28 px]`). Each fault prints once with its instances under it. When something holds room and draws nothing (an empty slot, a hidden button), the finding names it: that element is usually the fault. Fix it in the piece, so every screen gets the fix.
-
-Each relationship, with its tolerance:
-
-- `label-start`, `lead-start` (1 px): Every label (or lead) of a group starts on one edge, read by its ink.
-- `mark-axis` (1 px): Every mark of a group is centered on one vertical line.
-- `end-edge` (1 px): A row's last drawn part ends on the group's end edge, by ink.
-- `gap` (1 px): Two drawn neighbors are the gap the piece lays out apart.
-- `even` (1 px): Siblings of one kind side by side share a top and a height ([E6](../../zoonk-design/references/craft.md#e6-one-line-one-middle)).
-- `type` (exact): Every part of one role uses one type token; values compare only where they hold figures.
-- `line` (0.5 px × text): One line of a row, as [E5](../../zoonk-design/references/craft.md#e5-an-icon-and-its-text-share-a-line) and [E6](../../zoonk-design/references/craft.md#e6-one-line-one-middle) place each part; a part read by its ink gets half a device pixel more.
-- `one-filled` (1): One enabled filled action per surface ([D4](../../zoonk-design/references/craft.md#d4-one-strongest-thing)); a composer's send and a disabled one aren't counted, and buttons with one `data-action-name` count once.
-- `column`, `text-column` (1 px): A box passes its column only as [E7](../../zoonk-design/references/craft.md#e7-bleeds-are-declared-equal-and-symmetric) allows; a top-level list, strip or row of marks reaches its column's end; text stays in it.
-- `room` (1 px): A bar's note sits as far from its line as its buttons from the note.
-- `pinned` (1 px): At the scroll's end, the last row ends above a pinned bottom bar.
-- `helper` (smaller): A row's helper is smaller than its title.
-
-**Not measured fails.** A declared piece promises its parts, so a part the read can't measure (no rows found, no ink or type token read, a transform or zoom, no cap height) is a failing record, never a pass. Make the part measurable; don't remove the declaration. **Discovery leads** print apart and never fail; one you confirm as a fault is fixed together with the declaration that makes it fail next time.
-
-**When you add or change a shared piece:**
-
-- Name its parts with `data-slot` as the table's selectors read them; on Apple, `layoutRow` and `layoutPart` ([measuring the Apple app](apple-layout-capture.md)).
-- Declare the piece and the relationships its design holds in `PIECES`. A relationship left out is never measured, so leave one out only with the reason beside it.
-- A part name a platform's capture doesn't write yet goes into `ELEMENT_PARTS` (`alignment-capture.mts`); `alignment-validate.test.mts` fails until every writer and the reader agree.
-- Never loosen a tolerance, drop a relationship or add an exception to pass. An exception in `EXCEPTIONS` (`alignment-exceptions.mts`) names the rule, piece, scenario (or screen), configuration and observed maximum. A categorical failure names its `words` instead (`maxMeasured: null`). Only the user grants one, except a failure the before capture of the same screen has too, which names the open issue tracking its fix (`issue`), and the fix removes it.
-
-**What it can't see:** a state no run reached ([scenarios](#scenarios) reach them); iframes, shadow roots and what only a pseudo-element draws; a lone box inside a page that stops short of its column; a filled control the kit's button variants didn't draw. A capture with nothing declared in it passes, which proves nothing.
-
-### Page rules
-
-These hold on every capture, declared pieces or not, and fail like a relationship: `centered-lines` (centered text that wraps under 1024px, [E9](../../zoonk-design/references/craft.md#e9-start-aligned-or-centered-never-both)), `line-end` (a wrapped line ends with a separator), `lone-word` (a wrapped title, label or button leaves one word alone on its last line), `one-height` (controls side by side in one row differ in height, craft [Z1](../../zoonk-design/references/craft.md#z1-heights-from-the-set-one-height-per-row)) and `cut` (a box clips text or a control outside `HorizontalScroll` and a declared clamp). A capture without a rule's measurements fails it as not measured: retake it. A platform recorder may declare a rule it can't read in `notMeasurable`, with its reason; only Apple's `centered-lines`, `line-end`, `lone-word` and `cut` are allowed, and they show as limits without failing.
-
-### Scenarios
-
-`pnpm verify:scenarios --help` reaches named states on `pnpm start` and judges them. The list is `scripts/verify/scenarios/scenarios.mts`: an id the three platforms share (`session.lesson-wait.failed`), its screen, who sees it, its steps in the words a learner sees, the words that prove the state, and its sizes (with a `locale` or a `textScale` where that size matters).
-
-- When you add a branch to a screen (a gate, a limit, a notice, a wait), add its scenario. Choose proof text specific to the state, and set `proofWithin` when the same words appear elsewhere.
-- [Scenario fixtures](scenario-fixtures.md) describes how to reach the study-set states without AI.
-- A scenario the run asks for and doesn't reach fails as missing, at each size on its own; one the web can't reach yet (`reach: null`, with the seed it needs) fails the same way, so it can't be skipped unnoticed.
-- A **state pair** (`pair`) names two scenarios of one screen whose shared anchors keep their place and size within half a pixel. A placeholder paired with its page (`firstPaint`) keeps what it drew where it was, as [X3](../../zoonk-design/references/craft.md#x3-a-state-change-moves-nothing) asks.
+Alignment is measured, not looked at: every load reads the shared pieces and the page rules, at its size and at the widths between sizes, and the run prints the verdict as its last line. [Alignment](alignment.md) says how to read a failure, what each relationship holds, and how [scenarios](alignment.md#scenarios) and `pnpm verify:widths` reach the states and widths a load doesn't.
 
 ## What it can't tell you
 
 - **Whether the change does what it should.** It loads pages; it doesn't use them. Section 3 of the skill does.
 - **Responsiveness to a real tap (INP), re-renders and Suspense boundaries.** Drive the interaction, then use `agent-browser` (`vitals`, `react renders start|stop`, `react suspense`) or a DevTools performance trace.
 - **Where one request's server time goes,** on a page or an API route. On `pnpm dev`, load it twice (the first load compiles), then from the app's folder run `TURBOPACK=1 pnpm exec next experimental-request-insights list --route /plan` and `get <id>` (Next 16.5's CLI reads the config as webpack's without it), or call `get_request_insights` on `/_next/mcp`. It times the proxy, loading, metadata, rendering and each `fetch`, but no database read: a gap before the shell is data, which `--queries` names. Judge the fix with this report on `pnpm start`.
-- **What a press that saves would show,** and **screens behind a tap** (a lesson's end, a result after an answer): walk them on your own persona copy, or reach them with a [scenario](#scenarios).
+- **What a press that saves would show,** and **screens behind a tap** (a lesson's end, a result after an answer): walk them on your own persona copy, or reach them with a [scenario](alignment.md#scenarios).
 - **Taste.** It measures some of craft at load in the first color scheme, plus X3's walk; you look at every screenshot, and an agent that didn't build the screen does the [craft read](../../zoonk-design/references/checks.md#the-craft-read).
 - **Field data.** These are lab numbers on this machine: compare before and after on the same setup.
 

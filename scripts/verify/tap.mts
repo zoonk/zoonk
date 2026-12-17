@@ -4,6 +4,7 @@ import { pathOf } from "./requests.mts";
 import { VIEWPORTS, type ViewportName } from "./viewports.mts";
 
 export const LOAD_TIMEOUT_MS = 60_000;
+export const NETWORK_IDLE_MS = 15_000;
 
 /**
  * Scrolls the visible link to `to` into view, as a learner does before tapping it, so a link below
