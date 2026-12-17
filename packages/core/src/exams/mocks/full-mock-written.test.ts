@@ -70,7 +70,6 @@ const EVIDENCE = {
   errors: [],
   limits: [],
   nextStep: null,
-  onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
 };

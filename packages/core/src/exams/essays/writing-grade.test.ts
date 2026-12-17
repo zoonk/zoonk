@@ -118,7 +118,6 @@ const evidence: WritingEvidence = {
   ],
   limits: [],
   nextStep: null,
-  onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
 };
@@ -479,16 +478,7 @@ describe("writing grades", () => {
     }
   });
 
-  it("does not zero an off-topic nomination when the answer quotes relevant material", () => {
-    expect(
-      assess({
-        ...evidence,
-        onTopicQuote: "A claim",
-        zeroKind: "offTopic",
-        zeroQuote: "repeat repeat",
-      }),
-    ).toMatchObject({ total: { high: 0.18, low: 0.05 }, zeroReason: null });
-
+  it("zeros an off-topic answer and hides the points it would have earned", () => {
     const start = { example: "The claim is…", text: "Open with the claim." };
 
     const zeroed = assess({
