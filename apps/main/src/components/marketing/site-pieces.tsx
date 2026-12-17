@@ -247,6 +247,9 @@ export function Chapter({
   );
 }
 
+/** A longer pair of words can't share a 320px phone's line, where a box around it only pushes its first word down. */
+const LONGEST_PAIR = 22;
+
 /**
  * A statement's sentence in full ink; the rest of the statement is faint. Its last two words share
  * one box, which the statement's closing sentence moves to a new line whole.
@@ -256,7 +259,7 @@ export function ink(chunks: ReactNode) {
   const last = parts.at(-1);
   const end = typeof last === "string" ? last.search(/\S+\s+\S+\s*$/u) : -1;
 
-  if (typeof last !== "string" || end === -1) {
+  if (typeof last !== "string" || end === -1 || last.length - end > LONGEST_PAIR) {
     return <b>{chunks}</b>;
   }
 
