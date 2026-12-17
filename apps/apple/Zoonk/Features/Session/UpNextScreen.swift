@@ -106,7 +106,8 @@ struct UpNextScreen: View {
       }
     return NextStopWait(
       dots: story?.dots, set: next,
-      kind: lessonKind, goalID: goalID, held: held,
+      kind: lessonKind, goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
+      held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
     ) { _ in
@@ -525,12 +526,14 @@ private struct UpNextProgress: ViewModifier {
   }
 }
 
-/// Main's next stop while its lesson is written: what's next, and the lessons to try under it.
+/// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
+/// written, the lessons to try under it.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let set: NextSet
   let kind: GenerationWait.Kind
   let goalID: String?
+  let lessonID: String?
   let held: WaitHolding?
   let isWritten: Bool
   let isWaiting: Bool
@@ -538,6 +541,9 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   @ViewBuilder let soFar: (_ isPane: Bool) -> SoFar
   @ViewBuilder let upNext: () -> UpNext
   @ViewBuilder let actions: () -> Actions
+
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(SampleLessonsStore.self) private var sampleLessons
 
   var body: some View {
     PaneSplit {
@@ -559,14 +565,36 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       .bottomBar(note: note) { bar }
     }
     .modifier(UpNextProgress(dots: dots, set: set))
-    .loadsSampleLessons()
+    .loads(tryLessonsReads, refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
 
   @ViewBuilder private var lessons: some View {
-    if isWaiting, !isWritten {
-      SampleLessonsSection(tried: goalID.map { .wait(goalId: $0) } ?? .entry)
+    if let goalID, offersLessons {
+      SampleLessonsSection(tried: .wait(goalId: goalID))
     }
+  }
+
+  /// Main's `listFirstLessonSampleLessons`: only the goal's lesson 1 offers lessons to try while
+  /// it's written, never a later one.
+  private var firstLessonSetup: Resource<GoalOnboarding>? {
+    guard isWaiting, !isWritten, let goalID, lessonID != nil else {
+      return nil
+    }
+
+    return onboarding.onboarding(goalID: goalID)
+  }
+
+  private var offersLessons: Bool {
+    firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
+  }
+
+  private var tryLessonsReads: [any CachedResource] {
+    guard let setup = firstLessonSetup else {
+      return []
+    }
+
+    return offersLessons ? [setup, sampleLessons.lessons(goalID: goalID)] : [setup]
   }
 
   @ViewBuilder private var bar: some View {
