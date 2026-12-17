@@ -133,6 +133,7 @@ export async function getWritingStory(): Promise<DemoWritingStory> {
       { comment: "", id: "answer", level: "complete", name: criterion.answer, quote: null },
       ...cards.map((card) => ({
         comment: card.text,
+        example: card.example,
         id: card.id,
         level: card.id === "arguments" ? ("partial" as const) : ("strong" as const),
         name: card.name,

@@ -1,6 +1,7 @@
 import "server-only";
 import { type DemoScreen } from "@/lib/public/demo-screens";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
@@ -79,7 +80,8 @@ export type DemoStory =
   | { kind: "testOut"; testOut: DemoTestOutStory }
   | { kind: "tutor"; tutor: DemoTutorStory }
   | { kind: "understood"; understood: DemoUnderstoodStory }
-  | { kind: "writing"; writing: DemoWritingStory };
+  | { kind: "writing"; writing: DemoWritingStory }
+  | { kind: "writingCriterion"; grade: WritingResult };
 
 async function getMorePlanStory(slug: MorePlansSolution, index: 0 | 1): Promise<DemoStory> {
   const plans = await getMorePlans(slug);
@@ -104,15 +106,16 @@ async function getPercentLesson(screen: "chart" | "worked"): Promise<DemoLessonS
   return { presses: screen === "worked" ? 2 : undefined, steps: [screens[screen]], title, tutor };
 }
 
+/** One criterion of the example essay's result, as the result lists it: its level, comment, passage and example. */
 async function getCriterionStory(id: string): Promise<DemoStory> {
-  const { cards } = await getWritingStory();
-  const card = cards.find((item) => item.id === id);
+  const { grade } = await getWritingStory();
+  const criterion = grade.criteria.find((item) => item.id === id);
 
-  if (!card) {
+  if (!criterion) {
     throw new Error(`No example criterion ${id}`);
   }
 
-  return { card, kind: "criterion" };
+  return { grade: { ...grade, criteria: [criterion] }, kind: "writingCriterion" };
 }
 
 const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
