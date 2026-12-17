@@ -19,7 +19,7 @@ pnpm pr:prove --measure /today --email <learner>@zoonk.test                # pag
 
 ## One side at a time
 
-`pnpm pr:capture` captures Main (`--app api` or `--app admin` another app) the same way on both sides and measures each screen it shoots into the side's `alignment.json`; on the after side it prints what the [alignment check](../../verify/references/pages.md#alignment) fails and exits 1. Run it on `pnpm start` serving this checkout: `pnpm dev` adds its own overlay and loading states learners never see. A page a command writes, such as `eval:comparison page` or `eval:listen`, needs no server: pass its folder as `--url file:///<folder>/` with `--app evals` and capture its `-portable.html` file, since the other file's separate PNG doesn't load over `file://`.
+`pnpm pr:capture` captures Main (`--app api` or `--app admin` another app) the same way on both sides and measures each screen it shoots into the side's `alignment.json`; on the after side it prints what the [alignment check](../../verify/references/alignment.md) fails and exits 1. Run it on `pnpm start` serving this checkout: `pnpm dev` adds its own overlay and loading states learners never see. A page a command writes, such as `eval:comparison page` or `eval:listen`, needs no server: pass its folder as `--url file:///<folder>/` with `--app evals` and capture its `-portable.html` file, since the other file's separate PNG doesn't load over `file://`.
 
 `pr:prove` runs it on both sides; run it yourself to retake one side, such as the after side once a read's finding is fixed. A run replaces the whole side, so a retake passes the same paths or steps and learner as the first run:
 

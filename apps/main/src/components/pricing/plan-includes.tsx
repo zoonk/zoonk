@@ -1,11 +1,20 @@
 import { CheckItem } from "@/components/public/check-mark";
 import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** A number never ends a line apart from the word it counts, such as "10 messages". */
 export function keepNumbersWithWords(text: string) {
   return text.replaceAll(/(?<=\d) /gu, "\u00A0");
+}
+
+/**
+ * A plan's summary ("Every goal · every lesson") as facts, so a line that wraps breaks between them
+ * and never ends on the dot. A language that writes another separator keeps its line whole.
+ */
+export function PlanSummary({ summary }: { summary: string }) {
+  return <FactSegments facts={summary.split(/\s·\s/u)} />;
 }
 
 /** In a plan's card the summary is the card's own line; on a page it is a section's title. */
@@ -22,11 +31,13 @@ export function PlanIncludes({
     <div className={cn("flex flex-col", summaryAs === "card" ? "gap-3.5" : "gap-3")}>
       {summaryAs === "card" ? (
         <p className="text-base leading-snug font-semibold tracking-[-0.015em] text-balance">
-          {summary}
+          <PlanSummary summary={summary} />
         </p>
       ) : (
         <PageSectionHeader>
-          <PageSectionTitle>{summary}</PageSectionTitle>
+          <PageSectionTitle>
+            <PlanSummary summary={summary} />
+          </PageSectionTitle>
         </PageSectionHeader>
       )}
 

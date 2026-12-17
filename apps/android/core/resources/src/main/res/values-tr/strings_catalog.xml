@@ -6,7 +6,7 @@
   "catalog_at_level": "9cf09afc061444f468bfbbb415bcd50de7acd3ed50b65b90b6c0bf4569f4b5d8",
   "catalog_audience": "b6630ef778a0a0d82400d8ca5ba088b4a251aa0988f15c6f9beeb91151166b42",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
-  "catalog_category_title": "0eecbadde7cb3ab2ed786fae764f50e6d97547e8a965005ae6b83a9a907222b8",
+  "catalog_category_title": "e67f0bfd152d77576c0632e2685500648de5e2d78dde44aa72521d5677a90cb3",
   "catalog_chapter_closing": "478f9c347c7ae98b308285e5cfac89164b4b12b918ae18cce689694bc7e2eb8c",
   "catalog_chapter_closing_steps": "84efa19dac8541733ccb0f1e8a0174b4bdd25fbe66bff4c8a03b3778d3c0af13",
   "catalog_chapter_heading": "ed7939ecbe30fe3f4e8b63f21b8161dc61feb8fbd2a7a48ae2374fd33f8bd493",
@@ -117,7 +117,7 @@
     <string name="catalog_subject_society">Toplum</string>
     <string name="catalog_subject_tech">Teknoloji</string>
     <string name="catalog_title">Kursları keşfet</string>
-    <string name="catalog_category_title">%1$s alanında kurslar</string>
+    <string name="catalog_category_title">Kurslar: %1$s</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_arts">insan çizmeyi öğrenmek</string>
     <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->
