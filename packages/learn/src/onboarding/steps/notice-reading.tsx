@@ -8,7 +8,7 @@ import { useExtracted } from "next-intl";
 import { WaitMeter } from "../../generation/generation-wait";
 
 /** Reading a notice and fitting it into the plan usually takes about four minutes. */
-const READING_SECONDS = 240;
+export const READING_SECONDS = 240;
 
 const PLAN_BUILT_PROGRESS = 40;
 

@@ -9,6 +9,8 @@ import {
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
+import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon, CircleAlertIcon, PlayIcon, WifiOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -35,10 +37,28 @@ const SECONDS_PER_MINUTE = 60;
 /** Past this the estimate is nearly spent, and a minute more would be a promise. */
 const LAST_SECONDS = 15;
 
-/** What's left of a wait that usually takes `seconds`; null once the estimate runs out. */
-export function getMinutesLeft({ seconds, value }: { seconds: number; value: number }) {
+function getMinutesLeft({ seconds, value }: { seconds: number; value: number }) {
   const left = seconds * (1 - value / 100);
   return left < LAST_SECONDS ? null : Math.ceil(left / SECONDS_PER_MINUTE);
+}
+
+/**
+ * What's left of a wait that usually takes `seconds`, read from its ring's `value`. The ring only
+ * eases toward its end, so once the estimate has run out by the clock (`endsAt`) no time is shown.
+ */
+export function useMinutesLeft({
+  endsAt,
+  seconds,
+  value,
+}: {
+  endsAt: number;
+  seconds: number;
+  value: number;
+}): number | null {
+  const mountedAt = useMountTime().getTime();
+  const ranOut = useTakingLong({ active: true, afterMs: Math.max(0, endsAt - mountedAt) });
+
+  return ranOut ? null : getMinutesLeft({ seconds, value });
 }
 
 export function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
