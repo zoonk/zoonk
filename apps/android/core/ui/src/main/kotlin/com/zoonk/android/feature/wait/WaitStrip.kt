@@ -62,6 +62,9 @@ import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
+/** Short of full: a full ring means done. */
+private const val MOST_SHARE = 0.9f
+
 /** Past this the estimate is nearly spent, and a minute more would be a promise. */
 private const val LAST_SECONDS = 15
 
@@ -137,7 +140,8 @@ fun WaitStrip(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            GoalRing(share, size = MARK_SIZE * glyphScale()) {
+            // Something still being written never fills the ring, and past its estimate the ring turns instead.
+            GoalRing(share.coerceAtMost(MOST_SHARE), size = MARK_SIZE * glyphScale(), moving = minutes == null) {
                 Icon(
                     painterResource(R.drawable.ic_menu_book),
                     contentDescription = null,
