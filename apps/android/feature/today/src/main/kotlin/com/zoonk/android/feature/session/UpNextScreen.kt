@@ -116,6 +116,17 @@ internal fun LessonLimitAction(
     }
 }
 
+@Composable
+internal fun PracticeInsteadButton(
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(onClick = onClick, busy = busy, enabled = enabled) {
+        Text(stringResource(R.string.today_practice_instead))
+    }
+}
+
 private enum class StopLesson { Ready, Writing, Failed }
 
 /**
@@ -144,6 +155,7 @@ internal fun UpNextScreen(
     ResultScreen {
         val goalId = shown.goalId
         val stop = shown.stop
+        val practiceKey = stop.practiceKey
         val cap = shown.limit ?: stop.hold
         val limit = cap.takeUnless { limitLifted(it) }
         val known = viewModel.lesson?.takeIf { it.id == stop.lessonId }
@@ -229,7 +241,7 @@ internal fun UpNextScreen(
                     .onFocusChanged { screenFocused = it.hasFocus }
                     .watchTouches(hold),
             title = { story?.let { StoryDots(it) } },
-            actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
+            actions = { if (stop.canSkip && practiceKey == null) TaskBlockMenu(skip, stop = stop) },
             // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar =
                 run {
@@ -247,8 +259,13 @@ internal fun UpNextScreen(
                                 if (limit != null) {
                                     LessonLimitAction(limit, main, navigator::open, enabled = !busy)
                                 }
-                                // A stop that couldn't be written can be passed over beside Try again.
-                                if (failed && stop.canSkip) {
+                                if (ready && practiceKey != null) {
+                                    PracticeInsteadButton(
+                                        busy = viewModel.starting == practiceKey,
+                                        enabled = !busy,
+                                        onClick = { viewModel.start(StopRef(goalId, practiceKey)) },
+                                    )
+                                } else if (failed && stop.canSkip) {
                                     OutlinedButton(
                                         onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
                                         enabled = !busy,
