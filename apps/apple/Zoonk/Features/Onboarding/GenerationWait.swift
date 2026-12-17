@@ -905,7 +905,7 @@ struct GenerationFailureNotice: View {
   }
 
   private var icon: Image {
-    Image(systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle")
+    Image(systemName: failure == .connection ? "wifi.slash" : "exclamationmark.circle")
   }
 
   private var content: some View {

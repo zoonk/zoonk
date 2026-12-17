@@ -202,7 +202,7 @@ struct StoppedStrip: View {
       : AnyLayout(HStackLayout(spacing: 12))
 
     HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-      Image(systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle")
+      Image(systemName: failure == .connection ? "wifi.slash" : "exclamationmark.circle")
         .typeStyle(.rowTitle)
         .foregroundStyle(.warningText)
         .frame(width: size, height: size)
