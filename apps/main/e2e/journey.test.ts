@@ -36,6 +36,24 @@ async function loadFocusAreas(goalId: string): Promise<unknown> {
 }
 
 test.describe("Journey", () => {
+  test("a plan built while setup is unfinished waits behind Continue setup", async ({
+    browser,
+  }) => {
+    const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
+
+    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: user.goalId } });
+
+    const page = await openAs(browser, user);
+    await page.goto("/plan");
+
+    await expect(page.getByRole("link", { name: "Continue setup" })).toHaveAttribute(
+      "href",
+      new RegExp(`/start/${user.goalId}$`, "u"),
+    );
+
+    await expect(page.getByRole("button", { name: "Adjust plan" })).toHaveCount(0);
+  });
+
   test("a saved tool choice can be undone from Adjust plan", async ({ browser }) => {
     const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
     const page = await openAs(browser, user);
