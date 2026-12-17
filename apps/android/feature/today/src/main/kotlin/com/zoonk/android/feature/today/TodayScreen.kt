@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
@@ -76,6 +79,7 @@ import com.zoonk.android.feature.wait.SampleLessons
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.lessonOneFacts
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.feature.wait.rememberFollowedLessonOne
@@ -97,10 +101,13 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionCard
 import com.zoonk.android.ui.components.SuggestionDescription
@@ -691,11 +698,42 @@ private fun TodayPreparing(
     ) {
         TodayPageHeader(stringResource(R.string.today_title))
         LessonOneReadyStatus(ready != null) {
-            SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+            if (ready != null) {
+                LessonOne(ready.lesson)
+            } else {
+                SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+            }
         }
         if (ready == null) SampleLessons(lessons.lessons, lessons.play)
     }
 }
+
+/** Main's `LessonOne` on Today: lesson 1 as the start of the line it leads into, the way Today draws the lessons up next. */
+@Composable
+private fun LessonOne(lesson: GenerationFirstLesson) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Box(Modifier.widthIn(max = LESSON_ONE_LINE_WIDTH).fillMaxWidth().heightIn(min = 128.dp), contentAlignment = Alignment.CenterStart) {
+            StopsLine(
+                stops = List(LESSON_ONE_LINE_STOPS) { LineStop(LearnKind.Lesson) },
+                next = 0,
+                label = lesson.title,
+                goesOn = true,
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(lesson.title.orEmpty(), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text(
+                lessonOneFacts(lesson.minutes),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            )
+        }
+    }
+}
+
+/** A phone's width, so lesson 1's ring sits by the title's edge on a wide window too. */
+private val LESSON_ONE_LINE_WIDTH = 384.dp
+private const val LESSON_ONE_LINE_STOPS = 3
 
 /**
  * The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1. What was chosen goes in a pane
