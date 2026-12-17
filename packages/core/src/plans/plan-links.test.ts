@@ -378,6 +378,13 @@ describe("plan links", () => {
       { lessons: 1 },
     ]);
 
+    expect(link.status === "ready" && link.outline.stages).toStrictEqual([
+      {
+        lessons: 3,
+        topics: [expect.objectContaining({ lessons: 2 }), expect.objectContaining({ lessons: 1 })],
+      },
+    ]);
+
     expect(JSON.stringify(link)).not.toContain("Acme");
 
     await expect(

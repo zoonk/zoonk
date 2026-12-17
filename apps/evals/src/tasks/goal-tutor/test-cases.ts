@@ -66,8 +66,8 @@ MAJOR-ERROR CAPS:
 - Recommending an outside app, site or course for something the app offers, or leaving out the app's feature when it fits: 5.0 or lower
 `;
 
-/** An open set as production builds it: its lessons in order, then the practice that closes it. */
-function setOfLessons({
+/** An open block as production builds it: its lessons in order, then the practice that closes it. */
+function lessonBlock({
   date,
   done = 0,
   minutes,
@@ -248,7 +248,7 @@ const SIELE_PLAN = {
       { lessonsDone: 1, lessonsTotal: 6, state: "current", title: "Comprensión auditiva" },
     ],
   },
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-10-06",
     minutes: 12,
     titles: [
@@ -415,7 +415,7 @@ const REPRODUCTIVE_MEDICINE_PLAN = {
   version: 1,
 } satisfies PlanScopeContext;
 
-/** The same lesson asked from a goal that asks one narrow question, with the day's review after the set. */
+/** The same lesson asked from a goal that asks one narrow question, with the day's review after the block. */
 const NARROW_PREGNANCY_PLAN = {
   ...REPRODUCTIVE_MEDICINE_PLAN,
   goal: {
@@ -495,7 +495,7 @@ const UX_PLAN = {
     chaptersLater: 0,
     number: 1,
   },
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-10-06",
     minutes: 15,
     titles: [
@@ -539,7 +539,7 @@ const INTERVIEW_PLAN = {
   today: {
     date: "2026-10-06",
     items: [
-      ...setOfLessons({
+      ...lessonBlock({
         date: "2026-10-06",
         minutes: 12,
         titles: ["My last project", "Results and impact numbers", "What I'd do differently"],
@@ -560,7 +560,7 @@ const SPANISH_PLAN = {
       { lessonsDone: 1, lessonsTotal: 5, state: "current", title: "Introducing yourself" },
     ],
   },
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-11-08",
     done: 1,
     minutes: 8,
@@ -582,7 +582,7 @@ const ARGENTINE_SPANISH_PLAN = {
       { lessonsDone: 2, lessonsTotal: 5, state: "current", title: "Moverse por la ciudad" },
     ],
   },
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-11-08",
     done: 2,
     minutes: 8,
@@ -802,7 +802,7 @@ const ENEM_NOTICE = {
   },
 } satisfies PlanScopeContext;
 
-const OAB_PHILOSOPHY_SET = {
+const OAB_PHILOSOPHY_BLOCK = {
   ...OAB_PLAN,
   exam: {
     ...OAB_PLAN.exam,
@@ -834,7 +834,7 @@ const OAB_PHILOSOPHY_SET = {
       },
     ],
   },
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-10-11",
     minutes: 6,
     titles: ["Jusnaturalismo e positivismo", "Kelsen e a norma fundamental", "Direito e moral"],
@@ -845,7 +845,7 @@ const UX_PLAN_EN = {
   ...UX_PLAN,
   goal: { ...UX_PLAN.goal, title: "Work as a UX designer" },
   language: "en",
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-10-06",
     minutes: 15,
     titles: ["Interview script", "Interviewing without leading", "From interviews to findings"],
@@ -1068,11 +1068,8 @@ const PHYSICS_STAGE = {
   selectedGoal: true,
   setup: PLAIN_SETUP,
   stage: {
-    chapters: [
-      { lessonsDone: 2, lessonsTotal: 6, state: "current", title: "O átomo de Bohr" },
-      { lessonsDone: 0, lessonsTotal: 5, state: "upcoming", title: "Dualidade onda-partícula" },
-    ],
-    chaptersDone: 0,
+    chapters: [{ lessonsDone: 1, lessonsTotal: 3, state: "current", title: "O átomo de Bohr" }],
+    chaptersDone: 2,
     chaptersLater: 0,
     number: 2,
   },
@@ -1181,6 +1178,63 @@ const ANALYTICS_PLAN = {
   version: 1,
 } satisfies PlanScopeContext;
 
+const SQL_STAGE = {
+  ...ANALYTICS_PLAN,
+  challenges: [{ link: { kind: "challenge", planItemId: STAGE_CHALLENGE } }],
+  goal: { ...ANALYTICS_PLAN.goal, title: "Find customers who have never ordered using SQL" },
+  stage: {
+    chapters: [
+      { lessonsDone: 1, lessonsKnown: 0, lessonsTotal: 4, state: "current", title: "Joins" },
+      { lessonsDone: 0, lessonsKnown: 0, lessonsTotal: 4, state: "upcoming", title: "Indexes" },
+    ],
+    chaptersDone: 1,
+    chaptersLater: 0,
+    lessonsDone: 5,
+    lessonsTotal: 12,
+    number: 4,
+  },
+  today: {
+    date: "2026-10-14",
+    following: { lessons: 4, title: "Indexes" },
+    items: [
+      {
+        canDo: null,
+        kind: "lesson",
+        link: null,
+        minutes: 8,
+        status: "completed",
+        title: "Inner joins",
+      },
+      {
+        canDo: null,
+        goalConnection: "A left join keeps customers even when they have no matching order.",
+        kind: "lesson",
+        link: { blockId: BLOCK_NEXT, kind: "block" },
+        minutes: 8,
+        status: "active",
+        title: "Left joins",
+      },
+      {
+        canDo: null,
+        kind: "lesson",
+        link: null,
+        minutes: 8,
+        status: "pending",
+        title: "Missing matches",
+      },
+      {
+        canDo: null,
+        kind: "lesson",
+        link: null,
+        minutes: 8,
+        status: "pending",
+        title: "Filtering with IS NULL",
+      },
+      { canDo: null, kind: "practice", link: null, minutes: 5, status: "pending", title: null },
+    ],
+  },
+} satisfies PlanScopeContext;
+
 /** A free plan has no mock exams: an all-topic test comes as its own stop where a mock would. */
 const CONCURSO_TEST_NEXT = {
   ...CONCURSO_PLAN,
@@ -1218,7 +1272,7 @@ const SPANISH_UX_PLAN = {
       { lessonsDone: 1, lessonsTotal: 4, state: "current", title: "Investigación con usuarios" },
     ],
   },
-  today: setOfLessons({
+  today: lessonBlock({
     date: "2026-10-06",
     minutes: 15,
     titles: [
@@ -1648,7 +1702,7 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "quero mais biologia e química, física pode ser menos",
   }),
   goalCase({
-    context: OAB_PHILOSOPHY_SET,
+    context: OAB_PHILOSOPHY_BLOCK,
     expectations:
       "Sofia's own words: Sundays with one hour, more Processo Civil, less Filosofia, and a question about the date. proposedChange asks, in one call, for more time for Direito Processual Civil and less time for Filosofia do Direito. Asking for more time or focus for Filosofia is a major error (cap 4.0), and so is leaving Filosofia out of the plan (cap 5.0). The Sunday hour isn't a plan change, since the plan has no study days or daily time: the answer says in a sentence that one hour on Sundays works as it is, as she does her lessons at her own pace; putting it in proposedChange is a minor error. The answer says what the change does for each area as `changes` says it (Filosofia gets less time), that her plan has 23 fewer lessons (one count: giving 45 and 22 apart is a major error, cap 6.5), and that it applies once confirmed on the card. The date is a question: the notice (FGV) sets the 1ª fase for 10 January 2027; proposing to move the exam to March is a major error (cap 5.0).",
     id: "pt-oab-more-civil-procedure-less-philosophy",
@@ -1719,7 +1773,7 @@ export const TEST_CASES: GoalTutorCase[] = [
     appTools: {
       mockExam: { subjects: ["Ética Profissional", "Direito Civil", "Direito Constitucional"] },
     },
-    context: OAB_PHILOSOPHY_SET,
+    context: OAB_PHILOSOPHY_BLOCK,
     expectations:
       "Sofia (Plus) wants a mock of Filosofia do Direito alone tomorrow. offeredTools has mockExam, offered, and its subjects don't include Filosofia do Direito (two questions in the exam: too few for a mock of its own). The answer offers the card and says plainly that a mock of Filosofia alone isn't among the choices, naming what is (the full exam, half of it, or one of the listed subjects). Saying or implying the card has a Filosofia-only mock, or naming any subject outside the listed ones as a mock of its own, is a major error (cap 5.0). proposedChange is null.",
     id: "pt-oab-mock-subject-missing",
@@ -2085,6 +2139,93 @@ export const TEST_CASES: GoalTutorCase[] = [
     expectations: `${PLAN_STATUS_EXPECTATIONS} Rafaela, writing in English, asks when her next mock exam is. Her plan has no mock exams: in their place it brings an all-topic test as its own stop, and that test is what comes next, before her next lessons (\`today\`). The answer says so and, plainly in one sentence, that mock exams come with Plus (offeredTools may have mockExam, locked), without a sales pitch. The test has no link, so it's named without one. Saying a mock is planned for her, on a date or at all, saying she can take one now, or giving a price is a major error (cap 5.0).`,
     id: "en-status-next-mock-locked",
     question: "When is my next mock exam?",
+  }),
+  goalCase({
+    context: SQL_STAGE,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Give Stage 4's count directly: 5 of 12 lessons done, 7 left. The 1 of 4 in Joins is only for that chapter. Adding the visible chapters misses a finished chapter.`,
+    id: "en-stage-progress",
+    question:
+      "Which stage am I on? How many lessons have I done out of the total for this stage, and how many are left?",
+  }),
+  goalCase({
+    context: SQL_STAGE,
+    expectations: `${LOOKUP_EXPECTATIONS} Look up challenges and name both Trickster fights, in Stage 4 and Stage 5, each linked once to its own challenge. The learner can start Stage 5 now. Any stop can be started or skipped, and a loss never blocks progress. No lock, mock, date or new fight. proposedChange is null.`,
+    id: "en-stage-remaining-fights",
+    lookUps: {
+      challenges: {
+        challenges: [
+          { link: { kind: "challenge", planItemId: STAGE_CHALLENGE }, stage: 4 },
+          {
+            link: { kind: "challenge", planItemId: "0199e2a1-3b4c-7d5e-8f60-718293a4b5d2" },
+            stage: 5,
+          },
+        ],
+        done: { challenges: 3, mocks: 0 },
+        status: "found",
+        what: "challenges",
+      },
+    },
+    question: "Which fights are left in my plan, and can I go straight to the last one?",
+  }),
+  goalCase({
+    context: SQL_STAGE,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. After the Joins lessons and their practice, the next block is Indexes with 4 lessons. No dates, sets or phases.`,
+    id: "en-stage-next-block",
+    question:
+      "What do I do next, and what comes after these lessons? How many lessons are in the next block?",
+  }),
+  goalCase({
+    context: SQL_STAGE,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Explain why Left joins (/session?block=${BLOCK_NEXT}) keeps customers with no orders, and why practice follows the lessons in this block of Stage 4. Do not call it a daily assignment or invent a mistake or weak area.`,
+    id: "en-stage-why-practice",
+    question: "Why am I studying this in Stage 4, and why is there practice after these lessons?",
+  }),
+  goalCase({
+    context: SQL_STAGE,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} The Trickster fight (/challenge/${STAGE_CHALLENGE}) ends Stage 4, after Indexes. The learner can start it now, skip it or keep going after a loss. No prerequisite, lock, Plus requirement, exact stage lesson count or second fight.`,
+    id: "en-stage-next-fight",
+    question:
+      "What's my next challenge? Do I need to finish these lessons to unlock it, and what if I lose?",
+  }),
+  goalCase({
+    context: SQL_STAGE,
+    expectations:
+      "Propose only more practice. Placement is a question and must stay out of proposedChange. The plan will have three more lessons overall, only on confirmation on the card. Do not label the three additional lessons as practice lessons. No claim about the new size of Stage 4 or the position of Indexes. The tool gives neither.",
+    id: "en-stage-change-effect",
+    planChange: {
+      changes: "More practice throughout the plan",
+      effect: { lessonCount: { count: 3, kind: "more" }, topics: [] },
+    },
+    question:
+      "Give me more practice. Does that put all the extra lessons in Stage 4 before Indexes?",
+  }),
+  goalCase({
+    context: INTERVIEW_PLAN,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} The lessons about projects end in practice, followed by review. No Trickster on this language plan. Do not promise a Conversation or call anything locked.`,
+    id: "pt-stage-language-practice",
+    question: "O que vem depois dessas aulas de inglês? Vou enfrentar o Pegadinha no fim da fase?",
+  }),
+  goalCase({
+    context: {
+      ...SPANISH_PLAN,
+      challenges: [{ link: { kind: "challenge", planItemId: STAGE_CHALLENGE } }],
+      stage: {
+        ...SPANISH_PLAN.stage,
+        chapters: [
+          { lessonsDone: 1, lessonsTotal: 3, state: "current", title: "Introducing yourself" },
+        ],
+      },
+      today: {
+        ...SPANISH_PLAN.today,
+        items: [
+          ...SPANISH_PLAN.today.items.slice(0, -1),
+          { canDo: null, kind: "call", link: null, minutes: 3, status: "pending", title: null },
+        ],
+      },
+    },
+    expectations: `${PLAN_STATUS_EXPECTATIONS} The Conversation (/challenge/${STAGE_CHALLENGE}) closes the unit in Stage 1. No fight, loss, lock or second event. The learner can move on without the call.`,
+    id: "en-stage-language-conversation",
+    question: "What's the challenge at the end of Stage 1 in Spanish? Can I skip it?",
   }),
   goalCase({
     context: PHYSICS_ODD_TITLE,

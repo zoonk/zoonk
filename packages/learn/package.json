@@ -165,6 +165,7 @@
     "./generation/use-visible-wait": "./src/generation/use-visible-wait.ts",
     "./journey/journey-planless": "./src/journey/journey-planless.tsx",
     "./journey/journey-screen": "./src/journey/journey-screen.tsx",
+    "./journey/path-stages": "./src/journey/path-stages.ts",
     "./journey/plan-sections": "./src/journey/plan-sections.tsx",
     "./journey/preparation/study-counts": "./src/journey/preparation/study-counts.ts",
     "./journey/resume-goal-bar": "./src/journey/resume-goal-bar.tsx",

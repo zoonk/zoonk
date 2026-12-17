@@ -150,6 +150,7 @@ function ChapterBody({
         {chapter.lessons.length > 0 && (
           <LessonList
             change={chapter.lessonChange}
+            closers={chapter.closers}
             onChange={actions.changeLessons}
             lessonHref={(lessonId) => `${hrefs.lessonBasePath}/${lessonId}`}
             lessons={chapter.lessons}

@@ -4,9 +4,11 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { logRefusedInput } from "@/lib/refused-input";
 import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { addBackToPlan } from "@zoonk/core/plans/add-back-to-plan";
 import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
 import { decidePathChange } from "@zoonk/core/plans/decide-plan-change";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import {
   type PlanChangeAnswer,
@@ -55,6 +57,25 @@ export async function changePlanAction(
   }
 
   return result.status === "applied" ? { change: result.change, status: "applied" } : null;
+}
+
+/** Resolves to whether the row is back on the path; one already back counts as added. */
+export async function addBackToPlanAction(goalId: string, key: unknown): Promise<boolean> {
+  const input = planAdditionSchema.safeParse({ key });
+
+  if (!input.success) {
+    await logRefusedInput("addBackToPlanAction", input.error);
+    return false;
+  }
+
+  const result = await addBackToPlan({ goalId, key: input.data.key });
+
+  if (result.status !== "applied") {
+    return false;
+  }
+
+  refresh();
+  return true;
 }
 
 /** Nothing is saved, so it's safe to ask while the learner weighs their choice. */

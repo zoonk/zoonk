@@ -15,7 +15,7 @@ import {
 
 type CourseLink = Extract<NextLevelOffer, { kind: "related" }>["courses"][number];
 
-export function getOfferedCourses(offer: NextLevelOffer | null): CourseLink[] {
+function getOfferedCourses(offer: NextLevelOffer | null): CourseLink[] {
   if (offer?.kind === "related") {
     return offer.courses;
   }

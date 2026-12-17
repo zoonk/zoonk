@@ -85,7 +85,9 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, one {{done, number} de # aula concluída} other {{done, number} de # aulas concluídas}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
+#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
+#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Pulado"
@@ -146,6 +148,23 @@ msgstr "Etapas na sua ordem"
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} de {total}"
+
+#: src/_components/closer-row.tsx
+#: src/_components/stop-row.tsx
+#: src/journey/path-stage-row.tsx
+#: src/journey/unit-call-row.tsx
+#: src/language/checklist-rows.tsx
+#: src/missions/mission-copy.tsx
+msgctxt "9G_42V"
+msgid ", done"
+msgstr ", concluído"
+
+#: src/_components/closer-row.tsx
+#: src/_components/stop-row.tsx
+#: src/journey/unit-call-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr ", pulado"
 
 #. The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: the day more comes back. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
@@ -1207,27 +1226,11 @@ msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Preparando…"
 
-#: src/_components/stop-row.tsx
-#: src/journey/path-rows.tsx
-#: src/journey/path-stage-row.tsx
-#: src/journey/unit-call-row.tsx
-#: src/language/checklist-rows.tsx
-#: src/missions/mission-copy.tsx
-msgctxt "9G_42V"
-msgid ", done"
-msgstr ", concluído"
-
 #. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
 #: src/_components/stop-row.tsx
 msgctxt "mDyVr-"
 msgid ", already known"
 msgstr ", já sabia"
-
-#: src/_components/stop-row.tsx
-#: src/journey/unit-call-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr ", pulado"
 
 #: src/_components/stop-row.tsx
 msgctxt "PFPoFb"
@@ -1544,6 +1547,8 @@ msgstr "Ampliar"
 #. Beside “Missions”: how many of today's missions are done, such as “1 of 3”.
 #. Beside “Stage 4”: how many of its lessons the learner has done, such as “5 of 12”.
 #: src/_utils/count-of.ts
+#: src/journey/journey-chapters.tsx
+#: src/journey/path-stage-row.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/missions/missions-row.tsx
 #: src/today/today-path-stage.tsx
@@ -2715,7 +2720,6 @@ msgstr "Preparando seu desafio"
 
 #: src/challenge/challenge-topics.tsx
 #: src/chapter/chapter-screen.tsx
-#: src/plan/shared-plan-path.tsx
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Tópicos"
@@ -2854,7 +2858,6 @@ msgstr "Você ainda não tinha respondido a nenhuma pergunta, então este desafi
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
-#: src/journey/path-rows.tsx
 #: src/session/use-block-copy.ts
 msgctxt "2yz8Wb"
 msgid "The Trickster"
@@ -3265,7 +3268,6 @@ msgid "Lesson added"
 msgstr "Aula adicionada"
 
 #: src/conversation/tutor-deepen-rows.tsx
-#: src/journey/path-rows.tsx
 msgctxt "3XyF4d"
 msgid "Redo"
 msgstr "Refazer"
@@ -4861,30 +4863,6 @@ msgctxt "2DMbJf"
 msgid "More lessons"
 msgstr "Mais aulas"
 
-#: src/journey/journey-chapters.tsx
-msgctxt "oJQZOI"
-msgid "Show fewer units"
-msgstr "Mostrar menos unidades"
-
-#: src/journey/journey-chapters.tsx
-msgctxt "OyUs0-"
-msgid "{count, plural, one {# more unit} other {# more units}}"
-msgstr "{count, plural, one {Mais # unidade} other {Mais # unidades}}"
-
-#: src/journey/journey-chapters.tsx
-#: src/mind-maps/not-made-yet.tsx
-msgctxt "OGR3YM"
-msgid "Show fewer chapters"
-msgstr "Mostrar menos capítulos"
-
-#: src/journey/journey-chapters.tsx
-#: src/journey/plan-sections.tsx
-#: src/mind-maps/not-made-yet.tsx
-#: src/syllabus/subject-chapters.tsx
-msgctxt "E7pYSQ"
-msgid "{count, plural, one {# more chapter} other {# more chapters}}"
-msgstr "{count, plural, one {Mais # capítulo} other {Mais # capítulos}}"
-
 #: src/journey/journey-menu.tsx
 msgctxt "bH47Z4"
 msgid "Ask {name}"
@@ -4902,7 +4880,6 @@ msgid "Plan options"
 msgstr "Opções do plano"
 
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/related-courses.tsx
 msgctxt "AGWryT"
 msgid "See the full course"
@@ -4914,9 +4891,16 @@ msgid "Share the plan"
 msgstr "Compartilhar o plano"
 
 #: src/journey/journey-path-list.tsx
+#: src/plan/shared-plan-path.tsx
+msgctxt "-Z_Nkx"
+msgid "{count, plural, one {# more stage} other {# more stages}}"
+msgstr ""
+
+#: src/journey/journey-path-list.tsx
 #: src/journey/plan-sections.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/onboarding/steps/reveal-path.tsx
+#: src/plan/shared-plan-path.tsx
 msgctxt "4WP0V_"
 msgid "Your path"
 msgstr "Sua trilha"
@@ -4962,10 +4946,17 @@ msgctxt "4z2k94"
 msgid "Lessons to redo"
 msgstr "Aulas para refazer"
 
-#: src/journey/path-rows.tsx
-msgctxt "0PNU6K"
-msgid ", up next"
-msgstr ", próxima fase"
+#. Names one of the numbered parts of a learning plan, each about ten lessons long.
+#: src/journey/path-stage-row.tsx
+msgctxt "BOMgw0"
+msgid "Stage {number, number}"
+msgstr ""
+
+#. Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.
+#: src/journey/path-stage-row.tsx
+msgctxt "Mu2pW5"
+msgid "Stages {first, number}–{last, number}"
+msgstr ""
 
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"
@@ -4977,12 +4968,6 @@ msgstr ", você está aqui"
 msgctxt "RkCPHH"
 msgid ", in progress"
 msgstr ", em andamento"
-
-#. Names one of the numbered parts of a learning plan, each about ten lessons long.
-#: src/journey/path-stage-row.tsx
-msgctxt "BOMgw0"
-msgid "Stage {number, number}"
-msgstr ""
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
@@ -5024,6 +5009,18 @@ msgstr "Mapas mentais"
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Sua prova"
+
+#: src/journey/plan-sections.tsx
+#: src/mind-maps/not-made-yet.tsx
+#: src/syllabus/subject-chapters.tsx
+msgctxt "E7pYSQ"
+msgid "{count, plural, one {# more chapter} other {# more chapters}}"
+msgstr "{count, plural, one {Mais # capítulo} other {Mais # capítulos}}"
+
+#: src/journey/plan-skipped.tsx
+msgctxt "j_N7U9"
+msgid "Add back"
+msgstr ""
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -7474,6 +7471,11 @@ msgstr "{count, plural, one {# a caminho. Você pode sair enquanto ele é criado
 msgctxt "hWANIG"
 msgid "{count, plural, one {# chapter with no map} other {# chapters with no map}}"
 msgstr "{count, plural, one {# capítulo sem mapa} other {# capítulos sem mapa}}"
+
+#: src/mind-maps/not-made-yet.tsx
+msgctxt "OGR3YM"
+msgid "Show fewer chapters"
+msgstr "Mostrar menos capítulos"
 
 #. Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it.
 #: src/mind-maps/not-made-yet.tsx
@@ -9982,20 +9984,9 @@ msgid "Choosing your first lessons"
 msgstr "Escolhendo suas primeiras aulas"
 
 #: src/onboarding/steps/reveal-path.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, one {# capítulo} other {# capítulos}}"
-
-#: src/onboarding/steps/reveal-path.tsx
-msgctxt "ZH37vY"
-msgid "{count, plural, one {# subject} other {# subjects}}"
-msgstr "{count, plural, one {# matéria} many {# matérias} other {# matérias}}"
-
-#: src/onboarding/steps/reveal-path.tsx
-#: src/syllabus/use-subject-progress.ts
-msgctxt "gdK5-t"
-msgid "{total, plural, one {# topic} other {# topics}}"
-msgstr "{total, plural, one {# tópico} other {# tópicos}}"
+msgctxt "SB761m"
+msgid "{count, plural, one {# stage} other {# stages}}"
+msgstr ""
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -12991,6 +12982,11 @@ msgstr "{count, plural, one {# aula sobre o que você já sabe} other {# aulas s
 msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, =0 {{done, number} de # aulas} one {{done, number} de # aula} other {{done, number} de # aulas}}"
+
+#: src/syllabus/use-subject-progress.ts
+msgctxt "gdK5-t"
+msgid "{total, plural, one {# topic} other {# topics}}"
+msgstr "{total, plural, one {# tópico} other {# tópicos}}"
 
 #. Button that asks for the next lessons to be made ready.
 #: src/today/today-action.tsx

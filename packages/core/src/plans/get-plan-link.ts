@@ -3,6 +3,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
+import { cutLinkStages } from "./_utils/link-stages";
 import {
   getLinkSubject,
   getLinkedCourseSize,
@@ -41,6 +42,7 @@ async function readLink(planId: string) {
       language: plan.goal.language,
       lessons: size?.lessonCount ?? graph.skills.reduce((total, skill) => total + skill.lessons, 0),
       skillCount: graph.skills.length,
+      stages: cutLinkStages(graph.skills),
       subject,
       targetLanguage: plan.goal.targetLanguage,
       topics: graph.skills.map(({ lessons, name }) => ({ lessons, name })),

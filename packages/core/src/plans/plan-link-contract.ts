@@ -21,6 +21,7 @@ export type PathLinkOutline = {
   language: string;
   lessons: number;
   skillCount: number;
+  stages: { lessons: number; topics: { lessons: number; name: string }[] }[];
   targetLanguage: string | null;
   topics: { lessons: number; name: string }[];
 };

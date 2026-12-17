@@ -42,6 +42,8 @@ function toStage(plan: PlanPathView): PlanScopeContext["stage"] {
     })),
     chaptersDone: stage.chapters.length - ahead.length,
     chaptersLater: ahead.length - shown.length,
+    lessonsDone: stage.lessonsDone,
+    lessonsTotal: stage.lessonsTotal,
     number: stage.number,
   };
 }
