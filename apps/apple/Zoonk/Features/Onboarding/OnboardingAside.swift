@@ -130,7 +130,10 @@ private struct HowItWorks: View {
     .accessibilityElement(children: .combine)
     .accessibilityValue(
       isDone
-        ? Text("Done", tableName: "Onboarding", comment: "How it works: a step the learner did")
+        ? Text(
+          LocalizedStringResource(
+            "howItWorksStepDone", defaultValue: "Done", table: "Onboarding",
+            comment: "[completion-status] How it works: a step the learner did"))
         : Text(verbatim: "")
     )
     .accessibilityAddTraits(isCurrent ? .isSelected : [])

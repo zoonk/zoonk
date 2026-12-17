@@ -693,6 +693,65 @@
         }
       }
     },
+    "Do you work or study?" : {
+      "comment" : "About you question",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitest du oder lernst du?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Trabajas o estudias?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu travailles ou tu étudies ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavori o studi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事や勉強をしていますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일하거나 공부하고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pracujesz czy się uczysz?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você trabalha ou estuda?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışıyor musun, okuyor musun?"
+          }
+        }
+      }
+    },
     "Don’t ask me these again" : {
       "comment" : "Declines every About you question not answered yet",
       "localizations" : {
@@ -4230,9 +4289,6 @@
           }
         }
       }
-    },
-    "Do you work or study?" : {
-      "comment" : "About you question"
     }
   },
   "version" : "1.0"
