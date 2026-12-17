@@ -3,9 +3,8 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Plate, ink } from "../site-pieces";
 import { getFreeQuestion, getMockScoreQuestion } from "./shared-questions";
 
 const VERDICT_AT = { net: 0.31, raw: 0.39 };
@@ -109,7 +108,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         "The Mock exams page's statement: the pain, then what a mock exam does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>The first time you sit the real exam shouldn’t be the first time you see it.</b> Its sections, its pace and its clock all take getting used to. <b>A mock exam is that first time.</b>",
-      values: { b },
+      values: { b: ink },
     }),
     title: t("Mock exams timed like the real exam | Zoonk"),
   };

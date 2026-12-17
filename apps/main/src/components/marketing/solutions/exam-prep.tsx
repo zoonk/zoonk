@@ -3,8 +3,8 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
 import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-questions";
-import { Plate, Said, Scene, Stem } from "../site-pieces";
-import { type SolutionContent, ink, line } from "../solution-page";
+import { Plate, Said, Scene, Stem, ink } from "../site-pieces";
+import { type SolutionContent, line } from "../solution-page";
 
 /** The three questions a visitor asks first, the first one open. */
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {

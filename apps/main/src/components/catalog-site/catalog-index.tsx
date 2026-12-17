@@ -1,7 +1,7 @@
 import { Cell } from "@/components/marketing/feature-cells";
 import { em } from "@/components/marketing/index-hero";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { MapPicture, Plate, Statement } from "@/components/marketing/site-pieces";
+import { MapPicture, Plate, Statement, ink } from "@/components/marketing/site-pieces";
 import { GoalForm } from "@/components/public/goal-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
@@ -16,7 +16,6 @@ import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 import { countCatalogCourses } from "@zoonk/core/courses/count-catalog-courses";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { getExtracted } from "next-intl/server";
-import { type ReactNode } from "react";
 import { type CourseCardData, getCatalogCards } from "./catalog-courses";
 import { CatalogHero, type Crumb } from "./catalog-hero";
 import { CatalogList } from "./catalog-list";
@@ -28,7 +27,6 @@ import "@/components/public/public-catalog.css";
 
 const GOAL_FORM_ID = "catalog-goal";
 
-const bold = (chunks: ReactNode) => <b>{chunks}</b>;
 const GOAL_NOTE_ID = "catalog-goal-note";
 const TREE_NODES = 6;
 
@@ -331,7 +329,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
             "A two-tone statement: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
           message:
             "<b>Most courses start everyone at lesson one.</b> You sit through what you already know to reach the part you came for. <b>Your plan skips it.</b>",
-          values: { b: bold },
+          values: { b: ink },
         })}
       </Statement>
 

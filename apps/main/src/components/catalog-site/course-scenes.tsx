@@ -8,6 +8,7 @@ import {
   Scene,
   SectionNumber,
   Statement,
+  ink,
 } from "@/components/marketing/site-pieces";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { type FeatureSlug } from "@/lib/public/marketing-pages";
@@ -38,8 +39,6 @@ type SceneContent = {
 /** A plan's first set holds three lessons, as the product cuts it. */
 const FIRST_LESSONS = 3;
 
-const bold = (chunks: ReactNode) => <b>{chunks}</b>;
-
 /** The pain in one statement, by the case the page makes. */
 export async function CourseStatement({ kind }: { kind: CourseKind }) {
   const t = await getExtracted("marketing");
@@ -50,28 +49,28 @@ export async function CourseStatement({ kind }: { kind: CourseKind }) {
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
         "<b>You don’t have to start at page one.</b> A few questions find what you already know, and <b>your plan starts after it.</b>",
-      values: { b: bold },
+      values: { b: ink },
     }),
     exam: t.rich({
       description:
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
         "<b>An exam asks the same kinds of questions every time.</b> Your plan covers each kind, what counts most first, and <b>a mock exam shows where you stand.</b>",
-      values: { b: bold },
+      values: { b: ink },
     }),
     language: t.rich({
       description:
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
         "<b>Knowing the words isn’t the same as saying them.</b> Here you practice the situations you’ll be in, out loud, <b>before you’re standing in them.</b>",
-      values: { b: bold },
+      values: { b: ink },
     }),
     new: t.rich({
       description:
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
         "<b>No two people start a subject alike.</b> So this course’s lessons are written when you build your plan, <b>for where you are.</b>",
-      values: { b: bold },
+      values: { b: ink },
     }),
   };
 

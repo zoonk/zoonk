@@ -247,11 +247,35 @@ export function Chapter({
   );
 }
 
+/**
+ * A statement's sentence in full ink; the rest of the statement is faint. Its last two words share
+ * one box, which the statement's closing sentence moves to a new line whole.
+ */
+export function ink(chunks: ReactNode) {
+  const parts = [chunks].flat();
+  const last = parts.at(-1);
+  const end = typeof last === "string" ? last.search(/\S+\s+\S+\s*$/u) : -1;
+
+  if (typeof last !== "string" || end === -1) {
+    return <b>{chunks}</b>;
+  }
+
+  return (
+    <b>
+      {parts.slice(0, -1)}
+      {last.slice(0, end)}
+      <span className="st-statement-end">{last.slice(end)}</span>
+    </b>
+  );
+}
+
 /** The pain in one two-tone paragraph: the ink sentences in `<b>`, the rest in faint ink. */
 export function Statement({ children }: { children: ReactNode }) {
   return (
     <section className="st-sec st-wrap st-grid">
-      <p className="st-statement st-trim">{children}</p>
+      <p className="st-statement st-trim" data-slot="statement">
+        {children}
+      </p>
     </section>
   );
 }

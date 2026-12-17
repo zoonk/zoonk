@@ -2,9 +2,8 @@ import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage, stagePicture } from "../feature-stage";
-import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Plate, ink } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 const RIVAL_TOP = 57;
@@ -109,7 +108,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         "The Challenges page's statement: the pain, then what a challenge does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>Reading it once feels like knowing it.</b> The day it counts is the worst time to find out it isn’t. <b>A rival finds out first.</b>",
-      values: { b },
+      values: { b: ink },
     }),
     title: t("Challenges: find out if you learned it | Zoonk"),
   };

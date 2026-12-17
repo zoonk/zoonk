@@ -763,10 +763,15 @@
     color: var(--st-ink);
   }
 
-  /* The first sentence gets its own line at laptop width. */
-  & b:first-child::after {
-    content: "\A";
-    white-space: pre;
+  /* The first sentence gets its own line at laptop width, as a block: after a forced break Chromium balances no line. */
+  & b:first-child {
+    display: block;
+  }
+
+  /* Chromium stops balancing past six lines. The last two words move to a new line together and part only where a line can't hold both. */
+  & b:last-child .st-statement-end {
+    display: inline-block;
+    max-width: 100%;
   }
 
   @media (width < 64rem) {
@@ -774,8 +779,8 @@
     line-height: 35px;
     letter-spacing: -0.03em;
 
-    & b:first-child::after {
-      content: none;
+    & b:first-child {
+      display: inline;
     }
   }
 }

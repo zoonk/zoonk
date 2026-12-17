@@ -2,9 +2,8 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate, Said, Scene, Stem } from "../site-pieces";
+import { Plate, Said, Scene, Stem, ink } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
@@ -100,7 +99,7 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
         "The Skip what you know page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>Starting at lesson one wastes the time you have.</b> You’d sit through what you know before you reach what you don’t. <b>We start where you are.</b>",
-      values: { b },
+      values: { b: ink },
     }),
     title: t("Skip what you know: a short test finds your level | Zoonk"),
   };

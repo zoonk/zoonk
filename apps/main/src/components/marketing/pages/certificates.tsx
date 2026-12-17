@@ -2,9 +2,8 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Plate, ink } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getCertificatesPage(): Promise<FeaturePageContent> {
@@ -83,7 +82,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
         "The Certificates page's statement: the pain, then what a certificate does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>Finishing a course should count for something.</b> Weeks of work, and nothing to show anyone. <b>Now there’s a page with your name on it.</b>",
-      values: { b },
+      values: { b: ink },
     }),
     title: t("Certificates for each course and level you finish | Zoonk"),
   };

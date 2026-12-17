@@ -3,8 +3,8 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
-import { Plate, Said, Scene, Stem } from "../site-pieces";
-import { type SolutionContent, ink } from "../solution-page";
+import { Plate, Said, Scene, Stem, ink } from "../site-pieces";
+import { type SolutionContent } from "../solution-page";
 
 /** What does the job ask for, how do I learn it, what can I skip, and how do I show it. */
 export async function getCareerChangeSolution(): Promise<SolutionContent> {
