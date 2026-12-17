@@ -2214,7 +2214,7 @@
   }
 }
 
-/* Where the words would get less than a short line beside the button, the button takes a row of its own under them. */
+/* Where the words would need a third line beside the button, the button takes a row of its own under them. */
 .st-door-box {
   display: flex;
   flex-wrap: wrap;
@@ -2228,7 +2228,7 @@
 
 /* A long language's line takes a second line inside the box instead of losing its example. */
 .st-door-say {
-  flex: 999 1 9em;
+  flex: 999 1 13em;
   min-width: 0;
   padding-inline-start: 8px;
   font-size: 14px;

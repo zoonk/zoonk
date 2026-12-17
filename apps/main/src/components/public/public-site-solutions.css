@@ -83,6 +83,7 @@
 .st .st-bill {
   display: inline-flex;
   flex-wrap: wrap;
+  row-gap: 4px;
   max-width: 100%;
   padding: 4px;
   border-radius: 12px;

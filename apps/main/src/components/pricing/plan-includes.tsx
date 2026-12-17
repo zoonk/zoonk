@@ -1,5 +1,6 @@
 import { CheckItem } from "@/components/public/check-mark";
 import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 
@@ -8,31 +9,12 @@ export function keepNumbersWithWords(text: string) {
   return text.replaceAll(/(?<=\d) /gu, "\u00A0");
 }
 
-const SUMMARY_DOT = /\s*(?<dot>[·・])\s*/u;
-
 /**
- * A plan's summary ("Every goal · every lesson") on one line where it fits. Where it doesn't, it
- * breaks between its parts and the dot goes with the break: each part carries the dot in a slot at
- * its start, and the start of a line clips that slot.
+ * A plan's summary ("Every goal · every lesson") as facts, so a line that wraps breaks between them
+ * and never ends on the dot. A language that writes another separator keeps its line whole.
  */
 export function PlanSummary({ summary }: { summary: string }) {
-  const dot = SUMMARY_DOT.exec(summary)?.groups?.dot ?? "·";
-
-  return (
-    <span className="block overflow-hidden">
-      <span className="ms-[-0.8em] flex flex-wrap">
-        {summary.split(/\s*[·・]\s*/u).map((part) => (
-          <span
-            className="relative ps-[0.8em] before:absolute before:inset-s-0 before:w-[0.8em] before:text-center before:content-[attr(data-dot)]"
-            data-dot={dot}
-            key={part}
-          >
-            {part}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
+  return <FactSegments facts={summary.split(/\s·\s/u)} />;
 }
 
 /** In a plan's card the summary is the card's own line; on a page it is a section's title. */
@@ -48,7 +30,7 @@ export function PlanIncludes({
   return (
     <div className={cn("flex flex-col", summaryAs === "card" ? "gap-3.5" : "gap-3")}>
       {summaryAs === "card" ? (
-        <p className="text-base leading-snug font-semibold tracking-[-0.015em]">
+        <p className="text-base leading-snug font-semibold tracking-[-0.015em] text-balance">
           <PlanSummary summary={summary} />
         </p>
       ) : (
