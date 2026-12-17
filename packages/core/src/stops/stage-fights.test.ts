@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { changeGoalPath } from "../plans/change-goal-plan";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import {
@@ -150,6 +151,28 @@ describe("a stage's fight", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({
       stage: { end: { state: "done" }, lessonsDone: 0 },
     });
+  });
+
+  it("stays won when the subject its stage ended with leaves the plan", async () => {
+    setClock();
+
+    const { goal, items } = await pathGoalFixture({
+      chapters: ["History", "Law", "Ethics"].map((title) => ({ area: title, lessons: 3, title })),
+      goal: { kind: "exam" },
+    });
+
+    const fight = pick(items, items.length - 1);
+
+    await play({ goalId: goal.id, right: true, stopKey: `boss:${fight.stage}` });
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ areas: ["Ethics"], kind: "skipAreas" }] },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(readStatus(fight.id)).resolves.toStrictEqual({ status: "done" });
   });
 
   it("opens an attempt under way by its block, whichever device started it", async () => {
