@@ -244,6 +244,14 @@ private struct GoalSteps: View {
     (step == .followUps && flow.followUpIndex > 0) || flow.answers.canGoBack(returns: returns)
   }
 
+  private func confirmStartOver() {
+    startingOver.run { await startOver() }
+  }
+
+  private var moreLabel: Text {
+    Text("More", tableName: "Onboarding", comment: "[other-options] Opens onboarding's menu")
+  }
+
   @ViewBuilder private var moreActions: some View {
     Button {
       leave(from: .finishLater)
@@ -438,6 +446,11 @@ private struct GoalSteps: View {
       SetupLessonsPage(
         wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.goal.displayName,
         goalID: view.goal.id, startLesson: startLesson)
+      // As on main, the lessons are a view of the same setup page: its "⋯" stays.
+      .taskOptions(isShown: flow.leavingFrom != .finishLater, label: moreLabel) {
+        moreActions
+      }
+      .modifier(StartOverConfirmation(isPresented: $confirmingStartOver, confirm: confirmStartOver))
     }
     .sheet(isPresented: $showsSteps) {
       DetailsSheet(title: Text(SetupStrip<EmptyView>.building)) {
@@ -475,11 +488,7 @@ private struct GoalSteps: View {
         ? (progress == nil || !tailor ? .title : nil)
         : testTop?.question == nil ? .title : nil
     )
-    .taskOptions(
-      isShown: testTop == nil && flow.leavingFrom != .finishLater,
-      label: Text(
-        "More", tableName: "Onboarding", comment: "[other-options] Opens onboarding's menu")
-    ) {
+    .taskOptions(isShown: testTop == nil && flow.leavingFrom != .finishLater, label: moreLabel) {
       moreActions
     }
     .taskAction(isShown: flow.leavingFrom == .finishLater) {
@@ -516,24 +525,10 @@ private struct GoalSteps: View {
         }
       }
     }
-    .confirmationDialog(
-      Text(
-        "Start over?", tableName: "Onboarding", comment: "Asks before clearing a goal's answers"),
-      isPresented: $confirmingStartOver, titleVisibility: .visible
-    ) {
-      Button(role: .destructive) {
-        startingOver.run { await startOver() }
-      } label: {
-        Text(
-          "Start over", tableName: "Onboarding",
-          comment: "Clears this goal's answers and starts again")
-      }
-    } message: {
-      Text(
-        "Your answers for this goal are cleared, and you type a goal again.",
-        tableName: "Onboarding",
-        comment: "What starting over does")
-    }
+    // Asked from the page on screen: the lessons page covers this one while it's open.
+    .modifier(
+      StartOverConfirmation(
+        isPresented: showsLessons ? .constant(false) : $confirmingStartOver, confirm: confirmStartOver))
     .onDisappear {
       startingOver.leave()
       flow.cancelLeaving()
@@ -835,6 +830,31 @@ extension View {
           .questionShown(
             goalID: view.goal.id, onboardingID: view.onboardingID, question: step.rawValue),
           at: .now))
+    }
+  }
+}
+
+/// Asks before Start over clears the goal's answers.
+private struct StartOverConfirmation: ViewModifier {
+  @Binding var isPresented: Bool
+  let confirm: () -> Void
+
+  func body(content: Content) -> some View {
+    content.confirmationDialog(
+      Text(
+        "Start over?", tableName: "Onboarding", comment: "Asks before clearing a goal's answers"),
+      isPresented: $isPresented, titleVisibility: .visible
+    ) {
+      Button(role: .destructive, action: confirm) {
+        Text(
+          "Start over", tableName: "Onboarding",
+          comment: "Clears this goal's answers and starts again")
+      }
+    } message: {
+      Text(
+        "Your answers for this goal are cleared, and you type a goal again.",
+        tableName: "Onboarding",
+        comment: "What starting over does")
     }
   }
 }
