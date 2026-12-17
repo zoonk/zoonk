@@ -349,6 +349,7 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
   await page.goto("/today");
 
   await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+
   await expect(
     page
       .getByRole("region", { name: "Your next lessons" })
