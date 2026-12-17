@@ -44,7 +44,7 @@ export function GuestLessonFit({ fit }: { fit: LessonFit }) {
       <div className="flex flex-col gap-1.5">
         <span className="flex items-baseline justify-between gap-3 text-xs">
           <span className="min-w-0 truncate font-medium">{chapter.title}</span>
-          <span className="text-muted-foreground shrink-0 tabular-nums">
+          <span className="text-muted-foreground shrink-0 font-mono tabular-nums">
             {t("{number, number} of {total, plural, one {# lesson} other {# lessons}}", {
               number: chapter.lessonNumber,
               total: chapter.lessonCount,
