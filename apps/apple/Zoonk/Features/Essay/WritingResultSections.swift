@@ -1,15 +1,11 @@
 import SwiftUI
 
-/// A graded written answer, read top to bottom as a tutor would give it: the score, the one change
-/// that helps most, what each thing the board marks got and why, the language corrections, then the
-/// question and the text, folded (main's `WritingResultView`).
 struct WritingResultSections: View {
   let grade: WritingResult
   let prompt: WritingPrompt
   let text: String
   var question: WritingQuestion?
   var firstDraft: WritingResult?
-  /// The goal this was written for.
   var goalId: String?
   /// Right after grading, when the learner hasn't seen yet where the answer stays.
   var isFresh = true
@@ -26,7 +22,9 @@ struct WritingResultSections: View {
     }
 
     WritingProgressSection(grade: grade)
-    WritingNextStepSection(step: step, lines: prompt.lines)
+    if step != .done || grade.errors.isEmpty {
+      WritingNextStepSection(step: step, lines: prompt.lines)
+    }
     WritingCriteriaSection(grade: grade, step: step)
     WritingCorrectionsSection(errors: grade.errors)
     WritingClosingSection(
@@ -35,8 +33,6 @@ struct WritingResultSections: View {
   }
 }
 
-/// The rule that gives the answer a zero, in the notice's words, then the passage it was found in
-/// (main's `ZeroRule`).
 private struct WritingZeroRule: View {
   let reason: String
   let quote: String?

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// What each thing the board marks got, and why, in the exam's order (main's `WritingCriteria`).
 struct WritingCriteriaSection: View {
   let grade: WritingResult
   let step: WritingNextStep
@@ -46,8 +45,7 @@ struct WritingCriteriaSection: View {
   }
 }
 
-/// What the grader said of a criterion and, short of full marks, the passage it's about and how it
-/// could read. The criterion the next step is about shows those there, not twice.
+/// The criterion the next step is about shows its passage and example there, not twice.
 private struct CriterionFeedback: View {
   let criterion: WritingResult.Criterion
   let step: WritingNextStep
@@ -82,7 +80,6 @@ private struct CriterionFeedback: View {
   }
 }
 
-/// The answer key's items, in its order: one with steps shows them, one made or not is a mark.
 private struct CriterionItems: View {
   let items: [WritingResult.Item]
 
@@ -98,7 +95,7 @@ private struct CriterionItems: View {
           MarkedLine(
             item.description, label: WritingLabels.level(item.level),
             mark: ItemMark(place: item.level == .complete ? .made : .open),
-            isMuted: item.level != .complete
+            score: WritingScore(item: item), isMuted: item.level != .complete
           )
           .padding(.top, isFirst ? 0 : 10)
         } else {
@@ -120,7 +117,6 @@ private struct CriterionItems: View {
   }
 }
 
-/// Where the answer is on an item's steps, then what a full answer does.
 private struct ItemSteps: View {
   let item: WritingResult.Item
 
@@ -150,12 +146,9 @@ private struct ItemSteps: View {
 
 private struct ItemMark: View {
   enum Place {
-    /// What a full answer does, over the step reached.
     case full
     case made
-    /// A point the answer doesn't make yet.
     case open
-    /// The learner's place: short of full.
     case reached
   }
 
@@ -186,20 +179,24 @@ private struct ItemMark: View {
   }
 }
 
-/// A line led by a mark, which VoiceOver hears as `label`.
 private struct MarkedLine: View {
   let text: String
   let label: String
   let mark: ItemMark
+  let score: WritingScore?
   let isMuted: Bool
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
 
-  init(_ text: String, label: String, mark: ItemMark, isMuted: Bool = false) {
+  init(
+    _ text: String, label: String, mark: ItemMark, score: WritingScore? = nil,
+    isMuted: Bool = false
+  ) {
     self.text = text
     self.label = label
     self.mark = mark
+    self.score = score
     self.isMuted = isMuted
   }
 
@@ -210,12 +207,22 @@ private struct MarkedLine: View {
       mark
         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
 
-      Text(text)
-        .typeStyle(.body)
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 16, stackedSpacing: 4) {
+        Text(text)
+          .typeStyle(.body)
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+        if let score {
+          Text(score.label)
+            .typeStyle(.data)
+            .fixedSize()
+        }
+      }
     }
     .foregroundStyle(isMuted ? Color.mutedForeground : Color(.foreground))
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: "\(label): \(text)"))
+    .accessibilityLabel(
+      Text(verbatim: ["\(label): \(text)", score?.label].compactMap(\.self).joinedFacts()))
   }
 }
 
@@ -244,8 +251,7 @@ struct WritingScore: Hashable {
   var label: String { WritingLabels.range(range, of: max, decimals: decimals) }
 }
 
-/// What was marked, then what it got: beside its name, or under it on a phone where one name of the
-/// list is long. The values of a list share one width, so the meters before them line up.
+/// The values of a list share one width, so the meters before them line up.
 private struct ScoredName: View {
   let name: String
   let level: WritingResult.Level
@@ -308,7 +314,6 @@ private struct ScoredName: View {
   }
 }
 
-/// The points in ink: what's surely earned, then what may be, then the rest.
 private struct ScoreMeter: View {
   let score: WritingScore
 
@@ -328,7 +333,6 @@ private struct ScoreMeter: View {
   }
 }
 
-/// Four cells, filled by how fully a criterion is met.
 private struct LevelCells: View {
   let level: WritingResult.Level
 
