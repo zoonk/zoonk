@@ -122,7 +122,9 @@ test.describe("A block of lessons", () => {
     await goOnTo(page, "Finding the average");
   });
 
-  test("a tap on a stop another device already skipped draws what's next", async ({ browser }) => {
+  test("a tap on a lesson another device already skipped opens the lesson that was tapped", async ({
+    browser,
+  }) => {
     const { user } = await createStudySet();
     const [page, other] = await Promise.all([openAs(browser, user), openAs(browser, user)]);
     await Promise.all([page.goto("/session"), other.goto("/session")]);
@@ -136,7 +138,8 @@ test.describe("A block of lessons", () => {
 
     await other.getByRole("button", { exact: true, name: "Start" }).click();
 
-    await expect(storyTitle(other, "Finding the new price")).toBeVisible();
+    await expect(other.getByRole("main", { name: "Lesson content" })).toBeVisible();
+    await expect(storyTitle(other, "Discounts in your head")).toBeVisible();
   });
 });
 

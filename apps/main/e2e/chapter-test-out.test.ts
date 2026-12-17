@@ -361,7 +361,9 @@ test.describe("A chapter's test", () => {
     await expect(wayOn).toHaveAttribute("href", `/content/chapters/${chapterId}`);
 
     await expect(
-      prisma.planItem.count({ where: { kind: "lesson", plan: { goalId: goal.id }, status: "testedOut" } }),
+      prisma.planItem.count({
+        where: { kind: "lesson", plan: { goalId: goal.id }, status: "testedOut" },
+      }),
     ).resolves.toBe(1);
 
     await page.keyboard.press("Enter");

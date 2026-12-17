@@ -40,6 +40,8 @@ test.describe("Journey", () => {
     const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
     const page = await openAs(browser, user);
     const editor = await openEditor(page);
+    const laterTools = editor.getByText(/^\d+ more tools later/u);
+    await laterTools.click();
     const calculator = editor.getByRole("button", { name: /^Graphing calculator/u });
     const before = await calculator.innerText();
 
@@ -58,6 +60,7 @@ test.describe("Journey", () => {
     await expect(undo).toHaveCount(0);
 
     await openEditor(page);
+    await laterTools.click();
 
     await expect(calculator).toHaveText(before, { useInnerText: true });
   });
