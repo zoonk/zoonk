@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The learner's text as sent, with what the result talks about underlined and what graders wouldn't
-/// read set apart (main's `WritingMarkedText`).
 struct WritingMarkedText: View {
   let grade: WritingResult
   let lines: Int?
@@ -160,7 +158,6 @@ enum WritingMarks {
     return result
   }
 
-  /// The text for VoiceOver, which hears where each language error is.
   static func spoken(grade: WritingResult, lines: Int?, text: String) -> String {
     let pieces = pieces(grade: grade, text: text)
 

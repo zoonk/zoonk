@@ -195,7 +195,6 @@ func writtenTrendBarShares(_ values: [Double?]) -> [Double] {
   return values.map { max(0.2, ($0 ?? 0) / peak) }
 }
 
-/// Each first answer, which opens as its result was read.
 private struct SubjectWrittenAnswers: View {
   @Environment(AppRouter.self) private var router
 

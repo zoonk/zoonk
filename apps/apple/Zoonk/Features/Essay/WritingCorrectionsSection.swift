@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Each language error where it happened: the wrong word struck, the right one after it (main's
-/// `WritingCorrections`).
 struct WritingCorrectionsSection: View {
   let errors: [WritingResult.LanguageError]
 

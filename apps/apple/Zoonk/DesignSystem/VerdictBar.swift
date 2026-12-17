@@ -453,7 +453,6 @@ struct VerdictExplainRow: View {
   }
 }
 
-/// Main's `AnswerDiffParts`: what the learner wrote with its slips in place (`VerdictDiff.text`).
 struct AnswerDiffText: View {
   let text: AttributedString
 

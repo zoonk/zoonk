@@ -12,7 +12,6 @@ extension View {
 }
 
 extension FeedbackContext {
-  /// Which part of a written question a report was made from; the report names the question.
   enum WrittenScreen: String {
     case mockQuestion = "mock-question"
     case mockResult = "mock-result"
