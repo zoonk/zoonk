@@ -336,11 +336,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
   private static let itemTwo = "22222222-2222-4222-8222-222222222222"
   private static let itemThree = "55555555-5555-4555-8555-555555555555"
 
-  private lazy var defaults: UserDefaults = {
-    let suite = "MockRunKeptAnswersTests.\(UUID().uuidString)"
-    addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
-    return UserDefaults(suiteName: suite)!
-  }()
+  private lazy var defaults = ownDefaults()
 
   private var unsent: UnsentMockDrafts {
     UnsentMockDrafts(blockId: Self.blockId, defaults: defaults)

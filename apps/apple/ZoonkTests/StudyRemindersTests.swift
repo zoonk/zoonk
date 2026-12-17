@@ -194,8 +194,7 @@ final class StudyRemindersTests: XCTestCase {
       googleAuthentication: GoogleAuthenticationStub())
     await session.restore()
     XCTAssertEqual(session.authenticatedSession?.bearerToken, token)
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-    return (session, credentials, defaults)
+    return (session, credentials, ownDefaults())
   }
 }
 
