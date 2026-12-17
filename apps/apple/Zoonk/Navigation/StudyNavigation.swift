@@ -34,6 +34,8 @@ extension AppRouter {
     case .upNext(let stop):
       playback.show(stop)
       open(.session)
+    case .challenge(let planItemID, let sessionID, let blockID):
+      openStep(.challenge(planItemId: planItemID, sessionId: sessionID, blockId: blockID))
     case .checkpoint(let blockID, let sessionID):
       openStep(.checkpoint(blockId: blockID, sessionId: sessionID))
     case .essay(let blockID, let start):

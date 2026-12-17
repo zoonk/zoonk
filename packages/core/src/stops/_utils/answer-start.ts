@@ -70,7 +70,7 @@ export async function answerStarted({
   return block && stop
     ? {
         next,
-        opening: getStopOpening({ block, sessionId: started.sessionId }),
+        opening: getStopOpening({ block, sessionId: started.sessionId, stop }),
         status: "started",
         stop,
       }

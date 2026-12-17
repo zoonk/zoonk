@@ -25,6 +25,13 @@ test.describe("A stage's fight", () => {
     await expectHydrated(start);
     await page.keyboard.press("Enter");
 
+    // His intro comes before his first question, with the rule and the prize.
+    await expect(page.getByRole("heading", { level: 1, name: "Beat the Trickster" })).toBeVisible();
+
+    const fight = page.getByRole("button", { exact: true, name: "Start" });
+    await expectHydrated(fight);
+    await fight.click();
+
     await expect(page).toHaveURL((url) => url.pathname === `/checkpoint/${block.id}`);
 
     await playDuel(page);
@@ -72,8 +79,8 @@ test.describe("A stage's fight", () => {
 
     await expect(other.getByRole("progressbar", { name: question(2) })).toBeAttached();
 
-    // The intro reads the duel under way again, so it picks it up instead of starting it.
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    // Read before the other tab answered, the intro still says Start, and picks the duel up there.
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
 
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(2) })).toBeAttached();
