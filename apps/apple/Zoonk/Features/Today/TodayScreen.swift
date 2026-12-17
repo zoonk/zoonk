@@ -11,7 +11,12 @@ struct TodayScreen: View {
     content
       .environment(\.revealStart, revealStart)
       .onVisitEnd { revealStart.leave() }
-      .barTitleAfterHero(String(localized: "Today", table: "Today", comment: "Today tab's title"))
+      .barTitleAfterHero(String(localized: title))
+  }
+
+  /// A visitor's Today is the app's front door, titled as main's `/start` is.
+  private var title: LocalizedStringResource {
+    session.state == .signedOut(sessionEnded: false) ? TodayTitle.visitor : TodayTitle.today
   }
 
   @ViewBuilder
@@ -29,7 +34,7 @@ struct TodayScreen: View {
         .lonePage()
     case .signedOut(sessionEnded: false):
       // Signed out, Today is the app's front door, as main's home page is the web's.
-      TodayStartGoal()
+      TodayStartGoal(isVisitor: true)
         .onAppear {
           UsageAnalytics.track(.homeViewed)
         }
@@ -90,6 +95,8 @@ struct TodayScreen: View {
 
 /// A goal typed and not confirmed yet, on the web or here, comes back where it was left.
 private struct TodayStartGoal: View {
+  var isVisitor = false
+
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -104,13 +111,14 @@ private struct TodayStartGoal: View {
       }
     } content: { isBeside in
       ZoonkList {
-        TodayTitle()
+        TodayTitle(title: isVisitor ? TodayTitle.visitor : TodayTitle.today)
         resume
         if showsPractice {
           TodayPracticeSection(goalID: nil)
         }
         GoalStartEntry(
           part: isBeside ? .form : .whole, keepsTitle: hasExplanation || showsPractice,
+          notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
           goal: $goal, composer: composer)
       }
     }
@@ -524,16 +532,19 @@ enum TodayRest: Equatable {
 
 /// Main's `TodayPageHeader`: Today's title, on every state of the tab but a plan's reveal.
 struct TodayTitle: View {
+  var title = Self.today
   var supporting: Text?
 
   var body: some View {
     Section {
-      PageHeader(
-        LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
-        supporting: supporting)
+      PageHeader(title, supporting: supporting)
     }
     .sectionSpacing(0)
   }
+
+  static let today = LocalizedStringResource("Today", table: "Today", comment: "Today tab's title")
+
+  static let visitor = LocalizedStringResource("What’s your goal?", table: "Onboarding")
 }
 
 /// Main's `LessonOne` on Today before the plan: lesson 1 as the start of the line it leads into,

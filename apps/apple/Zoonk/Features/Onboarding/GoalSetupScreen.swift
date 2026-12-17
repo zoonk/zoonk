@@ -23,6 +23,9 @@ struct GoalSetupContent: View {
   @Environment(AppRouter.self) private var router
   /// Whether the first read was checked for a plan already revealed.
   @State private var checkedReveal = false
+  /// The read as this opening found it: what a past opening left says nothing of lesson 1 or the
+  /// plan now, and the screen decides from its first read what was ready as it opened.
+  @State private var opened: (key: String, revision: Int)?
 
   init(
     goalID: String, tailor: Bool = false, backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
@@ -36,10 +39,16 @@ struct GoalSetupContent: View {
 
   var body: some View {
     let resource = onboarding.onboarding(goalID: goalID, tailor: tailor)
+    let opening = "\(goalID)|\(tailor)"
+    let isRead =
+      opened.map {
+        $0.key == opening && ($0.revision != resource.revision || resource.lastReadFailed)
+      }
+      ?? false
 
     Group {
       switch resource.state {
-      case .loaded(let view):
+      case .loaded(let view) where isRead:
         GoalSteps(
           view: view, store: onboarding, tailor: tailor, onTailor: { tailor = true },
           onStartOver: onStartOver, onBackToCard: backToCard?(view)
@@ -50,7 +59,7 @@ struct GoalSetupContent: View {
           await resource.refresh()
         }
         .closesTask()
-      case .idle, .loading, .empty:
+      case .idle, .loading, .empty, .loaded:
         StepLoading()
           .closesTask()
           .toolbar(removing: .title)
@@ -59,14 +68,17 @@ struct GoalSetupContent: View {
     .navigationTitle(Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan"))
     .toolbarTitleDisplayMode(.inline)
     // Only the first read decides, so the reveal's own Start, which marks it revealed, stays put.
-    .onChange(of: resource.value?.goal.id, initial: true) {
-      guard !checkedReveal, let view = resource.value else { return }
+    .onChange(of: isRead ? resource.value?.goal.id : nil, initial: true) {
+      guard !checkedReveal, isRead, let view = resource.value else { return }
       checkedReveal = true
 
       if view.livesOnToday(tailor: tailor) {
         router.dismissTask()
         router.showRoot(of: .today)
       }
+    }
+    .onChange(of: opening, initial: true) {
+      opened = (opening, resource.revision)
     }
     .loads(resource, refreshable: false)
   }

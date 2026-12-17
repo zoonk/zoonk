@@ -3,7 +3,6 @@ package com.zoonk.android.feature.account
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,9 +38,7 @@ import com.zoonk.android.feature.wait.SampleLessons
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 
@@ -107,13 +104,6 @@ fun VisitorWelcome(
                 )
 
                 LocalTryLessons.current?.let { SampleLessons(it.lessons, it.play, enabled = !isSending) }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { navigator.open(AppRoute.Terms) }, edge = ButtonEdge.Start) {
-                        Text(stringResource(R.string.account_terms))
-                    }
-                    TextButton(onClick = { navigator.open(AppRoute.Privacy) }) { Text(stringResource(R.string.account_privacy)) }
-                }
             }
         }
     }

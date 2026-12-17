@@ -103,13 +103,9 @@ struct CreateAccountGate: View {
       Button {
         router.present(.signIn)
       } label: {
-        Label {
-          Text(
-            "Create a free account", tableName: "Subscriptions",
-            comment: "Opens sign-up for a guest who reached what they can try without an account")
-        } icon: {
-          Image(systemName: "person.badge.plus")
-        }
+        Text(
+          "Create a free account", tableName: "Subscriptions",
+          comment: "Opens sign-up for a guest who reached what they can try without an account")
       }
       .buttonStyle(.outline)
       .controlSize(.small)
@@ -238,13 +234,9 @@ struct LimitWayOn: View {
       Button {
         router.present(.signIn)
       } label: {
-        Label {
-          Text(
-            "Create a free account", tableName: "Subscriptions",
-            comment: "Opens sign-up for a guest who reached what they can try without an account")
-        } icon: {
-          Image(systemName: "person.badge.plus")
-        }
+        Text(
+          "Create a free account", tableName: "Subscriptions",
+          comment: "Opens sign-up for a guest who reached what they can try without an account")
       }
     } else if limit.offersSubscription {
       SubscribeButton()

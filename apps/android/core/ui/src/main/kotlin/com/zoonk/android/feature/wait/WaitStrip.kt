@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
@@ -300,7 +301,7 @@ fun StoppedStrip(
                 style = MaterialTheme.typography.titleSmall,
             )
             if (onRetry != null) {
-                OutlinedButton(onClick = onRetry) {
+                OutlinedButton(onClick = onRetry, size = ButtonSize.Small) {
                     Text(stringResource(if (lost) R.string.generation_reconnect else R.string.generation_try_again))
                 }
             }

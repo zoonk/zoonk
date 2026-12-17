@@ -16,6 +16,8 @@ struct GoalStartEntry: View {
   var part = Part.whole
   /// As on main, the box is titled only under sections of the page's own, such as practice.
   var keepsTitle = false
+  /// The app's front door: a visitor or a guest reads that starting needs no account.
+  var notesFreeStart = false
   /// Kept by the screen, so folding or unfolding iPhone Duo keeps what the learner typed.
   @Binding var goal: SentGoal
   /// The screen's, which leaves it as its visit ends; the box takes material only with it.
@@ -35,7 +37,8 @@ struct GoalStartEntry: View {
     } else {
       GoalEntrySections(
         words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
-        composer: part != .box ? composer : nil, example: example, onSubmit: send)
+        notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
+        onSubmit: send)
     }
   }
 
@@ -292,6 +295,7 @@ struct GoalEntrySections: View {
   var sendsFromBar = false
   /// Main's: "Try a lesson" under the box, where a goal is typed.
   var showsLessons = true
+  var notesFreeStart = false
   var error: GoalError?
   /// The screen's material: sending waits for what's still being added and adds pasted text
   /// first, so the goal goes with all of it.
@@ -330,6 +334,20 @@ struct GoalEntrySections: View {
         MaterialBoxNotes(composer: composer)
           .listRowSeparator(.hidden)
           .rowInsets(.top, 4)
+      }
+
+      // As on main's home page; the sign-up line takes its place, since it says an account is needed.
+      if notesFreeStart,
+        !(composer.map { MaterialBoxNotes.showsSignUp($0, learner: learner) } ?? false)
+      {
+        Text(
+          "Start free, no account needed.", tableName: "Onboarding",
+          comment: "Under the goal box on a visitor's or a guest's Today"
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .listRowSeparator(.hidden)
+        .rowInsets(.top, 4)
       }
     } header: {
       if isSection {

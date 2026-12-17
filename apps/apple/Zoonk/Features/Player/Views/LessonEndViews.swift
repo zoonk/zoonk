@@ -370,6 +370,7 @@ struct LessonCompletionView: View {
     } else if let guestEnding, completion.status == .saved {
       guestActions(guestEnding)
     } else if guestEnding == nil || completion.status == .ready || completion.status == .failed {
+      // The story's last screen draws these in its own row: each fills it, as every main action does.
       Group {
         switch completion.status {
         case .ready:
@@ -379,10 +380,12 @@ struct LessonCompletionView: View {
               comment: "[finish-button] Saves a lesson answered in an earlier sitting"
             )
           }
+          .practiceMainAction()
         case .failed:
           Button(action: finish) {
             Text("Try again", tableName: "Player")
           }
+          .practiceMainAction()
         case .saved where planReveal != nil:
           Button {
             if let planReveal {
@@ -393,12 +396,14 @@ struct LessonCompletionView: View {
               "See plan", tableName: "Player"
             )
           }
+          .practiceMainAction()
         case .saving:
           Button {
           } label: {
             Text("Continue", tableName: "Player")
           }
           .disabled(true)
+          .practiceMainAction()
         case .saved:
           completionLinks
         }
@@ -785,8 +790,8 @@ private struct TriedInWaitLead: View {
   }
 }
 
-/// "Start" once the learner's own lesson 1 is ready, "Continue" back to its wait until then. A Start
-/// that comes in by itself takes no press made before it showed.
+/// "Start" once the learner's own lesson 1 is ready, "Continue" until then, which like ✕ goes back
+/// where the lesson was opened. A Start that comes in by itself takes no press made before it showed.
 private struct TriedInWaitAction: View {
   let goalID: String
 
@@ -812,12 +817,6 @@ private struct TriedInWaitAction: View {
       } else {
         Button {
           router.dismissTask()
-
-          switch router.tasks.last {
-          case .goalSetup(let setupGoalID, _)? where setupGoalID == goalID: break
-          case .startGoal?: break
-          default: router.open(.goalSetup(goalId: goalID))
-          }
         } label: {
           Text("Continue", tableName: "Player")
         }
