@@ -39,10 +39,7 @@ type SavedLesson = Extract<LessonWaitingResult, { status: "ready" }>["state"]["s
 
 type LessonFrame = { goalId: string | null; exitHref: string; lesson: LessonOutline };
 
-/**
- * The wait for the goal's own first lesson: other lessons to play meanwhile, and Start once it's
- * written, so nothing opens over the one the learner is about to pick.
- */
+/** Waits for Start, unlike any other lesson's wait, so nothing opens over the one the learner is about to pick. */
 function FirstLessonWait({
   frame,
   kind,

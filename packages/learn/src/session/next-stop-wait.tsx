@@ -23,7 +23,6 @@ function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
   return null;
 }
 
-/** The stop's writing as Up next shows it: its steps on one line, over the lessons to try when the host offers them. */
 export function Waiting({
   barHasMainAction,
   failed,

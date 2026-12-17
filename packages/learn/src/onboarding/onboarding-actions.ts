@@ -240,7 +240,6 @@ export type OpenStop = (input: {
   stopKey: string;
 }) => Promise<boolean>;
 
-/** The card the learner confirmed, which Back returns to. */
 export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
 
 export type GoalOpens =
@@ -262,9 +261,7 @@ export type OnboardingNavigation = {
   showDraft: (draftId: string | null) => void;
   toExplanation: (goalId: string) => void;
   toStart: () => void;
-  /** Opens the goal just made: its lesson 1, a lesson to try meanwhile, or its setup. */
   toGoal: (goalId: string, opens: GoalOpens, card?: ConfirmedCard) => void;
-  /** Opens every setup question still left. */
   toTailor: (goalId: string) => void;
   toToday: () => void;
 };

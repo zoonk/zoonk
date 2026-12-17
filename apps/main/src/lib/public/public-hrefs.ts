@@ -118,7 +118,6 @@ export function getGoalSetupHref(goalId: string) {
   return `/start/${goalId}` as const;
 }
 
-/** A lesson to try, opened from where a goal is typed or from the wait of the goal it names. */
 export function getSampleLessonHref({
   lessonId,
   origin,

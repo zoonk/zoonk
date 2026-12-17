@@ -33,7 +33,6 @@ type SampleLessonsValue = {
 
 const SampleLessonsContext = createContext<SampleLessonsValue | null>(null);
 
-/** The lessons a screen offers to try; a screen without a host's offers none. */
 export function SampleLessonsProvider({
   children,
   ...value
@@ -122,7 +121,6 @@ export function SampleLessonRows({
   );
 }
 
-/** The lessons under their title; nothing while there are none to try. */
 export function SampleLessons({
   className,
   ...rows

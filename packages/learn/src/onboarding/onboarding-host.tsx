@@ -97,7 +97,6 @@ export type OnboardingBar = {
   onBack?: () => void;
   /** The learner pressed ✕, before the page changes. */
   onClose?: () => void;
-  /** For the screen's actions, which change with each screen. */
   pressGuard?: PressGuard;
   test?: TestQuestionTop;
 };

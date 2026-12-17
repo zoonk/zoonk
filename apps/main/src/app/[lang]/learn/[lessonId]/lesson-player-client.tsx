@@ -161,7 +161,6 @@ type LessonPlayerClientProps = {
   finishedBlockId?: string | null;
   opening?: LessonOpening;
   soundsEnabled: boolean;
-  /** The goal whose first lesson the learner waits for while they play this one. */
   startsForGoalId?: string | null;
   studySessionId: string | null;
   tutor: TutorViewer;

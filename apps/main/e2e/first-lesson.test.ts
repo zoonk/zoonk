@@ -17,7 +17,6 @@ const NEXT_CHECK_TIMEOUT_MS = 15_000;
 
 const ALL_ANSWERED = [...ANSWERED, "placement"];
 
-/** A goal whose lesson 1 is being written by a run whose `events` the test adds to. */
 async function createWaitingGoal({
   answered = [],
   page,
@@ -69,7 +68,6 @@ async function createWaitingGoal({
   return { events, finishLesson, goal, lesson };
 }
 
-/** Plays the lesson to the screen of its ending where `arrived` shows. */
 async function finishTo(page: Page, arrived: Locator) {
   await playStudyLesson(page);
 

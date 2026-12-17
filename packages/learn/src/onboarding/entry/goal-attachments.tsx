@@ -307,7 +307,6 @@ function AttachableGoalEntry({
   );
 }
 
-/** A learner who can't start another goal now sees only that: no box to type in. */
 export function GoalStartEntry({
   atGoalLimit,
   ...entry

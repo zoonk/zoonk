@@ -120,7 +120,6 @@ function LessonWithoutScreens({
 
 type PlayerProps = ComponentProps<typeof LazyLessonPlayer>;
 
-/** One player, whose end follows where the lesson was opened from. */
 function PlayedLesson({
   guest,
   learner,

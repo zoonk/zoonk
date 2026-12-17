@@ -36,7 +36,6 @@ export function useNoticeTitle(lastNotice: boolean): string {
 
 export type PlanNotice = { document: ExamDocument; lastNotice: boolean };
 
-/** What the plan will follow once the notice is read. */
 export function NoticeWords({ document, lastNotice }: PlanNotice) {
   const t = useExtracted();
 

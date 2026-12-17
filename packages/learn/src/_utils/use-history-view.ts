@@ -2,7 +2,6 @@
 
 import { useId, useSyncExternalStore } from "react";
 
-/** Marks the history entry a view pushed, so the browser's own Back and Forward open and close it. */
 const VIEW_KEY = "zoonkView";
 
 function isOwnEntry(entryId: string): boolean {

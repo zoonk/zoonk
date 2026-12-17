@@ -63,7 +63,6 @@ type StepsFlowProps = {
   questionsLeft?: boolean;
   routes: OnboardingRoutes;
   summaryAudience?: GoalAudience | null;
-  /** The learner asked for every question left, so the screens show how many. */
   tailor?: boolean;
 };
 
@@ -89,7 +88,6 @@ function isQuestion({ current }: FlowState): boolean {
   return (isStepScreen(current) && current !== "placement") || isProfileQuestion(current);
 }
 
-/** What stays around every step's screen: the goal's receipt beside it, its clock and its announcer. */
 function StepsFrame({
   children,
   state: { current, view },
@@ -110,10 +108,7 @@ function StepsFrame({
   );
 }
 
-/**
- * The step itself (`children`), or the wait for the answers before it. The lessons to try only
- * cover a question: what was picked or typed in it is there when the learner comes back.
- */
+/** The lessons to try only cover a question: what was picked or typed in it is there when the learner comes back. */
 function FlowScreen({
   children,
   lessons,

@@ -30,7 +30,6 @@ function isPlanDone(plan: RevealedPlan["plan"]): boolean {
   return plan.ready && plan.notice !== "reading";
 }
 
-/** Read again until it's ready, its notice is in and its first lessons are chosen. */
 function useRevealedPlan({
   actions,
   builtAudience,
@@ -109,12 +108,10 @@ export function PlanReveal({
   goal: PlanRevealGoal;
   initialPlan: RevealedPlan | null;
   lessonHref: (lessonId: string) => string;
-  /** Opens the setup questions the learner left behind; absent when none is left. */
   onTailor?: () => void;
   openStop: OpenStop;
   run: GenerationRun | null;
   subject: string;
-  /** The learner came to answer setup's questions, so the plan is what they wait for. */
   tailor?: boolean;
   toToday: () => void;
 }) {

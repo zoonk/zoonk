@@ -89,7 +89,6 @@ export function AboutYouQuestionScreen({
   onSave,
   question,
 }: {
-  /** The learner was asked here, rather than opening it themselves. */
   canSkip?: boolean;
   memoryEnabled: boolean;
   /** Resolves whether it saved; the host leaves the page once it has. */

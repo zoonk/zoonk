@@ -39,9 +39,8 @@ export async function loadWaiting(result: PlayableLibraryLessonResult | null) {
 }
 
 /**
- * Where the lesson was opened from, and the goal whose own first lesson is being written meanwhile,
- * unless this lesson is that one. A link from a goal's wait opened by anyone but its learner is a
- * lesson tried like any other, since that goal's pages aren't theirs.
+ * A link from a goal's wait opened by anyone but its learner is a lesson tried like any other, since
+ * that goal's pages aren't theirs.
  */
 export async function readOpenedFrom({
   lessonId,
@@ -103,7 +102,6 @@ export async function getRouting({
   return routing.exitTo === null && fromPage ? fromPage : routing;
 }
 
-/** Opened where a goal is typed, with no goal behind it. */
 export function isTriedLesson(origin: LessonOrigin | null, goalId: string | null): boolean {
   return origin?.kind === "entry" || (origin?.path === "/today" && goalId === null);
 }

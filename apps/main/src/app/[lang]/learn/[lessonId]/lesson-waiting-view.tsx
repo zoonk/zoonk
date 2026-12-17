@@ -21,7 +21,6 @@ export function LessonWaitingView({
   inSession: boolean;
   lesson: LessonOutline;
   origin: string | null;
-  /** To play while the goal's own first lesson is written; none while any other lesson is. */
   sampleLessons: SampleLesson[];
   waiting: Awaited<ReturnType<typeof getLessonWaitingState>> | null;
 }) {

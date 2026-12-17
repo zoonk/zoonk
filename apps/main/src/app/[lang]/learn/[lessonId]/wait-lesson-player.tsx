@@ -17,10 +17,9 @@ import { getRunStop } from "@zoonk/learn/onboarding/steps/wait-run";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
-import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import { LessonPlayerClient } from "./lesson-player-client";
 
-/** The goal whose first lesson is being written while its learner plays another one. */
 export type WaitingGoal = FirstLessonRead & { kind: GoalPathView["kind"]; name: string };
 
 type EndingSlots = NonNullable<ComponentProps<typeof LessonPlayerClient>["endingSlots"]>;
@@ -29,7 +28,6 @@ function lessonHref(lessonId: string) {
   return `/learn/${lessonId}`;
 }
 
-/** The learner's own lesson under the one they finished: ready, or still on its way. */
 function OwnLesson({
   goal,
   onReady,
@@ -123,17 +121,17 @@ function createWaitEnding({
   };
 }
 
-/** A lesson tried while the learner's own is written: it ends by leading back to theirs. */
 export function WaitLessonPlayer({
   goal,
   ...props
 }: Omit<ComponentProps<typeof LessonPlayerClient>, "endingSlots"> & { goal: WaitingGoal }) {
   const [readyLessonId, setReadyLessonId] = useState<string | null>(null);
 
-  const endingSlots = useMemo(
-    () => createWaitEnding({ goal, onReady: setReadyLessonId, readyLessonId }),
-    [goal, readyLessonId],
+  return (
+    <LessonPlayerClient
+      {...props}
+      endingSlots={createWaitEnding({ goal, onReady: setReadyLessonId, readyLessonId })}
+      startsForGoalId={goal.goalId}
+    />
   );
-
-  return <LessonPlayerClient {...props} endingSlots={endingSlots} startsForGoalId={goal.goalId} />;
 }

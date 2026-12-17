@@ -25,7 +25,6 @@ function subscribeToHistory(change: () => void) {
   return () => globalThis.removeEventListener("popstate", change);
 }
 
-/** The goal whose card, or whose plan, the page before this one in the browser's history shows. */
 function previousGoal() {
   const { navigation } = globalThis as Partial<Pick<Window, "navigation">>;
   const index = navigation?.currentEntry?.index ?? 0;

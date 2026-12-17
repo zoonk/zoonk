@@ -38,7 +38,6 @@ export async function answerOnboarding({
 }: {
   goalId: string;
   input: OnboardingAnswer;
-  /** The reply goes on with every question left, also once lesson 1 was started. */
   tailor: boolean;
 }): Promise<AnswerOutcome> {
   const signal = AbortSignal.timeout(ANSWER_DEADLINE_MS);

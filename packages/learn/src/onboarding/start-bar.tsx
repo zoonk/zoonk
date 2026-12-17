@@ -5,10 +5,6 @@ import { useExtracted } from "next-intl";
 import { type OnboardingBar } from "./onboarding-host";
 import { type StartState, offersChoice } from "./start-state";
 
-/**
- * Over a goal that was read, "Edit" opens what was read of it and the way back closes it again;
- * over anything else, the way back is the screen's own (`onBack`).
- */
 export function useStartBar({
   isCreating,
   onBack,

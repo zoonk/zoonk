@@ -38,7 +38,6 @@ async function LessonLink({ course, kind, lesson }: SampleLesson) {
   );
 }
 
-/** Real lessons to play at once, under the box; nothing where no course has its first one written. */
 export async function HomeLessons() {
   const [t, lessons] = await Promise.all([getExtracted(), listPageSampleLessons()]);
 

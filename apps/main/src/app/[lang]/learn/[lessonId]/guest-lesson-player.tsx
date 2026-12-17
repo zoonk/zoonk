@@ -48,10 +48,6 @@ function LearnElseLink() {
   );
 }
 
-/**
- * A lesson played with no plan behind it, from a public page or where a goal is typed (`tried`): it
- * ends with the course it's part of and a plan of their own to build.
- */
 export function GuestLessonPlayer({
   fit,
   tried,

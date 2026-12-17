@@ -49,7 +49,6 @@ function QuestionRow({ question }: { question: ProfileQuestion }) {
   );
 }
 
-/** One question about the learner, left for after their first lessons. */
 export function TodayProfileQuestion() {
   const { profileQuestion } = useTodayScreen().today;
   return profileQuestion && <QuestionRow question={profileQuestion} />;

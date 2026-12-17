@@ -152,7 +152,6 @@ test.describe("Starting a course from its page", () => {
 
     await expect(page).toHaveURL(/\/today$/u);
 
-    // The questions left never hold the plan back: Today shows it, with the way to answer them.
     await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
     await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
 

@@ -6,7 +6,6 @@ export type GenerationStepTimes = Partial<Record<GenerationStepState, number>>;
 /** `connection`: the updates stopped, though the run may still be working. */
 export type GenerationFailure = "connection" | "generation" | "notStarted";
 
-/** The goal's first lesson, which the run reports as soon as it's picked. */
 export type GenerationFirstLesson = {
   id: string;
   minutes: number;

@@ -22,7 +22,6 @@ import {
 import { SetupStrip } from "./steps/setup-strip";
 import { type SetupWait } from "./steps/setup-wait";
 
-/** Lesson 1 on its way behind a setup question, as the question's screen draws it. */
 export type QuestionWait = {
   /** The learner chose to go on with the questions, so Start waits on the strip. */
   answersFirst: boolean;
@@ -48,7 +47,6 @@ export function QuestionWaitProvider({
   return <QuestionWaitContext value={value}>{children}</QuestionWaitContext>;
 }
 
-/** Over the question: what's on its way, and the lessons to play meanwhile one tap away. */
 export function QuestionWaitStrip() {
   const value = use(QuestionWaitContext);
   return value && <ShownStrip {...value} />;
@@ -85,7 +83,6 @@ function getStartHref(value: QuestionWait | null): string | null {
     : null;
 }
 
-/** The question's own actions, until lesson 1 is ready and Start takes their place. */
 export function QuestionWaitActions({ children }: { children: ReactNode }) {
   const t = useExtracted();
   const value = use(QuestionWaitContext);
@@ -130,7 +127,6 @@ export function QuestionWaitActions({ children }: { children: ReactNode }) {
   );
 }
 
-/** In the question's place while the learner picks a lesson to try; Back returns to the question. */
 export function QuestionWaitLessons({ subject, value }: { subject: string; value: QuestionWait }) {
   const t = useExtracted();
   const { goalKind, lessonHref, run, wait } = value;

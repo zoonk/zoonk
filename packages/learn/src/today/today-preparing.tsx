@@ -16,7 +16,6 @@ import { getFirstLesson, getRunStop } from "../onboarding/steps/wait-run";
 import { SampleLessons } from "../sample-lessons/sample-lessons";
 import { TodayPageHeader } from "./today-at-rest";
 
-/** Today before the goal has a plan to study: lesson 1 once it's written, or what's on its way. */
 export function TodayPreparing({
   banner = null,
   firstLesson,

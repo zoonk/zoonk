@@ -41,7 +41,6 @@ type DraftStepProps = {
   creation: Creation;
   draft: OnboardingDraftView;
   draftActions: DraftActions;
-  /** The card is open over the choice of how to start. */
   editing: boolean;
   goalLimit: GoalLimit | null;
   hasAccount: boolean;

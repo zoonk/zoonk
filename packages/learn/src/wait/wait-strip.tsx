@@ -41,7 +41,6 @@ export function getMinutesLeft({ seconds, value }: { seconds: number; value: num
   return left < LAST_SECONDS ? null : Math.ceil(left / SECONDS_PER_MINUTE);
 }
 
-/** One surface over a wait: what's being made, and `children`, a row about what to do meanwhile. */
 export function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
@@ -53,7 +52,6 @@ export function WaitPanel({ children, className }: { children: ReactNode; classN
   );
 }
 
-/** What's being made, how far along it is and about how long is left; a tap shows its steps. */
 export function WaitStrip({
   children,
   label,
@@ -65,7 +63,6 @@ export function WaitStrip({
   label: string;
   minutes: number | null;
   steps: ReactNode;
-  /** From 0 to 100. */
   value: number;
 }) {
   const t = useExtracted();
@@ -120,10 +117,7 @@ export function ReadyMark({ arrives = false }: { arrives?: boolean }) {
   );
 }
 
-/**
- * Something ready where the strip said it was on its way: lesson 1 by its own title, the plan or a
- * test. `arrives` lands its mark, once, for what became ready while the learner was here.
- */
+/** `arrives` lands its mark, once, for what became ready while the learner was here. */
 export function ReadyStrip({
   arrives = false,
   children,
@@ -188,7 +182,6 @@ export function LessonOneFacts({ minutes }: { minutes: number }) {
   );
 }
 
-/** The work stopped: the strip says so in its place, beside the way to go on. */
 export function StoppedStrip({
   children,
   failure,
@@ -235,7 +228,6 @@ export function StoppedStrip({
   );
 }
 
-/** Under the strip on a question: the lessons to play meanwhile, one tap away. */
 export function TryLessonRow({ onOpen }: { onOpen: () => void }) {
   const words = useTryLessonWords();
 

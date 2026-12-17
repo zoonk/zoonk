@@ -2,7 +2,6 @@ import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
 import { type WaitStop } from "./wait-run";
 
-/** What setup waits for next, which its strip draws and its bar offers once it's there. */
 export type SetupWait =
   | { kind: "lesson"; phase: "notice" | "preparing" | "writing" }
   | { kind: "lessonReady"; lesson: GenerationFirstLesson }
@@ -10,7 +9,6 @@ export type SetupWait =
   | { kind: "planReady" }
   | (WaitStop & { kind: "stopped" });
 
-/** The exam's notice is what's being read now, for lesson 1 or for the plan. */
 export function isReadingNotice(wait: SetupWait): boolean {
   return (wait.kind === "lesson" || wait.kind === "plan") && wait.phase === "notice";
 }

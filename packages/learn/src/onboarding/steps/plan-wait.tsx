@@ -28,14 +28,12 @@ type PlanWaitProps = {
   goalKind: GoalPathView["kind"];
   lessonHref: (lessonId: string) => string;
   notice: PlanNotice | null;
-  /** Shows the plan, once it's ready. */
   onSeePlan: () => void;
   run: GenerationRun | null;
   subject: string;
   wait: SetupWait;
 };
 
-/** Where there's no lesson to play meanwhile: the build's own progress, or what it ended in. */
 function OwnProgress({
   notice,
   run,
@@ -112,10 +110,7 @@ function useReadyAnnouncement(wait: SetupWait): string | null {
   return wait.kind === "planReady" ? t("Your plan is ready") : null;
 }
 
-/**
- * Setup once its questions ran out: lessons to play meanwhile, and the way on once lesson 1 or the
- * plan is there. Nothing moves on by itself. Lesson 1 ready as this opens is all there is to show.
- */
+/** Nothing moves on by itself. Lesson 1 ready as this opens is all there is to show. */
 export function PlanWait({ wait, ...props }: PlanWaitProps) {
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });

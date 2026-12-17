@@ -16,7 +16,6 @@ const MARK: Readonly<Record<PhaseStatus, React.ComponentProps<typeof StatusMark>
   pending: "todo",
 };
 
-/** A run's steps, each where it stands. How long is left is the strip's they open from. */
 export function GenerationSteps({ kind, run }: { kind: GenerationKind; run: GenerationRun }) {
   const copy = useGenerationCopy(kind);
   const { phases } = getPhaseProgress({ definition: getGenerationKind(kind), run });

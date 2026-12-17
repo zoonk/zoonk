@@ -109,7 +109,6 @@ function NoticeStrip({ children, notice }: { children?: ReactNode; notice: PlanN
   );
 }
 
-/** What setup waits for, over the question or the lessons to try meanwhile (`children`). */
 export function SetupStrip({
   arrives = false,
   children,
@@ -119,11 +118,9 @@ export function SetupStrip({
   run,
   wait,
 }: StripProps & {
-  /** It became ready while the learner was on this visit, so its mark lands. */
   arrives?: boolean;
   goalKind: GoalPathView["kind"];
   lessonHref: (lessonId: string) => string;
-  /** The exam's notice the plan waits for, once the plan was read. */
   notice?: PlanNotice | null;
   wait: SetupWait;
 }) {

@@ -17,10 +17,7 @@ import { cacheTag } from "next/cache";
 import { LazyTodayPreparingClient } from "./lazy-today-client";
 import { LazyTodayReveal } from "./lazy-today-reveal";
 
-/**
- * Kept with the tab's prefetch, like Plan's stage; goal and profile writes expire it. Setup's
- * questions never hold Today back.
- */
+/** Kept with the tab's prefetch, like Plan's stage; goal and profile writes expire it. */
 async function loadSetup(goalId: string) {
   "use cache: private";
 
@@ -91,10 +88,6 @@ async function TodayTest({
   );
 }
 
-/**
- * A goal whose plan hasn't been shown yet: a test under way, the plan's reveal once it's ready, and
- * until then lesson 1, or what's on its way.
- */
 export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; goalId: string }) {
   const setup = await loadSetup(goalId);
 

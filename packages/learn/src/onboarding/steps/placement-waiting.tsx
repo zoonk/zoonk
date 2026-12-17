@@ -65,7 +65,6 @@ function TestStrip({ arrives, kind, ready, run }: TestWait) {
   );
 }
 
-/** Where there's no lesson to play meanwhile: the test's own progress. */
 function TestProgress(wait: TestWait) {
   const t = useExtracted();
   const since = useMountTime().getTime();

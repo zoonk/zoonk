@@ -7,7 +7,6 @@ import { type GenerationFirstLesson, type GenerationRun } from "../generation/ge
 import { type OnboardingActions } from "./onboarding-actions";
 import { getFirstLesson, isRunStopped } from "./steps/wait-run";
 
-/** The goal's first lesson as it was read, and the run it was read beside. */
 export type FirstLessonRead = {
   firstLesson: OnboardingFirstLesson | null;
   generationId: string | null;

@@ -12,10 +12,7 @@ import {
   useTryLessonWords,
 } from "../sample-lessons/sample-lessons";
 
-/**
- * A wait with nothing to ask: its strip, then real lessons to play meanwhile. Where none can be
- * played, the column holds the wait's own progress instead (`children`).
- */
+/** Where no lesson can be played meanwhile, the column holds the wait's own progress (`children`). */
 export function WaitLessons({
   children,
   strip,

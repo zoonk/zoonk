@@ -6,7 +6,6 @@ import { useState, useTransition } from "react";
 import { type OnboardingNavigation } from "./onboarding-actions";
 import { type useAnswerQueue } from "./use-answer-queue";
 
-/** Start over drops the answers still on their way, then sets the goals aside. */
 export function useStartOver({
   actions,
   goalIds,

@@ -36,11 +36,7 @@ const PLAN_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "later" },
 ];
 
-/**
- * A plan as a picture: the line of stops every plan is drawn with, before there are any. Each of its
- * four stops sits in the middle of its quarter, so the line reaches back until the first one starts
- * on the column's edge.
- */
+/** Each stop sits in the middle of its quarter, so the line reaches back until the first one starts on the column's edge. */
 function PlanLine() {
   return (
     <span aria-hidden="true" className="-ms-[calc(100%/7-1rem)] flex">
@@ -49,7 +45,6 @@ function PlanLine() {
   );
 }
 
-/** What the learner's press makes of the goal, besides making it. */
 export type GoalStart = { kind: "play" | "tailor" | "wait" } | { kind: "sample"; lessonId: string };
 
 type Press = { onPress: () => void; pressed: boolean; waits: boolean };
@@ -139,7 +134,6 @@ function TailorCard({
   );
 }
 
-/** Lesson 1 before anyone asked for it: a hollow stop, and how long it takes. */
 function UnwrittenLesson({ isExam, minutes }: { isExam: boolean; minutes: number | null }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -168,7 +162,6 @@ function UnwrittenLesson({ isExam, minutes }: { isExam: boolean; minutes: number
   );
 }
 
-/** While lesson 1 has to be written: what to play meanwhile, or the plan's line where there's nothing. */
 function Meanwhile({
   disabled,
   except,
@@ -191,10 +184,7 @@ function getPressedSample(start: GoalStart | null): string | null {
   return start?.kind === "sample" ? start.lessonId : null;
 }
 
-/**
- * The goal as it was read, and how to start it: lesson 1 at once beside the whole setup, or, while
- * lesson 1 has to be written, the lessons to play meanwhile. Nothing is made until a press.
- */
+/** Nothing is made of the goal until a press. */
 export function GoalChoice({
   card,
   draft,

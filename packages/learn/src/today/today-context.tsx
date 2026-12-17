@@ -51,7 +51,6 @@ export type TodayActions = {
   open: (shown: ShownStop) => StopOpen;
   /** Asks for what's next to be prepared, when nobody is preparing it. */
   prepare: () => Promise<boolean>;
-  /** The question on its own page, where it can be answered or skipped. */
   profileQuestionHref: (question: ProfileQuestion) => string;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
   /** Reads Today again only when the plan changed since it was read. */

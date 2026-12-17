@@ -49,7 +49,6 @@ export function StartFlow({
   return <GoalStartFlow {...props} />;
 }
 
-/** Where a goal just made opens: what the learner pressed, as the saved goal has it. */
 function toOpens({
   firstLesson,
   start,
