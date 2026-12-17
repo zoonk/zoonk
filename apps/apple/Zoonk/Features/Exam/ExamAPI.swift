@@ -219,14 +219,14 @@ struct ExamAPI {
     }
   }
 
-  /// False when refused: its time ran out, or the answer is locked.
+  /// False when refused: its time ran out, the answer is locked, or it's one the server never takes.
   func saveAnswer(token: String, blockId: String, draft: MockDraft) async throws -> Bool {
     let body: Components.Schemas.MockAnswerInput = try PracticeJSON.recode(MockAnswerRequest(draft))
 
     return try await clients.perform(token: token, sendingNull: ["answer"]) { client in
       switch try await client.saveMockAnswer(path: .init(blockId: blockId), body: .json(body)) {
       case .noContent: return true
-      case .conflict, .unprocessableContent: return false
+      case .badRequest, .conflict, .unprocessableContent: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
