@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 import { type ReactNode, createContext, use } from "react";
 import { EnterLink } from "../_components/enter-button";
 import { StatusRegion } from "../_components/status-region";
-import { useArrivalGuard } from "../_utils/use-arrival-guard";
+import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationRun } from "../generation/generation-run";
 import { LearnLink } from "../learn-link";
 import { useSampleLessons } from "../sample-lessons/sample-lessons";
@@ -90,7 +90,7 @@ export function QuestionWaitActions({ children }: { children: ReactNode }) {
   const t = useExtracted();
   const value = use(QuestionWaitContext);
   const href = getStartHref(value);
-  const guardPress = useArrivalGuard(href ?? "question");
+  const pressGuard = usePressGuard(href ?? "question", { arrives: href !== null });
   const start = t("Start lesson 1");
 
   const answer = t({
@@ -100,7 +100,7 @@ export function QuestionWaitActions({ children }: { children: ReactNode }) {
   });
 
   return (
-    <div className="contents" onClickCapture={guardPress}>
+    <div className="contents" {...pressGuard}>
       {!value || !href ? (
         children
       ) : (
@@ -135,13 +135,13 @@ export function QuestionWaitLessons({ subject, value }: { subject: string; value
   const t = useExtracted();
   const { goalKind, lessonHref, run, wait } = value;
   const opened = useFirstValue(wait.kind);
-  const guardPress = useArrivalGuard(wait.kind);
+  const pressGuard = usePressGuard(wait.kind, { arrives: true });
 
   return (
     <OnboardingColumn
       bar={
         wait.kind === "lessonReady" && (
-          <div className="contents" onClickCapture={guardPress}>
+          <div className="contents" {...pressGuard}>
             <OnboardingActions>
               <EnterLink href={lessonHref(wait.lesson.id)} lessonWritten>
                 {t("Start lesson 1")}

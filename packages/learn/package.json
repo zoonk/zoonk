@@ -115,6 +115,7 @@
     "./_utils/use-keep-focus": "./src/_utils/use-keep-focus.ts",
     "./_utils/use-page-visit": "./src/_utils/use-page-visit.ts",
     "./_utils/use-poll": "./src/_utils/use-poll.ts",
+    "./_utils/use-press-guard": "./src/_utils/use-press-guard.ts",
     "./_utils/use-side-column": "./src/_utils/use-side-column.ts",
     "./_utils/verdict-reason": "./src/_utils/verdict-reason.ts",
     "./appearance/appearance-screen": "./src/appearance/appearance-screen.tsx",

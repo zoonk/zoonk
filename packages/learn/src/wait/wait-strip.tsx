@@ -17,6 +17,7 @@ import { ProgressRing } from "../_components/progress-ring";
 import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
 import { useFormatDuration } from "../_utils/time-format";
+import { type PressGuard } from "../_utils/use-press-guard";
 import { type GenerationFailure } from "../generation/generation-run";
 import { useReportFailure } from "../generation/use-report-failure";
 import { LearnLink } from "../learn-link";
@@ -128,6 +129,7 @@ export function ReadyStrip({
   children,
   facts,
   href,
+  pressGuard,
   title,
 }: {
   arrives?: boolean;
@@ -135,6 +137,8 @@ export function ReadyStrip({
   facts?: ReactNode;
   /** Opens it, on a strip that is a way in itself; without one the bar has the only way in. */
   href?: string;
+  /** For a strip whose steps a tap showed until now. */
+  pressGuard?: PressGuard;
   title: string;
 }) {
   const className = cn(LINE_CLASS, "bg-success/10");
@@ -152,13 +156,15 @@ export function ReadyStrip({
   return (
     <WaitPanel>
       {href ? (
-        <LearnLink
-          className={cn(className, PRESS_CLASS, "hover:bg-success/15 relative")}
-          href={href}
-          lessonWritten
-        >
-          {face}
-        </LearnLink>
+        <div className="contents" {...pressGuard}>
+          <LearnLink
+            className={cn(className, PRESS_CLASS, "hover:bg-success/15 relative")}
+            href={href}
+            lessonWritten
+          >
+            {face}
+          </LearnLink>
+        </div>
       ) : (
         <div className={className}>{face}</div>
       )}

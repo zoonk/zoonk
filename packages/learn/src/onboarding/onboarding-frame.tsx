@@ -9,6 +9,7 @@ import { Eyebrow } from "../_components/eyebrow";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { ChangeSaveError } from "../_components/save-error";
 import { TASK_WRAPPING_ACTION_CLASS, TaskActionBar, TaskActions } from "../_components/task-layout";
+import { ignoreRepeatClick } from "../_utils/use-press-guard";
 import { OnboardingBarRow } from "./onboarding-bar";
 import {
   NO_BAR,
@@ -20,7 +21,6 @@ import {
 import { OnboardingScreenPage, OnboardingSectionPage } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
-import { ignoreRepeatTap } from "./use-step-tap-guard";
 
 export { OnboardingEmbedded, OnboardingPage, OnboardingTask } from "./onboarding-host";
 
@@ -259,8 +259,8 @@ export function OnboardingBottomBar({ children, failed = false, note }: ActionsP
 
   return (
     <Bar
-      onPointerDownCapture={bar.tapGuard?.onPointerDownCapture}
-      onClickCapture={bar.tapGuard?.onClickCapture ?? ignoreRepeatTap}
+      onClickCapture={ignoreRepeatClick}
+      {...bar.pressGuard}
       note={
         said && (
           <div className="flex flex-col gap-2">

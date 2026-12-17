@@ -5,8 +5,8 @@ import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
 import { StatusRegion } from "../../_components/status-region";
-import { useArrivalGuard } from "../../_utils/use-arrival-guard";
 import { type PollStatus } from "../../_utils/use-poll";
+import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationKind, getGenerationSeconds } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
@@ -118,7 +118,7 @@ export function PlacementWaiting({
 }) {
   const t = useExtracted();
   const readyOnOpen = useFirstValue(questionsReady);
-  const guardPress = useArrivalGuard(String(questionsReady));
+  const pressGuard = usePressGuard(String(questionsReady), { arrives: true });
   useOnboardingWait("placementWait", !questionsReady);
 
   const openAtOnce = useEffectEvent(onQuestions);
@@ -142,7 +142,7 @@ export function PlacementWaiting({
   return (
     <OnboardingColumn
       bar={
-        <div className="contents" onClickCapture={guardPress}>
+        <div className="contents" {...pressGuard}>
           <OnboardingActions
             failed={skipFailed}
             note={

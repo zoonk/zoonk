@@ -7,6 +7,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, followRun } from "./generation-run";
+import { createTap, deliverTap } from "./late-tap";
 import { ANSWERED, mapGoalSkills, planReveal } from "./onboarding-fixtures";
 import { openAs, playStudyLesson, pressThrough, storyOnward } from "./study-flow";
 import { createStudySet } from "./study-set";
@@ -90,6 +91,7 @@ test("lesson 1 getting ready behind a question keeps the answer picked, and eith
 
   const basics = page.getByRole("radio", { name: /^The basics/u });
   await basics.click();
+  const tap = await page.evaluateHandle(createTap);
   await finishLesson();
 
   const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
@@ -97,18 +99,15 @@ test("lesson 1 getting ready behind a question keeps the answer picked, and eith
   await expect(start).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
   await expect(basics).toBeChecked();
 
+  // Made for the question's own buttons, so it doesn't open the lesson however late it lands.
+  await start.evaluate(deliverTap, { afterMs: 500, tap });
   await pressArrived(page.getByRole("button", { name: "Answer first" }));
 
   await expect(basics).toBeChecked();
 
-  // Pressed in the moments after "Answer first" left its place, Continue would count for nothing.
-  await expect(async () => {
-    await page.getByRole("button", { exact: true, name: "Continue" }).click({ timeout: 1000 });
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible({
-      timeout: 1000,
-    });
-  }).toPass();
+  await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
 
   await page.getByRole("link", { name: lesson.title }).click();
 
@@ -183,9 +182,9 @@ test("a lesson tried while lesson 1 is written counts for the goal and ends on l
 
   await finishLesson();
 
-  await page
-    .getByRole("link", { exact: true, name: "Start" })
-    .click({ timeout: NEXT_CHECK_TIMEOUT_MS });
+  await pressArrived(page.getByRole("link", { exact: true, name: "Start" }), {
+    timeout: NEXT_CHECK_TIMEOUT_MS,
+  });
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });

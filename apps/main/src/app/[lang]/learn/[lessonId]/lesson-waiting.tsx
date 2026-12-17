@@ -8,6 +8,7 @@ import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
+import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { type LessonKind, getGenerationSeconds } from "@zoonk/learn/generation/generation-kinds";
 import {
   type GenerationRun,
@@ -58,6 +59,7 @@ function FirstLessonWait({
   const t = useExtracted();
   const since = useMountTime().getTime();
   const value = useGenerationProgress({ kind, run, since });
+  const pressGuard = usePressGuard(String(ready), { arrives: true });
 
   const strip =
     run.status === "failed" ? (
@@ -74,7 +76,13 @@ function FirstLessonWait({
   return (
     <LessonRouteFrame
       {...frame}
-      footer={ready && <StartLessonBar busy={false} kind={kind} onStart={onStart} ready />}
+      footer={
+        ready && (
+          <div className="contents" {...pressGuard}>
+            <StartLessonBar busy={false} kind={kind} onStart={onStart} ready />
+          </div>
+        )
+      }
       lead={
         <WaitLessons strip={ready ? <ReadyStrip arrives title={frame.lesson.title} /> : strip}>
           {null}

@@ -10,6 +10,7 @@ import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { SetupStrip } from "@zoonk/learn/onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "@zoonk/learn/onboarding/steps/setup-wait";
 import { getRunStop } from "@zoonk/learn/onboarding/steps/wait-run";
@@ -83,9 +84,10 @@ function OwnLessonActions({
   readyLessonId: string | null;
 }) {
   const t = useExtracted();
+  const pressGuard = usePressGuard(readyLessonId ?? "waiting", { arrives: true });
 
   return (
-    <TaskActionBar>
+    <TaskActionBar {...pressGuard}>
       <TaskActions back={back}>
         {readyLessonId ? (
           <EnterLink href={`/learn/${readyLessonId}`} key={readyLessonId} link={Link}>

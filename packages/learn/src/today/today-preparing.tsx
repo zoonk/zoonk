@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
 import { Page } from "../_components/page";
 import { StatusRegion } from "../_components/status-region";
+import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationRun } from "../generation/generation-run";
 import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
 import { SetupStrip } from "../onboarding/steps/setup-strip";
@@ -44,6 +45,7 @@ export function TodayPreparing({
   });
 
   const opened = useFirstValue(wait.kind);
+  const pressGuard = usePressGuard(wait.kind, { arrives: true });
   const isReady = wait.kind === "lessonReady";
 
   return (
@@ -66,7 +68,7 @@ export function TodayPreparing({
       </section>
 
       {isReady && (
-        <BottomBar>
+        <BottomBar {...pressGuard}>
           <BottomBarActions>
             <EnterLink href={lessonHref(wait.lesson.id)} lessonWritten>
               {t("Start lesson 1")}

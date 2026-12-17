@@ -6,6 +6,7 @@ import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
+import { usePressGuard } from "../../_utils/use-press-guard";
 import { getGenerationSeconds } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
@@ -127,6 +128,7 @@ export function SetupStrip({
   wait: SetupWait;
 }) {
   const t = useExtracted();
+  const pressGuard = usePressGuard(wait.kind, { arrives: true });
 
   if (notice && isReadingNotice(wait)) {
     return <NoticeStrip notice={notice}>{children}</NoticeStrip>;
@@ -145,6 +147,7 @@ export function SetupStrip({
           arrives={arrives}
           facts={<LessonOneFacts minutes={wait.lesson.minutes} />}
           href={lessonHref(wait.lesson.id)}
+          pressGuard={pressGuard}
           title={wait.lesson.title}
         >
           {children}

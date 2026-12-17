@@ -7,6 +7,7 @@ import { getString } from "@zoonk/utils/json";
 import { Activity } from "react";
 import { ChangeSaveError } from "../_components/save-error";
 import { useAppLocale } from "../_utils/locale";
+import { usePressGuard } from "../_utils/use-press-guard";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
 import {
@@ -45,7 +46,6 @@ import { useFocusTitleOnNewScreen } from "./use-focus-title";
 import { useQuestionWait } from "./use-question-wait";
 import { useStartOver } from "./use-start-over";
 import { useStepLabel } from "./use-step-label";
-import { useStepTapGuard } from "./use-step-tap-guard";
 
 type StepsFlowProps = {
   actions: OnboardingActions;
@@ -189,7 +189,7 @@ export function StepsFlow({
   const picksLesson = questionWait !== null && behind.picksLesson;
   const subject = getGoalSubject(state.view.goal, useAppLocale());
   const profile = useProfileStepState(shown);
-  const tapGuard = useStepTapGuard(followUp.screen);
+  const pressGuard = usePressGuard(followUp.screen);
   const backLabel = useStepLabel({ step: state.history.at(-1), view: state.view });
   const stepLabel = useStepLabel({ step: state.current, view: state.view });
   useFocusTitleOnNewScreen(picksLesson ? "lessons" : followUp.screen);
@@ -217,7 +217,7 @@ export function StepsFlow({
         ),
         leave: queue.leaveControl("close", restart.pending),
         middle: tailor && stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
-        tapGuard,
+        pressGuard,
       }}
       failure={
         restart.failed ? <ChangeSaveError /> : getStepFailure({ onRetry: queue.retry, state })

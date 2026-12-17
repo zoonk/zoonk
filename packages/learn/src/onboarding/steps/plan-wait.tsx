@@ -6,7 +6,7 @@ import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../../_components/enter-button";
 import { StatusRegion } from "../../_components/status-region";
-import { useArrivalGuard } from "../../_utils/use-arrival-guard";
+import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationWait } from "../../generation/generation-wait";
 import { WaitLessons } from "../../wait/wait-lessons";
@@ -118,7 +118,7 @@ function useReadyAnnouncement(wait: SetupWait): string | null {
  */
 export function PlanWait({ wait, ...props }: PlanWaitProps) {
   const opened = useFirstValue(wait.kind);
-  const guardPress = useArrivalGuard(wait.kind);
+  const pressGuard = usePressGuard(wait.kind, { arrives: true });
   const isReady = wait.kind === "lessonReady" || wait.kind === "planReady";
   const announcement = useReadyAnnouncement(wait);
   const { goalKind, lessonHref, notice, onSeePlan, run, subject } = props;
@@ -142,7 +142,7 @@ export function PlanWait({ wait, ...props }: PlanWaitProps) {
     <OnboardingColumn
       bar={
         isReady && (
-          <div className="contents" onClickCapture={guardPress}>
+          <div className="contents" {...pressGuard}>
             <OnboardingActions>
               <PlanWaitAction lessonHref={lessonHref} onSeePlan={onSeePlan} wait={wait} />
             </OnboardingActions>
