@@ -150,10 +150,17 @@ if (values.help) {
 
     const { findings, summary } = evaluateFile({ captures: [], resized });
 
+    // An exception covers its page at every width, so listing each would bury what fails.
+    const excepted = new Set(
+      findings
+        .filter((item) => item.exception)
+        .map((item) => `${item.screen} ${item.configuration}`),
+    );
+
     console.log(
       [
-        ...alignmentLines(findings),
-        `${paths.length} pages at ${viewports.flatMap((name) => widthsOf(name)).length} widths each`,
+        ...alignmentLines(findings.filter((item) => !item.exception)),
+        `${paths.length} pages at ${viewports.flatMap((name) => widthsOf(name)).length} widths each${excepted.size > 0 ? `; ${excepted.size} places with an exception aren't listed` : ""}`,
         summaryLine(summary),
       ].join("\n"),
     );
