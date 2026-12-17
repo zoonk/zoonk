@@ -568,6 +568,9 @@ class GoalSetupFlowTest {
         // Compose stamps the injected touches on its own clock. Bring Android uptime to the same instant.
         ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
         rule.onNodeWithText(appString(R.string.onboarding_level_advanced)).performScrollTo().performClick()
+        // The pick brought Continue back in Start's place; a learner presses it once they've seen it.
+        rule.mainClock.advanceTimeBy(1_000)
+        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitUntil(5_000) { api.answers.size == 1 }
         rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
