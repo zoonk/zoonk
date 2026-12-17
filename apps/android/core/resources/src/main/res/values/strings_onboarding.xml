@@ -254,7 +254,6 @@
     <string name="onboarding_reveal_start">Start</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Start lesson 1</string>
-    <string name="onboarding_reveal_save_note">Save your plan so it’s here next time.</string>
     <string name="onboarding_reveal_phases">Phases</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">No exam date in %1$s</string>

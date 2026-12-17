@@ -164,7 +164,7 @@ class LessonStartScreenshots {
                 }
             val planStore = remember { PlanStore(plans, AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))) }
             CompositionLocalProvider(LocalSetupBuddy provides BuddyLook()) {
-                GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, planStore, isGuest = false, rememberAppNavigator())
+                GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, planStore, rememberAppNavigator())
             }
         }
     }

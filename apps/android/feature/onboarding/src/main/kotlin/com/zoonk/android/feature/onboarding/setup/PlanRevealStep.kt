@@ -30,7 +30,6 @@ import kotlin.time.Duration
 @Composable
 internal fun ColumnScope.PlanRevealStep(
     goal: PathGoal,
-    isGuest: Boolean,
     run: GenerationRun,
     onRetryRun: (() -> Unit)?,
     plans: PlanStore,
@@ -57,7 +56,7 @@ internal fun ColumnScope.PlanRevealStep(
         }
 
         plan != null && (showsPlan ?: (plan.ready && !readingNotice)) -> {
-            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, isGuest, navigator, onTailor)
+            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, navigator, onTailor)
             SetupContent(aside = { RevealPathPane(shown) }) {
                 RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
                 PageActions(note = shown.barNote()) { RevealBar(shown) }

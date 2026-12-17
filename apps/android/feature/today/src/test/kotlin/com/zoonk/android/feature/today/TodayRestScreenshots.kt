@@ -129,7 +129,6 @@ class TodayRestScreenshots {
                 plans,
                 stops,
                 rememberReveal(store, RevealDoors(stops = stops), navigator),
-                isGuest = false,
                 navigator,
                 learnGoalOf(),
                 BuddyLook(),
