@@ -180,7 +180,6 @@ private struct GoalSteps: View {
   @State private var testTop: TestTop?
   /// The learner chose to go on with the questions, so Start waits on the strip.
   @State private var answersFirst = false
-  /// The lessons to try in the question's place.
   @State private var showsLessons = false
   @State private var showsSteps = false
   /// When "Start lesson 1" came in by itself, so a press made before it showed starts nothing.

@@ -4,7 +4,6 @@ import SwiftUI
 /// visitor becomes a guest when they send.
 struct GoalStartEntry: View {
   enum Part {
-    /// The box, its material, "Build my plan" and the lessons to try.
     case whole
     /// All but the lessons to try, which face it on a spread.
     case form

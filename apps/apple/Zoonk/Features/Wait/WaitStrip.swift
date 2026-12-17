@@ -33,7 +33,6 @@ enum WaitEstimate {
 /// the work's steps.
 struct WaitStrip: View {
   let label: Text
-  /// How long the wait usually takes, for the time left.
   let seconds: Double
   /// The progress at a moment, from 0 to 1.
   let share: (Date) -> Double
