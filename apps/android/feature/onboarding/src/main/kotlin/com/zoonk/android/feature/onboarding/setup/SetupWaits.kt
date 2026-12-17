@@ -33,7 +33,6 @@ import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationWait
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.api.models.ExamDocument
@@ -68,22 +67,17 @@ internal fun waitNote(
         }
     }
 
-/**
- * Main's `QuestionWait`: lesson 1 behind a question. [answersFirst] is the learner's choice to go on with the questions,
- * so Start waits on the strip; on the Tailor path ([tailor]) answering is the main action.
- */
+/** Main's `QuestionWait`: lesson 1 behind a question. On the Tailor path ([tailor]) the question keeps its bar; the strip plays it. */
 internal data class QuestionWait(
     val wait: SetupWait,
     val goalKind: PathGoal.Kind,
     val run: GenerationRun,
-    val answersFirst: Boolean,
     val tailor: Boolean,
     val offersLessons: Boolean,
-    val onAnswerFirst: () -> Unit,
     val onTry: () -> Unit,
     val onStartLesson: (String) -> Unit,
 ) {
-    val startLessonId: String? get() = (wait as? SetupWait.LessonReady)?.lesson?.id?.takeUnless { answersFirst }
+    val startLessonId: String? get() = (wait as? SetupWait.LessonReady)?.lesson?.id?.takeUnless { tailor }
 }
 
 internal val LocalQuestionWait = compositionLocalOf<QuestionWait?> { null }
@@ -103,13 +97,16 @@ internal fun QuestionWaitStrip() {
 }
 
 /**
- * A question's bar: its own actions, or once lesson 1 is ready "Answer first" beside "Start lesson 1", a control of its
- * own so a press already on its way can't start it.
+ * Main's `QuestionWaitActions`: the question's own actions, or "Start lesson 1" alone once lesson 1 is ready, until the
+ * learner used the question's controls ([touched]). A press already on its way can't land on Start.
  */
 @Composable
-internal fun QuestionWaitActions(content: @Composable () -> Unit) {
+internal fun QuestionWaitActions(
+    touched: Boolean,
+    content: @Composable () -> Unit,
+) {
     val value = LocalQuestionWait.current
-    val lessonId = value?.startLessonId
+    val lessonId = value?.startLessonId?.takeUnless { touched }
     val guard = rememberPressGuard(lessonId ?: "question", arrives = lessonId != null)
     Box(Modifier.pressGuard(guard)) {
         if (value == null || lessonId == null) {
@@ -118,13 +115,7 @@ internal fun QuestionWaitActions(content: @Composable () -> Unit) {
         }
         val start = guard.guarded { value.onStartLesson(lessonId) }
         TaskActions { main ->
-            if (value.tailor) {
-                OutlinedButton(onClick = start) { Text(stringResource(R.string.onboarding_start_lesson_one)) }
-                Button(onClick = value.onAnswerFirst, modifier = main) { Text(stringResource(R.string.wait_answer_first)) }
-            } else {
-                OutlinedButton(onClick = value.onAnswerFirst) { Text(stringResource(R.string.wait_answer_first)) }
-                Button(onClick = start, modifier = main) { Text(stringResource(R.string.onboarding_start_lesson_one)) }
-            }
+            Button(onClick = start, modifier = main) { Text(stringResource(R.string.onboarding_start_lesson_one)) }
         }
     }
 }
@@ -141,7 +132,7 @@ internal fun ColumnScope.QuestionWaitLessons(
     SetupContent {
         WaitLessons(
             strip = { SetupStrip(wait, value.goalKind, value.run, arrives = wait.key != opened, onStartLesson = value.onStartLesson) },
-            subject = subject,
+            title = subject,
             lessons = lessons,
         ) {}
         if (wait is SetupWait.LessonReady) {

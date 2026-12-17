@@ -99,7 +99,10 @@ internal fun LessonStory(
     }
 
     val reveal = result.planReveal
-    val hasEnd = reveal != null || offer != null || ending.guest
+    // A plan ready by now is the reward itself, one press away from the story's last screen: only one still being
+    // built gets a screen of its own.
+    val building = reveal?.takeUnless { it.planReady }
+    val hasEnd = building != null || offer != null || ending.guest
     Story(
         beats = beats,
         live = true,
@@ -114,7 +117,9 @@ internal fun LessonStory(
             } else {
                 null
             },
-        lastActions = { main -> CompletionLinks(lesson, ending, exits, main) },
+        lastActions = { main ->
+            if (reveal != null) SeePlanButton(reveal, exits, main) else CompletionLinks(lesson, ending, exits, main)
+        },
     )
 }
 
@@ -150,9 +155,7 @@ private fun LessonEnd(
                         }
 
                         reveal != null -> {
-                            Button(onClick = { exits.replace(AppRoute.GoalSetup(reveal.goalId.toString())) }, modifier = main) {
-                                Text(stringResource(R.string.onboarding_see_plan))
-                            }
+                            SeePlanButton(reveal, exits, main)
                         }
 
                         goal != null -> {
@@ -196,7 +199,7 @@ private fun LessonEnd(
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            reveal?.let { PlanReveal(it) }
+            reveal?.takeUnless { it.planReady }?.let { PlanReveal(it) }
             offer?.invoke()
             if (goal != null) {
                 WaitingGoalLesson(goal)
@@ -212,6 +215,17 @@ private fun LessonEnd(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SeePlanButton(
+    reveal: LibraryLessonCompletionPlanReveal,
+    exits: LessonPlayerExits,
+    modifier: Modifier,
+) {
+    Button(onClick = { exits.replace(AppRoute.GoalSetup(reveal.goalId.toString())) }, modifier = modifier) {
+        Text(stringResource(R.string.onboarding_see_plan))
     }
 }
 

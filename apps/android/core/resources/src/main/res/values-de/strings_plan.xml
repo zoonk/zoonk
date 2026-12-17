@@ -210,7 +210,6 @@
   "plan_no_goal_description": "208761145340632d8bcac29ba2e2c57c03f9ed0dc647e5ccd6c715ab74c433a2",
   "plan_not_in_your_plan": "20a7b6d4e1a63617536491b04cf18be32473e118703ae77c0d7ee51667211cff",
   "plan_not_now": "b36d5de4c61fcc76752cd6d144b952874e968b71e52e6760fc2c7fb3aa6c21b6",
-  "plan_nothing_planned_until_resume": "5b23eadc600a9721616bc7a523a7d5593c901ad118d10aba930d48fb01aad1aa",
   "plan_options": "20ba5d8e946906cb0697a069be299a60fe73bb4768c5c7d59cf2738c1a2ec168",
   "plan_outside_not_ready": "a9e1073ec3c0db7916bf2495e97c6782b2d4745e9853be7a3e7e9567dafff78e",
   "plan_outside_past_basics": "3f383690198414aa391fd0c8fe9e77c9589591a19d0e76116c053e8b68a638ed",
@@ -246,8 +245,6 @@
   "plan_score_percent": "3c82f1db6b41fac5c93457f1d8ab5b61ad850ff1ebe837f605a6d7b638b357d2",
   "plan_score_percent_range": "2b35f4b116e68a40285d70996268755af2b80c5cf66a1760aaa6dba994b242d9",
   "plan_score_range": "ff14ce8f5b0765ea90618776915ac37d3a163ffaefef6eadec5d9e7d2e1908ba",
-  "plan_setup_left_description": "8100f21bf26bff18b1161aa1120524211f4a7a8695a496a79ff13174ea42f720",
-  "plan_setup_left_title": "29da66c6956fd94d5a83a5ffda9e77f16bab4976b1870e49f3610b28a1855a8d",
   "plan_share": "76813c60f5b1c4c3a1f516c9750004fa2c1d7f930aba9d45c04c8e9a3a06355f",
   "plan_sheet_done": "e5c746e878b67718d7aa0a8e4a06134ed9cacfcf5dded7d87a98993ccff460f4",
   "plan_short_mocks": "beb73ddaec114f5b0519f792941ccec701d20bc3e1a166cf3e03aba97f4e6c24",
@@ -266,7 +263,6 @@
   "plan_system_phone": "07893e5a201ee3279a56f307880c05a7c9e57e1396dc4f58c09515f1dd5a91cd",
   "plan_test_result": "d8f3bf2fe1dce740ff426f7e08e77744e6c6c3d6131880629b2bbd162308b6ca",
   "plan_tests_taken": "d2e0844a619e70dc2c5dee4f58346d31b87a7c400777578461ee09a0d04ef5f3",
-  "plan_this_goal_paused": "a051b169f3756aeac53b8bf57b0de5b70b113d28e3b0e99be29d1125abfdaa68",
   "plan_title": "ee72226d53de3d9dbf47f949706e4ddba7435afb303293719bb7c660976bbc8b",
   "plan_today": "2d590e714dd4fb1110d6877ecf5c4bbf19ecd6e0061c8146edf7f1a89058ca25",
   "plan_tool_device": "8e3c0fa9b1288d7986c9b62593fc9bd715f8dafed751ae0570d17f316173eb1a",
@@ -336,8 +332,6 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">Etwa im %1$s</string>
     <string name="plan_no_goal_description">Sag uns, was du lernen möchtest. Wir planen deine Lektionen so, dass du dein Ziel erreichst.</string>
-    <string name="plan_setup_left_title">Nach ein paar Fragen bekommst du deinen Plan</string>
-    <string name="plan_setup_left_description">Beantworte sie, dann planen wir deine Lektionen, bis du dein Ziel erreichst.</string>
     <string name="plan_continue">Weiter</string>
     <string name="plan_building_eyebrow">%1$s · Wir erstellen deinen Plan</string>
     <string name="plan_options">Planoptionen</string>
@@ -450,10 +444,6 @@
     <string name="plan_activity_listening">Hören</string>
     <string name="plan_activity_writing">Schreiben</string>
     <string name="plan_activity_speaking">Sprechen</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">Dieses Ziel ist pausiert</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">Bis du dein Ziel fortsetzt, ist nichts geplant.</string>
     <string name="plan_your_preparation">Deine Vorbereitung</string>
     <string name="plan_your_progress">Dein Fortschritt</string>
     <string name="plan_estimate_waits">Beantworte weitere Fragen aus verschiedenen Fächern in Probeprüfungen, um einen geschätzten Score zu erhalten.</string>
@@ -808,5 +798,7 @@
     <string name="plan_end_of_unit">Am Ende dieser Einheit</string>
     <string name="plan_end_of_plan">Am Ende deines Plans</string>
     <string name="plan_lessons_added">In deinem Plan</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
     <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>

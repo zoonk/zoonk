@@ -182,4 +182,5 @@
         <item quantity="one">%1$s kaldı</item>
         <item quantity="other">%1$s kaldı</item>
     </plurals>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>

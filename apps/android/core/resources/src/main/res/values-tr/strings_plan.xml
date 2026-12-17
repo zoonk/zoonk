@@ -210,7 +210,6 @@
   "plan_no_goal_description": "da23d11f3325367dc61938ebf5588899cdf4d6d11068f74f599f92815da8dcfb",
   "plan_not_in_your_plan": "3308e59fa71ed111c178bee05d5e34fea6095de3ee71a290632f1c8e6210e6e6",
   "plan_not_now": "623869a5480fb2df6bc6dcf187625e53a114b0ecd67c4ad38054cdb9eb1adb44",
-  "plan_nothing_planned_until_resume": "25d01992c9aec48c87528ea92a3e09acea22ed1a7771d5ffedc915124fe0b563",
   "plan_options": "0ab0904d38b130834c08c677a870b42596577759d08f0a93ca8bf8221de48890",
   "plan_outside_not_ready": "312fd6510f6f386d5049cb0d90509a0b4c67297b6a3f3639d642b4570bc819a7",
   "plan_outside_past_basics": "01d56c4bd6ccf4f24d9d30ef1b22f3d98bba59a6e90bfbd5891fd0b41fad593b",
@@ -246,8 +245,6 @@
   "plan_score_percent": "cf60f9f5dc7d4617db3b5fbe154ad3b73315f3422c24fa0b020ff3384cb8dd5f",
   "plan_score_percent_range": "b4daa67e3c015ae14f165c5f855cf3b4b4c0948f45a4c211e6ffb830b35b62f5",
   "plan_score_range": "7e9891978f548780e163d5b9940b3cd4580af49c713030d22fa1f4f11edb0f96",
-  "plan_setup_left_description": "6e9ff9bdf13c0be5c1c3939841719d851162679764856dc356e1d3eaab141b10",
-  "plan_setup_left_title": "6f325647d4567803f5f02fc9dc901365a97bfd87d7a0f73714fa832c4bb1414f",
   "plan_share": "db08e59f3750b51385a69fc47579e37ee7b606027b5f5b7d69cacb87f275e924",
   "plan_sheet_done": "37dc0e6ad35fa0147c1493d2a500d97cadd345c7424d977adf9370298cdfb286",
   "plan_short_mocks": "683391dab16d1b50665b2175ebb20c7d8305406ea5d1981c62dc545605c40e84",
@@ -266,7 +263,6 @@
   "plan_system_phone": "5a45c58e0b4dd5531591940871e38a83f12370c0e50fca1c30e9cc341a24853a",
   "plan_test_result": "bf6c397f554041b2fd7cc6947fdb380116e6729d4ffa7aa870575a70cc299bb4",
   "plan_tests_taken": "ef3aa72320b9afd898788202dd6ef72e1e27275522346c4d2da34b3eabeddd9f",
-  "plan_this_goal_paused": "69a011921d29fcb8064ab699a4333b66af8613202e3b6764f63ecaafd1edea83",
   "plan_title": "f2fe19825d17f9dc0a051657f3b639875fcb4e0ead2701e248610686feed6abf",
   "plan_today": "b82ed4ee79a6e1d912c4b06c7b0939c2469704efeb51bea104daad1cef05c157",
   "plan_tool_device": "904ce774f6d0d7ca12297cd6f2609e159802d607252db97d1c07781c40a802be",
@@ -336,8 +332,6 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">%1$s civarı</string>
     <string name="plan_no_goal_description">Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım.</string>
-    <string name="plan_setup_left_title">Önce birkaç soru, sonra planın</string>
-    <string name="plan_setup_left_description">Cevapla, biz de hedefine ulaşana kadar derslerini planlayalım.</string>
     <string name="plan_continue">Devam et</string>
     <string name="plan_building_eyebrow">%1$s · Planını hazırlıyoruz</string>
     <string name="plan_options">Plan seçenekleri</string>
@@ -450,10 +444,6 @@
     <string name="plan_activity_listening">Dinleme</string>
     <string name="plan_activity_writing">Yazma</string>
     <string name="plan_activity_speaking">Konuşma</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">Bu hedef duraklatıldı</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">Devam edene kadar hiçbir şey planlanmaz.</string>
     <string name="plan_your_preparation">Hazırlığın</string>
     <string name="plan_your_progress">İlerlemen</string>
     <string name="plan_estimate_waits">Tahmini puanını görmek için farklı branşlardan daha fazla deneme sınavı sorusu cevapla.</string>
@@ -808,5 +798,7 @@
     <string name="plan_end_of_unit">Bu ünitenin sonunda</string>
     <string name="plan_end_of_plan">Planının sonunda</string>
     <string name="plan_lessons_added">Planına eklendi</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
     <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>

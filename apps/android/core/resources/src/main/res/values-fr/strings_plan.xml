@@ -210,7 +210,6 @@
   "plan_no_goal_description": "59c570a8a62aeed946a58fccd35cbfd9482732732befae76215b89b2242c857d",
   "plan_not_in_your_plan": "567d311fefb93f3b53190f2caa1a869cfac1caf845d718b92f872c70dc195e56",
   "plan_not_now": "fa78c66730c77e35af2e8bba580443a80403f88a07b15410a0eda8257bae1028",
-  "plan_nothing_planned_until_resume": "e846a044bebbe200844d9ee6a51b17163feb205f426eb7137241e7e43ae45068",
   "plan_options": "25cc1fa435a90e191ea0de80f1d69a644c653dce9628ff89ee44bca2e2c2068e",
   "plan_outside_not_ready": "1fab53a92ad263ac2f30567b1f2a073cecaf57520cf50963cd2c06c0d33fb936",
   "plan_outside_past_basics": "0eb7ad9fc06bfe158aa3d0a98b47bf1c1d1bc181189960175ab4c80aa3bc1e97",
@@ -246,8 +245,6 @@
   "plan_score_percent": "1e03e1be9c9d12c61817fa6e292a7ad2dac51ef6c44479018ecbf5ef801088ae",
   "plan_score_percent_range": "7d4024b901e59c80cde93d7b14a8ecedb471ec2bc3277c2888e6cfe7070d27e3",
   "plan_score_range": "90f28c4657bcd184d53d799e64880149cccdaaf2d06546941e7e8f0cbbff4f93",
-  "plan_setup_left_description": "6b0ffa33f8cc7200b476e5744e40e57f19360d90775a388786f0ce973f2c9a79",
-  "plan_setup_left_title": "513da6cd912a8a2e1650f8cd1988b16ca58fc788aac284ee6279dab78d8efab4",
   "plan_share": "d3632f30be542879f20ea078b069e954851d4d1c44c6d97b7f09ca0c06b2a46a",
   "plan_sheet_done": "c10cf5fb89ddf14539aae1cde7501a0c02a468a4980b777f2510384f1c085c15",
   "plan_short_mocks": "b9fc24071b8e2d7207490021921404fc3f1f4369520964f83dc073022f76774e",
@@ -266,7 +263,6 @@
   "plan_system_phone": "2b9f07a0063fbfdc514fa9f832d99d6ea7da292dfb3c849d901910ffcb637947",
   "plan_test_result": "3dada84f4c91d1146477db78946f57a07256b3bf97c8f371cbc8d86cf575a788",
   "plan_tests_taken": "0d34b584fe1557d4097764ee5a946ca3f640ff0f736fb462dee7c96453bede02",
-  "plan_this_goal_paused": "ce841ba710ee59da4d4308e6f129b4d8416d4d417bccb49b5e459088cd37b8e7",
   "plan_title": "81d7f27f34743aa6c2d197b6ed51fcdbe4815141f0c407013c132d23ba7658fc",
   "plan_today": "2022584b81ce590faf72404e5198a8c89fc0e004beece84f7b2206913655a67b",
   "plan_tool_device": "928eb894bfeca94c51de918b70e944e6125182640298629ae3a2cdecb734b580",
@@ -339,8 +335,6 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">Vers %1$s</string>
     <string name="plan_no_goal_description">Dis-nous ce que tu veux apprendre et nous préparerons tes leçons jusqu’à ce que tu atteignes ton objectif.</string>
-    <string name="plan_setup_left_title">Ton plan sera prêt après quelques questions</string>
-    <string name="plan_setup_left_description">Réponds à ces questions et on planifiera tes leçons jusqu’à ce que tu atteignes ton objectif.</string>
     <string name="plan_continue">Continuer</string>
     <string name="plan_building_eyebrow">%1$s · Préparation de ton plan</string>
     <string name="plan_options">Options du plan</string>
@@ -460,10 +454,6 @@
     <string name="plan_activity_listening">Écoute</string>
     <string name="plan_activity_writing">Expression écrite</string>
     <string name="plan_activity_speaking">Expression orale</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">Cet objectif est en pause</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">Rien n’est prévu tant que tu ne reprends pas cet objectif.</string>
     <string name="plan_your_preparation">Ta préparation</string>
     <string name="plan_your_progress">Ta progression</string>
     <string name="plan_estimate_waits">Réponds à plus de questions d’examen blanc dans différentes matières pour obtenir une estimation de ton Score.</string>
@@ -839,5 +829,7 @@
     <string name="plan_end_of_unit">À la fin de cette unité</string>
     <string name="plan_end_of_plan">À la fin de ton plan</string>
     <string name="plan_lessons_added">Dans ton plan</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
     <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>

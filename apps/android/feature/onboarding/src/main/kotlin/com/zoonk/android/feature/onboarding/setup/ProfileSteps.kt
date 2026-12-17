@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.LocalQuestionTouch
 import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.ProfileQuestionBody
@@ -41,10 +42,14 @@ internal fun ColumnScope.ProfileStep(
         onSkip = { vm.answer(ProfileDraft(declined = true).onboardingInput(id, memory)) },
         skipLabel = stringResource(R.string.profile_questions_prefer_not).takeIf { id == ProfileQuestion.ADDRESS_FORM },
     ) {
+        val touch = LocalQuestionTouch.current
         ProfileQuestionBody(
             question,
             draft,
-            { vm.changeProfile(id, it) },
+            {
+                touch()
+                vm.changeProfile(id, it)
+            },
             enabled = !pending,
             memoryEnabled = memory,
             role = role,

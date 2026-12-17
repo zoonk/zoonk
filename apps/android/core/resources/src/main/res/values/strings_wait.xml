@@ -11,7 +11,6 @@
     <string name="wait_lesson_one_ready">Lesson 1 is ready</string>
     <string name="wait_plan_ready">Your plan is ready</string>
     <!-- Button beside Start lesson 1: go on with the question on screen before opening the lesson. -->
-    <string name="wait_answer_first">Answer first</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="wait_start">Start</string>
 </resources>

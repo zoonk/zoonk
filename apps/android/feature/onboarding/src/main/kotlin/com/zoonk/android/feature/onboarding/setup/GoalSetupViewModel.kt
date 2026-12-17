@@ -121,15 +121,6 @@ internal class GoalSetupViewModel(
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
     }
 
-    /** The learner chose to go on with the questions once lesson 1 was ready; Start waits on the strip from then on. */
-    var answersFirst by mutableStateOf(handle.get<Boolean>(ANSWERS_FIRST) ?: false)
-        private set
-
-    fun answerFirst() {
-        answersFirst = true
-        handle[ANSWERS_FIRST] = true
-    }
-
     /** The lessons to try cover the question, which keeps what was picked or typed in it. */
     var showsLessons by mutableStateOf(handle.get<Boolean>(SHOWS_LESSONS) ?: false)
         private set
@@ -432,4 +423,3 @@ private class SentWords(
 internal class SaveFailure
 
 private const val SHOWS_LESSONS = "showsLessons"
-private const val ANSWERS_FIRST = "answersFirst"

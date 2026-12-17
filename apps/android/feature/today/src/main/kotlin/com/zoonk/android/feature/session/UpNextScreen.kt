@@ -275,6 +275,11 @@ internal fun UpNextScreen(
         ) { padding ->
             CelebrationScope(play = story?.arrives == true) {
                 Stage(Modifier.padding(padding), align = StageAlign.Start) {
+                    // What waits is the lesson itself, a free account away: its mark, minutes and title stay.
+                    if (limit?.needsAccount == true) {
+                        UpNextStop(shown.next, NextStopState.Ready, stop, line = stringResource(R.string.limit_lessons_guest_line))
+                        return@Stage
+                    }
                     if (limit != null) {
                         val words = limitWords(limit, LimitSubject.Lessons)
                         UpNextStop(

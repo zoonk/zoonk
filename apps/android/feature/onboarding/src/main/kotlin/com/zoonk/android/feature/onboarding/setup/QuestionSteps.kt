@@ -23,14 +23,17 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -52,6 +55,7 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.LocalQuestionTouch
 import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
 import com.zoonk.android.feature.plan.UnavailableChoice
@@ -90,6 +94,7 @@ import com.zoonk.api.models.PathOnboardingDateProblem
 import com.zoonk.api.models.PathOnboardingDateProblemNoSitting
 import com.zoonk.api.models.PathOnboardingExamDays
 import com.zoonk.api.models.PathOnboardingExamSubjectsInner
+import kotlinx.coroutines.flow.drop
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.Instant
@@ -128,14 +133,17 @@ internal fun ColumnScope.StepForm(
             action()
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
+        // A touch counts only for what the wait showed then: lesson 1 getting ready later brings Start back.
+        val waitKey = LocalQuestionWait.current?.wait?.key
+        var touchedOn by rememberSaveable { mutableStateOf<String?>(null) }
 
         QuestionWaitStrip()
         lead?.invoke(this)
         StepHeading(title, description, subject)
-        content(continueStep)
+        CompositionLocalProvider(LocalQuestionTouch provides { touchedOn = waitKey }) { content(continueStep) }
         PlanStartNotice()
         PageActions {
-            QuestionWaitActions {
+            QuestionWaitActions(touched = waitKey != null && touchedOn == waitKey) {
                 StepActions(onSkip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
             }
         }
@@ -754,7 +762,11 @@ internal fun ColumnScope.DateStep(
     }
 
     if (picking) {
-        TargetDatePicker(today, picked, onDismiss = { picking = false }, onPick = { date = it.toString() })
+        val touch = LocalQuestionTouch.current
+        TargetDatePicker(today, picked, onDismiss = { picking = false }, onPick = {
+            touch()
+            date = it.toString()
+        })
     }
 }
 
@@ -933,7 +945,11 @@ internal fun ColumnScope.BuddyStep(
             )
         },
     ) {
-        BuddyPicker(kind = kind, name = name, onSelect = { kind = it })
+        val touch = LocalQuestionTouch.current
+        BuddyPicker(kind = kind, name = name, onSelect = {
+            touch()
+            kind = it
+        })
     }
 }
 
@@ -951,6 +967,8 @@ internal fun AnswerField(
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
+    val touch by rememberUpdatedState(LocalQuestionTouch.current)
+    LaunchedEffect(state) { snapshotFlow { state.text.toString() }.drop(1).collect { touch() } }
     OutlinedTextField(
         state = state,
         enabled = enabled,

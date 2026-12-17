@@ -16,6 +16,8 @@ import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.catalog.sampleLessons
 import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -172,6 +174,25 @@ class UpNextWaitScreenshots {
     fun bookStopAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         captureStop("book-font200", fold = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun compactGuestWall() = captureGuestWall("compact")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun expandedGuestWall() = captureGuestWall("expanded")
+
+    /** A guest at the lesson cap: the next lesson stays in view, a free account away. */
+    private fun captureGuestWall(name: String) {
+        val harness = UpNextHarness()
+        val next = onSet("lesson-under-way")
+        compose.setContent {
+            ZoonkTheme { harness.Screen(ShownStop(TODAY_GOAL, next, next.next!!, limit = Limit.Reached(LimitTier.Guest))) }
+        }
+        compose.waitForIdle()
+        write("up-next-guest-wall-$name")
     }
 
     private fun captureStop(

@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -74,9 +76,11 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
@@ -293,7 +297,20 @@ fun StartGoalScreen(
             }
             BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
                 PageWithSupportingPane(
-                    supportingPane = if (showSteps) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
+                    supportingPane =
+                        if (showSteps) {
+                            (
+                                {
+                                    HowItWorks(
+                                        done = if (screen is StartScreen.Draft) 1 else 0,
+                                        freeNote =
+                                            !canAttach && !signUpShown,
+                                    )
+                                }
+                            )
+                        } else {
+                            null
+                        },
                     modifier = if (showSteps) Modifier else beforeFold,
                 ) { paneBeside ->
                     SetupColumn {
@@ -969,8 +986,15 @@ private fun ColumnScope.MaterialQuestions(
     )
 }
 
+/**
+ * Main's `OnboardingHowItWorks`: the way to a first lesson as the learner's own progress. The [done] steps are checked and
+ * muted, and the one they're on stands out, so the aside says where they are.
+ */
 @Composable
-private fun HowItWorks(freeNote: Boolean) {
+private fun HowItWorks(
+    done: Int,
+    freeNote: Boolean,
+) {
     val steps =
         listOf(
             R.string.onboarding_how_it_works_say,
@@ -978,16 +1002,35 @@ private fun HowItWorks(freeNote: Boolean) {
             R.string.onboarding_how_it_works_follow,
         )
     val current = stringResource(R.string.onboarding_how_it_works_current)
+    val finished = stringResource(R.string.lessons_done)
     Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.onboarding_how_it_works))
-        steps.forEachIndexed { index, step ->
-            ListRow(
-                headline = { Text(stringResource(step)) },
-                modifier = Modifier.bleed(LIST_ITEM_INSET),
-                highlighted = index == 0,
-                stateDescription = current.takeIf { index == 0 },
-                lead = { Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium.withTabularFigures()) },
-            )
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            steps.forEachIndexed { index, step ->
+                if (index > 0) ListDivider()
+                ListRow(
+                    headline = {
+                        Text(
+                            stringResource(step),
+                            color = if (index < done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                            fontWeight = if (index == done) FontWeight.Medium else FontWeight.Normal,
+                        )
+                    },
+                    stateDescription =
+                        when {
+                            index < done -> finished
+                            index == done -> current
+                            else -> null
+                        },
+                    lead = {
+                        if (index < done) {
+                            DoneMark()
+                        } else {
+                            Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium.withTabularFigures())
+                        }
+                    },
+                )
+            }
         }
         if (freeNote) StartFreeNote()
     }

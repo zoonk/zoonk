@@ -156,6 +156,8 @@ fun GoalSwitcher(
     }
 
     if (showsStartRow(followed = followed.size, waiting = learner.waitingGoals.size, explanations = explanations.size)) {
+        // Today's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
+        if (navigator.currentRoute == AppRoute.Today) return
         TextButton(onClick = { navigator.open(AppRoute.StartGoal()) }) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text = stringResource(R.string.goal_switcher_start_goal), modifier = Modifier.padding(start = 8.dp))

@@ -188,4 +188,5 @@
         <item quantity="many">%1$s do końca</item>
         <item quantity="other">%1$s do końca</item>
     </plurals>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>
