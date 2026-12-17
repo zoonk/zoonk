@@ -84,8 +84,12 @@
   }
 }
 
+/* Where a long language's two periods don't fit one row, each takes a row of its own, 44px apart for a thumb. */
 .st .st-bill {
   display: inline-flex;
+  flex-wrap: wrap;
+  row-gap: 12px;
+  max-width: 100%;
   padding: 4px;
   border-radius: 12px;
   background: var(--st-fill);
@@ -96,12 +100,21 @@
 
   & label {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     height: 32px;
     padding: 0 12px;
     border-radius: 8px;
     white-space: nowrap;
+  }
+
+  /* An option is pressed 6px past its 32px on each side, which a row of its own doesn't share. */
+  & label::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
   }
 
   & label:has(:checked) {

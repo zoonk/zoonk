@@ -50,8 +50,10 @@ extension GoalNext {
 
     return .set(
       NextSet(
-        exam: was.exam, following: was.following, nextKey: was.nextKey, review: was.review,
-        set: GoalSet(id: was.set.id, kind: was.set.kind, stops: stops, title: was.set.title)))
+        datedMock: was.datedMock, exam: was.exam, following: was.following, nextKey: was.nextKey,
+        review: was.review,
+        set: GoalSet(id: was.set.id, kind: was.set.kind, stops: stops, title: was.set.title),
+        preparesMore: was.preparesMore))
   }
 }
 

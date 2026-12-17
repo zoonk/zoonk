@@ -1,6 +1,7 @@
 import { type GoalSetStop } from "@zoonk/db";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { readReviewKeyDate } from "../set-contract";
+import { type TurnState, getDatedMockKey, isDatedMockKey } from "./dated-mocks";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { type SetFacts } from "./set-facts";
 import { getGoalSetId } from "./set-id";
@@ -11,9 +12,10 @@ type TargetStop = PlannedStop & {
   saved: Pick<GoalSetStop, "blockId" | "id" | "status"> | null;
 };
 
-/** What a start or a skip names: the day's Review, or a stop of the goal's current set. */
+/** What a start or a skip names: the day's Review, a mock the learner dated, or a stop of the set. */
 export type StopTarget =
   | { kind: "review" }
+  | { kind: "turn"; turn: TurnState }
   | { kind: "stop"; set: StopSet; stop: TargetStop }
   /** The set or stop the screen showed is gone, or the stop is already over. */
   | { kind: "changed" };
@@ -64,6 +66,16 @@ export function findStopTarget({
   stopKey: string;
 }): StopTarget {
   const reviewDate = readReviewKeyDate(stopKey);
+
+  if (isDatedMockKey(stopKey)) {
+    const turn = facts.turns.find(
+      (candidate) => candidate.id === setId && getDatedMockKey(candidate.id) === stopKey,
+    );
+
+    return turn && (turn.status === "due" || turn.status === "active")
+      ? { kind: "turn", turn }
+      : { kind: "changed" };
+  }
 
   if (reviewDate) {
     return reviewDate === toIsoDate(facts.today) ? { kind: "review" } : { kind: "changed" };

@@ -4,7 +4,7 @@ import { openPage, recordScreencast, saveFrames, waitForQuiet } from "./browser.
 import { type Finding } from "./checks.mts";
 import { contentFrameAt, countFlashes } from "./content-frames.mts";
 import { holdNavigationRequest } from "./held-navigation.mts";
-import { NETWORK_IDLE_MS, type Target } from "./measure.mts";
+import { type Target } from "./measure.mts";
 import {
   type NavigationMeasurement,
   type NavigationMode,
@@ -252,7 +252,6 @@ export async function measureNavigations(
       waitUntil: "load",
     });
 
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     await waitForQuiet(page, traffic);
     const production = !(await page.evaluate(isNextDev));
 

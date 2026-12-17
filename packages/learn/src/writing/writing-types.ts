@@ -7,7 +7,7 @@ import { type WritingTaskPlace } from "./writing-header";
 
 export type WritingStartAnswer =
   | { admissionId: string; status: "ready" }
-  | { generationId: string; status: "writing"; unit?: WritingTaskSummary["unit"] }
+  | { generationId: string; status: "writing" }
   | { returnsOn: string; status: "limitReached"; task?: WritingTaskSummary }
   | { status: "failed" | "signUpRequired" | "taskRemoved" };
 
@@ -38,6 +38,5 @@ export type WrittenEssay = EssayView;
 export type TomorrowTask = {
   minutes: number | null;
   title: string | null;
-  unit?: WritingTaskSummary["unit"];
   writingTask?: WritingTaskPlace | null;
 };

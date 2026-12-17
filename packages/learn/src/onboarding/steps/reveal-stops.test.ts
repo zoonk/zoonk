@@ -37,7 +37,7 @@ describe(keepShownStops, () => {
   it("shows the first set once one arrives, and keeps it over a read without one", () => {
     const set = read();
 
-    expect(keepShownStops({ status: "preparing", writing: false }, set)).toBe(set);
-    expect(keepShownStops(set, { status: "preparing", writing: false })).toBe(set);
+    expect(keepShownStops({ datedMock: null, status: "preparing", writing: false }, set)).toBe(set);
+    expect(keepShownStops(set, { datedMock: null, status: "preparing", writing: false })).toBe(set);
   });
 });

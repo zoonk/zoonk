@@ -35,7 +35,6 @@ describe("GET /v1/essays/attempts/{attemptId}", () => {
       points: null,
       taskKey: "part-a",
       title: "The response",
-      unit: "answer",
     };
 
     const item = await itemFixture({ content: { writing }, format: "essay", skillId: skill.id });

@@ -106,7 +106,7 @@ final class ResultStepsPictures: XCTestCase {
       let dependencies = AppDependencies.hosted(transport: MockResultTransport(settling: settling))
       let run = MockRun(
         store: dependencies.examStore, blockId: MockResultTransport.blockId,
-        defaults: try XCTUnwrap(UserDefaults(suiteName: "result-steps-pictures")))
+        defaults: ownDefaults())
       await run.mock.load()
       let view = try XCTUnwrap(run.view)
       for size in Size.allCases {
@@ -419,17 +419,12 @@ private struct CallPageTransport: ClientTransport {
       if screen == "paper-paused" { paper["access"] = "callsPaused" }
       json = String(decoding: try JSONSerialization.data(withJSONObject: paper), as: UTF8.self)
     case "listUnitCalls":
-      let seconds = screen == "hub-limit" ? 0 : 317
-      let allowance = """
-        {"limit":600,"seconds":\(seconds),"period":"day","resetsAt":null}
-        """
       json = """
         {"call":\(call),"goalId":"\(goal)","hasPaper":\(screen.hasPrefix("paper")),"mock":null,"personal":null,
          "current":{"chapterId":"\(goal)","title":"Coffee in Madrid","situation":"Ordering at a café",
          "character":"Lucía","role":"Barista"},
          "earlier":[{"chapterId":"66666666-6666-4666-8666-666666666666","title":"Greetings",
-         "situation":null,"character":null,"role":null}],
-         "time":\(screen == "hub-guest" ? "null" : allowance)}
+         "situation":null,"character":null,"role":null}]}
         """
     case "listCalls" where screen == "hub-guest":
       json = #"{"items":[],"nextCursor":null}"#

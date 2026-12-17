@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +96,59 @@ class TutorScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h3800dp-xhdpi")
     fun planChanges() = capture("tutor-plan-changes", dark = false, turns = planChangeTurns())
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    fun datedMocks() =
+        captureDatedMocks(
+            "tutor-dated-mocks",
+            "Take practice out and give me full mocks on Thursday and Friday.",
+            """{"kind":"setPractice","amount":"off","until":null}""",
+        )
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-night-xhdpi")
+    fun datedMocksWithReview() =
+        captureDatedMocks(
+            "tutor-dated-mocks-review",
+            "Stop practice, pause review until Friday and give me full mocks on Thursday and Friday.",
+            """{"kind":"setPractice","amount":"off","until":null},{"kind":"setReview","off":true,"until":"2026-12-18"}""",
+        )
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    fun movedMock() =
+        captureDatedMocks(
+            "tutor-moved-mock",
+            "Move my Friday mock to Saturday.",
+            """{"kind":"removeMockTurns","froms":["2026-12-18"]}""",
+            mocks = """{"kind":"addMockTurns","turns":[{"day":null,"from":"2026-12-19"}]}""",
+        )
+
+    private fun captureDatedMocks(
+        name: String,
+        question: String,
+        changes: String,
+        mocks: String = """{"kind":"addMockTurns","turns":[{"day":1,"from":"2026-12-17"},{"day":2,"from":"2026-12-18"}]}""",
+    ) {
+        val change = planChange(operations = "[$changes,$mocks]", status = "proposed")
+        val reply =
+            turn(
+                "mocks",
+                TutorTurn.Status.Completed,
+                "Here’s the change.",
+                question = question,
+                toolOffer = offer("""{"kind":"chooseFocus","goalId":"$ID"}"""),
+            ).copy(planChange = change)
+        val vm = viewModel(listOf(reply))
+        compose.setContent {
+            ZoonkTheme { Surface { TutorPanel(vm, TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES) } }
+        }
+        write(name)
+        compose.onNodeWithText(appString(R.string.plan_apply)).tapForRender()
+        compose.onNodeWithText(appString(R.string.tutor_plan_change_undo)).assertExists()
+        write("$name-applied")
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h3800dp-night-xhdpi")
@@ -440,7 +495,7 @@ class TutorScreenshots {
                 effect = effect(added = 2, topics = listOf("Mathematics")),
             ),
             planChange(
-                operations = """[{"kind":"setPracticeBias","bias":"morePractice"}]""",
+                operations = """[{"kind":"setPractice","amount":"more","until":null}]""",
                 status = "proposed",
                 effect = effect(added = 4, topics = listOf("Sets", "Tuples")),
             ),
@@ -449,7 +504,8 @@ class TutorScreenshots {
                 status = "proposed",
                 effect = effect(removed = 3, topics = listOf("Loops")),
             ),
-            planChange(operations = """[{"kind":"setPracticeBias","bias":"morePractice"}]"""),
+            planChange(operations = """[{"kind":"setPractice","amount":"more","until":null}]"""),
+            planChange(operations = """[{"kind":"removeMockTurns","froms":["2026-12-18","2026-12-19"]}]""", status = "proposed"),
             planChange(operations = """[{"kind":"setDifficultyBias","bias":"harder"}]""", status = "declined"),
             planChange(operations = """[{"kind":"setDifficultyBias","bias":"easier"}]""", status = "replaced"),
             planChange(
@@ -486,7 +542,7 @@ class TutorScreenshots {
     private fun viewModel(
         turns: List<TutorTurn>,
         refusal: ApiException? = null,
-        scope: TutorScope = TutorScope.Plan("goal", "conversation"),
+        scope: TutorScope = TutorScope.Plan(ID, "conversation"),
     ): TutorViewModel {
         val api = FakeTutorApi()
         api.thread = TutorThread(turns, hasMore = false, nextCursor = null)
@@ -510,7 +566,9 @@ class TutorScreenshots {
                 MutationResult.Done(
                     Unit,
                 )
-            }, { _, _ -> MutationResult.Done(Unit) }, { true }) { _, _, _ -> MutationResult.Obsolete },
+            }, { _, _ -> MutationResult.Done(Unit) }, { true }) { _, change, decision ->
+                MutationResult.Done(change.copy(status = PlanChange.Status.valueOf(decision.name)))
+            },
             SavedStateHandle(),
         ) { _, _ -> MutationResult.Obsolete }
     }

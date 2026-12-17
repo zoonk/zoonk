@@ -100,12 +100,12 @@ export function toProposal(change: {
   };
 }
 
-/** A change to more practice, as the buddy proposes it: it fits any goal's path. */
+/** A change to longer practice, as the buddy proposes it: it fits any goal's path. */
 export function proposeMorePractice(planId: string) {
   return planChangeFixture({
     kind: "edited",
     payload: {
-      operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
+      operations: [{ amount: "more", kind: "setPractice", until: null }],
       source: "planEdit",
     },
     planId,

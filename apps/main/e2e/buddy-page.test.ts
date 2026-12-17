@@ -24,17 +24,17 @@ async function applyAndUndo(card: Locator, changeId: string) {
   await card.getByRole("button", { name: "Change my plan" }).click();
 
   await expect(card.getByText(REPRICED)).toBeVisible();
-  await expect(card).toHaveAccessibleName("More practice?");
+  await expect(card).toHaveAccessibleName("Longer practice after your lessons?");
   expect(await readChangeStatus(changeId)).toBe("proposed");
 
   await card.getByRole("button", { name: "Change my plan" }).click();
 
-  await expect(card).toHaveAccessibleName("More practice from now on.");
+  await expect(card).toHaveAccessibleName("Longer practice after your lessons.");
   await expect.poll(() => readChangeStatus(changeId)).toBe("applied");
 
   await card.getByRole("button", { name: "Undo" }).click();
 
-  await expect(card).toHaveAccessibleName("More practice?");
+  await expect(card).toHaveAccessibleName("Longer practice after your lessons?");
   await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
   await expect.poll(() => readChangeStatus(changeId)).toBe("proposed");
 }
@@ -81,11 +81,16 @@ function conversationFixture({
 }
 
 test.describe("Buddy tab", () => {
-  test("deleting only the confirmed conversation opens a blank one and keeps its sibling", async ({
+  test("deleting only the confirmed conversation opens a blank one that a question and its follow-up go to, and keeps its sibling", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const scope = { goalId: user.goalId, userId: user.id };
+
+      await stubBuddy({
+        answers: [{ answer: "Disorder grows." }, { answer: "Heat flows one way." }],
+        page,
+      });
 
       const [chat] = await Promise.all([
         conversationFixture({ ...scope, question: "Which topic was difficult?" }),
@@ -129,14 +134,37 @@ test.describe("Buddy tab", () => {
       await expect(composer).toHaveValue("");
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
 
+      await composer.fill("What is entropy?");
+      await composer.press("Enter");
+
+      await expect(page.getByText("Disorder grows.")).toBeVisible();
+
+      await composer.fill("Why does it grow?");
+      await composer.press("Enter");
+
+      await expect(page.getByText("Heat flows one way.")).toBeVisible();
+
+      await expect(
+        page.getByRole("region", { name: "Conversation with Otto" }).getByText("What is entropy?"),
+      ).toBeVisible();
+
+      const threads = await prisma.lessonQuestionThread.findMany({
+        select: { questions: { select: { question: true } } },
+        where: { goalId: user.goalId, kind: "plan", userId: user.id },
+      });
+
+      expect(
+        threads.map(({ questions }) => questions.map(({ question }) => question).toSorted()),
+      ).toContainEqual(["What is entropy?", "Why does it grow?"]);
+
       await page.reload();
+
+      await expect(
+        page.getByRole("region", { name: "Conversation with Otto" }).getByText("Why does it grow?"),
+      ).toBeVisible();
 
       await expect(page.getByRole("link", { name: /What is superposition/u })).toBeVisible();
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
-
-      await menu.click();
-
-      await expect(remove).toHaveCount(0);
 
       await page.goto("/plan");
       const card = page.getByRole("region", { name: /practice/u });
@@ -369,7 +397,7 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a question that saves after the learner left for Today leaves the next new conversation blank", async ({
+  test("a question still on its way when the learner leaves for Today and comes back leaves the next new conversation blank", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -378,18 +406,23 @@ test.describe("Buddy tab", () => {
         page,
       });
 
-      const { promise: held, resolve: release } = Promise.withResolvers<null>();
       const { promise: sent, resolve: arrived } = Promise.withResolvers<null>();
+      const { promise: saved, resolve: save } = Promise.withResolvers<null>();
+      const { promise: replied, resolve: reply } = Promise.withResolvers<null>();
       let holdNext = true;
 
       await page.route("**/v1/goals/*/buddy/conversations/*/questions", async (route) => {
-        if (route.request().method() === "POST" && holdNext) {
-          holdNext = false;
-          arrived(null);
-          await held;
+        if (route.request().method() !== "POST" || !holdNext) {
+          await route.continue();
+          return;
         }
 
-        await route.continue();
+        holdNext = false;
+        arrived(null);
+        await saved;
+        const response = await route.fetch();
+        await replied;
+        await route.fulfill({ response });
       });
 
       const countConversations = () =>
@@ -402,6 +435,7 @@ test.describe("Buddy tab", () => {
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
       const tabs = page.getByRole("navigation", { name: "Learning tabs" });
+      const list = page.getByRole("complementary", { name: "Conversations" });
 
       await expectHydrated(composer);
       await composer.fill("Why is light a wave?");
@@ -412,20 +446,23 @@ test.describe("Buddy tab", () => {
 
       await expect(page).toHaveURL(/\/today$/u);
 
-      release(null);
+      save(null);
 
       await expect.poll(countConversations).toBe(1);
 
       await tabs.getByRole("link", { name: /Otto/u }).click();
 
       await expect(page).toHaveURL(/\/buddy$/u);
-      await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
+      await expect(conversation.getByText("Why is light a wave?")).toBeVisible();
 
-      await page
-        .getByRole("complementary", { name: "Conversations" })
-        .getByRole("link", { name: "New conversation" })
-        .click();
+      await list.getByRole("link", { name: "New conversation" }).click();
 
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(conversation.getByRole("article")).toHaveCount(0);
+
+      reply(null);
+
+      await expect(list.getByRole("link", { name: /^Why is light a wave\?/u })).toBeVisible();
       await expect(page).toHaveURL(/\/buddy\/new$/u);
       await expect(conversation.getByText("Why is light a wave?")).toBeHidden();
       await expect(conversation.getByRole("article")).toHaveCount(0);
@@ -435,6 +472,10 @@ test.describe("Buddy tab", () => {
 
       await expect(conversation.getByText("Through measurement.")).toBeVisible();
       await expect.poll(countConversations).toBe(2);
+
+      await list.getByRole("link", { name: /^Why is light a wave\?/u }).click();
+
+      await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
     });
   });
 
@@ -562,7 +603,7 @@ test.describe("Buddy tab", () => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
       const change = await proposeMorePractice(plan.id);
-      const question = "More practice?";
+      const question = "Longer practice after your lessons?";
 
       const asked = await stubBuddy({
         answers: [
@@ -622,7 +663,7 @@ test.describe("Buddy tab", () => {
       const release = await holdScripts(page);
       await page.goto("/buddy", { waitUntil: "domcontentloaded" });
 
-      const card = page.getByRole("region", { name: "More practice?" });
+      const card = page.getByRole("region", { name: "Longer practice after your lessons?" });
       await card.getByRole("button", { name: "Not now" }).click();
       await release();
 

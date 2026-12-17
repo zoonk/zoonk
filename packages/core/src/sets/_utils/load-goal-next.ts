@@ -15,7 +15,7 @@ import { loadReviewStop, sizeReviewStop } from "./review-stop";
 import { type ReadSetBlueprint, type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
 import { getGoalSetId } from "./set-id";
 import { loadSetTitle } from "./set-title";
-import { toStopViews } from "./stop-views";
+import { loadDatedMockStop, toStopViews } from "./stop-views";
 
 export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "number" | "phase" | "skillId"> & {
   id: string | null;
@@ -140,10 +140,37 @@ function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished
   return plan.status === "set" ? { ...plan.set, id: null, title: null } : plan.status;
 }
 
+type DatedMock = Extract<GoalNext, { status: "set" }>["datedMock"];
+
 type SetAgenda =
   | (Extract<GoalAgenda, { status: "set" }> & { shown: ShownSet })
-  | { status: "finished" }
-  | { status: "preparing" };
+  | { datedMock: DatedMock; status: "finished" }
+  | { datedMock: DatedMock; status: "preparing" };
+
+/** What's under way goes on first; otherwise the mock the learner dated comes before the rest. */
+function pickNextKey({
+  datedMock,
+  review,
+  stops,
+  nextIndex,
+}: {
+  datedMock: DatedMock;
+  nextIndex: number;
+  review: GoalStop | null;
+  stops: readonly GoalStop[];
+}): string | null {
+  const active = [...stops, ...(review ? [review] : [])].find((stop) => stop.status === "active");
+
+  if (active) {
+    return active.key;
+  }
+
+  if (datedMock) {
+    return datedMock.key;
+  }
+
+  return review?.status === "todo" ? review.key : (stops[nextIndex]?.key ?? null);
+}
 
 export async function loadSetAgenda({
   client,
@@ -156,12 +183,16 @@ export async function loadSetAgenda({
   sized,
 }: NextContext & { sized?: boolean }): Promise<SetAgenda> {
   const set = toShownSet({ facts });
+  const dated = loadDatedMockStop({ client, facts, goal, now, readBlueprint });
 
   if (typeof set === "string") {
-    return { status: set };
+    return { datedMock: await dated, status: set };
   }
 
-  const stops = await toStopViews({ client, facts, goal, now, readBlueprint, set });
+  const [stops, datedMock] = await Promise.all([
+    toStopViews({ client, facts, goal, now, readBlueprint, set }),
+    dated,
+  ]);
 
   const nextIndex = nextStopIndex(stops);
 
@@ -179,10 +210,8 @@ export async function loadSetAgenda({
   });
 
   return {
-    nextKey:
-      review?.status === "active" || review?.status === "todo"
-        ? review.key
-        : (stops[nextIndex]?.key ?? null),
+    datedMock,
+    nextKey: pickNextKey({ datedMock, nextIndex, review, stops }),
     review,
     set: {
       id: set.id ?? getGoalSetId({ goalId: goal.id, kind: set.kind, number: set.number }),
@@ -221,11 +250,12 @@ export async function completeGoalNext(
       skillId: next?.skillId ?? null,
     });
 
-    return { exam, status: "preparing", writing };
+    return { datedMock: agenda.datedMock, exam, status: "preparing", writing };
   }
 
   if (agenda.status === "finished") {
     return {
+      datedMock: agenda.datedMock,
       exam,
       offer: await getNextLevelOffer({
         goal,
@@ -237,7 +267,7 @@ export async function completeGoalNext(
     };
   }
 
-  const { nextKey, review, set, shown } = agenda;
+  const { datedMock, nextKey, review, set, shown } = agenda;
 
   const [following, title] = await Promise.all([
     loadFollowing({ client, facts, set: shown }),
@@ -245,6 +275,7 @@ export async function completeGoalNext(
   ]);
 
   return {
+    datedMock,
     exam,
     following,
     nextKey,

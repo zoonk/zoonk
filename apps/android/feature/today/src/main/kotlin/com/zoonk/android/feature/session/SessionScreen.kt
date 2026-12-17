@@ -159,7 +159,7 @@ private fun SessionStory(
         onClose = navigator::closeTask,
         navigate = navigator::open,
         goalId = goalId,
-        ending = if ((goal as? GoalNextView.OnSet)?.next != null) next else null,
+        ending = if (goal?.next != null) next else null,
         onDone = { navigator.leaveTaskFor(AppRoute.Today) },
     )
 }
@@ -193,9 +193,9 @@ private fun NextStop(
 
     when {
         read is LoadState.Loaded -> {
-            val next = read.value as? GoalNextView.OnSet
-            val named = next?.rows?.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
-            val stop = named ?: next?.next
+            val next = read.value
+            val named = next.rows.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
+            val stop = named ?: next.next
             // Only the set we opened on can predate Search. A skip's answer already says what follows.
             val source = if (day == null) app.goalStops.next[goalId] else app.today.today
             val opening = rememberSaveable(route, source) { source.revision }
@@ -207,7 +207,7 @@ private fun NextStop(
                     else -> return SessionLoading(navigator)
                 }
             }
-            if (next == null || stop == null) return ToToday(navigator)
+            if (stop == null) return ToToday(navigator)
             val here = stop.key == route.stopKey
             UpNextScreen(
                 ShownStop(

@@ -1,4 +1,5 @@
 import { type PathItem } from "../../plans/path/path-items";
+import { type PracticeAmount } from "../../plans/path/plan-state";
 import { type SetCut, isLearnItem } from "./cut-set";
 
 /** Every third set the learner studies ends with the Trickster's short fight in the practice's place. */
@@ -61,12 +62,15 @@ function findEvent({ cut, items }: { cut: SetCut; items: readonly PathItem[] }):
  * What closes a set of lessons. The first set of a goal nobody has studied closes with nothing, so
  * a new learner meets only lessons. `number` counts the goal's lesson sets from 1, and `studiedSets` the ones before
  * this one in which the learner studied a lesson: a set they skipped whole brings no fight closer.
+ * The learner's `practice` takes the practice and the short fight away (`off`) or keeps them on
+ * every second set (`less`); a phase's event always closes its set, since the goal needs it.
  */
 export function getClosingStop({
   cut,
   items,
   number,
   phaseChallengesRequired,
+  practice,
   studiedSets = number - 1,
 }: {
   cut: SetCut;
@@ -74,6 +78,7 @@ export function getClosingStop({
   number: number;
   /** False where the path's events need a plan the learner doesn't have. */
   phaseChallengesRequired: boolean;
+  practice: PracticeAmount;
   studiedSets?: number;
 }): ClosingStop | null {
   // A goal that already has studied lessons, such as one whose plan was laid out on dates before,
@@ -88,6 +93,10 @@ export function getClosingStop({
 
   if (event) {
     return { event, kind: "phaseEvent" };
+  }
+
+  if (practice === "off" || (practice === "less" && (studiedSets + 1) % 2 !== 0)) {
+    return null;
   }
 
   return { kind: (studiedSets + 1) % TRICKSTER_EVERY === 0 ? "trickster" : "practice" };

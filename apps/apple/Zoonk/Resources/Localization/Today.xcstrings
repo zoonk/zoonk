@@ -4080,7 +4080,7 @@
       }
     },
     "Skip this writing" : {
-      "comment" : "A menu item that skips a writing exercise, or an exam's written answer.",
+      "comment" : "A menu item that skips a written answer to an exam-style question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

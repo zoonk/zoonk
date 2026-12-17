@@ -1,6 +1,6 @@
 # Study set scenarios
 
-Start with an existing `pnpm dev:persona` name, flags or `--state`. Run the [scenario runner](pages.md#scenarios) against `ZOONK_NO_AI_SPEND=1 pnpm start main api`.
+Start with an existing `pnpm dev:persona` name, flags or `--state`. Run the [scenario runner](alignment.md#scenarios) against `ZOONK_NO_AI_SPEND=1 pnpm start main api`.
 
 - Maya on day 1 has a new set with Start in the bottom bar. Her `reveal` state opens Today with onboarding's first-set preview.
 - Pedro's usual history includes an earlier mistake and a lesson finished today, so today's Review is next.

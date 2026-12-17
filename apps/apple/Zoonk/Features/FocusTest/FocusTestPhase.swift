@@ -121,24 +121,24 @@ struct FocusSubmission: Codable, Equatable {
     key == Self.key(asked) && (answer != nil || answered == asked.sitting.answered)
   }
 
-  private static func read(_ key: String) -> Self? {
-    UserDefaults.standard.data(forKey: key).flatMap {
+  private static func read(_ key: String, in defaults: UserDefaults) -> Self? {
+    defaults.data(forKey: key).flatMap {
       try? JSONDecoder().decode(Self.self, from: $0)
     }
   }
 
-  static func restore(_ asked: FocusTestQuestion) -> Self? {
-    guard let saved = read(key(asked)), saved.belongs(to: asked) else { return nil }
+  static func restore(_ asked: FocusTestQuestion, in defaults: UserDefaults = .standard) -> Self? {
+    guard let saved = read(key(asked), in: defaults), saved.belongs(to: asked) else { return nil }
     return saved
   }
 
-  func keep() {
+  func keep(in defaults: UserDefaults = .standard) {
     if let data = try? JSONEncoder().encode(self) {
-      UserDefaults.standard.set(data, forKey: key)
+      defaults.set(data, forKey: key)
     }
   }
 
-  func drop() {
-    if Self.read(key) == self { UserDefaults.standard.removeObject(forKey: key) }
+  func drop(in defaults: UserDefaults = .standard) {
+    if Self.read(key, in: defaults) == self { defaults.removeObject(forKey: key) }
   }
 }

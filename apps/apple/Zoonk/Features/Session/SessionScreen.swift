@@ -46,10 +46,11 @@ struct SessionScreen: View {
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
       case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
-      case .set(let next) = view.next
+      let next = view.next.open,
+      let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next
     else { return "" }
 
-    return next.set.title ?? ""
+    return next.part(holding: stop).set.title ?? ""
   }
 }
 

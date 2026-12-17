@@ -6,7 +6,7 @@ import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-comp
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { QuestionComposer } from "./lesson-question-composer";
 import {
@@ -31,7 +31,13 @@ type TutorConversationProps = ConversationLogProps & {
   draft?: string;
   onAnswered?: () => void;
   onAsked?: () => void;
-  onConversationState?: (value: { id: string; busy: boolean; populated: boolean }) => void;
+  /** `asking` while a question of it is on its way, `busy` while that or an answer is. */
+  onConversationState?: (value: {
+    asking: boolean;
+    busy: boolean;
+    id: string;
+    populated: boolean;
+  }) => void;
   placeholder: string;
   suggestions: readonly { id: string; label: string }[];
 };
@@ -108,10 +114,16 @@ function ConversationBody({
     state.questions.some(isLessonQuestionAnswerInProgress);
 
   const populated = ready && !empty;
+  const asking = state.creating !== null;
+
+  const reportState = useEffectEvent(
+    (value: { asking: boolean; busy: boolean; id: string; populated: boolean }) =>
+      onConversationState?.(value),
+  );
 
   useEffect(() => {
-    onConversationState?.({ busy, id: conversationId, populated });
-  }, [busy, conversationId, onConversationState, populated]);
+    reportState({ asking, busy, id: conversationId, populated });
+  }, [asking, busy, conversationId, populated]);
 
   const offersSuggestions = useOffersSuggestions();
   const waiting = canAskQuestions && state.loadStatus === "idle" && state.error !== "load";
@@ -178,6 +190,7 @@ export function TutorConversation({
   conversationId,
   goalId,
   onMissionMoment,
+  onQuestionRejected,
   onQuestionSaved,
   thread,
   tutor,
@@ -186,6 +199,7 @@ export function TutorConversation({
   conversationId: string;
   goalId: string;
   onMissionMoment?: (moment: MissionMomentView) => void;
+  onQuestionRejected?: (rejected: { conversationId: string }) => void;
   onQuestionSaved?: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: LessonQuestionThreadPage | null;
   tutor: LessonTutorConfig;
@@ -198,15 +212,26 @@ export function TutorConversation({
   const context = useMemo(() => ({ conversationId, kind: "plan" as const }), [conversationId]);
   const missionMoment = useConversationMissionMoment({ conversationId, onMoment: onMissionMoment });
   const onSaved = useRef(onQuestionSaved);
+  const onRejected = useRef(onQuestionRejected);
 
   useEffect(() => {
     onSaved.current = onQuestionSaved;
-  }, [onQuestionSaved]);
+    onRejected.current = onQuestionRejected;
+  }, [onQuestionRejected, onQuestionSaved]);
 
   const reportSaved = useCallback<NonNullable<LessonQuestionHost["onQuestionSaved"]>>(
     ({ context: asked, question }) => {
       if (asked.kind === "plan") {
         onSaved.current?.({ conversationId: asked.conversationId, question });
+      }
+    },
+    [],
+  );
+
+  const reportRejected = useCallback<NonNullable<LessonQuestionHost["onQuestionRejected"]>>(
+    ({ context: asked }) => {
+      if (asked.kind === "plan") {
+        onRejected.current?.({ conversationId: asked.conversationId });
       }
     },
     [],
@@ -219,11 +244,12 @@ export function TutorConversation({
       initialThread: thread,
       lessonStepIds: [],
       onMissionMoment: missionMoment.receive,
+      onQuestionRejected: reportRejected,
       onQuestionSaved: reportSaved,
       page: true,
       preload: false,
     }),
-    [context, missionMoment.receive, reportSaved, thread, tutor.canAsk],
+    [context, missionMoment.receive, reportRejected, reportSaved, thread, tutor.canAsk],
   );
 
   return (

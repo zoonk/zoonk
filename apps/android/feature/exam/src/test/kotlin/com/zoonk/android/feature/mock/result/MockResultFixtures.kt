@@ -92,7 +92,7 @@ internal const val MISSED =
 
 private const val ESSAY_WRITING =
     """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":null,
-    "taskKey":"essay","title":"Cities and transport","unit":"answer","criteria":[{"id":"c1","name":"Argument","points":null},
+    "taskKey":"essay","title":"Cities and transport","criteria":[{"id":"c1","name":"Argument","points":null},
     {"id":"c2","name":"Cohesion","points":null}]}"""
 
 internal fun pendingEssay(

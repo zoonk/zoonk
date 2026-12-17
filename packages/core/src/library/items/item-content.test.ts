@@ -71,7 +71,6 @@ describe(parseItemContent, () => {
       points: 9.5,
       taskKey: "p4-short",
       title: "External audit",
-      unit: "answer",
     };
 
     const item = parseItemContent({

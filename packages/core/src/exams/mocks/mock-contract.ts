@@ -305,6 +305,8 @@ export type MockOptionView = MockShape & {
   sections?: z.infer<typeof mockOptionSectionsSchema>;
   covers: string[] | null;
   estimatedMinutes: number;
+  /** Absent before the learner sat it. */
+  lastPercent?: number;
   minutes: number;
   leftOut: MockLeftOut[];
   objectiveOnly: boolean;

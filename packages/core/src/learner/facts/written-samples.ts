@@ -15,10 +15,8 @@ const samplePrompt = writtenAnswerSchema.shape.writing.pick({
   part: true,
   points: true,
   rowKinds: true,
-  taskBasis: true,
   taskKey: true,
   title: true,
-  unit: true,
 });
 
 const feedback = {
@@ -63,9 +61,7 @@ type SampleRow = {
   studySessionId: string | null;
 };
 
-type SampleScope =
-  | { goalId: string }
-  | { examBlueprintId: string | null; firstDraft: true; wholeAnswers?: boolean };
+type SampleScope = { goalId: string } | { examBlueprintId: string | null; firstDraft: true };
 
 export async function loadWrittenSamples({
   scope,
@@ -83,8 +79,7 @@ export async function loadWrittenSamples({
       OR (a.mock_exam_id IS NULL AND session.goal_id = ${scope.goalId}::uuid AND session.user_id = a.user_id)
     )`
       : sql`AND a.answer ->> 'examBlueprintId' IS NOT DISTINCT FROM ${scope.examBlueprintId}::uuid::text
-      AND a.answer #>> '{conditions,version}' = 'firstDraft'
-      ${scope.wholeAnswers ? sql`AND a.answer #>> '{writing,unit}' = 'answer'` : sql``}`;
+      AND a.answer #>> '{conditions,version}' = 'firstDraft'`;
 
   const attempts = await tx.$queryRaw<SampleRow[]>(sql`
     SELECT a.id, a.answer ->> 'itemId' AS "itemId", a.answered_at AS "answeredAt", a.local_date AS "localDate",

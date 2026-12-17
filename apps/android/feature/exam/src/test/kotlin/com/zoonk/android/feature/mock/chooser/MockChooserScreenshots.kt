@@ -190,16 +190,47 @@ class MockChooserScreenshots {
     @Config(qualifiers = "w1280dp-h900dp-land-night-xhdpi")
     fun expandedDark() = capture("chooser-expanded-dark", dark = true)
 
+    /** A picked mock with a result: its tile ringed, its size over Start. */
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun phonePicked() = capture("chooser-phone-picked") { pick("Mathematics") }
+
     @Test
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
     fun phoneTwoTests() = capture("chooser-phone-two-tests", options = TWO_TESTS)
 
     @Test
-    @Config(qualifiers = "w390dp-h844dp-xxhdpi")
+    @Config(qualifiers = "w390dp-h1400dp-xxhdpi")
+    fun phoneTwoTestsPicked() = capture("chooser-phone-two-tests-picked", options = TWO_TESTS) { pick("Public ethics") }
+
+    @Test
+    @Config(qualifiers = "w390dp-h1400dp-night-xxhdpi")
+    fun phoneTwoTestsPickedDark() =
+        capture("chooser-phone-two-tests-picked-dark", dark = true, options = TWO_TESTS) { pick("Public ethics") }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w390dp-h1400dp-xxhdpi")
+    fun phoneTwoTestsPickedInPortuguese() = capture("chooser-phone-two-tests-picked-pt", options = TWO_TESTS) { pick("Public ethics") }
+
+    @Test
+    @Config(qualifiers = "w390dp-h2800dp-xhdpi")
     fun phoneTwoTestsAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        capture("chooser-phone-two-tests-font200", options = TWO_TESTS)
+        capture("chooser-phone-two-tests-font200", options = TWO_TESTS) { pick("Public ethics") }
     }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1400dp-xhdpi")
+    fun mediumTwoTests() = capture("chooser-medium-two-tests", options = TWO_TESTS) { pick("Public ethics") }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun expandedTwoTestsPicked() = capture("chooser-expanded-two-tests-picked", options = TWO_TESTS) { pick("Public ethics") }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-night-xhdpi")
+    fun expandedTwoTestsPickedDark() =
+        capture("chooser-expanded-two-tests-picked-dark", dark = true, options = TWO_TESTS) { pick("Public ethics") }
 
     @Test
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
@@ -239,7 +270,9 @@ class MockChooserScreenshots {
         }
     }
 
-    private fun pickWrittenTest() = compose.onNodeWithText("Written test").tapForRender()
+    private fun pickWrittenTest() = pick("Written test")
+
+    private fun pick(name: String) = compose.onNodeWithText(name).tapForRender()
 
     private fun startLocked() {
         compose.onNodeWithText(appString(R.string.mock_chooser_day, 1)).tapForRender()
@@ -310,9 +343,9 @@ class MockChooserScreenshots {
             "areaColors":{"Public administration":"business"},
             "examName":"CGU",
             "options":[
-             {"area":null,"areas":["Public administration"],"covers":null,"day":null,"estimatedMinutes":300,"kind":"objective","leftOut":[],
-              "minutes":300,"objectiveOnly":true,"questions":170,"written":[],
-              "sections":[{"kind":"objective","minutes":300,"name":"Objective test","questions":170,"session":"Morning"}]},
+             {"area":null,"areas":["Public administration"],"covers":null,"day":null,"estimatedMinutes":300,"kind":"objective","lastPercent":56,
+              "leftOut":[],"minutes":300,"objectiveOnly":true,"questions":170,"written":[],
+              "sections":[{"kind":"objective","minutes":300,"name":"Objective tests (P1, P2 and P3)","questions":170,"session":"Morning"}]},
              {"area":null,"areas":[],"covers":null,"day":null,"estimatedMinutes":210,"kind":"written","leftOut":[],"minutes":210,
               "objectiveOnly":false,"questions":0,"written":["Written test"],"pacing":"official",
               "sections":[{"kind":"written","minutes":210,"name":"Written test","questions":2,"session":"Afternoon",
@@ -324,8 +357,20 @@ class MockChooserScreenshots {
                 "tasks":[{"count":1,"description":"An essay"},{"count":1,"description":"A summary"}]}]},
              {"area":null,"areas":["Public administration"],"covers":null,"day":null,"estimatedMinutes":150,"kind":"half",
               "leftOut":[{"name":"Written test","part":"writtenInFull"}],"minutes":150,"objectiveOnly":true,"questions":85,"written":[],
-              "sections":[{"kind":"objective","minutes":150,"name":"Objective test","questions":85,"session":"Morning"}]}]
+              "sections":[{"kind":"objective","minutes":150,"name":"Objective test","questions":85,"session":"Morning"}]},
+             ${subject("Political science", 70)},${subject("Brazilian society", 50)},${subject("Public ethics", 40)},
+             ${subject("Public administration")},${subject("Governance and risk", 75)},${subject("Transparency and ombudsman")},
+             ${subject("Public law", 88)},${subject("Evidence and AI")},${subject("Government auditing", 63)}],
+            "lastMock":{"blockId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a03","correct":4,"examQuestions":170,"finishedAt":"2026-12-15T15:00:00Z",
+             "measure":4,"number":2,"purpose":"practice","scoring":"raw","shape":{"area":"Public ethics","day":null,"kind":"area"},"total":10}
             """.trimIndent()
+
+        fun subject(
+            name: String,
+            lastPercent: Int? = null,
+        ) = """{"area":"$name","areas":["$name"],"covers":null,"day":null,"estimatedMinutes":16,"kind":"area",""" +
+            lastPercent?.let { """"lastPercent":$it,""" }.orEmpty() +
+            """"leftOut":[],"minutes":18,"objectiveOnly":true,"questions":10,"written":[]}"""
 
         private const val NEEDS_CHOICE = """"availability":{"status":"needsChoice","choiceGroups":["Specialty"]},"""
 
@@ -338,15 +383,15 @@ class MockChooserScreenshots {
             """
             "areaColors":{"Human Sciences":"history","Languages":"languages","Mathematics":"math","Natural Sciences":"health"},
             "examName":"ENEM",
-            "options":[{"area":null,"day":1,"kind":"full","areas":["Languages","Human Sciences"],"covers":null,"estimatedMinutes":330,"leftOut":[],
-              "minutes":330,"objectiveOnly":false,"questions":90,"written":["Essay"]},
+            "options":[{"area":null,"day":1,"kind":"full","areas":["Languages","Human Sciences"],"covers":null,"estimatedMinutes":330,"lastPercent":62,
+              "leftOut":[],"minutes":330,"objectiveOnly":false,"questions":90,"written":["Essay"]},
              {"area":null,"day":1,"kind":"half","areas":["Languages"],"covers":null,"estimatedMinutes":140,"leftOut":[],
               "minutes":165,"objectiveOnly":true,"questions":45,"written":[]},
              {"area":null,"day":2,"kind":"full","areas":["Mathematics","Natural Sciences"],"covers":null,"estimatedMinutes":280,"leftOut":[],
               "minutes":300,"objectiveOnly":false,"questions":90,"written":[]},
-             {"area":"Mathematics","day":null,"kind":"area","areas":["Mathematics"],"covers":null,"estimatedMinutes":120,
+             {"area":"Mathematics","day":null,"kind":"area","areas":["Mathematics"],"covers":null,"estimatedMinutes":120,"lastPercent":48,
               "leftOut":[{"name":null,"part":"numeric"}],"minutes":135,"objectiveOnly":false,"questions":45,"written":[]},
-             {"area":"Languages","day":null,"kind":"area","areas":["Languages"],"covers":null,"estimatedMinutes":110,"leftOut":[],
+             {"area":"Languages","day":null,"kind":"area","areas":["Languages"],"covers":null,"estimatedMinutes":110,"lastPercent":100,"leftOut":[],
               "minutes":135,"objectiveOnly":false,"questions":45,"written":[]}],
             "lastMock":{"blockId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a03","correct":52,"examQuestions":180,"finishedAt":"2026-10-20T15:00:00Z",
              "measure":52,"number":2,"purpose":"practice","scoring":"raw","shape":{"area":null,"day":1,"kind":"full"},"total":90},

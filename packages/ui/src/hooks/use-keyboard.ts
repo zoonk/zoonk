@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { bindHeldEnter } from "../lib/held-microphone";
 import {
   SHORTCUTS,
   type ShortcutName,
@@ -236,6 +237,12 @@ export function useEnterClick<Target extends HTMLElement>({
     },
     { enabled },
   );
+
+  // Until React answers Enter here, the head script holds the key as a press (`HELD_PRESS_SCRIPT`).
+  useLayoutEffect(() => {
+    const control = ref.current;
+    return control ? bindHeldEnter(control) : undefined;
+  }, []);
 
   return ref;
 }

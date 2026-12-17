@@ -26,6 +26,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionDescription
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.api.models.ExamChoice
 
 /**
@@ -157,7 +158,7 @@ fun ExamOptionChecks(
 
                     else -> {
                         val label = labelOf(option.name)
-                        Choice(option.name, if (pick == null) label else "$label · $fillsAll")
+                        Choice(option.name, if (pick == null) label else factsLine(label, fillsAll))
                     }
                 }
             },

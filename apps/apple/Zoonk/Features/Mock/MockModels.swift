@@ -712,6 +712,8 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var day: Int?
   var estimatedMinutes: Int
   var kind: MockShape.Kind
+  /// How the learner last did on it, 0 to 100; absent before they sat it.
+  var lastPercent: Int?
   var leftOut: [MockLeftOut]
   var minutes: Int
   var pacing: MockView.Pacing?

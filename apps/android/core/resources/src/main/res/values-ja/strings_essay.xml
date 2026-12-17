@@ -26,7 +26,6 @@
   "essay_depends_on_choice": "9f6946b9bbd081df0a8c028182160330ff082bb3d3b98004ec5fd20635233cbc",
   "essay_errors": "146cac22d674fdb717dcb6f154660e5f66605129dc9f58c05696c8721feb5557",
   "essay_estimated_score": "1ed0850d416158ef65a9cf0c0181950dafb5ed7fd40131f19c319e2b95fb0107",
-  "essay_exercise_failed": "8da1da66ccbd42f2c159c6c3cdccd04430d87ce0499daa07fdf433345845e8bb",
   "essay_finish_failed": "82e3b0a691a1b9ecde44d72aec31d7e90ef93f998e30fe641bde9db9fb1a77e1",
   "essay_first_draft": "3077892bb5f9527d2f7f7ca6e9e6ac8a052d76511865428067e6178610e2038a",
   "essay_for_example": "9fc4bdd101b4885d7b209e25c0c631d7b6e1ed13decd6f4db634fb7ce9eb24a0",
@@ -83,9 +82,9 @@
   "essay_score_of": "79530b00db15f7250b5bb81110f86c844ef6a608205c1f4ec270806692bc3804",
   "essay_see_comments": "fb08822e3f1e67e39f418fc3a1a92f4fc1ab708c1f65986cfe15356cf2b3b890",
   "essay_send_failed": "e6406ecced7651cd6def31119ec707a7043218df392e65c3d1df93b4be0fed38",
-  "essay_short_exercise": "d3a293e64adae57861caadb790fb4cc9e1dfd2e9e723bc341dcf51a364cf7b3a",
   "essay_short_text": "7910b4d873682eb655657fb9d714678196aecf2a43b3e3ad1f1c4d096ada8a59",
   "essay_short_title": "4350de2e1cefaebae58df240e4092aaa269babe40ef5d0eca5cc3150e45fb4cc",
+  "essay_sign_up_detail": "4592ba8809368f2f0d904ffea15f884bc264f7eed39da6bbb286b457cfee66fd",
   "essay_skip_rewrite": "539fbb845e730a567ade28dcaa5547e89893dfa7847abfc9fa782829f88e1c53",
   "essay_skipped": "5afc454df2dfef9f300908219c115ac9f9fa8c53e654bb75c9c31d0e9467ecf5",
   "essay_start_about_time": "d27e3975b1a67a316bc87e9ef817703f6da9f7578b2e9eeb7f6282915ba0120d",
@@ -105,8 +104,6 @@
   "essay_write_question_number": "93c2136446428c11930e70ec3dbf01d1f96d283c7bee1a0ab0fe373fd4321c21",
   "essay_write_the_question": "41b0de0af8e4c166a0c8597cce7a4c0880003f4ee595418a1d15b6e4256687cb",
   "essay_write_tomorrow": "c548e8f02b2b091bf17b2391f7d711fa12873710ad201949d0aaa713d81ca715",
-  "essay_writing_exercise": "82207c7b1133ad7f002d2a5c76824adfab10ca8fa4e3b607bb682cb3f46ab864",
-  "essay_writing_exercise_detail": "01a720230452529dfd1b8d311c1f7a90ecdaa3c9293d4654a0ecee3b6812b1d4",
   "essay_writing_practice": "8fde6c04e1bf094eba1bd275a86138c49b6d55a4e12f9bf4c2c9ef83058b6124",
   "essay_writing_question": "192d1cca5b2f134ccaa1878d53b1125159f0ff2b2154a043b19216f8b3ccf972",
   "essay_writing_question_detail": "7876e56152c70fca9d4b60a9e8d72ec113b977eed97e5a687d9f48bc6ae31127",
@@ -126,8 +123,6 @@
 -->
 <resources>
     <string name="essay_writing_practice">文章を書く練習</string>
-    <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
-    <string name="essay_short_exercise">短い記述練習</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">%1$d行問題を書く</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
@@ -216,10 +211,8 @@
     <string name="essay_grading_slow">まだ採点しています。いつもより時間がかかっています。</string>
     <string name="essay_writing_question">問題を作成しています…</string>
     <string name="essay_writing_question_detail">試験に出る問題に似た新しい問題です。準備ができると、ここに表示されます。</string>
-    <string name="essay_writing_exercise">練習問題を作成しています…</string>
-    <string name="essay_writing_exercise_detail">今学んだ内容の短い練習問題です。準備ができると、ここに表示されます。</string>
-    <string name="essay_exercise_failed">練習問題を作成できませんでした</string>
     <string name="essay_question_failed">問題を作成できませんでした</string>
+    <string name="essay_sign_up_detail">利用すると、問題を作成し、書いた内容を採点します。</string>
     <string name="essay_nothing_lost">内容はすべて残っています。少し待ってから、もう一度試してください。</string>
     <string name="essay_try_again">もう一度試す</string>
     <string name="essay_removed">この問題は、もう試験に出ません</string>

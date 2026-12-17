@@ -588,7 +588,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   }
 
   func testAFailedPlaceOutlivesThePlayerAndReplaysBeforeTheNextStart() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let lesson = try markedLesson()
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
@@ -965,8 +965,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testTheNextAnswerShowsItsVerdictBeforeItWaitsToSaveBehindADispute() async throws {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     let store = try checksPlayer(
-      steps: ["spoken", "check"], spoken: ["spoken"], defaults: try temporaryDefaults(),
-      transport: transport)
+      steps: ["spoken", "check"], spoken: ["spoken"], transport: transport)
     await store.load()
     store.act()
     let held = HeldDispute()
@@ -1294,7 +1293,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   /// The first screen's miss reached the server but its reply didn't; the second screen's miss and
   /// its retry never did.
   func testKeptAnswersGoOutBeforeTheRunAndPlaceTheLearnerWithIt() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     let kept = HeldLessonAnswers(
       learnerId: "lesson-loading-test-user", lessonId: "lesson", defaults: defaults)
     let someoneElses = HeldLessonAnswers(
@@ -1345,7 +1344,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   /// The retry waits behind the miss to be sent, but not to be kept.
   func testAMissAndItsRetryAreBothKeptOnTheDeviceWhileSavesFail() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     let kept = HeldLessonAnswers(
       learnerId: "lesson-loading-test-user", lessonId: "lesson", defaults: defaults)
     let transport = HeldAnswersTransport(runAnswers: "[]")
@@ -1364,7 +1363,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   }
 
   func testAnAnswerThatFailedToSaveIsKeptUntilFinishingSendsIt() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     let kept = HeldLessonAnswers(
       learnerId: "lesson-loading-test-user", lessonId: "lesson", defaults: defaults)
     let transport = HeldAnswersTransport(runAnswers: "[]")
@@ -1415,7 +1414,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
       unknown: ["future"])
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
     let store = player(
-      cache: cache, content: content, transport: transport, defaults: try temporaryDefaults())
+      cache: cache, content: content, transport: transport)
     await store.load()
 
     XCTAssertEqual(store.screen, .playing)
@@ -1494,7 +1493,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testAFinishThatFailedTriesAgainWhenTheLearnerComesBack() async throws {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     let store = try checksPlayer(
-      steps: ["one"], defaults: try temporaryDefaults(), transport: transport)
+      steps: ["one"], transport: transport)
     await store.load()
     await transport.failChecks(on: ["one"])
 
@@ -1520,7 +1519,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testFinishingWaitsForEveryHeldAnswer() async throws {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     let store = try checksPlayer(
-      steps: ["one", "two"], defaults: try temporaryDefaults(), transport: transport)
+      steps: ["one", "two"], transport: transport)
     await store.load()
     await transport.holdChecks()
 
@@ -1551,7 +1550,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   /// Two windows play the same lesson: the other one's miss couldn't be saved, and this one
   /// finishes.
   func testFinishingSendsAnotherWindowsHeldAnswersInTheOrderTheyWereGiven() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     let kept = HeldLessonAnswers(
       learnerId: "lesson-loading-test-user", lessonId: "lesson", defaults: defaults)
     let transport = HeldAnswersTransport(runAnswers: "[]")
@@ -1582,7 +1581,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   /// The server saves a spoken answer as it grades it.
   func testASpokenAnswerSendsTheHeldAnswersAgain() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     HeldLessonAnswers(learnerId: "lesson-loading-test-user", lessonId: "lesson", defaults: defaults)
       .keep(heldAnswer("one", attemptId: "held", isCorrect: true))
     let transport = HeldAnswersTransport(runAnswers: "[]")
@@ -1608,7 +1607,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   }
 
   func testAnAnswerSavedWhileAHeldAnswerIsSendingSendsItAgainWhenThatSendFails() async throws {
-    let defaults = try temporaryDefaults()
+    let defaults = ownDefaults()
     HeldLessonAnswers(learnerId: "lesson-loading-test-user", lessonId: "lesson", defaults: defaults)
       .keep(heldAnswer("one", attemptId: "held", isCorrect: true))
     let transport = HeldAnswersTransport(runAnswers: "[]")
@@ -1675,13 +1674,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     }
   }
 
-  private func temporaryDefaults(name: String = #function) throws -> UserDefaults {
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
-    defaults.removePersistentDomain(forName: name)
-    addTeardownBlock { defaults.removePersistentDomain(forName: name) }
-    return defaults
-  }
-
   private func heldAnswer(_ stepId: String, attemptId: String, isCorrect: Bool) -> HeldAnswer {
     HeldAnswer(
       stepId: stepId, answer: .check(optionId: isCorrect ? "right" : "wrong"),
@@ -1692,7 +1684,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
   }
 
   private func checksPlayer(
-    steps: [String] = ["one", "two", "three"], spoken: Set<String> = [], defaults: UserDefaults,
+    steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
+    defaults: UserDefaults? = nil,
     transport: HeldAnswersTransport, guestRuns: [String: String] = [:]
   ) throws -> LessonPlayerStore {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
@@ -1710,7 +1703,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let lesson = try checkLesson(["speak", "check"], spoken: ["speak"])
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
-    nonisolated(unsafe) let defaults = UserDefaults(suiteName: UUID().uuidString)!
+    nonisolated(unsafe) let defaults = ownDefaults()
     let choices = LessonTodayChoices(
       today: { "today" }, read: { defaults.string(forKey: $0.rawValue) },
       write: { defaults.set($1, forKey: $0.rawValue) })
@@ -1736,7 +1729,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func player(
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
-    defaults: UserDefaults = .standard, activated: Bool = true, firstAnswer: String? = nil,
+    defaults: UserDefaults? = nil, activated: Bool = true, firstAnswer: String? = nil,
     choices: LessonTodayChoices = LessonTodayChoices(
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
@@ -1754,7 +1747,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
       cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
-      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults,
+      lessonResource: content, choices: choices, canRecord: canRecord,
+      defaults: defaults ?? ownDefaults(),
       opensStop: opensStop, opensElsewhere: opensElsewhere)
   }
 }

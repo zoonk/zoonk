@@ -51,7 +51,6 @@ import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenPractice
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
-import com.zoonk.api.models.WrittenPracticeSubjectsInnerAnswersInner
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
 
@@ -112,9 +111,6 @@ internal fun LazyListScope.subjectWritten(
                             }
                             Text(
                                 factsLine(
-                                    stringResource(R.string.essay_short_exercise).takeIf {
-                                        answer.unit == WrittenPracticeSubjectsInnerAnswersInner.Unit.DRILL
-                                    },
                                     when {
                                         estimated != null && lines != null -> {
                                             pluralStringResource(

@@ -6,18 +6,15 @@ import { ESSAY_GRADE_COST_MICROS } from "../../entitlements/limits";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { addDays, toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { type WritingPrompt, writtenAnswerSchema } from "./writing-contract";
+import { writtenAnswerSchema } from "./writing-contract";
 
 const DAILY_EXTRA_WRITES = 6;
 
 export class InvalidWritingRewriteError extends Error {
   override name = "InvalidWritingRewriteError";
 
-  readonly unit: WritingPrompt["unit"];
-
-  constructor(unit: WritingPrompt["unit"]) {
+  constructor() {
     super("Rewriting requires the block's latest saved answer.");
-    this.unit = unit;
   }
 }
 
@@ -158,7 +155,7 @@ function blockAdmission({
         answered.data.conditions.admissionId !== writing.admissionId ||
         itemId !== payload.itemIds[0]
       ) {
-        throw new InvalidWritingRewriteError(writing.unit);
+        throw new InvalidWritingRewriteError();
       }
     },
     currentId: writing.admissionId,

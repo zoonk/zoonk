@@ -1,5 +1,6 @@
 import "server-only";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { isReviewOff } from "../../plans/path/study-choices";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalNext, type GoalStop, getReviewKey } from "../set-contract";
 import { buildDailyReview, findDailyReview } from "./daily-review";
@@ -163,8 +164,9 @@ export async function loadReviewStop({
   }
 
   // The Review follows the day's first finished lesson: a long task has no lesson to follow, and a
-  // goal nobody has studied yet has nothing of its own to go back to.
-  if (longTask || !studied) {
+  // goal nobody has studied yet has nothing of its own to go back to. A learner who turned it off
+  // gets none until they bring it back, while one they already started stays theirs to finish.
+  if (longTask || !studied || isReviewOff({ settings: facts.settings, today: facts.today })) {
     return null;
   }
 

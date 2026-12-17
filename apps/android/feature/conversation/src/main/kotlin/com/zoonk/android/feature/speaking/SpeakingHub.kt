@@ -53,11 +53,9 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
@@ -66,14 +64,12 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.CallHistory
-import com.zoonk.api.models.CallTime
 import com.zoonk.api.models.PastCall
 import com.zoonk.api.models.UnitCall
 import com.zoonk.api.models.UnitCalls
@@ -195,7 +191,7 @@ internal fun SpeakingHub(
                 item("title") {
                     Column(Modifier.pageItem(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         PageTitleRow(stringResource(R.string.navigation_speaking))
-                        TimeLeft(calls, open, showPause = tasks.none { it.key == expandedTask.value })
+                        CallStatus(calls, open, showPause = tasks.none { it.key == expandedTask.value })
                         if (!calls.call.paused && calls.call.limit == null) SectionHeader(stringResource(R.string.speaking_now))
                     }
                 }
@@ -271,30 +267,12 @@ internal fun SpeakingHub(
 }
 
 @Composable
-private fun TimeLeft(
+private fun CallStatus(
     calls: UnitCalls,
     open: (AppRoute) -> Unit,
     showPause: Boolean,
 ) {
-    val time = calls.time
     val limit = calls.call.offeredLimit()
-    if (time != null) {
-        val period = if (time.period == CallTime.Period.DAY) R.string.speaking_left_today else R.string.speaking_left_month
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val text = stringResource(period, formatDuration(time.seconds, currentLocale(), wholeMinutes = true))
-            Readout(text, style = MaterialTheme.typography.displaySmall)
-            Meter(time.seconds.toFloat() / time.limit, contentDescription = text)
-            if (limit == null && time.seconds > 0 && time.seconds < time.limit) {
-                time.resetsAt?.let {
-                    val date = it.toJavaInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-                    Text(
-                        stringResource(R.string.limit_readout_on, formatDate(date, currentLocale(), DateStyle.DayMonth)),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
-    }
     if (calls.call.paused) {
         if (showPause) CallsPaused()
     } else if (limit != null && !limitLifted(limit)) {
@@ -315,7 +293,6 @@ private fun UnitRow(
         ListRow(
             headline = { Text(unit.title) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
-            highlighted = current,
             leading = { MarkIcon(R.drawable.ic_call) },
             supporting = if (who.isEmpty()) null else ({ Text(who.factsLine()) }),
             meta =

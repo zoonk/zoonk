@@ -28,6 +28,7 @@ import {
 } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
 import { writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
@@ -171,7 +172,7 @@ describe("language conversations", () => {
 
   afterEach(cleanupTestCalls);
 
-  it("lists only reached units, with the remaining free time, before any call exists", async () => {
+  it("lists only reached units before any call exists, and no calls once the day's time is used", async () => {
     const { arriving, goal, plan, renting, user } = await languageGoalFixture();
     mockSession(user.id);
     const getCalls = () => listUnitCalls({ goalId: goal.id });
@@ -180,11 +181,7 @@ describe("language conversations", () => {
     expect(writes).toBe(0);
 
     expect(result).toMatchObject({
-      calls: {
-        current: { chapterId: arriving.id },
-        earlier: [],
-        time: { period: "day", seconds: 120 },
-      },
+      calls: { call: { limit: null }, current: { chapterId: arriving.id }, earlier: [] },
     });
 
     await prisma.planItem.updateMany({
@@ -209,7 +206,6 @@ describe("language conversations", () => {
         call: { limit: { period: "day" }, minutes: [] },
         current: { chapterId: renting.id, character: RENTING_SCENARIO.character.name },
         earlier: [{ chapterId: arriving.id }],
-        time: { seconds: 0 },
       },
     });
 
@@ -557,8 +553,16 @@ describe("language conversations", () => {
         1,
       );
 
-      await expect(listUnitCalls({ goalId: goal.id })).resolves.toMatchObject({
-        calls: { time: { seconds: tier === "free" ? 120 : 1200 } },
+      const totals = await loadUsageTotals({
+        client: prisma,
+        includeReservations: true,
+        now: new Date(),
+        userId: user.id,
+      });
+
+      expect(getUsageCounts(totals, "conversation")).toMatchObject({
+        secondsLast30Days: 0,
+        secondsToday: 0,
       });
     },
   );

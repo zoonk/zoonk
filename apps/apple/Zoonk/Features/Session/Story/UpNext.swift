@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Up next's line: the set's stops, the one shown large and how it stands. The day's review joins
-/// them only as that stop. Each screen gives it its own room.
+/// Up next's line: the set's stops, the one shown large and how it stands. The day's review and a
+/// dated mock join them only as that stop. Each screen gives it its own room.
 struct UpNextLine: View {
   let next: NextSet
   /// Nil for what comes next.
@@ -11,14 +11,16 @@ struct UpNextLine: View {
 
   var body: some View {
     let key = stopKey ?? next.nextKey
-    let stops = next.review?.stop.key == key ? next.stops : next.set.stops
+    let dated = next.datedMock.flatMap { $0.stop.key == key ? $0.stop : nil }
+    let stops =
+      (dated.map { [$0] } ?? []) + (next.review?.stop.key == key ? next.setStops : next.set.stops)
     let stop = stops.first { $0.key == key }
     let kind = stop?.learnKind.name
     let counted = next.set.stops.filter { $0.status != .skipped }
 
     StopsLine(
       stops: stops.map(\.lineStop), next: stops.firstIndex { $0.key == key }, state: state,
-      runsOn: next.following != nil,
+      runsOn: next.goesOn,
       label: Text(
         "\(counted.count(where: \.isOver)) of \(counted.count) done",
         tableName: "Session",

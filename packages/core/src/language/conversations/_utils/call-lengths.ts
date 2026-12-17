@@ -47,7 +47,7 @@ export function toPracticeCallLengths({
   tier,
 }: {
   availableAt?: Date | null;
-  left: CallTimeLeft | null;
+  left: Pick<CallTimeLeft, "period" | "seconds"> | null;
   tier: EntitlementTier;
 }): PracticeCallLengths {
   if (tier === "guest") {

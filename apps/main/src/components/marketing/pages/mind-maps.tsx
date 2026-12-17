@@ -19,13 +19,6 @@ import { MapPicture, Plate, Said, Scene, Stem } from "../site-pieces";
 
 const MAP_UNITS = 1024;
 
-const SIDES: Record<MapNote, MarginNote["side"]> = {
-  compare: "right",
-  drawing: "right",
-  numbered: "left",
-  summary: "left",
-};
-
 /** The four notes on a map, each joined to its spot. */
 async function getMapNotes(id: ExampleMindMapId): Promise<MarginNote[]> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
@@ -40,7 +33,7 @@ async function getMapNotes(id: ExampleMindMapId): Promise<MarginNote[]> {
 
   return MAP_NOTES.map((note) => ({
     at: spots[note].y / MAP_UNITS,
-    side: SIDES[note],
+    side: spots[note].x < MAP_UNITS / 2 ? "left" : "right",
     text: texts[note],
     x: spots[note].x / MAP_UNITS,
   }));

@@ -31,6 +31,7 @@ import {
 import { PlanExam } from "./plan-exam";
 import { PlanLanguage } from "./plan-language";
 import { PlanLanguageFocus } from "./plan-language-focus";
+import { PlanPractice } from "./plan-practice";
 import { PlanReadingScript } from "./plan-reading-script";
 import { PlanTools } from "./plan-tools";
 
@@ -61,6 +62,7 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
           <PlanAudienceChoice {...audience} />
         </RequestScope>
       </div>
+      <PlanPractice />
       <RequestScope name="practice">
         <PlanActivities />
       </RequestScope>
