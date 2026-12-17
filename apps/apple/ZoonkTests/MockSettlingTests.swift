@@ -109,11 +109,12 @@ final class MockSettlingTests: XCTestCase {
     let (run, window) = try await showResult(transport)
 
     try await activate("Continue", in: window)
+    // SwiftUI can draw the bar's answers a pass before a new step's list fills its rows.
     try await waitForTestCondition("The offer didn't wait unpressable: \(spoken(in: window))") {
-      self.waitsUnpressable("Skip them", in: window)
+      self.spoken(in: window).contains("Your preparation")
+        && self.waitsUnpressable("Skip them", in: window)
         && self.waitsUnpressable("Keep them", in: window)
     }
-    XCTAssertTrue(spoken(in: window).contains("Your preparation"))
     XCTAssertFalse(spoken(in: window).contains("Continue"), "A Continue stood in for the offer")
 
     await run.follow()
