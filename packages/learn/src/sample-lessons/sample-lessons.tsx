@@ -1,15 +1,9 @@
 "use client";
 
 import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
-import { BusyIcon } from "@zoonk/ui/components/button";
+import { RowPlay } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookOpenIcon,
-  GraduationCapIcon,
-  LanguagesIcon,
-  type LucideIcon,
-  PlayIcon,
-} from "lucide-react";
+import { BookOpenIcon, GraduationCapIcon, LanguagesIcon, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, createContext, use, useId } from "react";
 import {
@@ -79,14 +73,6 @@ function RowFace({ course, kind, lesson }: SampleLesson) {
       </ListRowContent>
       <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>
     </>
-  );
-}
-
-function RowPlay() {
-  return (
-    <BusyIcon className="size-4 shrink-0 self-center">
-      <PlayIcon aria-hidden="true" className="size-full" />
-    </BusyIcon>
   );
 }
 
