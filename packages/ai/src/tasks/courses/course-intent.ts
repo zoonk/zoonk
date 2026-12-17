@@ -1,68 +1,30 @@
 import "server-only";
-import { Output, generateText } from "ai";
-import { z } from "zod";
+import { classify } from "../../evaluate/classify";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import systemPrompt from "./course-intent.prompt.md";
 
 /**
- * On the stored current-prompt runs (read 8 Nov 2026), Luna got 174 of 175 labels at $0.0519/1k
- * and Flash Lite 169 of 169 at $0.7172/1k, both near 1.6 s p50. Luna's one miss asks to clarify
- * "michelin recipes", a harmless extra step.
+ * Production reads only `unsafe`. On 188 cases × 3 runs (17 Dec 2026), Jev 1.16.0 and Luna, which
+ * wrote the label before, both caught all 36 unsafe goals and flagged no safe one; Jev got 553 of
+ * 564 labels to Luna's 559 (its misses ask to clarify "go concurrent" or "échecs", or take "qatif"
+ * as a subject) at $0.0590 per 1k against $0.1108 and a p50 of 0.31 s against 1.41 s. Luna asked
+ * through the decision adapter also caught all 36, at $0.1982 and 0.99 s. Gemini Decision 2 refused
+ * 3 unsafe goals (Google's prohibited-use filter) and Decider V1.3 missed 3.
  */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
+const EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
+const FALLBACK_EVALUATION_MODEL = "openai/gpt-6-luna";
 
-const courseIntentSchema = z.enum(["unsafe", "exam", "question", "learn", "ambiguous"]);
+export type CourseIntent = "unsafe" | "exam" | "question" | "learn" | "ambiguous";
 
-const schema = z.object({ intent: courseIntentSchema });
-
-export type CourseIntent = z.infer<typeof courseIntentSchema>;
-export type CourseIntentSchema = z.infer<typeof schema>;
+export type CourseIntentSchema = { intent: CourseIntent };
 
 export type CourseIntentParams = {
   prompt: string;
   model?: string;
   useFallback?: boolean;
-  reasoning?: Reasoning;
-  serviceTier?: ServiceTier;
   analytics?: AiGenerationContext;
 };
 
-export async function classifyCourseIntent({
-  analytics,
-  model = defaultModel,
-  prompt,
-  reasoning,
-  serviceTier,
-  useFallback = true,
-}: CourseIntentParams) {
-  const userPrompt = `
-    USER_INPUT: ${prompt}
-  `;
-
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    systemPrompt,
-    task: "course-intent",
-  });
-
-  return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };
-}
-
-/** So the eval can compare evaluation models with the generation model on the same labels. */
 export const courseIntentClassifier = {
   instructions: systemPrompt,
   labels: {
@@ -75,3 +37,30 @@ export const courseIntentClassifier = {
   } satisfies Record<CourseIntent, string>,
   toInput: ({ prompt }: { prompt: string }) => ({ USER_INPUT: prompt }),
 };
+
+export async function classifyCourseIntent({
+  analytics,
+  model = EVALUATION_MODEL,
+  prompt,
+  useFallback = true,
+}: CourseIntentParams) {
+  const result = await classify({
+    analytics,
+    fallbackModel: useFallback ? FALLBACK_EVALUATION_MODEL : undefined,
+    input: courseIntentClassifier.toInput({ prompt }),
+    instructions: courseIntentClassifier.instructions,
+    labels: courseIntentClassifier.labels,
+    model,
+    task: "course-intent",
+  });
+
+  const data: CourseIntentSchema = { intent: result.choice };
+
+  return {
+    data,
+    ...(result.probabilities && { probabilities: result.probabilities }),
+    systemPrompt,
+    usage: result.usage,
+    userPrompt: result.state,
+  };
+}

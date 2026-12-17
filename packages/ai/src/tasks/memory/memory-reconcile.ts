@@ -12,9 +12,11 @@ import { type MemoryFactText, formatMemoryFact, formatMemoryFactList } from "./m
 import instructions from "./memory-reconcile.prompt.md";
 
 /**
- * On 30 cases (8 Nov 2026), Jev and Mammoth matched every action (EN 16/16, PT 14/14), at $0.0416
- * and $0.0743 per 1k; Decider V1.2 kept an old fact beside the one replacing it.
+ * On 31 cases × 3 runs (17 Dec 2026), Jev 1.16.0 matched all 93 actions at $0.0206 per 1k; Jev,
+ * Mammoth and Gemini Decision 2 each got 90, all three times replacing a fact that "graduated" should
+ * sit beside, at $0.0416, $0.0738 and $0.0721. Decider V1.2 had kept an old fact beside the one replacing it (8 Nov 2026).
  */
+const EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
 const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";
 
 export type MemoryReconcileInput = {
@@ -56,6 +58,7 @@ export async function reconcileMemoryFact(
     input: memoryReconcileClassifier.toInput(input),
     instructions: memoryReconcileClassifier.instructions,
     labels: memoryReconcileClassifier.getLabels(input),
+    model: EVALUATION_MODEL,
     task: "memory-reconcile",
   });
 
