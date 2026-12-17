@@ -64,7 +64,6 @@ function toPlanLessons(items: readonly PathItem[]) {
 async function loadQuestions({
   everySkill = false,
   closesBlock = false,
-  excludeItemIds = new Set(),
   facts,
   goal,
   now,
@@ -74,7 +73,6 @@ async function loadQuestions({
 }: PracticeInput & {
   closesBlock?: boolean;
   everySkill?: boolean;
-  excludeItemIds?: ReadonlySet<string>;
   questions: number;
   skillIds: readonly string[];
 }) {
@@ -89,7 +87,7 @@ async function loadQuestions({
     difficultyBias: facts.settings.difficultyBias,
     everySkill,
     examBlueprintId: goal.examBlueprintId,
-    excludeItemIds,
+    excludeItemIds: new Set(),
     field: getGoalField(goal.details),
     includeUnstudied: true,
     listeningSkillIds,
@@ -105,30 +103,12 @@ async function loadQuestions({
   return { items, listeningSkillIds, picks, structure };
 }
 
-/** A day's record takes one answer per question outside lessons, so a later block that day can't ask these again. */
-async function loadAnsweredToday({
-  facts,
-  goal,
-}: Pick<PracticeInput, "facts" | "goal">): Promise<Set<string>> {
-  const answers = await prisma.attempt.findMany({
-    distinct: ["itemId"],
-    select: { itemId: true },
-    where: {
-      fromLesson: false,
-      itemId: { not: null },
-      studySession: { goalId: goal.id, localDate: facts.today, userId: goal.userId },
-      userId: goal.userId,
-    },
-  });
-
-  return new Set(answers.flatMap(({ itemId }) => itemId ?? []));
-}
-
 /**
  * A block's practice: about six questions on what the block taught (ten with more practice), opening with one capsule of a
  * skill due for review when one is due. Questions not answered in the last day come first, and the
- * lessons' own, answered minutes ago, fill the room left. It holds ten questions at most, every
- * group whole, and is kept as built once its stop starts. Null when the skills have no question.
+ * ones answered longest ago, the lessons' own or an earlier practice's that day, fill the room left:
+ * it counts only its own answers. It holds ten questions at most, every group whole, and is kept as
+ * built once its stop starts. Null when the skills have no question.
  */
 export async function buildBlockPractice({
   facts,
@@ -139,7 +119,6 @@ export async function buildBlockPractice({
 }: PracticeInput & { skillIds: readonly string[] }): Promise<PracticeBlock | null> {
   const { items, listeningSkillIds, picks, structure } = await loadQuestions({
     closesBlock: true,
-    excludeItemIds: await loadAnsweredToday({ facts, goal }),
     facts,
     goal,
     now,
@@ -182,6 +161,7 @@ export async function buildBlockPractice({
       capsules,
       itemIds: items.map((item) => item.itemId),
       netScored: isNetScored(structure),
+      ownsAnswers: true,
       skillIds: [...new Set(items.map((item) => item.skillId))],
       ...getPracticeLabels({ items, topics: getPlanTopics({ goal, graph: facts.graph }) }),
     }),

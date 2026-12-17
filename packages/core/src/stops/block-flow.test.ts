@@ -311,6 +311,81 @@ describe("a block's closing practice", () => {
     expect(read.detail.questions.length).toBeGreaterThan(0);
   });
 
+  it("asks again what an earlier practice that day answered when its skill has nothing else", async () => {
+    setClock();
+    const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
+    const { goal, items, lessons, skills } = fixture;
+    const shared = pick(skills, 0).id;
+
+    await prisma.item.deleteMany({
+      where: { skillId: { in: skills.flatMap(({ id }) => (id === shared ? [] : [id])) } },
+    });
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: pick(lessons, 3).id, skillId: shared }),
+      ...Array.from({ length: 5 }, () =>
+        itemFixture({ content: choiceItemContent(), skillId: shared }),
+      ),
+    ]);
+
+    await studyFirstBlock(fixture);
+
+    const first = await startedStop({ goalId: goal.id, stopKey: practiceKey(fixture) });
+
+    if (first.opening.kind !== "session" || !first.opening.blockId) {
+      throw new Error("Expected the first practice to open on the session screen");
+    }
+
+    const { itemIds: answered } = await playBlock({
+      blockId: first.opening.blockId,
+      right: false,
+      sessionId: first.opening.sessionId,
+    });
+
+    const second = pick(
+      items.filter(({ kind }) => kind === "practice"),
+      1,
+    );
+
+    await settleItems({
+      ids: items.flatMap(({ id, kind, position }) =>
+        kind === "lesson" && position < second.position ? [id] : [],
+      ),
+    });
+
+    const { nextKey } = await readNext(goal.id);
+
+    expect(nextKey).toBe(`practice:lesson:${pick(lessons, 3).id}`);
+
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
+
+    if (opening.kind !== "session" || !opening.blockId) {
+      throw new Error("Expected the second practice to open on the session screen");
+    }
+
+    const read = await getStudyBlock({ blockId: opening.blockId, sessionId: opening.sessionId });
+
+    if (read.status !== "ready") {
+      throw new Error("Expected the second practice to open on the session screen");
+    }
+
+    expect(read.detail.block.answered).toBe(0);
+
+    expect(read.detail.questions.map(({ itemId }) => itemId).toSorted()).toStrictEqual(
+      answered.toSorted(),
+    );
+
+    await playBlock({ blockId: opening.blockId, sessionId: opening.sessionId });
+
+    const answers = await prisma.attempt.findMany({
+      select: { isCorrect: true },
+      where: { fromLesson: false, itemId: { in: answered }, studySessionId: opening.sessionId },
+    });
+
+    expect(answers.filter(({ isCorrect }) => isCorrect)).toHaveLength(answered.length);
+    expect(answers.filter(({ isCorrect }) => !isCorrect)).toHaveLength(answered.length);
+  });
+
   it("has its questions written when there are too few, and stays due until there are some", async () => {
     setClock();
     const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
