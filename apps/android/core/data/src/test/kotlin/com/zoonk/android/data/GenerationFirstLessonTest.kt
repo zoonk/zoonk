@@ -36,4 +36,15 @@ class GenerationFirstLessonTest {
         assertEquals(false, live.withRead(read, "old", "new")?.stopped)
         assertEquals(true, live.withRead(read, "new", "new")?.stopped)
     }
+
+    @Test fun onlyTheGoalsOpeningIsOfferedAndTheRunsReadinessCountsOnlyForIt() {
+        val beginner = GenerationFirstLesson(UUID.randomUUID().toString(), "Hello and thank you", ready = true)
+        // A higher level since the run began left the goal no opening: the run's beginner lesson isn't lesson 1.
+        assertEquals(null, beginner.withRead(null))
+        // Or another one: that one is lesson 1, ready only when the read says so.
+        val other = UUID.randomUUID()
+        val shown = beginner.withRead(OnboardingFirstLesson(other, 5, OnboardingFirstLesson.Status.WRITING, "Ordering a coffee"))
+        assertEquals(other.toString(), shown?.id)
+        assertEquals(false, shown?.ready)
+    }
 }

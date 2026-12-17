@@ -178,6 +178,12 @@ fun GoalSetupScreen(
     val run by vm.follower.run.collectAsStateWithLifecycle()
     val first = run.firstLesson.withRead(state.value?.firstLesson, state.value?.generationId, run.id)
     val view = (state as? LoadState.Loaded)?.value
+    // The run names a lesson the goal's read doesn't offer: read the goal's opening again before offering any.
+    val streamed = run.firstLesson
+    val readOpening = view?.firstLesson?.id?.toString()
+    LaunchedEffect(streamed?.id, streamed?.ready, readOpening, view != null) {
+        if (view != null && streamed != null && streamed.id != readOpening) store.onboarding(vm.goalId, vm.tailor).refresh()
+    }
     val step = vm.flow.current
     rememberPoll(
         active =

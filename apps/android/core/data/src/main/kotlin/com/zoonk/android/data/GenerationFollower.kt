@@ -338,12 +338,16 @@ private suspend fun <T> runCatchingApi(read: suspend () -> T): T? =
         null
     }
 
+/**
+ * Lesson 1 is the goal's opening as the server read it: an answer since the run began (a higher level) can have replaced it
+ * or left none, so the run's own lesson counts only while its id is the goal's, and then only for whether it's ready.
+ */
 fun GenerationFirstLesson?.withRead(
     read: com.zoonk.api.models.OnboardingFirstLesson?,
     readGenerationId: String? = null,
     runId: String? = null,
 ): GenerationFirstLesson? {
-    if (read == null) return this
+    if (read == null) return null
     val saved =
         GenerationFirstLesson(
             read.id.toString(),
@@ -354,8 +358,7 @@ fun GenerationFirstLesson?.withRead(
                 read.status.value == "done",
             stopped = read.status.value == "stopped" && (runId == null || runId == readGenerationId),
         )
-    if (this == null) return saved
-    if (read.id.toString() != id) return this
+    if (this == null || read.id.toString() != id) return saved
     if (saved.done || saved.ready) return saved
     if (done || ready) return this
     return saved

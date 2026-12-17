@@ -21,6 +21,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -39,6 +40,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.EXAM_GOAL_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
@@ -60,7 +62,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -507,5 +511,82 @@ class GoalSetupFlowTest {
         }
         rule.waitUntil(5_000) { api.answers.size == 1 }
         rule.waitUntil(5_000) { moved.value == null }
+    }
+
+    @Test
+    fun aLevelThatLeavesTheGoalWithoutItsOpeningNoLongerOffersTheRunsBeginnerLesson() {
+        val beginner = "06ceb0ed-8312-897a-8da2-b9139f6c96e1"
+        // The read saw it being written; the run says when it's ready.
+        val writing = """{"id":"$beginner","minutes":4,"status":"writing","title":"Hello and thank you"}"""
+        var current = setupView(listOf("level", "plan"), kind = "language", planReady = false, firstLesson = writing)
+        api.setup = { current }
+        api.generationId = { "run-1" }
+        api.events =
+            flow {
+                emit(
+                    GenerationEvent(
+                        lessonId = beginner,
+                        lessonTitle = "Hello and thank you",
+                        lessonMinutes = 4,
+                        status = "started",
+                        step = "writeFirstLesson",
+                    ),
+                )
+                emit(GenerationEvent(lessonId = beginner, status = "completed", step = "firstLessonReady"))
+                awaitCancellation()
+            }
+        // "I know it well" leaves no opening at that level: the beginner lesson the run wrote isn't lesson 1 any more.
+        api.reply = { _, _ ->
+            current = setupView(listOf("reason", "plan"), kind = "language", planReady = false)
+            current
+        }
+        show()
+
+        rule.waitUntil(
+            5_000,
+        ) { rule.onAllNodesWithText(appString(R.string.onboarding_start_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(appString(R.string.wait_answer_first)).performClick()
+        rule.mainClock.advanceTimeBy(1_000)
+        // Compose stamps the injected touches on its own clock. Bring Android uptime to the same instant.
+        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
+        rule.onNodeWithText(appString(R.string.onboarding_level_advanced)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.waitUntil(5_000) { api.answers.size == 1 }
+        rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
+
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertDoesNotExist()
+        rule.onNodeWithText("Hello and thank you").assertDoesNotExist()
+    }
+
+    @Test
+    fun aLessonTheRunNamesBeforeTheReadHasItIsOfferedOnceTheGoalIsReadAgain() {
+        val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
+        var reads = 0
+        api.setup = {
+            reads++
+            val ready = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}"""
+            setupView(listOf("level", "plan"), planReady = false, firstLesson = if (reads == 1) "null" else ready)
+        }
+        api.generationId = { "run-1" }
+        api.events =
+            flow {
+                emit(
+                    GenerationEvent(
+                        lessonId = lesson,
+                        lessonTitle = "The empire divides",
+                        lessonMinutes = 3,
+                        status = "started",
+                        step = "writeFirstLesson",
+                    ),
+                )
+                emit(GenerationEvent(lessonId = lesson, status = "completed", step = "firstLessonReady"))
+                awaitCancellation()
+            }
+        show()
+
+        rule.waitUntil(
+            5_000,
+        ) { rule.onAllNodesWithText(appString(R.string.onboarding_start_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("The empire divides").assertExists()
     }
 }
