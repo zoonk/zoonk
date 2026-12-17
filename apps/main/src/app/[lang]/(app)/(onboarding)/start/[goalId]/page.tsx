@@ -131,13 +131,13 @@ async function StepsContent({ params, searchParams }: Props) {
 
   const { onboarding } = result;
 
-  // A plan is revealed once: afterwards its goal lives on Today.
-  if (onboarding.planRevealed && !tailor) {
-    redirect({ href: "/today", locale: lang });
-  }
-
   // A planner failure must not block the earlier answers.
   const opensOnPlan = (onboarding.steps[0] ?? "plan") === "plan";
+
+  // A plan is revealed once: with nothing left to ask, its goal lives on Today.
+  if (onboarding.planRevealed && opensOnPlan && !tailor) {
+    redirect({ href: "/today", locale: lang });
+  }
 
   const [initialPlan, sampleLessons] = await Promise.all([
     opensOnPlan ? readRevealedPlan(goalId) : null,
