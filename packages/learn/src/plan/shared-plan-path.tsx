@@ -68,7 +68,7 @@ function SharedStageItem({
           <PathStageRowContent
             stage={{
               lessonsDone: 0,
-              lessonsTotal: stage.lessons,
+              lessonsTotal: showLessonCounts ? stage.lessons : undefined,
               number: stage.number,
               state: "upcoming",
             }}
