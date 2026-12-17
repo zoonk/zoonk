@@ -893,7 +893,8 @@ private struct LessonGuestEndingView: View {
         }
 
         VStack(alignment: .leading, spacing: 6) {
-          HStack(alignment: .firstTextBaseline) {
+          // Two faces never share a baseline: as on main, they're level by their middles.
+          HStack(alignment: .center) {
             Text(fit.chapterTitle)
               .typeStyle(.meta.weight(.medium))
             Spacer()
