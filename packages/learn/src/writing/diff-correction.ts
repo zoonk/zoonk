@@ -1,4 +1,4 @@
-import { alignAnswerWords } from "@zoonk/core/player/contracts/arrange-words-answers";
+import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "../_components/answer-diff-parts";
 
 const PUNCTUATION = /^[\p{P}\p{S}]$/u;
