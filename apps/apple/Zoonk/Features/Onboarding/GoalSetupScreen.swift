@@ -445,7 +445,8 @@ private struct GoalSteps: View {
     .navigationDestination(isPresented: $showsLessons) {
       SetupLessonsPage(
         wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.goal.displayName,
-        goalID: view.goal.id, startLesson: startLesson)
+        goalID: view.goal.id, startLesson: startLesson
+      )
       // As on main, the lessons are a view of the same setup page: its "⋯" stays.
       .taskOptions(isShown: flow.leavingFrom != .finishLater, label: moreLabel) {
         moreActions
@@ -528,7 +529,9 @@ private struct GoalSteps: View {
     // Asked from the page on screen: the lessons page covers this one while it's open.
     .modifier(
       StartOverConfirmation(
-        isPresented: showsLessons ? .constant(false) : $confirmingStartOver, confirm: confirmStartOver))
+        isPresented: showsLessons ? .constant(false) : $confirmingStartOver,
+        confirm: confirmStartOver)
+    )
     .onDisappear {
       startingOver.leave()
       flow.cancelLeaving()
