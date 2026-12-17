@@ -105,7 +105,7 @@ struct GenerationWait: Equatable, Sendable {
 
   /// What the onboarding read says of lesson 1 outranks the stream, which replays its old steps after
   /// a reconnect: for the lesson the read names, either side calling it ready makes it ready, and
-  /// the read calling it done makes it done. `confirmsFirstLesson` reads again when they differ.
+  /// the read calling it done makes it done. `FirstLessonPoll` reads again when they differ.
   func firstLesson(read: FirstLesson?, readGenerationID: String? = nil, generationID: String? = nil)
     -> FirstLesson?
   {
@@ -1140,39 +1140,70 @@ enum GenerationClock {
   }
 }
 
-extension View {
-  /// The run names lesson 1 as it picks it, but an answer can clear or replace the goal's opening
-  /// since: each time the run says something of a lesson the read doesn't name, the goal is read
-  /// again, and until it names that lesson it's never offered.
-  func confirmsFirstLesson(_ run: FollowedRun, read: GoalOnboarding, tailor: Bool = false)
-    -> some View
-  {
-    modifier(ConfirmsFirstLesson(run: run, read: read, tailor: tailor))
-  }
-}
-
-private struct ConfirmsFirstLesson: ViewModifier {
+/// Main's `useFirstLesson`: lesson 1 is the goal's read, and the run says what changed since for that
+/// lesson. A lesson the run names that the read doesn't is read again, once for each thing the run
+/// says of it; once the run is over, the goal is read until lesson 1 is ready. Reads that keep
+/// failing show the wait as a lost connection, whose Reconnect reads again without starting the run
+/// over.
+struct FirstLessonPoll<Content: View>: View {
   let run: FollowedRun
   let read: GoalOnboarding
-  let tailor: Bool
+  var tailor = false
+  @ViewBuilder let content: (FollowedRun) -> Content
 
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var round = 0
+  @State private var stoppedRound: Int?
+  @State private var readFor: String?
 
-  private struct Unnamed: Equatable {
-    let id: String
-    let isReady: Bool
-    let readID: String?
+  private struct Poll: Equatable {
+    let round: Int
+    let unread: String?
+    let waits: Bool
   }
 
-  func body(content: Content) -> some View {
-    let readID = read.firstLesson?.value1.id
-    let unnamed = run.wait.firstLesson.flatMap { lesson in
-      lesson.id == readID ? nil : Unnamed(id: lesson.id, isReady: lesson.isReady, readID: readID)
+  var body: some View {
+    let unread = run.wait.firstLesson.flatMap { lesson in
+      lesson.id == read.firstLesson?.value1.id ? nil : "\(lesson.id):\(lesson.isReady)"
     }
+    let waits = (run.ended || run.isStopped) && Self.isWriting(firstLesson(read))
+    let poll =
+      scenePhase == .active && stoppedRound != round
+        && ((unread != nil && unread != readFor) || waits)
+      ? Poll(round: round, unread: unread, waits: waits) : nil
 
-    content.task(id: unnamed) {
-      guard unnamed != nil else { return }
-      await onboarding.onboarding(goalID: read.goal.id, tailor: tailor).refresh()
-    }
+    content(stoppedRound == round ? lost : run)
+      .task(id: poll) {
+        guard let poll else { return }
+
+        let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
+          !poll.waits || !Self.isWriting(firstLesson($0))
+        }
+
+        guard !Task.isCancelled else { return }
+
+        readFor = poll.unread
+        if !followed {
+          stoppedRound = poll.round
+        }
+      }
+  }
+
+  private var lost: FollowedRun {
+    FollowedRun(
+      id: run.id, ended: run.ended, wait: run.wait, failure: .connection, isRestarting: false,
+      retry: { round += 1 })
+  }
+
+  private func firstLesson(_ read: GoalOnboarding?) -> GenerationWait.FirstLesson? {
+    run.wait.firstLesson(
+      read: read?.firstLesson.map { GenerationWait.FirstLesson($0.value1) },
+      readGenerationID: read?.generationId, generationID: run.id)
+  }
+
+  /// Missing or still being written.
+  private static func isWriting(_ lesson: GenerationWait.FirstLesson?) -> Bool {
+    lesson.map { FirstLessonStatus($0) == .writing } ?? true
   }
 }

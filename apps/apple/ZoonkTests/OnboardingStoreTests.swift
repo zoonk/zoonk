@@ -49,6 +49,30 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(uploads.value, 0)
   }
 
+  func testLessonOnesReadsThatKeepFailingStopTheWaitUntilReconnect() async {
+    let session = SessionStore.preview(account: .onboardingStoreTest)
+    let server = UnreachableReads()
+    let store = OnboardingStore(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      cache: AppCache(session: session), session: session)
+
+    // The old poll counted no failure, so a lost connection kept the wait writing forever.
+    let followed = await store.followFirstLesson(goalID: "goal", every: .milliseconds(1)) { _ in
+      false
+    }
+    let reads = await server.reads
+    XCTAssertFalse(followed, "Three failed reads in a row show a lost connection")
+    XCTAssertEqual(reads, 3)
+
+    // Reconnect reads again, and starts nothing else.
+    _ = await store.followFirstLesson(goalID: "goal", every: .milliseconds(1)) { _ in false }
+    let afterReconnect = await server.reads
+    let others = await server.others
+    XCTAssertEqual(afterReconnect, 6)
+    XCTAssertEqual(others, [])
+  }
+
   func testAnUploadKeepsOnlyTheFileExtensionSoItsPathIsASCII() {
     XCTAssertEqual(OnboardingStore.uploadExtension("한국사 프린트.PDF"), ".pdf")
     XCTAssertEqual(OnboardingStore.uploadExtension("  Résumé final.docx  "), ".docx")
@@ -790,3 +814,21 @@ extension CurrentAccount {
 /// The client reads dates with fractional seconds, as the API writes them.
 private let createdGoal =
   #"{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00.000Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"}"#
+
+/// Every onboarding read fails as a lost connection does.
+private actor UnreachableReads: ClientTransport {
+  private(set) var reads = 0
+  private(set) var others: [String] = []
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    if operationID == "getOnboarding" {
+      reads += 1
+    } else {
+      others.append(operationID)
+    }
+
+    throw URLError(.notConnectedToInternet)
+  }
+}

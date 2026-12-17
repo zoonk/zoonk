@@ -760,28 +760,27 @@ private struct TriedInWaitLead: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var openedAt = Date.now
+  @State private var round = 0
+  @State private var stoppedRound: Int?
 
   var body: some View {
     let setup = onboarding.onboarding(goalID: goalID)
+    let lesson = setup.value?.firstLesson.map { GenerationWait.FirstLesson($0.value1) }
+    let waits = setup.value != nil && lesson.map { FirstLessonStatus($0) == .writing } ?? true
 
     VStack(alignment: .leading, spacing: 12) {
       if let view = setup.value {
         Chip(Text(verbatim: view.goal.displayName))
 
-        let lesson = view.firstLesson.map { GenerationWait.FirstLesson($0.value1) }
-
         WaitPanel {
           if let lesson, FirstLessonStatus(lesson) == .ready {
             ReadyStrip(title: Text(verbatim: lesson.title), facts: lesson.minutes, arrives: true)
+          } else if stoppedRound == round {
+            StoppedStrip(failure: .connection) { round += 1 }
           } else {
             let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
 
-            WaitStrip(
-              label: Text(
-                "Writing lesson 1", tableName: "Onboarding",
-                comment: "The strip over a wait while the learner's first lesson is written"),
-              seconds: seconds
-            ) {
+            WaitStrip(label: label(lesson), seconds: seconds) {
               WaitEstimate.share(since: openedAt, seconds: seconds, at: $0)
             }
           }
@@ -790,11 +789,29 @@ private struct TriedInWaitLead: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .loads(setup, refreshable: false)
-    .task(id: setup.value?.firstLesson?.value1.status == .writing) {
-      if setup.value?.firstLesson?.value1.status == .writing {
-        await onboarding.followFirstLesson(goalID: goalID)
+    // The goal names lesson 1: it's read until that lesson is ready, as setup's own wait does.
+    .task(id: waits && stoppedRound != round ? round : nil) {
+      guard waits, stoppedRound != round else { return }
+      let polled = round
+
+      let followed = await onboarding.followFirstLesson(goalID: goalID) {
+        $0?.firstLesson.map { $0.value1.status != .writing } ?? false
+      }
+
+      if !followed, !Task.isCancelled {
+        stoppedRound = polled
       }
     }
+  }
+
+  private func label(_ lesson: GenerationWait.FirstLesson?) -> Text {
+    lesson == nil
+      ? Text(
+        "Getting lesson 1 ready", tableName: "Onboarding",
+        comment: "The strip over a wait while the learner's first lesson is prepared")
+      : Text(
+        "Writing lesson 1", tableName: "Onboarding",
+        comment: "The strip over a wait while the learner's first lesson is written")
   }
 }
 
