@@ -57,20 +57,16 @@ export async function lockStudyBlockClocks({
 }
 
 /** Pausing preserves answers and accrued focus time. */
-export async function pauseOtherStudyBlocks({
-  blockId,
-  lockedIds,
+async function pauseStudyBlocks({
+  ids,
   now,
   tx,
 }: {
-  blockId: string;
-  lockedIds: readonly string[];
+  ids: readonly string[];
   now: Date;
   tx: TransactionClient;
 }): Promise<void> {
-  const blocks = await tx.studySessionBlock.findMany({
-    where: { id: { in: lockedIds.filter((id) => id !== blockId) } },
-  });
+  const blocks = await tx.studySessionBlock.findMany({ where: { id: { in: [...ids] } } });
 
   await Promise.all(
     blocks.map((block) =>
@@ -85,6 +81,44 @@ export async function pauseOtherStudyBlocks({
       }),
     ),
   );
+}
+
+export function pauseOtherStudyBlocks({
+  blockId,
+  lockedIds,
+  now,
+  tx,
+}: {
+  blockId: string;
+  lockedIds: readonly string[];
+  now: Date;
+  tx: TransactionClient;
+}): Promise<void> {
+  return pauseStudyBlocks({ ids: lockedIds.filter((id) => id !== blockId), now, tx });
+}
+
+/** Caller holds the progress lock; a run leaving its session stops the block clocks it ran there. */
+export async function pauseRunBlockClocks({
+  now,
+  runId,
+  tx,
+  userId,
+}: {
+  now: Date;
+  runId: string;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<void> {
+  const held = await tx.$queryRaw<{ id: string }[]>`
+    SELECT block.id FROM study_session_blocks AS block
+    JOIN study_sessions AS session ON session.id = block.session_id
+    WHERE session.user_id = ${userId}::uuid
+      AND block.status = 'active'
+      AND block.payload #>> '{timing,clock,runId}' = ${runId}
+    ORDER BY block.id FOR UPDATE OF block
+  `;
+
+  await pauseStudyBlocks({ ids: held.map((block) => block.id), now, tx });
 }
 
 export function getCreditedBlockSeconds({
