@@ -10,7 +10,6 @@ import { WRITING_CHARACTERS_PER_LINE, WRITING_MAX_CHARACTERS_PER_LINE } from "./
 const taskKey = z.string().min(1);
 const lines = z.int().positive().nullable();
 const points = z.number().positive().nullable();
-export const writingUnitSchema = z.enum(["drill", "answer"]);
 
 const writingTaskPosition = {
   distinctLines: z
@@ -47,7 +46,6 @@ const writingBasisSchema = z.object({
   points,
   taskKey,
   title: z.string().min(1),
-  unit: writingUnitSchema,
 });
 
 const promptFields = writingBasisSchema.extend({
@@ -109,7 +107,6 @@ export const writtenItemSchema = writingBasisSchema.extend({
   part: z.string().min(1).optional(),
   /** The subject its question is on, so the next prompt of the task can take another. */
   subject: z.string().optional(),
-  taskBasis: z.string().optional(),
 });
 
 export const writingDraftSchema = z
@@ -134,11 +131,7 @@ export const writingStartInputSchema = z
 export const writingStartSchema = z
   .discriminatedUnion("status", [
     z.object({ admissionId: uuidSchema(), status: z.literal("ready") }),
-    z.object({
-      runId: z.string(),
-      status: z.literal("writing"),
-      unit: writingUnitSchema.optional(),
-    }),
+    z.object({ runId: z.string(), status: z.literal("writing") }),
     z.object({
       returnsOn: z.iso.date(),
       status: z.literal("limitReached"),
@@ -152,12 +145,10 @@ export const writingStartSchema = z
           points,
           taskKey,
           total: writingTaskPosition.total.optional(),
-          unit: writingUnitSchema,
           writingTask: writingTaskSchema.optional(),
         })
         .optional()
         .describe("The writing task and its estimated practice time in minutes"),
-      unit: writingUnitSchema.optional(),
     }),
   ])
   .meta({ id: "WritingStart" });
@@ -173,7 +164,6 @@ export const writingBlockSchema = z.object({
   admissionId: uuidSchema().nullable(),
   draft: writingDraftSchema.omit({ admissionId: true }).nullable(),
   taskKey,
-  unit: writingUnitSchema,
 });
 
 export const writingAvailabilitySchema = z

@@ -13369,12 +13369,6 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "답변이 글자 수 제한보다 {count}자 많아요. 저장하고 채점하려면 줄여 주세요."
 
-#. A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.
-#: src/writing/writing-header.ts
-msgctxt "k2IfPK"
-msgid "Short writing exercise"
-msgstr "짧은 글쓰기 연습"
-
 #. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
 #: src/writing/writing-header.ts
 msgctxt "Ys6nu8"
@@ -13394,7 +13388,6 @@ msgid "Write the question"
 msgstr "문제 쓰기"
 
 #: src/writing/writing-header.ts
-#: src/writing/writing-start.tsx
 msgctxt "Jo0iJd"
 msgid "Writing practice"
 msgstr "쓰기 연습"
@@ -13608,21 +13601,6 @@ msgid "This question is no longer on your exam"
 msgstr "이 문제는 더 이상 시험에 나오지 않아요"
 
 #: src/writing/writing-start.tsx
-msgctxt "9ScfUD"
-msgid "A short exercise on what you just learned. It opens here when it’s ready."
-msgstr "방금 배운 내용을 짧게 연습해요. 준비되면 여기에 표시돼요."
-
-#: src/writing/writing-start.tsx
-msgctxt "P2iN4r"
-msgid "We couldn’t write your exercise"
-msgstr "연습 문제를 만들지 못했어요"
-
-#: src/writing/writing-start.tsx
-msgctxt "CzL4pW"
-msgid "Writing your exercise…"
-msgstr "연습 문제를 만들고 있어요…"
-
-#: src/writing/writing-start.tsx
 msgctxt "B2rCCp"
 msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "시험에 나오는 문제와 비슷한 새 문제예요. 준비되면 여기에 표시돼요."
@@ -13636,11 +13614,6 @@ msgstr "문제를 만들지 못했어요"
 msgctxt "xj8ORz"
 msgid "Writing your question…"
 msgstr "문제를 만들고 있어요…"
-
-#: src/writing/writing-start.tsx
-msgctxt "lECQ5R"
-msgid "With one, we write your exercise and grade what you write."
-msgstr "계정이 있으면 연습 문제를 만들고, 작성한 답변을 채점해요."
 
 #: src/writing/writing-start.tsx
 msgctxt "KyaG5d"

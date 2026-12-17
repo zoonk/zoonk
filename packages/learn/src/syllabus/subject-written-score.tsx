@@ -21,7 +21,6 @@ import {
 import { StepRow, StepRows } from "../_components/step-card";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate } from "../_utils/iso-date";
-import { useWritingTaskTitle } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStanding } from "./subject-written-standing";
 import { type SyllabusSubject } from "./syllabus-types";
@@ -205,7 +204,6 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const lineFact = useLineFact();
-  const writingTitle = useWritingTaskTitle();
   const versions = useAnswerVersions()(answer);
 
   return (
@@ -233,7 +231,6 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
           <ListRowDescription>
             <FactSegments
               facts={[
-                answer.unit === "drill" && writingTitle({ title: null, unit: "drill" }),
                 lineFact(answer),
                 answer.versions > 1 &&
                   t("{count, plural, one {# version} other {# versions}}", {

@@ -6,7 +6,6 @@ import {
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
-import { getWritingTaskBasis } from "../../exams/essays/_utils/writing-task-basis";
 import { type WritingPrompt, writtenItemSchema } from "../../exams/essays/writing-contract";
 import { getWrittenPartMinimum } from "../../exams/scoring/written-points";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
@@ -20,8 +19,6 @@ import { createSkill } from "../skills/create-skill";
 import { requireWritingPromptSpend } from "./_utils/writing-prompt-spend";
 import { type WritingSupplyInput, loadWritingSupply, readWritingPool } from "./writing-prompt-pool";
 
-const DRILL_WORD_FLOOR = 5;
-const DRILL_LINES = 5;
 const WHOLE_ANSWER_WORD_FLOOR = 30;
 const SHORT_ANSWER_WORD_FLOOR = 10;
 const MINIMUM_WORDS_PER_LINE = 3;
@@ -49,11 +46,6 @@ function getAnswerWordFloor({
 }
 
 type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "paper" | "subjects">;
-
-/** A drill on a lined sheet keeps the length the model gave it, within the task's own limit. */
-function getDrillLines(drillLines: number | null, taskLines: number | null): number | null {
-  return taskLines === null ? null : Math.min(drillLines ?? DRILL_LINES, taskLines);
-}
 
 function stepAwards(points: number, steps: readonly string[]) {
   const last = steps.length - 1;
@@ -102,11 +94,7 @@ export function promptContent({
   skills: { id: string; name: string }[];
   task: Task;
 }) {
-  const drill = input.unit === "drill";
-
-  const grading = drill
-    ? { criteria: [], language: null, rounding: null, zeroing: [] }
-    : task.grading;
+  const { grading } = task;
 
   const criteria =
     grading.criteria.length > 0
@@ -118,7 +106,6 @@ export function promptContent({
 
   if (
     assessedSkillIds.some((id) => !skills.some((skill) => skill.id === id)) ||
-    (drill && (assessedSkillIds.length !== 1 || assessedSkillIds[0] !== input.skillId)) ||
     data.aspects.some(({ criterionId }) => !criterionIds.has(criterionId)) ||
     criterionIds.size !== criteria.length
   ) {
@@ -131,21 +118,17 @@ export function promptContent({
     criteria,
     grading,
     keySource: "practiceKey",
-    lines: drill ? getDrillLines(data.lines, task.lines) : task.lines,
-    minimumWords: drill
-      ? DRILL_WORD_FLOOR
-      : getAnswerWordFloor({
-          classTest: !task.minutes && task.key === "class-short-answer",
-          lines: task.lines,
-        }),
+    lines: task.lines,
+    minimumWords: getAnswerWordFloor({
+      classTest: !task.minutes && task.key === "class-short-answer",
+      lines: task.lines,
+    }),
     part: task.section,
-    ...(!drill && partMinimum && { partMinimum }),
-    points: drill ? null : task.points,
+    ...(partMinimum && { partMinimum }),
+    points: task.points,
     ...placement,
-    ...(drill && { taskBasis: getWritingTaskBasis(task) }),
     taskKey: task.key,
     title: data.title,
-    unit: input.unit,
   });
 
   return {
@@ -194,9 +177,7 @@ export async function writeWritingItem({
     ? null
     : await findExamSkillGraph({ examBlueprintId: blueprint.id, language: goal.language });
 
-  const graph = parsePlanGraph(
-    input.unit === "answer" ? (saved?.graph ?? goal.plan?.graph) : goal.plan?.graph,
-  );
+  const graph = parsePlanGraph(saved?.graph ?? goal.plan?.graph);
 
   const writtenSkills = getWritingSkillIds({ graph, section: task.section, structure });
 
@@ -206,14 +187,9 @@ export async function writeWritingItem({
       : new Set(graph.skills.map(({ skillId }) => skillId));
 
   const skills = await prisma.skill.findMany({
-    select: { audience: true, id: true, name: true },
+    select: { id: true, name: true },
     where: {
-      id: {
-        in:
-          input.unit === "drill"
-            ? [...skillIds].filter((id) => id === input.skillId)
-            : [...skillIds],
-      },
+      id: { in: [...skillIds] },
       language: goal.language,
       mergedIntoId: null,
       ownerId: blueprint.ownerId,
@@ -221,7 +197,7 @@ export async function writeWritingItem({
     },
   });
 
-  if (skills.length === 0 && input.unit === "answer") {
+  if (skills.length === 0) {
     const { skill } = await createSkill({
       country: blueprint.country,
       description: task.description,
@@ -238,11 +214,7 @@ export async function writeWritingItem({
       targetLanguage: null,
     });
 
-    skills.push({ audience: skill.audience, id: skill.id, name: skill.name });
-  }
-
-  if (skills.length === 0) {
-    throw new Error("No eligible skill can anchor this writing drill.");
+    skills.push({ id: skill.id, name: skill.name });
   }
 
   const pool = await readWritingPool({
@@ -259,18 +231,13 @@ export async function writeWritingItem({
     input: {
       ...(blueprint.board && { board: blueprint.board }),
       choices: scope.choices,
-      drillSkillId: input.skillId ?? null,
       exam: blueprint.name,
       language: goal.language,
       skills: skills.map(({ id, name }) => ({ id, name })),
       subject: pool.subject,
       task: writtenTask,
-      unit: input.unit,
       usedTitles: pool.usedTitles,
     },
-    practitioner: skills.some(
-      ({ audience, id }) => audience === "practitioner" && id === input.skillId,
-    ),
     shared: blueprint.visibility === "public",
     wait: input.wait ?? "learner",
   });

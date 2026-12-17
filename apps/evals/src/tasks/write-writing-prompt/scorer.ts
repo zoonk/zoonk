@@ -11,7 +11,7 @@ const POINTS_PRECISION = 1e-9;
 export const WRITE_WRITING_PROMPT_CRITERIA: Criterion[] = [
   {
     expectations:
-      "Judge the question as the exam's own board would set it for this task: its kind of text, its topic inside the task and the skills' field, a command a candidate can't misread, numbered aspects with their marks when the task has points, and nothing the screen already shows (line limit, total). For a drill, one short writing move on the drill skill. Score at most 6 when the question doesn't fit the task or its kind of text; at most 7 when it would look out of place in that exam.",
+      "Judge the question as the exam's own board would set it for this task: its kind of text, its topic inside the task and the skills' field, a command a candidate can't misread, numbered aspects with their marks when the task has points, and nothing the screen already shows (line limit, total). Score at most 6 when the question doesn't fit the task or its kind of text; at most 7 when it would look out of place in that exam.",
     id: "realism",
     label: "A question the board could set",
   },
@@ -23,7 +23,7 @@ export const WRITE_WRITING_PROMPT_CRITERIA: Criterion[] = [
   },
   {
     expectations:
-      "The title names the topic in a few words and differs in substance from the used titles; assessedSkillIds hold only skills the answer exercises (never revising or proofreading for a whole answer; only the drill skill for a drill). Score at most 7 when the topic repeats a used title or a skill is credited without being exercised.",
+      "The title names the topic in a few words and differs in substance from the used titles; assessedSkillIds hold only skills the answer exercises (never revising or proofreading). Score at most 7 when the topic repeats a used title or a skill is credited without being exercised.",
     id: "fit",
     label: "Title and skills",
   },
@@ -36,9 +36,7 @@ function checkPoints({
   input: WriteWritingPromptInput;
   output: WritingPromptOutput;
 }) {
-  const graded = input.unit === "answer" ? input.task.grading.criteria : [];
-
-  return graded.flatMap(({ awards, id, points }) => {
+  return input.task.grading.criteria.flatMap(({ awards, id, points }) => {
     if (points === null || awards) {
       return [];
     }
@@ -69,25 +67,6 @@ function checkTitle({
     : [];
 }
 
-/** A drill on a lined sheet gives its own line limit, within the task's; elsewhere none. */
-function checkDrillLines({
-  input,
-  output,
-}: {
-  input: WriteWritingPromptInput;
-  output: WritingPromptOutput;
-}) {
-  const limit = input.unit === "drill" ? input.task.lines : null;
-
-  if (limit === null) {
-    return output.lines === null ? [] : [`lines is ${output.lines}, but this task takes none.`];
-  }
-
-  return output.lines !== null && output.lines <= limit
-    ? []
-    : [`A drill needs lines from 1 to the task's ${limit}, not ${output.lines}.`];
-}
-
 function checkValidator({
   input,
   output,
@@ -98,14 +77,7 @@ function checkValidator({
   try {
     promptContent({
       data: output,
-      input: {
-        count: 1,
-        goalId: "eval",
-        skillId: input.drillSkillId ?? undefined,
-        taskKey: input.task.key,
-        unit: input.unit,
-        userId: "eval",
-      },
+      input: { count: 1, goalId: "eval", taskKey: input.task.key, userId: "eval" },
       skills: input.skills,
       task: input.task,
     });
@@ -116,7 +88,7 @@ function checkValidator({
   }
 }
 
-const CHECKS = [checkDrillLines, checkPoints, checkTitle];
+const CHECKS = [checkPoints, checkTitle];
 
 export const checkWriteWritingPrompt: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as WriteWritingPromptInput;

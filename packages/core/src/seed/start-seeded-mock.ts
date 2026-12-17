@@ -129,7 +129,7 @@ export async function draftOwnPrompts({
   const tasks = listPracticeWritingTasks({ classTest: false, structure });
 
   const prompts = await Promise.all(
-    requests.map(async ({ count, taskKey, unit }) => {
+    requests.map(async ({ count, taskKey }) => {
       const task = tasks.find(({ key }) => key === taskKey);
       const [skillId] = task ? getWritingSkillIds({ graph, section: task.section, structure }) : [];
 
@@ -165,12 +165,11 @@ export async function draftOwnPrompts({
           context: essay.content.context ?? null,
           criteria,
           keyPoints: essay.content.keyPoints,
-          lines: null,
           question: essay.content.question,
           sampleOutline: essay.content.sampleOutline,
           title: task.description,
         },
-        input: { count, goalId: goal.id, taskKey, unit, userId: goal.userId },
+        input: { count, goalId: goal.id, taskKey, userId: goal.userId },
         partMinimum: getWrittenPartMinimum({ structure, taskKey }),
         placement: pool.placement,
         skills: [{ id: skillId, name: task.description }],

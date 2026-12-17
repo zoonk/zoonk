@@ -1,16 +1,13 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { type WritingPacing } from "./writing-contract";
-import { type WritingRequest } from "./writing-supply";
 
 export type PlannedProduce = {
   minutes: number;
   pacing?: WritingPacing["source"];
   placement?: boolean;
-  skillId?: string;
   taskKey: string;
   title: string;
-  unit: WritingRequest["unit"];
 };
 
 type ProduceBlock = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"> & {
@@ -25,9 +22,9 @@ export function toProduceBlock(produce: PlannedProduce): ProduceBlock {
     kind: "produce",
     lessonId: null,
     payload: toBlockPayload({
-      skillIds: produce.skillId ? [produce.skillId] : [],
+      skillIds: [],
       title: produce.title,
-      writing: { admissionId: null, draft: null, taskKey: produce.taskKey, unit: produce.unit },
+      writing: { admissionId: null, draft: null, taskKey: produce.taskKey },
       writingPacing: produce.pacing ?? "practice",
       writingPlacement: produce.placement,
     }),

@@ -103,7 +103,6 @@ export const SAF_KEY_SOURCES = [
         section: "Kurzfragen",
         session: null,
       },
-      unit: "answer" as const,
       usedTitles: [],
     },
   };

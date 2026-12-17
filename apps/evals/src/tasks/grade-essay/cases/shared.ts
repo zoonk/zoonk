@@ -94,7 +94,6 @@ export function basis({
     points: total,
     taskKey,
     title,
-    unit: "answer",
   };
 }
 

@@ -70,7 +70,6 @@ function essayView(q: URLSearchParams): Props["essay"] {
       points: max,
       taskKey: "essay",
       title: story.pt.exam.essay.title,
-      unit: "answer",
     },
   };
 }
