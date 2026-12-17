@@ -8,8 +8,14 @@ import {
   courseResultSchema,
   sampleLessonsQuerySchema,
 } from "../schemas/courses";
-import { badRequestResponse, validationErrorResponse } from "../schemas/responses";
-import { PUBLIC_SECURITY } from "../security";
+import { goalPathParamsSchema } from "../schemas/paths";
+import {
+  badRequestResponse,
+  notFoundResponse,
+  unauthorizedResponse,
+  validationErrorResponse,
+} from "../schemas/responses";
+import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
 
 const courseSearchResponseSchema = z.object({
   data: z.array(courseResultSchema),
@@ -49,6 +55,26 @@ export const catalogPaths = {
       security: PUBLIC_SECURITY,
       summary: "List published courses",
       tags: ["Courses"],
+    },
+  },
+  "/goals/{goalId}/sample-lessons": {
+    get: {
+      description:
+        "The lessons to try while one of the learner's goals waits (its first lesson, its plan, an exam's notice, a test): `listSampleLessons` without the goal's own course, which is being written for it. That is the course its plan follows, the course its first lesson opens before the plan names one, and for a language goal any course in that language. When it was one of three, two are left.",
+      operationId: "listGoalSampleLessons",
+      requestParams: { path: goalPathParamsSchema, query: sampleLessonsQuerySchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: sampleLessonsResponseSchema } },
+          description: "The lessons, in `listSampleLessons`'s order",
+        },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "List lessons to try while a goal waits",
+      tags: ["Learner"],
     },
   },
   "/sample-lessons": {
