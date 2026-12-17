@@ -165,7 +165,8 @@ test.describe("Checkpoints API", () => {
       schema: challengeResponseSchema,
     });
 
-    expect(running).toMatchObject({ blockId: started.blockId, questions: 7, status: "started" });
+    // A started fight opens on the Trickster's intro, which offers Start until its first answer.
+    expect(running).toMatchObject({ blockId: started.blockId, questions: 7, status: "ready" });
 
     const hidden = await other.api.get(`${path}?timeZone=UTC`);
 
