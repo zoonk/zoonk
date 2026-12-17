@@ -1,6 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
+import { readRunActivity } from "@/workflows/_shared/run-activity";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
@@ -23,7 +24,10 @@ const inputSchema = z
   });
 
 export const POST = withApiErrorBoundary("/staff/sample-openings", async (request: Request) => {
-  const result = await writeSampleOpenings(await readBody(request, inputSchema));
+  const result = await writeSampleOpenings({
+    ...(await readBody(request, inputSchema)),
+    writerActivity: readRunActivity,
+  });
 
   switch (result.status) {
     case "unauthorized":

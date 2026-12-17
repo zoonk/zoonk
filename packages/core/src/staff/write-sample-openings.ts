@@ -27,27 +27,47 @@ type Shelf = { language: string; rows: ShelfRow[] };
 
 type Writing = { forExam: boolean; lessonId: string };
 
+/** Whether the run writing a lesson still is: an ended writer leaves its claim to the next start. */
+type WriterActivity = (runId: string) => Promise<"alive" | "ended" | "unknown">;
+
 export type SampleOpeningsRepair =
   | { status: "forbidden" | "missingScope" | "unauthorized" }
   | { lessonIds: string[]; shelves: Shelf[]; status: "notPreviewed" }
   | { estimatedCostUsd: number; shelves: Shelf[]; status: "preview"; toWrite: string[] }
   | { shelves: Shelf[]; skipped: string[]; status: "start"; writing: Writing[] };
 
-function toState(state: LessonGenerationState | undefined): OpeningState {
+async function toState(
+  state: LessonGenerationState | undefined,
+  writerActivity: WriterActivity,
+): Promise<OpeningState> {
   if (state?.status === "ready") {
     return "written";
   }
 
-  return state?.status === "generating" ? "writing" : "toWrite";
+  if (state?.status !== "generating") {
+    return "toWrite";
+  }
+
+  return (await writerActivity(state.runId)) === "ended" ? "toWrite" : "writing";
 }
 
-async function readShelves(languages: readonly string[]): Promise<Shelf[]> {
+async function readShelves(
+  languages: readonly string[],
+  writerActivity: WriterActivity,
+): Promise<Shelf[]> {
   const openings = await Promise.all(
     languages.map(async (language) => ({ language, openings: await listSampleOpenings(language) })),
   );
 
-  const states = await getLessonGenerationStates(
-    openings.flatMap((shelf) => shelf.openings.map(({ lesson }) => lesson.id)),
+  const lessonIds = openings.flatMap((shelf) => shelf.openings.map(({ lesson }) => lesson.id));
+  const states = await getLessonGenerationStates(lessonIds);
+
+  const shown = new Map(
+    await Promise.all(
+      [...new Set(lessonIds)].map(
+        async (id) => [id, await toState(states.get(id), writerActivity)] as const,
+      ),
+    ),
   );
 
   return openings.map(({ language, openings: rows }) => ({
@@ -57,7 +77,7 @@ async function readShelves(languages: readonly string[]): Promise<Shelf[]> {
       kind,
       lesson: lesson.title,
       lessonId: lesson.id,
-      state: toState(states.get(lesson.id)),
+      state: shown.get(lesson.id) ?? "toWrite",
     })),
   }));
 }
@@ -67,16 +87,19 @@ async function readShelves(languages: readonly string[]): Promise<Shelf[]> {
  * written yet shows fewer. A preview lists, per app language, what the shelf would show once every
  * outlined opening on it is written, and the ones still to write. Applying writes only the
  * `lessonIds` named, which must be ones the preview lists: a lesson already written or being
- * written is skipped, so running it twice writes nothing more.
+ * written is skipped, so running it twice writes nothing more. One whose writer ended without
+ * finishing is to write again, and its new run takes the claim over as any start does.
  */
 export async function writeSampleOpenings({
   apply,
   languages = SUPPORTED_LOCALES,
   lessonIds = [],
+  writerActivity,
 }: {
   apply: boolean;
   languages?: readonly string[];
   lessonIds?: readonly string[];
+  writerActivity: WriterActivity;
 }): Promise<SampleOpeningsRepair> {
   const { actor, audit } = await getRepairActor({
     apply,
@@ -89,7 +112,7 @@ export async function writeSampleOpenings({
     return { status: actor.status };
   }
 
-  const shelves = await readShelves(languages);
+  const shelves = await readShelves(languages, writerActivity);
   const rows = new Map(shelves.flatMap((shelf) => shelf.rows.map((row) => [row.lessonId, row])));
   const toWrite = [...rows.values()].filter((row) => row.state === "toWrite");
 
