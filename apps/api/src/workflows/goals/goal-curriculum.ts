@@ -220,7 +220,7 @@ function toReused(curriculum: BuiltCurriculum): PreparedCurriculum {
   return { built: curriculum, reused: true, saved: Promise.resolve(curriculum) };
 }
 
-async function prepareCurriculum({
+export async function prepareCurriculum({
   context,
   inputs,
   opening,

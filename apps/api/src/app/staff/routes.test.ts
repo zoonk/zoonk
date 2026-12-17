@@ -6,6 +6,7 @@ import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cl
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
+import { POST as repairLanguagePlanBands } from "./language-plan-bands-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
@@ -40,6 +41,17 @@ const routes = [
         }),
       ),
     path: "/staff/exam-reading-repair",
+  },
+  {
+    // After the last possible id, so the page reads no plan.
+    call: () =>
+      repairLanguagePlanBands(
+        staffRequest({
+          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
+          path: "/staff/language-plan-bands-repair",
+        }),
+      ),
+    path: "/staff/language-plan-bands-repair",
   },
   {
     // After the last possible id, so the page reads no plan.
