@@ -778,6 +778,7 @@
     "./plans/own-level-contract": "./src/plans/own-level-contract.ts",
     "./plans/path-plan-contract": "./src/plans/path-plan-contract.ts",
     "./plans/path-stage-contract": "./src/plans/path-stage-contract.ts",
+    "./plans/path/cut-path-stages": "./src/plans/path/cut-path-stages.ts",
     "./plans/path/path-effect-contract": "./src/plans/path/path-effect-contract.ts",
     "./plans/path/plan-state": "./src/plans/path/plan-state.ts",
     "./plans/plan-addition-contract": "./src/plans/plan-addition-contract.ts",

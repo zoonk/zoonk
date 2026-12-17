@@ -44,6 +44,7 @@ export const DEMO_SCREENS = {
   "plan-learn-anything-2": "learn-anything",
   "plan-material": "your-own-material",
   "plan-mock": "mock-exams",
+  "plan-path": "study-plan",
   "plan-school-and-college": "school-and-college",
   "plan-school-and-college-2": "school-and-college",
   "plan-trickster": "challenges",
