@@ -10,7 +10,13 @@ import { DoneMark } from "../_components/status-mark";
 import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
 import { type NextStep } from "./next-step";
 import { useExampleLine, useLevelName } from "./writing-labels";
-import { LONG_NAME, type Score, ScoredName, useScoresWidth } from "./writing-scored-name";
+import {
+  LONG_NAME,
+  type Score,
+  ScoreValue,
+  ScoredName,
+  useScoresWidth,
+} from "./writing-scored-name";
 
 type Criterion = WritingResult["criteria"][number];
 type Item = NonNullable<Criterion["items"]>[number];
@@ -20,11 +26,13 @@ function MarkedLine({
   className,
   label,
   mark,
+  score,
 }: {
   children: string;
   className?: string;
   label: string;
   mark: React.ReactNode;
+  score?: Score | null;
 }) {
   return (
     <li className={cn("flex items-start gap-2.5 text-sm", className)}>
@@ -37,13 +45,13 @@ function MarkedLine({
         <span className="sr-only">{`${label}: `}</span>
         {children}
       </span>
+      {score && <ScoreValue className="ms-auto shrink-0 ps-1.5 leading-5" score={score} />}
     </li>
   );
 }
 
 const RING_CLASS = "size-3 rounded-full ring-2 ring-inset";
 
-/** Where the answer is on an item's steps, then what a full one does. */
 function ItemSteps({ item }: { item: Item }) {
   const t = useExtracted();
 
@@ -87,6 +95,7 @@ function CheckItem({ item }: { item: Item }) {
           <span className={cn(RING_CLASS, "ring-foreground/30 size-2.5 ring-[1.5px]")} />
         )
       }
+      score={toScore(item.points)}
     >
       {item.description}
     </MarkedLine>
@@ -103,7 +112,6 @@ function toScore(points: Item["points"]): Score | null {
     : null;
 }
 
-/** The answer key's items, in its order: one with steps shows them, one made or not is a mark. */
 function CriterionItems({ items }: { items: readonly Item[] }) {
   const scoresWidth = useScoresWidth()(items.map(({ points }) => toScore(points)));
 
@@ -193,7 +201,6 @@ export function isUmbrellaCriterion(grade: WritingResult): boolean {
   return others.length === 0 && (only?.items?.length ?? 0) > 0;
 }
 
-/** What each thing the board marks got, and why, in the exam's order. */
 export function WritingCriteria({ grade, step }: { grade: WritingResult; step: NextStep }) {
   const t = useExtracted();
 

@@ -17,7 +17,6 @@ export type Score = { decimals?: number; max: number; range: { high: number; low
 /** A name this long leaves no room for its score beside it on a phone. */
 export const LONG_NAME = 32;
 
-/** The points: what's sure in full, what the range leaves open in light. */
 function ScoreMeter({ max, range }: Score) {
   const low = Math.min(1, range.low / max);
   const high = Math.min(1, range.high / max);
@@ -56,6 +55,20 @@ function useScoreLabel() {
     t("{score} of {max}", { max: formatScore(max), score: formatPoints(range, { decimals }) });
 }
 
+export function ScoreValue({
+  className,
+  score,
+  ...props
+}: React.ComponentProps<"span"> & { score: Score }) {
+  const scoreLabel = useScoreLabel();
+
+  return (
+    <span className={cn("font-mono text-xs whitespace-nowrap tabular-nums", className)} {...props}>
+      {scoreLabel(score)}
+    </span>
+  );
+}
+
 /** One width for a list's scores, so the meters before them line up. */
 export function useScoresWidth() {
   const scoreLabel = useScoreLabel();
@@ -64,7 +77,6 @@ export function useScoresWidth() {
     `${Math.max(0, ...scores.map((score) => (score ? scoreLabel(score).length : 0)))}ch`;
 }
 
-/** What was marked, then what it got: beside its name, or under it where one name of the list is long. */
 export function ScoredName({
   level,
   name,
@@ -79,7 +91,6 @@ export function ScoredName({
   stacked: boolean;
 }) {
   const levelName = useLevelName();
-  const scoreLabel = useScoreLabel();
 
   return (
     <div
@@ -93,15 +104,11 @@ export function ScoredName({
         {score ? (
           <>
             <ScoreMeter {...score} />
-            <span
-              className={cn(
-                "font-mono text-xs whitespace-nowrap tabular-nums sm:text-right",
-                !stacked && "text-right",
-              )}
+            <ScoreValue
+              className={cn("sm:text-right", !stacked && "text-right")}
+              score={score}
               style={{ minWidth: scoresWidth }}
-            >
-              {scoreLabel(score)}
-            </span>
+            />
           </>
         ) : (
           <>
