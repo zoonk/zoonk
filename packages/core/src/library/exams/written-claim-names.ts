@@ -120,7 +120,8 @@ function documentLines(text: string): string[] {
 
 /**
  * The rule word for word in the document, in the row its passage quotes around "…": a stretch of the
- * passage runs over the rule's first word and one over its last. Only punctuation, spacing and
+ * passage runs over the rule's first word, and one over its last or right after it, such as the row's
+ * points. Only punctuation, spacing and
  * footnote marks may differ, so another row that opens the same way, such as another task's level,
  * doesn't count.
  */
@@ -145,7 +146,7 @@ export function isQuotedInRow({
     for (let at = line.indexOf(rule); at !== -1; at = line.indexOf(rule, at + 1)) {
       const from = Math.max(0, at - ROW_MARGIN);
       const to = at + rule.length + ROW_MARGIN;
-      const ends = [at + 1, at + rule.length - 2].map((position) => position - from);
+      const ends = [at + 1, at + rule.length - 1].map((position) => position - from);
 
       if (quotesRow({ ends, from, line, stretches, to })) {
         return true;

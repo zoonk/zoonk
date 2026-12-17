@@ -30,6 +30,10 @@ function readWith({
   });
 }
 
+function keepsUnnamedPart(id: string) {
+  return !["mock.sections.0", "mock.sections.0.questions"].includes(id);
+}
+
 const NEWS_TOTAL =
   "A objetiva, de caráter eliminatório e classificatório, será composta de 70 questões de múltipla escolha.";
 
@@ -181,6 +185,26 @@ describe(toBlueprintContent, () => {
       { day: null, kind: "objective", minutes: 330, name: "Linguagens", questions: 45, tasks: [] },
       { day: null, kind: "objective", minutes: null, name: "Matemática", questions: 45, tasks: [] },
     ]);
+  });
+
+  it("confirms an exam's only objective part by a kept total that equals its count", () => {
+    const base = blueprintExtraction();
+    const [objective, second] = base.mock?.sections ?? [];
+
+    const extraction = {
+      ...base,
+      mock: base.mock && {
+        ...base.mock,
+        sections: [objective!, { ...second!, kind: "written" as const, questions: null }],
+        totalQuestions: 45,
+      },
+    };
+
+    const parts = (keep: (id: string) => boolean) =>
+      readWith({ extraction, keep }).structure.mock?.sections.map((section) => section.name);
+
+    expect(parts(keepsUnnamedPart)).toStrictEqual(["Linguagens", "Matemática"]);
+    expect(parts((id) => keepsUnnamedPart(id) && id !== "mock.totalQuestions")).toStrictEqual([]);
   });
 
   it("keeps the language the exam tests as a code, only when its claim was kept", () => {

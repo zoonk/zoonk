@@ -106,6 +106,10 @@ function sheet(awards?: number[]): Sheet {
   };
 }
 
+function convention(text: string) {
+  return { citation: { ...CITATION, passage: text }, text };
+}
+
 function writtenTask(id: string, task: Partial<Task> = {}): Task {
   return { count: 1, description: `Task ${id}`, officialIdentifier: id, ...task };
 }
@@ -167,6 +171,45 @@ describe(keepStoredFacts, () => {
       writtenTask("23", { grading: sheet([0, 1, 2]), key: "written-23", points: 2 }),
       writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
     ]);
+  });
+
+  it("gives a re-read's unnumbered task the stored tasks of its points, as many as it counts", () => {
+    const tasks = [
+      writtenTask("21", { grading: sheet(), key: "written-21", points: 3 }),
+      writtenTask("22", { grading: sheet(), key: "written-22", points: 2 }),
+      writtenTask("23", { grading: sheet(), key: "written-23", points: 2 }),
+      writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
+    ];
+
+    const stored = content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks }]) });
+
+    const pair = {
+      count: 2,
+      description: "Calculation tasks",
+      grading: sheet([0, 1, 2]),
+      points: 2,
+    };
+
+    const keptWith = (group: Task) =>
+      keepStoredFacts({
+        isCited: () => true,
+        read: content({
+          conditions: mock([
+            PAPER[0]!,
+            { ...PAPER[1]!, tasks: [writtenTask("21", { grading: sheet([0, 1, 2, 3]) }), group] },
+          ]),
+        }),
+        stored,
+      }).structure.mock?.sections[1]?.tasks;
+
+    expect(keptWith(pair)).toStrictEqual([
+      writtenTask("21", { grading: sheet([0, 1, 2, 3]), key: "written-21", points: 3 }),
+      writtenTask("22", { grading: sheet([0, 1, 2]), key: "written-22", points: 2 }),
+      writtenTask("23", { grading: sheet([0, 1, 2]), key: "written-23", points: 2 }),
+      tasks[3],
+    ]);
+
+    expect(keptWith({ ...pair, count: 3 })).toStrictEqual(tasks);
   });
 
   it("pairs parts only by kind, name and day in the same place, so reordered parts keep their own grading", () => {
@@ -234,6 +277,27 @@ describe(keepStoredFacts, () => {
       [];
 
     expect(task?.grading).toStrictEqual(full);
+  });
+
+  it("keeps the conventions both readings of the same notice confirmed beside the richer scale", () => {
+    const [units, steps, ratio] = ["Units count.", "Steps count.", "Ratios count."].map((text) =>
+      convention(text),
+    );
+
+    const grading = (conventions: Sheet["conventions"], awards?: number[]) =>
+      writtenTask("21", { grading: { ...sheet(awards), conventions }, points: 3 });
+
+    const kept = keepStoredFacts({
+      isCited: () => true,
+      read: content({
+        conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([units!], [0, 1, 2, 3])] }]),
+      }),
+      stored: content({
+        conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([steps!, ratio!, units!])] }]),
+      }),
+    }).structure.mock?.sections[1]?.tasks?.[0]?.grading;
+
+    expect(kept).toStrictEqual({ ...sheet([0, 1, 2, 3]), conventions: [units, steps, ratio] });
   });
 
   it("keeps an adaptive exam adaptive when a re-read of the same notice didn't confirm it", () => {

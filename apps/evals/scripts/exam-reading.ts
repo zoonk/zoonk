@@ -10,8 +10,8 @@ import {
   assembleBlueprint,
   prepareBlueprintChecks,
 } from "@zoonk/core/library/exams/extract-blueprint";
+import { countFacts } from "@zoonk/core/library/exams/reading-merge";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
-import { countFacts } from "@zoonk/core/library/exams/stored-facts";
 import { checkSourceFacts } from "@zoonk/core/library/sources/check-source-facts";
 import { type ExamBlueprint } from "@zoonk/db";
 import { runStaffCommand, wholeNumber } from "./_utils/staff";
