@@ -43,7 +43,6 @@ import { getRun } from "workflow/api";
 import { WorkflowRunFailedError } from "workflow/errors";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { openingCourseFixture } from "../../../../../packages/core/src/goals/_test-utils/opening-course";
-import { lessonRunFixture } from "../../../../../packages/core/src/lesson-player/_test-utils/lesson-run-fixture";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -537,7 +536,8 @@ describe("a learn goal's opening", () => {
 
     await Promise.all([
       prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } }),
-      lessonRunFixture({ lessonId, userId: user.id }),
+      // As the start that opens lesson 1 for the goal writes it.
+      prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } }),
       memoryFactFixture({
         category: "background",
         statement: "Works as a family doctor",
