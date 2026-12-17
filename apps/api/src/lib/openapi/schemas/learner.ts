@@ -41,16 +41,6 @@ const bankQuestionSchema = z
   ])
   .meta({ description: "A bank question without its answers", id: "BankQuestion" });
 
-const phaseStartSchema = z
-  .object({
-    confident: z.boolean().meta({ description: "Placement is at least 80% sure about this start" }),
-    phase: z.number().int().min(0),
-    startSkillId: skillIdSchema
-      .nullable()
-      .meta({ description: "Null when the whole phase is known" }),
-  })
-  .meta({ id: "PhaseStart" });
-
 const areaStartSchema = z
   .object({
     area: z
@@ -61,9 +51,7 @@ const areaStartSchema = z
           "The plan's area: the course or exam subject the skill graph put its skills in, as plan focus names it. Null when the plan names none",
       }),
     colorKey: examAreaColorKeySchema.nullable(),
-    confident: z
-      .boolean()
-      .meta({ description: "Placement is at least 80% sure about this start in every phase" }),
+    confident: z.boolean().meta({ description: "Placement is at least 80% sure about this start" }),
     startSkillId: skillIdSchema
       .nullable()
       .meta({
@@ -113,7 +101,7 @@ export const placementResponseSchema = z
       .boolean()
       .meta({
         description:
-          "Every area of every phase has a confident starting point. False while the plan has no skills yet",
+          "Every area has a confident starting point. False while the plan has no skills yet",
       }),
     focusTest: focusTestViewSchema
       .nullable()
@@ -126,7 +114,6 @@ export const placementResponseSchema = z
       .array(skillIdSchema)
       .meta({ description: "Undecided skills with no question to ask yet" }),
     next: placementQuestionSchema.nullable(),
-    phases: z.array(phaseStartSchema),
     result: placementResultSchema.nullable().optional(),
     started: z
       .boolean()
@@ -156,7 +143,7 @@ export const placementCompletionResponseSchema = z
       .boolean()
       .meta({
         description:
-          "Every area of every phase had a confident start when placement finished. False when the plan had no skills yet: nothing was placed",
+          "Every area had a confident start when placement finished. False when the plan had no skills yet: nothing was placed",
       }),
     finish: placementFinishSchema.optional(),
     focusTest: focusTestViewSchema
@@ -168,7 +155,6 @@ export const placementCompletionResponseSchema = z
     heldUntilTomorrow: placementResultSchema.shape.heldUntilTomorrow,
     knownSkillIds: z.array(skillIdSchema),
     lessonsSkipped: z.number().int().nonnegative(),
-    phases: z.array(phaseStartSchema),
     result: placementResultSchema.nullable().optional(),
     testedOutPlanItemIds: z.array(uuidSchema()),
   })

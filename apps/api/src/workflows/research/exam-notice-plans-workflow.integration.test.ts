@@ -45,7 +45,6 @@ describe(examNoticePlansWorkflow, () => {
     const kept = { ...required, area: "Finance", skillId: official.id, topics: ["Budgets"] };
 
     const graph = {
-      phases: [{ milestone: null, name: "Exam" }],
       skills: [kept, { ...beyond, area: "Strategy", skillId: outside.id, topics: [] }],
     };
 
@@ -135,7 +134,6 @@ describe(examNoticePlansWorkflow, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Exam" }],
         skills: [kept, { ...second, area: "Finance", skillId: taxes.id, topics: ["Taxes"] }],
       },
     });

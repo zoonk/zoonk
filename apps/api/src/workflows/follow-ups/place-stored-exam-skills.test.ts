@@ -123,7 +123,6 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ name: "Basics" }],
       skills: names.map(([name, area]) => ({
         area,
         lessons: 1,

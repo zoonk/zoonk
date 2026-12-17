@@ -35,7 +35,7 @@ const planToolSchema = z
       .boolean()
       .meta({
         description:
-          "Only later phases use it; clients list it under More later instead of asking now",
+          "Only later stages use it; clients list it under More later instead of asking now",
       }),
     name: z
       .string()
@@ -56,7 +56,7 @@ export const planResponseSchema = z
         .optional()
         .meta({
           description:
-            "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+            "Language goals only: whether the plan's unit calls need a subscription. Absent for other goals",
         }),
       mocksRequirePlus: z.boolean(),
     }),
@@ -160,26 +160,28 @@ export const planLinkResponseSchema = z
         .describe(
           "Lessons in the published course, or the plan's public skill estimates when there is no course outline",
         ),
-      phases: z.array(
-        z
-          .object({
-            lessons: z
-              .int()
-              .nonnegative()
-              .describe(
-                "Phase weight in the skill graph. A lesson can teach several skills, so these weights need not add up to the course total",
-              ),
-            milestone: z.string().nullable(),
-            name: z.string(),
-          })
-          .meta({ id: "PlanLinkOutlinePhasesInner" }),
-      ),
       skillCount: z.int().min(0),
       subject: z
         .object({ description: z.string().nullable(), title: z.string() })
         .nullable()
         .meta({ description: "The public course or exam, for the page's title and preview" }),
       targetLanguage: z.string().nullable(),
+      topics: z
+        .array(
+          z
+            .object({
+              lessons: z
+                .int()
+                .nonnegative()
+                .meta({
+                  description:
+                    "Its lessons by the skill graph. A lesson can teach several topics, so they need not add up to the course total",
+                }),
+              name: z.string(),
+            })
+            .meta({ id: "PlanLinkTopic" }),
+        )
+        .meta({ description: "What the plan teaches, in the order it teaches it" }),
     }),
     owner: z
       .object({ goalId: uuidSchema() })

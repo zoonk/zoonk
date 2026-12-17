@@ -71,7 +71,7 @@ async function outlinedLesson(attrs: Parameters<typeof libraryLessonFixture>[0] 
 async function plannedLesson() {
   const [lesson, user] = await Promise.all([outlinedLesson(), userFixture()]);
   const goal = await goalFixture({ userId: user.id });
-  const plan = await planFixture({ goalId: goal.id, phases: [] });
+  const plan = await planFixture({ goalId: goal.id });
   const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id });
   return { goal, item, lesson };
 }

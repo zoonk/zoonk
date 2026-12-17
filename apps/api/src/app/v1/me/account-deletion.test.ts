@@ -222,7 +222,6 @@ async function prepareForExam({
 
   await saveExamSkillGraph({
     graph: {
-      phases: [{ milestone: "Know the basics", name: "Foundations" }],
       skills: [
         {
           area: "Law",

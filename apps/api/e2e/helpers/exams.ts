@@ -83,7 +83,6 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     planFixture({
       goalId: goal.id,
       items: [{ lessonId: lesson.id, skillId: skill.id, titleSnapshot: lesson.title }],
-      phases: [{ name: "Basics" }],
     }),
   ]);
 
@@ -150,12 +149,11 @@ export async function createBreakExamGoal(
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: skills.map((skill, index) => ({
         area: areas[index] ?? "",
         lessons: 1,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

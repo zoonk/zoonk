@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
-import { goalNextSchema } from "@zoonk/core/sets/set-contract";
-import { startedStopSchema } from "@zoonk/core/sets/stop-action-contract";
+import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
+import { skippedStopSchema, startedStopSchema } from "@zoonk/core/stops/stop-action-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -22,6 +23,7 @@ import {
   milestoneWinsResponseSchema,
 } from "../src/lib/openapi/schemas/milestones";
 import { mistakePracticeResponseSchema } from "../src/lib/openapi/schemas/mistakes";
+import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import {
   studyAnswerFeedbackResponseSchema,
   studyBlockDetailResponseSchema,
@@ -58,7 +60,7 @@ test.describe("Study sessions API", () => {
     await api.dispose();
   });
 
-  test("reads the next set and opens its first stop only once", async () => {
+  test("reads the next block and opens its first stop only once", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "goal-stop" });
 
     const [goal, { lesson }] = await Promise.all([
@@ -66,7 +68,7 @@ test.describe("Study sessions API", () => {
       playableLessonFixture({ lesson: { title: "Compare two ratios" } }),
     ]);
 
-    const plan = await planFixture({ goalId: goal.id, inputsKey: "path:test" });
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:test" });
 
     await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
 
@@ -78,19 +80,17 @@ test.describe("Study sessions API", () => {
     });
 
     expect(next).toMatchObject({
+      block: { stops: [{ lessonId: lesson.id, title: "Compare two ratios" }] },
       nextKey: `lesson:${lesson.id}`,
-      set: { stops: [{ lessonId: lesson.id, title: "Compare two ratios" }] },
-      status: "set",
+      status: "study",
     });
 
-    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
-
-    const setId = next.status === "set" ? next.set.id : "";
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
     const open = async () =>
       readBody({
         response: await api.post(`${path}/stops`, {
-          data: { setId, stopKey: `lesson:${lesson.id}`, timeZone: "UTC" },
+          data: { stopKey: `lesson:${lesson.id}`, timeZone: "UTC" },
         }),
         schema: startedStopSchema,
       });
@@ -104,9 +104,72 @@ test.describe("Study sessions API", () => {
 
     expect(starts[0]).toStrictEqual(starts[1]);
 
-    await expect(prisma.goalSet.findMany({ where: { goalId: goal.id } })).resolves.toMatchObject([
-      { id: setId },
+    await expect(
+      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+    ).resolves.toBe(1);
+
+    await api.dispose();
+  });
+
+  test("skips a lesson into the plan's fold and adds it back where it was", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "goal-add-back" });
+
+    const [goal, ...lessons] = await Promise.all([
+      goalFixture({ timezone: "UTC", userId }),
+      playableLessonFixture({ lesson: { title: "Read a ratio" } }),
+      playableLessonFixture({ lesson: { title: "Compare two ratios" } }),
     ]);
+
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:test" });
+
+    await Promise.all(
+      lessons.map(async ({ lesson }, position) => {
+        const skill = await skillFixture({ name: lesson.title });
+
+        await Promise.all([
+          lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+          planItemFixture({
+            lessonId: lesson.id,
+            planId: plan.id,
+            position,
+            skillId: skill.id,
+            titleSnapshot: lesson.title,
+          }),
+        ]);
+
+        return skill;
+      }),
+    );
+
+    const path = `/v1/goals/${goal.id}`;
+    const key = `lesson:${lessons[0].lesson.id}`;
+
+    const skipped = await readBody({
+      response: await api.post(`${path}/stop-skips`, { data: { stopKey: key, timeZone: "UTC" } }),
+      schema: skippedStopSchema,
+    });
+
+    expect(skipped).toMatchObject({
+      next: { nextKey: `lesson:${lessons[1].lesson.id}` },
+      status: "skipped",
+    });
+
+    const readPlan = async () =>
+      readBody({ response: await api.get(`${path}/plan`), schema: planResponseSchema });
+
+    const left = await readPlan();
+    const [row] = left.skipped.rows;
+
+    expect(row).toMatchObject({ lessons: 1 });
+
+    const added = await api.post(`${path}/plan/additions`, { data: { key: row?.key } });
+
+    expect(added.status()).toBe(204);
+
+    const restored = await readPlan();
+
+    expect(restored.skipped).toStrictEqual({ lessons: 0, rows: [] });
+    expect(restored.stages[0]).toMatchObject({ lessonsDone: 0, lessonsTotal: 2 });
 
     await api.dispose();
   });
@@ -352,7 +415,7 @@ test.describe("Study sessions API", () => {
       playableLessonFixture({ lesson: { title: "Read a supply curve" } }),
     ]);
 
-    const plan = await planFixture({ goalId: goal.id, inputsKey: "path:test" });
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:test" });
 
     await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
 

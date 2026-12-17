@@ -2,7 +2,7 @@ import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
 import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
-import { stopSchema } from "@zoonk/core/sets/set-contract";
+import { stopSchema } from "@zoonk/core/stops/goal-next-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -99,9 +99,9 @@ const learnerSummarySchema = z
       .object({
         disabled: z.boolean().meta({ description: "Zoonk keeps the account out of its analytics" }),
         goal: z
-          .object({ kind: z.enum(GoalKind), phase: z.int().nullable() })
+          .object({ kind: z.enum(GoalKind), stage: z.int().nullable() })
           .nullable()
-          .meta({ description: "The active goal's kind and the plan phase it's in" }),
+          .meta({ description: "The active goal's kind and the plan stage it's in" }),
         plan: z.string().meta({ description: 'The subscription\'s plan, or "free"' }),
         shareUsageData: z
           .boolean()
@@ -153,12 +153,6 @@ const learnerSummarySchema = z
       .meta({ description: "Today's missions, or null on a day without any" }),
     next: stopSchema
       .pick({ key: true, kind: true, minutes: true, number: true, title: true })
-      .extend({
-        setId: uuidSchema().meta({
-          description:
-            "The set holding it, for `POST /goals/{goalId}/stops`, the same before and after the set opens",
-        }),
-      })
       .nullable()
       .meta({
         description:

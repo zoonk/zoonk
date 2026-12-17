@@ -11,7 +11,7 @@ import {
 } from "@zoonk/core/sessions/completion-contract";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
-import { goalNextSchema } from "@zoonk/core/sets/set-contract";
+import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { CourseLevel, MistakeCause, MistakeStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

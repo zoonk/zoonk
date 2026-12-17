@@ -47,7 +47,7 @@ async function nurseWithWrittenLessons() {
   const [plan, taught, challenge] = await Promise.all([
     planFixture({
       goalId: goal.id,
-      inputsKey: "path:preparation-test",
+      inputsKey: "stages:preparation-test",
       settings: { tools: [{ choice: "none", name: "Python" }] },
     }),
     playableLessonFixture({ steps: ["explanation"] }),
@@ -155,13 +155,13 @@ describe(sessionPreparationWorkflow, () => {
     vi.useRealTimers();
   });
 
-  it("writes the current set and starts the next set's first lesson in the background", async () => {
+  it("writes the current block and starts the next block's first lesson in the background", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const [plan, todayLesson, written, thirdLesson, nextSetLesson, ...laterLessons] =
+    const [plan, todayLesson, written, thirdLesson, nextBlockLesson, ...laterLessons] =
       await Promise.all([
-        planFixture({ goalId: goal.id, inputsKey: "path:preparation-test" }),
+        planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
         libraryLessonFixture(),
         libraryLessonFixture({ contentStatus: "completed" }),
         libraryLessonFixture(),
@@ -170,11 +170,15 @@ describe(sessionPreparationWorkflow, () => {
         libraryLessonFixture(),
       ]);
 
-    await Promise.all(
-      [todayLesson, written, thirdLesson, nextSetLesson, ...laterLessons].map((lesson, position) =>
+    await Promise.all([
+      ...[todayLesson, written, thirdLesson].map((lesson, position) =>
         planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
       ),
-    );
+      planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
+      ...[nextBlockLesson, ...laterLessons].map((lesson, index) =>
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 4 + index }),
+      ),
+    ]);
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,
@@ -184,7 +188,7 @@ describe(sessionPreparationWorkflow, () => {
     });
 
     expect(result).toStrictEqual({
-      laterLessonIds: [nextSetLesson.id],
+      laterLessonIds: [nextBlockLesson.id],
       lessonIds: [todayLesson.id, thirdLesson.id],
       status: "prepared",
     });
@@ -208,12 +212,12 @@ describe(sessionPreparationWorkflow, () => {
       {
         analytics,
         forExam: false,
-        lessonId: nextSetLesson.id,
+        lessonId: nextBlockLesson.id,
         planGoalId: goal.id,
         planManifest: expect.objectContaining({
           goalId: goal.id,
           targets: expect.arrayContaining([
-            expect.objectContaining({ lessonId: nextSetLesson.id }),
+            expect.objectContaining({ lessonId: nextBlockLesson.id }),
           ]),
         }),
         wait: "later",
@@ -223,7 +227,7 @@ describe(sessionPreparationWorkflow, () => {
     expect(vi.mocked(createHook)).toHaveBeenCalledWith({ token: `session-prep:${user.id}` });
   });
 
-  it("writes the learner's personal layer over the set's written lessons", async () => {
+  it("writes the learner's personal layer over the block's written lessons", async () => {
     const nurse = await nurseWithWrittenLessons();
     const { challenge, goal, taught, user } = nurse;
 
@@ -338,7 +342,6 @@ describe(sessionPreparationWorkflow, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Base" }],
         skills: [
           {
             area: null,
@@ -397,7 +400,6 @@ describe(sessionPreparationWorkflow, () => {
       const plan = await planFixture({
         goalId: goal.id,
         graph: {
-          phases: [{ milestone: null, name: "Trabalho" }],
           skills: [
             {
               area: null,

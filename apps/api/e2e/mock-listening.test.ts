@@ -74,7 +74,6 @@ async function createListeningExamGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Base" }],
       skills: [
         { area: "Listening", skill },
         { area: "Reading", skill: reading },

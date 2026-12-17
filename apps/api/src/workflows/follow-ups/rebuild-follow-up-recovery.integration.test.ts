@@ -85,7 +85,7 @@ describe("a learner's owed rebuild recovery", () => {
       const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
 
       expect(saved).toMatchObject({ buildFailedAt: expect.any(Date), generatedAt });
-      expect(JSON.stringify(saved.graph)).toContain("Deep foundations");
+      expect(saved.graph).toMatchObject({ skills: [{ area: "Foundations" }] });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
 
       vi.mocked(requestGoalPlacement).mockReset();

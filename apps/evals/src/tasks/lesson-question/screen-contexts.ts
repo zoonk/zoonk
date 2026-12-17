@@ -129,7 +129,9 @@ export const QUANTUM_PLAN = {
   },
   language: "en",
   mistakes: [],
-  phase: {
+  scope: { kind: "plan" },
+  setup: PLAIN_SETUP,
+  stage: {
     chapters: [
       { lessonsDone: 3, lessonsTotal: 3, state: "done", title: "Fractions and ratios" },
       {
@@ -142,12 +144,8 @@ export const QUANTUM_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    index: 0,
-    kind: "foundations",
-    name: "Math you'll need",
+    number: 1,
   },
-  scope: { kind: "plan" },
-  setup: PLAIN_SETUP,
   today: {
     date: "2026-09-27",
     items: [
@@ -169,17 +167,6 @@ export const ENEM_PLAN = {
   language: "pt",
   mistakes: [],
   mocksInPlan: true,
-  phase: {
-    chapters: [
-      { lessonsDone: 4, lessonsTotal: 4, state: "done", title: "Porcentagem e razão" },
-      { lessonsDone: 1, lessonsTotal: 5, state: "current", title: "Funções" },
-    ],
-    chaptersDone: 0,
-    chaptersLater: 0,
-    index: 1,
-    kind: "core",
-    name: "Matemática que mais cai",
-  },
   scope: { kind: "plan" },
   setup: {
     areas: ["Matemática", "Linguagens", "Ciências da Natureza", "Ciências Humanas", "Redação"].map(
@@ -197,6 +184,15 @@ export const ENEM_PLAN = {
     practiceBias: "balanced",
     writtenCadence: "weekly",
     writtenLessonsBetween: { biweekly: 30, weekly: 15 },
+  },
+  stage: {
+    chapters: [
+      { lessonsDone: 4, lessonsTotal: 4, state: "done", title: "Porcentagem e razão" },
+      { lessonsDone: 1, lessonsTotal: 5, state: "current", title: "Funções" },
+    ],
+    chaptersDone: 0,
+    chaptersLater: 0,
+    number: 2,
   },
   today: {
     date: "2026-09-27",
@@ -252,7 +248,9 @@ export const ACCOUNTING_PLAN = {
   },
   language: "pt",
   mistakes: [],
-  phase: {
+  scope: { kind: "plan" },
+  setup: PLAIN_SETUP,
+  stage: {
     chapters: [
       { lessonsDone: 3, lessonsTotal: 3, state: "done", title: "Para que serve a contabilidade" },
       {
@@ -264,12 +262,8 @@ export const ACCOUNTING_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    index: 0,
-    kind: "foundations",
-    name: "O básico",
+    number: 1,
   },
-  scope: { kind: "plan" },
-  setup: PLAIN_SETUP,
   today: {
     date: "2026-09-27",
     items: [

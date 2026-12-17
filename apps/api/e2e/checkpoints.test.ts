@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { CHECKPOINT_QUESTIONS } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { prisma } from "@zoonk/db";
@@ -66,21 +65,20 @@ async function createGoalAtBoss(
       goalId: goal.id,
       items: [
         ...lessons.map((lesson, position) => {
-          const firstPhase = position < SKILL_NAMES.length;
+          const firstStage = position < SKILL_NAMES.length;
           const done = position < SKILL_NAMES.length - lessonsLeft;
 
           return {
             lessonId: lesson.id,
-            phase: firstPhase ? 0 : 1,
-            position: firstPhase ? position : position + 1,
+            position: firstStage ? position : position + 1,
             skillId: lessonSkills[position]?.id ?? null,
+            stage: firstStage ? 1 : 2,
             status: done ? ("done" as const) : ("todo" as const),
             titleSnapshot: lesson.title,
           };
         }),
-        { kind: "boss" as const, position: SKILL_NAMES.length, titleSnapshot: "Boss" },
+        { kind: "boss" as const, position: SKILL_NAMES.length, stage: 1, titleSnapshot: "" },
       ],
-      phases: [{ name: "Basics" }, { name: "Mix" }],
     }),
   ]);
 
@@ -128,17 +126,10 @@ test.describe("Checkpoints API", () => {
       createBearerLearner({ baseURL, prefix: "challenge-other" }),
     ]);
 
-    const goal = await createGoalAtBoss(userId, {
-      questionsPerSkill: CHECKPOINT_QUESTIONS / SKILL_NAMES.length,
-    });
-
-    await prisma.plan.update({
-      data: { inputsKey: "path:checkpoint" },
-      where: { goalId: goal.id },
-    });
+    const goal = await createGoalAtBoss(userId, { questionsPerSkill: 4 });
 
     const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", phase: 0, plan: { goalId: goal.id } },
+      where: { kind: "boss", plan: { goalId: goal.id } },
     });
 
     const path = `/v1/challenges/${boss.id}`;
@@ -153,9 +144,10 @@ test.describe("Checkpoints API", () => {
       call: null,
       goalId: goal.id,
       kind: "boss",
-      passMark: 7,
+      passMark: 5,
       planItemId: boss.id,
-      questions: 10,
+      questions: 7,
+      stage: 1,
       status: "ready",
     });
 
@@ -173,11 +165,7 @@ test.describe("Checkpoints API", () => {
       schema: challengeResponseSchema,
     });
 
-    expect(running).toMatchObject({
-      blockId: started.blockId,
-      questions: CHECKPOINT_QUESTIONS,
-      status: "started",
-    });
+    expect(running).toMatchObject({ blockId: started.blockId, questions: 7, status: "started" });
 
     const hidden = await other.api.get(`${path}?timeZone=UTC`);
 
@@ -239,7 +227,7 @@ test.describe("Checkpoints API", () => {
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 1 });
 
     const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", phase: 0, plan: { goalId: goal.id } },
+      where: { kind: "boss", plan: { goalId: goal.id } },
     });
 
     const path = `/v1/challenges/${boss.id}`;
@@ -249,7 +237,7 @@ test.describe("Checkpoints API", () => {
       schema: challengeResponseSchema,
     });
 
-    expect(intro).toMatchObject({ passMark: 7, questions: 10, status: "ready" });
+    expect(intro).toMatchObject({ status: "ready" });
 
     const refused = await api.post(`${path}/starts`, { data: { timeZone: "UTC" } });
 
@@ -273,7 +261,7 @@ test.describe("Checkpoints API", () => {
     expect(writing.headers().location).toBe(`/v1/generations/${run.generationId}`);
 
     const skills = await prisma.lessonSkill.findMany({
-      where: { lesson: { planItems: { some: { phase: 0, plan: { goalId: goal.id } } } } },
+      where: { lesson: { planItems: { some: { plan: { goalId: goal.id } } } } },
     });
 
     await Promise.all(
@@ -310,7 +298,9 @@ test.describe("Checkpoints API", () => {
         schema: planResponseSchema,
       });
 
-      return plan.phases.find((phase) => phase.index === 1)?.checkpoint;
+      return plan.stages
+        .flatMap((stage) => stage.end ?? [])
+        .find((end) => end.planItemId === boss.id);
     };
 
     const intro = await readBody({

@@ -78,7 +78,6 @@ async function createModulesGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Foundations" }],
       skills: [
         {
           area: "User research",

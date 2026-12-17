@@ -134,7 +134,7 @@ test.describe("Goal maps API", () => {
       userId: user.id,
     });
 
-    await prisma.plan.update({ data: { inputsKey: "path:chapter" }, where: { goalId: goal.id } });
+    await prisma.plan.update({ data: { inputsKey: "stages:chapter" }, where: { goalId: goal.id } });
 
     const detail = await readBody({
       response: await apiContext.get(`/v1/goals/${goal.id}/chapters/${chapter.id}`),

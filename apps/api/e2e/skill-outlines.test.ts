@@ -26,7 +26,6 @@ async function createFarGoal({ userId }: { userId: string }) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "One" }],
       skills: [
         {
           area: null,

@@ -81,12 +81,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
       const skill = await skillFixture();
 
       await prisma.plan.update({
-        data: {
-          graph: {
-            phases: [{ milestone: null, name: "Foundations" }],
-            skills: plannedSkills([skill]),
-          },
-        },
+        data: { graph: { skills: plannedSkills([skill]) } },
         where: { id: plan.id },
       });
 

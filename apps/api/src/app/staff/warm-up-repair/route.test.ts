@@ -46,10 +46,7 @@ async function classTest() {
 
   await planFixture({
     goalId: goal.id,
-    graph: {
-      phases: [{ name: "Phase" }],
-      skills: [{ lessons: 1, name: "Addition", round: 0, skillId: crypto.randomUUID() }],
-    },
+    graph: { skills: [{ lessons: 1, name: "Addition", round: 0, skillId: crypto.randomUUID() }] },
   });
 
   return goal;

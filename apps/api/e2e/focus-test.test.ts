@@ -20,7 +20,6 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Exam" }],
       skills: skills.map((skill, index) => ({
         area: `Subject ${index + 1}`,
         lessons: 1,

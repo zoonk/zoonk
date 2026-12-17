@@ -25,10 +25,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     const goal = await goalFixture({ generationRunId: "wrun_first", userId: user.id });
     const skill = await skillFixture();
 
-    await planFixture({
-      goalId: goal.id,
-      graph: { phases: [{ milestone: null, name: "Saved" }], skills: plannedSkills([skill]) },
-    });
+    await planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
     mockSession(user.id);
 
