@@ -12,8 +12,6 @@
   "speaking_last_near": "997f079f4efef93e8d48a575457ee8c0f3040b66aeccb16b5ac025cefa392e50",
   "speaking_last_none": "c68405decf7c8d45d10b30728d381a617900eae4f9b3d935c4abec63e4b477d7",
   "speaking_last_result": "bd31707279dcca286086c0b19cfd88af4ce586b1bb722881d3b17015ee30a889",
-  "speaking_left_month": "7d9c662544e218ec8b0c4aba4019be1497ff69864e87664ea9427b1f5605431c",
-  "speaking_left_today": "5115f132c68b96452cf9c29e8ab78fecdb8b39756758886091752aaee3b20732",
   "speaking_mock_ielts": "29fec79aa16885639ff81a176813167a87de5912f8253a92519c87093ce51c20",
   "speaking_mock_start": "b2926ebe344f195dd138c2b2da822de1c9a7e2a6d579d9691a0904a776e3aa03",
   "speaking_mock_toefl": "7e9e5c083b001c90ac092413c345d3fe1be8f39f4d649999e3e04515124d282f",
@@ -58,8 +56,6 @@
     <string name="speaking_now">Jetzt sprechen</string>
     <string name="speaking_earlier">Frühere Einheiten</string>
     <string name="speaking_your_calls">Deine Gespräche</string>
-    <string name="speaking_left_today">Heute noch %1$s</string>
-    <string name="speaking_left_month">Diesen Monat noch %1$s</string>
     <string name="speaking_show_more">Mehr anzeigen</string>
     <string name="speaking_choose">Situation auswählen</string>
     <string name="speaking_breakfast">Frühstück bestellen</string>

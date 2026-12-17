@@ -54,15 +54,6 @@ const unitCallSchema = z
   })
   .meta({ id: "UnitCall" });
 export type UnitCall = z.infer<typeof unitCallSchema>;
-const callTimeSchema = z
-  .object({
-    limit: z.int().positive(),
-    period: z.enum(["day", "rolling30Days"]),
-    resetsAt: z.iso.datetime().nullable(),
-    seconds: z.int().nonnegative(),
-  })
-  .meta({ id: "CallTime" });
-export type CallTime = z.infer<typeof callTimeSchema>;
 const personalCallSchema = z
   .object({ scenarioId: uuidSchema(), title: z.string() })
   .meta({ id: "PersonalCall" });
@@ -75,7 +66,6 @@ export const unitCallsSchema = z
     hasPaper: z.boolean(),
     mock: speakingMockExamSchema.nullable(),
     personal: personalCallSchema.nullable(),
-    time: callTimeSchema.nullable(),
   })
   .meta({ id: "UnitCalls" });
 export type UnitCalls = z.infer<typeof unitCallsSchema>;

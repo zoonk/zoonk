@@ -32,7 +32,6 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CallHistory
 import com.zoonk.api.models.CallPreparation
-import com.zoonk.api.models.CallTime
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguagePracticeCall
 import com.zoonk.api.models.PastCall
@@ -52,7 +51,6 @@ import java.io.File
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
-import kotlin.time.toKotlinInstant
 
 /**
  * Review screenshots of Speaking, previews and calls at a limit, before and after its day
@@ -167,7 +165,6 @@ class CallLimitScreenshots {
         task: String? = null,
     ) {
         val current = UnitCall(UUID.randomUUID(), "Lucía", "Waiter", "Order breakfast at a café in Madrid.", "At the café")
-        val seconds = if (task == null) 420L else 600L
         val calls =
             UnitCalls(
                 call = practiceCall().copy(paused = task != null),
@@ -177,7 +174,6 @@ class CallLimitScreenshots {
                 hasPaper = task != null,
                 mock = null,
                 personal = PersonalCall(UUID.randomUUID(), "Pick up a package"),
-                time = CallTime(600, CallTime.Period.DAY, Instant.now().plus(1, ChronoUnit.DAYS).toKotlinInstant(), seconds),
             )
         val past =
             PastCall(

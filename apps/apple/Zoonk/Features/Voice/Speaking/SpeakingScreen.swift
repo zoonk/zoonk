@@ -69,14 +69,6 @@ struct SpeakingHub: View {
             CallsPaused()
           }
         } else {
-          if let time = value.time?.value1 {
-            CallTimeLeft(time: time)
-              .task(id: time.resetsAt) {
-                guard let reset = time.resetsAt, reset > .now else { return }
-                try? await Task.sleep(for: .seconds(reset.timeIntervalSinceNow))
-                if !Task.isCancelled { await calls.refresh() }
-              }
-          }
           if let limit = value.call.helpLimit {
             LimitNotice(limit: limit, kind: .callTime)
           }
@@ -265,50 +257,5 @@ private struct CallStanding: View {
     } else if let atLevel = call.atLevel, let rated = call.rated, rated > 0 {
       Text(verbatim: "\(call.level) \(atLevel)/\(rated)")
     }
-  }
-}
-
-func callTimeLeft(seconds: Int) -> Text {
-  Text("\(callDuration(seconds: seconds)) left", tableName: "Voice", comment: "Remaining call time")
-}
-
-private func callDuration(seconds: Int) -> String {
-  let short = seconds > 0 && seconds < 60
-  return Measurement(
-    value: Double(short ? seconds : seconds / 60),
-    unit: short ? UnitDuration.seconds : .minutes
-  ).formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(.appLanguage))
-}
-
-private struct CallTimeLeft: View {
-  let time: Components.Schemas.CallTime
-
-  var body: some View {
-    let duration = callDuration(seconds: time.seconds)
-    VStack(alignment: .leading, spacing: 8) {
-      BigQuantity(
-        time.period == .rolling30Days
-          ? String(
-            localized: "\(duration) left this month", table: "Voice",
-            comment: "Remaining call time over 30 days")
-          : String(
-            localized: "\(duration) left today", table: "Voice",
-            comment: "Remaining call time today"))
-      Meter(value: Double(time.seconds), total: Double(time.limit))
-      if let reset = time.resetsAt, time.seconds > 0, time.seconds < time.limit {
-        OpeningClock(availableAt: reset) { now in
-          if reset > now {
-            Text(
-              HelpLimit.moreOn(
-                HelpLimit.openingDay(reset, now: now, calendar: .current),
-                mentionSubscription: false)
-            )
-            .typeStyle(.note).foregroundStyle(.mutedForeground)
-          }
-        }
-      }
-    }
-    .accessibilityElement(children: .combine)
-    .listRowSeparator(.hidden)
   }
 }

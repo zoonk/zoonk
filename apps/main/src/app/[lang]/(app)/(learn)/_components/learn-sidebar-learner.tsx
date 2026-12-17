@@ -16,7 +16,6 @@ import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
-import { useCallTimeLeft } from "@zoonk/learn/language/conversation/use-call-duration";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
 import { Belt } from "@zoonk/ui/components/belt";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
@@ -29,7 +28,6 @@ import { LearnSidebarLink } from "./learn-sidebar-links";
 
 function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) {
   const t = useExtracted();
-  const time = useCallTimeLeft(places?.callSecondsLeft);
 
   return (
     <>
@@ -41,7 +39,7 @@ function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) 
       {(places?.mindMaps ?? true) && <LearnSidebarLink label={t("Mind maps")} menu="mindMaps" />}
       {places?.exam && <LearnSidebarLink label={t("Mock exam")} menu="mock" />}
       {places?.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}
-      {places?.speaking && <LearnSidebarLink count={time} label={t("Speaking")} menu="speaking" />}
+      {places?.speaking && <LearnSidebarLink label={t("Speaking")} menu="speaking" />}
       {places?.lessons && <LearnSidebarLink label={t("Your lessons")} menu="lessons" />}
     </>
   );

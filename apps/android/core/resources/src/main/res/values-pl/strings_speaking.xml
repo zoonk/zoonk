@@ -12,8 +12,6 @@
   "speaking_last_near": "122447a752d5a69d364819e5c458665c108397b036c42f01ea39afa40285531d",
   "speaking_last_none": "9ab6793af609f7eb3cc50463809ef2daac667ff45a5780cb2057be1dbf915f42",
   "speaking_last_result": "c7a5da82cd868712dc46dbc467d0f7ba4735c9f5154594740b32e0f4a5943b64",
-  "speaking_left_month": "b91cc5406ad6d82bd6067a5ef6e4c7053cbaf9a982f87c92af894b8e350befc2",
-  "speaking_left_today": "ef28571db34b4483b8c2fef9d3dae62277612e6aacad2d67879f73140ebd8018",
   "speaking_mock_ielts": "0e7c21b94ce4f654604694c82e757969df9b0fffad92de853cd601189368df9c",
   "speaking_mock_start": "5bb7ae2ec30190542c1151d75f7f2cb16633c015f9a039735765a8d3ffd0be54",
   "speaking_mock_toefl": "71ebaf32657e0a6fc00b1f247f787c8e92b6161685ddb6ee8207fc8808263385",
@@ -58,8 +56,6 @@
     <string name="speaking_now">Rozpocznij rozmowę</string>
     <string name="speaking_earlier">Wcześniejsze działy</string>
     <string name="speaking_your_calls">Twoje rozmowy</string>
-    <string name="speaking_left_today">Przez %1$s możesz jeszcze dziś rozmawiać</string>
-    <string name="speaking_left_month">Przez %1$s możesz jeszcze rozmawiać w tym miesiącu</string>
     <string name="speaking_show_more">Pokaż więcej</string>
     <string name="speaking_choose">Wybierz sytuację</string>
     <string name="speaking_breakfast">Zamów śniadanie</string>
