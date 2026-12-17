@@ -392,10 +392,6 @@ private struct EssayContent: View {
         question: WritingQuestion(context: essay.context, text: essay.question),
         firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil,
         goalId: essay.goalId, opened: $openedRows)
-
-      if let resultNote {
-        BarNoteRoom(note: resultNote)
-      }
     }
     .bottomBar(note: resultNote) {
       if essay.isClosed {
@@ -549,11 +545,6 @@ struct WritingEditorPage: View {
       }
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
-
-      // The bar's note floats over the page: the field gives it room.
-      if let note {
-        BarNoteRoom(note: note)
-      }
     }
     .listMarginsPadding()
     .padding(.top, 8)

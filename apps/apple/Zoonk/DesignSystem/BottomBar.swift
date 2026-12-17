@@ -359,15 +359,16 @@ extension View {
     }
   }
 
-  /// The page's bottom overlay ends at the bar and can receive taps on note actions. Over a
-  /// verdict the bar draws the note itself (`inBar`), above the verdict's line, so the verdict's
-  /// band scrolls to leave it room and it never reaches over the page's top bar.
+  /// The note sits over the page at the bar and takes its room from the page's safe area, so the
+  /// page's end and a caret it follows stay clear of it. Over a verdict the bar draws the note
+  /// itself (`inBar`), above the verdict's line, so the verdict's band scrolls to leave it room and
+  /// it never reaches over the page's top bar.
   func barNote(
     _ note: BarNote?,
     inBar: Bool = false,
     @ViewBuilder column: (BarNote) -> some View
   ) -> some View {
-    overlay(alignment: .bottom) {
+    safeAreaInset(edge: .bottom, spacing: 0) {
       if let note, !inBar {
         column(note)
           .barNoteBackdrop()
@@ -376,20 +377,6 @@ extension View {
     .announcesStatus(note?.politeLine)
   }
 
-}
-
-/// The room a bar's note takes over the page's end, for a page whose last content must stay clear
-/// of a note that stays.
-struct BarNoteRoom: View {
-  let note: BarNote
-
-  var body: some View {
-    note.barNoteLines(isWide: false)
-      .barNoteBackdrop()
-      .hidden()
-      .accessibilityHidden(true)
-      .layoutBlock(.graphic)
-  }
 }
 
 enum WideBar {

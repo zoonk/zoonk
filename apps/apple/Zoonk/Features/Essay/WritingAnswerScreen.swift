@@ -67,10 +67,6 @@ struct WritingAnswerScreen: View {
         grade: answer.grade, prompt: answer.writing, text: answer.text,
         question: answer.question.map { WritingQuestion(context: answer.context, text: $0) },
         goalId: answer.goalId, isFresh: false, opened: $openedRows)
-
-      if let note {
-        BarNoteRoom(note: note)
-      }
     }
     .questionOptions(.written(itemId: answer.itemId, screen: .result))
 
