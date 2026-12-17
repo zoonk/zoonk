@@ -64,6 +64,7 @@ function toPlanLessons(items: readonly PathItem[]) {
 async function loadQuestions({
   everySkill = false,
   closesBlock = false,
+  excludeItemIds = new Set(),
   facts,
   goal,
   now,
@@ -73,6 +74,7 @@ async function loadQuestions({
 }: PracticeInput & {
   closesBlock?: boolean;
   everySkill?: boolean;
+  excludeItemIds?: ReadonlySet<string>;
   questions: number;
   skillIds: readonly string[];
 }) {
@@ -87,7 +89,7 @@ async function loadQuestions({
     difficultyBias: facts.settings.difficultyBias,
     everySkill,
     examBlueprintId: goal.examBlueprintId,
-    excludeItemIds: new Set(),
+    excludeItemIds,
     field: getGoalField(goal.details),
     includeUnstudied: true,
     listeningSkillIds,
@@ -101,6 +103,25 @@ async function loadQuestions({
   });
 
   return { items, listeningSkillIds, picks, structure };
+}
+
+/** A day's record takes one answer per question outside lessons, so a later block that day can't ask these again. */
+async function loadAnsweredToday({
+  facts,
+  goal,
+}: Pick<PracticeInput, "facts" | "goal">): Promise<Set<string>> {
+  const answers = await prisma.attempt.findMany({
+    distinct: ["itemId"],
+    select: { itemId: true },
+    where: {
+      fromLesson: false,
+      itemId: { not: null },
+      studySession: { goalId: goal.id, localDate: facts.today, userId: goal.userId },
+      userId: goal.userId,
+    },
+  });
+
+  return new Set(answers.flatMap(({ itemId }) => itemId ?? []));
 }
 
 /**
@@ -118,6 +139,7 @@ export async function buildBlockPractice({
 }: PracticeInput & { skillIds: readonly string[] }): Promise<PracticeBlock | null> {
   const { items, listeningSkillIds, picks, structure } = await loadQuestions({
     closesBlock: true,
+    excludeItemIds: await loadAnsweredToday({ facts, goal }),
     facts,
     goal,
     now,
