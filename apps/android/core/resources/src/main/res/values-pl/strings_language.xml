@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "4f8bb772bd97b70a83170d7ec880993a465f1b1ce506f65d3606561810fdd88c",
+  "language_alphabet_learn_to_read": "2e1072bc6cca337bc399b3a27d1fec3b829c8098322196f6ffe984d9ef55620f",
   "language_alphabet_skip": "7862e5fec7d285679a1c73c995ac61bdacd5cf5c470bbed4e99bf8f5e13323f0",
   "language_alphabet_skip_failed": "38965e683704633d1baeac3b013016e816a843d115443b1b83aa9baad52da1d6",
   "language_can_already": "15226b1fd1f8c70b4e391b955a1e3d21e103e5f85f465d2f60d493073fe0527b",
@@ -99,6 +100,9 @@
         <item quantity="many">Powiedz jeszcze raz %d słów</item>
         <item quantity="other">Powiedz jeszcze raz %d słów</item>
     </plurals>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
+    <string name="language_alphabet_learn_to_read">Naucz się czytać</string>
     <string name="language_alphabet_anytime">Ćwiczenia w dowolnej chwili</string>
     <string name="language_alphabet_skip">Umiem już czytać w tym alfabecie</string>
     <string name="language_alphabet_skip_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
@@ -106,6 +110,4 @@
     <string name="language_say_them">Powiedz je</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabet</string>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
 </resources>

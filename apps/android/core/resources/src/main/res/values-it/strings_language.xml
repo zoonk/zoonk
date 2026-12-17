@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "1639a46e3ecf19d07a16b2632d524096f6491262f77186c42f51c6cf4952fe86",
+  "language_alphabet_learn_to_read": "2a5cebc9bfddd36a1e263e3b0802b40e3d17f015010250375c784bdd5816e86d",
   "language_alphabet_skip": "b2a511e93977d0b12d41443087b66f1efd8c85c6f724f53711488c0ad66de393",
   "language_alphabet_skip_failed": "cef11c6bb79d8bd12876cae30295ba4449be8624e6e6403c18c157e297a3aab5",
   "language_can_already": "ac4e5353ddd1636eedbe062f640050ca96a226609128c49fa0307748cc07f493",
@@ -98,6 +99,9 @@
         <item quantity="many">Di’ di nuovo %d parole</item>
         <item quantity="other">Di’ di nuovo %d parole</item>
     </plurals>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
+    <string name="language_alphabet_learn_to_read">Impara a leggerlo</string>
     <string name="language_alphabet_anytime">Esercizi quando vuoi</string>
     <string name="language_alphabet_skip">So già leggerlo</string>
     <string name="language_alphabet_skip_failed">Il salvataggio non è riuscito. Riprova.</string>
@@ -105,6 +109,4 @@
     <string name="language_say_them">Dille</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabeto</string>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
 </resources>

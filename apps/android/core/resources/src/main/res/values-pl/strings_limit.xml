@@ -25,7 +25,8 @@
   "limit_lesson_ready": "b9e98cbfc9758207c0dbf77c62eb3cceee005092819b4e5c9460a548a637ac04",
   "limit_lessons_day": "fbce5c113297c2d9a3045548b5017a86b76893f12a040edbf4007f608b257acb",
   "limit_lessons_free": "dc0d85718455071e997b63d2acb8d102a5498582c7ee9033475f491ac06a56bf",
-  "limit_lessons_guest": "1baa487d9865d9ed3ad6efb8fe7a224418ed6c0f56cf1a48c474d6fb253bedff",
+  "limit_lessons_guest": "d5246086f0fb852bd84c5b0d87368fdb188cb9f26f6eefadf16ea6a20424378d",
+  "limit_lessons_guest_line": "125a8047ad0d8a6bf48a90cc5d3b61085d2372542cf8c9842c6df123794e8bfc",
   "limit_map_enough_on": "5ff26d03ba198c50d5db0dd7ab5d98d5ac899d3a38a0f228d74b40d35a320889",
   "limit_map_enough_today": "d648dfc4ad9c6f8dca0e3037cd14a7354719c1e70740713a3f872eef5a0af896",
   "limit_map_enough_tomorrow": "fbd3d1e3fba1a34890f83d04993a74aa533e64c21f0cf8108644506bf101d6bc",
@@ -121,7 +122,9 @@
     <string name="limit_call_time_used">Twój czas na rozmowy się skończył</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">Możesz znów rozmawiać</string>
-    <string name="limit_lessons_guest">Do kolejnych lekcji potrzebujesz konta</string>
+    <string name="limit_lessons_guest">Ucz się dalej z bezpłatnym kontem</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">Ucz się dalej z bezpłatnym kontem. Wszystko, czego się nauczysz, zostanie z tobą.</string>
     <string name="limit_lessons_free">Wykorzystano wszystkie bezpłatne lekcje</string>
     <string name="limit_lessons_day">To już wszystkie nowe lekcje na dziś</string>
     <string name="limit_lesson_ready">Twoja kolejna bezpłatna lekcja jest już dostępna</string>
@@ -188,5 +191,4 @@
         <item quantity="many">%1$s do końca</item>
         <item quantity="other">%1$s do końca</item>
     </plurals>
-    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>

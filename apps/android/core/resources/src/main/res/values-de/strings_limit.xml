@@ -25,7 +25,8 @@
   "limit_lesson_ready": "cd6f423735b7dd271a2388086fc245f61acd8e8fffac0ebb523d53e69e9081b4",
   "limit_lessons_day": "ec4c000ebe573d84ac8f7f17e09494e3c3c24de76633f66052144acc618a99e5",
   "limit_lessons_free": "d31a8a1f051686487d73181b59b23a829e1f4f2182cf4e5ad6faefcc1e80356e",
-  "limit_lessons_guest": "b1ccbcad974b22c53e9b4fdaf0b8e482362661842fc18d6c94610d51c3c67e70",
+  "limit_lessons_guest": "9e8d2c7a0ee0904afaf350fd6eb48a2b648299f036e7cec8de0dfbadc90dacf8",
+  "limit_lessons_guest_line": "81586682eee2c615407623eb8ef6f096a734f71c70725a5427cf66de59600c05",
   "limit_map_enough_on": "ddb47d74bae9e65c83483274a984c088272995e19da61001010570d0c1a7fde5",
   "limit_map_enough_today": "7fa6aec9f0c4a9a00ed7ba01f1f36d8f1f1c59812cfad1e93875255ad92f23b2",
   "limit_map_enough_tomorrow": "9d61c1894461ce4521da768406b39205d3b453186e6b3246bb416a1fe3db5e71",
@@ -117,7 +118,9 @@
     <string name="limit_call_time_used">Deine Gesprächszeit ist aufgebraucht</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">Deine Gesprächszeit ist wieder verfügbar</string>
-    <string name="limit_lessons_guest">Für weitere Lektionen brauchst du ein Konto</string>
+    <string name="limit_lessons_guest">Mit einem kostenlosen Konto weitermachen</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">Mit einem kostenlosen Konto weitermachen. Alles, was du gelernt hast, kommt mit.</string>
     <string name="limit_lessons_free">Deine kostenlosen Lektionen sind aufgebraucht</string>
     <string name="limit_lessons_day">Heute keine neuen Lektionen mehr</string>
     <string name="limit_lesson_ready">Deine nächste kostenlose Lektion ist verfügbar</string>
@@ -182,5 +185,4 @@
         <item quantity="one">Noch %1$s</item>
         <item quantity="other">Noch %1$s</item>
     </plurals>
-    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>

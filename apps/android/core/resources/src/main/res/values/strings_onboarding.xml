@@ -426,7 +426,7 @@
     <!-- A lesson that can be opened at once. -->
     <string name="onboarding_choice_ready_now">Ready now</string>
     <string name="onboarding_choice_tailor_first">Tailor my plan first</string>
-    <!-- How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
+    <!-- [setup-count] How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
     <plurals name="onboarding_choice_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>

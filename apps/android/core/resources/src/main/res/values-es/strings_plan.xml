@@ -147,6 +147,7 @@
   "plan_choose": "647696b3941d5279d57b4e613996a190a4284c9381492bbaccef70c50c107ffa",
   "plan_choose_by_subject": "fe49da947b1efa76a9c49a3f1025e7ab46566b4687d12ebc907fba5ec7d189a7",
   "plan_continue": "e24e4816dfd093d1320edccbd889b1d7ce46d631836c025e13ef67c073738314",
+  "plan_continue_setup": "41c6d1a20a527f8d72e73681e67a978d2d94da2997ddd24f1c1012d2ddad67be",
   "plan_couldnt_check_changes": "b329a61059d315bdaf2baf50e66de80a6ba9563eac6977bc2f6e461e7b3ffe75",
   "plan_course_complete": "d88c2bc890306f8d4f24d8e57a842ccf79d27aaf0fb6eda93a160b3220a61bac",
   "plan_date_estimate": "0630dbf13671e54791dc46397ab0a06080a02f9499181889836331d4d64c336e",
@@ -258,6 +259,7 @@
   "plan_prerequisites_description": "915323dd65bef581c9007cb17ee56d18c5e69f43b88b506d402024a6421f5dca",
   "plan_readout_done": "4d79e117fc7f8b9e59c3bcda0c73499cddaa8057f9cf9537a03d1cbfc2232a6c",
   "plan_readout_study": "6610f77111a5169fd7e1babb96b48b91787b03cdd94011c7d21b63140924dee1",
+  "plan_ready_to_start": "c3490c86a854205540020d2a126dacea5db44c6b93518a931098fc26b2340871",
   "plan_recommended": "d3f8f5199be118fc42a5319728e9f069bafe4f4a088b84e4652e98e6e22ba179",
   "plan_remembered": "1285adc458093c01cebb5bc15ab5cb4995ffe309c49d215aafd3698a74fdaf4f",
   "plan_remove_focus": "6587b379d564a5349e57f71514fdca3d317500cc7a834fa380eab9f621d23de8",
@@ -277,6 +279,7 @@
   "plan_score_percent": "2ecf9425ecee7c0c39c8429d4c4f8c55020e86cb8759647172d717e37a140697",
   "plan_score_percent_range": "1b9bed6ba780d475cf857ced0114d58f6f15e0831a2eeaf8a1fe3878fdd4d16b",
   "plan_score_range": "7720a49e6b24b95a468b09b79bf17264c1cd3d45ed926317b6efe10e9f7d905a",
+  "plan_setup_lessons_later": "12c2f39d8023ea83a5fd91a65ca224eb879da0c762a30f6eae731b60a691c186",
   "plan_share": "05795ba164e3af1029870f13857308e25048b0632a2935c76410399b0da9f872",
   "plan_sheet_done": "db1381d44f7a51c614f830ec2abd1d6fe2ba645cb1611fceed2c9b558d0a4d17",
   "plan_short_mocks": "2c1a41d82bd08fce3d53cb44a9b7521d5a8d8293071d5effe331e1bf8c61e59a",
@@ -370,6 +373,10 @@
     <string name="plan_month_estimate_spoken">Aproximadamente en %1$s</string>
     <string name="plan_no_goal_description">Cuéntanos qué quieres aprender y planearemos tus lecciones hasta que lo consigas.</string>
     <string name="plan_continue">Continuar</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <string name="plan_continue_setup">Continuar la configuración</string>
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
+    <string name="plan_setup_lessons_later">Tus lecciones aparecerán aquí cuando tu plan esté listo.</string>
     <string name="plan_building_eyebrow">%1$s · Preparando tu plan</string>
     <string name="plan_options">Opciones del plan</string>
     <string name="plan_adjust_plan">Ajustar el plan</string>
@@ -907,7 +914,6 @@
     <string name="plan_end_of_unit">Al final de esta unidad</string>
     <string name="plan_end_of_plan">Al final de tu plan</string>
     <string name="plan_lessons_added">En tu plan</string>
-    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
-    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
     <!-- Over a far topic's chapters once they're written and can be opened. -->
+    <string name="plan_ready_to_start">Ya puedes empezar</string>
 </resources>

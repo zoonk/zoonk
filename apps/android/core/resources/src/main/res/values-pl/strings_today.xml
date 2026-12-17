@@ -36,6 +36,8 @@
   "today_plan_ready_title": "754c750f32949fbd53f2967a9e9f0e6dc8c89257b7bb0b4a6b9741653f6d5b58",
   "today_plan_use_my_date": "34322248531c44e35ca8e1547ec8318d1d638bc6124d815e196e89725d02224c",
   "today_practice_anytime": "90a2d3268ee22e40a1e11df5d5eb4c224b97cf996916803473267591a58ab20e",
+  "today_profile_for_examples": "09219991ebd699be2623493a26eb95307f5f83cc713ccd788e2227f2ce968902",
+  "today_profile_for_lessons": "37a002410766674feaa0f4e66a65d72ff1589336cee701cf2b8900375119c15a",
   "today_quick_explanation": "1b0c7639e5d108584fe559606cd0fceb3d6a2102f3c8a30d4266f29c78ad32af",
   "today_resume": "86777ddd59b4426bc804091d67466763e3fdbf6ebf7aeb7d1f802f31e1f84e16",
   "today_save_failed": "e7cfb1bf7a5ccbb2a62135d555fce070e0eecf5124933aa9e3918862fc2bc54c",
@@ -163,5 +165,7 @@
     <string name="today_plan_ready_title">Twój plan jest gotowy</string>
     <string name="today_view_test">Zobacz test</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <string name="today_profile_for_lessons">Do przygotowania twoich lekcji</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
+    <string name="today_profile_for_examples">Do dobrania przykładów</string>
 </resources>

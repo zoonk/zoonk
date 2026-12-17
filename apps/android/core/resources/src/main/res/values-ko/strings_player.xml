@@ -85,6 +85,7 @@
   "player_key_points": "c049aca14b1cb2b4e3e61ae2f605374d98a7903f9eb3742b30920f84d4b4ff10",
   "player_know_this": "cc3868c56986bdfa8058b7bc385a000a44cfabc4ea4cf7334b00b168281cabc2",
   "player_latin_letters": "6ddb7465aefdc5c14dc86a2a04305d05b5a58ab1a9d37e509356536a24a15c9f",
+  "player_learn_something_else": "02f9a20f8de4e7329dfdfb312ffd7abfe7e52c92465c28c2aa552d2da74d8e19",
   "player_leave_description": "c3ad0627dee2e315826662aee83b9524024721f8f4c77c3b3e51fd67fafc35ee",
   "player_leave_title": "523fe18da954d2a20e2595ee32510d4983ed89b52e3b6cc173edc99162caa17b",
   "player_lesson_complete": "614de0afda152acadf73389a4d99e03be4910a1c8ad59b5606bd39d6f05d0201",
@@ -378,6 +379,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">내 계획 만들기</string>
     <string name="player_create_account_to_save">무료 계정 만들기</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">다른 것 배우기</string>
     <string name="player_nothing_left_title">더 답할 문제가 없어요</string>
     <string name="player_nothing_left_description">마치고 결과를 확인해 보세요.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
@@ -387,5 +390,4 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">라틴 문자</string>
-    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
 </resources>
