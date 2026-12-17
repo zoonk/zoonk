@@ -10,6 +10,7 @@ import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
+import { getUpNext } from "../session/set-stops";
 import { PageWithAside } from "../shell/learn-shell";
 import { useTodayAction } from "./today-action";
 import {
@@ -25,7 +26,7 @@ import { TODAY_ASIDE_CLASS, TODAY_MAIN_CLASS } from "./today-layout";
 import { TodayNextWait } from "./today-next-wait";
 import { TodayNotice } from "./today-notice";
 import { TodayPractice } from "./today-practice";
-import { TodaySet } from "./today-set";
+import { TodayDatedMock, TodaySet } from "./today-set";
 import { TodayStatusRows } from "./today-status-rows";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 
@@ -39,10 +40,7 @@ const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
 /** A mock that's the next stop is the tile itself, so "Practice anytime" doesn't offer another. */
 function isMockNext(next: GoalNext): boolean {
-  return (
-    next.status === "set" &&
-    next.set.stops.some((stop) => stop.key === next.nextKey && stop.kind === "mock")
-  );
+  return getUpNext(next)?.stop.kind === "mock";
 }
 
 function getLessonsBeingWritten(next: GoalNext): string[] {
@@ -96,8 +94,9 @@ function useNextLessonsPreparing({
 function TodayMain() {
   const t = useExtracted();
   const { next } = useTodayScreen().today;
+  const { datedMock } = next;
 
-  if (next.status === "finished") {
+  if (next.status === "finished" && !datedMock) {
     return (
       <div className={TODAY_MAIN_CLASS}>
         <TodayFinished offer={next.offer} />
@@ -108,11 +107,9 @@ function TodayMain() {
   return (
     <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
-      {next.status === "set" ? (
-        <TodaySet className="mt-7" next={next} />
-      ) : (
-        <TodayNextWait className="mt-5" />
-      )}
+      {datedMock && <TodayDatedMock className="mt-5" mock={datedMock} />}
+      {next.status === "set" && <TodaySet className="mt-7" next={next} />}
+      {next.status === "preparing" && !datedMock && <TodayNextWait className="mt-5" />}
     </section>
   );
 }

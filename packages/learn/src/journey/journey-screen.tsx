@@ -108,7 +108,7 @@ function JourneyBody({
   const examOver =
     plan.state === null && !plan.keepsStudying && (plan.examDate?.over === true || reachedEnd);
 
-  const canAdjust = hasPlanChoices({ goal, plan });
+  const canAdjust = hasPlanChoices(plan);
   const editor = usePlanEditor(openAdjust);
   const goalMenu = useGoalMenu(goalStatus);
   const course = getPlanLibraryCourse(plan);

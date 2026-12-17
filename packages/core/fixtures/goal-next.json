@@ -71,7 +71,8 @@
       "title": "How shares work"
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Picking dividend payers" }
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
+    "datedMock": null
   },
   "mid-set-review-later": {
     "exam": null,
@@ -185,7 +186,8 @@
       "title": "How shares work"
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Picking dividend payers" }
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
+    "datedMock": null
   },
   "review-next": {
     "exam": null,
@@ -299,7 +301,8 @@
       "title": "How shares work"
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Picking dividend payers" }
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
+    "datedMock": null
   },
   "lesson-under-way": {
     "exam": null,
@@ -393,7 +396,8 @@
       "title": "How shares work"
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Picking dividend payers" }
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
+    "datedMock": null
   },
   "lesson-held": {
     "exam": null,
@@ -485,7 +489,8 @@
       "title": "How shares work"
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Picking dividend payers" }
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
+    "datedMock": null
   },
   "lesson-being-written": {
     "exam": null,
@@ -579,7 +584,8 @@
       "title": "How shares work"
     },
     "status": "set",
-    "following": null
+    "following": null,
+    "datedMock": null
   },
   "mock-next": {
     "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
@@ -613,7 +619,8 @@
       "title": null
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Internal control" }
+    "following": { "lessons": 3, "title": "Internal control" },
+    "datedMock": null
   },
   "test-next": {
     "exam": null,
@@ -647,10 +654,11 @@
       "title": null
     },
     "status": "set",
-    "following": { "lessons": 3, "title": "Internal control" }
+    "following": { "lessons": 3, "title": "Internal control" },
+    "datedMock": null
   },
-  "preparing": { "status": "preparing", "writing": false },
-  "preparing-writing": { "status": "preparing", "writing": true },
+  "preparing": { "status": "preparing", "writing": false, "datedMock": null },
+  "preparing-writing": { "status": "preparing", "writing": true, "datedMock": null },
   "challenges-left": {
     "exam": null,
     "nextKey": "boss:0",
@@ -703,7 +711,8 @@
       "title": "Solve equations and use vectors"
     },
     "status": "set",
-    "following": null
+    "following": null,
+    "datedMock": null
   },
   "call-closes-the-set": {
     "exam": null,
@@ -777,7 +786,8 @@
       "title": "At the café"
     },
     "status": "set",
-    "following": null
+    "following": null,
+    "datedMock": null
   },
   "finished-level": {
     "offer": {
@@ -793,7 +803,8 @@
       "startedGoalId": null,
       "title": "Living on dividends"
     },
-    "status": "finished"
+    "status": "finished",
+    "datedMock": null
   },
   "finished-aim": {
     "offer": {
@@ -802,7 +813,8 @@
       "kind": "aim",
       "to": "B2"
     },
-    "status": "finished"
+    "status": "finished",
+    "datedMock": null
   },
   "finished-related": {
     "offer": {
@@ -823,7 +835,208 @@
       "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
       "kind": "related"
     },
-    "status": "finished"
+    "status": "finished",
+    "datedMock": null
   },
-  "finished": { "offer": null, "status": "finished" }
+  "finished": { "offer": null, "status": "finished", "datedMock": null },
+  "dated-mock": {
+    "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
+    "nextKey": "mock:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601",
+    "review": {
+      "answeredShare": 0,
+      "big": false,
+      "blockId": null,
+      "canSkip": true,
+      "fullPaper": false,
+      "hold": null,
+      "key": "review:2026-12-10",
+      "kind": "review",
+      "lessonId": null,
+      "minutes": null,
+      "number": null,
+      "planItemId": null,
+      "questions": 8,
+      "sessionId": null,
+      "status": "later",
+      "summary": null,
+      "title": null,
+      "wait": null,
+      "afterKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102"
+    },
+    "set": {
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+      "kind": "lessons",
+      "stops": [
+        {
+          "answeredShare": 1,
+          "big": false,
+          "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "canSkip": false,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+          "minutes": null,
+          "number": null,
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+          "questions": null,
+          "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+          "status": "done",
+          "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+          "title": "What you own when you buy a share",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "big": false,
+          "blockId": null,
+          "canSkip": true,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+          "minutes": null,
+          "number": null,
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+          "questions": null,
+          "sessionId": null,
+          "status": "todo",
+          "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+          "title": "Where a price comes from",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "big": false,
+          "blockId": null,
+          "canSkip": true,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+          "minutes": null,
+          "number": null,
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+          "questions": null,
+          "sessionId": null,
+          "status": "todo",
+          "summary": "A company that earns more than it can use well sends part of it to its owners.",
+          "title": "Why companies pay dividends",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "big": false,
+          "blockId": null,
+          "canSkip": true,
+          "fullPaper": false,
+          "hold": null,
+          "key": "practice",
+          "kind": "practice",
+          "lessonId": null,
+          "minutes": null,
+          "number": null,
+          "planItemId": null,
+          "questions": 6,
+          "sessionId": null,
+          "status": "todo",
+          "summary": null,
+          "title": null,
+          "wait": null
+        }
+      ],
+      "title": "How shares work"
+    },
+    "status": "set",
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
+    "datedMock": {
+      "answeredShare": 0,
+      "big": false,
+      "blockId": null,
+      "canSkip": true,
+      "fullPaper": true,
+      "hold": null,
+      "key": "mock:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601",
+      "kind": "mock",
+      "lessonId": null,
+      "minutes": 240,
+      "number": 2,
+      "planItemId": null,
+      "questions": 120,
+      "sessionId": null,
+      "status": "todo",
+      "summary": null,
+      "title": null,
+      "wait": null,
+      "paper": { "canDefer": true, "day": 1, "requested": false },
+      "turnId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601"
+    }
+  },
+  "dated-mock-preparing": {
+    "status": "preparing",
+    "writing": true,
+    "datedMock": {
+      "answeredShare": 0,
+      "big": false,
+      "blockId": null,
+      "canSkip": true,
+      "fullPaper": true,
+      "hold": null,
+      "key": "mock:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601",
+      "kind": "mock",
+      "lessonId": null,
+      "minutes": 240,
+      "number": 2,
+      "planItemId": null,
+      "questions": 120,
+      "sessionId": null,
+      "status": "todo",
+      "summary": null,
+      "title": null,
+      "wait": null,
+      "paper": { "canDefer": true, "day": 1, "requested": false },
+      "turnId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601"
+    }
+  },
+  "dated-mock-finished": {
+    "offer": {
+      "field": {
+        "brandSlug": "zoonk",
+        "courseId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5501",
+        "courseSlug": "stock-market",
+        "title": "Stock market"
+      },
+      "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+      "kind": "level",
+      "level": "intermediate",
+      "startedGoalId": null,
+      "title": "Living on dividends"
+    },
+    "status": "finished",
+    "datedMock": {
+      "answeredShare": 0,
+      "big": false,
+      "blockId": null,
+      "canSkip": true,
+      "fullPaper": true,
+      "hold": null,
+      "key": "mock:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601",
+      "kind": "mock",
+      "lessonId": null,
+      "minutes": 240,
+      "number": 2,
+      "planItemId": null,
+      "questions": 120,
+      "sessionId": null,
+      "status": "todo",
+      "summary": null,
+      "title": null,
+      "wait": null,
+      "paper": { "canDefer": true, "day": 1, "requested": false },
+      "turnId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601"
+    }
+  }
 }

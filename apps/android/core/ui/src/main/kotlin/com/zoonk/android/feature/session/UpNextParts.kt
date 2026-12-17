@@ -20,7 +20,7 @@ import com.zoonk.android.ui.format.formatMinutes
  */
 @Composable
 fun UpNextStop(
-    next: GoalNextView.OnSet,
+    next: GoalNextView,
     state: NextStopState = NextStopState.Ready,
     stop: SetStop? = next.next,
     title: String? = null,
@@ -28,8 +28,14 @@ fun UpNextStop(
     content: (@Composable () -> Unit)? = null,
 ) {
     if (stop == null) return
-    val stops = if (stop.kind == StopKind.Review) next.rows else next.set.stops
-    val progress = setProgressWords(next.set.stops.map { it.status })
+    val set = (next as? GoalNextView.OnSet)?.takeIf { stop.turnId == null }
+    val stops =
+        when {
+            set == null -> listOf(stop)
+            stop.kind == StopKind.Review -> set.setRows
+            else -> set.set.stops
+        }
+    val progress = setProgressWords((set?.set?.stops ?: stops).map { it.status })
     val kind = kindName(stop.kind.learnKind)
     val label = if (state == NextStopState.Locked || kind == stopTitle(stop)) progress else "$progress · $kind"
     StageObject {
@@ -38,7 +44,7 @@ fun UpNextStop(
             next = stops.indexOf(stop),
             label = label,
             state = state,
-            goesOn = next.following != null,
+            goesOn = set?.following != null,
         )
     }
     if (state != NextStopState.Locked) {

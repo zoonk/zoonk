@@ -34,6 +34,7 @@ export function planSetExtension(facts: SetFacts) {
     items: facts.items.map((item) => (keys.has(item.key) ? { ...item, status: "todo" } : item)),
     longTask: null,
     phaseChallengesRequired: facts.phaseChallengesRequired,
+    practice: facts.practice,
     prerequisites: facts.prerequisites,
     sets: facts.sets.filter((past) => past.finishedAt !== null),
   });

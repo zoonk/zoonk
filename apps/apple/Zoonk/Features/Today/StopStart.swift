@@ -21,7 +21,7 @@ struct StopRequest: Hashable, Sendable {
   }
 
   init(_ stop: GoalStop, in next: NextSet, goalID: String) {
-    self.init(goalID: goalID, setID: next.set.id, stopKey: stop.key)
+    self.init(goalID: goalID, setID: next.part(holding: stop).set.id, stopKey: stop.key)
   }
 }
 

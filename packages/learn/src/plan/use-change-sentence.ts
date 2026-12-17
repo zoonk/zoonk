@@ -30,8 +30,8 @@ function useEstimatedDateQuestion() {
 type ChangeWords = {
   /** The question a proposal asks, or what an applied change did. */
   title: string;
-  /** At most one supporting sentence: the proposal's own reason, or what a mixed change holds. */
-  why: string | null;
+  /** The proposal's own reason, or a line for each change a mixed one holds. */
+  why: string[];
 };
 
 /**
@@ -48,28 +48,36 @@ export function useChangeWords() {
   const systemSentence = useSystemChangeSentence();
   const space = useSentenceSpace();
 
-  const statements = (change: PlanChangeContent): string =>
-    change.operations
-      .map((operation) => statement({ document: change.examDocument, operation }))
-      .join(space);
+  const statements = ({
+    examDocument: document,
+    operations,
+  }: Pick<PlanChangeContent, "examDocument" | "operations">): string[] =>
+    operations.map((operation) => statement({ document, operation }));
 
   const asked = (change: PlanChangeContent): ChangeWords => {
     const [first, ...others] = change.operations;
     const estimated = estimatedDateQuestion(change);
+    const reason = change.reason ? [change.reason] : [];
 
     if (estimated) {
-      return { title: estimated, why: change.reason };
+      return { title: estimated, why: reason };
     }
 
     const own = first && others.length === 0 ? question(first) : null;
 
     if (own) {
-      return { title: own, why: change.reason };
+      return { title: own, why: reason };
     }
 
     return {
       title: t("Change your plan?"),
-      why: change.reason ?? (change.operations.length > 0 ? statements(change) : null),
+      why: change.reason
+        ? reason
+        : statements({
+            ...change,
+            // The card draws the mocks it dates as rows.
+            operations: change.operations.filter((operation) => operation.kind !== "addMockTurns"),
+          }),
     };
   };
 
@@ -78,7 +86,7 @@ export function useChangeWords() {
     const system = systemSentence(change);
 
     if (system) {
-      return { title: system, why: null };
+      return { title: system, why: [] };
     }
 
     if (change.source === OWN_LEVEL_SOURCE && first?.kind === "addSkills") {
@@ -86,7 +94,7 @@ export function useChangeWords() {
         title: t("For your new level, these come first: {skills}.", {
           skills: topicNames(first.skills.map((skill) => skill.name)),
         }),
-        why: null,
+        why: [],
       };
     }
 
@@ -102,7 +110,7 @@ export function useChangeWords() {
           message: "Your Focus test suggests starting with {subjects}.",
           values: { subjects: format.list(first.areas, { type: "conjunction" }) },
         }),
-        why: null,
+        why: [],
       };
     }
 
@@ -110,10 +118,7 @@ export function useChangeWords() {
       return asked(change);
     }
 
-    return {
-      title: change.operations.length > 0 ? statements(change) : t("Your plan changed."),
-      why: null,
-    };
+    return { title: statements(change).join(space) || t("Your plan changed."), why: [] };
   };
 }
 

@@ -200,9 +200,31 @@ const SECOND_STEP_WORDS: ProviderStreamPart[] = [
   { id: "answer", type: "text-end" as const },
 ];
 
+const SKIP_WRITING = {
+  activities: null,
+  aim: null,
+  amount: null,
+  areas: ["Redação"],
+  bias: null,
+  date: null,
+  days: null,
+  focus: null,
+  fullCourse: null,
+  kind: "skipAreas",
+  lessons: null,
+  mockCadence: null,
+  off: null,
+  start: null,
+  until: null,
+  words: null,
+  writtenCadence: null,
+} as const;
+
+const ENTRIES = [{ kind: "skipAreas", result: "included" }] as const;
+
 const CHANGE_AND_TEST_CALLS: ProviderStreamPart[] = [
   {
-    input: JSON.stringify({ request: "No study on Saturdays" }),
+    input: JSON.stringify({ changes: [SKIP_WRITING] }),
     toolCallId: "call-1",
     toolName: "proposePlanChange",
     type: "tool-call",
@@ -612,7 +634,7 @@ describe("lesson question answer route", () => {
     },
   );
 
-  it("streams the plan change the buddy proposed as its message's one card and saves the words of both steps", async () => {
+  it("streams the plan change the buddy proposed beside a feature's card and saves the words of both steps", async () => {
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID, goalId: GOAL_ID },
@@ -630,7 +652,7 @@ describe("lesson question answer route", () => {
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
       change: PROPOSED_CHANGE,
-      leftOut: [],
+      entries: [...ENTRIES],
       replaced: [REPLACED_CHANGE_ID],
       status: "proposed",
     });
@@ -668,22 +690,21 @@ describe("lesson question answer route", () => {
 
     expect(proposeTutorPlanChange).toHaveBeenCalledExactlyOnceWith({
       questionId: QUESTION_ID,
-      request: "No study on Saturdays",
+      requests: [SKIP_WRITING],
       revision: 2,
     });
 
-    expect(offerTutorTool).not.toHaveBeenCalled();
+    expect(offerTutorTool).toHaveBeenCalledOnce();
+    expect(modelRead).toHaveLength(2);
 
-    expect(modelRead).toStrictEqual([
-      {
-        cautions: [],
-        changes: "Redação left out of the plan",
-        effect: { lessonCount: { count: 4, kind: "fewer" }, topics: ["Redação"] },
-        leftOut: [],
-        officialExamDate: null,
-        status: "proposed",
-      },
-    ]);
+    expect(modelRead[0]).toStrictEqual({
+      cautions: [],
+      changes: "Redação left out of the plan",
+      effect: { lessonCount: { count: 4, kind: "fewer" }, topics: ["Redação"] },
+      entries: ENTRIES,
+      officialExamDate: null,
+      status: "proposed",
+    });
 
     expect(body).toContain('"type":"data-plan-change"');
 
@@ -691,7 +712,7 @@ describe("lesson question answer route", () => {
       `{"data":{"ids":["${REPLACED_CHANGE_ID}"]},"type":"data-plan-changes-replaced"}`,
     );
 
-    expect(body).not.toContain('"type":"data-tool-offer"');
+    expect(body).toContain('"type":"data-tool-offer"');
     expect(body).not.toContain('"type":"tool-');
     expect(body).toContain(String.raw`"delta":"\n\n"`);
 
@@ -704,7 +725,7 @@ describe("lesson question answer route", () => {
     );
   });
 
-  it("gives the message's card to the plan change when the model offers a feature first", async () => {
+  it("shows the plan change beside a feature the model offered first", async () => {
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID, goalId: GOAL_ID },
@@ -722,7 +743,7 @@ describe("lesson question answer route", () => {
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
       change: PROPOSED_CHANGE,
-      leftOut: [],
+      entries: [...ENTRIES],
       replaced: [],
       status: "proposed",
     });
@@ -740,10 +761,10 @@ describe("lesson question answer route", () => {
     const body = await response.text();
     await Promise.all(afterTasks);
 
-    expect(offerTutorTool).not.toHaveBeenCalled();
+    expect(offerTutorTool).toHaveBeenCalledOnce();
     expect(proposeTutorPlanChange).toHaveBeenCalledOnce();
     expect(body).toContain('"type":"data-plan-change"');
-    expect(body).not.toContain('"type":"data-tool-offer"');
+    expect(body).toContain('"type":"data-tool-offer"');
   });
 
   it("saves a buddy answer with only the links it was given, and sends it as saved before it finishes", async () => {
@@ -823,7 +844,7 @@ describe("lesson question answer route", () => {
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
       change: PROPOSED_CHANGE,
-      leftOut: [],
+      entries: [...ENTRIES],
       replaced: [],
       status: "proposed",
     });
@@ -839,10 +860,10 @@ describe("lesson question answer route", () => {
     await Promise.all(afterTasks);
 
     const confirmation =
-      "I’ve put the change to your plan below. Nothing changes until you apply it.";
+      "I’ve put the change to your plan below. Nothing changes until you apply it.\n\nBelow is a short test on Citações diretas e autoria: passing it skips the lessons you already know.";
 
     expect(body).toContain('"type":"data-plan-change"');
-    expect(body).not.toContain('"type":"data-tool-offer"');
+    expect(body).toContain('"type":"data-tool-offer"');
     expect(body).toContain(JSON.stringify(confirmation).slice(1, -1));
     expect(body.indexOf("I've put the change")).toBeLessThan(body.indexOf('"type":"finish"'));
     expect(failLessonQuestionAnswer).not.toHaveBeenCalled();

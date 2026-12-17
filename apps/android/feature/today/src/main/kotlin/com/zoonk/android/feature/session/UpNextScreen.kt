@@ -84,7 +84,7 @@ import java.util.UUID
 /** The stop Up next shows and what the reads and the tap that opened it say about it. */
 internal class ShownStop(
     val goalId: UUID,
-    val next: GoalNextView.OnSet,
+    val next: GoalNextView,
     val stop: SetStop,
     /** Where the stop's lesson stands, as the goal's read has it; null when it doesn't say. */
     val lessonStatus: String? = null,
@@ -197,7 +197,7 @@ internal fun UpNextScreen(
         val newToReviews = remember(stop.key) { stop.kind == StopKind.Review && reviewStarts.isNew(goalId) }
         val opening = rememberWaitState(viewModel.starting != null)
         val alternative =
-            shown.next.review?.takeIf {
+            (shown.next as? GoalNextView.OnSet)?.review?.takeIf {
                 !ready && !failed && it.key != stop.key &&
                     (it.status == StopStatus.Todo || it.status == StopStatus.Active)
             }

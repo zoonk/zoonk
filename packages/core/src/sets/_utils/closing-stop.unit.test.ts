@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type PathItem } from "../../plans/path/path-items";
+import { type PracticeAmount } from "../../plans/path/plan-state";
 import { getClosingStop } from "./closing-stop";
 import { cutSet } from "./cut-set";
 
@@ -25,6 +26,7 @@ function closing({
   lessons = 6,
   number,
   phaseChallengesRequired = true,
+  practice = "usual",
   studied = 0,
   studiedSets,
 }: {
@@ -32,6 +34,7 @@ function closing({
   lessons?: number;
   number: number;
   phaseChallengesRequired?: boolean;
+  practice?: PracticeAmount;
   /** Lessons the learner studied before the goal had any set, as on a plan laid out on dates. */
   studied?: number;
   studiedSets?: number;
@@ -56,6 +59,7 @@ function closing({
     items,
     number,
     phaseChallengesRequired,
+    practice,
     studiedSets,
   });
 
@@ -71,6 +75,30 @@ describe(getClosingStop, () => {
     [6, "trickster"],
   ])("closes set %i with %s", (number, kind) => {
     expect(closing({ number })).toBe(kind);
+  });
+
+  it("leaves the practice and the short fight out when the learner took practice out", () => {
+    expect([2, 3, 4, 6].map((number) => closing({ number, practice: "off" }))).toStrictEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("closes every second studied set when the learner wants less practice", () => {
+    expect([2, 3, 4, 5, 6].map((number) => closing({ number, practice: "less" }))).toStrictEqual([
+      "practice",
+      null,
+      "practice",
+      null,
+      "trickster",
+    ]);
+  });
+
+  it("still ends a phase with its challenge whatever the practice", () => {
+    expect(closing({ lessons: 3, number: 2, practice: "off" })).toBe("phaseEvent");
+    expect(closing({ lessons: 3, number: 3, practice: "less" })).toBe("phaseEvent");
   });
 
   it("closes the first set of a goal that was already studied like any other set", () => {
@@ -108,7 +136,13 @@ describe(getClosingStop, () => {
     }
 
     const close = (input: { items: PathItem[]; phaseChallengesRequired?: boolean }) =>
-      getClosingStop({ cut: result.cut, number: 2, phaseChallengesRequired: true, ...input });
+      getClosingStop({
+        cut: result.cut,
+        number: 2,
+        phaseChallengesRequired: true,
+        practice: "usual",
+        ...input,
+      });
 
     expect(close({ items: [...lessons, call, later, BOSS] })).toStrictEqual({
       event: call,

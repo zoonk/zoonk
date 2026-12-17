@@ -19,7 +19,10 @@ const DONE: StoryBeat = {
   total: 10,
 };
 
-const ENDED: StoryMoment = { goalId: "goal", goalNext: { status: "preparing", writing: false } };
+const ENDED: StoryMoment = {
+  goalId: "goal",
+  goalNext: { datedMock: null, status: "preparing", writing: false },
+};
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: vi.fn() },

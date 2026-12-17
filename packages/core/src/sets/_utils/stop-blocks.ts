@@ -194,12 +194,29 @@ async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
   };
 }
 
-async function planMock({ facts, goal, readBlueprint, set }: StopInput): Promise<StopBlockPlan> {
+function planMock({ facts, goal, readBlueprint, set }: StopInput): Promise<StopBlockPlan> {
+  return planMockBlock({
+    day: deferredDay({ facts, number: set.number }),
+    facts,
+    goal,
+    readBlueprint,
+  });
+}
+
+/** A mock's block: the exam's whole real paper of `day`, the one its turn falls on when omitted. */
+export async function planMockBlock({
+  day,
+  facts,
+  goal,
+  readBlueprint,
+}: Pick<StopInput, "facts" | "goal" | "readBlueprint"> & {
+  day: number | null | undefined;
+}): Promise<StopBlockPlan> {
   // The sitting reads the exam's words in the learner's language, as any mock's start does.
   await ensureGoalExamWords(goal);
 
   const paper = await loadMockPaper({
-    day: deferredDay({ facts, number: set.number }),
+    day,
     goal,
     known: { blueprint: readBlueprint?.(), picks: facts.settings },
   });

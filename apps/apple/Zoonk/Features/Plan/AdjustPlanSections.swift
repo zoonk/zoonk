@@ -17,16 +17,27 @@ struct AdjustPlanSections<Language: View>: View {
       PlanExamChoiceSection(editor: editor, choice: choice)
     }
 
-    if let bases = plan.bases, !bases.items.isEmpty {
+    let bases = plan.bases.flatMap { $0.items.isEmpty ? nil : $0 }
+    // An exam lists these rows with its own settings, beside its mock exams.
+    let hasStudyRows = goal.kind != .exam
+
+    if bases != nil || hasStudyRows {
       Section {
-        Button(action: changeBases) {
-          SettingRowLabel(
-            title: Text(
-              "Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"),
-            systemImage: "square.3.layers.3d",
-            value: Text(verbatim: planLessonCount(bases.remainingLessons()))
-          )
-          .disclosureChevron()
+        if let bases {
+          Button(action: changeBases) {
+            SettingRowLabel(
+              title: Text(
+                "Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"),
+              systemImage: "square.3.layers.3d",
+              value: Text(verbatim: planLessonCount(bases.remainingLessons()))
+            )
+            .disclosureChevron()
+          }
+        }
+
+        if hasStudyRows {
+          PlanPracticeRow(editor: editor, plan: plan)
+          PlanReviewRow(editor: editor, plan: plan)
         }
       }
     }

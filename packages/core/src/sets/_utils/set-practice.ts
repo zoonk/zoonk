@@ -18,7 +18,7 @@ import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-m
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
 import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
-import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
+import { getSetPracticeQuestions } from "./set-practice-rules";
 
 /** The all-topic test's length when the goal has fewer topics; with more, it asks one group on each. */
 const TOPIC_TEST_QUESTIONS = 30;
@@ -26,7 +26,7 @@ const TOPIC_TEST_QUESTIONS = 30;
 export type PracticeBlock = { estimatedMinutes: number; payload: BlockPayload };
 
 type PracticeInput = {
-  facts: Pick<SetFacts, "graph" | "items" | "settings" | "timeZone" | "today">;
+  facts: Pick<SetFacts, "graph" | "items" | "practice" | "settings" | "timeZone" | "today">;
   goal: Goal;
   now: Date;
   readBlueprint?: ReadSetBlueprint;
@@ -90,7 +90,7 @@ async function loadQuestions({
 }
 
 /**
- * A set's practice: about six questions on what the set taught, opening with one capsule of a
+ * A set's practice: about six questions on what the set taught (ten with more practice), opening with one capsule of a
  * skill due for review when one is due. It holds ten questions at most, every group whole, and is
  * kept as built once its stop starts. Null when the set's lessons have no question to ask.
  */
@@ -107,7 +107,7 @@ export async function buildSetPractice({
     facts,
     goal,
     now,
-    questions: SET_PRACTICE_QUESTIONS,
+    questions: getSetPracticeQuestions(facts.practice),
     readBlueprint,
     skillIds: skillIds.filter((id) => !skipped.has(id)),
   });

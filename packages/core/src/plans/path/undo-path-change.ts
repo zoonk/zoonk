@@ -16,10 +16,13 @@ import { findLessonFinishes } from "../_utils/save-plan-items";
 import { undoTestOutResult } from "../_utils/undo-test-out-result";
 import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
+import { type PlanOperation } from "../plan-contract";
 import { commitPath } from "./commit-path";
 import { computePath } from "./compute-path";
 import { type OnPathLessonStates } from "./open-lesson-states";
 import { isPathProposal } from "./path-operations";
+import { type PlanState } from "./plan-state";
+import { getMockTurnId } from "./study-operations";
 
 function restorePathStatuses({
   context,
@@ -84,6 +87,55 @@ async function restoreTestedOutItems({
   return [...restored.values()];
 }
 
+/**
+ * The mocks a learner dated move on their own after the change (one taken, skipped or moved), so
+ * undoing keeps them as they are now, less the unstarted ones the undone change dated, plus the
+ * ones it took out or replaced.
+ */
+function keepLiveTurns({
+  live,
+  operations,
+  restored,
+}: {
+  live: PlanState;
+  operations: readonly PlanOperation[];
+  restored: PlanState;
+}): PlanState {
+  const added = new Set(
+    operations.flatMap((operation) =>
+      operation.kind === "addMockTurns" ? operation.turns.map((turn) => getMockTurnId(turn)) : [],
+    ),
+  );
+
+  // A dated mock whose sitting started stays, even when the change that dated it is undone.
+  const kept = live.settings.mocks.turns.filter((turn) => turn.blockId || !added.has(turn.id));
+
+  // Dating a day replaces its unstarted mock, and taking a day out removes it: undoing either
+  // brings back the mock that day had, unless the day holds one now.
+  const touched = new Set(
+    operations.flatMap((operation) => {
+      if (operation.kind === "addMockTurns") {
+        return operation.turns.map((turn) => turn.from);
+      }
+
+      return operation.kind === "removeMockTurns" ? operation.froms : [];
+    }),
+  );
+
+  const dated = new Set(kept.map((turn) => turn.from));
+
+  const back = restored.settings.mocks.turns.filter(
+    (turn) => touched.has(turn.from) && !dated.has(turn.from),
+  );
+
+  const turns = [...kept, ...back].toSorted((a, b) => a.from.localeCompare(b.from));
+
+  return {
+    ...restored,
+    settings: { ...restored.settings, mocks: { ...restored.settings.mocks, turns } },
+  };
+}
+
 export async function undoPathChange({
   change,
   context,
@@ -109,7 +161,13 @@ export async function undoPathChange({
   const [computed, skillIds] = await Promise.all([
     computePath({
       context: { ...context, items },
-      state: testedOut ? context.state : snapshot.state,
+      state: testedOut
+        ? context.state
+        : keepLiveTurns({
+            live: context.state,
+            operations: payload.operations,
+            restored: snapshot.state,
+          }),
     }),
     testedOut && !payload.startedPastSkillIds
       ? loadPlanItemSkillIds({ goalId: context.goal.id, planItemIds: payload.planItemIds })

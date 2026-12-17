@@ -10,7 +10,7 @@ import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
-import { findSetStop } from "../session/set-stops";
+import { type ShownStop, getUpNext } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/goal-switcher";
@@ -53,20 +53,21 @@ function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction
 type SessionAction = ReturnType<typeof useSessionAction>;
 
 /** The next stop's bar: one press starts it or goes on with it, and a long task can be skipped here. */
-function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
+function StartStop({ shown }: { shown: ShownStop }) {
+  const { stop } = shown;
   const t = useExtracted();
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
   const title = useStopTitle();
   const switching = useGoalSwitchPending();
-  const open = actions.open({ setId, stop });
+  const open = actions.open(shown);
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
   });
 
-  const skip = useSessionAction({ action: () => actions.skip({ setId, stop }) });
+  const skip = useSessionAction({ action: () => actions.skip(shown) });
   const wait = useSlowWait(start.isPending);
 
   const note = (start.failed || skip.failed || wait !== "none") && (
@@ -149,8 +150,9 @@ function GetLessons() {
 export function useTodayAction(): React.ReactNode {
   const { examOver, preparing, today } = useTodayScreen();
   const { next } = today;
+  const shown = getUpNext(next);
 
-  if (next.status === "finished") {
+  if (next.status === "finished" && !shown) {
     return next.offer && next.offer.kind !== "related" ? <KeepGoing offer={next.offer} /> : null;
   }
 
@@ -158,14 +160,14 @@ export function useTodayAction(): React.ReactNode {
     return <TodayExamOver />;
   }
 
-  if (next.status === "preparing") {
+  if (next.status === "preparing" && !shown) {
     return preparing ? null : <GetLessons />;
   }
 
-  const stop = findSetStop(next, ({ key }) => key === next.nextKey);
+  const hold = shown?.stop.hold;
 
-  if (stop?.hold) {
-    const limit = { status: stop.hold.status, tier: stop.hold.limit.tier };
+  if (hold) {
+    const limit = { status: hold.status, tier: hold.limit.tier };
 
     return hasWayOn(limit) ? (
       <TodayBar>
@@ -174,5 +176,5 @@ export function useTodayAction(): React.ReactNode {
     ) : null;
   }
 
-  return stop && <StartStop key={stop.key} setId={next.set.id} stop={stop} />;
+  return shown && <StartStop key={shown.stop.key} shown={shown} />;
 }

@@ -198,8 +198,16 @@ export type PlanScopeContext = {
       skipped: boolean;
     }[];
     difficultyBias: string;
+    /**
+     * Exam goals: when mock exams come on their own (usual, weekly or off), and the mocks the
+     * learner dated, each from its day (`from`) on its exam day's paper (`day`, null for one day).
+     */
+    mocks?: { cadence: string; turns: { day: number | null; from: string }[] };
     ownLevel: string | null;
-    practiceBias: string;
+    /** The practice that closes sets (off, less, usual, more) and the last day a dated choice holds. */
+    practice?: { amount: string; until: string | null };
+    /** Whether the daily review is off and the last day a dated choice holds. */
+    review?: { off: boolean; until: string | null };
     /** When the exam's written tests are practiced: weekly, biweekly or finalWeeks. */
     writtenCadence: string | null;
     /** About how many lessons apart each spaced cadence practices them; absent with no written test. */
