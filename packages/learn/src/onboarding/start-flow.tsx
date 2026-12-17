@@ -216,7 +216,7 @@ function GoalStartFlow({
   });
 
   const rail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state }) ? (
-    <OnboardingHowItWorks hasAccount={canAttach} />
+    <OnboardingHowItWorks done={state.kind === "draft" ? 1 : 0} hasAccount={canAttach} />
   ) : null;
 
   return (

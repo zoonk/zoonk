@@ -20,7 +20,7 @@ import { useLessonPlayerConfig } from "../lesson-player-context";
 
 type PlanReveal = NonNullable<LibraryLessonCompletion["planReveal"]>;
 
-/** What the goal's first lesson leads to when the learner hasn't seen their plan yet. */
+/** The plan the goal's first lesson leads to, while it's still being built. */
 export function LessonCompletionPlan({ reveal }: { reveal: PlanReveal }) {
   const t = useExtracted();
 
@@ -46,16 +46,22 @@ export function LessonCompletionPlan({ reveal }: { reveal: PlanReveal }) {
   );
 }
 
-export function SeePlanAction({ reveal }: { reveal: PlanReveal }) {
+export function SeePlanLink({ reveal }: { reveal: PlanReveal }) {
   const t = useExtracted();
   const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
 
   return (
+    <EnterLink href={routes.seePlan(reveal.goalId)} link={LinkComponent}>
+      <TaskActionLabel>{t("See plan")}</TaskActionLabel>
+    </EnterLink>
+  );
+}
+
+export function SeePlanAction({ reveal }: { reveal: PlanReveal }) {
+  return (
     <TaskActionBar>
       <TaskActions>
-        <EnterLink href={routes.seePlan(reveal.goalId)} link={LinkComponent}>
-          <TaskActionLabel>{t("See plan")}</TaskActionLabel>
-        </EnterLink>
+        <SeePlanLink reveal={reveal} />
       </TaskActions>
     </TaskActionBar>
   );

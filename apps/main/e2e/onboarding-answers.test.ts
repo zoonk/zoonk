@@ -53,7 +53,7 @@ test("shows the next question while an answer saves, and saves the answers in th
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -85,7 +85,7 @@ test("a second tap on the button that moved on answers nothing on the next quest
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).dblclick();
 
@@ -223,7 +223,7 @@ test("skipping the role opens the next question while the declined answer saves"
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
     await held.promise;
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
   } finally {
     release.resolve(null);
   }
@@ -264,7 +264,7 @@ test("a school exam goes on without a date from I don't know yet, and isn't aske
   userWithoutProgress: page,
 }) => {
   const goal = await openExamDateQuestion(page, noProgressUser.id);
-  const nextQuestion = page.getByRole("heading", { name: "What do you do now?" });
+  const nextQuestion = page.getByRole("heading", { name: "Do you work or study?" });
 
   await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
@@ -297,7 +297,7 @@ test("a school exam keeps the date picked, and today's counts as none", async ({
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   await expect
     .poll(readGoal)
@@ -403,7 +403,7 @@ test("an answer that doesn't reach the server says so where the learner is, and 
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -434,7 +434,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -448,7 +448,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await page.unroute(answersOf(goal.id));
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 });
 
 test("a guest whose goal is still being set up gets it back from the start page", async ({
@@ -461,7 +461,7 @@ test("a guest whose goal is still being set up gets it back from the start page"
   await page.goto("/start");
 
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
   await expect(page.getByText("Create a free account to start another goal")).toBeHidden();
 });
 

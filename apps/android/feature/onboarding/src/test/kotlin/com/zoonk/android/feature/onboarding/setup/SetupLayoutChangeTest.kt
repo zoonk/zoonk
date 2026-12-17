@@ -155,7 +155,7 @@ class SetupTestActivity : ComponentActivity() {
             ZoonkTheme {
                 SetupTest.navigator = rememberAppNavigator()
                 if (SetupTest.visible) {
-                    GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), SetupTest.store, SetupTest.plans, isGuest = false, SetupTest.navigator)
+                    GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), SetupTest.store, SetupTest.plans, SetupTest.navigator)
                 }
             }
         }

@@ -382,14 +382,14 @@ test.describe("Onboarding from a typed goal", () => {
     await proceed.click();
     await saving.promise;
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
     // Queued behind the role's write, which is still on its way.
     await page.getByRole("button", { exact: true, name: "Skip" }).press("Enter");
 
     await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Back to What do you do now?" }).click();
+    await page.getByRole("button", { name: "Back to Do you work or study?" }).click();
     await page.getByRole("button", { name: "Back to Change careers" }).click();
     await page.getByRole("button", { name: "Back to What you want from it" }).click();
     await page.getByRole("button", { name: "Back to Your level" }).click();
@@ -458,7 +458,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
@@ -615,7 +615,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Skip all" }).click();

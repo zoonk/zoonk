@@ -72,7 +72,6 @@ class PlanRevealReadsTest {
                     } else {
                         PlanRevealStep(
                             goal,
-                            false,
                             GenerationRun(status = GenerationRun.Status.Ready),
                             null,
                             plans,

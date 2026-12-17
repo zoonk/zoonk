@@ -135,7 +135,8 @@ private fun LessonEnd(
     val guestActions = ending.guest && reveal == null && mainAction == null && goal == null
     val readyLesson = (goal?.wait as? SetupWait.LessonReady)?.lesson
     val guard = rememberPressGuard(readyLesson?.id, arrives = true)
-    val back = story.back
+    // Main's "See plan" stands alone in its bar; system back still steps to the story's earlier screens.
+    val back = story.back.takeUnless { reveal != null && mainAction == null }
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },

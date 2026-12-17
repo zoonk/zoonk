@@ -142,7 +142,6 @@ class PlanRevealStepFlowTest {
                         plans,
                         stops,
                         rememberReveal(onboarding, doors, navigator),
-                        isGuest = false,
                         navigator,
                         goal,
                         BuddyLook(),
@@ -158,7 +157,6 @@ class PlanRevealStepFlowTest {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         PlanRevealStep(
                             goal,
-                            isGuest = false,
                             GenerationRun(status = GenerationRun.Status.Following),
                             onRetryRun = null,
                             plans,
@@ -306,6 +304,22 @@ class PlanRevealStepFlowTest {
         pressArrived(appString(R.string.onboarding_see_plan))
         rule.onNode(revealAction()).assertIsDisplayed()
     }
+
+    @Test
+    fun thePlansWaitTellsTalkBackOnceThePlanIsReadyFromARegionThereSinceItOpened() {
+        planApi.shownPlan = planOf(ready = false)
+        show()
+        // TalkBack reads a polite region when its words change, never one that only appears with them.
+        val region = rule.onNode(announcement("")).fetchSemanticsNode().id
+
+        planApi.shownPlan = planOf()
+        rule.mainClock.advanceTimeBy(POLL_MILLIS)
+
+        assertEquals(region, rule.onNode(announcement(appString(R.string.wait_plan_ready))).fetchSemanticsNode().id)
+    }
+
+    private fun announcement(words: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite) and hasContentDescription(words)
 
     @Test
     fun anExamsDocumentsKeepBeingWaitedForPastTenMinutes() {

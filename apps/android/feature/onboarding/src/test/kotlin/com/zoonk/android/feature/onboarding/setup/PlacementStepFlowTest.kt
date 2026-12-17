@@ -72,7 +72,7 @@ class PlacementStepFlowTest {
         val store = OnboardingStore(through, cache, session) { SignInResult.SignedIn }
         rule.setContent {
             ZoonkTheme {
-                GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, PlanStore(FakePlanApi(), cache), false, rememberAppNavigator())
+                GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, PlanStore(FakePlanApi(), cache), rememberAppNavigator())
             }
         }
     }

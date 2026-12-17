@@ -18,8 +18,9 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.TrackVisibleWait
-import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
+import com.zoonk.android.feature.wait.Announced
+import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessonRow
@@ -68,21 +69,6 @@ internal fun waitNote(
     }
 
 /**
- * Says what arrived, once, without moving focus, over [content]: the announcement takes no place of its own, which in a
- * spaced column would push what follows down by a gap.
- */
-@Composable
-internal fun Announced(
-    words: String?,
-    content: @Composable () -> Unit,
-) {
-    Box {
-        content()
-        ActivityAnnouncement(words.orEmpty())
-    }
-}
-
-/**
  * Main's `QuestionWait`: lesson 1 behind a question. [answersFirst] is the learner's choice to go on with the questions,
  * so Start waits on the strip; on the Tailor path ([tailor]) answering is the main action.
  */
@@ -109,7 +95,7 @@ internal fun QuestionWaitStrip() {
     val ready = value.wait is SetupWait.LessonReady
     // The row keeps its place when lesson 1 becomes ready, so the question under it never moves.
     val openedReady = remember { ready }
-    Announced(stringResource(R.string.wait_lesson_one_ready).takeIf { ready && !openedReady }) {
+    LessonOneReadyStatus(ready) {
         SetupStrip(value.wait, value.goalKind, value.run, arrives = !openedReady, onStartLesson = value.onStartLesson) {
             if (value.offersLessons && !openedReady) TryLessonRow(value.onTry)
         }
@@ -207,21 +193,20 @@ internal fun ColumnScope.PlanWait(
             else -> null
         }
     SetupContent {
-        val own: @Composable ColumnScope.() -> Unit = { OwnProgress(wait, run, reading, subject, strip, onRetry) }
-        if (opened == "lessonReady") own() else WaitLessons(strip, subject, context.lessons, own)
+        // The announcement sits on what shows from the start, so its words change rather than appear with the bar.
+        val own: @Composable ColumnScope.() -> Unit = { OwnProgress(wait, run, reading, subject, arrived, strip, onRetry) }
+        if (opened == "lessonReady") own() else WaitLessons({ Announced(arrived, strip) }, subject, context.lessons, own)
         if (ready) {
             PageActions {
                 val lesson = (wait as? SetupWait.LessonReady)?.lesson
-                Announced(arrived) {
-                    Button(
-                        onClick =
-                            guard.guarded {
-                                if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
-                            },
-                        modifier = Modifier.fillMaxWidth().pressGuard(guard),
-                    ) {
-                        Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
-                    }
+                Button(
+                    onClick =
+                        guard.guarded {
+                            if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
+                        },
+                    modifier = Modifier.fillMaxWidth().pressGuard(guard),
+                ) {
+                    Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
                 }
             }
         }
@@ -235,6 +220,7 @@ private fun ColumnScope.OwnProgress(
     run: GenerationRun,
     notice: WaitNotice?,
     subject: String,
+    arrived: String?,
     strip: @Composable () -> Unit,
     onRetry: (() -> Unit)?,
 ) {
@@ -250,9 +236,11 @@ private fun ColumnScope.OwnProgress(
             SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
             is SetupWait.Stopped -> stringResource(R.string.onboarding_plan_stopped)
         }
-    androidx.compose.foundation.layout.Column {
-        Eyebrow(subject)
-        OnboardingHeading(title)
+    Announced(arrived) {
+        androidx.compose.foundation.layout.Column {
+            Eyebrow(subject)
+            OnboardingHeading(title)
+        }
     }
     when {
         wait !is SetupWait.Lesson && wait !is SetupWait.Plan -> {

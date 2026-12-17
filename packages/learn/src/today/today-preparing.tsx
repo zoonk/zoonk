@@ -6,6 +6,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
 import { Page } from "../_components/page";
+import { StopsLine } from "../_components/stops-line";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
@@ -13,8 +14,24 @@ import { SetupStrip } from "../onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getRunStop } from "../onboarding/steps/wait-run";
 import { SampleLessons } from "../sample-lessons/sample-lessons";
-import { LessonOneReadyStatus } from "../wait/wait-strip";
+import { LessonOneFacts, LessonOneReadyStatus } from "../wait/wait-strip";
 import { TodayPageHeader } from "./today-at-rest";
+import { NEXT_LESSONS } from "./today-next-wait";
+
+/** Lesson 1 as the start of the line it leads into, the way Today draws the lessons up next. */
+function LessonOne({ lesson }: { lesson: GenerationFirstLesson }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-6" data-slot="today-lesson-one">
+      <div className="flex h-32 max-w-sm items-center">
+        <StopsLine label={lesson.title} onward state="ready" stops={NEXT_LESSONS} />
+      </div>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold tracking-tight text-balance">{lesson.title}</h2>
+        <LessonOneFacts minutes={lesson.minutes} />
+      </div>
+    </div>
+  );
+}
 
 export function TodayPreparing({
   banner = null,
@@ -46,16 +63,22 @@ export function TodayPreparing({
       {banner}
       <TodayPageHeader title={t("Today")} />
 
-      <section className="max-w-column flex w-full flex-col gap-8">
+      <section className="flex w-full min-w-0 flex-col gap-8">
         <LessonOneReadyStatus ready={isReady} />
-        <SetupStrip
-          arrives={opened !== wait.kind}
-          goalKind={goalKind}
-          lessonHref={lessonHref}
-          run={run}
-          wait={wait}
-        />
-        {!isReady && <SampleLessons />}
+        {isReady ? (
+          <LessonOne lesson={wait.lesson} />
+        ) : (
+          <>
+            <SetupStrip
+              arrives={opened !== wait.kind}
+              goalKind={goalKind}
+              lessonHref={lessonHref}
+              run={run}
+              wait={wait}
+            />
+            <SampleLessons />
+          </>
+        )}
       </section>
 
       {isReady && (

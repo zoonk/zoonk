@@ -195,7 +195,6 @@
   "onboarding_reveal_reading_last_title": "2ca6260de294c8ffac4f7e38e5fc27875f644d53d24ec30d3308a77349e1fd26",
   "onboarding_reveal_reading_step": "0dc2cfbc57c13ff8676f8b9171b18b455249785d58af2c7bfb1dc9c2ab79d843",
   "onboarding_reveal_reading_title": "6611e27d29a068fc560f976c93d271977649b883457d651616820398d0aa1d25",
-  "onboarding_reveal_save_note": "1b570550ac8c3c054567db7655d2a2a4167ae1ef07b405277079131c5dfcc479",
   "onboarding_reveal_start": "f6064c5cbe81c2b4e676400aaa951d91fadda0681b9cadb6d276e65c93fc39b0",
   "onboarding_reveal_start_here": "8ccecb2d290bf889ec6b286d27baa048bf034e2e98607b074ba7c52aed5b0506",
   "onboarding_reveal_subjects": "3068488ba0f1d322824b842e16c69e68739a16bdf522a14e2dc19887d15b56d2",
@@ -540,7 +539,6 @@
     <string name="onboarding_reveal_start">Inizia</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Inizia la lezione 1</string>
-    <string name="onboarding_reveal_save_note">Salva il tuo piano per ritrovarlo qui la prossima volta.</string>
     <string name="onboarding_reveal_phases">Fasi</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">Nessuna data d’esame a %1$s</string>

@@ -25,6 +25,7 @@ import {
 import { useOnboardingSection } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
 import { RevealPathParts, RevealPathRow, useRevealPath } from "./reveal-path";
+import { keepShownStops } from "./reveal-stops";
 
 const PREPARING_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "next" },
@@ -44,17 +45,29 @@ export function getFirstSet(next: RevealedPlan["next"]): FirstSet | null {
   return stop ? { next, stop } : null;
 }
 
-function FirstSetLine({ next, stop }: FirstSet) {
+/** The plan is ready, so its next stop shows its own mark; a lesson still being written says so on its row. */
+function FirstSetLine({ next }: FirstSet) {
   const progressText = useSetProgressText();
 
   return (
     <StopsLine
       label={progressText(next.set.stops)}
       onward
-      state={stop.wait === "writing" ? "waiting" : "ready"}
+      state="ready"
       stops={getSetLine({ next })}
     />
   );
+}
+
+function useShownNext(read: RevealedPlan["next"]): RevealedPlan["next"] {
+  const [shown, setShown] = useState(read);
+  const next = keepShownStops(shown, read);
+
+  if (next !== shown && shown?.status !== "set") {
+    setShown(next);
+  }
+
+  return next;
 }
 
 function PreparingLine() {
@@ -219,8 +232,9 @@ export function RevealBody({
   const pathTitleId = useId();
   const embedded = useOnboardingSection();
   const path = useRevealPath(revealed);
-  const first = getFirstSet(revealed.next);
-  const preparing = revealed.next?.status === "preparing";
+  const next = useShownNext(revealed.next);
+  const first = getFirstSet(next);
+  const preparing = next?.status === "preparing";
 
   const { failure, pending, startFromTile, startNow } = useStart({
     first,

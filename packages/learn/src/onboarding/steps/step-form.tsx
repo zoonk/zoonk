@@ -2,7 +2,7 @@
 
 import { SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { usePendingSender } from "../../_utils/use-pending-sender";
 import {
   OnboardingActions,
@@ -14,7 +14,15 @@ import {
   OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { QuestionWaitActions, QuestionWaitStrip } from "../question-wait";
+import {
+  QuestionTouchProvider,
+  QuestionWaitActions,
+  QuestionWaitStrip,
+  useQuestionWaitKind,
+} from "../question-wait";
+
+/** A press on one of the question's own controls, as opposed to its words. */
+const CONTROL_SELECTOR = "button, input, label, select, textarea, [role=checkbox], [role=radio]";
 
 export function StepForm({
   canContinue = true,
@@ -53,6 +61,11 @@ export function StepForm({
   const t = useExtracted();
   const formId = useId();
   const [sender, setSender] = usePendingSender<"continue" | "skip">(pending);
+  // Lesson 1 getting ready brings Start back, even over an answer picked before it was ready.
+  const waitKind = useQuestionWaitKind();
+  const [touchedOn, setTouchedOn] = useState<typeof waitKind | undefined>();
+  const touched = touchedOn === waitKind;
+  const touch = () => setTouchedOn(waitKind);
 
   const send = (by: "continue" | "skip", action: () => void) => {
     setSender(by);
@@ -62,7 +75,7 @@ export function StepForm({
   return (
     <OnboardingColumn
       bar={
-        <QuestionWaitActions>
+        <QuestionWaitActions touched={touched}>
           <OnboardingActions note={notice}>
             {onSkip && (
               <OnboardingSecondaryButton
@@ -94,6 +107,12 @@ export function StepForm({
         className="flex flex-1 flex-col gap-6"
         id={formId}
         inert={pending}
+        onInput={touch}
+        onPointerDownCapture={(event) => {
+          if (event.target instanceof Element && event.target.closest(CONTROL_SELECTOR)) {
+            touch();
+          }
+        }}
         onSubmit={(event) => {
           event.preventDefault();
 
@@ -109,7 +128,7 @@ export function StepForm({
           {description && <OnboardingDescription>{description}</OnboardingDescription>}
         </OnboardingHeading>
 
-        {children}
+        <QuestionTouchProvider onTouch={touch}>{children}</QuestionTouchProvider>
       </form>
     </OnboardingColumn>
   );
