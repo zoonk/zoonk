@@ -79,6 +79,15 @@ describe(fillLanguageGraphBands, () => {
     await expect(fillLanguageGraphBands({ goalId: goal.id, source })).resolves.toBe("unchanged");
   });
 
+  it("says so when the graph it was given has no situation in the band the plan lacks", async () => {
+    const { advanced, goal, source } = await setup();
+
+    // The Library matched the graph's advanced situation to a skill of a lower band.
+    await prisma.skill.update({ data: { level: "intermediate" }, where: { id: advanced } });
+
+    await expect(fillLanguageGraphBands({ goalId: goal.id, source })).resolves.toBe("lacking");
+  });
+
   it("gives a paused plan its bands for when the learner resumes it", async () => {
     const { advanced, goal, plan, source } = await setup();
 
