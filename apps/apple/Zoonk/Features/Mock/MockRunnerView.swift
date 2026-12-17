@@ -127,7 +127,7 @@ struct MockRunnerView: View {
     ) {
       progress
     } stimulus: {
-      MockQuestionMeta(run: run, view: view, question: question)
+      MockQuestionMeta(run: run, question: question)
       MockQuestionCard(run: run, view: view, question: question, part: .stimulus)
     } response: {
       MockQuestionCard(run: run, view: view, question: question, part: .response)
@@ -139,14 +139,30 @@ struct MockRunnerView: View {
 
   @ViewBuilder
   private func questionParts(_ question: MockQuestion) -> some View {
-    MockQuestionMeta(run: run, view: view, question: question)
+    MockQuestionMeta(run: run, question: question)
     MockQuestionCard(run: run, view: view, question: question, part: .stimulus)
     MockQuestionCard(run: run, view: view, question: question, part: .response)
     MovesNote(moves: run.moves)
   }
 
-  /// Main's `TaskHeaderProgress` under the bar: the share of this section answered.
+  /// Main's `TaskHeaderProgress` under the bar: the share of this section answered, and a written
+  /// answer's count, in view however long the answer grows.
   private var progress: some View {
+    VStack(spacing: 6) {
+      sectionMeter
+
+      if let question = run.question, let count = MockEssayCount.of(question, run: run) {
+        WritingLineCount(count: count, meter: false)
+          .accessibilityHidden(true)
+      }
+    }
+    .frame(maxWidth: 720)
+    .scenePadding(.horizontal)
+    .padding(.bottom, 4)
+    .frame(maxWidth: .infinity)
+  }
+
+  private var sectionMeter: some View {
     let counts = MockSectionCounts(run: run)
 
     return Meter(
@@ -163,10 +179,6 @@ struct MockRunnerView: View {
         "Questions answered in this section", tableName: "Mock",
         comment: "VoiceOver label of the bar under a mock's clock")
     )
-    .frame(maxWidth: 720)
-    .scenePadding(.horizontal)
-    .padding(.bottom, 4)
-    .frame(maxWidth: .infinity)
   }
 
   private var actionBar: some View {
@@ -222,22 +234,13 @@ struct MockRunnerView: View {
 
 private struct MockQuestionMeta: View {
   let run: MockRun
-  let view: MockView
   let question: MockQuestion
 
   var body: some View {
     AccessibilityStack {
-      if question.format == .essay {
-        let area =
-          question.writing?.part ?? question.area
-          ?? String(localized: "Written part", table: "Mock")
-        Chip(Text(verbatim: [MockLabels.title(number: view.number), area].joinedFacts()))
-      } else if let area = question.area {
-        Chip(Text(area))
-      }
       Spacer(minLength: 0)
       if let place = writtenTestPlace {
-        // A written test counts its questions; the chip already names the test.
+        // A written test counts its questions.
         Text(
           "\(String(place.number)) of \(String(place.total))", tableName: "Mock",
           comment: "A written test question's place, like '1 of 2'")
@@ -375,6 +378,23 @@ private struct MockEssayPrompt: View {
   }
 }
 
+/// A written answer's count in the mock: its lines against the limit, or its words once it has
+/// some where the question has no line limit.
+enum MockEssayCount {
+  @MainActor
+  static func of(_ question: MockQuestion, run: MockRun) -> WritingCount? {
+    guard question.format == .essay else { return nil }
+
+    var text = ""
+    if case .text(let typed) = run.answerBinding(for: question).wrappedValue { text = typed }
+
+    if let writing = question.writing { return WritingLabels.lineCount(text, writing: writing) }
+
+    let count = WritingLabels.lineCount(text, writing: nil)
+    return WordCount.count(text) > 0 ? count : nil
+  }
+}
+
 private struct MockEssayBox: View {
   let run: MockRun
   let view: MockView
@@ -392,8 +412,7 @@ private struct MockEssayBox: View {
         .typeStyle(.body.weight(.medium))
         .accessibilityHidden(true)
 
-      let count = question.writing.map { WritingLabels.lineCount(text.wrappedValue, writing: $0) }
-      let words = WordCount.count(text.wrappedValue)
+      let count = MockEssayCount.of(question, run: run)
 
       // In the list the box grows with the answer.
       FittedTextInput(
@@ -407,16 +426,6 @@ private struct MockEssayBox: View {
       }
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
 
-      if let count {
-        Text(count.words)
-          .typeStyle(.data)
-          .foregroundStyle(count.isOver ? .warningText : .mutedForeground)
-          .accessibilityHidden(true)
-      } else if words > 0 {
-        Text("\(words) words", tableName: "Essay", comment: "An answer's word count")
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-      }
     }
   }
 
@@ -740,7 +749,7 @@ private struct MockAnswerSheet: View {
         }
       }
     }
-    .safeAreaBar(edge: .bottom) {
+    .bottomSafeAreaBar {
       if !isBeside || run.position < run.questions.count - 1 {
         BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
           Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")

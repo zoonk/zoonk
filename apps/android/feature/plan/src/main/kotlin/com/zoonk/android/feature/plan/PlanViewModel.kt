@@ -43,8 +43,6 @@ data class PlanArchive(
     val goalRevision: Long,
 )
 
-enum class ResumeFailure { GoalLimit, Failed }
-
 /** A place that saves plan edits: each waits and fails on its own, as each of main's `usePlanChange` does. */
 enum class PlanPart {
     Aim,

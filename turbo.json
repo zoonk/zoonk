@@ -56,7 +56,7 @@
     "//#quality": { "dependsOn": ["//#lint", "//#format"] },
     "//#quality:fix": { "dependsOn": ["//#lint:fix", "//#format:fix"] },
     "build": {
-      "dependsOn": ["db:generate", "i18n:extract", "^i18n:extract", "^build"],
+      "dependsOn": ["build:clear", "db:generate", "i18n:extract", "^i18n:extract", "^build"],
       "env": ["DATABASE_*"],
       "outputs": [
         ".next/**",
@@ -68,7 +68,7 @@
       ]
     },
     "build:e2e": {
-      "dependsOn": ["@zoonk/db#db:generate", "^build:e2e"],
+      "dependsOn": ["build:e2e:clear", "@zoonk/db#db:generate", "^build:e2e"],
       "env": ["DATABASE_*"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -89,6 +89,8 @@
         "src/app/.well-known/workflow/**"
       ]
     },
+    "build:clear": { "cache": false, "inputs": ["package.json"] },
+    "build:e2e:clear": { "cache": false, "inputs": ["package.json"] },
     "db:generate": {
       "cache": false,
       "dependsOn": ["^db:generate"],

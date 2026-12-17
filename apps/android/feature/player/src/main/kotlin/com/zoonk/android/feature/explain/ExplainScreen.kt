@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,11 +27,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -46,7 +43,6 @@ import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.feature.onboarding.start.DeclinedGoalPage
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonEndSlot
 import com.zoonk.android.feature.player.LessonPlayerExits
@@ -56,8 +52,6 @@ import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.PlayableLesson
-import com.zoonk.android.feature.story.MomentBuddy
-import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -108,6 +102,7 @@ fun ExplainScreen(
     route: AppRoute.Explain,
     app: AppContainer,
     navigator: AppNavigator,
+    declined: @Composable (question: String, onNewGoal: () -> Unit) -> Unit,
 ) {
     val resource = remember(route.goalId) { app.explain.explanation(route.goalId) }
     val load by resource.collectShown()
@@ -136,7 +131,15 @@ fun ExplainScreen(
         }
 
         is LoadState.Loaded -> {
-            ExplanationView(route, state.value.explanation, state.value.lesson, app, navigator, readAgain = { resource.refresh() })
+            ExplanationView(
+                route,
+                state.value.explanation,
+                state.value.lesson,
+                app,
+                navigator,
+                declined,
+                readAgain = { resource.refresh() },
+            )
         }
     }
 }
@@ -148,6 +151,7 @@ private fun ExplanationView(
     playable: PlayableLesson?,
     app: AppContainer,
     navigator: AppNavigator,
+    declined: @Composable (question: String, onNewGoal: () -> Unit) -> Unit,
     readAgain: suspend () -> Unit,
 ) {
     val viewModel =
@@ -162,7 +166,7 @@ private fun ExplanationView(
     LaunchedEffect(explanation, (session as? SessionState.SignedIn)?.session) { viewModel.show(explanation) }
 
     if (explanation.status == Explanation.Status.DECLINED) {
-        ExplainDeclined(explanation.question, onClose = navigator::closeTask) { finish(explanation, navigator) }
+        ExplainDeclined(onClose = navigator::closeTask) { declined(explanation.question) { finish(explanation, navigator) } }
     } else if (playable != null && (readsAtOnce || started)) {
         val exits = remember(navigator) { explainExits(navigator) }
 
@@ -215,13 +219,12 @@ private fun startGoal(
 
 /** A question too harmful to explain, said in Start's words, with a way to a new goal. */
 @Composable
-internal fun ExplainDeclined(
-    question: String,
+private fun ExplainDeclined(
     onClose: () -> Unit,
-    onNewGoal: () -> Unit,
+    page: @Composable () -> Unit,
 ) {
     TaskScaffold(onClose = onClose, lonePage = true) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) { DeclinedGoalPage(question, onNewGoal) }
+        Box(Modifier.fillMaxSize().padding(padding)) { page() }
     }
 }
 

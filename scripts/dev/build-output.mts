@@ -1,14 +1,14 @@
-import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";
+import { lstatSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-const LOCAL_STATE = new Set(["cache", "dev", "workflow-data"]);
+/** Next.js keeps its caches and lock too; the rest belongs to a dev server in the same checkout. */
+const KEPT = new Set(["cache", "dev", "lock", "workflow-data"]);
 
-export function clearProductionBuildOutput(appDirectory: string): void {
-  if (!existsSync(join(appDirectory, "next.config.ts"))) {
-    return;
-  }
-
-  const output = join(appDirectory, ".next");
+/**
+ * Turbo restores a cached build over the files already there, and a server writes the pages it
+ * renders into the build it serves, so without this a restored build serves another build's pages.
+ */
+export function clearBuildOutput(output: string): void {
   const info = lstatSync(output, { throwIfNoEntry: false });
 
   if (!info) {
@@ -19,10 +19,19 @@ export function clearProductionBuildOutput(appDirectory: string): void {
     throw new Error(`Expected a build directory at ${output}.`);
   }
 
-  // Turbo restores its archive over the files already there, including on a cache hit.
   for (const name of readdirSync(output)) {
-    if (!LOCAL_STATE.has(name)) {
+    if (!KEPT.has(name)) {
       rmSync(join(output, name), { force: true, recursive: true });
     }
   }
+}
+
+if (import.meta.main) {
+  const output = process.argv[2];
+
+  if (output !== ".next" && output !== ".next-e2e") {
+    throw new Error("Usage: node build-output.mts <.next|.next-e2e>, from an app's directory");
+  }
+
+  clearBuildOutput(output);
 }

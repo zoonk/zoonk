@@ -278,6 +278,7 @@ msgid "Your exam"
 msgstr "Sua prova"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -5036,7 +5037,7 @@ msgstr "Um certificado de conclusão com o nome de quem aprendeu."
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
 msgid "Everything it takes to <em>finish</em> what you start."
-msgstr "Tudo para <em>concluir</em> o que você começa."
+msgstr "Tudo para você começar <em>e ir até o fim.</em>"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "W7CWW1"
@@ -7086,7 +7087,7 @@ msgstr "Anexe suas anotações, um conteúdo programático ou um PDF, e o Zoonk 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.x82HO2"
 msgid "A plan from <em>your</em> notes."
-msgstr "Um plano feito com <em>suas</em> anotações."
+msgstr "Um plano feito com <em>suas anotações.</em>"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.gl_LjS"
@@ -7386,7 +7387,7 @@ msgstr "A cada poucos tópicos, um rival desafia você sobre o que aprendeu."
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jAlaQ5"
 msgid "Learn what you’re <em>curious about.</em>"
-msgstr "Aprenda o que desperta sua <em>curiosidade.</em>"
+msgstr "Aprenda o que desperta <em>sua curiosidade.</em>"
 
 #. The Any subject page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/any-subject.tsx

@@ -14,6 +14,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.api.models.Plan
 
 /**
  * Main's `ExamOverActions`: an exam whose date passed with lessons left, answered in the page's bar on
@@ -72,3 +73,5 @@ fun ArchiveGoalDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.plan_cancel)) } },
     )
 }
+
+enum class ResumeFailure { GoalLimit, Failed }

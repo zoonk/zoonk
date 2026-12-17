@@ -3,7 +3,6 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { updateDevelopmentDatabase } from "../worktree/databases.mts";
 import { readsDatabase } from "../worktree/environment.mts";
-import { clearProductionBuildOutput } from "./build-output.mts";
 import {
   getMailboxCaptureUrl,
   getPortlessEnvironment,
@@ -81,20 +80,10 @@ async function startDirectDevelopment(): Promise<CommandResult> {
 }
 
 /** The build takes a turn with the machine's other heavy jobs; the servers that follow don't hold it. */
-async function buildForProduction({
-  environment,
-  startedApps,
-}: {
-  environment: NodeJS.ProcessEnv;
-  startedApps: string[];
-}): Promise<CommandResult> {
+async function buildForProduction(environment: NodeJS.ProcessEnv): Promise<CommandResult> {
   const turn = await waitForTurn();
 
   try {
-    for (const app of startedApps) {
-      clearProductionBuildOutput(join(currentDirectory, "apps", app));
-    }
-
     // The build hashes this checkout's URLs and database, so no other machine can replay it.
     return await runDevelopmentCommand({
       args: ["exec", "turbo", "build", "--cache=local:rw", ...filters],
@@ -143,7 +132,7 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
   };
 
   if (productionMode) {
-    const build = await buildForProduction({ environment: stackEnvironment, startedApps });
+    const build = await buildForProduction(stackEnvironment);
 
     if (build.code !== 0 || build.signal) {
       return build;

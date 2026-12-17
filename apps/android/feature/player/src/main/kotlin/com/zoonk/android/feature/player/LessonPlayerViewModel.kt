@@ -121,21 +121,6 @@ data class LessonEnding(
     val inSession: Boolean = false,
 )
 
-@Immutable
-sealed interface AnswerExplanation {
-    data object Loading : AnswerExplanation
-
-    data class Explained(
-        val text: String,
-    ) : AnswerExplanation
-
-    data class Refused(
-        val limit: Limit,
-    ) : AnswerExplanation
-
-    data object Failed : AnswerExplanation
-}
-
 /** An answer on its way to the server, sent again under the same attempt until the server has it. */
 private data class PendingCheck(
     val stepId: String,

@@ -32,6 +32,7 @@ import {
   PageSectionTitle,
   PageTitle,
 } from "../../_components/page";
+import { LearnPageBar } from "../../shell/learn-bar";
 import { PageWithAside } from "../../shell/learn-shell";
 import { CallLimitReason } from "../conversation/call-limit-message";
 import { CallsPaused } from "../conversation/calls-paused";
@@ -180,6 +181,7 @@ function Choices({ calls, preview }: { calls: UnitCalls; preview: Preview }) {
 }
 
 export function SpeakingPracticeScreen({
+  backHref,
   calls,
   history,
   more,
@@ -188,6 +190,7 @@ export function SpeakingPracticeScreen({
   preview,
   resultHref,
 }: HistoryProps & {
+  backHref: string;
   calls: UnitCalls;
   openTask: string | null;
   paper: SpeakingPaperView | null;
@@ -211,37 +214,40 @@ export function SpeakingPracticeScreen({
         ) : null
       }
     >
-      <Page>
-        <PageTitle>{t("Speaking")}</PageTitle>
-        {!call.paused && time && <CallAllowance time={time} />}
-        {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}
-        {paper ? (
-          <SpeakingPaperSection
-            title={t("Speaking exam")}
-            key={openTask}
-            openTask={openTask}
-            paper={paper}
-            taskHref={(task) => preview({ kind: "examSpeaking", task })}
-            resultHref={resultHref}
-            pausedAtHub={call.paused}
-          >
-            {choices}
-          </SpeakingPaperSection>
-        ) : (
-          <>
-            {call.paused && <CallsPaused />}
-            {choices}
-          </>
-        )}
-        {mock && (
-          <SpeakingMockCard
-            exam={mock}
-            href={preview({ kind: "speakingMock" })}
-            paused={call.paused}
-            showPause={false}
-          />
-        )}
-      </Page>
+      <article className="flex min-w-0 flex-col">
+        <LearnPageBar back={{ href: backHref }} listed="learner" root title={t("Speaking")} />
+        <Page>
+          <PageTitle>{t("Speaking")}</PageTitle>
+          {!call.paused && time && <CallAllowance time={time} />}
+          {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}
+          {paper ? (
+            <SpeakingPaperSection
+              title={t("Speaking exam")}
+              key={openTask}
+              openTask={openTask}
+              paper={paper}
+              taskHref={(task) => preview({ kind: "examSpeaking", task })}
+              resultHref={resultHref}
+              pausedAtHub={call.paused}
+            >
+              {choices}
+            </SpeakingPaperSection>
+          ) : (
+            <>
+              {call.paused && <CallsPaused />}
+              {choices}
+            </>
+          )}
+          {mock && (
+            <SpeakingMockCard
+              exam={mock}
+              href={preview({ kind: "speakingMock" })}
+              paused={call.paused}
+              showPause={false}
+            />
+          )}
+        </Page>
+      </article>
     </PageWithAside>
   );
 }

@@ -278,6 +278,7 @@ msgid "Your exam"
 msgstr "Twój egzamin"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -2667,7 +2668,7 @@ msgstr "Poniższe kursy to przykłady. Powiedz, czego chcesz się nauczyć, a p
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "a6cgWE"
 msgid "A course for <em>anything</em> you want to learn."
-msgstr "Kurs na <em>każdy temat</em>, którego chcesz się nauczyć."
+msgstr "Kurs na <em>każdy temat.</em>"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "HtSqLE"
@@ -5036,7 +5037,7 @@ msgstr "Certyfikat ukończenia z imieniem i nazwiskiem osoby uczącej się."
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
 msgid "Everything it takes to <em>finish</em> what you start."
-msgstr "Wszystko, czego potrzebujesz, by <em>doprowadzić do końca</em> to, co zaczynasz."
+msgstr "Wszystko, czego trzeba, by <em>dokończyć</em> to, co zaczynasz."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "W7CWW1"
@@ -6700,7 +6701,7 @@ msgstr "Zoonk przypomina ci to, czego się uczysz, tuż przed tym, jak możesz z
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.RaGL5K"
 msgid "Reviewed right before <em>you’d forget.</em>"
-msgstr "Powtórka tuż przed tym, jak <em>zapomnisz.</em>"
+msgstr "Powtórka tuż przed tym, <em>jak zapomnisz.</em>"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.WOeuHK"
@@ -6900,7 +6901,7 @@ msgstr "Wybierz godzinę, a Zoonk przypomni ci o nauce i przygotuje następn�
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.aDfmkw"
 msgid "A nudge at <em>your</em> time."
-msgstr "Przypomnienie o <em>wybranej przez ciebie</em> porze."
+msgstr "Przypomnienie o porze, <em>którą wybierasz.</em>"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.1IJgYS"
@@ -7086,7 +7087,7 @@ msgstr "Dodaj swoje notatki, sylabus lub plik PDF, a Zoonk przygotuje na ich po
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.x82HO2"
 msgid "A plan from <em>your</em> notes."
-msgstr "Plan na podstawie <em>twoich</em> notatek."
+msgstr "Plan na podstawie <em>twoich notatek.</em>"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.gl_LjS"
@@ -7138,7 +7139,7 @@ msgstr "Dołącz plik PDF, Word lub PowerPoint, zdjęcie albo skan strony lub wk
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.s2F_QY"
 msgid "Or a course’s syllabus."
-msgstr "Albo program kursu."
+msgstr "Albo program twojego kursu."
 
 #. The word beside an idea's number: a course's or an exam's syllabus.
 #: src/components/marketing/pages/your-own-material.tsx
@@ -7854,7 +7855,7 @@ msgstr "Krótki test sprawdza, co już wiesz, a plan pomija te lekcje."
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.pThdPA"
 msgid "Learn the language <em>you’ll actually use.</em>"
-msgstr "Ucz się języka, <em>który się przyda.</em>"
+msgstr "Ucz się języka, który <em>się przyda.</em>"
 
 #. The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/language-learning.tsx

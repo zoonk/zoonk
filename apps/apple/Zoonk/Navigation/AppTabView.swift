@@ -4,6 +4,7 @@ struct AppTabView: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var tabBarPlacement: TabBarPlacement?
   @State private var guestID: String?
 
@@ -11,6 +12,7 @@ struct AppTabView: View {
     tabs
       .landsActsOnInput()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
+      .environment(\.topTabsWidth, topTabsWidth)
       .fullScreenCover(item: router.task(at: 0)) { route in
         PresentedTask(route: route, depth: 0)
       }
@@ -33,7 +35,7 @@ struct AppTabView: View {
         if !isStudyShown {
           // Let TabView finish writing back Today's old path before moving the place onto it.
           Task { @MainActor in
-            if !isStudyShown, router.selectedTab != .speaking {
+            if !isStudyShown {
               router.leaveStudyTab(keepingPlace: true)
             }
           }
@@ -44,7 +46,7 @@ struct AppTabView: View {
           router.leaveStudyTab(keepingPlace: false)
         }
       }
-      .onChange(of: availablePlaces, initial: true) {
+      .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
   }
@@ -67,14 +69,6 @@ struct AppTabView: View {
         TabLabel(tab: .plan)
       }
 
-      if studyTabs.contains(.speaking), tabBarPlacement != .sidebar {
-        Tab(value: AppTab.speaking) {
-          TabRoot(tab: .speaking, tabBarPlacement: $tabBarPlacement)
-        } label: {
-          TabLabel(tab: .speaking)
-        }
-      }
-
       Tab(value: AppTab.buddy) {
         TabRoot(tab: .buddy, tabBarPlacement: $tabBarPlacement)
       } label: {
@@ -92,8 +86,7 @@ struct AppTabView: View {
 
       if isStudyShown {
         TabSection {
-          ForEach(studyTabs.filter { $0 != .speaking || tabBarPlacement == .sidebar }, id: \.self) {
-            tab in
+          ForEach(studyTabs, id: \.self) { tab in
             Tab(value: tab) {
               TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
             } label: {
@@ -102,7 +95,7 @@ struct AppTabView: View {
             .badge(badge(for: tab))
           }
         } header: {
-          Text("Study", tableName: "Navigation", comment: "Sidebar section with the study places")
+          Text(studyTitle)
         }
         .defaultVisibility(.hidden, for: .tabBar)
 
@@ -146,9 +139,31 @@ struct AppTabView: View {
     }
   }
 
-  private var availablePlaces: Set<AppTab> {
-    if isStudyShown { return Set(studyTabs + AppTab.stats) }
-    return studyTabs.contains(.speaking) ? [.speaking] : []
+  private var studyTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Study", table: "Navigation", comment: "Sidebar section with the study places")
+  }
+
+  /// How wide the tabs are where they sit in the top bar: the system centers them there but says
+  /// neither their width nor the room it leaves beside them. As iOS 27.2 lays them out, their
+  /// titles and the sidebar and search icons at the ends follow the text size from large to extra
+  /// extra large, and the rest is padding.
+  private var topTabsWidth: CGFloat {
+    let size = UIContentSizeCategory(min(max(dynamicTypeSize, .large), .xxLarge))
+    let body = UIFont.preferredFont(
+      forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
+    let font = UIFont.systemFont(ofSize: body.pointSize, weight: .medium)
+    var titles = [AppTab.today, .plan].map { String(localized: $0.title) }
+    titles.append(learner.buddyTabName)
+
+    if isStudyShown {
+      titles += [studyTitle, AppTab.statistics.title].map { String(localized: $0) }
+    }
+
+    let icons = body.pointSize * 2.5
+    return titles.reduce(70 + icons) { width, title in
+      width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
+    }
   }
 
   private func badge(for tab: AppTab) -> Text? {
@@ -312,4 +327,9 @@ struct AppSheetView: View {
     .failureScreen(sheet.failureScreen)
     .zoonkSheet()
   }
+}
+
+extension EnvironmentValues {
+  /// How wide the tabs are in the top bar, where `tabBarPlacement` puts them there.
+  @Entry var topTabsWidth: CGFloat = 0
 }

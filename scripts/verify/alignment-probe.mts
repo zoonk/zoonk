@@ -2,6 +2,7 @@ import {
   type Bounds,
   type Capture,
   type CaptureElement,
+  LOCALE_PREFIX,
   PAGE_RULES,
 } from "./alignment-capture.mts";
 /* oxlint-disable max-lines, max-lines-per-function, max-statements, complexity, unicorn/consistent-function-scoping -- `readAlignment` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
@@ -1775,15 +1776,16 @@ export function readAlignment({
     const composite = "[data-slot=input-group],[data-slot=command-search-field]";
     const selectors = `button,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea,[role=button],[data-slot=button],${composite}`;
 
+    const ownSize =
+      "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch],:has(> [data-slot=avatar]:only-child)";
+
     const parents = new Map<Element | null, string>();
 
     return [...document.querySelectorAll(selectors)]
       .filter(
         (element) =>
           present(element) &&
-          !element.matches(
-            "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]",
-          ) &&
+          !element.matches(ownSize) &&
           !element.parentElement?.closest(
             `button,[role=button],[data-slot=button],${composite},[data-slot=input-group-addon]`,
           ),
@@ -2039,7 +2041,7 @@ export function readAlignment({
 
 /** The UI's locale is the path's first segment where it names one (`/pt/plan`). */
 function localeOf(path: string) {
-  return /^\/(?<locale>[a-z]{2})(?:\/|$)/u.exec(path)?.groups?.locale ?? "en";
+  return LOCALE_PREFIX.exec(path)?.groups?.locale ?? "en";
 }
 
 /** The design site (`/design/*` in the playground) shows pieces as specimens: its own surface. */

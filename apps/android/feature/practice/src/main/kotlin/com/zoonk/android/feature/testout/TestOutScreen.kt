@@ -42,7 +42,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.player.LessonTitle
@@ -66,7 +65,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject

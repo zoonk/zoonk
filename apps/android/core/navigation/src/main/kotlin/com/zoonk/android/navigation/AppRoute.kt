@@ -490,13 +490,11 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Plan -> Presentation.Tab(AppTab.Plan)
 
-            is AppRoute.Speaking -> Presentation.Tab(AppTab.Speaking)
-
             is AppRoute.Buddy -> Presentation.Tab(AppTab.Buddy)
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
-            AppRoute.Collection,
+            is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -572,8 +570,6 @@ val AppRoute.homeTab: AppTab
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
             is AppRoute.SharedMindMap,
             -> AppTab.Plan
-
-            is AppRoute.Speaking -> AppTab.Speaking
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
 

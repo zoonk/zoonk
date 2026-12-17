@@ -165,6 +165,7 @@ export async function draftOwnPrompts({
           context: essay.content.context ?? null,
           criteria,
           keyPoints: essay.content.keyPoints,
+          lines: null,
           question: essay.content.question,
           sampleOutline: essay.content.sampleOutline,
           title: task.description,

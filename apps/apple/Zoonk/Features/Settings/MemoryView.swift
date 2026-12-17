@@ -74,7 +74,7 @@ struct MemoryView: View {
         }
       }
     }
-    .safeAreaBar(edge: .bottom) {
+    .bottomSafeAreaBar {
       if let removal = changes.removal {
         RemovalNotice(removal: removal, undo: { changes.undo(removal, settings: settings) }) {
           changes.dismiss(removal)

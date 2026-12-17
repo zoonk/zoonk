@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.firebase.messaging)
 
     testFixturesImplementation(composeBom)
+    testFixturesImplementation(libs.androidx.compose.runtime)
     testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
     testFixturesImplementation(libs.kotlinx.coroutines.test)
     testFixturesImplementation(libs.okhttp.mockwebserver3)

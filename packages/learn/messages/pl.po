@@ -5446,7 +5446,6 @@ msgstr "Czytanie"
 #: src/language/unit/unit-mistakes.tsx
 #: src/mock/mock-speaking.tsx
 #: src/plan/plan-activities.tsx
-#: src/shell/learn-navigation.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Mówienie"

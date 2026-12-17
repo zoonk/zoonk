@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,11 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -439,22 +434,10 @@ private fun PlanBuilding(
 }
 
 private val READY_REFRESH = 2.seconds
-private val FALLBACK_REFRESH = 20.seconds
-private val WRITING_REFRESH = 10.seconds
 
-/** Runs [block] while the screen is started and [active], restarting it when [key] changes. */
-@Composable
-fun WhileShown(
-    active: Boolean,
-    key: Any? = null,
-    block: suspend () -> Unit,
-) {
-    if (!active) return
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, key) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { block() }
-    }
-}
+private val FALLBACK_REFRESH = 20.seconds
+
+private val WRITING_REFRESH = 10.seconds
 
 @Composable
 private fun PlanLoadFailed(

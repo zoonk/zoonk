@@ -44,6 +44,16 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun speakingOpenedAtItsCallsFromACallIsTheSpeakingPageAlreadyOpen() {
+        navigator.open(AppRoute.Speaking())
+        navigator.open(AppRoute.Conversation("conversation-1"))
+        navigator.open(AppRoute.Speaking(history = true))
+
+        assertEquals(listOf(AppRoute.Today, AppRoute.Speaking(history = true)), stack(AppTab.Today))
+        assertFalse(navigator.isTaskOpen)
+    }
+
+    @Test
     fun backPopsTasksThenPagesThenGoesHomeThenLeaves() {
         navigator.select(AppTab.Plan)
         navigator.open(AppRoute.Subject("biology"))

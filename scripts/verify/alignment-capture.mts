@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Summary } from "./alignment-summary.mts";
 import { PART_NAMES } from "./alignment-table.mts";
 
@@ -195,6 +196,21 @@ export type AlignmentFinding = {
   /** The capture file it came from, when one run reads several (a folder that keeps an earlier run). */
   source?: string;
 };
+
+export const LOCALE_PREFIX = new RegExp(
+  `^/(?<locale>${SUPPORTED_LOCALES.join("|")})(?=[/?#]|$)`,
+  "u",
+);
+
+/** A native screen's name has no language, query or trailing slash, so it passes through. */
+export function pageOf(screen: string) {
+  return (
+    screen
+      .replace(/[?#].*$/u, "")
+      .replace(LOCALE_PREFIX, "")
+      .replace(/(?<=.)\/$/u, "") || "/"
+  );
+}
 
 /** What Android's capture writes for a screen its test gave no scenario. */
 export const UNDECLARED_SCENARIO = "not declared";

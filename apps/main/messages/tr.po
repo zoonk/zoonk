@@ -278,6 +278,7 @@ msgid "Your exam"
 msgstr "Sınavın"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -5257,7 +5258,7 @@ msgstr "Herhangi bir konuyu öğrenmek: Nereden başlamalıyım?"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "Her konunun zihin haritasını çıkar."
+msgstr "Her konu için zihin haritası."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.JGsiIL"
@@ -5426,7 +5427,7 @@ msgstr "Okul ve üniversite"
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.bCZ8zl"
 msgid "Every goal starts with <em>one sentence.</em>"
-msgstr "Her hedef <em>tek bir cümleyle</em> başlar."
+msgstr "Her hedefin başlangıcı <em>tek bir cümle.</em>"
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/solutions/any-subject.tsx
@@ -6002,13 +6003,13 @@ msgstr "Zihin haritası oluşturucu: Bir konu yaz ya da notlarını, bir PDF’y
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.AgsIZC"
 msgid "Make a mind map of <em>any topic.</em>"
-msgstr "<em>Her konunun</em> zihin haritasını çıkar."
+msgstr "Her konu için <em>zihin haritası.</em>"
 
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.93oxTF"
 msgid "Start from your own notes."
-msgstr "Kendi notlarından başla."
+msgstr "Notlarınla başla."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.Esx9Q-"
@@ -6204,7 +6205,7 @@ msgstr "Süre tutarak deneme sınavına gir; her branşta nasıl sonuç aldığ�
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.6d8UjK"
 msgid "Practice at <em>exam pace.</em>"
-msgstr "<em>Sınav temposunda</em> çalış."
+msgstr "Sınav temposunda <em>pratik yap.</em>"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.QyzlAG"
@@ -6496,7 +6497,7 @@ msgstr "Aklına takılanı sor ya da bir sayfanın fotoğrafını gönder; her e
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.jMdBv5"
 msgid "A lesson you’ll <em>actually finish.</em>"
-msgstr "<em>Gerçekten bitireceğin</em> bir ders."
+msgstr "Gerçekten bitireceğin <em>bir ders.</em>"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.3eXIsT"
@@ -6700,7 +6701,7 @@ msgstr "Zoonk, öğrendiklerini unutmadan hemen önce kısa tekrarlarla yeniden 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.RaGL5K"
 msgid "Reviewed right before <em>you’d forget.</em>"
-msgstr "<em>Unutmadan hemen önce</em> tekrar."
+msgstr "Unutmadan hemen önce <em>tekrar yap.</em>"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.WOeuHK"
@@ -6900,7 +6901,7 @@ msgstr "Bir saat seç, Zoonk çalışmanı hatırlatsın ve sıradaki dersin aç
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.aDfmkw"
 msgid "A nudge at <em>your</em> time."
-msgstr "Tam <em>senin</em> istediğin saatte bir hatırlatma."
+msgstr "Tam senin istediğin saatte <em>bir hatırlatma.</em>"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.1IJgYS"
@@ -7955,7 +7956,7 @@ msgstr "Bir kompozisyonun sıradaki adımı: giriş bölümünde nereye varacağ
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.8eZVyC"
 msgid "A plan that follows <em>your class.</em>"
-msgstr "<em>Dersine göre</em> şekillenen bir plan."
+msgstr "Dersine göre şekillenen <em>bir plan.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.9U7V_1"

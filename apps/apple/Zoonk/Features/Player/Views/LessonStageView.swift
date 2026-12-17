@@ -363,6 +363,7 @@ struct LessonStageView: View {
           store.isSpread = isSpread
         }
       }
+      .ignoresStaleKeyboard()
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
       .id(visit(step))

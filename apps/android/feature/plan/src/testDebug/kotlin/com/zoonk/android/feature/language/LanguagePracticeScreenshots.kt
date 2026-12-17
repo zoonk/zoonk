@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.language
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,11 +14,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.LanguageTodayPronunciation
 import com.zoonk.api.models.LanguageUnits
 import com.zoonk.api.models.LanguageUnitsAlphabet
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +34,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Review screenshots of the alphabet row and Today's language notice, written only on demand:
+ * Review screenshots of the alphabet row, written only on demand:
  * `./gradlew :feature:plan:testDebugUnitTest --tests '*LanguagePracticeScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -94,7 +91,6 @@ class LanguagePracticeScreenshots {
             )
 
         fun alphabet(pending: Boolean) = LanguageUnitsAlphabet(null, UUID.randomUUID(), pending, "Hiragana")
-        val words = LanguageTodayPronunciation(3, listOf("hola", "gracias", "perro"))
 
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
@@ -102,8 +98,6 @@ class LanguagePracticeScreenshots {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         AlphabetRow(alphabet(pending = true), goal, alphabetSkip(goal, store), {})
                         AlphabetRow(alphabet(pending = false), goal, alphabetSkip(goal, store), {})
-                        LanguagePracticeNotice(goal, words, SuggestionLayout.Line, {})
-                        LanguagePracticeNotice(goal, words, SuggestionLayout.Panel, {})
                     }
                 }
             }

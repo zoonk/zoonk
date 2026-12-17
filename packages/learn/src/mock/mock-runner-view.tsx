@@ -14,7 +14,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { BookmarkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
-import { Eyebrow } from "../_components/eyebrow";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
 import { TaskHeaderProgress } from "../_components/task-header";
 import { TASK_COLUMN_CLASS } from "../_components/task-layout";
@@ -25,19 +24,17 @@ import { ClockTitle } from "./mock-clock";
 import { useMockScreen } from "./mock-context";
 import { MockFrame } from "./mock-frame";
 import { MockHandInDialog } from "./mock-hand-in";
-import { useMockQuestionLabel, useMockTitle, useUnsureLabel, useWrittenPlace } from "./mock-labels";
+import { useMockQuestionLabel, useUnsureLabel, useWrittenPlace } from "./mock-labels";
 import { ItemClock, MovesNote } from "./mock-moves";
 import { MockPaceProvider, useMockPace } from "./mock-pace-context";
-import { MockQuestionCard, MockRecording } from "./mock-question";
+import { MockEssayCount, MockQuestionCard, MockRecording } from "./mock-question";
 import { useSectionCounts } from "./mock-section-counts";
 
 const PERCENT = 100;
 
 function RunnerProgress({ question, total }: { question: MockQuestion; total: number }) {
   const t = useExtracted();
-  const { runner } = useMockScreen();
   const counts = useSectionCounts();
-  const title = useMockTitle();
   const label = useMockQuestionLabel();
   const writtenPlace = useWrittenPlace();
   const written = question.format === "essay" ? writtenPlace(question) : null;
@@ -66,18 +63,12 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
       <div
         className={cn(
           TASK_COLUMN_CLASS,
-          "text-muted-foreground flex items-center justify-between gap-3 pt-1.5 pb-1",
+          "text-muted-foreground flex items-center gap-3 pt-1.5 pb-1",
         )}
         data-slot="mock-meta"
       >
-        <Eyebrow aria-hidden="true" className={cn(!area && "with-aside:hidden")}>
-          <span className="with-aside:hidden">
-            {title(runner.view)}
-            {area && " · "}
-          </span>
-          {area}
-        </Eyebrow>
-        <span className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
+        {question.format === "essay" && <MockEssayCount question={question} />}
+        <span className="ms-auto flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
           <ItemClock />
           {position && <span aria-hidden="true">{position}</span>}
         </span>

@@ -278,6 +278,7 @@ msgid "Your exam"
 msgstr "Il tuo esame"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -2667,7 +2668,7 @@ msgstr "I corsi qui sotto sono esempi. Dicci cosa vuoi imparare e prepariamo un 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "a6cgWE"
 msgid "A course for <em>anything</em> you want to learn."
-msgstr "Un corso per imparare <em>qualsiasi cosa</em>."
+msgstr "Un corso per imparare <em>qualsiasi cosa.</em>"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "HtSqLE"
@@ -6978,7 +6979,7 @@ msgstr "Scrivi il tema dellâ€™esame e ricevi commenti in base ai criteri: cosa Ã
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Eu6Vqs"
 msgid "Know what to fix <em>next.</em>"
-msgstr "Capisci cosa correggere <em>dopo.</em>"
+msgstr "Capisci cosa correggere <em>prima di tutto.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.r-rtp1"
@@ -7484,7 +7485,7 @@ msgstr "Completa un corso e ottieni un certificato con il tuo nome, su una pagin
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
 msgid "Get ready for <em>your next job.</em>"
-msgstr "Preparati per <em>il tuo prossimo lavoro.</em>"
+msgstr "Preparati per il tuo <em>prossimo lavoro.</em>"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.GZLc4o"
