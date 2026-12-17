@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// A multiline editor that fills the available height or grows to a line cap. The text view owns
-/// scrolling, so the fade follows both a drag and a caret moved by the keyboard.
+/// A multiline editor that fills the available height, grows to a line cap, or grows with its words
+/// in a page that scrolls. When it scrolls its words, the fade follows both a drag and a caret moved
+/// by the keyboard.
 struct ScrollingTextField: UIViewRepresentable {
   @Binding var text: String
   @Binding var selection: TextSelection?
@@ -10,6 +11,10 @@ struct ScrollingTextField: UIViewRepresentable {
   let style: TypeStyle
   var returnKey = UIReturnKeyType.default
   var maxLines: Int?
+  /// In a page that scrolls: the field grows with its words from this height instead of scrolling
+  /// them, so the page is the one thing that scrolls and UIKit keeps the caret above the keyboard
+  /// and the bar.
+  var growsFrom: CGFloat?
   var isReadOnly = false
   var paste: ((TextEdit) -> Bool)?
   var pasteImages: (([NSItemProvider]) -> Bool)?
@@ -41,6 +46,7 @@ struct ScrollingTextField: UIViewRepresentable {
     field.typingAttributes = attributes
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
+    field.isScrollEnabled = growsFrom == nil
     // Read-only refuses each change instead of turning editing off, which would drop the focus.
     field.isEditable = context.environment.isEnabled
     field.isReadOnly = isReadOnly
@@ -91,6 +97,10 @@ struct ScrollingTextField: UIViewRepresentable {
   {
     guard let width = proposal.width, let font = context.coordinator.attributes[.font] as? UIFont
     else { return nil }
+    if let growsFrom {
+      let height = field.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+      return CGSize(width: width, height: max(growsFrom, ceil(height)))
+    }
     let gap = style.rowGap(context.environment.dynamicTypeSize)
     let line = font.lineHeight + gap
     let available = proposal.height ?? .infinity
