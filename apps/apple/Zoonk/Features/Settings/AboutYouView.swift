@@ -234,7 +234,10 @@ struct AboutYouQuestionView: View {
         QuestionForm {
           ProfileQuestionSections(
             view: view,
-            context: ProfileScreenContext(memoryEnabled: profile.memoryEnabled, inSettings: true),
+            // As in onboarding, Skip is the answer that declines, so no row says the same.
+            context: ProfileScreenContext(
+              skipDeclines: skipsForGoal != nil, memoryEnabled: profile.memoryEnabled,
+              inSettings: true),
             draft: draft
           )
           .onSubmit {
