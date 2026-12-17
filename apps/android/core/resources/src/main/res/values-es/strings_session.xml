@@ -15,6 +15,7 @@
   "session_block_review": "4c8fcd0df748f541339412dd6ae61e7354228b6b4b4f916d2f7d628253a22b3d",
   "session_block_what_you_know": "1d1851d786caf52e87b47f4859547ea8872d7d003ce92e41edeefc25869a281f",
   "session_day_done_caption": "aa20394bbece5337bd148dec56de90fc6d47ecf23defdae680b662cbfdc46e5e",
+  "session_defer_dated_mock": "77a23a1586d7adacfd75927912f41e89ca1d19964a3a49198d8dc42758658a7c",
   "session_defer_mock": "145436983f0126397642f2e0833c400e6f52d4c3063e58d96acc6efd0bf4468d",
   "session_next_continue": "85164fcd78662ae75f9e72dc560dc6e189aebbc2a1cd909ef79820d8fbd1f551",
   "session_next_lesson_failed": "deb2c23fcb53c26e41d82ca600a208610c2350102afdd66eddcefe8fe8e07667",
@@ -117,5 +118,6 @@
         <item quantity="other">%1$s lecciones</item>
     </plurals>
     <string name="session_defer_mock">Hacer primero las siguientes lecciones</string>
-    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">Más tarde</string>
 </resources>

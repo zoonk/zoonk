@@ -15,6 +15,7 @@
   "session_block_review": "893d17cae9055b3aa6e1ec98b9de1f6ce0bac63cd45788b7fb1122d1b3afa9fb",
   "session_block_what_you_know": "9b5359a0466c6ad81b838068ba12c7cb8eccecf2617c2939bf4cd846dcc3a2bf",
   "session_day_done_caption": "b72da27623ae8d4a254dca87419b212f46a57e98df300160eeade7d1e4c6354d",
+  "session_defer_dated_mock": "4009885191272edb657f00433a056e7f51528b448de0eb9dd30d6931c4d41083",
   "session_defer_mock": "7d441e191e9d86facf5f4b6e6fa90a5ca7227d6482d889116df5f18251ef07e8",
   "session_next_continue": "43842b11264159fbce04c87dc7ee8b057a0176c607cff018b07f7fd34ac4cab7",
   "session_next_lesson_failed": "e1a4f29c7608c280ebef6aa2ff3de9d134f06af6b2e11b28238e2e99b7b28e3c",
@@ -117,5 +118,6 @@
         <item quantity="other">%1$s aulas</item>
     </plurals>
     <string name="session_defer_mock">Faça as próximas aulas primeiro</string>
-    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">Depois</string>
 </resources>

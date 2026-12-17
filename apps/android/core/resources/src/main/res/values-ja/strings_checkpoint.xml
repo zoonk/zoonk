@@ -9,7 +9,7 @@
   "checkpoint_finishing": "a2690c8c1601e0bd59cbde101c82d16ed9abcf11a74de5db29c6ea8673e48ab1",
   "checkpoint_he_won": "d6bfee1a99eff163dfe2aefad545e095d356d69b7345286c78632a206ca22c13",
   "checkpoint_hit": "16e217c0361f47a339c03252b030ec793a264f91a8a1ab5fb83179310e409a74",
-  "checkpoint_later": "ae5b49eab68239876dd70eb2d1a9434595ce0ff5a1c8937fdf3e9140b4f1dbe5",
+  "checkpoint_later": "d30bbed2d48bc1976fba089480500e77f54bdeea18f8ca32ff90eb6fe65d9aa7",
   "checkpoint_misses": "a1be2023ca174d3da2ea416fea88263bbce9226c01bb47c51e4588729a8192fb",
   "checkpoint_misses_value": "86ca728e632c78125bcf9fcbd8603a553b29f45a7923225afdf78904b027f38f",
   "checkpoint_more_and_he_wins": "debe06cdae54fca8e8b6f9786913235fb5b9425686295396e9ec52711f6153c8",
@@ -67,8 +67,8 @@
     </plurals>
     <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
     <string name="checkpoint_to_win">勝利に必要</string>
-    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
-    <string name="checkpoint_later">後で</string>
+    <!-- [button] Beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
+    <string name="checkpoint_later">あとで</string>
     <string name="checkpoint_answers">答え</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">答えを見る</string>

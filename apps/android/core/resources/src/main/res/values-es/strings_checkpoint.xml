@@ -9,7 +9,7 @@
   "checkpoint_finishing": "d458633fa7da065e9d5638a8908ebb1ff3cccae59941a17673d8be168519f63a",
   "checkpoint_he_won": "92eaa7934f26dd991d4de312dbbca987a1d67a000ccf83d2f8ddfc1c2d1405db",
   "checkpoint_hit": "a4e63cfd91b78a2f71e4fed9242fdb44ae97cdf954049defca8ec420b30204c2",
-  "checkpoint_later": "b0f7ec85b1755211b92a9a27f33716479b6a433d2ff7502935feae42a808a7d3",
+  "checkpoint_later": "edbf9021b01db6bd9b6dd623c7cac457c2b6953ad007cef4dd155c031f41f334",
   "checkpoint_misses": "5349e80d695f76741aac8c13349d7b58f2693b6e73325cacc9ab46118b628eea",
   "checkpoint_misses_value": "bd3f0d9a70810029ec2ff2a6506225d3fa24c00c659b387c6eaf03dec0edb337",
   "checkpoint_more_and_he_wins": "3a24caabc6a561ad32bb49b6f56991c81d76af32f432deb6ad70f545fc5af735",
@@ -75,8 +75,8 @@
     </plurals>
     <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
     <string name="checkpoint_to_win">para ganar</string>
-    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
-    <string name="checkpoint_later">Después</string>
+    <!-- [button] Beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
+    <string name="checkpoint_later">Más tarde</string>
     <string name="checkpoint_answers">Las respuestas</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Ver respuestas</string>

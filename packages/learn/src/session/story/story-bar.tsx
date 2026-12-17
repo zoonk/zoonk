@@ -92,7 +92,7 @@ function PutOffRematch({
 
   const later = t({
     description:
-      "Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.",
+      "[button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.",
     message: "Later",
   });
 

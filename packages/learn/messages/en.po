@@ -12309,7 +12309,7 @@ msgctxt "vYXN85"
 msgid "Always short"
 msgstr "Always short"
 
-#. Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
+#. [button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
 #: src/session/story/story-bar.tsx
 msgctxt "uQDRsY"
 msgid "Later"

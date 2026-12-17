@@ -11149,12 +11149,12 @@ msgstr "Deneme sınavları kendiliğinden eklenmiyor."
 #: src/plan/use-study-words.ts
 msgctxt "68VLGh"
 msgid "Mock exams as usual?"
-msgstr ""
+msgstr "Deneme sınavları her zamanki sıklıkta mı?"
 
 #: src/plan/use-study-words.ts
 msgctxt "SQhOHn"
 msgid "Mock exams as usual."
-msgstr ""
+msgstr "Deneme sınavları her zamanki sıklıkta."
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"
@@ -12309,11 +12309,11 @@ msgctxt "vYXN85"
 msgid "Always short"
 msgstr "Her zaman kısa"
 
-#. Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
+#. [button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
 #: src/session/story/story-bar.tsx
 msgctxt "uQDRsY"
 msgid "Later"
-msgstr "Sonra"
+msgstr "Daha sonra"
 
 #: src/session/story/story-certificate.tsx
 msgctxt "e63c09"

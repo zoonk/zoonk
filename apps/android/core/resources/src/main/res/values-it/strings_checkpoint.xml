@@ -9,7 +9,7 @@
   "checkpoint_finishing": "2f0297e3cd88757eeb44a4171d93c8b3ae368dbac9aa1ce2a12fbf8a9e7078d1",
   "checkpoint_he_won": "fe805839719bc048075d22fe473867dcb589f2594597d6b892665c3f5fc12307",
   "checkpoint_hit": "0edd917eb44bd30a814c5bf66386c1629d698053644b69571626789ca16b612d",
-  "checkpoint_later": "688ff623e843e552a6d438702f0dba222a9100f8a8ae111e78ba3d00029f7f97",
+  "checkpoint_later": "cdbba75162cf6c52e253b5d0ee48889198506e950f9ef0c89433437450c31190",
   "checkpoint_misses": "ac1647e88d77420063525782adbc4548c09df4ab7d8401ba7a416555f441ba97",
   "checkpoint_misses_value": "2e99e009a6cd13f0429dca3beb3676217c7dee3c24ef13c1dece41381ce79260",
   "checkpoint_more_and_he_wins": "d93c9205dab2f785d8b67fed961644d0fe04a8c994d29b39b910c9111699ee7b",
@@ -75,8 +75,8 @@
     </plurals>
     <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
     <string name="checkpoint_to_win">per vincere</string>
-    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
-    <string name="checkpoint_later">Più avanti</string>
+    <!-- [button] Beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
+    <string name="checkpoint_later">Rimanda</string>
     <string name="checkpoint_answers">Le risposte</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Vedi le risposte</string>

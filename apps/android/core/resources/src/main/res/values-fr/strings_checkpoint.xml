@@ -75,7 +75,7 @@
     </plurals>
     <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
     <string name="checkpoint_to_win">pour gagner</string>
-    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
+    <!-- [button] Beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
     <string name="checkpoint_later">Plus tard</string>
     <string name="checkpoint_answers">Les réponses</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->

@@ -9,7 +9,7 @@
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
   "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
-  "checkpoint_later": "51891b8284c631f7b0ae507097ada09304e0127bd8a4595eff2f5f14a489e2b9",
+  "checkpoint_later": "b5e5eb099570bcde8600ad328a4aa64ddc08bbd229796cf2317d84c324b3ea51",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
   "checkpoint_more_and_he_wins": "a2e46dab7c3348eebeaddcb68c0ad7f930f74f7305a63f802c6111b679daec95",
@@ -71,8 +71,8 @@
     </plurals>
     <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
     <string name="checkpoint_to_win">kazanmak için</string>
-    <!-- Button beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
-    <string name="checkpoint_later">Sonra</string>
+    <!-- [button] Beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
+    <string name="checkpoint_later">Daha sonra</string>
     <string name="checkpoint_answers">Cevaplar</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Cevapları gör</string>

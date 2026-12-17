@@ -35,7 +35,7 @@
   "plan_ask_lessons_professionals": "ff3fe6c03c95a284175a28c6157dfd92f81920ca2967c2342bee002164e4db2a",
   "plan_ask_mock_dates": "8a12fbe67e8ed707061861eade248876c839607ea905af55575e655a8ff472e2",
   "plan_ask_mock_off": "8f835dce3243e542f300b911c8b7139b9f996e78ffc4932e5082f351bf103e9a",
-  "plan_ask_mock_usual": "4ca667bdf31431ca0e930261e050871138ef0f4624b34517c2d95cc25e9825ce",
+  "plan_ask_mock_usual": "4e82ee9389c4a9e12df6e72ea09729f0d8661c7510006ce311359e5ff316f3b3",
   "plan_ask_mock_weekly": "8e8154cdb36f5c1aadb86bc7742e144116f32be9599ed80bd849b9de12d42ad1",
   "plan_ask_practice_less": "49d3e4eebd202254e98a0b714bdda7ac10b55e52d4b1fbe2c52e27e9dfa61cc4",
   "plan_ask_practice_less_until": "47ea6527d7221401bf7e96fcce6f369bc420977e946b673f0cafc0459f079ec3",
@@ -106,7 +106,7 @@
   "plan_change_likely_date": "42bdbd7b8e7af572777d21df46ab8ca38cce6c613ffbd3b2e32b972eeda84c24",
   "plan_change_mock_dates": "7a824b6cb852a35cdd97941d4be6efa0340bebd2cdadbd8c82108ff346a3781f",
   "plan_change_mock_off": "3f3690fc2c4b2e6b4155cb3bc4afa6ebad5ca7e9ae2744daad3d90bf1f4a5425",
-  "plan_change_mock_usual": "9254b80416fc455aa1a1b8e56c5ff3bc808910b4ac9600a891403a27e477871b",
+  "plan_change_mock_usual": "cfc898ba35cb224876644b0f44d73ff2fdc55dd390a6a2260287ed2facbd66fd",
   "plan_change_mock_weekly": "de102d6f0b798d8cab0b1d7fdf895dc6615b9b0e3d3f990b151f56a483781c0a",
   "plan_change_more_time_for": "dd37e785c16f1b866ae65fcd46873cf0c36bd51b1e8d8b5c0757b5b3da0eb915",
   "plan_change_names_and_more_topics": "25db3e028da02a7258e1191f0cab7574d060a81cf52f3de3d2e467631f424702",
@@ -538,6 +538,24 @@
     <string name="plan_change_activities_left_out">레슨에서 %1$s 활동이 빠졌어요.</string>
     <!-- %1$s is one or more activities joined as a list, such as "Listening" or "New words and Writing". -->
     <string name="plan_change_activities_back">%1$s 활동이 레슨에 다시 포함돼요.</string>
+    <string name="plan_change_practice_off">레슨 후 연습이 없어요.</string>
+    <string name="plan_change_practice_off_until">%1$s까지 레슨 후 연습이 없어요.</string>
+    <string name="plan_change_practice_less">연습 횟수를 절반으로 줄여요.</string>
+    <string name="plan_change_practice_less_until">%1$s까지 연습 횟수를 절반으로 줄여요.</string>
+    <string name="plan_change_practice_usual">레슨 후 평소대로 연습해요.</string>
+    <string name="plan_change_practice_usual_until">%1$s까지 레슨 후 평소대로 연습해요.</string>
+    <string name="plan_change_practice_more">레슨 후 연습을 더 길게 해요.</string>
+    <string name="plan_change_practice_more_until">%1$s까지 레슨 후 연습을 더 길게 해요.</string>
+    <string name="plan_change_review_off">매일 복습이 일시 중지돼요.</string>
+    <string name="plan_change_review_off_until">%1$s까지 매일 복습이 일시 중지돼요.</string>
+    <string name="plan_change_review_on">매일 복습이 다시 시작돼요.</string>
+    <string name="plan_change_mock_weekly">매주 모의고사를 봐요.</string>
+    <string name="plan_change_mock_off">모의고사가 자동으로 추가되지 않아요.</string>
+    <string name="plan_change_mock_usual">모의고사는 평소처럼 봐요.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">전체 모의고사: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">전체 모의고사 없음: %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">이제 레슨이 더 어려워져요.</string>
     <string name="plan_change_easier">이제 레슨이 더 쉬워져요.</string>
@@ -648,6 +666,18 @@
     <string name="plan_tool_writing_setup">초기 설정 레슨을 추가하고 있어요</string>
     <string name="plan_tool_writing_setup_phase">기기에 맞는 초기 설정 안내를 만들고 있어요</string>
     <string name="plan_tool_device">내 기기</string>
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
+    <string name="plan_off">꺼짐</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">켜기</string>
+    <!-- [setting] How much practice the plan has: less than usual. -->
+    <string name="plan_less">적게</string>
+    <!-- [setting] How much practice the plan has: more than usual. -->
+    <string name="plan_practice_more">많이</string>
+    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
+    <string name="plan_usual">평소대로</string>
+    <!-- [setting] How often mock exams come in the plan: one each week. -->
+    <string name="plan_weekly">매주</string>
     <string name="plan_what_you_practice">연습 내용</string>
     <string name="plan_when_to_practice_writing">쓰기 연습 시기</string>
     <plurals name="plan_cadence_lessons">
@@ -721,6 +751,24 @@
     <string name="plan_ask_exam_date_around">시험 날짜를 %1$s쯤으로 설정할까요?</string>
     <string name="plan_ask_keep_studying">시험 후에도 계속 공부할까요?</string>
     <string name="plan_ask_end_at_exam">시험일에 계획을 끝낼까요?</string>
+    <string name="plan_ask_practice_off">계획에서 연습을 빼 둘까요?</string>
+    <string name="plan_ask_practice_off_until">%1$s까지 계획에서 연습을 빼 둘까요?</string>
+    <string name="plan_ask_practice_less">연습 횟수를 절반으로 줄일까요?</string>
+    <string name="plan_ask_practice_less_until">%1$s까지 연습 횟수를 절반으로 줄일까요?</string>
+    <string name="plan_ask_practice_usual">평소대로 연습할까요?</string>
+    <string name="plan_ask_practice_usual_until">%1$s까지 평소대로 연습할까요?</string>
+    <string name="plan_ask_practice_more">레슨 후 연습을 더 길게 할까요?</string>
+    <string name="plan_ask_practice_more_until">%1$s까지 레슨 후 연습을 더 길게 할까요?</string>
+    <string name="plan_ask_review_off">매일 복습을 일시 중지할까요?</string>
+    <string name="plan_ask_review_off_until">%1$s까지 매일 복습을 일시 중지할까요?</string>
+    <string name="plan_ask_review_on">매일 복습을 다시 시작할까요?</string>
+    <string name="plan_ask_mock_weekly">매주 모의고사를 볼까요?</string>
+    <string name="plan_ask_mock_off">모의고사가 자동으로 추가되지 않게 할까요?</string>
+    <string name="plan_ask_mock_usual">모의고사는 평소처럼 볼까요?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">전체 모의고사: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">전체 모의고사 없음: %1$s?</string>
     <string name="plan_ask_harder">더 어려운 레슨으로 바꿀까요?</string>
     <string name="plan_ask_easier">더 쉬운 레슨으로 바꿀까요?</string>
     <string name="plan_ask_usual_difficulty">원래 난이도로 돌아갈까요?</string>
@@ -810,52 +858,4 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">다시 추가</string>
-    <string name="plan_change_practice_off">레슨 후 연습이 없어요.</string>
-    <string name="plan_change_practice_off_until">%1$s까지 레슨 후 연습이 없어요.</string>
-    <string name="plan_change_practice_less">연습 횟수를 절반으로 줄여요.</string>
-    <string name="plan_change_practice_less_until">%1$s까지 연습 횟수를 절반으로 줄여요.</string>
-    <string name="plan_change_practice_usual">레슨 후 평소대로 연습해요.</string>
-    <string name="plan_change_practice_usual_until">%1$s까지 레슨 후 평소대로 연습해요.</string>
-    <string name="plan_change_practice_more">레슨 후 연습을 더 길게 해요.</string>
-    <string name="plan_change_practice_more_until">%1$s까지 레슨 후 연습을 더 길게 해요.</string>
-    <string name="plan_change_review_off">매일 복습이 일시 중지돼요.</string>
-    <string name="plan_change_review_off_until">%1$s까지 매일 복습이 일시 중지돼요.</string>
-    <string name="plan_change_review_on">매일 복습이 다시 시작돼요.</string>
-    <string name="plan_change_mock_weekly">매주 모의고사를 봐요.</string>
-    <string name="plan_change_mock_off">모의고사가 자동으로 추가되지 않아요.</string>
-    <string name="plan_change_mock_usual">평소 속도로 모의고사를 봐요.</string>
-    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_change_mock_dates">전체 모의고사: %1$s.</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_change_remove_mock_dates">전체 모의고사 없음: %1$s.</string>
-    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
-    <string name="plan_off">꺼짐</string>
-    <!-- [setting] The choice that keeps the daily review in the plan. -->
-    <string name="plan_on">켜기</string>
-    <!-- [setting] How much practice the plan has: less than usual. -->
-    <string name="plan_less">적게</string>
-    <!-- [setting] How much practice the plan has: more than usual. -->
-    <string name="plan_practice_more">많이</string>
-    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
-    <string name="plan_usual">평소대로</string>
-    <!-- [setting] How often mock exams come in the plan: one each week. -->
-    <string name="plan_weekly">매주</string>
-    <string name="plan_ask_practice_off">계획에서 연습을 빼 둘까요?</string>
-    <string name="plan_ask_practice_off_until">%1$s까지 계획에서 연습을 빼 둘까요?</string>
-    <string name="plan_ask_practice_less">연습 횟수를 절반으로 줄일까요?</string>
-    <string name="plan_ask_practice_less_until">%1$s까지 연습 횟수를 절반으로 줄일까요?</string>
-    <string name="plan_ask_practice_usual">평소대로 연습할까요?</string>
-    <string name="plan_ask_practice_usual_until">%1$s까지 평소대로 연습할까요?</string>
-    <string name="plan_ask_practice_more">레슨 후 연습을 더 길게 할까요?</string>
-    <string name="plan_ask_practice_more_until">%1$s까지 레슨 후 연습을 더 길게 할까요?</string>
-    <string name="plan_ask_review_off">매일 복습을 일시 중지할까요?</string>
-    <string name="plan_ask_review_off_until">%1$s까지 매일 복습을 일시 중지할까요?</string>
-    <string name="plan_ask_review_on">매일 복습을 다시 시작할까요?</string>
-    <string name="plan_ask_mock_weekly">매주 모의고사를 볼까요?</string>
-    <string name="plan_ask_mock_off">모의고사가 자동으로 추가되지 않게 할까요?</string>
-    <string name="plan_ask_mock_usual">평소 속도로 모의고사를 볼까요?</string>
-    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_ask_mock_dates">전체 모의고사: %1$s?</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_ask_remove_mock_dates">전체 모의고사 없음: %1$s?</string>
 </resources>

@@ -260,7 +260,7 @@ struct Story: View {
           title: LocalizedStringResource(
             "Later", table: "Session",
             comment:
-              "Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on."
+              "[button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on."
           ),
           icon: nil, action: next)
 

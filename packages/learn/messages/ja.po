@@ -11149,12 +11149,12 @@ msgstr "模試は自動で追加されません。"
 #: src/plan/use-study-words.ts
 msgctxt "68VLGh"
 msgid "Mock exams as usual?"
-msgstr ""
+msgstr "模試はこれまでどおりですか？"
 
 #: src/plan/use-study-words.ts
 msgctxt "SQhOHn"
 msgid "Mock exams as usual."
-msgstr ""
+msgstr "模試はこれまでどおりです。"
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"
@@ -12309,11 +12309,11 @@ msgctxt "vYXN85"
 msgid "Always short"
 msgstr "いつも短く"
 
-#. Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
+#. [button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
 #: src/session/story/story-bar.tsx
 msgctxt "uQDRsY"
 msgid "Later"
-msgstr "後で"
+msgstr "あとで"
 
 #: src/session/story/story-certificate.tsx
 msgctxt "e63c09"

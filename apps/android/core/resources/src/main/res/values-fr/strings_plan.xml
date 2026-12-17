@@ -35,7 +35,7 @@
   "plan_ask_lessons_professionals": "27fd929814261a1fc44d2c0fbc0951d42e6e55e7a0fa90532b02e80d78daee7e",
   "plan_ask_mock_dates": "23540ebc24a4031a7f9a21ac5479a0fff6f1f71fbe005c99723710b2dbcb347c",
   "plan_ask_mock_off": "e154e8041c291248b74ba83548212f4e63abd486946cbe98b187b5011c4f4058",
-  "plan_ask_mock_usual": "284b2087258b00d43b227ea9de3fb94add887a902eb4779b12bc1fdf60e4ff2c",
+  "plan_ask_mock_usual": "277ac2898139f59d33c6f648220fcffd32d2f9847c580533627be72edf926cbf",
   "plan_ask_mock_weekly": "9abdd8c3fb0324cd4c24fc833c4e17403291966d4ffe7133452958a88db67010",
   "plan_ask_practice_less": "c94ae966f1ba2ecc9c59a8636382c9684fe2334c007d66dc24b1b2c73906d1bb",
   "plan_ask_practice_less_until": "4495121096d45b6c1cce66ac1ad69a4d2eb625ea61843d2459d0a1fd3be27c02",
@@ -106,7 +106,7 @@
   "plan_change_likely_date": "0352e410dae0e2424e3af51201288c3c4e22b68f03d2eaa1802e94966aa4ade2",
   "plan_change_mock_dates": "07b3e5d2b96bccfec67ae046ee2ec61e1206f1e1123691c6a1824e274418f301",
   "plan_change_mock_off": "03122e1955ee3e126ad5176fccdc0234a940dcbae0af16e20043dd0b5f26f589",
-  "plan_change_mock_usual": "344a31f599e5ac4923e80e182003b2c21f281854981dc1b8461803955df789e3",
+  "plan_change_mock_usual": "6f39a47cec99f1ce1a83f2769dcfc0a8f26ea54977c55df1160e60c7e84eaba6",
   "plan_change_mock_weekly": "83bf6cea9ced3ea5ba3b26a2e985f9443123b65a458a38b4475676d2d99247ce",
   "plan_change_more_time_for": "b09c401098cf97504c56aff46fce41924fe8f186f8be9bfdd36bea874e123b63",
   "plan_change_names_and_more_topics": "a9cd6fcd4b825eb645aee585dd63c0f4bdf9ead81f3f04dbe4e8824cc00544b2",
@@ -568,6 +568,24 @@
     <string name="plan_change_activities_left_out">Tes leçons n’incluent plus ces activités : %1$s.</string>
     <!-- %1$s is one or more activities joined as a list, such as "Listening" or "New words and Writing". -->
     <string name="plan_change_activities_back">%1$s de retour dans tes leçons.</string>
+    <string name="plan_change_practice_off">Pas d’entraînement après tes leçons.</string>
+    <string name="plan_change_practice_off_until">Pas d’entraînement après tes leçons jusqu’au %1$s.</string>
+    <string name="plan_change_practice_less">T’entraîner deux fois moins souvent.</string>
+    <string name="plan_change_practice_less_until">T’entraîner deux fois moins souvent jusqu’au %1$s.</string>
+    <string name="plan_change_practice_usual">L’entraînement habituel après tes leçons.</string>
+    <string name="plan_change_practice_usual_until">L’entraînement habituel après tes leçons jusqu’au %1$s.</string>
+    <string name="plan_change_practice_more">Des séances d’entraînement plus longues après tes leçons.</string>
+    <string name="plan_change_practice_more_until">Des séances d’entraînement plus longues après tes leçons jusqu’au %1$s.</string>
+    <string name="plan_change_review_off">Ta révision quotidienne est en pause.</string>
+    <string name="plan_change_review_off_until">Ta révision quotidienne est en pause jusqu’au %1$s.</string>
+    <string name="plan_change_review_on">Ta révision quotidienne reprend.</string>
+    <string name="plan_change_mock_weekly">Un examen blanc chaque semaine.</string>
+    <string name="plan_change_mock_off">Aucun examen blanc ajouté automatiquement.</string>
+    <string name="plan_change_mock_usual">Examens blancs comme d’habitude.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">Examen blanc complet : %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">Pas d’examen blanc complet : %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Des leçons plus difficiles dès maintenant.</string>
     <string name="plan_change_easier">Des leçons plus faciles dès maintenant.</string>
@@ -696,6 +714,18 @@
     <string name="plan_tool_writing_setup">Ajout d’une leçon de configuration</string>
     <string name="plan_tool_writing_setup_phase">Préparation du guide d’installation pour ton appareil</string>
     <string name="plan_tool_device">Ton appareil</string>
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
+    <string name="plan_off">Désactivé</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">Activée</string>
+    <!-- [setting] How much practice the plan has: less than usual. -->
+    <string name="plan_less">Moins</string>
+    <!-- [setting] How much practice the plan has: more than usual. -->
+    <string name="plan_practice_more">Plus</string>
+    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
+    <string name="plan_usual">Comme d’habitude</string>
+    <!-- [setting] How often mock exams come in the plan: one each week. -->
+    <string name="plan_weekly">Chaque semaine</string>
     <string name="plan_what_you_practice">Ce que tu pratiques</string>
     <string name="plan_when_to_practice_writing">Quand s’entraîner à écrire</string>
     <plurals name="plan_cadence_lessons">
@@ -775,6 +805,24 @@
     <string name="plan_ask_exam_date_around">Fixer la date de ton examen aux alentours du %1$s ?</string>
     <string name="plan_ask_keep_studying">Continuer à étudier après l’examen ?</string>
     <string name="plan_ask_end_at_exam">Arrêter ton plan le jour de l’examen ?</string>
+    <string name="plan_ask_practice_off">Retirer l’entraînement de ton plan ?</string>
+    <string name="plan_ask_practice_off_until">Retirer l’entraînement de ton plan jusqu’au %1$s ?</string>
+    <string name="plan_ask_practice_less">T’entraîner deux fois moins souvent ?</string>
+    <string name="plan_ask_practice_less_until">T’entraîner deux fois moins souvent jusqu’au %1$s ?</string>
+    <string name="plan_ask_practice_usual">Reprendre l’entraînement habituel ?</string>
+    <string name="plan_ask_practice_usual_until">Reprendre l’entraînement habituel jusqu’au %1$s ?</string>
+    <string name="plan_ask_practice_more">Des séances d’entraînement plus longues après tes leçons ?</string>
+    <string name="plan_ask_practice_more_until">Des séances d’entraînement plus longues après tes leçons jusqu’au %1$s ?</string>
+    <string name="plan_ask_review_off">Mettre ta révision quotidienne en pause ?</string>
+    <string name="plan_ask_review_off_until">Mettre ta révision quotidienne en pause jusqu’au %1$s ?</string>
+    <string name="plan_ask_review_on">Reprendre ta révision quotidienne ?</string>
+    <string name="plan_ask_mock_weekly">Un examen blanc chaque semaine ?</string>
+    <string name="plan_ask_mock_off">Aucun examen blanc ajouté automatiquement ?</string>
+    <string name="plan_ask_mock_usual">Examens blancs comme d’habitude ?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">Examen blanc complet : %1$s ?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">Pas d’examen blanc complet : %1$s ?</string>
     <string name="plan_ask_harder">Des leçons plus difficiles ?</string>
     <string name="plan_ask_easier">Des leçons plus faciles ?</string>
     <string name="plan_ask_usual_difficulty">Revenir à la difficulté habituelle ?</string>
@@ -874,52 +922,4 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Rajouter</string>
-    <string name="plan_change_practice_off">Pas d’entraînement après tes leçons.</string>
-    <string name="plan_change_practice_off_until">Pas d’entraînement après tes leçons jusqu’au %1$s.</string>
-    <string name="plan_change_practice_less">T’entraîner deux fois moins souvent.</string>
-    <string name="plan_change_practice_less_until">T’entraîner deux fois moins souvent jusqu’au %1$s.</string>
-    <string name="plan_change_practice_usual">L’entraînement habituel après tes leçons.</string>
-    <string name="plan_change_practice_usual_until">L’entraînement habituel après tes leçons jusqu’au %1$s.</string>
-    <string name="plan_change_practice_more">Des séances d’entraînement plus longues après tes leçons.</string>
-    <string name="plan_change_practice_more_until">Des séances d’entraînement plus longues après tes leçons jusqu’au %1$s.</string>
-    <string name="plan_change_review_off">Ta révision quotidienne est en pause.</string>
-    <string name="plan_change_review_off_until">Ta révision quotidienne est en pause jusqu’au %1$s.</string>
-    <string name="plan_change_review_on">Ta révision quotidienne reprend.</string>
-    <string name="plan_change_mock_weekly">Un examen blanc chaque semaine.</string>
-    <string name="plan_change_mock_off">Aucun examen blanc ajouté automatiquement.</string>
-    <string name="plan_change_mock_usual">Des examens blancs au rythme habituel.</string>
-    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_change_mock_dates">Examen blanc complet : %1$s.</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_change_remove_mock_dates">Pas d’examen blanc complet : %1$s.</string>
-    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
-    <string name="plan_off">Désactivé</string>
-    <!-- [setting] The choice that keeps the daily review in the plan. -->
-    <string name="plan_on">Activée</string>
-    <!-- [setting] How much practice the plan has: less than usual. -->
-    <string name="plan_less">Moins</string>
-    <!-- [setting] How much practice the plan has: more than usual. -->
-    <string name="plan_practice_more">Plus</string>
-    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
-    <string name="plan_usual">Comme d’habitude</string>
-    <!-- [setting] How often mock exams come in the plan: one each week. -->
-    <string name="plan_weekly">Chaque semaine</string>
-    <string name="plan_ask_practice_off">Retirer l’entraînement de ton plan ?</string>
-    <string name="plan_ask_practice_off_until">Retirer l’entraînement de ton plan jusqu’au %1$s ?</string>
-    <string name="plan_ask_practice_less">T’entraîner deux fois moins souvent ?</string>
-    <string name="plan_ask_practice_less_until">T’entraîner deux fois moins souvent jusqu’au %1$s ?</string>
-    <string name="plan_ask_practice_usual">Reprendre l’entraînement habituel ?</string>
-    <string name="plan_ask_practice_usual_until">Reprendre l’entraînement habituel jusqu’au %1$s ?</string>
-    <string name="plan_ask_practice_more">Des séances d’entraînement plus longues après tes leçons ?</string>
-    <string name="plan_ask_practice_more_until">Des séances d’entraînement plus longues après tes leçons jusqu’au %1$s ?</string>
-    <string name="plan_ask_review_off">Mettre ta révision quotidienne en pause ?</string>
-    <string name="plan_ask_review_off_until">Mettre ta révision quotidienne en pause jusqu’au %1$s ?</string>
-    <string name="plan_ask_review_on">Reprendre ta révision quotidienne ?</string>
-    <string name="plan_ask_mock_weekly">Un examen blanc chaque semaine ?</string>
-    <string name="plan_ask_mock_off">Aucun examen blanc ajouté automatiquement ?</string>
-    <string name="plan_ask_mock_usual">Des examens blancs au rythme habituel ?</string>
-    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_ask_mock_dates">Examen blanc complet : %1$s ?</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_ask_remove_mock_dates">Pas d’examen blanc complet : %1$s ?</string>
 </resources>

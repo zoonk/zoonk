@@ -11149,12 +11149,12 @@ msgstr "Aucun examen blanc ajouté automatiquement."
 #: src/plan/use-study-words.ts
 msgctxt "68VLGh"
 msgid "Mock exams as usual?"
-msgstr ""
+msgstr "Examens blancs comme d’habitude ?"
 
 #: src/plan/use-study-words.ts
 msgctxt "SQhOHn"
 msgid "Mock exams as usual."
-msgstr ""
+msgstr "Examens blancs comme d’habitude."
 
 #: src/plan/use-study-words.ts
 msgctxt "lOdpQw"
@@ -12309,7 +12309,7 @@ msgctxt "vYXN85"
 msgid "Always short"
 msgstr "Toujours courtes"
 
-#. Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
+#. [button] Beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
 #: src/session/story/story-bar.tsx
 msgctxt "uQDRsY"
 msgid "Later"

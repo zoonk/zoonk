@@ -15,6 +15,7 @@
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
   "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
   "session_day_done_caption": "09d26039d5b9f95265d634343794ecd7b633daa5ea33f1c518ab12ee3d1b5844",
+  "session_defer_dated_mock": "1c1933f41b669eced33477cfd134d29c8fcd63e2c9cfc67c39c06aeb192efed8",
   "session_defer_mock": "36b9099c65f38febda4f7472c274f7442517bf7d24ba7137d42951e0e17ed5d2",
   "session_next_continue": "e0fabce12834cc2bd85645092b456a1fcd3fa2de57648fd60bbc4081578ee889",
   "session_next_lesson_failed": "5a8725fb36b0c01d448b536e34887b62b0a2393c7b111796e443d103631b1402",
@@ -109,5 +110,6 @@
         <item quantity="other">%1$sレッスン</item>
     </plurals>
     <string name="session_defer_mock">先に次のレッスンを受ける</string>
-    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">あとで</string>
 </resources>

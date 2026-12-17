@@ -35,7 +35,7 @@
   "plan_ask_lessons_professionals": "a059ddc8abeb5ab5213f2e64e215f8f2681464ab597a48e94efc88220c6ef0f6",
   "plan_ask_mock_dates": "5e18e539a62248d5ff4e0f56d5ee2a80a5c9cf2422f7da0e9c77c108889a760f",
   "plan_ask_mock_off": "bf70d1591e4ae4335369332e862ef9da6e1dc76755c25089d884df1a0adeea06",
-  "plan_ask_mock_usual": "18caa3721d5b0b253aca4ffe1adf22ccbdf73f09caa5a2d57022f12dccff1f80",
+  "plan_ask_mock_usual": "b8c8c2bba599d3dd82f1fbfbfc1f91bb9e647aa7a132b6f4a8e0f3bf938d24d3",
   "plan_ask_mock_weekly": "f4df6f334fb53d52d08fe3ec7c35b3b3490c11c43c5c0b673745d9d527ae2007",
   "plan_ask_practice_less": "bb3a3745527721f70f83731e7d792f874cd78bf49209f259ca0ebb6d8f9d5726",
   "plan_ask_practice_less_until": "5be320b45e9b3ee99a1ea2fa4d564df4028f23ec86d563c996f8d699c57062d8",
@@ -106,7 +106,7 @@
   "plan_change_likely_date": "cac73eccb0889e656e1a1c666678c96875800d5901a3f6e0877d82e11ab6505e",
   "plan_change_mock_dates": "c1b590a418a0cf7c04317a4db19b9f0d4cec07ab29162772a1c4a8dead46ec26",
   "plan_change_mock_off": "231a56cf398f19df373f6b4c0c2a320aefbc377c7c29866a0b4801199c40877b",
-  "plan_change_mock_usual": "2b6e94413c1998d0544cbf0893d24bbd5c189e128b4391e1ad73c233b59f3ea2",
+  "plan_change_mock_usual": "1c871e55c12e59f5987d04b37361725a5cd268edec5f7f23e62fb0f74bebd646",
   "plan_change_mock_weekly": "9206e982bfd1694e7611d780ab2532211ff82bc0fc550ac545e801b7a2dc4fdc",
   "plan_change_more_time_for": "b2b09071345fbd48de1a62350fca265146dc485f06440575a23a87d287249838",
   "plan_change_names_and_more_topics": "919c12de17c076b2ae9ba8ffad9471bb2c8223700e60de5b0de9e502f2ee8ee2",
@@ -553,6 +553,24 @@
     <string name="plan_change_activities_left_out">Derslerinde artık %1$s yok.</string>
     <!-- %1$s is one or more activities joined as a list, such as "Listening" or "New words and Writing". -->
     <string name="plan_change_activities_back">%1$s derslerine geri döner.</string>
+    <string name="plan_change_practice_off">Derslerinden sonra alıştırma yok.</string>
+    <string name="plan_change_practice_off_until">%1$s tarihine kadar derslerinden sonra alıştırma yok.</string>
+    <string name="plan_change_practice_less">Alıştırmalar yarı sıklıkta yapılıyor.</string>
+    <string name="plan_change_practice_less_until">%1$s tarihine kadar alıştırmalar yarı sıklıkta yapılıyor.</string>
+    <string name="plan_change_practice_usual">Derslerinden sonra alıştırmalar normal sıklıkta yapılıyor.</string>
+    <string name="plan_change_practice_usual_until">%1$s tarihine kadar derslerinden sonra alıştırmalar normal sıklıkta yapılıyor.</string>
+    <string name="plan_change_practice_more">Derslerinden sonra daha uzun süre alıştırma yapılıyor.</string>
+    <string name="plan_change_practice_more_until">%1$s tarihine kadar derslerinden sonra daha uzun süre alıştırma yapılıyor.</string>
+    <string name="plan_change_review_off">Günlük tekrar duraklatıldı.</string>
+    <string name="plan_change_review_off_until">Günlük tekrar %1$s tarihine kadar duraklatıldı.</string>
+    <string name="plan_change_review_on">Günlük tekrara yeniden başladın.</string>
+    <string name="plan_change_mock_weekly">Her hafta bir deneme sınavı.</string>
+    <string name="plan_change_mock_off">Deneme sınavları kendiliğinden eklenmiyor.</string>
+    <string name="plan_change_mock_usual">Deneme sınavları her zamanki sıklıkta.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">Tam kapsamlı deneme sınavı: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">Tam kapsamlı deneme sınavı yok: %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Bundan sonra dersler daha zor.</string>
     <string name="plan_change_easier">Bundan sonra dersler daha kolay.</string>
@@ -672,6 +690,18 @@
     <string name="plan_tool_writing_setup">Kurulum dersi ekliyoruz</string>
     <string name="plan_tool_writing_setup_phase">Cihazın için kurulum adımları hazırlanıyor</string>
     <string name="plan_tool_device">Cihazın</string>
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
+    <string name="plan_off">Kapalı</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">Açık</string>
+    <!-- [setting] How much practice the plan has: less than usual. -->
+    <string name="plan_less">Daha az</string>
+    <!-- [setting] How much practice the plan has: more than usual. -->
+    <string name="plan_practice_more">Daha fazla</string>
+    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
+    <string name="plan_usual">Normal sıklıkta</string>
+    <!-- [setting] How often mock exams come in the plan: one each week. -->
+    <string name="plan_weekly">Haftalık</string>
     <string name="plan_what_you_practice">Yapacağın alıştırmalar</string>
     <string name="plan_when_to_practice_writing">Yazma çalışması ne zaman yapılmalı</string>
     <plurals name="plan_cadence_lessons">
@@ -748,6 +778,24 @@
     <string name="plan_ask_exam_date_around">Sınav tarihini %1$s civarı olarak ayarla?</string>
     <string name="plan_ask_keep_studying">Sınavdan sonra çalışmaya devam etmek ister misin?</string>
     <string name="plan_ask_end_at_exam">Planını sınav tarihinde bitirelim mi?</string>
+    <string name="plan_ask_practice_off">Planından alıştırmaları çıkaralım mı?</string>
+    <string name="plan_ask_practice_off_until">%1$s tarihine kadar planından alıştırmaları çıkaralım mı?</string>
+    <string name="plan_ask_practice_less">Alıştırmaları yarı sıklıkta yapalım mı?</string>
+    <string name="plan_ask_practice_less_until">%1$s tarihine kadar alıştırmaları yarı sıklıkta yapalım mı?</string>
+    <string name="plan_ask_practice_usual">Alıştırmaları yine normal sıklıkta yapalım mı?</string>
+    <string name="plan_ask_practice_usual_until">%1$s tarihine kadar alıştırmaları yine normal sıklıkta yapalım mı?</string>
+    <string name="plan_ask_practice_more">Derslerinden sonra daha uzun süre alıştırma yapalım mı?</string>
+    <string name="plan_ask_practice_more_until">%1$s tarihine kadar derslerinden sonra daha uzun süre alıştırma yapalım mı?</string>
+    <string name="plan_ask_review_off">Günlük tekrara ara verelim mi?</string>
+    <string name="plan_ask_review_off_until">Günlük tekrara %1$s tarihine kadar ara verelim mi?</string>
+    <string name="plan_ask_review_on">Günlük tekrara yeniden başlayalım mı?</string>
+    <string name="plan_ask_mock_weekly">Her hafta bir deneme sınavı olsun mu?</string>
+    <string name="plan_ask_mock_off">Deneme sınavları kendiliğinden eklenmesin mi?</string>
+    <string name="plan_ask_mock_usual">Deneme sınavları her zamanki sıklıkta mı?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">Tam kapsamlı deneme sınavı: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">Tam kapsamlı deneme sınavı yok: %1$s?</string>
     <string name="plan_ask_harder">Dersler daha zor olsun mu?</string>
     <string name="plan_ask_easier">Dersler daha kolay olsun mu?</string>
     <string name="plan_ask_usual_difficulty">Her zamanki zorluk düzeyine dönelim mi?</string>
@@ -842,52 +890,4 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Geri ekle</string>
-    <string name="plan_change_practice_off">Derslerinden sonra alıştırma yok.</string>
-    <string name="plan_change_practice_off_until">%1$s tarihine kadar derslerinden sonra alıştırma yok.</string>
-    <string name="plan_change_practice_less">Alıştırmalar yarı sıklıkta yapılıyor.</string>
-    <string name="plan_change_practice_less_until">%1$s tarihine kadar alıştırmalar yarı sıklıkta yapılıyor.</string>
-    <string name="plan_change_practice_usual">Derslerinden sonra alıştırmalar normal sıklıkta yapılıyor.</string>
-    <string name="plan_change_practice_usual_until">%1$s tarihine kadar derslerinden sonra alıştırmalar normal sıklıkta yapılıyor.</string>
-    <string name="plan_change_practice_more">Derslerinden sonra daha uzun süre alıştırma yapılıyor.</string>
-    <string name="plan_change_practice_more_until">%1$s tarihine kadar derslerinden sonra daha uzun süre alıştırma yapılıyor.</string>
-    <string name="plan_change_review_off">Günlük tekrar duraklatıldı.</string>
-    <string name="plan_change_review_off_until">Günlük tekrar %1$s tarihine kadar duraklatıldı.</string>
-    <string name="plan_change_review_on">Günlük tekrara yeniden başladın.</string>
-    <string name="plan_change_mock_weekly">Her hafta bir deneme sınavı.</string>
-    <string name="plan_change_mock_off">Deneme sınavları kendiliğinden eklenmiyor.</string>
-    <string name="plan_change_mock_usual">Deneme sınavları normal sıklıkta.</string>
-    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_change_mock_dates">Tam kapsamlı deneme sınavı: %1$s.</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_change_remove_mock_dates">Tam kapsamlı deneme sınavı yok: %1$s.</string>
-    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
-    <string name="plan_off">Kapalı</string>
-    <!-- [setting] The choice that keeps the daily review in the plan. -->
-    <string name="plan_on">Açık</string>
-    <!-- [setting] How much practice the plan has: less than usual. -->
-    <string name="plan_less">Daha az</string>
-    <!-- [setting] How much practice the plan has: more than usual. -->
-    <string name="plan_practice_more">Daha fazla</string>
-    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
-    <string name="plan_usual">Normal sıklıkta</string>
-    <!-- [setting] How often mock exams come in the plan: one each week. -->
-    <string name="plan_weekly">Haftalık</string>
-    <string name="plan_ask_practice_off">Planından alıştırmaları çıkaralım mı?</string>
-    <string name="plan_ask_practice_off_until">%1$s tarihine kadar planından alıştırmaları çıkaralım mı?</string>
-    <string name="plan_ask_practice_less">Alıştırmaları yarı sıklıkta yapalım mı?</string>
-    <string name="plan_ask_practice_less_until">%1$s tarihine kadar alıştırmaları yarı sıklıkta yapalım mı?</string>
-    <string name="plan_ask_practice_usual">Alıştırmaları yine normal sıklıkta yapalım mı?</string>
-    <string name="plan_ask_practice_usual_until">%1$s tarihine kadar alıştırmaları yine normal sıklıkta yapalım mı?</string>
-    <string name="plan_ask_practice_more">Derslerinden sonra daha uzun süre alıştırma yapalım mı?</string>
-    <string name="plan_ask_practice_more_until">%1$s tarihine kadar derslerinden sonra daha uzun süre alıştırma yapalım mı?</string>
-    <string name="plan_ask_review_off">Günlük tekrara ara verelim mi?</string>
-    <string name="plan_ask_review_off_until">Günlük tekrara %1$s tarihine kadar ara verelim mi?</string>
-    <string name="plan_ask_review_on">Günlük tekrara yeniden başlayalım mı?</string>
-    <string name="plan_ask_mock_weekly">Her hafta bir deneme sınavı olsun mu?</string>
-    <string name="plan_ask_mock_off">Deneme sınavları kendiliğinden eklenmesin mi?</string>
-    <string name="plan_ask_mock_usual">Deneme sınavları normal sıklıkta mı olsun?</string>
-    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_ask_mock_dates">Tam kapsamlı deneme sınavı: %1$s?</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
-    <string name="plan_ask_remove_mock_dates">Tam kapsamlı deneme sınavı yok: %1$s?</string>
 </resources>

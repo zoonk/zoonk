@@ -15,6 +15,7 @@
   "session_block_review": "4043edfe57bfffbcad95ab158a96d08c48e9e0d32b1dc4c3c6e7c681bcb140b9",
   "session_block_what_you_know": "cb5e042632c802c3c1ff5141ba94599313830eb1e175367f47d4018519a545f5",
   "session_day_done_caption": "6b3ccca0d39190741c0b42a022bb21dfcecfda854f05588d2284977a59574bf3",
+  "session_defer_dated_mock": "c1758e5857230ad5f1c020fbe5c6756836d2d983efb68dd350d50e42869e600a",
   "session_defer_mock": "f3ad8dc9f19eb6dff0955200d852e324feefa2ac303e5b173a9236f549583f38",
   "session_next_continue": "9d4ac3fc01a84e9ee87083349c1437c1adb2dcbd249b6444b6ba084c6ebb2d95",
   "session_next_lesson_failed": "0f2b4ae82398162b7ccd379e533df081ca4ccef105cfc66f64babdd9fc8c69c0",
@@ -117,5 +118,6 @@
         <item quantity="other">%1$s lezioni</item>
     </plurals>
     <string name="session_defer_mock">Fai prima le prossime lezioni</string>
-    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">Rimanda</string>
 </resources>
