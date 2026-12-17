@@ -118,7 +118,11 @@ struct UpNextScreen: View {
           arrives: story?.arrives ?? false
         )
         .stageStartRoom()
+        .rowInsets(.bottom, 0)
       }
+      // As on main's stage, the title stands 24pt under the line's room: half the list's gap and
+      // the title row's own inset.
+      .sectionSpacing(0)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
