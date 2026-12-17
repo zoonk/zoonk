@@ -3,7 +3,8 @@
 import { type ReactNode } from "react";
 import { OnboardingHeading, OnboardingTitle } from "../onboarding/onboarding-frame";
 import { useOnboardingSection } from "../onboarding/onboarding-host";
-import { SampleLessons, useSampleLessons } from "../sample-lessons/sample-lessons";
+import { SampleLessons } from "../sample-lessons/sample-lessons";
+import { useSampleLessons } from "../sample-lessons/sample-lessons-context";
 
 /**
  * A wait that offers the lessons to try: what it waits for leads (the goal's name and the strip),

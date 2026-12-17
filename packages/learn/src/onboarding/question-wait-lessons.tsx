@@ -5,7 +5,7 @@ import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { EnterLink } from "../_components/enter-button";
 import { usePressGuard } from "../_utils/use-press-guard";
-import { useSampleLessons } from "../sample-lessons/sample-lessons";
+import { useSampleLessons } from "../sample-lessons/sample-lessons-context";
 import { WaitLessons } from "../wait/wait-lessons";
 import { LessonOneReadyStatus, TryLessonRow } from "../wait/wait-strip";
 import { OnboardingActions, OnboardingColumn } from "./onboarding-frame";

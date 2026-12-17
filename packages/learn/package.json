@@ -285,6 +285,7 @@
     "./rich-text/use-preload-math": "./src/rich-text/use-preload-math.ts",
     "./rich-text/use-spoken-text": "./src/rich-text/use-spoken-text.ts",
     "./sample-lessons/sample-lessons": "./src/sample-lessons/sample-lessons.tsx",
+    "./sample-lessons/sample-lessons-context": "./src/sample-lessons/sample-lessons-context.tsx",
     "./saved-lessons/lesson-save-button": "./src/saved-lessons/lesson-save-button.tsx",
     "./saved-lessons/use-lesson-saves": "./src/saved-lessons/use-lesson-saves.ts",
     "./session/failed-moment": "./src/session/failed-moment.tsx",

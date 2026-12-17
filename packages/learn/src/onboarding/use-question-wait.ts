@@ -3,7 +3,7 @@
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useHistoryView } from "../_utils/use-history-view";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
-import { useSampleLessons } from "../sample-lessons/sample-lessons";
+import { useSampleLessons } from "../sample-lessons/sample-lessons-context";
 import { type FlowState } from "./_utils/answered-step";
 import { type OnboardingRoutes } from "./onboarding-actions";
 import { type QuestionWait } from "./question-wait";

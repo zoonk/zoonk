@@ -20,7 +20,7 @@ import { GenerationSteps } from "@zoonk/learn/generation/generation-steps";
 import { GenerationWait } from "@zoonk/learn/generation/generation-wait";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
-import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons";
+import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons-context";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
 import { WaitLessons } from "@zoonk/learn/wait/wait-lessons";
