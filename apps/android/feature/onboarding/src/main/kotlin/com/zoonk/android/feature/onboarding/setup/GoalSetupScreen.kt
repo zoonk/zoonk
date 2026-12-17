@@ -269,7 +269,7 @@ fun GoalSetupScreen(
             }
         },
         actions = {
-            if (view != null && inQuestions && testing == null) {
+            if (view != null && step != null && testing == null) {
                 val profile = step.profileQuestion != null
                 MoreMenu(
                     enabled = !vm.isStartingOver && vm.leaving == null,
