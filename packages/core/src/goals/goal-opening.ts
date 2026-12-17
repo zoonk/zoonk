@@ -67,6 +67,7 @@ async function findSavedOpening(
   const goal = await prisma.goal.findUnique({
     select: {
       createdAt: true,
+      id: true,
       openingLesson: { select: OPENING_LESSON },
       openingLessonId: true,
       openingSkill: true,

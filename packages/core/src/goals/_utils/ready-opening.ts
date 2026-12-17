@@ -8,10 +8,18 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { readCourseStart } from "../course-start-details";
 import { type OpeningGoal, findOpening } from "../find-opening";
 
-/** Once opened, no later plan replaces it. One opened before the goal existed doesn't count. */
+/**
+ * Once opened, no later plan replaces it. One tried before the goal existed counts only once the
+ * goal opened it, which moved its run to the goal.
+ */
 export async function isOpeningStarted(
   client: TransactionClient,
-  { createdAt, openingLessonId, userId }: Pick<Goal, "createdAt" | "openingLessonId" | "userId">,
+  {
+    createdAt,
+    id,
+    openingLessonId,
+    userId,
+  }: Pick<Goal, "createdAt" | "id" | "openingLessonId" | "userId">,
 ): Promise<boolean> {
   if (!openingLessonId) {
     return false;
@@ -21,8 +29,7 @@ export async function isOpeningStarted(
     select: { id: true },
     where: {
       ...lessonRunsWhere({ lessonId: openingLessonId, userId }),
-      ...NOT_A_CAPSULE,
-      startedAt: { gte: createdAt },
+      AND: [NOT_A_CAPSULE, { OR: [{ startedAt: { gte: createdAt } }, { goalId: id }] }],
     },
   });
 
