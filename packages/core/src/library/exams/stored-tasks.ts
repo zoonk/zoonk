@@ -1,5 +1,5 @@
 import { type ExamStructure } from "./blueprint-contract";
-import { WORD_PATTERN, normalizeText } from "./passage-check";
+import { normalizeText } from "./passage-check";
 import { countFacts, fillGaps, saysMore } from "./reading-merge";
 
 type MockTask = NonNullable<
@@ -27,41 +27,43 @@ function isAmongMaxima({ read, stored }: { read: number[]; stored: number[] }): 
 
 type Convention = NonNullable<NonNullable<MockTask["grading"]>["conventions"]>[number];
 
-type KeptConvention = { rule: Convention; words: string[] };
+const ASIDE = /\s*\([^()]*\)/gu;
+const SENTENCE_END = /(?<=[.!?])\s+/u;
 
-/** A rule that most of a longer one's words make up, in its order, is that rule without an aside. */
-const SAME_RULE_SHARE = 2 / 3;
-
-function isInOrder({ long, short }: { long: string[]; short: string[] }): boolean {
-  return long.reduce((at, word) => (word === short[at] ? at + 1 : at), 0) === short.length;
+function toSentences(text: string): string[] {
+  return text.split(SENTENCE_END).filter((sentence) => sentence.trim());
 }
 
-function isWithin({ long, short }: { long: string[]; short: string[] }): boolean {
-  return ` ${long.join(" ")} `.includes(` ${short.join(" ")} `);
-}
+/** A rule's sentences, as written and without the asides in brackets, such as an example. */
+function toWordings(text: string): Set<string>[] {
+  const normalized = normalizeText(text);
 
-/**
- * Readings may quote one rule with or without its example, such as "(например: Q = cm∆T)", or quote
- * one sentence of a paragraph another reading kept whole.
- */
-function isSameRule(one: string[], other: string[]): boolean {
-  const [short, long] = one.length <= other.length ? [one, other] : [other, one];
-
-  return (
-    isWithin({ long, short }) ||
-    (short.length >= long.length * SAME_RULE_SHARE && isInOrder({ long, short }))
+  return [normalized, normalized.replaceAll(ASIDE, "")].map(
+    (wording) => new Set(toSentences(wording)),
   );
 }
 
-function addConvention(kept: KeptConvention[], rule: Convention): KeptConvention[] {
-  const words = normalizeText(rule.text).match(WORD_PATTERN) ?? [];
-  const index = kept.findIndex((other) => isSameRule(words, other.words));
+/**
+ * One reading may quote a rule without its example in brackets, or one sentence of a paragraph
+ * another reading kept whole. A rule covers another only when it states each of its sentences
+ * whole, so an exception never stands in for the general rule it narrows.
+ */
+function covers({ fuller, rule }: { fuller: string; rule: string }): boolean {
+  const sentences = toSentences(normalizeText(rule));
+  return toWordings(fuller).some((wording) => sentences.every((sentence) => wording.has(sentence)));
+}
 
-  if (index === -1) {
-    return [...kept, { rule, words }];
+function addConvention(kept: Convention[], rule: Convention): Convention[] {
+  if (kept.some((other) => covers({ fuller: other.text, rule: rule.text }))) {
+    return kept;
   }
 
-  return (kept[index]?.words.length ?? 0) < words.length ? kept.with(index, { rule, words }) : kept;
+  const covered = kept.filter((other) => covers({ fuller: rule.text, rule: other.text }));
+  const index = kept.findIndex((other) => covered.includes(other));
+
+  return index === -1
+    ? [...kept, rule]
+    : kept.with(index, rule).filter((other) => !covered.includes(other));
 }
 
 /**
@@ -69,10 +71,7 @@ function addConvention(kept: KeptConvention[], rule: Convention): KeptConvention
  * rule once in its fullest wording.
  */
 function joinConventions(sheets: Convention[][]): Convention[] {
-  return sheets
-    .flat()
-    .reduce<KeptConvention[]>((kept, rule) => addConvention(kept, rule), [])
-    .map(({ rule }) => rule);
+  return sheets.flat().reduce<Convention[]>((kept, rule) => addConvention(kept, rule), []);
 }
 
 type Grading = NonNullable<MockTask["grading"]>;
