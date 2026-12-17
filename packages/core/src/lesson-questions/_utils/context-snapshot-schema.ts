@@ -117,6 +117,8 @@ const planScopeSnapshotSchema = z.object({
       chapters: z.array(chapterSnapshotSchema),
       chaptersDone: z.number().int(),
       chaptersLater: z.number().int(),
+      lessonsDone: z.int().nonnegative().optional(),
+      lessonsTotal: z.int().nonnegative().optional(),
       number: z.number().int(),
     })
     .nullable()
@@ -124,6 +126,7 @@ const planScopeSnapshotSchema = z.object({
   today: z
     .object({
       date: z.string(),
+      following: z.object({ lessons: z.int().positive(), title: z.string() }).nullish(),
       items: z.array(
         z.object({
           canDo: z.string().nullable(),

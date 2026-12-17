@@ -132,6 +132,7 @@ export async function loadPlanDayContext({
       next?.status === "study"
         ? {
             date: toIsoDate(getActivityDay({ finishedAt: now, goal })),
+            following: next.following,
             items: stops.map((stop) => toPlanStop({ lessons, scope, stop })),
           }
         : null,

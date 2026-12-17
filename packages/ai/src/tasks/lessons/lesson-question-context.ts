@@ -164,6 +164,8 @@ export type PlanScopeContext = {
     }[];
     chaptersDone: number;
     chaptersLater: number;
+    lessonsDone?: number;
+    lessonsTotal?: number;
     number: number;
   } | null;
   /**
@@ -204,7 +206,11 @@ export type PlanScopeContext = {
     writtenLessonsBetween?: { biweekly: number; weekly: number };
   } | null;
   /** The current block's stops in order, then the day's review when there is one. Null without a block. */
-  today: { date: string; items: PlanScopeItem[] } | null;
+  today: {
+    date: string;
+    following?: { lessons: number; title: string } | null;
+    items: PlanScopeItem[];
+  } | null;
   version: 1;
 };
 

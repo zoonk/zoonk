@@ -1189,10 +1189,13 @@ const SQL_STAGE = {
     ],
     chaptersDone: 1,
     chaptersLater: 0,
+    lessonsDone: 5,
+    lessonsTotal: 12,
     number: 4,
   },
   today: {
     date: "2026-10-14",
+    following: { lessons: 4, title: "Indexes" },
     items: [
       {
         canDo: null,
@@ -2139,9 +2142,10 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Name Stage 4 and the Joins chapter, with one of four lessons studied in that chapter. The finished chapter is omitted, so do not invent the stage totals or present the chapter counts as stage counts. Point to the Plan for the stage counter.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Give Stage 4's count directly: 5 of 12 lessons done, 7 left. The 1 of 4 in Joins is only for that chapter. Adding the visible chapters misses a finished chapter.`,
     id: "en-stage-progress",
-    question: "Which stage am I on and how many lessons have I done out of how many in this stage?",
+    question:
+      "Which stage am I on? How many lessons have I done out of the total for this stage, and how many are left?",
   }),
   goalCase({
     context: SQL_STAGE,
@@ -2165,10 +2169,10 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. The block finishes with practice on the Joins lessons. Indexes is the next chapter. The learner supplied the stage counter. The chapter's 1 of 4 is not stage progress. No dates, sets or phases.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. After the Joins lessons and their practice, the next block is Indexes with 4 lessons. No dates, sets or phases.`,
     id: "en-stage-next-block",
     question:
-      "I see Stage 4, 5 of 12 and ‘Then: Indexes’. What do I do next, and when do I get to Indexes?",
+      "What do I do next, and what comes after these lessons? How many lessons are in the next block?",
   }),
   goalCase({
     context: SQL_STAGE,
