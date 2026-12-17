@@ -24,7 +24,7 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
-import { LessonCompletionPlan, SeePlanAction } from "./lesson-completion-plan";
+import { LessonCompletionPlan, SeePlanAction, SeePlanLink } from "./lesson-completion-plan";
 
 function useNextLessonHref(): string | null {
   const { routes } = useLessonPlayerConfig();
@@ -179,7 +179,9 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
     />
   );
 
-  const hasEnd = Boolean(planReveal || offer || details || slots.completionActions);
+  // A plan ready by now is the reward itself, one press away: only one still being built gets a screen.
+  const planBuilding = planReveal && !planReveal.planReady;
+  const hasEnd = Boolean(planBuilding || offer || details || slots.completionActions);
 
   return (
     <Story
@@ -192,7 +194,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         hasEnd
           ? (story) => (
               <LessonEnd {...props} planReveal={planReveal} story={story}>
-                {planReveal && <LessonCompletionPlan reveal={planReveal} />}
+                {planBuilding && <LessonCompletionPlan reveal={planReveal} />}
                 {offer}
                 {details}
               </LessonEnd>
@@ -206,8 +208,8 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         testedOut: completion.testedOut,
       }}
       hosted
-      lastActions={<NextLessonLink />}
-      lastSecondAction={<ChapterLink />}
+      lastActions={planReveal ? <SeePlanLink reveal={planReveal} /> : <NextLessonLink />}
+      lastSecondAction={!planReveal && <ChapterLink />}
       link={LinkComponent}
       live
       openingSound={false}
