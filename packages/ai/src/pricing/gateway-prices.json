@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-11T21:21:51.312Z",
+  "fetchedAt": "2026-12-17T13:16:36.484Z",
   "models": {
     "alibaba/qwen-3-14b": { "input": 1.2e-7, "output": 2.4e-7 },
     "alibaba/qwen-3-30b": { "input": 1.2e-7, "output": 5e-7 },
@@ -1003,8 +1003,8 @@
     },
     "openai/gpt-4o-mini-fast": { "input": 2.5e-7, "inputCacheRead": 1.25e-7, "output": 0.000001 },
     "openai/gpt-4o-mini-batch": { "input": 7.5e-8, "inputCacheRead": 3.75e-8, "output": 3e-7 },
-    "openai/gpt-4o-mini-transcribe": { "input": 0.00000125, "output": 0.000005 },
-    "openai/gpt-4o-transcribe": { "input": 0.0000025, "output": 0.00001 },
+    "openai/gpt-4o-mini-transcribe": { "input": 0.000003, "output": 0.000005 },
+    "openai/gpt-4o-transcribe": { "input": 0.000006, "output": 0.00001 },
     "openai/gpt-5": { "input": 0.00000125, "inputCacheRead": 1.3e-7, "output": 0.00001 },
     "openai/gpt-5-fast": { "input": 0.0000025, "inputCacheRead": 2.5e-7, "output": 0.00002 },
     "openai/gpt-5-batch": { "input": 6.25e-7, "inputCacheRead": 6.25e-8, "output": 0.000005 },
@@ -1276,73 +1276,73 @@
       ]
     },
     "openai/gpt-5.6-sol": {
-      "input": 0.000004,
-      "inputCacheRead": 4e-7,
+      "input": 0.000005,
+      "inputCacheRead": 5e-7,
       "inputCacheReadTiers": [
-        { "cost": 4e-7, "max": 272000, "min": 0 },
-        { "cost": 8e-7, "min": 272000 }
+        { "cost": 5e-7, "max": 272000, "min": 0 },
+        { "cost": 0.000001, "min": 272000 }
       ],
-      "inputCacheWrite": 0.000005,
+      "inputCacheWrite": 0.00000625,
       "inputCacheWriteTiers": [
+        { "cost": 0.00000625, "max": 272000, "min": 0 },
+        { "cost": 0.0000125, "min": 272000 }
+      ],
+      "inputTiers": [
         { "cost": 0.000005, "max": 272000, "min": 0 },
         { "cost": 0.00001, "min": 272000 }
       ],
-      "inputTiers": [
-        { "cost": 0.000004, "max": 272000, "min": 0 },
-        { "cost": 0.000008, "min": 272000 }
-      ],
-      "output": 0.00002,
+      "output": 0.00003,
       "outputTiers": [
-        { "cost": 0.00002, "max": 272000, "min": 0 },
-        { "cost": 0.00003, "min": 272000 }
+        { "cost": 0.00003, "max": 272000, "min": 0 },
+        { "cost": 0.000045, "min": 272000 }
       ],
       "serviceTiers": {
-        "flex": { "input": 0.000002, "inputCacheRead": 2e-7, "output": 0.00001 },
-        "priority": { "input": 0.000008, "inputCacheRead": 8e-7, "output": 0.00004 }
+        "flex": { "input": 0.0000025, "inputCacheRead": 2.5e-7, "output": 0.000015 },
+        "priority": { "input": 0.00001, "inputCacheRead": 0.000001, "output": 0.00006 }
       }
     },
     "openai/gpt-5.6-sol-fast": {
-      "input": 0.000008,
-      "inputCacheRead": 8e-7,
+      "input": 0.00001,
+      "inputCacheRead": 0.000001,
       "inputCacheReadTiers": [
-        { "cost": 8e-7, "max": 272000, "min": 0 },
-        { "cost": 0.0000016, "min": 272000 }
+        { "cost": 0.000001, "max": 272000, "min": 0 },
+        { "cost": 0.000002, "min": 272000 }
       ],
-      "inputCacheWrite": 0.00001,
+      "inputCacheWrite": 0.0000125,
       "inputCacheWriteTiers": [
+        { "cost": 0.0000125, "max": 272000, "min": 0 },
+        { "cost": 0.000025, "min": 272000 }
+      ],
+      "inputTiers": [
         { "cost": 0.00001, "max": 272000, "min": 0 },
         { "cost": 0.00002, "min": 272000 }
       ],
-      "inputTiers": [
-        { "cost": 0.000008, "max": 272000, "min": 0 },
-        { "cost": 0.000016, "min": 272000 }
-      ],
-      "output": 0.00004,
+      "output": 0.00006,
       "outputTiers": [
-        { "cost": 0.00004, "max": 272000, "min": 0 },
-        { "cost": 0.00006, "min": 272000 }
+        { "cost": 0.00006, "max": 272000, "min": 0 },
+        { "cost": 0.00009, "min": 272000 }
       ]
     },
     "openai/gpt-5.6-sol-batch": {
-      "input": 0.000002,
-      "inputCacheRead": 2e-7,
+      "input": 0.0000025,
+      "inputCacheRead": 2.5e-7,
       "inputCacheReadTiers": [
-        { "cost": 2e-7, "max": 272000, "min": 0 },
-        { "cost": 4e-7, "min": 272000 }
+        { "cost": 2.5e-7, "max": 272000, "min": 0 },
+        { "cost": 5e-7, "min": 272000 }
       ],
-      "inputCacheWrite": 0.0000025,
+      "inputCacheWrite": 0.000003125,
       "inputCacheWriteTiers": [
+        { "cost": 0.000003125, "max": 272000, "min": 0 },
+        { "cost": 0.00000625, "min": 272000 }
+      ],
+      "inputTiers": [
         { "cost": 0.0000025, "max": 272000, "min": 0 },
         { "cost": 0.000005, "min": 272000 }
       ],
-      "inputTiers": [
-        { "cost": 0.000002, "max": 272000, "min": 0 },
-        { "cost": 0.000004, "min": 272000 }
-      ],
-      "output": 0.00001,
+      "output": 0.000015,
       "outputTiers": [
-        { "cost": 0.00001, "max": 272000, "min": 0 },
-        { "cost": 0.000015, "min": 272000 }
+        { "cost": 0.000015, "max": 272000, "min": 0 },
+        { "cost": 0.0000225, "min": 272000 }
       ]
     },
     "openai/gpt-5.6-terra": {
@@ -2382,7 +2382,7 @@
       "perImage": 0.0336,
       "perImageBySize": { "512": 0.0336, "1K": 0.0336, "2K": 0.0504, "4K": 0.1134 }
     },
-    "meta/muse-ember-1.1": { "input": 0, "output": 0 },
+    "meta/muse-ember-1.1": { "input": 7e-8, "inputCacheRead": 2e-9, "output": 3.5e-7 },
     "google/gemini-transcribe-1": { "input": 0.00000125, "output": 0.0000075 },
     "google/gemini-transcribe-live-1": { "input": 1e-10, "output": 0, "perSecond": 0.0001067 },
     "meta/llama-guard-4-12b": { "input": 1.8e-7, "output": 1.8e-7 },
@@ -2432,7 +2432,39 @@
         { "cost": 0.00008, "max": 272001, "min": 0 },
         { "cost": 0.00012, "min": 272001 }
       ]
-    }
+    },
+    "deepseek/deepseek-v4.1-flash-1214": {
+      "input": 3e-7,
+      "inputCacheRead": 7e-9,
+      "output": 0.0000012
+    },
+    "google/gemini-decision-2": { "input": 1e-7, "output": 0 },
+    "google/gemini-live-1": { "input": 7.5e-7, "inputCacheRead": 3.75e-8, "output": 0.0000045 },
+    "google/gemini-live-duplex-1": {
+      "input": 0.0000015,
+      "inputCacheRead": 7.5e-8,
+      "output": 0.0000075,
+      "perSecond": 0.0015
+    },
+    "inworld/inworld-stt-1": { "input": 0, "output": 0, "perSecond": 0.0000416666 },
+    "juice/juice-1": { "input": 0.000004, "output": 0.000022 },
+    "klingai/kling-image-4.0": {
+      "input": 0,
+      "output": 0,
+      "perImage": 0.063,
+      "perImageBySize": { "2k": 0.063, "4k": 0.094, "8k": 0.157 }
+    },
+    "meta/muse-image-2.0": { "input": 0, "output": 0, "perImage": 0.01 },
+    "nace-ai/drex-max-v2": { "input": 4e-8, "output": 0 },
+    "quiverai/arrow-2.5": { "input": 0, "output": 0 },
+    "quiverai/arrow-2.5-telos": {
+      "input": 0.000006,
+      "inputCacheRead": 6e-7,
+      "inputCacheWrite": 0.0000075,
+      "output": 0.00003
+    },
+    "subquadratic/subq-snap-1.3": { "input": 0, "output": 0 },
+    "typesafe-ai/jev-1.16.0": { "input": 2.1e-8, "output": 0 }
   },
   "source": "https://ai-gateway.vercel.sh/v1/models"
 }
