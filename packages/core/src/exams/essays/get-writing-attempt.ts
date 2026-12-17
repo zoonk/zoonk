@@ -30,25 +30,28 @@ async function findRewriteBlock({
     return null;
   }
 
-  const blocks = await prisma.studySessionBlock.findMany({
-    where: { kind: "produce", session: { userId }, sessionId, status: { not: "skipped" } },
-  });
-
-  const block = blocks.find((candidate) => {
-    const { itemIds, writing } = readBlockPayload(candidate);
-
-    return (
-      itemIds[0] === itemId &&
-      (writing?.admissionId === admissionId ||
-        writing?.admissionId ===
-          getWritingAdmissionId({ blockId: candidate.id, previousAttemptId: attemptId }))
-    );
+  const block = await prisma.studySessionBlock.findFirst({
+    where: {
+      kind: "produce",
+      payload: { equals: itemId, path: ["itemIds", "0"] },
+      session: { userId },
+      sessionId,
+      status: { not: "skipped" },
+    },
   });
 
   const current = block && readBlockPayload(block).writing?.admissionId;
 
-  if (!block || !current || current === admissionId) {
-    return block?.id ?? null;
+  if (!block || !current) {
+    return null;
+  }
+
+  if (current === admissionId) {
+    return block.id;
+  }
+
+  if (current !== getWritingAdmissionId({ blockId: block.id, previousAttemptId: attemptId })) {
+    return null;
   }
 
   const rewritten = await prisma.attempt.findFirst({
@@ -92,21 +95,17 @@ export async function getWritingAttempt(attemptId: string) {
   }
 
   const { itemId } = answer;
+  const { admissionId } = answer.conditions;
 
   const [item, blockId] = await Promise.all([
     answer.mockPrompt ? null : prisma.item.findUnique({ where: { id: itemId } }),
-    findRewriteBlock({
-      admissionId: answer.conditions.admissionId,
-      attemptId,
-      itemId,
-      sessionId: attempt.studySessionId,
-      userId,
-    }),
+    findRewriteBlock({ admissionId, attemptId, itemId, sessionId: attempt.studySessionId, userId }),
   ]);
 
   const asked = answer.mockPrompt ?? readEssayContent(item);
 
   const result = writingAttemptSchema.parse({
+    admissionId,
     attemptId,
     ...(blockId && { blockId }),
     context: asked?.context ?? null,

@@ -397,6 +397,7 @@ describe("CGU written exam preparation", () => {
 
     await expect(getWritingAttempt(first.id)).resolves.toMatchObject({
       attempt: {
+        admissionId: started.admissionId,
         blockId: block.id,
         goalId: goal.id,
         grade: { estimatedLines: 22 },

@@ -20,6 +20,7 @@ export const writingGoalIdSchema = uuidSchema()
 export const writingAttemptSchema = z
   .object({ grade: writingResultSchema, text: z.string() })
   .extend({
+    admissionId: uuidSchema().describe("The admission this answer was submitted under"),
     attemptId: uuidSchema(),
     blockId: uuidSchema()
       .optional()
