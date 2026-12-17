@@ -217,11 +217,13 @@ private struct WritingProgressSection: View {
             .init(text: String(localized: "You improved", table: "Essay"), color: .successText),
             .init(text: names(fixed)),
           ])
+          .layoutBlock(.readout)
         }
         if !persists.isEmpty {
           Text(
             "Still to work on: \(names(persists))", tableName: "Essay"
           )
+          .layoutBlock(.readout)
           .foregroundStyle(.mutedForeground)
         }
       }
