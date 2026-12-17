@@ -134,7 +134,8 @@ class TodayRestScreenshots {
                 learnGoalOf(),
                 BuddyLook(),
                 frame = todayRevealFrame(PaddingValues()),
-            ) { SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {} }
+                fallback = { SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {} },
+            )
         }
     }
 

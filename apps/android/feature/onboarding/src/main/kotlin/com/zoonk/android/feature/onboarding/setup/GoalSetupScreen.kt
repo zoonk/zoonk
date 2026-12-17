@@ -18,12 +18,14 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -43,7 +45,6 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.SessionState
-import com.zoonk.android.data.TrackDeckReceived
 import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isStopped
@@ -68,8 +69,13 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.session.GoalStopStore
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.rememberWaitQuiz
+import com.zoonk.android.feature.wait.SetupWait
+import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.except
+import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.rememberSampleLessons
+import com.zoonk.android.feature.wait.setupWait
+import com.zoonk.android.feature.wait.stop
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -99,6 +105,7 @@ import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput.PathOnboardingAnswerInputPlacementValue
 import com.zoonk.api.models.PathOnboardingAnswerInputPlacement
 import com.zoonk.api.models.PathOnboardingStep
+import com.zoonk.api.models.SampleLesson
 import kotlinx.datetime.toJavaLocalDate
 import java.util.Locale
 import java.util.UUID
@@ -132,7 +139,7 @@ fun GoalSetupScreen(
             app.plans,
             isGuest = signedIn?.isGuest == true,
             navigator,
-            warmUps = app.warmUps,
+            sampleLessons = rememberSampleLessons(app.sampleLessons),
             prepareToday = { app.today.today.refresh() },
             stops = app.goalStops,
             onReportPlacement = placementReport::open,
@@ -149,7 +156,7 @@ fun GoalSetupScreen(
     plans: PlanStore,
     isGuest: Boolean,
     navigator: AppNavigator,
-    warmUps: WarmUpStore? = null,
+    sampleLessons: List<SampleLesson> = emptyList(),
     prepareToday: suspend () -> Unit = {},
     stops: GoalStopStore? = null,
     onReportPlacement: () -> Unit = {},
@@ -160,31 +167,16 @@ fun GoalSetupScreen(
     val drafts = LocalSetupDrafts.current
     val vm =
         viewModel {
-            GoalSetupViewModel(store, drafts, createSavedStateHandle(), route.goalId)
+            GoalSetupViewModel(store, drafts, createSavedStateHandle(), route.goalId, route.tailor)
         }
     VisitOf(vm.visit)
     ActOn(vm.startedOver) {
         navigator.closeSection()
         navigator.open(AppRoute.StartGoal())
     }
-    val state by store.onboardings[vm.goalId].collectShown()
+    val state by store.onboarding(vm.goalId, vm.tailor).collectShown()
     val run by vm.follower.run.collectAsStateWithLifecycle()
     val first = run.firstLesson.withRead(state.value?.firstLesson, state.value?.generationId, run.id)
-    val claimed = state.value?.warmUp
-    val deckId = run.warmUpId ?: claimed?.takeIf { it.status.value == "ready" }?.id?.toString()
-    val coming =
-        (claimed != null || deckId != null) &&
-            (run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following) &&
-            run.steps["warmUpFailed"] != com.zoonk.android.data.StepState.Completed
-    val quiz = key(vm.goalId) { rememberWaitQuiz(deckId, warmUps, coming) }
-    TrackDeckReceived(
-        vm.goalId,
-        deckId,
-        state.value
-            ?.goal
-            ?.details
-            .text("onboardingId"),
-    )
     val view = (state as? LoadState.Loaded)?.value
     val step = vm.flow.current
     rememberPoll(
@@ -194,14 +186,18 @@ fun GoalSetupScreen(
                 !first.done &&
                 !first.stopped,
         key = run.id,
-    ) { store.onboardings[vm.goalId].refreshed() }
+    ) { store.onboarding(vm.goalId, vm.tailor).refreshed() }
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
+    val showsLessons = vm.showsLessons && inQuestions && step != PathOnboardingStep.PLACEMENT
     val testing = if (step == PathOnboardingStep.PLACEMENT) vm.placementProgress ?: Sitting() else null
     val questionBack = inQuestions && (vm.flow.history.isNotEmpty() || vm.followUpIndex > 0)
     val fromCard = navigator.previousRoute is AppRoute.StartGoal
     val pastCard = fromCard && (step == PathOnboardingStep.PLAN || vm.goalId != route.goalId)
 
-    view?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
+    // Lesson 1 started elsewhere leaves only the plan: the setup opens on what the server says now, never a kept read.
+    val fresh by store.onboarding(vm.goalId, vm.tailor).freshState.collectAsStateWithLifecycle()
+    val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
+    view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
         LaunchedEffect(view.goal.id) {
             navigator.closeSection()
@@ -226,6 +222,7 @@ fun GoalSetupScreen(
     LaunchedEffect(saveBlocked) { if (saveBlocked) waysOut.value = false }
     val back: () -> Unit = {
         when {
+            showsLessons -> vm.showLessons(false)
             vm.answerPending -> Unit
             testing != null -> closeTest(testing, waysOut, leaveTest)
             questionBack -> vm.back()
@@ -233,7 +230,7 @@ fun GoalSetupScreen(
         }
     }
     val handlesBack =
-        questionBack || testing != null || vm.answerPending || pastCard ||
+        showsLessons || questionBack || testing != null || vm.answerPending || pastCard ||
             vm.flow.queue.answers
                 .isNotEmpty()
     BackHandler(enabled = handlesBack, onBack = back)
@@ -255,7 +252,10 @@ fun GoalSetupScreen(
                 }
 
                 else -> {
-                    view?.let { setupProgress(vm.flow, it.followUps.size, vm.followUpIndex) }?.let { StepDots(it.total, it.answered) }
+                    view
+                        ?.takeIf { vm.tailor && !showsLessons }
+                        ?.let { setupProgress(vm.flow, it.followUps.size, vm.followUpIndex) }
+                        ?.let { StepDots(it.total, it.answered) }
                 }
             }
         },
@@ -277,8 +277,7 @@ fun GoalSetupScreen(
         },
     ) { padding ->
         var span by remember { mutableStateOf<PageSpan?>(null) }
-        val staleTaps = remember { StaleTapGuard() }
-        step?.let { StaleTapScreen(staleTaps, it to vm.followUpIndex) }
+        val stepGuard = rememberPressGuard(step?.let { Triple(it, vm.followUpIndex, showsLessons) }, afterOwnPress = true)
         var announced by remember { mutableStateOf("") }
         val announce = remember { { text: String -> announced = text } }
 
@@ -286,7 +285,6 @@ fun GoalSetupScreen(
             val fold = spreadFold(maxWidth, span)
             val bookFold = pageFold(maxWidth, span)
             CompositionLocalProvider(
-                LocalSetupQuiz provides quiz,
                 LocalWaitBeside provides (fold != null || supportingPaneBeside(maxWidth)),
                 LocalSetupLayout provides
                     SetupLayout(
@@ -297,12 +295,13 @@ fun GoalSetupScreen(
                         aside = { view?.let { PlanSoFar(it.goal) } },
                         failure = setupFailure(vm, step, onReportAnswers),
                     ),
-                LocalStaleTapGuard provides staleTaps,
+                LocalStepPressGuard provides stepGuard,
             ) {
                 Column(Modifier.fillMaxSize()) {
                     TestSegments(testing)
                     when (val shown = state) {
                         is LoadState.Loaded -> {
+                            if (step == null) PageLoading()
                             step?.let {
                                 SetupStep(
                                     it,
@@ -315,6 +314,8 @@ fun GoalSetupScreen(
                                     RevealDoors(prepareToday, stops),
                                     announce,
                                     run,
+                                    sampleLessons,
+                                    showsLessons,
                                     onReportPlacement,
                                     onReportLevelTest,
                                 )
@@ -359,6 +360,8 @@ private fun ColumnScope.SetupStep(
     doors: RevealDoors,
     announce: (String) -> Unit,
     run: GenerationRun,
+    sampleLessons: List<SampleLesson>,
+    showsLessons: Boolean,
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
@@ -369,48 +372,78 @@ private fun ColumnScope.SetupStep(
     if (step != PathOnboardingStep.PLAN && step != PathOnboardingStep.PLACEMENT) {
         TrackOnboardingQuestion(view.goal.id.toString(), step.value, onboardingId)
     }
+    val goalId = view.goal.id.toString()
     val firstLesson = run.firstLesson.withRead(view.firstLesson, view.generationId, run.id)
-    val startFirstLesson = firstLesson?.let { first -> { navigator.open(AppRoute.Lesson(first.id)) } }
-    // Placement follows the run itself, so only the questions say it stopped.
+    val startLesson = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
+    val lessons =
+        TryLessons(
+            sampleLessons.except(view.goal.primaryCourseId?.toString(), view.goal.targetLanguage),
+            play = { navigator.open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
+        )
+    // A learner who passed a ready lesson 1 to tailor the plan first has chosen already, so their questions don't offer it again.
+    val openedReady = rememberSaveable(goalId) { firstLesson?.ready == true && firstLesson.done.not() }
+    val wait = setupWait(firstLesson, view.planReadiness.ready, view.planReadiness.readingNotice, run.stop(onRetryRun), tailor = false)
+    val question = step != PathOnboardingStep.PLAN && step != PathOnboardingStep.PLACEMENT
+    val waitShown =
+        wait is SetupWait.Stopped ||
+            ((wait is SetupWait.Lesson || wait is SetupWait.LessonReady) && !(vm.tailor && openedReady))
+    val questionWait =
+        if (question && waitShown) {
+            QuestionWait(
+                wait,
+                view.goal.kind,
+                run,
+                answersFirst = vm.answersFirst,
+                tailor = vm.tailor,
+                offersLessons = lessons.lessons.isNotEmpty(),
+                onAnswerFirst = vm::answerFirst,
+                onTry = { vm.showLessons(true) },
+                onStartLesson = startLesson,
+            )
+        } else {
+            null
+        }
+    // Placement follows the run itself, and the strip says the plan stopped over a question.
     val planStart =
         PlanStart(run, onRetryRun).takeIf {
-            !view.planReadiness.ready && step != PathOnboardingStep.PLACEMENT && step != PathOnboardingStep.PLAN
+            !view.planReadiness.ready && step != PathOnboardingStep.PLACEMENT && step != PathOnboardingStep.PLAN && questionWait == null
         }
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupWait provides
-            SetupWaitContext(
-                view.goal.id.toString(),
-                firstLesson,
-                startFirstLesson,
-                view.planReadiness.ready || run.planMade,
-                run.warmUpId,
-                view.libraryCourse,
-                view.libraryCourse?.let { course -> { navigator.open(AppRoute.CatalogCourse(course.courseId.toString())) } },
-            ),
+        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, lessons),
+        LocalQuestionWait provides questionWait,
         LocalOnboardingAnnounce provides announce,
     ) {
-        if (vm.flow.waitsForAnswers) {
+        val questions = rememberSaveableStateHolder()
+        if (showsLessons && questionWait != null && lessons.lessons.isNotEmpty()) {
+            QuestionWaitLessons(subject, questionWait, lessons)
+        } else if (vm.flow.waitsForAnswers) {
             // A screen that reads the server opens once the answers before it are saved: about a second.
             StepLoading(onRetry = vm::retry.takeIf { vm.flow.queue.failed })
         } else {
-            QuestionStep(
-                step,
-                view,
-                vm,
-                store,
-                plans,
-                isGuest,
-                navigator,
-                subject,
-                pending,
-                run,
-                onRetryRun,
-                doors,
-                onReportPlacement,
-                onReportLevelTest,
-            )
+            // The lessons to try only cover a question: what was picked or typed in it is there when the learner comes back.
+            val key = step
+            questions.SaveableStateProvider(key) {
+                // Kept only while the lessons cover it: a question left for another starts afresh, as it always did.
+                DisposableEffect(key) { onDispose { if (!vm.showsLessons) questions.removeState(key) } }
+                QuestionStep(
+                    step,
+                    view,
+                    vm,
+                    store,
+                    plans,
+                    isGuest,
+                    navigator,
+                    subject,
+                    pending,
+                    run,
+                    onRetryRun,
+                    doors,
+                    onReportPlacement,
+                    onReportLevelTest,
+                )
+            }
         }
     }
 }
@@ -586,7 +619,21 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.PLAN -> {
-            PlanRevealStep(view.goal, isGuest, run, onRetryRun, plans, store, navigator, doors)
+            PlanRevealStep(
+                view.goal,
+                isGuest,
+                run,
+                onRetryRun,
+                plans,
+                store,
+                navigator,
+                doors,
+                subject = subject,
+                tailor = vm.tailor,
+                onTailor =
+                    { navigator.open(AppRoute.GoalSetup(view.goal.id.toString(), tailor = true)) }
+                        .takeIf { view.canTailor && !vm.tailor },
+            )
         }
     }
 }

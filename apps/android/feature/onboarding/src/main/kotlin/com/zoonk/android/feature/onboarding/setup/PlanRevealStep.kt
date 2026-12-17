@@ -1,50 +1,32 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.zoonk.android.R
-import com.zoonk.android.data.AnalyticsEvent
-import com.zoonk.android.data.GenerationFailure
-import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.warmup.ReadyHold
-import com.zoonk.android.feature.warmup.rememberReadyHold
+import com.zoonk.android.feature.wait.WaitNotice
+import com.zoonk.android.feature.wait.WaitStop
+import com.zoonk.android.feature.wait.setupWait
+import com.zoonk.android.feature.wait.stop
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.characters.ActReaction
-import com.zoonk.android.ui.characters.BuddyAct
-import com.zoonk.android.ui.characters.BuddyExpression
-import com.zoonk.android.ui.characters.StandingBuddy
-import com.zoonk.android.ui.components.GenerationWait
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.PathGoal
-import com.zoonk.api.models.PathOnboardingLibraryCourse
 import com.zoonk.api.models.Plan
 import kotlin.time.Duration
 
-/** Reading the plan starts no work; opening a step is a learner tap. */
+/**
+ * The plan once it's ready, and the wait until then. A plan that was ready as this opened shows at once; one that gets
+ * ready here waits for the learner's press. Reading the plan starts no work; opening a step is a learner tap.
+ */
 @Composable
 internal fun ColumnScope.PlanRevealStep(
     goal: PathGoal,
@@ -55,207 +37,50 @@ internal fun ColumnScope.PlanRevealStep(
     store: OnboardingStore,
     navigator: AppNavigator,
     doors: RevealDoors,
+    subject: String = goal.displayName,
+    tailor: Boolean = false,
+    onTailor: (() -> Unit)? = null,
 ) {
     val reveal = rememberReveal(store, doors, navigator)
     val resource = plans.plan[goal.id]
     val state by resource.collectShown()
     val plan = state.value?.plan
     val readingNotice = plan?.notice == Plan.Notice.READING
-    val reading = plan?.ready == true && readingNotice
-    val read = plan?.ready == true && !readingNotice
-    // The documents' reading has its own hold, which only a guess on it can keep after they're read.
-    val readingHold = rememberReadyHold(ready = read)
     val polls = (plan?.ready != true && !run.isStopped) || readingNotice
     val poll = rememberPoll(active = polls, timeout = Duration.INFINITE) { resource.refreshed() }
     LaunchedEffect(run.planMade) { if (run.planMade && polls) poll.restart() }
+    var showsPlan by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    if (showsPlan == null && plan != null) SideEffect { showsPlan = plan.ready && !readingNotice }
     when {
         plan == null && polls && !poll.stopped -> {
             StepLoading()
         }
 
-        plan != null && (reading || (read && !readingHold.over)) -> {
-            NoticeReading(
-                plan.examDocument,
-                plan.examDate?.earlierNotice == true,
-                run.warmUpId,
-                run.stoppedBy(pollFailed = poll.stopped),
-                onRetry = if (poll.stopped) poll::restart else onRetryRun,
-                readingHold,
-                PlanNext.Plan,
-            )
+        plan != null && (showsPlan ?: (plan.ready && !readingNotice)) -> {
+            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, isGuest, navigator, onTailor)
+            SetupContent(aside = { RevealPathPane(shown) }) {
+                RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
+                PageActions(note = shown.barNote()) { RevealBar(shown) }
+            }
         }
 
         else -> {
-            // Lives only with the build's wait, so a guess there doesn't hold the reveal after an exam's documents are read.
-            val hold = rememberReadyHold(ready = plan?.ready == true)
-            if (plan == null || !hold.over) {
-                PlanBuilding(
-                    run.withPoll(poll.stopped),
-                    onRetry = if (poll.stopped) poll::restart else onRetryRun,
-                    hold = hold,
-                    next = PlanNext.Plan,
-                )
-            } else {
-                val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, isGuest, navigator)
-                SetupContent(aside = { RevealPathPane(shown) }) {
-                    RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
-                    PageActions(note = shown.barNote()) { RevealBar(shown) }
+            val followed = run.withPoll(poll.stopped)
+            val stop =
+                if (plan?.ready == true) {
+                    run.stoppedBy(pollFailed = poll.stopped)?.let { WaitStop(it, if (poll.stopped) poll::restart else onRetryRun) }
+                } else {
+                    followed.stop(if (poll.stopped) poll::restart else onRetryRun)
                 }
-            }
-        }
-    }
-}
-
-/** A wait that leads to the plan once it's ready. */
-internal enum class PlanNext { Plan, }
-
-@Composable
-internal fun ColumnScope.PlanBuilding(
-    run: GenerationRun,
-    onRetry: (() -> Unit)?,
-    hold: ReadyHold? = null,
-    next: PlanNext = PlanNext.Plan,
-) {
-    val held = hold ?: rememberReadyHold(false)
-    val shown = if (held.holding) run.copy(status = GenerationRun.Status.Ready, failure = null) else run
-    val barHasMainAction = LocalSetupWait.current.startFirstLesson != null
-    SetupWait(
-        shown,
-        GenerationKind.Curriculum,
-        AnalyticsEvent.WarmUpSurface.PlanWait,
-        if (held.holding) readyTitle() else stringResource(R.string.onboarding_reveal_building_title),
-        held,
-        stringResource(R.string.onboarding_see_plan),
-        onRetry,
-        next,
-        retryInBar = !barHasMainAction,
-    ) { share ->
-        GenerationWait(GenerationKind.Curriculum, shown, onRetry, share = share, barHasMainAction = barHasMainAction) {
-            when {
-                held.holding -> {
-                    PlanReadyHeading()
-                }
-
-                run.isStopped -> {
-                    BuddyHeading(BuddyExpression.Think) {
-                        OnboardingHeading(
-                            stringResource(R.string.onboarding_plan_stopped),
-                            stringResource(R.string.onboarding_answers_saved),
-                        )
-                    }
-                }
-
-                else -> {
-                    OnboardingHeading(
-                        stringResource(R.string.onboarding_reveal_building_title),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Main's `BuddyArt` over an onboarding title: thinking over a build that stopped, cheering over a plan that's ready. */
-@Composable
-internal fun BuddyHeading(
-    expression: BuddyExpression,
-    reaction: ActReaction<BuddyAct>? = null,
-    reserveBuddySpace: Boolean = false,
-    heading: @Composable () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val buddy = LocalSetupBuddy.current
-        if (buddy != null || reserveBuddySpace) {
-            Box(if (reserveBuddySpace) Modifier.height(HEADING_BUDDY_HEIGHT) else Modifier, contentAlignment = Alignment.BottomStart) {
-                buddy?.let { StandingBuddy(it, HEADING_BUDDY_HEIGHT, expression = expression, reaction = reaction) }
-            }
-        }
-        heading()
-    }
-}
-
-private val HEADING_BUDDY_HEIGHT = 96.dp
-
-@Composable
-private fun PlanReadyHeading() {
-    OnboardingHeading(
-        stringResource(R.string.warm_up_plan_ready),
-        stringResource(R.string.warm_up_plan_ready_whenever),
-    )
-}
-
-@Composable
-private fun readyTitle() = stringResource(R.string.warm_up_plan_ready)
-
-@Composable
-internal fun LibraryCourseOffer(
-    course: PathOnboardingLibraryCourse,
-    onOpen: () -> Unit,
-) {
-    ListRow(
-        onClick = onOpen,
-        modifier = Modifier.bleed(com.zoonk.android.ui.components.LIST_ITEM_INSET),
-        headline = { Text(course.title) },
-        supporting = listRowDescription(stringResource(R.string.onboarding_library_course_fits)),
-        leading = { MarkIcon(R.drawable.ic_menu_book) },
-        chevron = true,
-    )
-}
-
-/**
- * The plan exists; its exam's official documents are still being read, and the plan will follow them. A [failure] and
- * its [onRetry] show in place of the bar, so the card keeps its place under them.
- */
-@Composable
-internal fun ColumnScope.NoticeReading(
-    document: ExamDocument,
-    lastEdition: Boolean,
-    warmUpId: String?,
-    failure: GenerationFailure?,
-    onRetry: (() -> Unit)?,
-    hold: ReadyHold,
-    next: PlanNext,
-) {
-    val holding = hold.holding
-    val kind = if (document == ExamDocument.GUIDE) GenerationKind.GuideReading else GenerationKind.NoticeReading
-    val shown =
-        when {
-            holding -> READING_RUN.copy(status = GenerationRun.Status.Ready)
-            failure != null -> READING_RUN.copy(status = GenerationRun.Status.Failed, failure = failure)
-            else -> READING_RUN
-        }.copy(warmUpId = warmUpId)
-    val title =
-        when {
-            holding -> readyTitle()
-            lastEdition -> stringResource(R.string.onboarding_reveal_reading_last_title)
-            else -> stringResource(R.string.onboarding_reveal_reading_title)
-        }
-    SetupWait(
-        shown,
-        kind,
-        AnalyticsEvent.WarmUpSurface.PlanWait,
-        title,
-        hold,
-        stringResource(R.string.onboarding_see_plan),
-        onRetry,
-        next,
-        waitSurface = "examNotice",
-    ) { share ->
-        GenerationWait(kind, shown, onRetry, share = share, barHasMainAction = LocalSetupWait.current.startFirstLesson != null) {
-            if (holding) {
-                PlanReadyHeading()
-            } else {
-                OnboardingHeading(
-                    title,
-                    stringResource(
-                        when {
-                            lastEdition -> R.string.onboarding_reveal_reading_last
-                            document == ExamDocument.GUIDE -> R.string.onboarding_reveal_reading_guide
-                            else -> R.string.onboarding_reveal_reading_notice
-                        },
-                    ),
-                )
-            }
+            val wait = setupWait(LocalSetupWait.current.firstLesson, plan?.ready == true, readingNotice, stop, tailor)
+            PlanWait(
+                wait,
+                followed,
+                plan?.let { WaitNotice(it.examDocument, it.examDate?.earlierNotice == true) },
+                subject,
+                onSeePlan = { showsPlan = true },
+                onRetry = if (poll.stopped) poll::restart else onRetryRun,
+            )
         }
     }
 }

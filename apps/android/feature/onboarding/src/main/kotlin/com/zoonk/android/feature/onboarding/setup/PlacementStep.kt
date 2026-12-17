@@ -34,11 +34,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
-import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackOnboardingQuestion
+import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.progress
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -54,8 +56,13 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrackQuestionTime
-import com.zoonk.android.feature.warmup.ReadyHold
-import com.zoonk.android.feature.warmup.rememberReadyHold
+import com.zoonk.android.feature.wait.ReadyStrip
+import com.zoonk.android.feature.wait.StoppedStrip
+import com.zoonk.android.feature.wait.WaitLessons
+import com.zoonk.android.feature.wait.WaitStrip
+import com.zoonk.android.feature.wait.minutesLeft
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -64,6 +71,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
@@ -93,15 +101,17 @@ internal fun ColumnScope.StepLoading(
 }
 
 /**
- * The wait for a test's questions, with its way out there from the start: "Skip" with where the test waits in
- * [onboarding], "Not now" on the plan. [skipLabel] replaces it where leaving does more, as the Focus test's "See my
- * result" does for a learner with answers.
+ * Main's `PlacementWaiting`: the wait for a test's questions, with its way out there from the start: "Skip" with where
+ * the test waits in [onboarding], "Not now" on the plan. [skipLabel] replaces it where leaving does more, as the Focus
+ * test's "See my result" does for a learner with answers. Questions that arrive here wait for [onStart]; the caller opens
+ * questions ready as this opened at once.
  */
 @Composable
 internal fun ColumnScope.PlacementWaiting(
     run: GenerationRun,
     onRetry: (() -> Unit)?,
-    hold: ReadyHold,
+    ready: Boolean,
+    onStart: () -> Unit,
     pending: Boolean,
     failed: Boolean,
     onSkip: () -> Unit,
@@ -110,37 +120,61 @@ internal fun ColumnScope.PlacementWaiting(
     skipLabel: String? = null,
     startFailed: Boolean = false,
 ) {
-    val shown = if (hold.holding) run.copy(status = GenerationRun.Status.Ready, failure = null) else run
-    val title =
-        stringResource(
-            com.zoonk.android.feature.warmup
-                .placementWaitTitle(hold.holding, shown.status == GenerationRun.Status.Failed),
-        )
     val kind = if (existingPlan) GenerationKind.PlacementQuestions else GenerationKind.Placement
-    SetupWait(
-        shown,
-        kind,
-        AnalyticsEvent.WarmUpSurface.PlacementWait,
-        title,
-        hold,
-        stringResource(R.string.onboarding_continue),
-        onRetry,
-        skipNote =
+    val readyOnOpen = rememberSaveable { ready }
+    val guard = rememberPressGuard(ready, arrives = true)
+    val title = stringResource(if (ready) R.string.onboarding_placement_ready else R.string.generation_placement)
+    if (!ready) TrackVisibleWait("placementWait", "curriculum", LocalSetupWait.current.goalId)
+    val strip =
+        @Composable {
+            val share = rememberGenerationProgress(kind, run)
+            when {
+                ready -> {
+                    ReadyStrip(title, arrives = !readyOnOpen)
+                }
+
+                run.status == GenerationRun.Status.Failed -> {
+                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
+                }
+
+                else -> {
+                    WaitStrip(
+                        title,
+                        minutesLeft(kind.estimateSeconds(run), share),
+                        share,
+                        { GenerationWait(kind, run, null, share = share) },
+                    )
+                }
+            }
+        }
+    SetupContent {
+        Announce(stringResource(R.string.onboarding_placement_ready).takeIf { ready && !readyOnOpen })
+        WaitLessons(strip, subject = null, lessons = LocalSetupWait.current.lessons) {
+            OnboardingHeading(title)
+            if (!ready) {
+                if (run.status == GenerationRun.Status.Failed) strip() else GenerationWait(kind, run, onRetry, focusRetry = startFailed)
+            }
+        }
+        val note =
             setupNotes(
                 if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null,
-                waitNote(R.string.focustest_skip_note.takeIf { onboarding && skipLabel == null }),
-            ),
-        skip = {
-            OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-                Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
+                waitNote(R.string.focustest_skip_note.takeIf { onboarding && skipLabel == null && !ready }),
+            )
+        PageActions(note = note) {
+            if (ready) {
+                Button(onClick = guard.guarded(onStart), modifier = Modifier.fillMaxWidth().pressGuard(guard)) {
+                    Text(stringResource(R.string.wait_start))
+                }
+            } else {
+                OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
+                    Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
+                }
             }
-        },
-    ) { share ->
-        GenerationWait(kind, shown, onRetry, share = share, focusRetry = startFailed) {
-            OnboardingHeading(title)
         }
     }
 }
+
+private fun GenerationKind.estimateSeconds(run: GenerationRun): Int = progress(run).phases.sumOf { it.phase.seconds }
 
 private enum class PlacementSender { Confirm, DontKnow }
 

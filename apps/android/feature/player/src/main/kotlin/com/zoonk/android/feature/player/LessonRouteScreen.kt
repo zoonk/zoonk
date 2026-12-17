@@ -87,6 +87,7 @@ import com.zoonk.android.feature.tutor.lessonTutorResources
 import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.feature.tutor.tutorIdentity
+import com.zoonk.android.feature.wait.rememberFirstLessonTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -207,6 +208,7 @@ internal fun PlayingLesson(
                 lessonId = route.lessonId,
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
+                triedForGoalId = route.tried?.goalId,
                 tapped = navigator.takeLessonTap(route),
                 openStop =
                     route.stop?.let {
@@ -513,16 +515,17 @@ private fun WaitingLesson(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followReadiness() }
     }
 
+    val goalId = summary.value?.activeGoalId?.toString()
     LessonWaitingScreen(
         outline,
         viewModel,
-        app.warmUps,
         exits,
         readLesson = resource::refresh,
-        goalId = summary.value?.activeGoalId?.toString(),
+        goalId = goalId,
         blockSkip = blockSkip,
         buddy = summary.value?.buddy,
         freeLessons = { freeLessons(app) },
+        lessons = rememberFirstLessonTries(app, goalId, route.lessonId, exits::open),
     )
 }
 

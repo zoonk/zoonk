@@ -39,12 +39,8 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.lessonWaitWords
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
-import com.zoonk.android.feature.warmup.WaitContent
-import com.zoonk.android.feature.warmup.WaitQuizAction
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.rememberReadyHold
-import com.zoonk.android.feature.warmup.rememberWaitQuiz
-import com.zoonk.android.feature.warmup.watchTouches
+import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -132,7 +128,8 @@ internal fun UpNextScreen(
     skips: StopSkipViewModel,
     navigator: AppNavigator,
     snackbars: AppSnackbars,
-    warmUps: WarmUpStore,
+    /** Lessons to try while a goal's own lesson 1 is written, for that goal and lesson. */
+    lessonsFor: @Composable (goalId: String, lessonId: String?) -> TryLessons? = { _, _ -> null },
     onClose: () -> Unit = navigator::closeTask,
     story: StoryEnd? = null,
     extra: (@Composable () -> Unit)? = null,
@@ -172,10 +169,8 @@ internal fun UpNextScreen(
         val waitKind = wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
-        val hold = rememberReadyHold(ready)
-        val warmUpId = known?.takeIf { refusal == null && !hold.over }?.warmUpId
-        val quiz = rememberWaitQuiz(warmUpId, warmUps)
-        if (waiting || hold.holding) {
+        val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed && it.lessons.isNotEmpty() }
+        if (waiting) {
             TrackVisibleWait(
                 "nextStop",
                 if (stopRun == null) {
@@ -201,7 +196,6 @@ internal fun UpNextScreen(
                 !ready && !failed && it.key != stop.key &&
                     (it.status == StopStatus.Todo || it.status == StopStatus.Active)
             }
-        val quizzing = waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)
 
         LaunchedEffect(stop.key, waiting || failed) {
             if (stop.kind != StopKind.Lesson) return@LaunchedEffect
@@ -224,15 +218,12 @@ internal fun UpNextScreen(
             StudyBlockSkipAction(busy, stop.kind.skipNoun) { skips.skip(shown.next.ref(goalId, stop), stop.kind, StopSkipSurface.NextStop) }
 
         TaskScaffold(
-            onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else onClose() },
-            modifier =
-                Modifier
-                    .onFocusChanged { screenFocused = it.hasFocus }
-                    .watchTouches(hold),
+            onClose = onClose,
+            modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus },
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
             bottomBar =
-                if (quizzing || ready || failed || alternative != null || limit != null || viewModel.failed || story?.back != null) {
+                if (ready || failed || alternative != null || limit != null || viewModel.failed || story?.back != null) {
                     {
                         TaskActionBar {
                             if (viewModel.failed) {
@@ -250,7 +241,6 @@ internal fun UpNextScreen(
                                 if (ready || failed) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                                     val open = { start(stop) }
-                                    hold.MainAction(open.takeUnless { busy })
                                     Button(
                                         busy = viewModel.starting == stop.key,
                                         onClick = open,
@@ -266,8 +256,6 @@ internal fun UpNextScreen(
                                         Text(stringResource(label))
                                     }
                                 }
-                                // A failed run waits for nothing: Try again and the way back are its only ways on.
-                                if (quizzing) WaitQuizAction(quiz, hold, modifier = Modifier.taskOption())
                                 alternative?.takeIf { limit == null }?.let { other ->
                                     Button(
                                         busy = viewModel.starting == other.key,
@@ -333,7 +321,7 @@ internal fun UpNextScreen(
                         }
                     }
                     if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
-                    if (written && !hold.holding && stop.kind == StopKind.Lesson) {
+                    if (written && stop.kind == StopKind.Lesson) {
                         Text(
                             stringResource(R.string.session_next_lesson_ready),
                             Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -355,48 +343,25 @@ internal fun UpNextScreen(
                             }
                         }
 
-                        wait != StopWait.Mock && !pending && (waiting || hold.holding) -> {
+                        wait != StopWait.Mock && !pending && waiting -> {
                             // Only the lesson's readiness says whether its writing stopped.
                             val run =
-                                when {
-                                    ready -> {
-                                        GenerationRun(status = GenerationRun.Status.Ready)
-                                    }
-
-                                    lessonRun.status == GenerationRun.Status.Failed -> {
-                                        lessonRun.copy(status = GenerationRun.Status.Following, failure = null)
-                                    }
-
-                                    else -> {
-                                        lessonRun
-                                    }
+                                if (lessonRun.status == GenerationRun.Status.Failed) {
+                                    lessonRun.copy(status = GenerationRun.Status.Following, failure = null)
+                                } else {
+                                    lessonRun
                                 }
-                            quiz.open()
-                            val share = rememberGenerationProgress(waitKind, run)
-                            val words = lessonWaitWords(waitKind)
                             Column(Modifier.padding(top = 24.dp)) {
-                                WaitContent(
-                                    quiz,
-                                    hold,
-                                    AnalyticsEvent.WarmUpSurface.LessonWait,
+                                LessonWritingProgress(
                                     waitKind,
                                     run,
-                                    stringResource(if (ready) words.ready else words.gettingReady),
-                                    goalId = goalId.toString(),
-                                    progressShare = share,
-                                    onRetry = { start(stop) },
-                                ) {
-                                    LessonWritingProgress(
-                                        waitKind,
-                                        run,
-                                        { start(stop) },
-                                        stringResource(R.string.session_next_writing_note).takeUnless { ready },
-                                        progressShare = share,
-                                    )
-                                }
+                                    { start(stop) },
+                                    stringResource(R.string.session_next_writing_note),
+                                )
                             }
                         }
                     }
+                    lessons?.let { SampleLessons(it.lessons, it.play, Modifier.padding(top = 24.dp)) }
                     if (ready && extra != null) {
                         Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
                     }

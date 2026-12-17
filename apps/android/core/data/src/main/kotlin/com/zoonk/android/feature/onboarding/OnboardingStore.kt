@@ -33,6 +33,7 @@ import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
+import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
@@ -194,6 +195,12 @@ fun PathOnboarding.left(): OnboardingLeft? =
         }
     }
 
+/** The goals a create made, main goal first, and its lesson 1 as just saved: open it at once when it's ready. */
+data class CreatedGoals(
+    val ids: List<String>,
+    val firstLesson: OnboardingFirstLesson? = null,
+)
+
 /** A visitor's first write starts a guest session, as an anonymous sign-in does. */
 class OnboardingStore(
     private val api: OnboardingApi,
@@ -254,6 +261,23 @@ class OnboardingStore(
             ->
             session?.let { api.onboarding(it, goalId) }
         }
+
+    /** A goal's setup while the learner tailors the plan: every step still ahead, also once lesson 1 was started. */
+    val tailorings =
+        cache.keyed<String, PathOnboarding>(
+            Audience.SignedIn,
+            setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel),
+        ) {
+            session,
+            goalId,
+            ->
+            session?.let { api.onboarding(it, goalId, tailor = true) }
+        }
+
+    fun onboarding(
+        goalId: String,
+        tailor: Boolean,
+    ) = if (tailor) tailorings[goalId] else onboardings[goalId]
 
     /** Drafts this process sent from a tap: a draft opened later waits for the learner's own tap. */
     private val sent = mutableSetOf<String>()
@@ -340,7 +364,7 @@ class OnboardingStore(
         input: PathGoalCreateInput,
         planId: String? = null,
         draftId: String? = null,
-    ): WriteOutcome<List<String>> {
+    ): WriteOutcome<CreatedGoals> {
         val outcome =
             try {
                 createGoalsWrite(input, planId)
@@ -355,12 +379,12 @@ class OnboardingStore(
     private suspend fun createGoalsWrite(
         input: PathGoalCreateInput,
         planId: String?,
-    ): WriteOutcome<List<String>> =
+    ): WriteOutcome<CreatedGoals> =
         request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             if (planId == null) {
-                val goals = api.createGoals(session, input).goals
-                check(goals.isNotEmpty())
-                goals.map { it.id.toString() }
+                val created = api.createGoals(session, input)
+                check(created.goals.isNotEmpty())
+                CreatedGoals(created.goals.map { it.id.toString() }, created.firstLesson)
             } else {
                 val main = input.goals.first()
                 val start =
@@ -369,7 +393,7 @@ class OnboardingStore(
                         targetDate = main.targetDate,
                         title = main.title,
                     )
-                listOf(api.createFromPlanLink(session, planId, start).id.toString())
+                CreatedGoals(listOf(api.createFromPlanLink(session, planId, start).id.toString()))
             }
         }
 
@@ -447,15 +471,16 @@ class OnboardingStore(
     suspend fun answer(
         goalId: String,
         input: PathOnboardingAnswerInput,
+        tailor: Boolean = false,
     ): WriteOutcome<PathOnboarding> =
         cache.save {
             withTimeoutOrNull(ANSWER_DEADLINE) {
                 request(
                     invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
-                    replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
+                    replacing = { listOf(onboarding(it.goal.id.toString(), tailor).replacing(it)) },
                     refuse = { it.answerRefusal(clock.instant()) },
                     shows = ShownFailure.AnswersNotSent,
-                ) { api.answer(it, goalId, input) }
+                ) { api.answer(it, goalId, input, tailor) }
             } ?: WriteOutcome.Failed
         }
 

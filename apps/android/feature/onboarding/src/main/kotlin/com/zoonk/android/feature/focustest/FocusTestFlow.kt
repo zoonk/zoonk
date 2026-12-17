@@ -4,9 +4,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -34,7 +38,6 @@ import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.placementtest.TrackFirstQuestion
 import com.zoonk.android.feature.placementtest.asking
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -83,8 +86,15 @@ internal fun ColumnScope.FocusTestFlow(
     val scope = rememberCoroutineScope()
     val waiting = phase is FocusTestPhase.Waiting
     val poll = rememberPoll(active = waiting && !run.isStopped) { vm.check() }
-    val hold = rememberReadyHold(ready = !waiting)
-    val shown = if (hold.over) phase else FocusTestPhase.Waiting(answered = (phase as? FocusTestPhase.Waiting)?.answered ?: false)
+    // Questions that arrive while the learner waits here wait for their Start; ones ready as it opened open at once.
+    var waited by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    if (waiting && waited != true) SideEffect { waited = true }
+    val arrived =
+        waited == true && !started && !waiting &&
+            phase != FocusTestPhase.Loading && phase != FocusTestPhase.LoadFailed && phase != FocusTestPhase.StartFailed &&
+            phase != FocusTestPhase.Unavailable
+    val shown = if (arrived) FocusTestPhase.Waiting(answered = false) else phase
     val onboarding = plan == null
     val question = shown as? FocusTestPhase.Question
     val test =
@@ -149,7 +159,8 @@ internal fun ColumnScope.FocusTestFlow(
             PlacementWaiting(
                 run = run.withPoll(poll.stopped),
                 onRetry = if (poll.stopped) poll::restart else onRetryRun,
-                hold = hold,
+                ready = arrived,
+                onStart = { started = true },
                 pending = vm.busy,
                 failed = vm.failed,
                 onSkip = { vm.leave(closes = shown.answered || onboarding, sitting = sittingShown) },
@@ -163,7 +174,8 @@ internal fun ColumnScope.FocusTestFlow(
                 startFailed = true,
                 run = GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation),
                 onRetry = vm::start,
-                hold = hold,
+                ready = false,
+                onStart = {},
                 pending = vm.busy,
                 failed = vm.failedOn(Pressed.Other),
                 onSkip = { vm.leave(closes = onboarding, sitting = sittingShown) },

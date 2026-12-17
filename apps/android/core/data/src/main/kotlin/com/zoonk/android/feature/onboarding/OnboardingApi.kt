@@ -63,6 +63,7 @@ import java.io.InputStream
 import java.util.Base64
 import java.util.TimeZone
 import java.util.UUID
+import com.zoonk.api.apis.OnboardingApi as OnboardingClient
 
 /** A file the learner picked, read once when it's sent. */
 class PickedFile(
@@ -137,15 +138,18 @@ interface OnboardingApi {
         language: String,
     )
 
+    /** [tailor] returns every step still ahead, also once lesson 1 was started. */
     suspend fun onboarding(
         session: AuthenticatedSession,
         goalId: String,
+        tailor: Boolean = false,
     ): PathOnboarding
 
     suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
         input: PathOnboardingAnswerInput,
+        tailor: Boolean = false,
     ): PathOnboarding
 
     suspend fun markPlanRevealed(
@@ -345,13 +349,26 @@ class LiveOnboardingApi(
     override suspend fun onboarding(
         session: AuthenticatedSession,
         goalId: String,
-    ) = perform { api.clients(session).onboarding.getOnboarding(UUID.fromString(goalId)) }
+        tailor: Boolean,
+    ) = perform {
+        api.clients(session).onboarding.getOnboarding(
+            UUID.fromString(goalId),
+            OnboardingClient.TailorGetOnboarding.TRUE.takeIf { tailor },
+        )
+    }
 
     override suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
         input: PathOnboardingAnswerInput,
-    ) = perform { api.clients(session).onboarding.answerOnboardingQuestion(UUID.fromString(goalId), input) }
+        tailor: Boolean,
+    ) = perform {
+        api.clients(session).onboarding.answerOnboardingQuestion(
+            UUID.fromString(goalId),
+            input,
+            OnboardingClient.TailorAnswerOnboardingQuestion.TRUE.takeIf { tailor },
+        )
+    }
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,

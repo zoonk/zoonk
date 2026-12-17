@@ -161,4 +161,6 @@
         <item quantity="other">남은 질문 %1$d개</item>
     </plurals>
     <string name="today_view_test">모의고사 확인</string>
+    <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
 </resources>

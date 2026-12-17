@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course. -->
+    <string name="wait_try_lesson">Try a lesson</string>
+    <!-- How long is left of a short wait, such as about 2 min. -->
+    <string name="wait_about_time">about %1$s</string>
+    <!-- The first lesson of the learner's plan, as one fact in a line such as "Lesson 1 · 3 min". -->
+    <string name="wait_lesson_one">Lesson 1</string>
+    <string name="wait_writing_lesson_one">Writing lesson 1</string>
+    <string name="wait_getting_lesson_one_ready">Getting lesson 1 ready</string>
+    <string name="wait_lesson_one_ready">Lesson 1 is ready</string>
+    <string name="wait_plan_ready">Your plan is ready</string>
+    <!-- Button beside Start lesson 1: go on with the question on screen before opening the lesson. -->
+    <string name="wait_answer_first">Answer first</string>
+    <!-- [start-button] Button that starts a learning activity. -->
+    <string name="wait_start">Start</string>
+</resources>

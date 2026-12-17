@@ -126,6 +126,10 @@ internal fun TodayNotice(
             }
         }
 
+        Today.Notice.PROFILE_QUESTION -> {
+            read.today.profileQuestion?.let { TodayProfileQuestionRow(it, state, modifier) }
+        }
+
         Today.Notice.UNKNOWN_DEFAULT_OPEN_API, null -> {}
     }
 }

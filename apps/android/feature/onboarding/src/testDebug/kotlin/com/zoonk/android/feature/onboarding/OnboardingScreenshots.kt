@@ -1247,7 +1247,6 @@ class OnboardingScreenshots {
                                     setupView(
                                         listOf("plan"),
                                         planReady = false,
-                                        warmUp = """{"id":"019a482c-6a00-7000-8000-000000000001","status":"writing"}""",
                                     )
                                 }
                             generationId = { "claimed-run" }

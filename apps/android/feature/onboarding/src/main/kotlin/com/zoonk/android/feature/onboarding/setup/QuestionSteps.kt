@@ -129,41 +129,59 @@ internal fun ColumnScope.StepForm(
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
 
+        QuestionWaitStrip()
         lead?.invoke(this)
         StepHeading(title, description, subject)
         content(continueStep)
         PlanStartNotice()
         PageActions {
-            TaskActions { main ->
-                if (onSkip != null) {
-                    val skip = { send(StepSender.Skip, onSkip) }
-                    val busy = pending && sender == StepSender.Skip
-                    if (skipLabel == null) {
-                        TextButton(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
-                            Text(stringResource(R.string.onboarding_skip))
-                        }
-                    } else {
-                        OutlinedButton(
-                            busy = busy,
-                            onClick = skip,
-                            enabled = !pending,
-                            focusableWhenDisabled = pending,
-                            leadingIcon = { ButtonIcon(skipIcon) },
-                        ) {
-                            Text(skipLabel)
-                        }
-                    }
+            QuestionWaitActions {
+                StepActions(onSkip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepActions(
+    onSkip: (() -> Unit)?,
+    skipLabel: String?,
+    @DrawableRes skipIcon: Int,
+    pending: Boolean,
+    sender: StepSender?,
+    canContinue: Boolean,
+    continueLabel: String?,
+    send: (StepSender, () -> Unit) -> Unit,
+    continueStep: () -> Unit,
+) {
+    TaskActions { main ->
+        if (onSkip != null) {
+            val skip = { send(StepSender.Skip, onSkip) }
+            val busy = pending && sender == StepSender.Skip
+            if (skipLabel == null) {
+                TextButton(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
+                    Text(stringResource(R.string.onboarding_skip))
                 }
-                Button(
-                    busy = pending && sender == StepSender.Continue,
-                    onClick = continueStep,
-                    modifier = main,
-                    enabled = canContinue && !pending,
+            } else {
+                OutlinedButton(
+                    busy = busy,
+                    onClick = skip,
+                    enabled = !pending,
                     focusableWhenDisabled = pending,
+                    leadingIcon = { ButtonIcon(skipIcon) },
                 ) {
-                    Text(continueLabel ?: stringResource(R.string.onboarding_continue))
+                    Text(skipLabel)
                 }
             }
+        }
+        Button(
+            busy = pending && sender == StepSender.Continue,
+            onClick = continueStep,
+            modifier = main,
+            enabled = canContinue && !pending,
+            focusableWhenDisabled = pending,
+        ) {
+            Text(continueLabel ?: stringResource(R.string.onboarding_continue))
         }
     }
 }
@@ -238,7 +256,6 @@ internal fun ColumnScope.PurposeStep(
                 stringResource(R.string.onboarding_purpose_refresh),
                 stringResource(R.string.onboarding_purpose_refresh_description),
             ),
-            Choice(PathOnboardingAnswerInputPurpose.Purpose.OTHER, stringResource(R.string.onboarding_purpose_other)),
         )
 
     StepForm(
@@ -247,6 +264,7 @@ internal fun ColumnScope.PurposeStep(
         canContinue = purpose != null,
         pending = pending,
         onContinue = { purpose?.let(answer) },
+        onSkip = { answer(PathOnboardingAnswerInputPurpose.Purpose.OTHER) },
     ) {
         ChoiceList(
             choices = choices,
@@ -285,6 +303,13 @@ internal fun ColumnScope.LevelStep(
         canContinue = level != null,
         pending = pending,
         onContinue = { level?.let(answer) },
+        onSkip = {
+            onAnswer(
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputLevelValue(
+                    PathOnboardingAnswerInputLevel(PathOnboardingAnswerInputLevel.Question.LEVEL, level = null),
+                ),
+            )
+        },
     ) {
         LevelChoiceList(level, testMinutes, onChange = { level = it }, readOnly = pending)
     }

@@ -55,9 +55,8 @@ internal data class SetupProgress(
  * Placement is optional and has no dash. The plan is the last dash. The questions
  * about the learner share one dot, so the setup keeps one display throughout.
  * Each question counts once, where the learner meets it: an earlier one opened again from a later
- * screen keeps its place, and the screen it was opened from is still ahead. Until the count is known
- * there are no dots: a question whose answer can add one (core's `QUESTIONS_THAT_ADD_QUESTIONS`) is
- * current or ahead, and dots would promise an end that moves.
+ * screen keeps its place, and the screen it was opened from is still ahead. A question an answer adds gets its dash
+ * then.
  */
 internal fun setupProgress(
     flow: SetupFlow,
@@ -66,7 +65,6 @@ internal fun setupProgress(
 ): SetupProgress? {
     val steps = flow.stepsAhead
     val current = flow.current?.takeIf(::countsAsQuestion) ?: return null
-    if ((steps + current).any { it in QUESTIONS_THAT_ADD_QUESTIONS }) return null
     val ahead = steps.filter(::countsAsQuestion)
     val behind = flow.history.filter { countsAsQuestion(it) && (it == current || it !in ahead) }
     val order = (behind + current + ahead).map { if (it.profileQuestion != null) PathOnboardingStep.WORK else it }.distinct()
@@ -83,12 +81,6 @@ internal fun setupProgress(
     return SetupProgress(index + offset, order.size + extra)
 }
 
-/**
- * A work or career-change purpose asks the role next; a language reason that names a certificate asks
- * the exam's questions.
- */
-private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(PathOnboardingStep.PURPOSE, PathOnboardingStep.REASON)
-
 internal enum class SetupExit { Back, FinishLater, CloseTest }
 
 private fun countsAsQuestion(step: PathOnboardingStep) =
@@ -104,6 +96,8 @@ internal class GoalSetupViewModel(
     private val drafts: SetupDrafts?,
     private val handle: SavedStateHandle,
     goalId: String,
+    /** The learner asked to tailor the plan: every question, answering as the main action. */
+    val tailor: Boolean = false,
 ) : ViewModel() {
     /** This visit to the setup: what its saves lead to (a failure, lesson 1) shows only on it. */
     val visit = Visit()
@@ -125,6 +119,24 @@ internal class GoalSetupViewModel(
     ) {
         profileDrafts = profileDrafts + (question to draft)
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
+    }
+
+    /** The learner chose to go on with the questions once lesson 1 was ready; Start waits on the strip from then on. */
+    var answersFirst by mutableStateOf(handle.get<Boolean>(ANSWERS_FIRST) ?: false)
+        private set
+
+    fun answerFirst() {
+        answersFirst = true
+        handle[ANSWERS_FIRST] = true
+    }
+
+    /** The lessons to try cover the question, which keeps what was picked or typed in it. */
+    var showsLessons by mutableStateOf(handle.get<Boolean>(SHOWS_LESSONS) ?: false)
+        private set
+
+    fun showLessons(shows: Boolean) {
+        showsLessons = shows
+        handle[SHOWS_LESSONS] = shows
     }
 
     /** A request a reclaimed process lost never answered, so it goes out again. */
@@ -205,7 +217,7 @@ internal class GoalSetupViewModel(
     ): Boolean {
         if (answerPending) return false
         val step = flow.current ?: return false
-        val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
+        val view = (store.onboarding(goalId, tailor).state.value as? LoadState.Loaded)?.value
         val next = flow.answering(input, step, waits = view?.decidesWhatFollows.orEmpty().contains(step))
         if (next === flow) return false
         exitRequested.clear()
@@ -251,7 +263,7 @@ internal class GoalSetupViewModel(
         val sentWith = answers
         val goal = goalId
         viewModelScope.launch {
-            val outcome = store.answer(goal, answer.input)
+            val outcome = store.answer(goal, answer.input, tailor)
             if (sentWith != answers) return@launch
             when (outcome) {
                 is WriteOutcome.Done -> {
@@ -343,7 +355,7 @@ internal class GoalSetupViewModel(
         }
         val previous = flow.goingBack() ?: return
         if (previous.current == PathOnboardingStep.FOLLOW_UPS) {
-            val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
+            val view = (store.onboarding(goalId, tailor).state.value as? LoadState.Loaded)?.value
             followUpIndex =
                 view
                     ?.followUps
@@ -388,7 +400,7 @@ internal class GoalSetupViewModel(
     }
 
     fun reload() {
-        viewModelScope.launch { store.onboardings[goalId].refresh() }
+        viewModelScope.launch { store.onboarding(goalId, tailor).refresh() }
     }
 
     private fun clearFailure() = failure.clear()
@@ -413,3 +425,6 @@ private class SentWords(
 
 /** Start over that failed on the setup's visit. */
 internal class SaveFailure
+
+private const val SHOWS_LESSONS = "showsLessons"
+private const val ANSWERS_FIRST = "answersFirst"

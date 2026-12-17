@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="7.333dp"
+    android:height="9.333dp"
+    android:viewportWidth="440"
+    android:viewportHeight="560">
+  <!-- Material Symbols' play_arrow cut to its ink (320 to 760 by 200 to 760 of 960) at the chevron's scale, so it ends a row in the chevron's slot. Play never mirrors. -->
+  <group android:translateX="-320" android:translateY="-200">
+    <path
+        android:fillColor="@android:color/black"
+        android:pathData="M320,760L320,200L760,480L320,760ZM400,480L400,480L400,480L400,480ZM400,614L610,480L400,346L400,614Z"/>
+  </group>
+</vector>

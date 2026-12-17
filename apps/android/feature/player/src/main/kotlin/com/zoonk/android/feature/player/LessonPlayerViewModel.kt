@@ -241,6 +241,8 @@ class LessonPlayerViewModel(
     private val readingScripts: ReadingScriptStore? = null,
     /** Where "I said it right" goes; none in a host whose screens take no recording. */
     private val takes: SpokenTakes? = null,
+    /** The learner's goal whose wait this lesson was tried from: the lesson counts for it. */
+    private val triedForGoalId: String? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -1056,7 +1058,7 @@ class LessonPlayerViewModel(
             cache.request { session ->
                 if (session != owner) return@request null
                 try {
-                    val result = store.api.start(session, lessonId, studySessionId, runId)
+                    val result = store.api.start(session, lessonId, studySessionId, runId, triedForGoalId)
                     when (result) {
                         is LessonStart.Started -> StartOutcome.Started(result.run)
                     }

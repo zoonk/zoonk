@@ -15,6 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -51,6 +52,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
@@ -60,6 +62,10 @@ import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.rememberSampleLessons
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -81,7 +87,6 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -90,9 +95,11 @@ import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.SampleLesson
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.launch
 
@@ -111,6 +118,7 @@ fun StartGoalScreen(
         sessionKey = signedIn?.session?.localId,
         canAttach = signedIn?.isGuest == false,
         navigator,
+        sampleLessons = rememberSampleLessons(app.sampleLessons),
     )
 }
 
@@ -123,6 +131,7 @@ fun StartGoalScreen(
     sessionKey: String?,
     canAttach: Boolean,
     navigator: AppNavigator,
+    sampleLessons: List<SampleLesson> = emptyList(),
 ) {
     val analytics = LocalEventTracker.current
     val vm =
@@ -166,14 +175,36 @@ fun StartGoalScreen(
             },
         )
     VisitOf(vm.visit)
-    ActOn(vm.created) {
-        when (it.opens) {
-            GoalOpens.Setup -> {
-                if (vm.confirmed == null) actions.toSetup(it.id) else navigator.open(AppRoute.GoalSetup(it.id))
+    ActOn(vm.created) { created ->
+        // Lesson 1 or a lesson to try opens over the goal's wait, where its end and Back lead.
+        val over =
+            when (val opens = created.opens) {
+                GoalOpens.Play -> {
+                    created.firstLesson?.takeIf { it.status == OnboardingFirstLesson.Status.READY }?.let {
+                        AppRoute.Lesson(
+                            it.id.toString(),
+                        )
+                    }
+                }
+
+                is GoalOpens.Sample -> {
+                    AppRoute.Lesson(opens.lessonId, tried = AppRoute.Lesson.Tried(created.id))
+                }
+
+                else -> {
+                    null
+                }
+            }
+        when (created.opens) {
+            GoalOpens.Explanation -> {
+                actions.toExplanation(created.id)
             }
 
-            GoalOpens.Explanation -> {
-                actions.toExplanation(it.id)
+            else -> {
+                val setup = AppRoute.GoalSetup(created.id, tailor = created.opens == GoalOpens.Tailor)
+                if (vm.confirmed == null) navigator.closeSection()
+                navigator.open(setup)
+                over?.let(navigator::open)
             }
         }
     }
@@ -218,82 +249,94 @@ fun StartGoalScreen(
         }
     val materialStep = screen == StartScreen.Intent || screen == StartScreen.Questions
     val showSteps = !materialStep && showsHowItWorks(upFront, draft, hasMaterial = vm.composer.chips.isNotEmpty())
-    PageScaffold(
-        columnWidth = SETUP_COLUMN_WIDTH,
-        supportingPane = showSteps,
-        onBack = { if (!creating) backInFlow?.invoke() ?: navigator.back() },
-        backEnabled = !creating,
-        actions = {
-            if (!hasSession) TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
-        },
-    ) { padding ->
-        if (materialStep) {
-            BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
-                Box(beforeFold) {
-                    SetupColumn {
-                        MaterialSyncNotice(vm)
-                        if (screen == StartScreen.Questions) {
-                            MaterialQuestions(vm, language, actions)
-                        } else {
-                            IntentChoice(vm, store, language)
+    val tried =
+        TryLessons(sampleLessons, play = { navigator.open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried())) })
+    CompositionLocalProvider(LocalTryLessons provides tried) {
+        PageScaffold(
+            columnWidth = SETUP_COLUMN_WIDTH,
+            supportingPane = showSteps,
+            onBack = { if (!creating) backInFlow?.invoke() ?: navigator.back() },
+            backEnabled = !creating,
+            actions = {
+                when {
+                    draft != null && draft.choiceGoals() != null && !vm.editsCard -> {
+                        TextButton(onClick = { vm.editCard(true) }, enabled = !creating) { Text(stringResource(R.string.onboarding_edit)) }
+                    }
+
+                    !hasSession -> {
+                        TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
+                    }
+                }
+            },
+        ) { padding ->
+            if (materialStep) {
+                BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
+                    Box(beforeFold) {
+                        SetupColumn {
+                            MaterialSyncNotice(vm)
+                            if (screen == StartScreen.Questions) {
+                                MaterialQuestions(vm, language, actions)
+                            } else {
+                                IntentChoice(vm, store, language)
+                            }
                         }
                     }
                 }
+                return@PageScaffold
             }
-            return@PageScaffold
-        }
-        BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
-            PageWithSupportingPane(
-                supportingPane = if (showSteps) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
-                modifier = if (showSteps) Modifier else beforeFold,
-            ) { paneBeside ->
-                SetupColumn {
-                    when {
-                        upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
-                            GuestGoalEntry(store, actions, onBackToToday = { navigator.showRoot(AppTab.Today) })
-                        }
+            BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
+                PageWithSupportingPane(
+                    supportingPane = if (showSteps) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
+                    modifier = if (showSteps) Modifier else beforeFold,
+                ) { paneBeside ->
+                    SetupColumn {
+                        when {
+                            upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
+                                GuestGoalEntry(store, actions, onBackToToday = { navigator.showRoot(AppTab.Today) })
+                            }
 
-                        upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
-                            GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
-                        }
+                            upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
+                                GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
+                            }
 
-                        screen == StartScreen.Entry && materialRead is LoadState.Failed -> {
-                            MaterialSyncNotice(vm, loadFailed = true)
-                        }
+                            screen == StartScreen.Entry && materialRead is LoadState.Failed -> {
+                                MaterialSyncNotice(vm, loadFailed = true)
+                            }
 
-                        screen == StartScreen.Entry && (materialRead == LoadState.Idle || materialRead == LoadState.Loading) -> {
-                            PageLoading()
-                        }
+                            screen == StartScreen.Entry && (materialRead == LoadState.Idle || materialRead == LoadState.Loading) -> {
+                                PageLoading()
+                            }
 
-                        screen == StartScreen.Entry -> {
-                            Entry(
-                                vm,
-                                store,
-                                route,
-                                canAttach,
-                                language,
-                                actions,
-                                freeNote = !canAttach && !paneBeside && !signUpShown,
-                                uploads = vm.composer.shownUploads(caps.value),
-                            )
-                        }
+                            screen == StartScreen.Entry -> {
+                                Entry(
+                                    vm,
+                                    store,
+                                    route,
+                                    canAttach,
+                                    language,
+                                    actions,
+                                    freeNote = !canAttach && !paneBeside && !signUpShown,
+                                    uploads = vm.composer.shownUploads(caps.value),
+                                )
+                            }
 
-                        screen is StartScreen.Sending -> {
-                            UnderstandingWait(
-                                screen.goal,
-                                GenerationRun(),
-                                onRetry = null,
-                                since = vm.flow.waitStartedAt,
-                                attemptId = vm.flow.attemptId,
-                                onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
-                            )
-                        }
+                            screen is StartScreen.Sending -> {
+                                UnderstandingWait(
+                                    screen.goal,
+                                    GenerationRun(),
+                                    onRetry = null,
+                                    since = vm.flow.waitStartedAt,
+                                    attemptId = vm.flow.attemptId,
+                                    onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
+                                )
+                            }
 
-                        screen is StartScreen.Draft -> {
-                            MaterialSyncNotice(vm)
-                            Draft(vm, store, screen.id, hasSession, canAttach, upFront, language, actions)
-                            if (draft != null && vm.flow.editingMaterial) {
-                                MaterialEditor(vm, store, draft, language, vm.composer.shownUploads(caps.value), actions)
+                            screen is StartScreen.Draft -> {
+                                MaterialSyncNotice(vm)
+                                Draft(vm, store, screen.id, hasSession, canAttach, upFront, language, actions)
+                                if (draft != null && vm.flow.editingMaterial) {
+                                    MaterialEditor(vm, store, draft, language, vm.composer.shownUploads(caps.value), actions)
+                                }
                             }
                         }
                     }
@@ -443,9 +486,8 @@ private fun ColumnScope.Entry(
 
     // A goal waiting on its material goes as the box shows it: nothing here changes it meanwhile.
     val waiting = vm.heldGoal != null || vm.isRegistering
-    if (!hasMaterial) {
-        GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
-    }
+    val lessons = LocalTryLessons.current
+    if (!hasMaterial && lessons != null) SampleLessons(lessons.lessons, onPlay = lessons.play, enabled = !waiting)
 
     val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
     if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
@@ -709,29 +751,51 @@ private fun ColumnScope.DraftContent(
         is PathGoalUnderstanding.PathGoalUnderstandingGoalsValue -> {
             val room = if (confirmed == null) draft.activeGoalsLeft else confirmed.activeGoalsLeft
             GoalErrorAlert(vm.replacementError, actions.createAccount, actions.openPlan, actions.subscribe)
-            UnderstoodScreen(
-                goal = draft.prompt,
-                understanding = understanding.value,
-                activeGoalsLeft = room,
-                timeZone = draft.timeZone,
-                material = draft.sources,
-                materialMissing = draft.materialMissing,
-                onEditMaterial = {
-                    if (hasAccount) vm.editMaterial(draft) else actions.createAccount()
-                },
-                hasAccount = hasAccount,
-                isCreating = vm.isCreating || (rereading && confirmed == null),
-                error = vm.creationError,
-                goalLimit = upFront,
-                onConfirm = {
-                    vm.confirm(understoodGoalsInput(understanding.value, room, draft.timeZone))
-                },
-                edits = FactEdits(vm.editing, vm.savingEdit, vm.failedEdit, vm::edit, vm::revise),
-                onRewrite = { vm.rewrite(draft, it, language) },
-                onCreateAccount = actions.createAccount,
-                onSubscribe = actions.subscribe,
-                onOpenPlan = actions.openPlan,
-            )
+            val input = understoodGoalsInput(understanding.value, room, draft.timeZone)
+            val choice = draft.copy(activeGoalsLeft = room).offersChoice(understanding.value.goals) && !draft.materialUnread()
+            val goal = understanding.value.goals.firstOrNull()
+            if (choice && !vm.editsCard && goal != null) {
+                val shownError = vm.creationError?.takeUnless { it.lifted() }
+                val plusLimit =
+                    listOfNotNull((shownError as? GoalError.Limit)?.reason, upFront.takeIf { it != GoalLimitReason.ActiveGoals })
+                        .firstOrNull { it.isPlusLimit }
+                        ?.takeUnless { GoalError.Limit(it).lifted() }
+                GoalChoice(
+                    goal = goal,
+                    draft = draft,
+                    lessons = LocalTryLessons.current?.lessons.orEmpty(),
+                    creating = vm.creatingStart.takeIf { vm.isCreating || (rereading && confirmed == null) },
+                    error = shownError,
+                    plusLimit = plusLimit,
+                    onStart = { vm.confirm(input, it) },
+                    onCreateAccount = actions.createAccount,
+                    onOpenPlan = actions.openPlan,
+                    onSubscribe = actions.subscribe,
+                )
+            } else {
+                UnderstoodScreen(
+                    goal = draft.prompt,
+                    understanding = understanding.value,
+                    activeGoalsLeft = room,
+                    timeZone = draft.timeZone,
+                    material = draft.sources,
+                    materialMissing = draft.materialMissing,
+                    onEditMaterial = {
+                        if (hasAccount) vm.editMaterial(draft) else actions.createAccount()
+                    },
+                    hasAccount = hasAccount,
+                    isCreating = vm.isCreating || (rereading && confirmed == null),
+                    error = vm.creationError,
+                    goalLimit = upFront,
+                    onConfirm = { vm.confirm(input) },
+                    edits = FactEdits(vm.editing, vm.savingEdit, vm.failedEdit, vm::edit, vm::revise),
+                    onRewrite = { vm.rewrite(draft, it, language) },
+                    onCreateAccount = actions.createAccount,
+                    onSubscribe = actions.subscribe,
+                    onOpenPlan = actions.openPlan,
+                    onDone = { vm.editCard(false) }.takeIf { choice },
+                )
+            }
         }
 
         is PathGoalUnderstanding.PathGoalUnderstandingExplainValue -> {
@@ -943,3 +1007,10 @@ private fun showsHowItWorks(
     upFront != GoalLimitReason.ActiveGoals &&
         (!hasMaterial || draft != null) &&
         draft?.understanding !is PathGoalUnderstanding.PathGoalUnderstandingExplainValue
+
+/** The goals a draft offers the choice for, read as the scaffold needs them; null for the card. */
+private fun PathOnboardingDraft.choiceGoals(): List<com.zoonk.api.models.PathUnderstoodGoal>? =
+    (understanding as? PathGoalUnderstanding.PathGoalUnderstandingGoalsValue)
+        ?.value
+        ?.goals
+        ?.takeIf { goalId == null && offersChoice(it) && !materialUnread() }

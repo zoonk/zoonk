@@ -59,19 +59,22 @@ fun understoodDraft(
     prompt: String = "pass the bar exam",
     understanding: String = goalsUnderstanding(),
     activeGoalsLeft: Int? = null,
+    opening: String = "null",
+    preparationMinutes: Int? = 2,
+    tailor: String = "null",
 ): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":$activeGoalsLeft,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
+        """{"activeGoalsLeft":$activeGoalsLeft,"opening":$opening,"preparationMinutes":$preparationMinutes,"tailor":$tailor,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
 
 fun failedDraft(): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":null,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"pass the bar exam","sources":[],"status":"failed","timeZone":"UTC","understanding":null}""",
+        """{"activeGoalsLeft":null,"opening":null,"preparationMinutes":null,"tailor":null,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"pass the bar exam","sources":[],"status":"failed","timeZone":"UTC","understanding":null}""",
     )
 
 fun readingDraft(prompt: String = "pass the bar exam"): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":null,"generationId":"run-1","goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understanding","timeZone":"UTC","understanding":null}""",
+        """{"activeGoalsLeft":null,"opening":null,"preparationMinutes":null,"tailor":null,"generationId":"run-1","goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understanding","timeZone":"UTC","understanding":null}""",
     )
 
 fun goalsUnderstanding(
@@ -91,7 +94,7 @@ fun goalsUnderstanding(
 internal fun goalCreated(): GoalCreateResponse =
     ApiJson.decodeFromString(
         """
-        {"generations":[],"refused":[],"research":[],"goals":[{"createdAt":"2026-10-28T12:00:00Z","details":{},
+        {"generations":[],"refused":[],"firstLesson":null,"goals":[{"createdAt":"2026-10-28T12:00:00Z","details":{},
          "examBlueprintId":null,"id":"$GOAL_ID","isActive":true,"kind":"exam","language":"en","plan":null,"primaryCourseId":null,
          "prompt":"pass the bar exam","status":"active","examDate":null,"targetLanguage":null,
          "targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Pass the bar exam","displayName":"Bar exam"}]}
@@ -134,8 +137,8 @@ fun setupView(
     examChoices: String = "[]",
     planReady: Boolean = true,
     firstLesson: String = "null",
-    warmUp: String = "null",
     planRevealed: Boolean = false,
+    canTailor: Boolean = false,
     bookedExam: Boolean = false,
     languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
@@ -148,7 +151,7 @@ fun setupView(
         ) {
             "\"$it\""
         }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
-         "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
+         "canTailor":$canTailor,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
          "goal":{"createdAt":"2026-10-28T12:00:00Z","details":$details,"examBlueprintId":null,"id":"$goalId",
@@ -329,16 +332,25 @@ class FakeOnboardingApi : OnboardingApi {
     /** Holds every answer until it completes. */
     var answerGate: CompletableDeferred<Unit>? = null
 
+    /** The reads and answers sent with `tailor=true`. */
+    val tailored = mutableListOf<String>()
+
     override suspend fun onboarding(
         session: AuthenticatedSession,
         goalId: String,
-    ) = setup(goalId)
+        tailor: Boolean,
+    ): PathOnboarding {
+        if (tailor) tailored += goalId
+        return setup(goalId)
+    }
 
     override suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
         input: PathOnboardingAnswerInput,
+        tailor: Boolean,
     ): PathOnboarding {
+        if (tailor) tailored += goalId
         answers += goalId to input
         answerGate?.await()
         refusal?.let { throw it }

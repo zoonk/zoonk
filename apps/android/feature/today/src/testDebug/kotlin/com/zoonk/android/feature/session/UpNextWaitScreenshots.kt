@@ -14,7 +14,8 @@ import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.warmup.WARM_UP_ID
+import com.zoonk.android.feature.catalog.sampleLessons
+import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -39,7 +40,7 @@ import java.util.UUID
 /**
  * Review screenshots of the goal's first lesson's wait on the session, reached from Today, written only on demand:
  * `./gradlew :feature:today:testDebugUnitTest --tests '*UpNextWaitScreenshots*' --rerun -Pzoonk.shots=<folder>`.
- * The card under the writing progress, a guess, then the lesson written while the learner reads the answer.
+ * The writing progress with the lessons to try under it, then the lesson written.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -187,7 +188,7 @@ class UpNextWaitScreenshots {
         var status = if (failed) LessonReadiness.Status.FAILED else LessonReadiness.Status.GENERATING
         val harness =
             UpNextHarness(
-                readiness = { UpNextHarness.readiness(status, warmUpId = UUID.fromString(WARM_UP_ID)) },
+                readiness = { UpNextHarness.readiness(status) },
                 generations =
                     object : GenerationSource {
                         override fun events(id: String) =
@@ -200,7 +201,7 @@ class UpNextWaitScreenshots {
                         override suspend fun status(id: String) = if (failed) Generation.Status.FAILED else Generation.Status.RUNNING
                     },
             )
-        kotlinx.coroutines.runBlocking { harness.warmUps.decks[WARM_UP_ID].prepare() }
+        harness.lessons = TryLessons(sampleLessons(), play = {})
         val next = onSet("lesson-being-written").let { if (review) UpNextHarness.withReview(it) else it }
 
         compose.setContent {
@@ -215,12 +216,6 @@ class UpNextWaitScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         write("lesson-wait-$name")
         if (failed) return
-        compose.onNodeWithText(appString(R.string.warm_up_play_quiz)).tapForRender()
-        compose.waitForIdle()
-        write("lesson-wait-quiz-$name")
-        compose.onNodeWithText("To put the bees to sleep").performScrollTo().tapForRender()
-        compose.waitForIdle()
-        write("lesson-wait-guessed-$name")
         status = LessonReadiness.Status.READY
         compose.mainClock.advanceTimeBy(5_000)
         compose.waitForIdle()

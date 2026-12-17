@@ -839,4 +839,5 @@
     <string name="plan_end_of_unit">À la fin de cette unité</string>
     <string name="plan_end_of_plan">À la fin de ton plan</string>
     <string name="plan_lessons_added">Dans ton plan</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>

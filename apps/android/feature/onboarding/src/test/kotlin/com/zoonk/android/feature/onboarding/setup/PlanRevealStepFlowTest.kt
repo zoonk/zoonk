@@ -47,9 +47,6 @@ import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.goalNext
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
-import com.zoonk.android.feature.warmup.WARM_UP_ID
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.beekeepingDeck
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -69,7 +66,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -135,7 +134,6 @@ class PlanRevealStepFlowTest {
                 null
             }
         val doors = RevealDoors(prepareToday, stops)
-        val warmUps = WarmUpStore({ _, _ -> beekeepingDeck() }, cache, session)
         rule.setContent {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
@@ -157,19 +155,17 @@ class PlanRevealStepFlowTest {
                         fallback = {},
                     )
                 } else if (!leaves || navigator.currentRoute == SETUP) {
-                    CompositionLocalProvider(LocalSetupWarmUp provides warmUps) {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                            PlanRevealStep(
-                                goal,
-                                isGuest = false,
-                                GenerationRun(status = GenerationRun.Status.Following, warmUpId = WARM_UP_ID),
-                                onRetryRun = null,
-                                plans,
-                                onboarding,
-                                navigator,
-                                doors,
-                            )
-                        }
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        PlanRevealStep(
+                            goal,
+                            isGuest = false,
+                            GenerationRun(status = GenerationRun.Status.Following),
+                            onRetryRun = null,
+                            plans,
+                            onboarding,
+                            navigator,
+                            doors,
+                        )
                     }
                 }
             }
@@ -181,7 +177,7 @@ class PlanRevealStepFlowTest {
         show(leaves = true)
         navigator.open(SETUP)
 
-        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertIsDisplayed()
         rule.onNodeWithText(examGoal().displayName).assertIsDisplayed()
     }
 
@@ -189,40 +185,8 @@ class PlanRevealStepFlowTest {
     fun todayRevealLeavesTheGoalNameToTheTopBar() {
         show(onToday = true)
 
-        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertIsDisplayed()
         rule.onNodeWithText(examGoal().displayName).assertDoesNotExist()
-    }
-
-    @Test
-    fun returningToAnAutomaticallyOpenedFirstLessonKeepsTheWaitOpen() {
-        val restoration = StateRestorationTester(rule)
-        var opened = 0
-        restoration.setContent {
-            ZoonkTheme {
-                CompositionLocalProvider(
-                    LocalSetupWait provides
-                        SetupWaitContext(
-                            firstLesson = GenerationFirstLesson("lesson-1", "Dawn songs", ready = true),
-                            onStartLesson = { opened++ },
-                        ),
-                ) {
-                    SetupColumn {
-                        PlanBuilding(GenerationRun(status = GenerationRun.Status.Following), null, next = PlanNext.Plan)
-                    }
-                }
-            }
-        }
-        rule.waitForIdle()
-        assertEquals(1, opened)
-        restoration.emulateSavedInstanceStateRestore()
-        rule.waitForIdle()
-        assertEquals(1, opened)
-        rule.onNodeWithText("Dawn songs").assertExists()
-        val ready = hasContentDescription(appString(R.string.warm_up_first_lesson_ready))
-        rule.onNode(ready and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)).assertExists()
-        val plan = hasContentDescription(appString(R.string.generation_curriculum))
-        rule.onNode(plan and hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
     }
 
     @Test
@@ -332,10 +296,14 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf(ready = false)
         show()
 
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_building_title)).assertIsDisplayed()
+        // Lesson 1 isn't known yet, so it's what the wait names.
+        rule.onNodeWithText(appString(R.string.wait_getting_lesson_one_ready)).assertIsDisplayed()
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
+        // Nothing moves on by itself: the plan that got ready here waits for the learner's press.
+        rule.onNode(revealAction()).assertDoesNotExist()
+        pressArrived(appString(R.string.onboarding_see_plan))
         rule.onNode(revealAction()).assertIsDisplayed()
     }
 
@@ -348,50 +316,38 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
+        pressArrived(appString(R.string.onboarding_see_plan))
         rule.onNode(revealAction()).assertIsDisplayed()
     }
 
     @Test
-    fun aGuessWhileThePlanIsBuiltDoesntHoldItOnceItsDocumentsAreRead() {
-        planApi.shownPlan = planOf(ready = false)
-        show()
-        rule.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
-        planApi.shownPlan = planOf(notice = "reading")
-        rule.mainClock.advanceTimeBy(POLL_MILLIS)
-
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_reading_title)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertDoesNotExist()
-
-        planApi.shownPlan = planOf()
-        rule.mainClock.advanceTimeBy(POLL_MILLIS)
-
-        rule.onNode(revealAction()).assertIsDisplayed()
-    }
-
-    @Test
-    fun aGuessWhileTheDocumentsAreReadKeepsItsAnswerThroughALostConnectionAndHoldsThePlan() {
+    fun aLostConnectionWhileTheDocumentsAreReadReconnectsAndThePlanWaitsForItsPress() {
         planApi.shownPlan = planOf(notice = "reading")
         show()
-        rule.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
         planApi.planFailure = ApiException(ApiError.Network)
         rule.mainClock.advanceTimeBy(POLL_MILLIS * 3)
 
         rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
 
         planApi.planFailure = null
         planApi.shownPlan = planOf()
         rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
-        rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertExists()
         rule.onNode(revealAction()).assertDoesNotExist()
+    }
+
+    /** A press on what arrived by itself counts once the moment it holds presses back has passed on Android's clock too. */
+    private fun pressArrived(label: String) {
+        rule.mainClock.advanceTimeBy(UNSEEN_MILLIS)
+        ShadowSystemClock.advanceBy(UNSEEN_MILLIS, TimeUnit.MILLISECONDS)
+        rule.onNodeWithText(label).performScrollTo().performClick()
     }
 
     private companion object {
         const val POLL_MILLIS = 3_500L
+        const val UNSEEN_MILLIS = 400L
         const val ELEVEN_MINUTES = 11 * 60_000L
         val SETUP = AppRoute.GoalSetup(GOAL_ID)
         const val FIRST_KEY = "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101"

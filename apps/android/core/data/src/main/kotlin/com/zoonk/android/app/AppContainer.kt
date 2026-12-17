@@ -56,6 +56,8 @@ import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.LiveBuddyApi
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.LiveCatalogApi
+import com.zoonk.android.feature.catalog.LiveSampleLessonApi
+import com.zoonk.android.feature.catalog.SampleLessonStore
 import com.zoonk.android.feature.ceremonies.MilestoneViews
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.certificates.CertificateStore
@@ -153,8 +155,6 @@ import com.zoonk.android.feature.today.LiveTodayApi
 import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.feature.tutor.LiveTutorApi
 import com.zoonk.android.feature.tutor.TutorStore
-import com.zoonk.android.feature.warmup.LiveWarmUpApi
-import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -373,7 +373,6 @@ class AppContainer private constructor(
             heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )
-    val warmUps = WarmUpStore(LiveWarmUpApi(api), cache, sessions)
 
     // Practice and checks (lane L6).
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
@@ -407,6 +406,7 @@ class AppContainer private constructor(
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
+    val sampleLessons = SampleLessonStore(LiveSampleLessonApi(api), cache)
     val countries = CountryStore(LiveCountryApi(api), cache)
     val codeLanguages = CodeLanguageStore(LiveCodeLanguageApi(api), cache, scope)
     val stats = StatsStore(LiveStatsApi(api), cache)

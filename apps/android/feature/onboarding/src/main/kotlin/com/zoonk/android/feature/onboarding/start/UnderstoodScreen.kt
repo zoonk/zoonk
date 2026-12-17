@@ -112,18 +112,21 @@ internal fun ColumnScope.UnderstoodScreen(
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
     onOpenPlan: () -> Unit,
+    /** Set when the learner opened the card to change it: closes it, where the goal is started from. */
+    onDone: (() -> Unit)? = null,
 ) {
     val locale = currentLocale()
     val resources = LocalResources.current
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val today = LocalDate.now(goalZone(timeZone))
     val rows = remember(resources, locale, is24Hour, today) { UnderstoodRows(resources, locale, is24Hour, today) }
-    var rewriting by rememberSaveable { mutableStateOf(false) }
     var clearedCountry by rememberSaveable { mutableStateOf(listOf<Int>()) }
     val firstGoalRows =
         listOfNotNull(
             rows.materialRow(material, materialMissing),
         )
+    // Opened to change it, the card starts on its words, unless its material is what needs a look.
+    var rewriting by rememberSaveable { mutableStateOf(onDone != null && firstGoalRows.none { it.materialWarning }) }
     val startable = understanding.startableGoals(activeGoalsLeft)
     // Only a subscription has no cap on goals, and only a subscription calls.
     val callsRequirePlus = activeGoalsLeft != null
@@ -139,7 +142,7 @@ internal fun ColumnScope.UnderstoodScreen(
                 ?.takeUnless { GoalError.Limit(it).lifted() }
 
     if (rewriting) {
-        RewriteWords(words = goal, disabled = isCreating, onCancel = { rewriting = false }, onRewrite = onRewrite)
+        RewriteWords(words = goal, disabled = isCreating, onCancel = { rewriting = false }, onRewrite = onRewrite, quiet = onDone != null)
     } else {
         TypedGoal(goal)
     }
@@ -230,11 +233,17 @@ internal fun ColumnScope.UnderstoodScreen(
     } else {
         GoalFooter(shownError, onCreateAccount, onOpenPlan, onSubscribe) {
             TaskActions { main ->
-                OutlinedButton(onClick = { rewriting = true }, enabled = !isCreating && !rewriting) {
-                    Text(stringResource(R.string.onboarding_fix_something))
+                if (!(onDone != null && rewriting)) {
+                    OutlinedButton(onClick = { rewriting = true }, enabled = !isCreating && !rewriting) {
+                        Text(stringResource(R.string.onboarding_fix_something))
+                    }
                 }
-                Button(busy = isCreating, onClick = onConfirm, modifier = main, enabled = !rewriting) {
-                    Text(stringResource(R.string.onboarding_looks_right))
+                if (onDone != null) {
+                    Button(onClick = onDone, modifier = main) { Text(stringResource(R.string.onboarding_done)) }
+                } else {
+                    Button(busy = isCreating, onClick = onConfirm, modifier = main, enabled = !rewriting) {
+                        Text(stringResource(R.string.onboarding_looks_right))
+                    }
                 }
             }
         }
@@ -306,6 +315,8 @@ private fun RewriteWords(
     disabled: Boolean,
     onCancel: () -> Unit,
     onRewrite: (String) -> Unit,
+    /** Beside the card's Done, "Read it again" steps down so one button is filled. */
+    quiet: Boolean = false,
 ) {
     val valueField = rememberTextFieldState(words)
     val focus = remember { FocusRequester() }
@@ -329,10 +340,17 @@ private fun RewriteWords(
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = { submit() },
-                enabled = valueField.text.isNotBlank() && !disabled,
-            ) { Text(stringResource(R.string.onboarding_read_again)) }
+            if (quiet) {
+                OutlinedButton(
+                    onClick = { submit() },
+                    enabled = valueField.text.isNotBlank() && !disabled,
+                ) { Text(stringResource(R.string.onboarding_read_again)) }
+            } else {
+                Button(
+                    onClick = { submit() },
+                    enabled = valueField.text.isNotBlank() && !disabled,
+                ) { Text(stringResource(R.string.onboarding_read_again)) }
+            }
             TextButton(onClick = onCancel) { Text(stringResource(R.string.onboarding_cancel)) }
         }
     }

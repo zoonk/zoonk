@@ -777,4 +777,5 @@
     <string name="plan_end_of_unit">이 단원 끝에</string>
     <string name="plan_end_of_plan">학습 계획 끝에</string>
     <string name="plan_lessons_added">학습 계획에 추가했어요</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>

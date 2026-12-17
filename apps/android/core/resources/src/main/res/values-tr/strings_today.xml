@@ -165,4 +165,6 @@
         <item quantity="other">%1$d soru kaldı</item>
     </plurals>
     <string name="today_view_test">Deneme sınavını gör</string>
+    <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
 </resources>

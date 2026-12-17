@@ -22,6 +22,7 @@ import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.story.beats
 import com.zoonk.android.feature.story.shownBeats
 import com.zoonk.android.feature.today.TodayRead
+import com.zoonk.android.feature.wait.rememberFirstLessonTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -228,7 +229,7 @@ private fun NextStop(
                 skips,
                 navigator,
                 app.snackbars,
-                app.warmUps,
+                lessonsFor = { goal, lesson -> rememberFirstLessonTries(app, goal, lesson, navigator::open) },
                 story = story,
             )
         }

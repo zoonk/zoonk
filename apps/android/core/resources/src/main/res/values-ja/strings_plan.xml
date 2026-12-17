@@ -777,4 +777,5 @@
     <string name="plan_end_of_unit">このユニットの最後</string>
     <string name="plan_end_of_plan">学習計画の最後</string>
     <string name="plan_lessons_added">学習計画に追加しました</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
 </resources>

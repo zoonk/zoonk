@@ -69,8 +69,10 @@ import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.barNoteAlignment
@@ -221,6 +223,8 @@ class RevealShown(
     val isGuest: Boolean,
     val onStart: () -> Unit,
     val onCreateAccount: () -> Unit,
+    /** The setup's questions still ahead, until Start is pressed. */
+    val onTailor: (() -> Unit)? = null,
 )
 
 /** Main's `getFirstSet`: the first set with the stop Start opens; null while its lessons are being chosen. */
@@ -239,6 +243,7 @@ fun rememberRevealShown(
     reveal: RevealViewModel,
     isGuest: Boolean,
     navigator: AppNavigator,
+    onTailor: (() -> Unit)? = null,
 ): RevealShown {
     FollowRevealRebuild(goal, plans, stops)
     // Without the goal's sets (a host with none), Start leads to Today.
@@ -262,6 +267,7 @@ fun rememberRevealShown(
         isGuest = isGuest,
         onStart = { reveal.start(goal.id.toString(), first?.let { it.next.ref(goal.id, it.stop) }) },
         onCreateAccount = { navigator.open(AppRoute.Login) },
+        onTailor = onTailor.takeUnless { reveal.starting },
     )
 }
 
@@ -311,7 +317,7 @@ fun ColumnScope.RevealContent(
             PreparingLine()
         }
         StepHeading(
-            stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.warm_up_plan_ready),
+            stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.wait_plan_ready),
             description = goalName,
         )
     }
@@ -415,7 +421,12 @@ private fun startLabel(shown: RevealShown): String =
 
 @Composable
 fun RevealBar(shown: RevealShown) {
-    Button(busy = shown.starting, onClick = shown.onStart, modifier = Modifier.fillMaxWidth()) { Text(startLabel(shown)) }
+    TaskActions { main ->
+        shown.onTailor?.let { tailor ->
+            OutlinedButton(onClick = tailor) { Text(stringResource(R.string.onboarding_tailor_my_plan)) }
+        }
+        Button(busy = shown.starting, onClick = shown.onStart, modifier = main) { Text(startLabel(shown)) }
+    }
 }
 
 fun RevealShown.barNote(): (@Composable () -> Unit)? =
@@ -484,6 +495,7 @@ fun TodayPlanReveal(
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
+    onTailor: (() -> Unit)? = null,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
     TodayPlanReveal(
@@ -496,6 +508,7 @@ fun TodayPlanReveal(
         buddy,
         frame,
         fallback,
+        onTailor,
     )
 }
 
@@ -510,6 +523,7 @@ fun TodayPlanReveal(
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
+    onTailor: (() -> Unit)? = null,
 ) {
     val state by plans.plan[goal.id].collectShown()
     val plan = state.value?.plan
@@ -517,7 +531,7 @@ fun TodayPlanReveal(
         fallback()
         return
     }
-    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, isGuest, navigator)
+    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, isGuest, navigator, onTailor)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(
             shown.barNote(),

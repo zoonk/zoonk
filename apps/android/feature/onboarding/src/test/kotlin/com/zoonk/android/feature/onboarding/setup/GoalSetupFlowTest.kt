@@ -108,7 +108,10 @@ class GoalSetupFlowTest {
     // Blocking the main thread to read it could deadlock with the screen's own read, which resumes there.
     private fun SetupDrafts.reason() = words(GOAL_ID, "reason").value.stateIn(background, SharingStarted.Eagerly, null)
 
-    private fun show(restoration: StateRestorationTester? = null) {
+    private fun show(
+        restoration: StateRestorationTester? = null,
+        tailor: Boolean = false,
+    ) {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
         val setContent: (@Composable () -> Unit) -> Unit = restoration?.let { it::setContent } ?: rule::setContent
@@ -119,7 +122,7 @@ class GoalSetupFlowTest {
                         screen,
                     ) {
                         navigator = rememberAppNavigator()
-                        GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, plans, isGuest = false, navigator)
+                        GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID, tailor = tailor), store, plans, isGuest = false, navigator)
                     }
                 }
             }
@@ -210,7 +213,8 @@ class GoalSetupFlowTest {
         val questions = listOf("Which instrument do you play?", "What music do you want to play?")
         api.setup = { setupView(listOf("followUps", "level", "plan")).copy(followUps = questions) }
         api.reply = { _, _ -> setupView(listOf("level", "plan")).copy(followUps = questions) }
-        show()
+        // The dashes show only while the learner tailors the plan.
+        show(tailor = true)
 
         val back = rule.onNodeWithContentDescription(appString(R.string.navigation_back))
         val next = rule.onNodeWithText(appString(R.string.onboarding_continue))

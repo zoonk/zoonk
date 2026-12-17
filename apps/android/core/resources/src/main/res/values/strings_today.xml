@@ -102,4 +102,8 @@
         <item quantity="other">%1$d questions left</item>
     </plurals>
     <string name="today_view_test">View test</string>
+    <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <string name="today_profile_for_lessons">For your lessons</string>
+    <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
+    <string name="today_profile_for_examples">For your examples</string>
 </resources>

@@ -253,7 +253,7 @@ private fun ColumnScope.LevelTestWaiting(
     onSkip: () -> Unit,
     onboarding: Boolean,
 ) {
-    TrackVisibleWait(AnalyticsEvent.WarmUpSurface.PlacementWait.value, "curriculum", LocalSetupWait.current.goalId)
+    TrackVisibleWait("placementWait", "curriculum", LocalSetupWait.current.goalId)
     SetupContent {
         GenerationWait(GenerationKind.LevelTestBank, run, onRetry) {
             OnboardingHeading(stringResource(R.string.generation_placement))

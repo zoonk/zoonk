@@ -51,8 +51,6 @@ data class LessonState(
     val id: UUID,
     val status: LessonReadiness.Status,
     val setAside: Boolean,
-    /** The goal's deck while this is its first lesson; kept once the lesson is written, so a learner who guessed can finish the card. */
-    val warmUpId: String?,
     val kind: GenerationKind,
 )
 
@@ -249,6 +247,5 @@ private fun LessonReadiness.toState(lessonId: UUID) =
         lessonId,
         status,
         setAside,
-        warmUpId?.toString(),
         if (kind == LessonReadiness.Kind.CHALLENGE) GenerationKind.Challenge else GenerationKind.Lesson,
     )

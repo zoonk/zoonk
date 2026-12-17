@@ -240,13 +240,21 @@ class GenerationFollowerTest {
         }
 
     @Test
-    fun aRestartKeepsTheGoalsWarmUpDeckSoTheCardOnScreenStays() =
+    fun aRestartKeepsLessonOneSoTheStripKeepsItsTitleAndTime() =
         runTest {
             val source = FakeSource()
             source.streams["a"] =
                 mutableListOf(
                     flow {
-                        emit(GenerationEvent(status = "completed", step = "warmUpReady", warmUpId = "deck-1"))
+                        emit(
+                            GenerationEvent(
+                                status = "started",
+                                step = "writeFirstLesson",
+                                lessonId = "lesson-1",
+                                lessonTitle = "Hello",
+                                lessonMinutes = 3,
+                            ),
+                        )
                         emit(event("createPlan", "error"))
                     },
                 )
@@ -259,7 +267,7 @@ class GenerationFollowerTest {
             runCurrent()
             follower.stop()
 
-            assertEquals("deck-1", follower.run.value.warmUpId)
+            assertEquals(GenerationFirstLesson("lesson-1", "Hello", 3), follower.run.value.firstLesson)
         }
 
     @Test

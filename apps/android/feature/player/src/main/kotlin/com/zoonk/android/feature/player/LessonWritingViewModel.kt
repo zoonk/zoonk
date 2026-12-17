@@ -45,7 +45,6 @@ class LessonWritingViewModel(
 ) : ViewModel() {
     private val mutableWriting = MutableStateFlow<LessonWriting?>(null)
     private val mutableAlternative = MutableStateFlow<ReadyAlternative?>(null)
-    private val mutableWarmUpId = MutableStateFlow<String?>(null)
     private val mutableKind = MutableStateFlow(GenerationKind.Lesson)
     private var owner: AuthenticatedSession? = null
     private var work = openScope()
@@ -76,9 +75,6 @@ class LessonWritingViewModel(
     /** A lesson or a review ready now, to do while waiting or instead. */
     val alternative: StateFlow<ReadyAlternative?> = mutableAlternative.asStateFlow()
 
-    /** The goal's deck of guesses, only while its first lesson is written. */
-    val warmUpId: StateFlow<String?> = mutableWarmUpId.asStateFlow()
-
     /** Which steps the run reports, as the lesson's readiness says. */
     val kind: StateFlow<GenerationKind> = mutableKind.asStateFlow()
 
@@ -94,7 +90,6 @@ class LessonWritingViewModel(
         asks++
         mutableWriting.value = null
         mutableAlternative.value = null
-        mutableWarmUpId.value = null
     }
 
     /**
@@ -124,7 +119,6 @@ class LessonWritingViewModel(
 
     private fun show(readiness: LessonReadiness) {
         mutableAlternative.value = readiness.alternative
-        mutableWarmUpId.value = readiness.warmUpId?.toString()
         mutableKind.value = if (readiness.kind == LessonReadiness.Kind.CHALLENGE) GenerationKind.Challenge else GenerationKind.Lesson
         mutableWriting.value =
             when {

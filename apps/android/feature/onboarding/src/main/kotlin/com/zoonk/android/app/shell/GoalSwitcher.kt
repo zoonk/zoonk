@@ -400,7 +400,7 @@ class GoalSwitcherViewModel(
         viewModelScope.launch {
             when (val outcome = onboarding.createGoals(waiting.input.toGoalCreateInput(pauseGoalId))) {
                 is WriteOutcome.Done -> {
-                    (if (pauseGoalId != null) startedFromSheet else started).send(asked, outcome.value.first())
+                    (if (pauseGoalId != null) startedFromSheet else started).send(asked, outcome.value.ids.first())
                 }
 
                 WriteOutcome.Obsolete -> {}

@@ -510,4 +510,6 @@
     <string name="plan_end_of_unit">At the end of this unit</string>
     <string name="plan_end_of_plan">At the end of your plan</string>
     <string name="plan_lessons_added">Added to your plan</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
+    <string name="plan_ready_to_start">Ready to start</string>
 </resources>

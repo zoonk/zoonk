@@ -35,7 +35,6 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.Select
-import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.testing.appString
@@ -403,7 +402,8 @@ class PlacementTestScreenshots(
             PlacementWaiting(
                 run = GenerationRun(),
                 onRetry = null,
-                hold = rememberReadyHold(ready = false),
+                ready = false,
+                onStart = {},
                 pending = false,
                 failed = false,
                 onSkip = {},
@@ -417,7 +417,8 @@ class PlacementTestScreenshots(
             PlacementWaiting(
                 run = GenerationRun(),
                 onRetry = null,
-                hold = rememberReadyHold(ready = false),
+                ready = false,
+                onStart = {},
                 pending = false,
                 failed = false,
                 onSkip = {},
@@ -431,7 +432,8 @@ class PlacementTestScreenshots(
             PlacementWaiting(
                 run = GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation),
                 onRetry = {},
-                hold = rememberReadyHold(ready = false),
+                ready = false,
+                onStart = {},
                 pending = false,
                 failed = false,
                 onSkip = {},

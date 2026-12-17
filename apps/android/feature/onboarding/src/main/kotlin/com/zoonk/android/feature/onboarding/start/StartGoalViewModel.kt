@@ -34,6 +34,7 @@ import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.MaterialQuestionAnswer
+import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
@@ -96,12 +97,28 @@ data class StartFlowState(
 
 enum class WaitlistOutcome { Joined, SignInRequired, Failed }
 
-/** What a goal made from the card opens: its setup, or the explanation a question asks for. */
-enum class GoalOpens { Setup, Explanation }
+/**
+ * What a goal made from the card opens: its setup's wait, lesson 1 when it's ready ([Play]), a lesson to try from the
+ * goal's wait ([Sample]), every question ([Tailor]), or the explanation a question asks for.
+ */
+sealed interface GoalOpens {
+    data object Setup : GoalOpens
+
+    data object Explanation : GoalOpens
+
+    data object Play : GoalOpens
+
+    data object Tailor : GoalOpens
+
+    data class Sample(
+        val lessonId: String,
+    ) : GoalOpens
+}
 
 data class CreatedGoal(
     val id: String,
     val opens: GoalOpens,
+    val firstLesson: OnboardingFirstLesson? = null,
 )
 
 /**
@@ -111,7 +128,7 @@ data class CreatedGoal(
 @OptIn(SavedStateHandleSaveableApi::class)
 class StartGoalViewModel(
     private val store: OnboardingStore,
-    handle: SavedStateHandle,
+    private val handle: SavedStateHandle,
     goal: String?,
     draftId: String?,
     private val planId: String?,
@@ -123,6 +140,19 @@ class StartGoalViewModel(
 
     /** The goal the card made, for the screen to open. */
     val created = visit.outcome<CreatedGoal>()
+
+    /** The choice's card opened to change what was read; Done closes it. */
+    var editsCard by mutableStateOf(handle.get<Boolean>(EDITS_CARD) ?: false)
+        private set
+
+    fun editCard(edits: Boolean) {
+        editsCard = edits
+        handle[EDITS_CARD] = edits
+    }
+
+    /** What the press that's making the goal starts, so only that control is busy. */
+    var creatingStart by mutableStateOf<GoalOpens?>(null)
+        private set
 
     private val creationFailure = visit.outcome<GoalError>()
 
@@ -783,12 +813,16 @@ class StartGoalViewModel(
         return false
     }
 
-    fun confirm(input: PathGoalCreateInput) {
+    fun confirm(
+        input: PathGoalCreateInput,
+        opens: GoalOpens = GoalOpens.Setup,
+    ) {
         val card = confirmed
         if (card == null) {
-            create(input, GoalOpens.Setup)
+            create(input, opens)
         } else {
-            created.send(visit.number, CreatedGoal(card.goalIds.first(), GoalOpens.Setup))
+            // The goal exists: its lesson 1 is read where it opens.
+            created.send(visit.number, CreatedGoal(card.goalIds.first(), opens))
         }
     }
 
@@ -865,12 +899,13 @@ class StartGoalViewModel(
     ) {
         if (isCreating || draftId?.let { store.drafts[it].freshState.value !is LoadState.Loaded } == true) return
         isCreating = true
+        creatingStart = opens
         creationFailure.clear()
         if (waitlist != WaitlistOutcome.Joined) waitlist = null
         val asked = visit.number
         val card =
             draftId
-                ?.takeIf { planId == null && opens == GoalOpens.Setup }
+                ?.takeIf { planId == null && opens != GoalOpens.Explanation }
                 ?.let {
                     store.drafts[it]
                         .state.value.value
@@ -879,9 +914,9 @@ class StartGoalViewModel(
             when (val outcome = store.createGoals(input, planId, draftId)) {
                 is WriteOutcome.Done -> {
                     if (card != null && asked == visit.number && card.id.toString() == draftId) {
-                        rememberCard(ConfirmedCard(card.id.toString(), outcome.value, card.activeGoalsLeft))
+                        rememberCard(ConfirmedCard(card.id.toString(), outcome.value.ids, card.activeGoalsLeft))
                     }
-                    created.send(asked, CreatedGoal(outcome.value.first(), opens))
+                    created.send(asked, CreatedGoal(outcome.value.ids.first(), opens, outcome.value.firstLesson))
                 }
 
                 is WriteOutcome.Refused -> {
@@ -898,6 +933,7 @@ class StartGoalViewModel(
                 WriteOutcome.Obsolete -> {}
             }
             isCreating = false
+            creatingStart = null
         }
     }
 
@@ -944,6 +980,7 @@ class StartGoalViewModel(
         draftLimit = null
         waitlist = null
         editing = null
+        editCard(false)
         update { it.copy(screen = StartScreen.Draft(draft.id.toString())) }
     }
 
@@ -988,3 +1025,5 @@ class StartGoalViewModel(
         saved = flow
     }
 }
+
+private const val EDITS_CARD = "editsCard"

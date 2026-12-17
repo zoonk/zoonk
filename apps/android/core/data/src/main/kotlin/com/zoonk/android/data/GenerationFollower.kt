@@ -42,8 +42,6 @@ data class GenerationRun(
     val clockOffsetMillis: Long? = null,
     /** The newest skill the run's skill graph wrote, while it writes them. */
     val skillName: String? = null,
-    /** The goal's deck of guesses, once the run reports it ready; a restart writes the same goal, so it keeps it. */
-    val warmUpId: String? = null,
     val firstLesson: GenerationFirstLesson? = null,
     val id: String? = null,
     val ended: Boolean = false,
@@ -54,6 +52,7 @@ data class GenerationRun(
 data class GenerationFirstLesson(
     val id: String,
     val title: String? = null,
+    val minutes: Int? = null,
     val ready: Boolean = false,
     val done: Boolean = false,
     val stopped: Boolean = false,
@@ -107,11 +106,7 @@ class GenerationFollower(
                 followed?.let(replaced::add)
                 followed = null
                 state.value =
-                    GenerationRun(
-                        warmUpId = state.value.warmUpId,
-                        firstLesson = state.value.firstLesson,
-                        steps = state.value.steps.filterKeys { it == "warmUpFailed" },
-                    )
+                    GenerationRun(firstLesson = state.value.firstLesson)
                 job?.cancel()
                 job =
                     scope.launch {
@@ -265,23 +260,21 @@ class GenerationFollower(
                 stepTimes = run.stepTimes + (event.step to newTimes),
                 clockOffsetMillis = event.clockOffsetMillis ?: run.clockOffsetMillis,
                 skillName = event.skillName ?: run.skillName,
-                warmUpId = event.warmUpId ?: run.warmUpId,
                 firstLesson =
                     when {
                         event.step == "writeFirstLesson" && event.lessonId != null -> {
+                            val known = run.firstLesson?.takeIf { it.id == event.lessonId }
                             GenerationFirstLesson(
                                 event.lessonId,
-                                event.lessonTitle ?: run.firstLesson?.title,
-                                ready = run.firstLesson?.takeIf { it.id == event.lessonId }?.ready == true,
+                                event.lessonTitle ?: known?.title,
+                                event.lessonMinutes ?: known?.minutes,
+                                ready = known?.ready == true,
                             )
                         }
 
                         event.step == "firstLessonReady" && event.lessonId != null -> {
-                            GenerationFirstLesson(
-                                event.lessonId,
-                                run.firstLesson?.takeIf { it.id == event.lessonId }?.title,
-                                ready = true,
-                            )
+                            val known = run.firstLesson?.takeIf { it.id == event.lessonId }
+                            GenerationFirstLesson(event.lessonId, known?.title, known?.minutes, ready = true)
                         }
 
                         else -> {
@@ -346,7 +339,7 @@ private suspend fun <T> runCatchingApi(read: suspend () -> T): T? =
     }
 
 fun GenerationFirstLesson?.withRead(
-    read: com.zoonk.api.models.PathOnboardingFirstLesson?,
+    read: com.zoonk.api.models.OnboardingFirstLesson?,
     readGenerationId: String? = null,
     runId: String? = null,
 ): GenerationFirstLesson? {
@@ -355,6 +348,7 @@ fun GenerationFirstLesson?.withRead(
         GenerationFirstLesson(
             read.id.toString(),
             read.title,
+            read.minutes.toInt(),
             ready = read.status.value == "ready",
             done =
                 read.status.value == "done",

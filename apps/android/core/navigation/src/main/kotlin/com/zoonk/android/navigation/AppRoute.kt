@@ -117,9 +117,11 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object AboutYou : AppRoute
 
+    /** [fromToday]: asked by Today's row, so it offers Skip and its answer leads back there. */
     @Serializable
     data class ProfileQuestionEdit(
         val question: String,
+        val fromToday: Boolean = false,
     ) : AppRoute
 
     @Serializable
@@ -190,9 +192,11 @@ sealed interface AppRoute : NavKey {
         val attach: Boolean = false,
     ) : AppRoute
 
+    /** [tailor] asks every setup question still ahead, also once lesson 1 was started. */
     @Serializable
     data class GoalSetup(
         val goalId: String,
+        val tailor: Boolean = false,
     ) : AppRoute
 
     @Serializable
@@ -240,7 +244,17 @@ sealed interface AppRoute : NavKey {
         val fromCatalog: Boolean = false,
         val blockId: String? = null,
         val stop: Stop? = null,
+        val tried: Tried? = null,
     ) : AppRoute {
+        /**
+         * A lesson to try, opened from a goal box ([goalId] null) or from the wait of the learner's goal [goalId]: it counts
+         * for that goal, and its end leads back there.
+         */
+        @Serializable
+        data class Tried(
+            val goalId: String? = null,
+        )
+
         @Serializable
         data class Stop(
             val goalId: String,
