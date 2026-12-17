@@ -392,6 +392,7 @@ private struct GoalSteps: View {
         SetupLessonStart(
           tailor: tailor, start: { startLesson(lesson) },
           answerFirst: {
+            flow.pressedBar()
             flow.changedBar()
             answersFirst = true
           })
@@ -405,9 +406,11 @@ private struct GoalSteps: View {
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
       \.setupBarTouches,
-      SetupBarTouches { [flow] now in
-        !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
-      }
+      SetupBarTouches(
+        ignoresPress: { [flow] now in
+          !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
+        },
+        pressed: { [flow] in flow.pressedBar() })
     )
     .background(TouchDownRecorder { [flow] beganAt in flow.touched(at: beganAt, receivedAt: .now) })
     .id(step)

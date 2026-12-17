@@ -275,9 +275,11 @@ extension View {
   }
 }
 
-/// Setup's bar asks it whether a press is the second touch of a tap that just moved the screen on.
+/// Setup's bar asks it whether a press is the second touch of a tap that just moved the screen on,
+/// and tells it of a press that went through.
 struct SetupBarTouches {
   let ignoresPress: (ContinuousClock.Instant) -> Bool
+  let pressed: () -> Void
 }
 
 extension View {
@@ -458,6 +460,7 @@ struct StepButtons: View {
     guard touches?.ignoresPress(.now) != true else {
       return
     }
+    touches?.pressed()
 
     sender.press(button)
     action()
