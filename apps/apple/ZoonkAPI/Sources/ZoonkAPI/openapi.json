@@ -26436,7 +26436,7 @@
             }
           },
           "409": {
-            "description": "The writing block or rewrite is unavailable. The error includes the writing unit in `details.unit`.",
+            "description": "The writing block or rewrite is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -29036,7 +29036,19 @@
             "$ref": "#/components/schemas/PathPlanOperationRestoreActivities"
           },
           {
-            "$ref": "#/components/schemas/PathPlanOperationSetPracticeBias"
+            "$ref": "#/components/schemas/PathPlanOperationSetPractice"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationSetReview"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationSetMockCadence"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationAddMockTurns"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationRemoveMockTurns"
           },
           {
             "$ref": "#/components/schemas/PathPlanOperationSetDifficultyBias"
@@ -30628,13 +30640,6 @@
             "type": "string",
             "minLength": 1
           },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer"
-            ]
-          },
           "part": {
             "description": "The written test this task belongs to, when known",
             "nullable": true,
@@ -30686,7 +30691,6 @@
           "points",
           "taskKey",
           "title",
-          "unit",
           "charactersPerLine",
           "maxCharactersPerLine"
         ]
@@ -38597,7 +38601,19 @@
             "$ref": "#/components/schemas/PathPlanOperationOutputRestoreActivities"
           },
           {
-            "$ref": "#/components/schemas/PathPlanOperationOutputSetPracticeBias"
+            "$ref": "#/components/schemas/PathPlanOperationOutputSetPractice"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationOutputSetReview"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationOutputSetMockCadence"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationOutputAddMockTurns"
+          },
+          {
+            "$ref": "#/components/schemas/PathPlanOperationOutputRemoveMockTurns"
           },
           {
             "$ref": "#/components/schemas/PathPlanOperationOutputSetDifficultyBias"
@@ -38721,15 +38737,6 @@
               "__unknown_api_value__"
             ],
             "description": "A run that stopped without ending (no progress for 30 minutes, as after a crash) reads `failed`: start the work again, and the new run takes its place."
-          },
-          "unit": {
-            "description": "The unit a writing prompt generation prepares",
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -46200,6 +46207,15 @@
           "block": {
             "$ref": "#/components/schemas/GoalBlock"
           },
+          "datedMock": {
+            "nullable": true,
+            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "exam": {
             "nullable": true,
             "description": "The goal's exam in its last 30 days; null outside them",
@@ -46247,7 +46263,7 @@
           },
           "nextKey": {
             "nullable": true,
-            "description": "The `key` of the stop that comes next: the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
             "type": "string"
           },
           "returning": {
@@ -46286,6 +46302,7 @@
         },
         "required": [
           "block",
+          "datedMock",
           "exam",
           "following",
           "nextKey",
@@ -46803,6 +46820,15 @@
       "GoalNextPreparing": {
         "type": "object",
         "properties": {
+          "datedMock": {
+            "nullable": true,
+            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "exam": {
             "nullable": true,
             "description": "The goal's exam in its last 30 days; null outside them",
@@ -46849,6 +46875,7 @@
           }
         },
         "required": [
+          "datedMock",
           "stage",
           "status",
           "writing"
@@ -46858,6 +46885,15 @@
       "GoalNextFinished": {
         "type": "object",
         "properties": {
+          "datedMock": {
+            "nullable": true,
+            "description": "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "exam": {
             "nullable": true,
             "description": "The goal's exam in its last 30 days; null outside them",
@@ -46915,6 +46951,7 @@
           }
         },
         "required": [
+          "datedMock",
           "fights",
           "offer",
           "returning",
@@ -49260,15 +49297,6 @@
               {
                 "$ref": "#/components/schemas/WritingTask"
               }
-            ]
-          },
-          "writingUnit": {
-            "description": "The size of this writing block, when it is a writing drill or a whole answer",
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
             ]
           }
         },
@@ -52907,14 +52935,6 @@
                       "title": {
                         "type": "string"
                       },
-                      "unit": {
-                        "type": "string",
-                        "enum": [
-                          "drill",
-                          "answer",
-                          "__unknown_api_value__"
-                        ]
-                      },
                       "versions": {
                         "type": "integer",
                         "minimum": 0,
@@ -53905,14 +53925,99 @@
                 "maximum": 9007199254740991,
                 "description": "Lessons of the plan the learner studied, not the ones placement skipped; ask how it's going only after the first"
               },
-              "practiceBias": {
-                "type": "string",
-                "enum": [
-                  "moreExplanation",
-                  "balanced",
-                  "morePractice",
-                  "__unknown_api_value__"
+              "mocks": {
+                "nullable": true,
+                "description": "Exam goals only: when mock exams come on their own (`setMockCadence`) and the ones the learner dated (`addMockTurns`); null for other goals",
+                "type": "object",
+                "properties": {
+                  "cadence": {
+                    "type": "string",
+                    "enum": [
+                      "usual",
+                      "weekly",
+                      "off",
+                      "__unknown_api_value__"
+                    ]
+                  },
+                  "turns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "nullable": true,
+                          "description": "The exam day whose paper it sits; null for a one-day exam",
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "from": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "description": "The learner-local day it's due from"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "from"
+                      ]
+                    },
+                    "description": "Mock exams the learner dated and hasn't started yet, each due from its day"
+                  }
+                },
+                "required": [
+                  "cadence",
+                  "turns"
                 ]
+              },
+              "practice": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "less",
+                      "usual",
+                      "more",
+                      "__unknown_api_value__"
+                    ]
+                  },
+                  "until": {
+                    "nullable": true,
+                    "description": "The last learner-local day it holds; null until changed",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "until"
+                ],
+                "description": "The practice that closes the learner's blocks today (`setPractice`): off, less (every second block), usual or more (ten questions)"
+              },
+              "review": {
+                "type": "object",
+                "properties": {
+                  "off": {
+                    "type": "boolean"
+                  },
+                  "until": {
+                    "nullable": true,
+                    "description": "The last learner-local day it holds; null until changed",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "off",
+                  "until"
+                ],
+                "description": "Whether the daily review is off today (`setReview`)"
               },
               "skippedActivities": {
                 "type": "array",
@@ -53932,7 +54037,9 @@
             "required": [
               "difficultyBias",
               "lessonsStudied",
-              "practiceBias",
+              "mocks",
+              "practice",
+              "review",
               "skippedActivities"
             ]
           },
@@ -58397,6 +58504,12 @@
             "minimum": 1,
             "maximum": 9007199254740991,
             "description": "About how long it usually takes: learners' real pace per answer on this exam's mocks, never more than `minutes`. Equal to `minutes` when there's no estimate for the whole mock (too few answers yet, or a written or spoken part, which no answer pace measures)."
+          },
+          "lastPercent": {
+            "description": "How the learner last did on it, from its latest sitting among the goal's 20 latest mocks: a percent of its points, or of its questions where the exam isn't scored in points. Absent before the first, and for a mock of written parts alone, whose grade comes outside its result",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
           },
           "leftOut": {
             "type": "array",
@@ -63343,14 +63456,6 @@
             "type": "string",
             "minLength": 1
           },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
-          },
           "part": {
             "description": "The written test this task belongs to, when known",
             "nullable": true,
@@ -63402,7 +63507,6 @@
           "points",
           "taskKey",
           "title",
-          "unit",
           "charactersPerLine",
           "maxCharactersPerLine"
         ]
@@ -65744,29 +65848,166 @@
         ],
         "additionalProperties": false
       },
-      "PathPlanOperationSetPracticeBias": {
+      "PathPlanOperationSetPractice": {
         "type": "object",
         "properties": {
-          "bias": {
+          "amount": {
             "type": "string",
             "enum": [
-              "moreExplanation",
-              "balanced",
-              "morePractice"
-            ]
+              "off",
+              "less",
+              "usual",
+              "more"
+            ],
+            "description": "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays"
           },
           "kind": {
             "type": "string",
             "enum": [
-              "setPracticeBias"
+              "setPractice"
+            ]
+          },
+          "until": {
+            "nullable": true,
+            "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "amount",
+          "kind",
+          "until"
+        ],
+        "additionalProperties": false
+      },
+      "PathPlanOperationSetReview": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setReview"
+            ]
+          },
+          "off": {
+            "type": "boolean",
+            "description": "True leaves the daily review out; a review already started stays"
+          },
+          "until": {
+            "nullable": true,
+            "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "kind",
+          "off",
+          "until"
+        ],
+        "additionalProperties": false
+      },
+      "PathPlanOperationSetMockCadence": {
+        "type": "object",
+        "properties": {
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "usual",
+              "weekly",
+              "off"
+            ],
+            "description": "When mock exams come on their own between blocks of lessons: usual (by lessons studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setMockCadence"
             ]
           }
         },
         "required": [
-          "bias",
+          "cadence",
           "kind"
         ],
         "additionalProperties": false
+      },
+      "PathPlanOperationAddMockTurns": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "addMockTurns"
+            ]
+          },
+          "turns": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "nullable": true,
+                  "description": "The exam day whose paper it sits; null for a one-day exam",
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "The learner-local day it's due from"
+                }
+              },
+              "required": [
+                "day",
+                "from"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "turns"
+        ],
+        "additionalProperties": false,
+        "description": "Mock exams the learner asked for on days they named. Each is the exam's whole real paper and comes first from its day until it's taken or skipped; no automatic mock, essay or test comes before it"
+      },
+      "PathPlanOperationRemoveMockTurns": {
+        "type": "object",
+        "properties": {
+          "froms": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "description": "The days of dated mocks to take out; a started one stays"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "removeMockTurns"
+            ]
+          }
+        },
+        "required": [
+          "froms",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Takes mock exams the learner dated, and hasn't started, out of the plan"
       },
       "PathPlanOperationSetDifficultyBias": {
         "type": "object",
@@ -69313,29 +69554,162 @@
           "kind"
         ]
       },
-      "PathPlanOperationOutputSetPracticeBias": {
+      "PathPlanOperationOutputSetPractice": {
         "type": "object",
         "properties": {
-          "bias": {
+          "amount": {
             "type": "string",
             "enum": [
-              "moreExplanation",
-              "balanced",
-              "morePractice",
+              "off",
+              "less",
+              "usual",
+              "more",
               "__unknown_api_value__"
-            ]
+            ],
+            "description": "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays"
           },
           "kind": {
             "type": "string",
             "enum": [
-              "setPracticeBias"
+              "setPractice"
+            ]
+          },
+          "until": {
+            "nullable": true,
+            "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "amount",
+          "kind",
+          "until"
+        ]
+      },
+      "PathPlanOperationOutputSetReview": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setReview"
+            ]
+          },
+          "off": {
+            "type": "boolean",
+            "description": "True leaves the daily review out; a review already started stays"
+          },
+          "until": {
+            "nullable": true,
+            "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "kind",
+          "off",
+          "until"
+        ]
+      },
+      "PathPlanOperationOutputSetMockCadence": {
+        "type": "object",
+        "properties": {
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "usual",
+              "weekly",
+              "off",
+              "__unknown_api_value__"
+            ],
+            "description": "When mock exams come on their own between blocks of lessons: usual (by lessons studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setMockCadence"
             ]
           }
         },
         "required": [
-          "bias",
+          "cadence",
           "kind"
         ]
+      },
+      "PathPlanOperationOutputAddMockTurns": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "addMockTurns"
+            ]
+          },
+          "turns": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "nullable": true,
+                  "description": "The exam day whose paper it sits; null for a one-day exam",
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "The learner-local day it's due from"
+                }
+              },
+              "required": [
+                "day",
+                "from"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "turns"
+        ],
+        "description": "Mock exams the learner asked for on days they named. Each is the exam's whole real paper and comes first from its day until it's taken or skipped; no automatic mock, essay or test comes before it"
+      },
+      "PathPlanOperationOutputRemoveMockTurns": {
+        "type": "object",
+        "properties": {
+          "froms": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "description": "The days of dated mocks to take out; a started one stays"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "removeMockTurns"
+            ]
+          }
+        },
+        "required": [
+          "froms",
+          "kind"
+        ],
+        "description": "Takes mock exams the learner dated, and hasn't started, out of the plan"
       },
       "PathPlanOperationOutputSetDifficultyBias": {
         "type": "object",
@@ -69873,7 +70247,11 @@
               "reduceAreas",
               "skipActivities",
               "restoreActivities",
-              "setPracticeBias",
+              "setPractice",
+              "setReview",
+              "setMockCadence",
+              "addMockTurns",
+              "removeMockTurns",
               "setDifficultyBias",
               "setWrittenCadence",
               "setFullCourse",
@@ -93373,14 +93751,6 @@
             "enum": [
               "writing"
             ]
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
-            ]
           }
         },
         "required": [
@@ -93450,14 +93820,6 @@
                 "maximum": 9007199254740991,
                 "description": "The number of questions in the written test, counting repeats"
               },
-              "unit": {
-                "type": "string",
-                "enum": [
-                  "drill",
-                  "answer",
-                  "__unknown_api_value__"
-                ]
-              },
               "writingTask": {
                 "allOf": [
                   {
@@ -93471,16 +93833,7 @@
               "lines",
               "minutes",
               "points",
-              "taskKey",
-              "unit"
-            ]
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "drill",
-              "answer",
-              "__unknown_api_value__"
+              "taskKey"
             ]
           }
         },
