@@ -23,7 +23,7 @@ const buttonVariants = cva(
         start: "edge -ms-(--edge-start) focus-visible:ring-inset",
       },
       size: {
-        bar: "min-h-control gap-1.5 px-(--control-pad) py-1.5 text-(length:--control-text) [--edge-text:calc(var(--control-pad)+1px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)-2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)-1px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)-2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)-1px)]",
+        bar: "min-h-control text-control gap-1.5 px-(--control-pad) py-1.5 [--edge-text:calc(var(--control-pad)+1px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)-2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)-1px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)-2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)-1px)]",
         default:
           "min-h-9 gap-1.5 px-3 py-1.5 [--edge-text:calc(--spacing(3)+1px)] has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2.5)+1px)] has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2.5)+1px)]",
         icon: "size-(--control-size) shrink-0 [--control-size:--spacing(9)]",
@@ -34,9 +34,9 @@ const buttonVariants = cva(
         "icon-xs":
           "size-(--control-size) shrink-0 rounded-md [--control-size:--spacing(6)] [--icon-size:--spacing(3)]",
         // As tall as a field: 44px on touch and 36px with a mouse, except where `keep-touch-size` holds 44px.
-        lg: "min-h-control gap-(--control-gap) px-(--control-pad) py-1.5 text-(length:--control-text) [--edge-text:calc(var(--control-pad)+1px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)-2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)-1px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)-2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)-1px)]",
+        lg: "min-h-control text-control gap-(--control-gap) px-(--control-pad) py-1.5 [--edge-text:calc(var(--control-pad)+1px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)-2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)-1px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)-2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)-1px)]",
         sm: "text-compact min-h-7.5 gap-1 rounded-md px-2.5 py-1 [--edge-text:calc(--spacing(2.5)+1px)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2)+1px)] has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2)+1px)]",
-        xl: "min-h-control gap-(--control-gap) px-[calc(var(--control-pad)+4px)] py-1.5 text-(length:--control-text) [--edge-text:calc(var(--control-pad)+5px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)+2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)+3px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)+2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)+3px)]",
+        xl: "min-h-control text-control gap-(--control-gap) px-[calc(var(--control-pad)+4px)] py-1.5 [--edge-text:calc(var(--control-pad)+5px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)+2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)+3px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)+2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)+3px)]",
         xs: "min-h-6 gap-1 rounded-md px-2.5 py-0.5 text-xs [--edge-text:calc(--spacing(2.5)+1px)] [--icon-size:--spacing(3)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2)+1px)] has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2)+1px)]",
       },
       variant: {
