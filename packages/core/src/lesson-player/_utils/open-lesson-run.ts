@@ -18,6 +18,7 @@ import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { markOpeningStarted } from "../../goals/_utils/ready-opening";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
 import { startLearningEvent } from "../../stats/record-learning-event";
 import { startLessonClock } from "./lesson-clock";
 import { isOwnExplanation } from "./lesson-rows";
@@ -127,25 +128,26 @@ async function claimStart({
 export async function reopenRunClock({
   claim,
   goalId = null,
+  isPlaced = () => true,
   lessonId,
   now = new Date(),
   run,
-  studySessionId,
   userId,
 }: {
   claim: StartClaim;
   /** The goal this start is for, which it starts when the lesson is that goal's lesson 1. */
   goalId?: string | null;
+  /** Whether the run, as it is now, is where this start asked for it. */
+  isPlaced?: (run: LearningEvent) => boolean;
   lessonId: string;
   now?: Date;
   run: LearningEvent;
-  studySessionId?: string | null;
   userId: string;
 }): Promise<ReopenedRun | RefusedStart> {
   return writeLearnerChange<ReopenedRun | RefusedStart>({ userId }, async (tx) => {
     const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
 
-    if (current.endedAt || (studySessionId && getRunStudySessionId(current) !== studySessionId)) {
+    if (current.endedAt || !isPlaced(current)) {
       return unchanged({ stale: true });
     }
 
@@ -159,6 +161,45 @@ export async function reopenRunClock({
     const started = await markGoalStart({ goalId, lessonId, now, tx });
     const result = { clockId, run: current };
     return clockId || usage.recorded || started ? result : unchanged(result);
+  });
+}
+
+/**
+ * A run opened from a goal outside its study session leaves the session: the session's block keeps
+ * the time studied there and stops counting, and the run's own clock counts from here.
+ */
+async function moveRun({
+  goalId,
+  now,
+  run,
+  studySessionId,
+  tx,
+  userId,
+}: {
+  goalId: string | null;
+  now: Date;
+  run: LearningEvent;
+  studySessionId: string | null;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<LearningEvent> {
+  const content = isJsonObject(run.contentIds) ? run.contentIds : {};
+  const leaves = !studySessionId && getRunStudySessionId(run) !== null;
+
+  if (leaves) {
+    await pauseRunBlockClocks({ now, runId: run.id, tx, userId });
+  }
+
+  const { clockBlockId: _block, studySessionId: _session, ...outside } = content;
+
+  return tx.learningEvent.update({
+    data: {
+      contentIds: leaves
+        ? { ...outside, timing: { activeAt: null, elapsedMs: 0 } }
+        : { ...content, ...(studySessionId && { studySessionId }) },
+      goalId,
+    },
+    where: { id: run.id },
   });
 }
 
@@ -185,10 +226,10 @@ async function openRun({
     const reopened = await reopenRunClock({
       claim,
       goalId,
+      isPlaced,
       lessonId: lesson.id,
       now,
       run: existing,
-      studySessionId,
       userId,
     });
 
@@ -227,16 +268,7 @@ async function openRun({
     await markLockedPlanInputsChanged(tx, { planIds });
 
     if (resumable) {
-      const run = await tx.learningEvent.update({
-        data: {
-          contentIds: {
-            ...(isJsonObject(resumable.contentIds) ? resumable.contentIds : {}),
-            ...(studySessionId && { studySessionId }),
-          },
-          goalId,
-        },
-        where: { id: resumable.id },
-      });
+      const run = await moveRun({ goalId, now, run: resumable, studySessionId, tx, userId });
 
       return {
         clockId: await startLessonClock({ lessonId: lesson.id, run, tx, userId }),

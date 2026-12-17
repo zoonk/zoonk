@@ -766,6 +766,127 @@ describe(startLibraryLesson, () => {
     expect(claims).toBe(1);
   });
 
+  it("moves a lesson left open in one goal's session to the goal whose setup reopens it, and back", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    const { lesson, user } = await setupPlayableLesson();
+
+    const [inSession, fromSetup] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: user.id }),
+    ]);
+
+    const session = await studySessionFixture({ goalId: inSession.id, userId: user.id });
+
+    const [block] = await Promise.all([
+      studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id }),
+      planFixture({ goalId: inSession.id }),
+    ]);
+
+    const blockTiming = async () =>
+      readBlockPayload(
+        await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      ).timing;
+
+    await start(lesson.id);
+
+    await startStudyBlock({
+      blockId: block.id,
+      input: { timeZone: TIME_ZONE },
+      sessionId: session.id,
+    });
+
+    await start(lesson.id, session.id);
+    vi.advanceTimersByTime(60_000);
+
+    const moved = await startLibraryLesson({
+      input: { goalId: fromSetup.id, timeZone: TIME_ZONE },
+      lessonId: lesson.id,
+    });
+
+    if (moved.status !== "started" || !moved.run.clockId) {
+      throw new Error("Expected a running lesson clock");
+    }
+
+    const { clockId, runId } = moved.run;
+    vi.advanceTimersByTime(60_000);
+
+    expect(moved.run.sessionId).toBeNull();
+    await expect(blockTiming()).resolves.toMatchObject({ activeAt: null, elapsedMs: 60_000 });
+
+    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+
+    expect(run.goalId).toBe(fromSetup.id);
+    expect(run.contentIds).not.toHaveProperty("studySessionId");
+    expect(run.contentIds).not.toHaveProperty("clockBlockId");
+
+    await expect(
+      updateLessonClock({
+        input: { clockId, runId, sequence: 1, state: "paused" },
+        lessonId: lesson.id,
+      }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    const back = await start(lesson.id, session.id);
+
+    expect(back).toMatchObject({ run: { runId, sessionId: session.id }, status: "started" });
+    await expect(blockTiming()).resolves.toMatchObject({ elapsedMs: 120_000 });
+
+    await expect(
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+    ).resolves.toMatchObject({
+      contentIds: { clockBlockId: block.id, studySessionId: session.id },
+      goalId: inSession.id,
+    });
+  });
+
+  it("keeps a goal's setup start in that goal when a session start moves the lesson first", async () => {
+    const { lesson, user } = await setupPlayableLesson();
+
+    const [inSession, fromSetup] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: user.id }),
+    ]);
+
+    const session = await studySessionFixture({ goalId: inSession.id, userId: user.id });
+    await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
+
+    const fromGoal = () =>
+      startLibraryLesson({
+        input: { goalId: fromSetup.id, timeZone: TIME_ZONE },
+        lessonId: lesson.id,
+      });
+
+    const begun = await fromGoal();
+
+    // The setup start reads the run still in its goal, then waits behind the session start.
+    async function queueStarts() {
+      const held = holdLearnerLock({ userId: user.id });
+      const pid = await held.pid;
+
+      try {
+        const inA = start(lesson.id, session.id);
+        await waitForBlockedStatement(pid, LEARNER_LOCK);
+        const inB = fromGoal();
+        await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
+        return [inA, inB] as const;
+      } finally {
+        held.release();
+        await held.done;
+      }
+    }
+
+    const [inA, inB] = await Promise.all(await queueStarts());
+    const runId = begun.status === "started" ? begun.run.runId : "";
+
+    expect(inA).toMatchObject({ run: { runId, sessionId: session.id }, status: "started" });
+    expect(inB).toMatchObject({ run: { runId, sessionId: null }, status: "started" });
+
+    await expect(
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+    ).resolves.toMatchObject({ goalId: fromSetup.id });
+  });
+
   it("plays outside a session the lesson isn't part of, or someone else's", async () => {
     const { lesson, user } = await setupPlayableLesson();
     const stranger = await userFixture();
