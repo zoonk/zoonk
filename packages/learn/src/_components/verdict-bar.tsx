@@ -301,7 +301,7 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
  * The bar's heaviest line is the right answer, or with `missing` the point a part-right answer
  * left out. Only Explain can take over after three lines, and a fix always stays whole.
  * A check under "Not quite" would read as "you were right", so only the verdict has a mark.
- * A sentence the learner wrote, built or said shows where it went wrong (`VerdictBarStruck`, `VerdictBarFix`).
+ * A sentence the learner wrote, built or said shows where it went wrong (`AnswerDiffStruck`, `AnswerDiffFix`).
  */
 export function VerdictBarAnswer({
   children,
@@ -320,26 +320,6 @@ export function VerdictBarAnswer({
     >
       <FeedbackLine kind={missing ? "missing" : "rightAnswer"}>{children}</FeedbackLine>
     </p>
-  );
-}
-
-/** Inside the answer: the word the learner got wrong, struck. */
-export function VerdictBarStruck({ className, ...props }: React.ComponentProps<"del">) {
-  return (
-    <del className={cn("text-destructive-text font-medium line-through", className)} {...props} />
-  );
-}
-
-/** Inside the answer: the word that replaces it. */
-export function VerdictBarFix({ className, ...props }: React.ComponentProps<"ins">) {
-  return (
-    <ins
-      className={cn(
-        "bg-success/15 text-success-text rounded-sm box-decoration-clone px-1 no-underline",
-        className,
-      )}
-      {...props}
-    />
   );
 }
 

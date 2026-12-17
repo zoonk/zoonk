@@ -1,14 +1,13 @@
 "use client";
 
+import { AnswerDiffFix, AnswerDiffStruck } from "@zoonk/learn/_components/answer-diff-parts";
 import {
   VerdictBar,
   VerdictBarAnswer,
   VerdictBarCount,
-  VerdictBarFix,
   VerdictBarHeader,
   VerdictBarReason,
   VerdictBarSave,
-  VerdictBarStruck,
   VerdictBarVerdict,
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
@@ -50,7 +49,7 @@ export const WRITTEN_SHOTS: Readonly<Record<string, Shot>> = {
           <VerdictBarSave save="saved" />
         </VerdictBarHeader>
         <VerdictBarAnswer lang="pt">
-          Quero dois <VerdictBarStruck>pão</VerdictBarStruck> <VerdictBarFix>pães</VerdictBarFix>,
+          Quero dois <AnswerDiffStruck>pão</AnswerDiffStruck> <AnswerDiffFix>pães</AnswerDiffFix>,
           por favor.
         </VerdictBarAnswer>
         <VerdictExplainRow />
@@ -130,7 +129,7 @@ export const WRITTEN_SHOTS: Readonly<Record<string, Shot>> = {
           <VerdictBarSave save="saved" />
         </VerdictBarHeader>
         <VerdictBarAnswer lang="pt">
-          Dois <VerdictBarStruck>pão</VerdictBarStruck> <VerdictBarFix>pães</VerdictBarFix>, por
+          Dois <AnswerDiffStruck>pão</AnswerDiffStruck> <AnswerDiffFix>pães</AnswerDiffFix>, por
           favor.
         </VerdictBarAnswer>
         <VerdictBarReason>
