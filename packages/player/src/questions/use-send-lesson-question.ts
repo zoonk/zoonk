@@ -8,7 +8,11 @@ import {
 } from "@zoonk/core/lesson-questions/contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { type Dispatch, useCallback, useRef, useState } from "react";
-import { type LessonQuestionConnection, createLessonQuestionRequest } from "./lesson-question-api";
+import {
+  type LessonQuestionApiError,
+  type LessonQuestionConnection,
+  createLessonQuestionRequest,
+} from "./lesson-question-api";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { getLessonQuestionContextInput } from "./lesson-question-request";
 import { getLessonQuestionScope } from "./lesson-question-scope";
@@ -53,6 +57,35 @@ function getQuestionCreateRequest({
   };
 }
 
+async function settleCreateError({
+  context,
+  dispatch,
+  error,
+  onQuestionRejected,
+  reconcileThread,
+}: {
+  context: LessonQuestionContext;
+  dispatch: (action: LessonQuestionSessionAction["action"]) => void;
+  error: LessonQuestionApiError;
+  onQuestionRejected?: (rejected: { context: LessonQuestionContext }) => void;
+  reconcileThread: (context: LessonQuestionContext) => Promise<boolean>;
+}) {
+  if (error.kind === "conflict") {
+    const reconciled = await reconcileThread(context);
+    dispatch({ type: "questionCreateConflicted" });
+
+    if (reconciled) {
+      return;
+    }
+  }
+
+  dispatch({ reason: error, type: "questionCreateFailed" });
+
+  if (error.kind !== "unknown" && error.kind !== "conflict") {
+    onQuestionRejected?.({ context });
+  }
+}
+
 export function useSendLessonQuestion({
   connection,
   canAskQuestions,
@@ -61,6 +94,7 @@ export function useSendLessonQuestion({
   target,
   lessonStepIds,
   onMissionMoment,
+  onQuestionRejected,
   onQuestionSaved,
   reconcileThread,
   state,
@@ -73,6 +107,8 @@ export function useSendLessonQuestion({
   target: TutorTarget;
   lessonStepIds: readonly string[];
   onMissionMoment?: (moment: MissionMomentView | null) => void;
+  /** The server answered and saved nothing; a lost reply may have saved it, so it isn't one. */
+  onQuestionRejected?: (rejected: { context: LessonQuestionContext }) => void;
   onQuestionSaved?: (saved: {
     context: LessonQuestionContext;
     question: LessonQuestionResource;
@@ -144,16 +180,14 @@ export function useSendLessonQuestion({
       }
 
       if (result.status === "error") {
-        if (result.error.kind === "conflict") {
-          const reconciled = await reconcileThread(context);
-          dispatch({ type: "questionCreateConflicted" });
+        await settleCreateError({
+          context,
+          dispatch,
+          error: result.error,
+          onQuestionRejected,
+          reconcileThread,
+        });
 
-          if (reconciled) {
-            return;
-          }
-        }
-
-        dispatch({ reason: result.error, type: "questionCreateFailed" });
         return;
       }
 
@@ -174,6 +208,7 @@ export function useSendLessonQuestion({
       target,
       lessonStepIds,
       onMissionMoment,
+      onQuestionRejected,
       onQuestionSaved,
       pendingRequests,
       reconcileThread,

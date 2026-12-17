@@ -159,12 +159,12 @@ test.describe("Buddy tab", () => {
 
       await page.reload();
 
+      await expect(
+        page.getByRole("region", { name: "Conversation with Otto" }).getByText("Why does it grow?"),
+      ).toBeVisible();
+
       await expect(page.getByRole("link", { name: /What is superposition/u })).toBeVisible();
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
-
-      await menu.click();
-
-      await expect(remove).toHaveCount(0);
 
       await page.goto("/plan");
       const card = page.getByRole("region", { name: /practice/u });

@@ -185,6 +185,7 @@ export function TutorConversation({
   conversationId,
   goalId,
   onMissionMoment,
+  onQuestionRejected,
   onQuestionSaved,
   thread,
   tutor,
@@ -193,6 +194,7 @@ export function TutorConversation({
   conversationId: string;
   goalId: string;
   onMissionMoment?: (moment: MissionMomentView) => void;
+  onQuestionRejected?: (rejected: { conversationId: string }) => void;
   onQuestionSaved?: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: LessonQuestionThreadPage | null;
   tutor: LessonTutorConfig;
@@ -205,15 +207,26 @@ export function TutorConversation({
   const context = useMemo(() => ({ conversationId, kind: "plan" as const }), [conversationId]);
   const missionMoment = useConversationMissionMoment({ conversationId, onMoment: onMissionMoment });
   const onSaved = useRef(onQuestionSaved);
+  const onRejected = useRef(onQuestionRejected);
 
   useEffect(() => {
     onSaved.current = onQuestionSaved;
-  }, [onQuestionSaved]);
+    onRejected.current = onQuestionRejected;
+  }, [onQuestionRejected, onQuestionSaved]);
 
   const reportSaved = useCallback<NonNullable<LessonQuestionHost["onQuestionSaved"]>>(
     ({ context: asked, question }) => {
       if (asked.kind === "plan") {
         onSaved.current?.({ conversationId: asked.conversationId, question });
+      }
+    },
+    [],
+  );
+
+  const reportRejected = useCallback<NonNullable<LessonQuestionHost["onQuestionRejected"]>>(
+    ({ context: asked }) => {
+      if (asked.kind === "plan") {
+        onRejected.current?.({ conversationId: asked.conversationId });
       }
     },
     [],
@@ -226,11 +239,12 @@ export function TutorConversation({
       initialThread: thread,
       lessonStepIds: [],
       onMissionMoment: missionMoment.receive,
+      onQuestionRejected: reportRejected,
       onQuestionSaved: reportSaved,
       page: true,
       preload: false,
     }),
-    [context, missionMoment.receive, reportSaved, thread, tutor.canAsk],
+    [context, missionMoment.receive, reportRejected, reportSaved, thread, tutor.canAsk],
   );
 
   return (

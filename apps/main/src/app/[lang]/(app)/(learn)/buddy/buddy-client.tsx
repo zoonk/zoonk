@@ -41,6 +41,7 @@ function BuddyConversation({
   canAsk,
   conversationId,
   goalId,
+  onQuestionRejected,
   onQuestionSaved,
   onConversationState,
   thread,
@@ -49,6 +50,7 @@ function BuddyConversation({
   conversationId: string;
   goalId: string;
   onConversationState: (value: ConversationState) => void;
+  onQuestionRejected: (rejected: { conversationId: string }) => void;
   onQuestionSaved: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: ThreadPage;
 }) {
@@ -67,6 +69,7 @@ function BuddyConversation({
       goalId={goalId}
       onConversationState={onConversationState}
       onMissionMoment={() => router.refresh()}
+      onQuestionRejected={onQuestionRejected}
       onQuestionSaved={onQuestionSaved}
       thread={thread}
       tutor={tutor}
@@ -100,12 +103,13 @@ export function BuddyClient({
 
   const [conversation, setConversation] = useState<ConversationState>();
 
-  const { list, noteConversation, open, questionSaved, remove } = useBuddyConversations({
-    goalId,
-    isOfAnotherGoal: pages.isOfAnotherGoal,
-    read: conversations,
-    readAt,
-  });
+  const { list, noteConversation, open, questionRejected, questionSaved, remove } =
+    useBuddyConversations({
+      goalId,
+      isOfAnotherGoal: pages.isOfAnotherGoal,
+      read: conversations,
+      readAt,
+    });
 
   const reportConversation = useCallback(
     (state: ConversationState) => {
@@ -151,6 +155,7 @@ export function BuddyClient({
         conversationId={open.id}
         goalId={goalId}
         onConversationState={reportConversation}
+        onQuestionRejected={questionRejected}
         onQuestionSaved={questionSaved}
         thread={open.blank ? NOTHING_ASKED : pages.readOf(open.id)}
       />

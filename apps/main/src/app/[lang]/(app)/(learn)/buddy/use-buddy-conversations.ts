@@ -118,13 +118,11 @@ function useNamedConversation({
   return misplaced ? null : address;
 }
 
-type ConversationState = { asking: boolean; id: string; populated: boolean };
-
 /**
  * A blank one's id is retired the moment its first question is sent, and the page that sent it
  * keeps showing it until the learner goes elsewhere, however late its save and the router's take on
- * its address come. While that first question is on its way it's the newest one, and if it fails
- * without saving it becomes the blank one again, so a new conversation finds the question to retry. Ids are made outside the updates, so an update React
+ * its address come. While that first question is on its way it's the newest one, and if the server
+ * saves nothing it becomes the blank one again, so a new conversation finds the question to retry. Ids are made outside the updates, so an update React
  * applies again keeps them.
  */
 function useBlankConversation() {
@@ -147,21 +145,24 @@ function useBlankConversation() {
     };
   }, []);
 
-  const noteConversation = useCallback(({ asking, id, populated }: ConversationState) => {
+  const noteConversation = useCallback(({ asking, id }: { asking: boolean; id: string }) => {
     const next = crypto.randomUUID();
 
-    setState((current) => {
-      if (asking && current.blankId === id) {
-        return { blankId: next, created: new Set(current.created).add(id), pending: id, sent: id };
-      }
-
-      if (!asking && !populated && current.pending === id) {
-        return { ...current, blankId: id, pending: null };
-      }
-
-      return current;
-    });
+    if (asking) {
+      setState((current) =>
+        current.blankId === id
+          ? { blankId: next, created: new Set(current.created).add(id), pending: id, sent: id }
+          : current,
+      );
+    }
   }, []);
+
+  const questionRejected = ({ conversationId }: { conversationId: string }) =>
+    setState((current) =>
+      current.pending === conversationId
+        ? { ...current, blankId: conversationId, pending: null }
+        : current,
+    );
 
   const noteSaved = (id: string) =>
     setState((current) => (current.pending === id ? { ...current, pending: null } : current));
@@ -178,7 +179,7 @@ function useBlankConversation() {
     setState((current) => ({ ...current, blankId: next }));
   };
 
-  return { ...state, forget, noteConversation, noteSaved, startAnother };
+  return { ...state, forget, noteConversation, noteSaved, questionRejected, startAnother };
 }
 
 function newestAsked({ asked, readAt }: { asked: readonly BuddyConversation[]; readAt: number }) {
@@ -224,8 +225,17 @@ export function useBuddyConversations({
   const pathname = usePathname();
   const router = useRouter();
 
-  const { blankId, created, forget, noteConversation, noteSaved, pending, sent, startAnother } =
-    useBlankConversation();
+  const {
+    blankId,
+    created,
+    forget,
+    noteConversation,
+    noteSaved,
+    pending,
+    questionRejected,
+    sent,
+    startAnother,
+  } = useBlankConversation();
 
   const [older, setOlder] = useState<OlderConversations | null>(null);
   const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
@@ -280,7 +290,7 @@ export function useBuddyConversations({
   };
 
   if (!read) {
-    return { list: null, noteConversation, open, questionSaved };
+    return { list: null, noteConversation, open, questionRejected, questionSaved };
   }
 
   const remove = async () => {
@@ -353,5 +363,5 @@ export function useBuddyConversations({
     openId: open.blank && !conversations.some(({ id }) => id === open.id) ? null : open.id,
   };
 
-  return { list, noteConversation, open, questionSaved, remove };
+  return { list, noteConversation, open, questionRejected, questionSaved, remove };
 }
