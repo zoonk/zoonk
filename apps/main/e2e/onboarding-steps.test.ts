@@ -42,6 +42,17 @@ async function createGoalBeingMapped({
   });
 }
 
+test("logging in from a link to tailor a plan comes back to tailoring it", async ({ page }) => {
+  const setup = `/start/${randomUUID()}?tailor=true`;
+
+  await page.goto(setup);
+
+  const login = page.getByRole("main").getByRole("link", { exact: true, name: "Log in" });
+  const href = new URL((await login.getAttribute("href")) ?? "", page.url());
+
+  expect(href.searchParams.get("next")).toBe(setup);
+});
+
 test.describe("Refreshing mid-onboarding", () => {
   test("comes back to the same question, and Start over sets the goal aside", async ({
     noProgressUser,
