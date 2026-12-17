@@ -168,7 +168,7 @@ describe("what closes a language unit", () => {
 
       expect(next).toMatchObject({
         block: { title: "At the café" },
-        nextKey: expect.stringMatching(plus ? /^checkpoint:/ : /^practice:/),
+        nextKey: expect.stringMatching(plus ? /^checkpoint:/u : /^practice:/u),
       });
 
       expect(next.block.stops.at(-1)).toMatchObject({
