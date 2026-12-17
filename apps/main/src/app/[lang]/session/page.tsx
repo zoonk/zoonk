@@ -29,12 +29,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import {
-  type GoalNextStudy,
-  canStartStop,
-  findSetStop,
-  getNextStops,
-} from "@zoonk/learn/session/set-stops";
+import { type GoalNextStudy, findSetStop, getNextStops } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -133,8 +128,10 @@ async function NextView({
   const stopKey = readSessionStopParam(search[SESSION_STOP_PARAM]);
 
   const stop =
-    findSetStop(next, (row) => row.key === stopKey && canStartStop(row)) ??
-    findSetStop(next, ({ key }) => key === next.nextKey);
+    findSetStop(
+      next,
+      ({ key, status }) => key === stopKey && (status === "active" || status === "todo"),
+    ) ?? findSetStop(next, ({ key }) => key === next.nextKey);
 
   if (!stop) {
     return leaveToToday();
