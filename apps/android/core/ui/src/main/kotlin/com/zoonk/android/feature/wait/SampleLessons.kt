@@ -8,7 +8,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -75,8 +76,8 @@ fun SampleLessonRows(
     playing: String? = null,
     enabled: Boolean = true,
 ) {
-    val title = stringResource(R.string.wait_try_lesson)
-    Column(modifier.semantics { contentDescription = title }) {
+    // A list under its heading, as main's rows are: TalkBack says how many rows, and the heading names them once.
+    Column(modifier.semantics { collectionInfo = CollectionInfo(rowCount = lessons.size, columnCount = 1) }) {
         lessons.forEach { item ->
             ListRow(
                 headline = { Text(item.course.title) },
