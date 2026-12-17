@@ -34,7 +34,7 @@ function check(passed: boolean) {
       passed,
       problems: passed ? [] : ["words that aren't in the map's text: 'Magam'"],
       transcript: [],
-      unknown: [],
+      unknown: passed ? [] : ["magam"],
     },
     provenance: imageProvenance,
   };
@@ -61,6 +61,45 @@ async function topicRequest(title: string) {
   });
 }
 
+const drawnPicture = {
+  data: { image: TEST_IMAGE, mediaType: "image/webp" },
+  prompt: "",
+  provenance: imageProvenance,
+};
+
+const slip = { ...check(false), data: { ...check(false).data, passed: true } };
+
+/** A topic's map, written and waiting for its drawing run. */
+async function drawnTopicMap(title: string) {
+  const request = await topicRequest(title);
+
+  await mindMapRequestWorkflow({ learnerMapId: request.id });
+  return prisma.mindMap.findFirstOrThrow({ where: { title } });
+}
+
+/** Answers each check in turn and records the picture the map held while it ran. */
+function answerChecks(
+  mindMapId: string,
+  answers: (Error | Awaited<ReturnType<typeof checkMindMapImage>>)[],
+): (string | null)[] {
+  const shown: (string | null)[] = [];
+
+  vi.mocked(checkMindMapImage).mockImplementation(async () => {
+    const row = await prisma.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
+    const answer = answers[shown.length];
+
+    shown.push(row.imageUrl);
+
+    if (!answer || answer instanceof Error) {
+      throw answer ?? new Error("Unexpected check");
+    }
+
+    return answer;
+  });
+
+  return shown;
+}
+
 function drawingStarts() {
   return getStartMock().mock.calls.filter(([workflow]) => workflow === standaloneMindMapWorkflow);
 }
@@ -77,12 +116,7 @@ describe(mindMapRequestWorkflow, () => {
       userPrompt: "",
     });
 
-    vi.mocked(generateMindMapImage).mockResolvedValue({
-      data: { image: TEST_IMAGE, mediaType: "image/webp" },
-      prompt: "",
-      provenance: imageProvenance,
-    });
-
+    vi.mocked(generateMindMapImage).mockResolvedValue(drawnPicture);
     vi.mocked(checkMindMapImage).mockResolvedValue(check(true));
 
     vi.stubGlobal(
@@ -138,6 +172,63 @@ describe(mindMapRequestWorkflow, () => {
       { mindMapId: map.id, origin: "made", status: "linked" },
       { mindMapId: map.id, origin: "reused", status: "linked" },
     ]);
+  });
+
+  it("replaces a picture that has one wrong word with a redraw that has none", async () => {
+    const map = await drawnTopicMap(`Glaciers ${randomUUID().slice(0, 8)}`);
+    const shown = answerChecks(map.id, [slip, check(true)]);
+
+    await standaloneMindMapWorkflow({ mindMapId: map.id });
+
+    expect(vi.mocked(generateMindMapImage).mock.calls[1]?.[0]).toMatchObject({
+      corrections: slip.data.problems,
+    });
+
+    const drawn = await prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } });
+
+    expect(shown[1]).toBe(shown[0]);
+    expect(drawn.imageUrl).not.toBe(shown[0]);
+    expect(drawn).toMatchObject({ imageCheckedAt: expect.any(Date), status: "completed" });
+  });
+
+  it.each([
+    { name: "has as many wrong words", second: slip },
+    { name: "fails its check", second: check(false) },
+    { name: "can't be checked", second: new Error("check failed") },
+  ])("keeps a picture that passed when its redraw $name", async ({ second }) => {
+    const map = await drawnTopicMap(`Tides ${randomUUID().slice(0, 8)}`);
+    const shown = answerChecks(map.id, [slip, second]);
+
+    await standaloneMindMapWorkflow({ mindMapId: map.id });
+
+    expect(generateMindMapImage).toHaveBeenCalledTimes(2);
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: expect.any(Date),
+      imageUrl: shown[0],
+      status: "completed",
+    });
+  });
+
+  it("keeps a picture that passed when its redraw can't be drawn", async () => {
+    const map = await drawnTopicMap(`Dunes ${randomUUID().slice(0, 8)}`);
+    const shown = answerChecks(map.id, [slip]);
+
+    vi.mocked(generateMindMapImage)
+      .mockResolvedValueOnce(drawnPicture)
+      .mockRejectedValueOnce(new Error("draw failed"));
+
+    await standaloneMindMapWorkflow({ mindMapId: map.id });
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: expect.any(Date),
+      imageUrl: shown[0],
+      status: "completed",
+    });
   });
 
   it("keeps the outline and drops a picture whose words fail their check twice", async () => {

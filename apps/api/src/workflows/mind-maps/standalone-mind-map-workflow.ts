@@ -1,3 +1,5 @@
+import { type MindMapImageCheck } from "@zoonk/core/mind-maps/standalone-map-generation";
+import { safeAsync } from "@zoonk/utils/error";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import {
@@ -6,7 +8,9 @@ import {
   drawStandaloneMindMapStep,
   failStandaloneMindMapStep,
   finishStandaloneMindMapStep,
+  redrawStandaloneMindMapStep,
   removeStandaloneMindMapImageStep,
+  showStandaloneMindMapCandidateStep,
   writeStandaloneMindMapStructureStep,
 } from "./steps/standalone-mind-map-steps";
 
@@ -19,20 +23,55 @@ export type StandaloneMindMapInput = {
 
 type DrawRun = Parameters<typeof checkStandaloneMindMapStep>[0];
 
-/** One corrective redraw, then the outline alone: a picture is shown only once its words passed. */
+/** The map keeps its picture unless the redraw passes its check with fewer mistakes. */
+async function redrawMap({
+  first,
+  run,
+}: {
+  first: MindMapImageCheck;
+  run: DrawRun;
+}): Promise<boolean> {
+  const candidate = await redrawStandaloneMindMapStep({ ...run, corrections: first.problems });
+
+  if (!candidate) {
+    return false;
+  }
+
+  const second = await checkStandaloneMindMapStep({ ...run, candidate });
+
+  if (!second.passed || (first.passed && second.mistakes >= first.mistakes)) {
+    return false;
+  }
+
+  await showStandaloneMindMapCandidateStep({
+    candidate,
+    mindMapId: run.mindMapId,
+    runId: run.analytics.runId,
+  });
+
+  return true;
+}
+
+/**
+ * One corrective redraw for any wrong or missing word. A picture that passed is never lost to it:
+ * a redraw that fails, or can't be drawn or checked, leaves it in place. Only a picture with a
+ * serious problem is dropped for the outline alone.
+ */
 async function checkDrawnMap(run: DrawRun): Promise<void> {
   const first = await checkStandaloneMindMapStep(run);
 
-  if (first.passed) {
+  if (first.problems.length === 0 || !first.imageUrl) {
     return;
   }
 
-  await drawStandaloneMindMapStep({ ...run, corrections: first.problems });
-  const second = await checkStandaloneMindMapStep(run);
+  if (first.passed) {
+    await safeAsync(() => redrawMap({ first, run }));
+    return;
+  }
 
-  if (!second.passed && second.imageUrl) {
+  if (!(await redrawMap({ first, run }))) {
     await removeStandaloneMindMapImageStep({
-      imageUrl: second.imageUrl,
+      imageUrl: first.imageUrl,
       mindMapId: run.mindMapId,
       runId: run.analytics.runId,
     });
