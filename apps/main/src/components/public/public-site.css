@@ -763,15 +763,9 @@
     color: var(--st-ink);
   }
 
-  /* The first sentence gets its own line at laptop width, as a block: after a forced break Chromium balances no line. */
+  /* The first sentence gets its own line at laptop width, as a block: Chromium balances no line of a paragraph with a forced break. */
   & b:first-child {
     display: block;
-  }
-
-  /* Chromium stops balancing past six lines. The last two words move to a new line together and part only where a line can't hold both. */
-  & b:last-child .st-statement-end {
-    display: inline-block;
-    max-width: 100%;
   }
 
   @media (width < 64rem) {
@@ -1497,12 +1491,6 @@
   font-size: 18px;
   line-height: 24px;
   letter-spacing: -0.015em;
-  text-wrap: balance;
-
-  /* Japanese breaks by phrase, and balanced lines split the label's. */
-  &:lang(ja) {
-    text-wrap: pretty;
-  }
 
   & span {
     font-weight: 600;

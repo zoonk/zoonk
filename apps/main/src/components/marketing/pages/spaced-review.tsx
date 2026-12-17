@@ -2,8 +2,9 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate, ink } from "../site-pieces";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
@@ -106,7 +107,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
         "The Spaced review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>Most of what you learn this week is gone by next month.</b> Not because you didn’t learn it, but because nothing brought it back. <b>We bring it back.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Spaced review: remember what you learn | Zoonk"),
   };

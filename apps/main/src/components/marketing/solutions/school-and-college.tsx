@@ -3,8 +3,8 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
 import { getFreeQuestion } from "../pages/shared-questions";
-import { Plate, Scene, ink } from "../site-pieces";
-import { type SolutionContent } from "../solution-page";
+import { Plate, Scene } from "../site-pieces";
+import { type SolutionContent, ink } from "../solution-page";
 
 /** Will it follow my class, will it fit around it, will I be ready for the test, and my essays. */
 export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {

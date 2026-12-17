@@ -51,10 +51,10 @@ function lineEndLeads(context: Context): AlignmentFinding[] {
 const BALANCED_LAST_LINE = 0.5;
 
 /**
- * A wrapped title, facts line, button label or statement (a paragraph in display type) never
- * leaves one word alone on a short last line, unless the word is too wide to share a line with the
- * one before it, where no wrap could do better. A last line at least half as wide as the widest is
- * a balanced wrap (`text-balance`), not a lone word.
+ * A wrapped title, facts line or button label never leaves one word alone on a short last line,
+ * unless the word is too wide to share a line with the one before it, where no wrap could do
+ * better. A last line at least half as wide as the widest is a balanced wrap (`text-balance`), not
+ * a lone word.
  */
 function loneWordLeads(context: Context): AlignmentFinding[] {
   return texts(context).flatMap((text) => {

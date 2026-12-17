@@ -4,8 +4,8 @@ import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
-import { Plate, Scene, Stem, ToolDoor, ink } from "../site-pieces";
-import { type SolutionContent } from "../solution-page";
+import { Plate, Scene, Stem, ToolDoor } from "../site-pieces";
+import { type SolutionContent, ink } from "../solution-page";
 
 /** The three questions a visitor asks first, the first one open. */
 async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {

@@ -4,9 +4,10 @@ import { getExtracted } from "next-intl/server";
 import { Cell } from "../feature-cells";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { getFeatureNames, getToolNames } from "../marketing-names";
-import { Plate, Said, ink } from "../site-pieces";
+import { Plate, Said } from "../site-pieces";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 /** See also: the plan, the tutor and the mistakes, each with a real screen. */
@@ -165,7 +166,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         "The Ask a question page's statement: the pain, then what a short lesson does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>A search gives you ten tabs and a long video.</b> You wanted one thing explained, and you wanted to be sure you got it. <b>A short lesson does both.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Ask a question, get a short lesson that explains it | Zoonk"),
     tool: <AskHero />,

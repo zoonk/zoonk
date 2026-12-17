@@ -6,9 +6,10 @@ import { getExtracted } from "next-intl/server";
 import { ExampleTabs } from "../example-tabs";
 import { FEATURE_FORM_ID, type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Stage, stagePicture } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { getFeatureNames, getSolutionNames } from "../marketing-names";
-import { Plate, Said, ink } from "../site-pieces";
+import { Plate, Said } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 const EXAMPLES = [
@@ -143,7 +144,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
         "The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>A big goal doesn’t tell you where to start.</b> Each day you’d have to work out what comes next and what to go over again. <b>Your plan does.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),
   };

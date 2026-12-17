@@ -2,8 +2,9 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate, ink } from "../site-pieces";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
@@ -84,7 +85,7 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
         "The Study reminders page's statement: the pain, then what a reminder does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>The day fills up, and studying slips away.</b> It isn’t that you stopped wanting to learn. <b>A reminder at your time brings you back.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Study reminders: an email at the time you pick | Zoonk"),
   };

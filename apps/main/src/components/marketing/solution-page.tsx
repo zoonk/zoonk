@@ -71,6 +71,9 @@ const NUMBERS = ["01", "02", "03", "04"] as const;
 /** A headline's sentence that starts its own line on a laptop. */
 export const line = (chunks: ReactNode) => <span className="st-line">{chunks}</span>;
 
+/** A statement's ink sentences; the rest of it is faint. */
+export const ink = (chunks: ReactNode) => <b>{chunks}</b>;
+
 export async function getSolutionMetadata({
   content,
   slug,

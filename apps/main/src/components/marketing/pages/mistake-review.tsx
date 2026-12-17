@@ -2,8 +2,9 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate, ink } from "../site-pieces";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
@@ -107,7 +108,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         "The Mistake review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>A wrong answer shows you exactly what to learn next.</b> Most of the time you see the right one and move on. <b>We bring it back until you get it.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Mistake review: wrong answers come back until fixed | Zoonk"),
   };

@@ -6,7 +6,7 @@ import { em } from "@/components/marketing/index-hero";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { getSolutionNames } from "@/components/marketing/marketing-names";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
-import { Statement, ink } from "@/components/marketing/site-pieces";
+import { Statement } from "@/components/marketing/site-pieces";
 import { GoalForm } from "@/components/public/goal-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
@@ -26,6 +26,7 @@ import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
+import { type ReactNode } from "react";
 import "@/components/public/public-site.css";
 
 export const ensureStatic = "navigation";
@@ -34,6 +35,8 @@ const TITLE_ID = "home-title";
 const FORM_ID = "goal";
 const NOTE_ID = "goal-note";
 
+/** The statement's ink sentences; the rest of it is faint. */
+const ink = (chunks: ReactNode) => <b>{chunks}</b>;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   const language = await lang();

@@ -3,8 +3,8 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
 import { getFreeQuestion } from "../pages/shared-questions";
-import { Plate, Said, Scene, Stem, ink } from "../site-pieces";
-import { type SolutionContent } from "../solution-page";
+import { Plate, Said, Scene, Stem } from "../site-pieces";
+import { type SolutionContent, ink } from "../solution-page";
 
 /** Where do I start, does it fit a business like mine, can I ask about mine, and can I use what I have. */
 export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {

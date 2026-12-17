@@ -2,8 +2,9 @@ import { getExtracted } from "next-intl/server";
 import { ExampleTabs } from "../example-tabs";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate, ink } from "../site-pieces";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 /** The tutor at work under the box: the question the learner is on, and its answer about it. */
@@ -184,7 +185,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
         "The Personal tutor page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>Getting stuck is where most people stop.</b> A textbook can’t tell which line lost you, and at 11 pm there’s nobody to ask. <b>Now there is.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Personal tutor: ask about the exercise you’re on | Zoonk"),
   };

@@ -2,8 +2,9 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
-import { Plate, ink } from "../site-pieces";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
@@ -116,7 +117,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         "The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>A grade doesn’t tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Writing feedback by your exam’s own criteria | Zoonk"),
   };

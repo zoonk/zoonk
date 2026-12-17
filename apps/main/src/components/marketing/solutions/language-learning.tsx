@@ -5,8 +5,8 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
 import { getFreeQuestion } from "../pages/shared-questions";
-import { Plate, Said, Scene, Stem, ink } from "../site-pieces";
-import { type SolutionContent } from "../solution-page";
+import { Plate, Said, Scene, Stem } from "../site-pieces";
+import { type SolutionContent, ink } from "../solution-page";
 
 /** The three questions a visitor asks first, the first one open. */
 async function getLanguageLearningQuestions(): Promise<SolutionContent["questions"]> {

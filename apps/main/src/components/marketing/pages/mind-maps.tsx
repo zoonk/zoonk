@@ -12,9 +12,10 @@ import { ExampleTabs } from "../example-tabs";
 import { Cell } from "../feature-cells";
 import { type FeaturePageContent } from "../feature-page";
 import { type MarginNote, Stage } from "../feature-stage";
+import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { getFeatureNames, getToolNames } from "../marketing-names";
-import { MapPicture, Plate, Said, Scene, Stem, ink } from "../site-pieces";
+import { MapPicture, Plate, Said, Scene, Stem } from "../site-pieces";
 
 const MAP_UNITS = 1024;
 
@@ -196,7 +197,7 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
         "The Mind map maker page's statement: the pain, then what a map does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
         "<b>Notes run for pages.</b> The night before a test, you need the whole topic in one look. <b>A map gives you that.</b>",
-      values: { b: ink },
+      values: { b },
     }),
     title: t("Mind map maker, from any topic or your notes | Zoonk"),
     tool: <MapMakerHero />,
