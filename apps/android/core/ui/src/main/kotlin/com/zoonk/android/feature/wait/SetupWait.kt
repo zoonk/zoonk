@@ -145,6 +145,9 @@ private val WaitNotice?.kind: GenerationKind
 
 private fun GenerationKind.seconds(run: GenerationRun): Int = progress(run).phases.sumOf { it.phase.seconds }
 
+/** The documents' own reading, after the plan they're fitted into: what the notice's wait times itself by. */
+private val GenerationKind.readingSeconds: Int get() = phases.last().seconds
+
 /**
  * Main's `SetupStrip`: one line for what the setup waits on. Lesson 1 ready is a way in ([onStartLesson]), guarded as
  * the strip changes by itself; [arrives] lands its mark once.
@@ -167,7 +170,7 @@ fun SetupStrip(
             val share = rememberGenerationProgress(kind, READING_RUN)
             WaitStrip(
                 noticeTitle(notice),
-                minutesLeft(kind.seconds(READING_RUN), share),
+                rememberMinutesLeft(kind.seconds(READING_RUN), share, since = null, runsFor = kind.readingSeconds),
                 share,
                 steps = { GenerationWait(kind, READING_RUN, onRetry = null, share = share) },
                 modifier = modifier,
@@ -177,7 +180,8 @@ fun SetupStrip(
 
         wait is SetupWait.Lesson -> {
             val seconds = lessonOneSeconds(goalKind)
-            val share = rememberEstimateShare(seconds, run.startedAt())
+            val since = run.startedAt()
+            val share = rememberEstimateShare(seconds, since)
             val label =
                 when (wait.phase) {
                     SetupWait.LessonPhase.Notice -> noticeTitle(notice)
@@ -186,7 +190,7 @@ fun SetupStrip(
                 }
             WaitStrip(
                 label,
-                minutesLeft(seconds, share),
+                rememberMinutesLeft(seconds, share, since),
                 share,
                 steps = { GenerationWait(GenerationKind.Curriculum, run, onRetry = null) },
                 modifier = modifier,
@@ -209,7 +213,7 @@ fun SetupStrip(
             val share = rememberGenerationProgress(GenerationKind.Curriculum, run)
             WaitStrip(
                 stringResource(R.string.onboarding_reveal_building_title),
-                minutesLeft(GenerationKind.Curriculum.seconds(run), share),
+                rememberMinutesLeft(GenerationKind.Curriculum.seconds(run), share, run.startedAt()),
                 share,
                 steps = { GenerationWait(GenerationKind.Curriculum, run, onRetry = null, share = share) },
                 modifier = modifier,

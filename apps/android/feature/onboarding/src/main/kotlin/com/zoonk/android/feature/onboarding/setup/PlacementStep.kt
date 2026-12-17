@@ -60,9 +60,10 @@ import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.WaitLessons
 import com.zoonk.android.feature.wait.WaitStrip
-import com.zoonk.android.feature.wait.minutesLeft
 import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberMinutesLeft
 import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.startedAt
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -140,7 +141,7 @@ internal fun ColumnScope.PlacementWaiting(
                 else -> {
                     WaitStrip(
                         title,
-                        minutesLeft(kind.estimateSeconds(run), share),
+                        rememberMinutesLeft(kind.estimateSeconds(run), share, run.startedAt()),
                         share,
                         { GenerationWait(kind, run, null, share = share) },
                     )

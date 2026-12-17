@@ -58,18 +58,40 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
 /** Past this the estimate is nearly spent, and a minute more would be a promise. */
 private const val LAST_SECONDS = 15
 
-/** Main's `getMinutesLeft`: what's left of a wait that usually takes [seconds]; null once the estimate runs out. */
-fun minutesLeft(
+private fun minutesLeft(
     seconds: Int,
     share: Float,
 ): Int? {
     val left = seconds * (1 - share.coerceIn(0f, 1f))
     return if (left < LAST_SECONDS) null else ceil(left / 60).toInt()
+}
+
+/**
+ * Main's `useMinutesLeft`: what's left of a wait that usually takes [seconds], read from its ring's [share]. The ring
+ * only eases toward its end, so once the estimate has run out by the clock, [runsFor] seconds from [since] (the run's
+ * start, or the screen's opening when there is none), no time is shown.
+ */
+@Composable
+fun rememberMinutesLeft(
+    seconds: Int,
+    share: Float,
+    since: Long?,
+    runsFor: Int = seconds,
+): Int? {
+    val opened = rememberSaveable { System.currentTimeMillis() }
+    val endsAt = (since ?: opened) + runsFor * 1000L
+    var ranOut by remember(endsAt) { mutableStateOf(System.currentTimeMillis() >= endsAt) }
+    LaunchedEffect(endsAt) {
+        delay(endsAt - System.currentTimeMillis())
+        ranOut = true
+    }
+    return if (ranOut) null else minutesLeft(seconds, share)
 }
 
 /** Main's `WaitPanel`: the strip's surface, with anything the strip offers ([TryLessonRow]) under its line. */
