@@ -64,16 +64,7 @@ async function setup() {
   await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
   const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id });
 
-  return {
-    blueprint,
-    input: {
-      count: 1,
-      goalId: goal.id,
-      taskKey: "policy",
-      unit: "answer" as const,
-      userId: user.id,
-    },
-  };
+  return { blueprint, input: { count: 1, goalId: goal.id, taskKey: "policy", userId: user.id } };
 }
 
 type Input = Parameters<typeof ensureWritingPrompts>[0];
@@ -182,50 +173,6 @@ describe(writingPromptWorkflow, () => {
     }
   });
 
-  it("returns the drill unit while its prompt is being written", async () => {
-    const {
-      input: { goalId, userId },
-    } = await setup();
-
-    const session = await studySessionFixture({ goalId, userId });
-
-    const block = await studySessionBlockFixture({
-      kind: "produce",
-      payload: {
-        skillIds: [crypto.randomUUID()],
-        writing: { admissionId: null, draft: null, taskKey: "policy", unit: "drill" },
-      },
-      sessionId: session.id,
-    });
-
-    mockSession(userId);
-    const runId = "writing-drill";
-    getStartMock().mockResolvedValueOnce({ runId } as never);
-
-    const response = await startWriting(
-      new Request(`http://localhost/v1/essays/${block.id}/starts`, {
-        body: "{}",
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      }),
-      { params: Promise.resolve({ blockId: block.id }) },
-    );
-
-    expect(response.status).toBe(202);
-    expect(response.headers.get("Location")).toBe(`/v1/generations/${runId}`);
-
-    await expect(response.json()).resolves.toStrictEqual({
-      runId,
-      status: "writing",
-      unit: "drill",
-    });
-
-    const workflow = getStartMock().mock.calls[0]?.[0];
-
-    expect(typeof workflow === "function" && workflow.name).toBe("writingDrillWorkflow");
-    expect(writeWritingPrompt).not.toHaveBeenCalled();
-  });
-
   it("returns a conflict without generating for an open block whose task was removed", async () => {
     const {
       input: { goalId, userId },
@@ -235,7 +182,7 @@ describe(writingPromptWorkflow, () => {
 
     const block = await studySessionBlockFixture({
       kind: "produce",
-      payload: { writing: { admissionId: null, draft: null, taskKey: "removed", unit: "answer" } },
+      payload: { writing: { admissionId: null, draft: null, taskKey: "removed" } },
       sessionId: session.id,
     });
 
@@ -251,10 +198,6 @@ describe(writingPromptWorkflow, () => {
     );
 
     expect(response.status).toBe(409);
-
-    await expect(response.json()).resolves.toMatchObject({
-      error: { details: { unit: "answer" } },
-    });
 
     expect(getStartMock()).not.toHaveBeenCalled();
     expect(writeWritingPrompt).not.toHaveBeenCalled();
@@ -407,23 +350,15 @@ describe(writingPromptWorkflow, () => {
         settings: { examChoices: option ? [{ group: "Specialty", subjects: [option] }] : [] },
       });
 
-      return {
-        count: 1,
-        goalId: goal.id,
-        taskKey: "case",
-        unit: "answer" as const,
-        userId: user.id,
-      };
+      return { count: 1, goalId: goal.id, taskKey: "case", userId: user.id };
     };
 
     const audit = await learner("Audit");
 
-    const [auditRun, systemRun, otherAuditRun, drillRun, otherDrillRun] = await Promise.all([
+    const [auditRun, systemRun, otherAuditRun] = await Promise.all([
       writingRun(audit),
       learner("Systems").then(writingRun),
       learner("Audit").then(writingRun),
-      writingRun({ ...audit, skillId: crypto.randomUUID(), unit: "drill" }),
-      writingRun({ ...audit, skillId: crypto.randomUUID(), unit: "drill" }),
     ]);
 
     await expect(ensureWritingPrompts(await learner(null))).resolves.toStrictEqual({
@@ -434,10 +369,7 @@ describe(writingPromptWorkflow, () => {
 
     expect(otherAuditRun.poolToken).toBe(auditRun.poolToken);
 
-    expect(
-      new Set([auditRun, systemRun, drillRun, otherDrillRun].map(({ poolToken }) => poolToken))
-        .size,
-    ).toBe(4);
+    expect(systemRun.poolToken).not.toBe(auditRun.poolToken);
   });
 
   it("replays the committed guest reservation after the workflow missed its acknowledgment", async () => {

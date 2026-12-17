@@ -13349,12 +13349,6 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "文字数が{count}字超過しています。保存して採点するには、短くしてください。"
 
-#. A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.
-#: src/writing/writing-header.ts
-msgctxt "k2IfPK"
-msgid "Short writing exercise"
-msgstr "短い記述練習"
-
 #. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
 #: src/writing/writing-header.ts
 msgctxt "Ys6nu8"
@@ -13374,7 +13368,6 @@ msgid "Write the question"
 msgstr "問題を書く"
 
 #: src/writing/writing-header.ts
-#: src/writing/writing-start.tsx
 msgctxt "Jo0iJd"
 msgid "Writing practice"
 msgstr "文章を書く練習"
@@ -13588,21 +13581,6 @@ msgid "This question is no longer on your exam"
 msgstr "この問題は、もう試験に出ません"
 
 #: src/writing/writing-start.tsx
-msgctxt "9ScfUD"
-msgid "A short exercise on what you just learned. It opens here when it’s ready."
-msgstr "今学んだ内容の短い練習問題です。準備ができると、ここに表示されます。"
-
-#: src/writing/writing-start.tsx
-msgctxt "P2iN4r"
-msgid "We couldn’t write your exercise"
-msgstr "練習問題を作成できませんでした"
-
-#: src/writing/writing-start.tsx
-msgctxt "CzL4pW"
-msgid "Writing your exercise…"
-msgstr "練習問題を作成しています…"
-
-#: src/writing/writing-start.tsx
 msgctxt "B2rCCp"
 msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "試験に出る問題に似た新しい問題です。準備ができると、ここに表示されます。"
@@ -13616,11 +13594,6 @@ msgstr "問題を作成できませんでした"
 msgctxt "xj8ORz"
 msgid "Writing your question…"
 msgstr "問題を作成しています…"
-
-#: src/writing/writing-start.tsx
-msgctxt "lECQ5R"
-msgid "With one, we write your exercise and grade what you write."
-msgstr "利用すると、練習問題を作成し、書いた内容を採点します。"
 
 #: src/writing/writing-start.tsx
 msgctxt "KyaG5d"

@@ -202,6 +202,8 @@
 }
 
 .st-nav-word {
+  @apply hit-area;
+  position: relative;
   display: inline-flex;
   align-items: center;
   margin-inline: -4px;
@@ -325,10 +327,6 @@
 }
 
 /* An open panel hangs from its word by the tree's hairline, from under the word to the panel. */
-.st-nav-word {
-  position: relative;
-}
-
 .st-nav-word:has(+ :popover-open)::after {
   content: "";
   position: absolute;
@@ -918,6 +916,35 @@
 }
 
 /*
+ * On Pricing a reader with a session has already started, so "Subscribe" is their filled action
+ * and the goal box's button is outlined. The session hint is set before the first paint.
+ */
+.st-pricing:where([data-signed-in] *) .st-bar-go {
+  --button-variant: outline;
+  border-color: color-mix(in oklch, var(--st-ink) 13%, transparent);
+  background: transparent;
+  color: var(--st-ink);
+  box-shadow: none;
+
+  &:hover {
+    background: color-mix(in oklch, var(--st-ink) 6%, transparent);
+  }
+
+  & [data-slot="shortcut-kbd"] {
+    background: color-mix(in oklch, var(--st-ink) 8%, transparent);
+    color: var(--st-ink);
+  }
+
+  @media (prefers-contrast: more) {
+    border-color: var(--st-ink);
+  }
+}
+
+.st-bar-go:focus-visible {
+  box-shadow: 0 0 0 2px var(--st-accent);
+}
+
+/*
  * A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. Under
  * 64rem the page's column stops at 640px, so a tablet's bar stacks like a phone's.
  */
@@ -1001,13 +1028,32 @@
 
   &[data-part="top"] {
     top: 0;
-    height: 20px;
+    height: var(--st-stem-top, 20px);
   }
 
   &[data-part="bottom"] {
     top: 52px;
     height: 20px;
   }
+}
+
+/*
+ * A note its reader doesn't get (`NoAccountStartNote`, `NoSessionNote`) leaves its room empty, so
+ * the stem runs through it, from a signed-in browser's first frame.
+ */
+:is(.st-tree, .st-branch, .st-onstem):has(
+  > .st-note
+    :is(
+      .invisible,
+      .hidden,
+      :where([data-signed-in]) :is(.signed-in\:invisible, .signed-in\:hidden)
+    )
+),
+.st-tool-hero
+  [data-slot="tool-note"]:has(
+    > .st-note:only-child:is(.hidden, :where([data-signed-in]) .signed-in\:hidden)
+  ) {
+  --st-stem-top: 52px;
 }
 
 /* The bus, with a 12px arc down to each end node. */

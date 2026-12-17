@@ -130,6 +130,10 @@
   --text-2xs--line-height: 1.125rem;
   --text-compact: 0.8125rem;
   --text-compact--line-height: 1.1875rem;
+  --text-control: var(--control-text);
+  --text-control--line-height: var(--control-line);
+  --text-field: var(--field-text);
+  --text-field--line-height: var(--field-line);
   --text-readout-public: 3.5rem;
   --text-reading: 0.9375rem;
   --text-reading--line-height: 1.375rem;
@@ -512,7 +516,9 @@
     --control-pad: min(1rem, 16px);
     --control-gap: min(0.5rem, 8px);
     --control-text: 0.9375rem;
+    --control-line: 1.375rem;
     --field-text: 0.9375rem;
+    --field-line: 1.375rem;
   }
 }
 

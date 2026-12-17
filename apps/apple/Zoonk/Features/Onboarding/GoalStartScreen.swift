@@ -107,7 +107,6 @@ private enum DraftState {
 private struct GoalStartFlow: View {
   let limit: GoalLimitReason?
   let accountGate: Bool?
-  /// Decided when the flow opens: the goal this flow creates mustn't turn it into the gate.
   @State private var needsAccount: Bool?
 
   @Environment(LearnerSummaryStore.self) private var learner
@@ -156,9 +155,7 @@ private struct GoalStartFlow: View {
     if saved?.isCurrent != false {
       content
         .onChange(of: accountGate) { _, accountGate in
-          if needsAccount == nil {
-            needsAccount = accountGate
-          }
+          needsAccount = StartAccountGate.shown(needsAccount, reading: accountGate)
         }
         .onChange(of: opensSavedMaterial, initial: true) { _, opens in
           if opens, saved == nil {

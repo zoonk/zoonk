@@ -13349,12 +13349,6 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "Diese Antwort ist {count} Zeichen zu lang. Kürze sie, damit du sie speichern und bewerten lassen kannst."
 
-#. A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.
-#: src/writing/writing-header.ts
-msgctxt "k2IfPK"
-msgid "Short writing exercise"
-msgstr "Kurze Schreibübung"
-
 #. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
 #: src/writing/writing-header.ts
 msgctxt "Ys6nu8"
@@ -13374,7 +13368,6 @@ msgid "Write the question"
 msgstr "Die Frage schreiben"
 
 #: src/writing/writing-header.ts
-#: src/writing/writing-start.tsx
 msgctxt "Jo0iJd"
 msgid "Writing practice"
 msgstr "Schreibübung"
@@ -13588,21 +13581,6 @@ msgid "This question is no longer on your exam"
 msgstr "Diese Frage kommt in deiner Prüfung nicht mehr vor"
 
 #: src/writing/writing-start.tsx
-msgctxt "9ScfUD"
-msgid "A short exercise on what you just learned. It opens here when it’s ready."
-msgstr "Eine kurze Übung zu dem, was du gerade gelernt hast. Sie wird hier angezeigt, sobald sie fertig ist."
-
-#: src/writing/writing-start.tsx
-msgctxt "P2iN4r"
-msgid "We couldn’t write your exercise"
-msgstr "Wir konnten deine Übung nicht erstellen"
-
-#: src/writing/writing-start.tsx
-msgctxt "CzL4pW"
-msgid "Writing your exercise…"
-msgstr "Wir erstellen deine Übung…"
-
-#: src/writing/writing-start.tsx
 msgctxt "B2rCCp"
 msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "Eine neue Frage, wie sie auch in deiner Prüfung vorkommt. Sie wird hier angezeigt, sobald sie fertig ist."
@@ -13616,11 +13594,6 @@ msgstr "Wir konnten deine Frage nicht erstellen"
 msgctxt "xj8ORz"
 msgid "Writing your question…"
 msgstr "Wir erstellen deine Frage…"
-
-#: src/writing/writing-start.tsx
-msgctxt "lECQ5R"
-msgid "With one, we write your exercise and grade what you write."
-msgstr "Mit einem Konto erstellen wir deine Übung und bewerten, was du schreibst."
 
 #: src/writing/writing-start.tsx
 msgctxt "KyaG5d"

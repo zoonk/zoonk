@@ -24,3 +24,6 @@ export const HELD_ASK_ATTRIBUTE = "data-held-ask";
  * sends it at once, and its button stays held until a back/forward restore shows this page again.
  */
 export const OPENS_PAGE_ATTRIBUTE = "data-opens-page";
+
+/** The screen's main action (`EnterButton`, `EnterLink`), which Enter presses. */
+export const ENTER_CONTROL_SELECTOR = "[data-enter=bound]";
