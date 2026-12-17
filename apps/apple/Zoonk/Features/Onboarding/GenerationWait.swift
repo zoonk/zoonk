@@ -118,14 +118,8 @@ struct GenerationWait: Equatable, Sendable {
     }
 
     // The goal's saved opening is lesson 1: an answer can clear or replace what the run picked, so
-    // a lesson the read doesn't name is never offered, only shown as on its way.
-    guard let read else {
-      var unconfirmed = live
-      unconfirmed.isReady = false
-      return unconfirmed
-    }
-
-    guard read.id == live.id else {
+    // a lesson the read doesn't name is never offered.
+    guard let read, read.id == live.id else {
       return read
     }
 
@@ -1167,13 +1161,13 @@ private struct ConfirmsFirstLesson: ViewModifier {
   private struct Unnamed: Equatable {
     let id: String
     let isReady: Bool
+    let readID: String?
   }
 
   func body(content: Content) -> some View {
-    let live = run.wait.firstLesson
-    let unnamed = live.flatMap { lesson in
-      lesson.id == read.firstLesson?.value1.id
-        ? nil : Unnamed(id: lesson.id, isReady: lesson.isReady)
+    let readID = read.firstLesson?.value1.id
+    let unnamed = run.wait.firstLesson.flatMap { lesson in
+      lesson.id == readID ? nil : Unnamed(id: lesson.id, isReady: lesson.isReady, readID: readID)
     }
 
     content.task(id: unnamed) {
