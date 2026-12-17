@@ -3,17 +3,19 @@ import { type WrittenSample } from "../../learner/facts/written-samples";
 import { toIsoDate } from "../path/plan-date";
 
 function versionResult({ answer: { grade }, numericEligible, prompt }: WrittenSample) {
-  if (numericEligible && grade.kind === "points") {
-    return { decimals: getWritingDecimals(grade.max, [prompt.grading]), range: grade.total };
-  }
-
-  if (grade.zeroReason) {
-    return { range: { high: 0, low: 0 } };
+  if (grade.kind === "points" && (numericEligible || grade.zeroReason)) {
+    return {
+      decimals: getWritingDecimals(grade.max, [prompt.grading]),
+      max: grade.max,
+      range: grade.zeroReason ? { high: 0, low: 0 } : grade.total,
+    };
   }
 
   return {
     criteria: {
-      complete: grade.criteria.filter(({ level }) => level === "complete").length,
+      complete: grade.zeroReason
+        ? 0
+        : grade.criteria.filter(({ level }) => level === "complete").length,
       total: grade.criteria.length,
     },
     range: null,
@@ -39,7 +41,7 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
   }
 
   return history.toReversed().map(({ first, versions }) => {
-    const { lines, taskKey, title, unit } = first.prompt;
+    const { taskKey, title, unit } = first.prompt;
     const latest = [...versions.values()].at(-1) ?? first;
     const [firstResult, latestResult] = [versionResult(first), versionResult(latest)];
     const comparable = (firstResult.range === null) === (latestResult.range === null);
@@ -48,13 +50,10 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
       ...(comparable ? firstResult : latestResult),
       attemptId: latest.id,
       date: toIsoDate(first.localDate),
-      estimatedLines: latest.answer.conditions.estimatedLines,
       ...(versions.size > 1 && comparable && { latestRewrite: latestResult }),
-      lines,
       taskKey,
       title,
       unit,
-      versions: versions.size,
     };
   });
 }

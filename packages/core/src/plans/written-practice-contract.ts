@@ -16,6 +16,7 @@ import { WRITTEN_CADENCES } from "./path/plan-state";
 const writtenVersionSchema = z.object({
   criteria: z.object({ complete: z.int().nonnegative(), total: z.int().nonnegative() }).optional(),
   decimals: writingDecimalsSchema.optional(),
+  max: z.number().positive().optional().describe("The question's most points; set with range"),
   range: writingRangeSchema.nullable(),
 });
 
@@ -24,17 +25,14 @@ const writtenSubjectSchema = z.object({
     writtenVersionSchema.extend({
       attemptId: uuidSchema().describe("The answer's latest version"),
       date: z.iso.date(),
-      estimatedLines: z.int().nonnegative().optional().describe("The latest version's length"),
       latestRewrite: writtenVersionSchema
         .optional()
         .describe(
           "The latest version's result, excluded from the estimate; absent when there is one version, or when the first was graded in another unit and the answer's own result is the latest's",
         ),
-      lines: z.int().positive().nullable(),
       taskKey: z.string(),
       title: z.string(),
       unit: writingUnitSchema.optional(),
-      versions: z.int().positive(),
     }),
   ),
   availability: writingNeedsChoiceSchema.optional(),

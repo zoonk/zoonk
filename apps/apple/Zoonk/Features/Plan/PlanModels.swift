@@ -177,15 +177,13 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         let criteria: Criteria?
         let date: String
         let decimals: Int?
-        /// The server's count of the lines sent; nil on answers from before it was counted.
-        let estimatedLines: Int?
         let latestRewrite: Rewrite?
-        let lines: Int?
+        /// The question's most points; set with `range`.
+        let max: Double?
         let range: WritingRange?
         let taskKey: String
         let title: String
         let unit: WritingPrompt.Unit?
-        let versions: Int
 
         var id: String { attemptId }
       }

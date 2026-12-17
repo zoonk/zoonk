@@ -119,9 +119,9 @@ final class WrittenStandingRenderTests: XCTestCase {
     let rewritten = try decode(
       GoalPlan.WrittenPractice.Subject.self,
       """
-      {"answers":[{"attemptId":"first","date":"2026-11-19","lines":30,"range":{"low":2,"high":2},\
+      {"answers":[{"attemptId":"first","date":"2026-11-19","max":30,"range":{"low":2,"high":2},\
       "latestRewrite":{"range":{"low":21,"high":21}},\
-      "taskKey":"q1","title":"Internal and external control","versions":2}],\
+      "taskKey":"q1","title":"Internal and external control"}],\
       "trend":[],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
       """)
     try await write(

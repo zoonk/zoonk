@@ -21,6 +21,7 @@
   "essay_correction": "6c47f70de48e12ca0fbd9401a2cb606bbf6d0a0854b8e8109d02961d3400d80d",
   "essay_corrections": "9d6e33c65325d548f1fb4fea14c9bafc9945fe64ffa6a80a7a2c9b3a085a76be",
   "essay_criteria_complete": "4a326b0dab7a838a123bb81a984dbdaff4abd7fc0d505ecc053c4b8f6511bc1e",
+  "essay_criteria_of": "f8af5002d7fd59904bf5003dce266892517f10bf77e23d91de1172910f162263",
   "essay_depends_on_choice": "d443f50f2a86cb694d224830cda2729c54fa6275dc46acf85d91448f98ec4be8",
   "essay_error_mark": "a37d5e4f41995656ced91163407a43305d5a9891eaf5c5bd2d38b8a8ceb4adff",
   "essay_errors": "cf5a9705e449dbd78b7681c75f96248835b56981b2c45a4f06d089a91fb40287",
@@ -288,6 +289,12 @@
         <item quantity="one">%1$s critère sur %2$d rempli</item>
         <item quantity="many">%1$s critères sur %2$d remplis</item>
         <item quantity="other">%1$s critères sur %2$d remplis</item>
+    </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="one">%1$s sur %2$d critère</item>
+        <item quantity="many">%1$s sur %2$d critères</item>
+        <item quantity="other">%1$s sur %2$d critères</item>
     </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Entièrement respecté</string>

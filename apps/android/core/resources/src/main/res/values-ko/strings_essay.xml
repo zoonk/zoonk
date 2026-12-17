@@ -21,6 +21,7 @@
   "essay_correction": "54aae8080320723d4d3b4ad81e1db7b41224a8cf7a2fe232b2b7dcaaeca91e35",
   "essay_corrections": "3d1108970397f22adf39b609afda2049f06f0e4abfdb1a29f2692ebd037b9ade",
   "essay_criteria_complete": "86a8a9536a71a9ff7d38c38c3666cc0dddafebe6825a0d41429051054fbb7cf9",
+  "essay_criteria_of": "2bddb4e5464561ad1a41270b17a112c2ab4f717b4cd4cb3700b0c6b33c568bfa",
   "essay_depends_on_choice": "04ed9b2e7cfe1152a1ccb11f30341e2aea2408bc03e70297a9fb9448089329f1",
   "essay_error_mark": "82c7df572167bc78f71fd96c7f75612e52d884c1b1e026c0d14a0125c0fd3d1c",
   "essay_errors": "48ffe2e2d853d9cf907de70bf776b813a5b4b31449dd401a17ac31090a30d573",
@@ -268,6 +269,10 @@
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
         <item quantity="other">%2$d개 기준 중 %1$s개 완료</item>
+    </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="other">기준 %1$s개 / 전체 %2$d개</item>
     </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">충족</string>

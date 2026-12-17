@@ -21,6 +21,7 @@
   "essay_correction": "9182b9dab3b8be49835edb5291a39002d31d0547c3fcae1c057f4671e6863832",
   "essay_corrections": "61baf7915a8aa9cf065dff6b2149fecc777e6b09540aea67a55406d3cfc49e24",
   "essay_criteria_complete": "a6accb649992fbc41e1d6b3eeb2b49299a379be60a2ed2efc773659f0f7e591b",
+  "essay_criteria_of": "bdcaea290c56d2a18bc44530a2a41e76d8f001d1579eff82aab8589822d84b3f",
   "essay_depends_on_choice": "9f6946b9bbd081df0a8c028182160330ff082bb3d3b98004ec5fd20635233cbc",
   "essay_error_mark": "44c2a2f7f4a263e266ac1cb6cdcb9402ab71db1015a1386f975d26c5f59f58cd",
   "essay_errors": "146cac22d674fdb717dcb6f154660e5f66605129dc9f58c05696c8721feb5557",
@@ -268,6 +269,10 @@
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
         <item quantity="other">%2$d個の基準のうち%1$s個を達成</item>
+    </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="other">%1$s/%2$d項目</item>
     </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">達成</string>
