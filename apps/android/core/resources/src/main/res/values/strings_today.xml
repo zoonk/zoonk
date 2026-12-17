@@ -106,4 +106,6 @@
         <item quantity="one">%1$d question left</item>
         <item quantity="other">%1$d questions left</item>
     </plurals>
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
+    <string name="today_lesson_skipped">Lesson skipped</string>
 </resources>

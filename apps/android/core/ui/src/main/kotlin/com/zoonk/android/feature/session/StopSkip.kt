@@ -3,6 +3,7 @@ package com.zoonk.android.feature.session
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -32,6 +34,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.MoreButton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 enum class StopSkipSurface(
@@ -48,16 +51,39 @@ data class SkippedStop(
     val story: AppRoute?,
 )
 
-/** [prepare] runs first where a task has work to save, and stops the skip when it's false. */
+/**
+ * Main's `useOfferUndo`: "Lesson skipped" with Undo, which brings the lesson back from the Plan's "Skipped". It runs on the
+ * app's scope, so it stays while the learner lands on Today or the block's story, as main's toast does.
+ */
+class SkipUndo(
+    private val scope: CoroutineScope,
+    private val snackbars: AppSnackbars,
+    private val plans: PlanStore,
+) {
+    constructor(app: AppContainer) : this(app.scope, app.snackbars, app.plans)
+
+    fun offer(stop: StopRef) {
+        scope.launch {
+            if (snackbars.showForResult(R.string.today_lesson_skipped, R.string.plan_undo) != SnackbarResult.ActionPerformed) return@launch
+            if (plans.addBack(stop.goalId, stop.key) is MutationResult.Failed) snackbars.show(R.string.today_save_failed)
+        }
+    }
+}
+
+/** [prepare] runs first where a task has work to save, and stops the skip when it's false. [undo] is the frame's to offer. */
 class StopSkipViewModel(
     private val stops: GoalStopStore,
     private val analytics: EventTracker,
     private val prepare: suspend () -> Boolean = { true },
+    val undo: SkipUndo? = null,
 ) : ViewModel() {
-    constructor(app: AppContainer, prepare: suspend () -> Boolean = { true }) : this(app.goalStops, app.analytics, prepare)
+    constructor(app: AppContainer, prepare: suspend () -> Boolean = { true }) : this(app.goalStops, app.analytics, prepare, SkipUndo(app))
 
     val visit = Visit()
     val skipped = visit.outcome<SkippedStop>()
+
+    /** A lesson this visit skipped, which can come back with one tap. */
+    val undoable = visit.outcome<StopRef>()
     val failed = visit.outcome<Unit>()
     var busy by mutableStateOf(false)
         private set
@@ -79,6 +105,7 @@ class StopSkipViewModel(
                     is MutationResult.Done -> {
                         val answer = result.value
                         if (answer.skipped) analytics.track(AnalyticsEvent.StudyBlockSkipped(kind.blockKind, surface.value))
+                        if (answer.skipped && kind == StopKind.Lesson) undoable.send(started, stop)
                         val story = answer.story?.takeIf { it.beats.isNotEmpty() && started == visit.number }
                         skipped.send(started, SkippedStop(answer.next, story?.let { stops.tell(stop.goalId, it) }))
                     }
@@ -114,6 +141,7 @@ fun StopSkipVisit(
 ) {
     VisitOf(model.visit)
     ActOn(model.failed) { snackbars.show(R.string.today_save_failed) }
+    ActOn(model.undoable) { stop -> model.undo?.offer(stop) }
 }
 
 /** A task's own way to skip its stop, the one [select] finds: back to Today, or to the story of the block it ended. */
