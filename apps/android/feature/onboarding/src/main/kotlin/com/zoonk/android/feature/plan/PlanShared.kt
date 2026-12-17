@@ -79,7 +79,11 @@ fun SharedPlanPath(
                 }
 
                 is PathStageRow.Far -> {
-                    PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), done = false) {
+                    PathStagesFold(
+                        pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size),
+                        done = false,
+                        markColumn = false,
+                    ) {
                         row.stages.forEachIndexed { farIndex, (number, stage) ->
                             if (farIndex > 0) ListDivider()
                             SharedStageItem(number, stage)
@@ -111,7 +115,7 @@ private fun SharedStageItem(
         if (open) {
             ListDivider()
             stage.topics.forEachIndexed { index, topic ->
-                if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT))
+                if (index > 0) ListDivider(Modifier.padding(start = nestedRowsIndent()))
                 SharedTopicRow(topic)
             }
         }
@@ -122,7 +126,7 @@ private fun SharedStageItem(
 private fun SharedTopicRow(topic: PlanLinkTopic) {
     ListRow(
         headline = { Text(topic.name, fontWeight = FontWeight.Normal) },
-        indent = ROWS_INDENT,
+        indent = nestedRowsIndent(),
         leading = { StatusMark(MarkStatus.Todo) },
         meta = { Text(lessonCount(topic.lessons.toInt())) },
     )

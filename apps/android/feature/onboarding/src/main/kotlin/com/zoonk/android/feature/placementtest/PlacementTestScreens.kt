@@ -44,8 +44,8 @@ import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.onboarding.start.OnboardingSubject
 import com.zoonk.android.feature.plan.PathStageRowContent
-import com.zoonk.android.feature.plan.ROWS_INDENT
 import com.zoonk.android.feature.plan.lessonsSkippedLine
+import com.zoonk.android.feature.plan.nestedRowsIndent
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.ui.components.Button
@@ -234,7 +234,7 @@ internal fun UpNext(
         ListRow(
             headline = { Text(title) },
             highlighted = true,
-            indent = if (stage != null) ROWS_INDENT else 0.dp,
+            indent = if (stage != null) nestedRowsIndent() else 0.dp,
             leading = { StatusMark(MarkStatus.Next) },
         )
     }

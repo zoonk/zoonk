@@ -39,6 +39,7 @@ import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -46,6 +47,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -166,8 +168,8 @@ private fun stageValue(stage: PlanPathStage): String =
  * Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, where the learner is, ahead),
  * its name, and its lessons as [value] ("5 of 12" where the learner is). With no [state] of its own to show (a shared
  * plan nobody has walked, or over the lesson a test starts the learner on, whose row shows it), it has no mark and its name
- * keeps the label edge. The reveal, the placement result and a shared plan draw the
- * same row.
+ * starts on the column's edge, its rows one level under it ([nestedRowsIndent]). The reveal, the placement result and a
+ * shared plan draw the same row.
  */
 @Composable
 fun PathStageRowContent(
@@ -207,40 +209,38 @@ fun PathStageRowContent(
         onClick = onClick,
         expanded = expanded,
         leadingIsGlyph = false,
-        leading = {
-            MarkColumn {
-                when (state) {
-                    PlanPathStage.State.DONE -> {
-                        DoneMark()
-                    }
-
-                    PlanPathStage.State.CURRENT -> {
-                        StatusMark(MarkStatus.Next)
-                    }
-
-                    null -> {}
-
-                    else -> {
-                        StatusMark(MarkStatus.Todo)
+        leading =
+            state?.let {
+                {
+                    MarkColumn {
+                        when (it) {
+                            PlanPathStage.State.DONE -> DoneMark()
+                            PlanPathStage.State.CURRENT -> StatusMark(MarkStatus.Next)
+                            else -> StatusMark(MarkStatus.Todo)
+                        }
                     }
                 }
-            }
-        },
+            },
         meta = value?.let { { Text(it) } },
     )
 }
 
-/** A stage's mark, a fold's check or the goal's flag share this column; a row with none keeps it. */
+/** A stage's mark, a fold's check or the goal's flag share this column; a row with none in a list of marked rows keeps it. */
 @Composable
 private fun MarkColumn(content: @Composable () -> Unit) {
     Box(Modifier.width(MARK_COLUMN), contentAlignment = Alignment.Center) { content() }
 }
 
-/** Main's fold row of stages: "Stages 1–3" behind a check, or the far stages behind their count. */
+/**
+ * Main's fold row of stages: "Stages 1–3" behind a check, or the far stages behind their count. Open, a finished run's
+ * stages carry their own checks, so the fold's would count one more; its label stays where it was. In a list with no
+ * marks ([markColumn] off), its label starts on the column's edge.
+ */
 @Composable
 fun PathStagesFold(
     label: String,
     done: Boolean,
+    markColumn: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
@@ -250,7 +250,7 @@ fun PathStagesFold(
             onClick = { open = !open },
             expanded = open,
             leadingIsGlyph = false,
-            leading = { MarkColumn { if (done) DoneMark() } },
+            leading = if (markColumn) ({ MarkColumn { if (done && !open) DoneMark() } }) else null,
         )
         if (open) {
             ListDivider()
@@ -526,6 +526,10 @@ private val MARK_COLUMN = 24.dp
 
 /** A stage's rows sit under its title, so their marks line up with the stage's name. */
 val ROWS_INDENT = 36.dp
+
+/** Main's `nested-rows`: under a stage with no mark, whose name starts on the column's edge, its rows sit one level in. */
+@Composable
+fun nestedRowsIndent(): Dp = listRowWordsStart() - LIST_ITEM_INSET
 
 /**
  * Main's `UnitCallRow`: a unit's call, right after its unit. It opens its setup only while a day holds it, and otherwise it only says it's there.
