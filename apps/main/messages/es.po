@@ -8699,6 +8699,17 @@ msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Intermedio"
 
+#. A short notice after the learner skipped a lesson, beside an Undo button.
+#: src/lib/session/use-stop-taps.ts
+msgctxt "e25CXp"
+msgid "Lesson skipped"
+msgstr ""
+
+#: src/lib/session/use-stop-taps.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr ""
+
 #. The learner opened a test to skip lessons, but their plan already skips all of them.
 #: src/lib/test-out/use-start-test-out.ts
 msgctxt "EptiEN"

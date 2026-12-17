@@ -1,5 +1,6 @@
 "use client";
 
+import { addBackToPlanAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
@@ -7,8 +8,11 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { type StudyBlockKind } from "@zoonk/db/enums";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { type OpenStop } from "@zoonk/learn/onboarding/onboarding-actions";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
+import { useExtracted } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { type StopWait } from "./session-stop-param";
 import {
@@ -152,6 +156,34 @@ function earnedSomething({ beats }: CompletionStory): boolean {
   );
 }
 
+/** A skipped lesson leaves the path for the Plan's "Skipped", so one tap brings a slip back. */
+function useOfferUndo() {
+  const t = useExtracted();
+  const saveFailed = useChangeSaveFailed();
+
+  return useCallback(
+    ({ goalId, stop }: { goalId: string; stop: Pick<GoalStop, "key" | "kind"> }) => {
+      if (stop.kind !== "lesson") {
+        return;
+      }
+
+      showSuccessToast(
+        t({
+          description: "A short notice after the learner skipped a lesson, beside an Undo button.",
+          message: "Lesson skipped",
+        }),
+        {
+          label: t("Undo"),
+          onClick: () => {
+            void addBackToPlanAction(goalId, stop.key).then((added) => added || saveFailed());
+          },
+        },
+      );
+    },
+    [saveFailed, t],
+  );
+}
+
 /**
  * Skips a stop. One that ended a block the learner studied tells that block's story; otherwise `onNext` draws what's next.
  * Resolves to false only for a failure to show.
@@ -164,6 +196,7 @@ export function useSkipStop({
   surface: "nextStop" | "task" | "today";
 }) {
   const tellStory = useTellStory();
+  const offerUndo = useOfferUndo();
 
   return useCallback(
     async ({
@@ -193,6 +226,8 @@ export function useSkipStop({
           name: "Study Block Skipped",
           properties: { block_kind: BLOCK_KINDS[stop.kind], surface },
         });
+
+        offerUndo({ goalId, stop });
       }
 
       if (answer.status === "skipped" && answer.story && earnedSomething(answer.story)) {
@@ -202,7 +237,7 @@ export function useSkipStop({
       onNext(answer.next);
       return true;
     },
-    [onNext, surface, tellStory],
+    [offerUndo, onNext, surface, tellStory],
   );
 }
 

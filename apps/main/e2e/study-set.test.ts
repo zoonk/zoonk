@@ -124,6 +124,35 @@ test.describe("A block of lessons", () => {
     await goOnTo(page, "Finding the average");
   });
 
+  test("Undo brings a skipped lesson back to the path", async ({ browser }) => {
+    const { goal, lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+
+    await page.getByRole("button", { name: `More options for ${lesson.title}` }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
+
+    await expect(storyTitle(page, "Finding the new price")).toBeVisible();
+
+    const status = () =>
+      prisma.planItem
+        .findFirstOrThrow({ where: { lessonId: lesson.id, plan: { goalId: goal.id } } })
+        .then((item) => item.status);
+
+    await expect.poll(status).toBe("skipped");
+
+    await page.getByRole("button", { exact: true, name: "Undo" }).click();
+
+    await expect.poll(status).toBe("todo");
+
+    await page.goto("/today");
+
+    await expect(stageHeading(page, 0)).toBeVisible();
+    await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+
+    await page.context().close();
+  });
+
   test("a tap on a lesson another device already skipped opens the lesson that was tapped", async ({
     browser,
   }) => {
