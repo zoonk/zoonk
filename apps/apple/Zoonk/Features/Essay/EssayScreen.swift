@@ -636,6 +636,7 @@ struct WritingQuestionBody: View {
     if let context = essay.context, !context.isEmpty {
       Section {
         QuotedPassage(context, isItalic: false)
+          .layoutBlock(.readout)
       } header: {
         SectionTitle(
           Text("Support text", tableName: "Essay"))
@@ -645,6 +646,7 @@ struct WritingQuestionBody: View {
     Section {
       LessonTextBlocks(essay.question)
         .typeStyle(.reading)
+        .layoutBlock(.readout)
     } header: {
       SectionTitle(Text("What to write", tableName: "Essay"))
     }
@@ -672,11 +674,14 @@ struct WritingCriteriaList: View {
         LabeledContent {
           if let points = criterion.points {
             Text(verbatim: WritingLabels.points(points))
+              .layoutPart(.value)
               .typeStyle(.data)
           }
         } label: {
           Text(criterion.name)
+            .layoutPart(.label)
         }
+        .layoutRow(.listGroup)
       }
     } header: {
       if detail {

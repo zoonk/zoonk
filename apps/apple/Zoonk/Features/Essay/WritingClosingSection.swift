@@ -28,6 +28,7 @@ struct WritingClosingSection: View {
 
         if opened.contains(questionRow) {
           WritingQuestionText(question: question)
+            .layoutSectionText()
             .listRowSeparator(.hidden, edges: .top)
         }
       }
@@ -42,6 +43,7 @@ struct WritingClosingSection: View {
 
       if opened.contains(textRow) {
         WritingMarkedText(grade: grade, lines: prompt.lines, text: text)
+          .layoutSectionText()
           .listRowSeparator(.hidden, edges: .top)
       }
 
