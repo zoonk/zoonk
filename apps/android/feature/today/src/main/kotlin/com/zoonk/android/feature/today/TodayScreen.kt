@@ -383,7 +383,6 @@ internal fun FirstGoalPage(
     val history = places?.takeIf { it.lessons || it.readyMistakes > 0 }
     // A guest's material needs an account: their paperclip says so under the box, as main's does.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
-    // The lessons to try sit under the box at every width: beside it, Today had an empty column.
     Box(Modifier.padding(padding)) {
         TodayPage(PaddingValues()) {
             TodayPageHeader(stringResource(R.string.today_title))

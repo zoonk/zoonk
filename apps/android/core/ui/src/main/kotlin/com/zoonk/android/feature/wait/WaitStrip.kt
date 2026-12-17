@@ -90,8 +90,7 @@ fun WaitPanel(
 }
 
 /**
- * Main's `WaitStrip`: what is on its way, its ring and the time left. A tap shows its [steps] in a sheet, as the build's
- * steps were always one tap away.
+ * Main's `WaitStrip`: what is on its way, its ring and the time left. A tap shows its [steps] in a sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -206,7 +205,6 @@ fun ReadyStrip(
     }
 }
 
-/** "Lesson 1 · 4 min", under lesson 1's own title. */
 @Composable
 fun lessonOneFacts(minutes: Int?): String =
     factsLine(stringResource(R.string.wait_lesson_one), minutes?.let { formatDuration(it * 60L, currentLocale()) })
@@ -259,7 +257,6 @@ fun StoppedStrip(
     }
 }
 
-/** The strip's way to the lessons to try, under its line in the same panel. */
 @Composable
 fun TryLessonRow(
     onOpen: () -> Unit,

@@ -433,7 +433,7 @@ private fun ColumnScope.SetupStep(
             // The lessons to try only cover a question: what was picked or typed in it is there when the learner comes back.
             val key = step
             questions.SaveableStateProvider(key) {
-                // Kept only while the lessons cover it: a question left for another starts afresh, as it always did.
+                // Kept only while the lessons cover it: a question left for another starts afresh.
                 DisposableEffect(key) { onDispose { if (!vm.showsLessons) questions.removeState(key) } }
                 QuestionStep(
                     step,

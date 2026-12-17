@@ -38,7 +38,6 @@ class TryLessons(
     val playing: String? = null,
 )
 
-/** Set by a screen that offers lessons to try; a wait deep inside it reads them here. */
 val LocalTryLessons = compositionLocalOf<TryLessons?> { null }
 
 /** The lessons to try in the app's language; none until they load, so nothing waits for them. */

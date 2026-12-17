@@ -332,7 +332,6 @@ class FakeOnboardingApi : OnboardingApi {
     /** Holds every answer until it completes. */
     var answerGate: CompletableDeferred<Unit>? = null
 
-    /** The reads and answers sent with `tailor=true`. */
     val tailored = mutableListOf<String>()
 
     override suspend fun onboarding(

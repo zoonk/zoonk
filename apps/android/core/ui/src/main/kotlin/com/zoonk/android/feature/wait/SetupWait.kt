@@ -129,7 +129,6 @@ fun rememberEstimateShare(
     return (spent / seconds).coerceAtMost(ESTIMATE_CAP)
 }
 
-/** An exam's official documents, read beside the plan. */
 data class WaitNotice(
     val document: ExamDocument,
     val lastEdition: Boolean,
