@@ -163,7 +163,16 @@ describe(registerSourceUpload, () => {
   it("checks visibility without reading an otherwise typed PDF's blank page", async () => {
     const user = await userFixture();
     mockSession(user.id);
-    const bytes = await readFile(new URL("_test-fixtures/typed-with-blank.pdf", import.meta.url));
+    const fixture = await readFile(new URL("_test-fixtures/typed-with-blank.pdf", import.meta.url));
+    // Other files store public sources that read "Biology notes", and an upload reuses a public copy.
+    // A heading of the same length keeps the PDF's byte offsets valid.
+    const heading = randomUUID().slice(0, "Biology notes".length);
+
+    const bytes = Buffer.from(
+      fixture.toString("latin1").replace("(Biology notes)", `(${heading})`),
+      "latin1",
+    );
+
     const pathname = `sources/${user.id}/${randomUUID()}-typed.pdf`;
     mockUploadedFile({ bytes, contentType: "application/pdf", pathname });
 
@@ -172,7 +181,7 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({
       checkVisibility: true,
       source: {
-        contentHash: hashDocument({ bytes, text: "Biology notes\f\fCell division" }),
+        contentHash: hashDocument({ bytes, text: `${heading}\f\fCell division` }),
         readStatus: "readable",
       },
       status: "ready",
