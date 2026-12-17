@@ -149,12 +149,7 @@ struct TodayGoalView: View {
   }
 
   private var header: some View {
-    Section {
-      PageHeader(
-        LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
-        supporting: examLine)
-    }
-    .sectionSpacing(0)
+    TodayTitle(supporting: examLine)
   }
 
   @ViewBuilder

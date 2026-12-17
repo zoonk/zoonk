@@ -14,7 +14,8 @@ struct GoalStartEntry: View {
   }
 
   var part = Part.whole
-  var showsFreeNote = false
+  /// As on main, the box is titled only under sections of the page's own, such as practice.
+  var keepsTitle = false
   /// Kept by the screen, so folding or unfolding iPhone Duo keeps what the learner typed.
   @Binding var goal: SentGoal
   /// The screen's, which leaves it as its visit ends; the box takes material only with it.
@@ -33,9 +34,8 @@ struct GoalStartEntry: View {
       }
     } else {
       GoalEntrySections(
-        words: $goal.words, isSection: part != .box, showsLessons: part == .whole,
-        showsFreeNote: showsFreeNote, composer: part != .box ? composer : nil, example: example,
-        onSubmit: send)
+        words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
+        composer: part != .box ? composer : nil, example: example, onSubmit: send)
     }
   }
 
@@ -292,7 +292,6 @@ struct GoalEntrySections: View {
   var sendsFromBar = false
   /// Main's: "Try a lesson" under the box, where a goal is typed.
   var showsLessons = true
-  var showsFreeNote = false
   var error: GoalError?
   /// The screen's material: sending waits for what's still being added and adds pasted text
   /// first, so the goal goes with all of it.
@@ -338,17 +337,6 @@ struct GoalEntrySections: View {
           Text(
             "Start a goal", tableName: "Onboarding",
             comment: "Title of the section where a learner types a new goal"))
-      }
-    } footer: {
-      // The sign-up line under the box says it already.
-      if showsFreeNote,
-        !(composer.map { MaterialBoxNotes.showsSignUp($0, learner: learner) } ?? false)
-      {
-        SectionFooter {
-          Text(
-            "Start free, no account needed.", tableName: "Onboarding",
-            comment: "Under onboarding's steps for a visitor or a guest")
-        }
       }
     }
 

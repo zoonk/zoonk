@@ -93,7 +93,6 @@ private struct TodayStartGoal: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
   @State private var composer = MaterialComposer()
 
@@ -105,15 +104,14 @@ private struct TodayStartGoal: View {
       }
     } content: { isBeside in
       ZoonkList {
+        TodayTitle()
         resume
-        if let summary = learner.summary.value, summary.activeGoalID == nil,
-          summary.places.lessons || summary.places.readyMistakes > 0
-        {
+        if showsPractice {
           TodayPracticeSection(goalID: nil)
         }
         GoalStartEntry(
-          part: isBeside ? .form : .whole, showsFreeNote: hasNoAccount, goal: $goal,
-          composer: composer)
+          part: isBeside ? .form : .whole, keepsTitle: hasExplanation || showsPractice,
+          goal: $goal, composer: composer)
       }
     }
     .loads(onboarding.resume, refreshable: false)
@@ -121,8 +119,13 @@ private struct TodayStartGoal: View {
     .onDisappear { composer.leave() }
   }
 
-  private var hasNoAccount: Bool {
-    session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
+  private var showsPractice: Bool {
+    guard let summary = learner.summary.value, summary.activeGoalID == nil else { return false }
+    return summary.places.lessons || summary.places.readyMistakes > 0
+  }
+
+  private var hasExplanation: Bool {
+    learner.summary.value?.openExplanations.isEmpty == false
   }
 
   @ViewBuilder
@@ -348,6 +351,8 @@ private struct TodaySetupWait: View {
     let opened = openedReady ?? (ready != nil)
 
     ZoonkList {
+      TodayTitle()
+
       Section {
         SetupStrip(
           wait: wait, goalKind: view.goal.kind, run: run, arrives: ready != nil && !opened,
@@ -515,5 +520,19 @@ enum TodayRest: Equatable {
     case nil:
       self = .startGoal
     }
+  }
+}
+
+/// Main's `TodayPageHeader`: Today's title, on every state of the tab but a plan's reveal.
+struct TodayTitle: View {
+  var supporting: Text?
+
+  var body: some View {
+    Section {
+      PageHeader(
+        LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
+        supporting: supporting)
+    }
+    .sectionSpacing(0)
   }
 }
