@@ -126,7 +126,7 @@ class EssayViewModel(
 
     /** The server's draft of [admission] as this device last knew it. */
     private var revision = 0L
-    private var savedText = ""
+    private var savedText: String? = ""
 
     /** A save that's out, which the server may hold even if its answer never comes. */
     private var sendingText: String? = null
@@ -165,6 +165,8 @@ class EssayViewModel(
 
     /** From the question: the field, with what was kept. */
     fun startWriting() = mutableUi.update { it.copy(mode = WritingMode.Write, switched = true) }
+
+    fun backToResult() = mutableUi.update { it.copy(mode = WritingMode.Result, switched = true) }
 
     fun seeQuestion() = mutableUi.update { it.copy(mode = WritingMode.Question, switched = true) }
 
@@ -255,7 +257,7 @@ class EssayViewModel(
     fun rewrite() {
         val ui = mutableUi.value
         val latest = ui.latest ?: return
-        if (ui.rewriting || ui.finished || ui.closed) return
+        if (ui.rewriting || ui.finished || (ui.closed && ui.unsent == null)) return
         mutableUi.update { it.copy(rewriting = true, rewriteIssue = null) }
 
         viewModelScope.launch {
@@ -264,10 +266,18 @@ class EssayViewModel(
                 is WritingStartAnswer.Ready -> {
                     admission = answer.admissionId
                     revision = 0
-                    savedText = ""
+                    savedText = null
                     writingMs = 0
                     writingSince = null
-                    mutableUi.update { it.copy(rewriting = false, unsent = null, mode = WritingMode.Write, switched = true) }
+                    mutableUi.update {
+                        it.copy(
+                            rewriting = false,
+                            unsent = null,
+                            readClosed = false,
+                            mode = WritingMode.Write,
+                            switched = true,
+                        )
+                    }
                     putBack(ui.unsent ?: latest.text)
                 }
 
@@ -297,13 +307,12 @@ class EssayViewModel(
             if (wayOn == null) wayOn = (store.finish(sessionId, blockId) as? MutationResult.Done)?.let { after(it.value) }
             val next = wayOn
             val finished = next != null
-            if (finished) replaceKept(null).join()
+            if (finished && mutableUi.value.unsent == null) replaceKept(null).join()
             mutableUi.update {
                 it.copy(
                     finishing = false,
                     finishFailures = if (finished) 0 else it.finishFailures + 1,
                     finished = finished,
-                    unsent = if (finished) null else it.unsent,
                 )
             }
             if (next != null) leaving.send(started, next)
@@ -342,20 +351,23 @@ class EssayViewModel(
             savedText = draft?.text.orEmpty()
             val recovery = keptText
             val results = essay.drafts
+            val latest = results.firstOrNull()
+            val graded = draft == null && latest != null
             val unsent =
                 recovery
                     ?.takeIf {
-                        it.replayed && !essay.writingClosed && it.admissionId == admission?.toString() && draft == null &&
-                            results.isNotEmpty()
+                        graded && essay.status != Essay.Status.SKIPPED && it.changesTo(admission, latest.text)
                     }?.text
-            val start = chooseDraft(recovery?.takeUnless { essay.writingClosed || it.replayed }, draft, admission?.toString())
+            val start = chooseDraft(recovery?.takeUnless { graded || essay.writingClosed || it.replayed }, draft, admission?.toString())
             if (start is DraftStart.Kept) revision = start.base
             if (start !is DraftStart.Saved) writingMs = recovery?.writingMs ?: 0
             // A kept copy that's the saved draft, or another admission's, is gone, so it's never offered again; one
             // whose admission couldn't be asked stays for the next visit.
             if (start is DraftStart.Saved && recovery != null && admission != null && unsent == null) replaceKept(null)
-            if (unsent != null) closeAdmission()
-            val graded = start is DraftStart.Saved && start.text.isBlank() && results.isNotEmpty()
+            if (unsent != null) {
+                closeAdmission()
+                if (!recovery.replayed) replaceKept(recovery.copy(replayed = true))
+            }
             mutableUi.update {
                 it.copy(
                     results = results,

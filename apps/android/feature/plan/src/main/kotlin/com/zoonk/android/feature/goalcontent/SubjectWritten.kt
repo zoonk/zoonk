@@ -148,10 +148,10 @@ internal fun LazyListScope.subjectWritten(
                             answer.range?.let {
                                 {
                                     VersionScores(
-                                        first = pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0),
+                                        first = pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0, headline = true),
                                         after =
                                             rewrite?.range?.let { after ->
-                                                pointsRange(after.low, after.high, rewrite.decimals?.toInt() ?: 0)
+                                                pointsRange(after.low, after.high, rewrite.decimals?.toInt() ?: 0, headline = true)
                                             },
                                         style = MaterialTheme.zoonkType.data,
                                     )

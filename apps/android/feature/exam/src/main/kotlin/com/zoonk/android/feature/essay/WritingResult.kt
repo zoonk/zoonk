@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,13 +98,13 @@ internal fun WritingResultView(
     context: String?,
     question: String?,
     onAnswers: (() -> Unit)?,
-    page: Modifier? = null,
+    pagePadding: PaddingValues? = null,
     reopened: Boolean = false,
     firstDraft: WritingGrade? = null,
     eyebrow: String? = null,
     note: (@Composable () -> Unit)? = null,
 ) {
-    val step = remember(grade, text) { grade.nextStep(text) }
+    val step = remember(grade, text) { grade.nextStep(text).takeUnless { it == NextStep.Done && grade.errors.isNotEmpty() } }
     val score: @Composable () -> Unit = {
         if (eyebrow != null || note != null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -123,34 +124,34 @@ internal fun WritingResultView(
         if (!grade.zeroed && !grade.onlyItems) WritingProgress(grade)
     }
     val hasCriteria = !grade.turnedBack && grade.criteria.isNotEmpty()
-    val split = page != null && spreadShows()
-    val hasResult = grade.points != null || grade.zeroReason != null || hasCriteria
+    val split = pagePadding != null && spreadShows()
+    val hasScore = grade.points != null || grade.zeroReason != null
+    val hasResult = hasScore || hasCriteria
+    val criteria: @Composable () -> Unit = {
+        if (hasCriteria) WritingCriteria(grade, step as? NextStep.Criterion, headingFirst = !hasScore && step == null)
+    }
     val next: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(40.dp)) {
             if (!split) score()
-            if (!split ||
-                hasResult
-            ) {
-                WritingNextStep(step, prompt.lines?.toInt(), headingFirst = grade.points == null && grade.zeroReason == null)
-            }
-            if (!split && hasCriteria) WritingCriteria(grade, step as? NextStep.Criterion)
+            if (step != null && (!split || hasResult)) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = !hasScore)
+            if (!split) criteria()
             val corrections = remember(grade.errors) { grade.errors.map { diffCorrection(it.quote, it.correction) } }
             if (corrections.isNotEmpty()) WritingCorrections(grade, corrections)
             ClosingRows(grade, prompt, context, question, text, corrections, onAnswers, reopened)
         }
     }
-    if (page == null) {
+    if (pagePadding == null) {
         next()
     } else {
         ResultPages(
-            modifier = page,
+            modifier = Modifier.padding(pagePadding),
             withMoment = false,
             columnModifier = Modifier.taskColumn(),
             done = {
                 if (split) {
                     score()
-                    if (hasCriteria) WritingCriteria(grade, step as? NextStep.Criterion)
-                    if (!hasResult) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = true)
+                    criteria()
+                    if (!hasResult && step != null) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = true)
                 }
             },
             next = { next() },
@@ -459,9 +460,10 @@ private data class Score(
 private fun WritingCriteria(
     grade: WritingGrade,
     focus: NextStep.Criterion?,
+    headingFirst: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.essay_grading_criteria))
+        SectionHeader(stringResource(R.string.essay_grading_criteria), if (headingFirst) Modifier.stepHeading() else Modifier)
         val scores =
             grade.criteria.map { criterion ->
                 grade.points?.let { points ->
@@ -512,7 +514,7 @@ private fun CriterionItems(items: List<WritingItemOutput>) {
             val level = Level.valueOf(item.level.name)
             val complete = level == Level.COMPLETE
             if (item.met == null && item.next == null) {
-                MarkedLine(item.description, levelName(level), muted = !complete) {
+                MarkedLine(item.description, levelName(level), muted = !complete, score = scores[index]) {
                     StatusMark(if (complete) MarkStatus.Done else MarkStatus.Open)
                 }
             } else {
@@ -549,6 +551,7 @@ private fun MarkedLine(
     text: String,
     label: String,
     muted: Boolean,
+    score: Score? = null,
     mark: @Composable () -> Unit,
 ) {
     Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -564,9 +567,11 @@ private fun MarkedLine(
         ) { mark() }
         Text(
             text,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
+        if (score != null) Text(score.label(), style = MaterialTheme.zoonkType.data)
     }
 }
 

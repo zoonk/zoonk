@@ -170,7 +170,7 @@
     <string name="essay_corrections">Corrections</string>
     <string name="essay_correction">You wrote “%1$s”. Correct: “%2$s”</string>
     <string name="essay_error_mark">, language error</string>
-    <string name="essay_for_full_marks">For full marks:</string>
+    <string name="essay_for_full_marks">For full marks</string>
     <string name="essay_answers_hint">This feedback is saved here. Write again any time.</string>
     <string name="essay_question_options">Question options</string>
     <!-- On a written task the learner skipped, opened again from a link. -->

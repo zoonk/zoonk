@@ -2,6 +2,7 @@ package com.zoonk.android.feature.essay
 
 import com.zoonk.api.models.WritingDraft
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 /** The API's longest written answer, in UTF-16 code units, for a draft and a submission alike. */
 const val MAX_WRITING_CHARACTERS = 48_000
@@ -21,7 +22,12 @@ data class KeptWriting(
     // The server already graded the earlier text under this admission. These edits are for Rewrite.
     val replayed: Boolean = false,
     val version: String? = null,
-)
+) {
+    fun changesTo(
+        admissionId: UUID?,
+        graded: String,
+    ): Boolean = this.admissionId == admissionId?.toString() && text.isNotBlank() && text != graded
+}
 
 /** Where an opened answer starts: the server's draft, this device's text over it, or both to choose between. */
 sealed interface DraftStart {

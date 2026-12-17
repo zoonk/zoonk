@@ -513,7 +513,7 @@ private fun EssayLoaded(
                         lines = essay.writing.lines?.toInt(),
                     ) to essay.pacing.minutes.toInt(),
                 busy = finishing,
-                onContinue = viewModel::finish,
+                onContinue = if (ui.closed) viewModel::backToResult else viewModel::finish,
                 onClose = navigator::closeTask,
             )
         }
@@ -528,7 +528,7 @@ private fun EssayLoaded(
                 viewModel,
                 navigator,
                 writingReport(app, "writing-result", essay.itemId),
-                answersAction(app, navigator, essay.writing),
+                answersAction(app, navigator, essay.writing.taskKey, essay.goalId),
                 saveReport::open,
             )
         }
@@ -838,8 +838,9 @@ internal fun WritingResultScreen(
     val grade = remember(latest.grade) { latest.grade.toGrade() }
     // Changes the grade isn't for still have a rewrite to go to.
     val step = remember(grade, latest.text) { grade?.nextStep(latest.text) }
-    val done =
-        ui.unsent == null && (step == NextStep.Done || (essay.writing.unit == WritingPromptOutput.Unit.ANSWER && step != NextStep.Short))
+    val onlyContinues =
+        grade == null || step == NextStep.Done || (essay.writing.unit == WritingPromptOutput.Unit.ANSWER && step != NextStep.Short)
+    val exit = { navigator.showRoot(AppTab.Today) }
 
     LaunchedEffect(latest) { if (ui.switched) moveFocus(heading) }
 
@@ -859,30 +860,29 @@ internal fun WritingResultScreen(
                         )
                     } else if (ui.rewriteIssue != null) {
                         RewriteNote(ui.rewriteIssue)
-                    } else if (ui.unsent != null && !ui.closed) {
-                        Text(
-                            stringResource(R.string.essay_graded_earlier_version),
-                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                    } else if (ui.unsent != null) {
+                        UnsentNote()
                     }
                     TaskActions { width ->
-                        if (ui.closed) {
-                            Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = width) {
+                        if (ui.closed && ui.unsent == null) {
+                            Button(onClick = exit, modifier = width) {
                                 Text(stringResource(R.string.essay_back_to_today))
                             }
-                        } else if (done || grade == null) {
+                        } else if (onlyContinues && ui.unsent == null) {
                             Button(onClick = viewModel::finish, modifier = width, busy = finishing) {
                                 Text(stringResource(R.string.essay_continue))
                             }
                         } else {
-                            OutlinedButton(
-                                busy = finishing,
-                                onClick = viewModel::finish,
-                                leadingIcon = if (ui.unsent != null) ({ ButtonIcon(R.drawable.ic_skip_next) }) else null,
-                            ) {
-                                Text(stringResource(if (ui.unsent != null) R.string.essay_skip_rewrite else R.string.essay_continue))
+                            if (ui.closed) {
+                                OutlinedButton(onClick = exit) { Text(stringResource(R.string.essay_back_to_today)) }
+                            } else {
+                                OutlinedButton(
+                                    busy = finishing,
+                                    onClick = viewModel::finish,
+                                    leadingIcon = if (ui.unsent != null) ({ ButtonIcon(R.drawable.ic_skip_next) }) else null,
+                                ) {
+                                    Text(stringResource(if (ui.unsent != null) R.string.essay_skip_rewrite else R.string.essay_continue))
+                                }
                             }
                             RewriteButton(ui.rewriteIssue, navigator, width, ui.rewriting, !ui.finished, viewModel::rewrite)
                         }
@@ -905,7 +905,7 @@ internal fun WritingResultScreen(
                         essay.context,
                         essay.question,
                         onAnswers,
-                        page = Modifier.padding(padding),
+                        pagePadding = padding,
                         firstDraft = firstDraft,
                     )
                 }
@@ -1067,21 +1067,23 @@ private fun WritingMenu(
 internal fun answersAction(
     app: AppContainer,
     navigator: AppNavigator,
-    writing: WritingPromptOutput,
-    goalId: UUID? = null,
+    taskKey: String,
+    goalId: UUID?,
 ): (() -> Unit)? {
+    if (goalId == null) return null
     val summary by app.learnerSummary.summary.collectShown()
-    val goal = summary.value?.planGoal ?: return null
-    if (goalId != null && goal.id != goalId) return null
-    val syllabus by app.plans.syllabus[goal.id].collectShown()
-    val page = syllabus.value ?: return null
-    val parts = page.writtenPractice?.subjects ?: return null
-    val subject =
-        page.subjects.firstOrNull { subject ->
-            val part = parts.firstOrNull { it.points.name == subject.writtenPart }?.points ?: return@firstOrNull false
-            part.name == writing.part || part.tasks.any { it.key == writing.taskKey }
-        } ?: return null
-    return { navigator.open(AppRoute.Subject(subject.key)) }
+    if (summary.value?.planGoal?.id != goalId) return null
+    return { navigator.open(AppRoute.Subject(taskKey)) }
+}
+
+@Composable
+private fun UnsentNote() {
+    Text(
+        stringResource(R.string.essay_graded_earlier_version),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -1182,7 +1184,14 @@ private fun WritingAnswer(
                     @Composable {
                         TaskActionBar {
                             val issue = rewrite.issue.value
-                            if (issue != null) RewriteNote(issue)
+                            val session = app.sessions.current
+                            val kept = remember(session, block) { session?.let { app.essays.keptText(it, block) } }
+                            val pending = kept?.value?.collectAsStateWithLifecycle(initialValue = null)?.value
+                            if (issue != null) {
+                                RewriteNote(issue)
+                            } else if (pending?.changesTo(answer.admissionId, answer.text) == true) {
+                                UnsentNote()
+                            }
                             TaskActions { width ->
                                 RewriteButton(issue, navigator, width, rewrite.busy) { rewrite.rewrite(app.essays, answer, block) }
                             }
@@ -1197,8 +1206,8 @@ private fun WritingAnswer(
                     answer.text,
                     answer.context,
                     answer.question,
-                    answersAction(app, navigator, writing),
-                    page = Modifier.padding(padding),
+                    answersAction(app, navigator, writing.taskKey, answer.goalId),
+                    pagePadding = padding,
                     reopened = true,
                 )
             }

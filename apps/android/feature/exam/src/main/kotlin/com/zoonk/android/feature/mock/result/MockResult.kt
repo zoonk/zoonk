@@ -223,7 +223,7 @@ internal fun MockResult(
                                             step,
                                             grading,
                                             viewModel::gradeEssays,
-                                            view.goalId?.let { answersAction(app, navigator, step.essay.writing, it) },
+                                            answersAction(app, navigator, step.essay.writing.taskKey, view.goalId),
                                         )
                                     }
                                 }

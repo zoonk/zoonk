@@ -29,6 +29,7 @@ import com.zoonk.api.models.WritingStart
 import com.zoonk.api.models.WritingStartInput
 import com.zoonk.api.models.WritingStartLimitReachedTask
 import com.zoonk.api.models.WritingStartWriting
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
@@ -389,7 +390,13 @@ class EssayStore(
         ) { session ->
             val start = api.startAnswer(session, blockId, answer.attemptId)
             if (start is WritingStartAnswer.Ready) {
-                api.saveDraft(session, blockId, SaveWritingDraft(start.admissionId, 0, answer.text))
+                val kept = keptText(session, blockId)
+                val pending = kept.value.first()?.takeIf { it.changesTo(answer.admissionId, answer.text) }
+                val draft = SaveWritingDraft(start.admissionId, 0, pending?.text ?: answer.text)
+                val saved = api.saveDraft(session, blockId, draft)
+                if (pending != null && saved is DraftSave.Conflict && saved.draft.text != pending.text) {
+                    kept.replace(pending, KeptWriting(pending.text, 0, start.admissionId.toString()))
+                }
                 opened = api.essay(session, blockId, timeZone())
             }
             start
@@ -416,7 +423,9 @@ class EssayStore(
                         val currentDraft = current.draft
                         val changedAdmission = current.admissionId != saved.admissionId && current.admissionId != before?.admissionId
                         val newerDraft = currentDraft?.admissionId == saved.admissionId && currentDraft.revision >= saved.revision
-                        if (current.writingClosed || changedAdmission || current.drafts != before?.drafts || newerDraft) {
+                        val closed =
+                            current.status == Essay.Status.SKIPPED || (current.writingClosed && current.admissionId == saved.admissionId)
+                        if (closed || changedAdmission || current.drafts != before?.drafts || newerDraft) {
                             emptyList()
                         } else {
                             listOf(essay.replacing(current.copy(admissionId = saved.admissionId, draft = saved)))
