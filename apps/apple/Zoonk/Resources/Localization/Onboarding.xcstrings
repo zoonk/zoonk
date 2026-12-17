@@ -13480,7 +13480,7 @@
       }
     },
     "Start free, no account needed." : {
-      "comment" : "Under a course's level choices for a visitor\nUnder onboarding's steps for a visitor or a guest",
+      "comment" : "Under a course's level choices for a visitor\nUnder onboarding's steps for a visitor or a guest\nUnder the goal box on a visitor's or a guest's Today",
       "localizations" : {
         "de" : {
           "stringUnit" : {
