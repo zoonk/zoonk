@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -24,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -93,6 +95,7 @@ import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountMenu
+import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.feature.buddy.BuddyTabIcon
 import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
@@ -107,7 +110,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.AppTab
-import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.navigation.Requirement
 import com.zoonk.android.navigation.StatsPage
@@ -164,10 +166,12 @@ fun ZoonkApp(
     val session by app.sessions.state.collectAsStateWithLifecycle()
     var shown by rememberSaveable(stateSaver = ShownLearner.Saver) { mutableStateOf(ShownLearner()) }
 
-    // As main reloads its tabs when someone signs in: another learner's screens aren't theirs.
+    // As main reloads its tabs when someone signs in: another learner's screens aren't theirs. Logging out leaves a
+    // visitor's frame, which has no tabs, so it goes to Today, a visitor's home.
     LaunchedEffect(session) {
         val current = session
         if (current is SessionState.SignedIn && shown.startsAnother(current)) navigator.popToRoots(keeping = AppRoute.Login)
+        if (current is SessionState.SignedOut && shown.signedIn) navigator.showRoot(AppTab.Today)
         shown = shown.after(current)
     }
 
@@ -181,8 +185,7 @@ fun ZoonkApp(
     }
 
     val signedIn = access.value.allows(Requirement.Account)
-    // As main's sidebar: the Study and Statistics places are a learner's own pages, so a visitor's drawer has none.
-    val listsLearnerPlaces = access.value != LearnerAccess.Visitor && access.value != LearnerAccess.SessionEnded
+    val visitor = access.value.isVisitor
 
     val snackbars = rememberWindowSnackbars(app)
 
@@ -218,14 +221,17 @@ fun ZoonkApp(
                 entryProvider,
                 sendFeedback::open,
                 summary = summary.value.takeIf { signedIn },
-                listsLearnerPlaces = listsLearnerPlaces,
+                visitor = visitor,
                 snackbarHostState = snackbars,
             )
         }
     }
 }
 
-/** The tab roots' app bar: the goal switcher, level and account menu, which live above the tabs. */
+/**
+ * The tab roots' app bar: the goal switcher, level and account menu, which live above the tabs. A visitor's, as
+ * main's, has search, where the bar and the rail would end with it, and their links instead.
+ */
 @Composable
 fun rememberTabRootBar(
     app: AppContainer,
@@ -233,18 +239,47 @@ fun rememberTabRootBar(
 ): TabRootBar =
     remember(app, navigator) {
         TabRootBar(
-            title = { GoalSwitcher(app, navigator) },
+            title = {
+                when {
+                    !app.isVisitor() -> GoalSwitcher(app, navigator)
+                    LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer -> VisitorBarSearch()
+                }
+            },
             actions = {
-                LevelButton(app, navigator)
-                AccountMenu(app, navigator)
+                if (app.isVisitor()) {
+                    VisitorBarLinks(app, navigator, beside = VISITOR_BAR_SEARCH)
+                } else {
+                    LevelButton(app, navigator)
+                    AccountMenu(app, navigator)
+                }
             },
         )
     }
+
+@Composable
+private fun AppContainer.isVisitor(): Boolean = learnerAccess.collectAsStateWithLifecycle().value.isVisitor
+
+/** Search at the bar's start, its glyph on the page's margin as main's `edge="start"` puts it. */
+@Composable
+private fun VisitorBarSearch() {
+    val search = LocalAppSearch.current ?: return
+
+    IconButton(onClick = search::open, modifier = Modifier.offset(x = -VISITOR_BAR_SEARCH_INK)) {
+        Icon(painterResource(R.drawable.ic_search), contentDescription = stringResource(R.string.navigation_search))
+    }
+}
+
+/** The search button and the 16dp the bar keeps before its title, which the links leave room for. */
+private val VISITOR_BAR_SEARCH = 16.dp + 48.dp
+
+/** The button centers the 24dp glyph in its 48dp, and `ic_search` leaves 4dp blank before its ink. */
+private val VISITOR_BAR_SEARCH_INK = (48.dp - 24.dp) / 2 + 4.dp
 
 /** The learner the window last showed, saved with it. */
 internal data class ShownLearner(
     val accountId: String? = null,
     val guest: Boolean = false,
+    val signedIn: Boolean = false,
 ) {
     /** A guest who signs in brings their work into the account, so only that change keeps the screens open. */
     fun startsAnother(next: SessionState.SignedIn): Boolean =
@@ -253,13 +288,17 @@ internal data class ShownLearner(
     /** A guest whose session ended brings nothing into the next account. */
     fun after(state: SessionState): ShownLearner =
         when (state) {
-            is SessionState.SignedIn -> ShownLearner(state.session.accountId, state.isGuest)
-            is SessionState.SignedOut -> copy(guest = false)
+            is SessionState.SignedIn -> ShownLearner(state.session.accountId, state.isGuest, signedIn = true)
+            is SessionState.SignedOut -> copy(guest = false, signedIn = false)
             else -> this
         }
 
     companion object {
-        val Saver = listSaver<ShownLearner, Any?>({ listOf(it.accountId, it.guest) }, { ShownLearner(it[0] as String?, it[1] as Boolean) })
+        val Saver =
+            listSaver<ShownLearner, Any?>(
+                { listOf(it.accountId, it.guest, it.signedIn) },
+                { ShownLearner(it[0] as String?, it[1] as Boolean, it[2] as Boolean) },
+            )
     }
 }
 
@@ -271,7 +310,7 @@ fun AppShell(
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
     summary: LearnerSummary? = null,
-    listsLearnerPlaces: Boolean = true,
+    visitor: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val snackbarAnchors = remember { SnackbarAnchors() }
@@ -279,7 +318,7 @@ fun AppShell(
         navigator.rememberEntries(
             remember(entryProvider, navigator) { { key: NavKey -> entryProvider(key).onItsOwn(key, entryProvider).onTop(key, navigator) } },
         )
-    val navigationSuiteType = navigationSuiteType(windowAdaptiveInfo(), navigator)
+    val navigationSuiteType = navigationSuiteType(windowAdaptiveInfo(), navigator, visitor)
 
     val search = LocalAppSearch.current
     val buddy = summary?.buddy
@@ -299,7 +338,7 @@ fun AppShell(
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = {
-                    AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback)
+                    AppNavigationSuite(navigator, navigationSuiteType, summary, visitor, onSendFeedback)
                 },
                 navigationSuiteType = navigationSuiteType,
             ) {
@@ -455,12 +494,13 @@ private val NO_TRANSITION = ContentTransform(EnterTransition.None, ExitTransitio
 /**
  * Material's choice for the window (a bar on compact windows and tabletop, a rail elsewhere), with
  * a drawer where a large window has the height for one and still leaves two panes beside it: on an
- * unfolded foldable a drawer would take most of the fold's first side. Tasks hide it, and so does
- * onboarding where there's no drawer, as main hides its tab bar under `lg`.
+ * unfolded foldable a drawer would take most of the fold's first side. Tasks hide it, and so do
+ * onboarding and a visitor's frame where there's no drawer, as main hides its tab bar under `lg`.
  */
 private fun navigationSuiteType(
     adaptiveInfo: WindowAdaptiveInfo,
     navigator: AppNavigator,
+    visitor: Boolean,
 ): NavigationSuiteType {
     val sizeClass = adaptiveInfo.windowSizeClass
     val default = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
@@ -476,7 +516,8 @@ private fun navigationSuiteType(
 
     return when {
         navigator.isTaskOpen -> NavigationSuiteType.None
-        navigator.currentRoute.section == AppSection.Onboarding && type != NavigationSuiteType.NavigationDrawer -> NavigationSuiteType.None
+        type == NavigationSuiteType.NavigationDrawer -> type
+        visitor || navigator.currentRoute.section == AppSection.Onboarding -> NavigationSuiteType.None
         else -> type
     }
 }
@@ -494,14 +535,15 @@ private fun navigationSuiteInsets(navigationSuiteType: NavigationSuiteType): Win
 /**
  * As main's sidebar does, the drawer marks a Study place's page with the place, not its tab, and
  * starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
- * and is never the current tab.
+ * and is never the current tab. A visitor's drawer lists the catalog and the prices instead of a
+ * learner's pages.
  */
 @Composable
 private fun AppNavigationSuite(
     navigator: AppNavigator,
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
-    listsLearnerPlaces: Boolean,
+    visitor: Boolean,
     onSendFeedback: () -> Unit,
 ) {
     val route = navigator.currentRoute
@@ -585,18 +627,22 @@ private fun AppNavigationSuite(
                             .fadingVerticalScroll(rememberScrollState())
                             .padding(vertical = 12.dp),
                 ) {
-                    AppTab.entries.forEach { tab ->
-                        val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
-                        DrawerItem(
-                            label = tab.title(summary),
-                            icon = { TabIcon(tab, isSelected, summary) },
-                            selected = isSelected,
-                            badge = null,
-                            modifier = Modifier.missionsState(tab, missions),
-                        ) { navigator.select(tab) }
-                    }
+                    if (visitor) {
+                        DrawerVisitorLinks(navigator)
+                    } else {
+                        AppTab.entries.forEach { tab ->
+                            val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
+                            DrawerItem(
+                                label = tab.title(summary),
+                                icon = { TabIcon(tab, isSelected, summary) },
+                                selected = isSelected,
+                                badge = null,
+                                modifier = Modifier.missionsState(tab, missions),
+                            ) { navigator.select(tab) }
+                        }
 
-                    if (listsLearnerPlaces) DrawerLearnerPlaces(navigator, summary, shownPlace)
+                        DrawerLearnerPlaces(navigator, summary, shownPlace)
+                    }
                 }
 
                 DrawerAction(
@@ -609,6 +655,25 @@ private fun AppNavigationSuite(
         }
 
         else -> {}
+    }
+}
+
+/** Main's `VisitorSideLinks`: what someone without a session can open, where a learner has their tabs. */
+@Composable
+private fun DrawerVisitorLinks(navigator: AppNavigator) {
+    val route = navigator.currentRoute
+    val inCatalog = route.section == AppSection.Catalog
+
+    DrawerItem(stringResource(R.string.navigation_courses), { NavigationIcon(R.drawable.ic_grid_view) }, inCatalog, null) {
+        navigator.open(AppRoute.Catalog())
+    }
+    DrawerItem(
+        stringResource(R.string.account_menu_pricing),
+        { NavigationIcon(R.drawable.ic_sell) },
+        route == AppRoute.Subscription,
+        null,
+    ) {
+        navigator.open(AppRoute.Subscription)
     }
 }
 

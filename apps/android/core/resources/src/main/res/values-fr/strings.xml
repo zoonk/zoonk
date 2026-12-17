@@ -55,6 +55,7 @@
   "load_failed_try_again": "3ad686b28b967764673f4fa46cabacda75ef2bede6a80d84d2c77ab8d2a1f924",
   "navigation_back": "c02e1a4b63537b730230a6df58f72e2c94150d17355aaf40b8e4e41c08c3f32d",
   "navigation_buddy": "bf09c8a4c3743f7a246544c3bd65610103c8e6e583c60dd638959d230bcff09a",
+  "navigation_courses": "219e663f0841152e77bdaaecced7d1b0e132e42fa273c3cba2cfcec6d7d3fcc8",
   "navigation_exam": "1c754dd1949b08123c04219d29f9d094b3c84fe9fc31113b3ea4dd43713ef1d9",
   "navigation_lessons": "92cac8b22122504ea625ea327187314dbe1857565c88845dc53333bf3c05a13b",
   "navigation_mind_maps": "e3fc60eb0f5aa0c2f275739d5e952f5edd41e72b28fa47a2a5ecdda3960e6032",
@@ -96,6 +97,8 @@
     <string name="navigation_buddy">Binôme</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">Rechercher</string>
+    <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
+    <string name="navigation_courses">Cours</string>
     <string name="navigation_study">Étudier</string>
     <string name="navigation_mistakes">Carnet d’erreurs</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

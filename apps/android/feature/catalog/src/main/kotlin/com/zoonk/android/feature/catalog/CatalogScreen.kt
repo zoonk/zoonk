@@ -61,6 +61,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
@@ -133,6 +134,7 @@ fun CatalogScreen(
     PageScaffold(
         onBack = { navigator.back() },
         title = { Text(title ?: stringResource(R.string.catalog_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        actions = { VisitorBarLinks(app, navigator, beside = CATALOG_BAR_BESIDE) },
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = isRefreshing,
