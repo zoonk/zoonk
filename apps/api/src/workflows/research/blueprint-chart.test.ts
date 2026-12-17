@@ -68,6 +68,7 @@ describe(extractBlueprint, () => {
     });
 
     expect(content.edition).toMatchObject({
+      annexHashes: { [chart.id]: chart.contentHash },
       noticeUrl: notice.url,
       sourceHash: notice.contentHash,
       sourceIds: [notice.id, chart.id],

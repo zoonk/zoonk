@@ -24,6 +24,7 @@ const SOURCE = { title: "Расписание ЕГЭ", url: "https://obrnadzor.g
 
 function edition(days: string[]) {
   return {
+    annexHashes: {},
     check: null,
     citations: [],
     dates: days.map((date) => ({
@@ -229,6 +230,7 @@ describe(recordExamDays, () => {
     ]);
 
     expect(confirmed.edition.sourceIds).toContain(order.id);
+    expect(confirmed.edition.annexHashes?.[order.id]).toBe(order.contentHash);
 
     await expect(
       recordExamDays({

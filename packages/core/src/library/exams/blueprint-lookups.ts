@@ -22,12 +22,21 @@ export function carryLookups({
 }): ExamEdition {
   const lookedUp = (latest.sourceIds ?? []).filter((id) => !(read.sourceIds ?? []).includes(id));
 
+  if (lookedUp.length === 0) {
+    return { ...merged, ...mergeSchedule({ changedFields, current: latest, next: reading }) };
+  }
+
+  const lookedUpHashes = Object.entries(latest.annexHashes ?? {}).filter(([id]) =>
+    lookedUp.includes(id),
+  );
+
   return {
     ...merged,
     ...mergeSchedule({ changedFields, current: latest, next: reading }),
-    sourceIds:
-      lookedUp.length > 0
-        ? [...new Set([...(merged.sourceIds ?? []), ...lookedUp])]
-        : merged.sourceIds,
+    annexHashes: merged.annexHashes && {
+      ...merged.annexHashes,
+      ...Object.fromEntries(lookedUpHashes),
+    },
+    sourceIds: [...new Set([...(merged.sourceIds ?? []), ...lookedUp])],
   };
 }

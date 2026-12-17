@@ -13,6 +13,7 @@ function exam(date: string, sourceId: string): ExamDate {
 }
 
 const READ: ExamEdition = {
+  annexHashes: {},
   check: null,
   citations: [],
   dates: [],
@@ -26,13 +27,14 @@ const READ: ExamEdition = {
 
 const LOOKED_UP: ExamEdition = {
   ...READ,
+  annexHashes: { order: "order-hash" },
   dates: [exam("2027-06-10", "order")],
   expectedFrom: { checkedAt: "2026-12-08T00:00:00.000Z", dates: [exam("2026-06-04", "order")] },
   sourceIds: ["notice", "order"],
 };
 
 describe(carryLookups, () => {
-  it("keeps what a lookup wrote while a reading that states no days was being merged", () => {
+  it("keeps what a lookup wrote, and the hash of the document it read, while a reading that states no days was being merged", () => {
     const merged = { ...READ, questionCount: 26 };
 
     expect(
@@ -45,6 +47,7 @@ describe(carryLookups, () => {
       }),
     ).toStrictEqual({
       ...merged,
+      annexHashes: { order: "order-hash" },
       dates: LOOKED_UP.dates,
       expectedFrom: LOOKED_UP.expectedFrom,
       oneDatePerCandidate: true,
