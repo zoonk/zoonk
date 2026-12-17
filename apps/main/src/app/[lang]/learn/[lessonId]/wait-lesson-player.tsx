@@ -4,7 +4,7 @@ import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/fir
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { Link } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { type GoalPlace, getGoalLessonHref, getGoalPlaceHref } from "@/lib/public/public-hrefs";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -20,12 +20,17 @@ import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import { LessonPlayerClient } from "./lesson-player-client";
 
-export type WaitingGoal = FirstLessonRead & { kind: GoalPathView["kind"]; name: string };
+export type WaitingGoal = FirstLessonRead & {
+  kind: GoalPathView["kind"];
+  name: string;
+  /** Opened from Today showing the goal's wait, which the lesson leads back to. */
+  today: boolean;
+};
 
 type EndingSlots = NonNullable<ComponentProps<typeof LessonPlayerClient>["endingSlots"]>;
 
-function lessonHref(lessonId: string) {
-  return `/learn/${lessonId}`;
+function getPlace(goal: WaitingGoal): GoalPlace {
+  return { goalId: goal.goalId, today: goal.today };
 }
 
 function OwnLesson({
@@ -64,7 +69,7 @@ function OwnLesson({
       <SetupStrip
         arrives={wait.kind !== opened}
         goalKind={goal.kind}
-        lessonHref={lessonHref}
+        lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place: getPlace(goal) })}
         run={run}
         wait={wait}
       />
@@ -74,11 +79,11 @@ function OwnLesson({
 
 function OwnLessonActions({
   back,
-  goalId,
+  place,
   readyLessonId,
 }: {
   back: ReactNode;
-  goalId: string;
+  place: GoalPlace;
   readyLessonId: string | null;
 }) {
   const t = useExtracted();
@@ -88,14 +93,18 @@ function OwnLessonActions({
     <TaskActionBar {...pressGuard}>
       <TaskActions back={back}>
         {readyLessonId ? (
-          <EnterLink href={`/learn/${readyLessonId}`} key={readyLessonId} link={Link}>
+          <EnterLink
+            href={getGoalLessonHref({ lessonId: readyLessonId, place })}
+            key={readyLessonId}
+            link={Link}
+          >
             {t({
               description: "[start-button] Button that starts a learning activity.",
               message: "Start",
             })}
           </EnterLink>
         ) : (
-          <EnterLink href={getGoalSetupHref(goalId)} link={Link}>
+          <EnterLink href={getGoalPlaceHref(place)} link={Link}>
             {t("Continue")}
           </EnterLink>
         )}
@@ -115,7 +124,7 @@ function createWaitEnding({
 }): EndingSlots {
   return {
     completionActions: ({ back }) => (
-      <OwnLessonActions back={back} goalId={goal.goalId} readyLessonId={readyLessonId} />
+      <OwnLessonActions back={back} place={getPlace(goal)} readyLessonId={readyLessonId} />
     ),
     completionDetails: () => <OwnLesson goal={goal} onReady={onReady} />,
   };

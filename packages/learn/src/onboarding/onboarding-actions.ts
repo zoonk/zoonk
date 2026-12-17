@@ -228,7 +228,8 @@ export type OnboardingActions = {
 
 export type OnboardingRoutes = {
   focusTest: (goalId: string) => string;
-  lesson: (lessonId: string) => string;
+  /** Lesson 1 opened from the goal's setup, which the start counts for. */
+  lesson: (input: { goalId: string; lessonId: string }) => string;
   signUp: string;
   today: string;
 };

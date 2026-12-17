@@ -281,7 +281,7 @@ function StepScreen({
           firstLesson={firstLesson}
           goal={view.goal}
           initialPlan={plan.initialPlan}
-          lessonHref={routes.lesson}
+          lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
           lessonStop={lessonStop}
           onTailor={onTailor}
           openStop={openStop}

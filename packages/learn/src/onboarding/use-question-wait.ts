@@ -45,7 +45,7 @@ export function useQuestionWait({
   const value: QuestionWait | null = shown
     ? {
         goalKind: view.goal.kind,
-        lessonHref: routes.lesson,
+        lessonHref: (lessonId) => routes.lesson({ goalId: view.goal.id, lessonId }),
         onTry: lessons.show,
         run: generation,
         tailor,

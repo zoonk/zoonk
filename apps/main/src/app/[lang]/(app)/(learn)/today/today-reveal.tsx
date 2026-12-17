@@ -1,12 +1,10 @@
 "use client";
 
-import {
-  WEB_ONBOARDING_ACTIONS,
-  useWebOnboardingRoutes,
-} from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
+import { WEB_ONBOARDING_ACTIONS } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
 import { TryLessons } from "@/components/learn/try-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
+import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -36,19 +34,19 @@ export function TodayReveal({
 }) {
   const router = useRouter();
   const openStop = useOpenStop(userId);
-  const routes = useWebOnboardingRoutes();
+  const place = { goalId: goal.id, today: true };
 
   return (
     <OnboardingEmbedded header={banner} leads>
       <OnboardingFrame>
-        <TryLessons lessons={sampleLessons} origin={{ goalId: goal.id }}>
+        <TryLessons lessons={sampleLessons} origin={place}>
           <PlanReveal
             key={goal.id}
             actions={WEB_ONBOARDING_ACTIONS}
             firstLesson={null}
             goal={goal}
             initialPlan={initialPlan}
-            lessonHref={routes.lesson}
+            lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
             onTailor={questionsLeft ? () => router.push(getTailorHref(goal.id)) : undefined}
             openStop={openStop}
             run={null}

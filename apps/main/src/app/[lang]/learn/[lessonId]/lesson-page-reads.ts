@@ -66,7 +66,14 @@ export async function readOpenedFrom({
     waitingGoal:
       firstLesson?.id === lessonId
         ? null
-        : { firstLesson, generationId, goalId: goal.id, kind: goal.kind, name: goal.displayName },
+        : {
+            firstLesson,
+            generationId,
+            goalId: goal.id,
+            kind: goal.kind,
+            name: goal.displayName,
+            today: origin.path === "/today",
+          },
   };
 }
 

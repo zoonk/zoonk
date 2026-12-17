@@ -1,5 +1,6 @@
 import { getPathname } from "@/i18n/navigation";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { isUuid } from "@zoonk/utils/uuid";
 
 type ChapterHrefParams = { brandSlug: string; chapterSlug: string; courseSlug: string };
 
@@ -65,10 +66,15 @@ export const FIRST_ANSWER_PARAM = "answer";
 /**
  * Only a catalog path or one of the app's own places is read back, so the parameter can't send
  * anyone off the site. Where a lesson was opened from also says how it ends: one tried from where a
- * goal starts (`entry`) offers to build a plan, and one tried while a goal's own first lesson is
- * written (`wait`) leads back to that goal.
+ * goal starts (`entry`) offers to build a plan, and one opened from a goal's setup or from Today
+ * before its plan (`wait`) counts for that goal and leads back where it was opened.
  */
 export const ORIGIN_PARAM = "from";
+
+/** The goal a lesson opened from Today is for, since Today's path doesn't name it. */
+export const LESSON_GOAL_PARAM = "goal";
+
+const TODAY_PATH = "/today";
 
 const CATALOG_PATH =
   /^\/b\/[^\s#/?]+\/c\/[^\s#/?]+(?:\/ch\/[^\s#/?]+(?:\/l\/[^\s#/?]+)?)?(?:#[\w-]+)?$/u;
@@ -92,9 +98,16 @@ function isAppOrigin(value: string): value is AppOrigin {
   return APP_ORIGINS.some((origin) => origin === value);
 }
 
-export function readLessonOrigin(value: string | string[] | undefined): LessonOrigin | null {
+export function readLessonOrigin(
+  value: string | string[] | undefined,
+  goal?: string | string[],
+): LessonOrigin | null {
   if (typeof value !== "string") {
     return null;
+  }
+
+  if (value === TODAY_PATH && typeof goal === "string" && isUuid(goal)) {
+    return { goalId: goal, kind: "wait", path: value };
   }
 
   if (isAppOrigin(value)) {
@@ -118,17 +131,29 @@ export function getGoalSetupHref(goalId: string) {
   return `/start/${goalId}` as const;
 }
 
+/** Where a goal's lesson was opened: its setup, or Today while Today shows the goal's wait. */
+export type GoalPlace = { goalId: string; today?: boolean };
+
+export function getGoalPlaceHref({ goalId, today = false }: GoalPlace) {
+  return today ? TODAY_PATH : getGoalSetupHref(goalId);
+}
+
+/** A lesson opened for a goal: the start counts for that goal, and the lesson leads back to the place. */
+export function getGoalLessonHref({ lessonId, place }: { lessonId: string; place: GoalPlace }) {
+  const href = withOrigin(`/learn/${lessonId}`, getGoalPlaceHref(place));
+  return place.today ? `${href}&${LESSON_GOAL_PARAM}=${place.goalId}` : href;
+}
+
 export function getSampleLessonHref({
   lessonId,
   origin,
 }: {
   lessonId: string;
-  origin: EntryOrigin | { goalId: string };
+  origin: EntryOrigin | GoalPlace;
 }) {
-  return withOrigin(
-    `/learn/${lessonId}`,
-    typeof origin === "string" ? origin : getGoalSetupHref(origin.goalId),
-  );
+  return typeof origin === "string"
+    ? withOrigin(`/learn/${lessonId}`, origin)
+    : getGoalLessonHref({ lessonId, place: origin });
 }
 
 export function getLessonAgainHref({ lessonId, origin }: { lessonId: string; origin: AppOrigin }) {
