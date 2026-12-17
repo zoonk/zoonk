@@ -5,7 +5,7 @@ import { settleConversation } from "../language/conversations/_utils/settle-conv
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { readBlockPayload } from "../sessions/block-payload";
 import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick, settleItems } from "./_test-utils/path-goal";
-import { readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
@@ -128,6 +128,55 @@ describe("what closes a language unit", () => {
       practiceKey,
     });
   });
+
+  it.each([
+    { plus: true, skipped: 0 },
+    { plus: true, skipped: 3 },
+    { plus: false, skipped: 1 },
+  ])(
+    "stays next after one of its lessons is skipped and the others finished (plus: $plus, skipped: $skipped)",
+    async ({ plus, skipped }) => {
+      setClock();
+
+      const { chapters, goal, items, user } = await pathGoalFixture({
+        chapters: ["At the café", "At the station"].map((title) => ({ lessons: 4, title })),
+        goal: { kind: "language", targetLanguage: "es" },
+      });
+
+      await prisma.userProgress.create({ data: { userId: user.id } });
+
+      if (plus) {
+        await subscribe(user.id);
+      }
+
+      const unit = pick(chapters, 0);
+      const closer = pick(items, 4);
+
+      await skippedStop({
+        goalId: goal.id,
+        stopKey: `lesson:${pick(unit.rows, skipped).lesson.id}`,
+      });
+
+      for (const [index, { lesson, steps }] of unit.rows.entries()) {
+        if (index !== skipped) {
+          // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
+          await playLesson({ lessonId: lesson.id, steps });
+        }
+      }
+
+      const next = await readNext(goal.id);
+
+      expect(next).toMatchObject({
+        block: { title: "At the café" },
+        nextKey: expect.stringMatching(plus ? /^checkpoint:/ : /^practice:/),
+      });
+
+      expect(next.block.stops.at(-1)).toMatchObject({
+        kind: plus ? "call" : "practice",
+        planItemId: closer.id,
+      });
+    },
+  );
 
   it("never opens a call from a practice tapped before Plus began", async () => {
     setClock();
