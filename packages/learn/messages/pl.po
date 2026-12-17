@@ -1001,7 +1001,7 @@ msgstr "Liczba pytań z każdego przedmiotu w ostatniej edycji egzaminu. Zesta
 #: src/_components/returning-row.tsx
 msgctxt "SS1caN"
 msgid ", to study again"
-msgstr ""
+msgstr ", do ponownej nauki"
 
 #: src/_components/save-error.tsx
 #: src/feedback/feedback-form-dialog.tsx
@@ -1376,19 +1376,19 @@ msgstr "{entry}, połączono z: {other}"
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
-msgstr ""
+msgstr "{total, plural, one {Etap {number, number}, {done, number} z # lekcji} few {Etap {number, number}, {done, number} z # lekcji} other {Etap {number, number}, {done, number} z # lekcji}}"
 
 #. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
 #: src/_components/use-path-stage-text.ts
 msgctxt "rzJH1j"
 msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
-msgstr ""
+msgstr "{count, plural, one {# lekcja do pojedynku ze Spryciarzem} few {# lekcje do pojedynku ze Spryciarzem} other {# lekcji do pojedynku ze Spryciarzem}}"
 
 #. After a finished lesson: how many lessons are left in this part of the plan.
 #: src/_components/use-path-stage-text.ts
 msgctxt "FvhRwo"
 msgid "{count, plural, one {# lesson left} other {# lessons left}}"
-msgstr ""
+msgstr "{count, plural, one {jeszcze # lekcja do końca etapu} few {jeszcze # lekcje do końca etapu} other {jeszcze # lekcji do końca etapu}}"
 
 #. [session-progress] Read aloud for a line of study steps: how many of them are done, such as “1 of 4 done”.
 #: src/_components/use-set-progress-text.ts
@@ -1500,7 +1500,7 @@ msgstr "{count, plural, one {# dzień w tym tygodniu} few {# dni w tym tygodni
 #: src/_components/week-days-row.tsx
 msgctxt "xcWsw2"
 msgid "{count, plural, one {# day} other {# days}}"
-msgstr ""
+msgstr "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}"
 
 #: src/_components/week-row.tsx
 msgctxt "PEfhwo"
@@ -2947,19 +2947,19 @@ msgstr "Blok!"
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "Q9A7TT"
 msgid "The Trickster won this one"
-msgstr ""
+msgstr "Spryciarz wygrał tę rundę"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "G-9kWR"
 msgid "{count, plural, one {right} other {right}}"
-msgstr ""
+msgstr "{count, plural, one {poprawna odpowiedź} few {poprawne odpowiedzi} other {poprawnych odpowiedzi}}"
 
 #. Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as “5” over “to win”.
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "FyLryS"
 msgid "to win"
-msgstr ""
+msgstr "do wygranej"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.3pwNz8"
@@ -4878,7 +4878,7 @@ msgstr "Udostępnij plan"
 #: src/plan/shared-plan-path.tsx
 msgctxt "-Z_Nkx"
 msgid "{count, plural, one {# more stage} other {# more stages}}"
-msgstr ""
+msgstr "{count, plural, one {jeszcze # etap} few {jeszcze # etapy} other {jeszcze # etapów}}"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/plan-sections.tsx
@@ -4934,13 +4934,13 @@ msgstr "Lekcje do powtórki"
 #: src/journey/path-stage-row.tsx
 msgctxt "BOMgw0"
 msgid "Stage {number, number}"
-msgstr ""
+msgstr "Etap {number, number}"
 
 #. Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.
 #: src/journey/path-stage-row.tsx
 msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
-msgstr ""
+msgstr "Etapy {first, number}–{last, number}"
 
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"
@@ -5004,7 +5004,7 @@ msgstr "{count, plural, one {jeszcze # rozdział} few {jeszcze # rozdziały} man
 #: src/journey/plan-skipped.tsx
 msgctxt "j_N7U9"
 msgid "Add back"
-msgstr ""
+msgstr "Przywróć"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -9975,7 +9975,7 @@ msgstr "Wybór pierwszych lekcji"
 #: src/onboarding/steps/reveal-path.tsx
 msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
-msgstr ""
+msgstr "{count, plural, one {# etap} few {# etapy} other {# etapów}}"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -11985,17 +11985,17 @@ msgstr "Przenieś za kolejny zestaw lekcji"
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
 msgid "Writing your practice"
-msgstr ""
+msgstr "Przygotowujemy ćwiczenie"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "mT4qbr"
 msgid "Your practice is ready"
-msgstr ""
+msgstr "Ćwiczenie jest gotowe"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "c8Gg2P"
 msgid "Writing your test"
-msgstr ""
+msgstr "Przygotowujemy test"
 
 #: src/session/next-stop-steps.tsx
 #: src/wait/lesson-wait-status.tsx
@@ -12027,7 +12027,7 @@ msgstr "Nie udało nam się przygotować tej lekcji"
 #: src/session/next-stop-words.tsx
 msgctxt "PtCXOS"
 msgid "We couldn’t get this ready"
-msgstr ""
+msgstr "Nie udało się tego przygotować"
 
 #: src/session/next-stop-words.tsx
 msgctxt "z-nS8k"
@@ -12042,7 +12042,7 @@ msgstr "Możesz zaczynać."
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"
-msgstr ""
+msgstr "Ćwicz zamiast tego"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"
@@ -12156,7 +12156,7 @@ msgstr "Zawsze krótko"
 #: src/session/story/story-bar.tsx
 msgctxt "uQDRsY"
 msgid "Later"
-msgstr ""
+msgstr "Później"
 
 #: src/session/story/story-certificate.tsx
 msgctxt "e63c09"
@@ -12264,7 +12264,7 @@ msgstr "{count, plural, one {ukończona lekcja} few {ukończone lekcje} many {uk
 #: src/session/story/story-stage-won.tsx
 msgctxt "8VQwBR"
 msgid "Stage {number, number} complete"
-msgstr ""
+msgstr "Etap {number, number} ukończony"
 
 #. Asks the learner, after today's study, whether to be reminded at this time every day.
 #: src/session/story/story-week.tsx

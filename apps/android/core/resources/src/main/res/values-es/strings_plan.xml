@@ -6,6 +6,7 @@
   "plan_activity_speaking": "6fb9217f9e2b5d7c6821966c3d7229cfd1f09d0651986d4acacea9682addc73a",
   "plan_activity_vocabulary": "00855272169d92db2b2410b23228ded332a9a737a0e8e2fe6f99d48d73bc2658",
   "plan_activity_writing": "5d70804ed0b0a95ec95db608dfe5215f64992c402b0e85b8c1339f599ab09147",
+  "plan_add_back": "2703e28af15198df936f18abc3e0b06d410252f00c405fa7534fa97bcbc01e09",
   "plan_add_exam_date": "33b5e5eae68e05d134c3a62f64d83ec9c77b49a082444b133c0d1b99435cfb89",
   "plan_add_lessons": "55e99549c6dfc9899c7c8d5a2dfb341ea15ea21090c5d08600a62c4826511300",
   "plan_adjust_plan": "442e91e5423504b88e778065f8ee5dbd8c6cd1071c182b97f0a386062542f844",
@@ -195,6 +196,7 @@
   "plan_more": "018d58b2a8a367fbe386b482c579f8e1911a5acd60ceb053be9f4cace8ef740c",
   "plan_more_chapters": "0dcdfc73a7100cb96c66d5552f0bf8aa838541bc1a86a048689c16754d58d9b1",
   "plan_more_lessons": "221275034e30a71a0feef172cbf455e7c967768342044437a86beb840ff8347b",
+  "plan_more_stages": "ff17f2d431c8164031bc6c52d2a2b2a2af264145bb1ce692f62ea7f75f9b00a8",
   "plan_more_tools_later": "d1b13cac7fd4fc9e7a8f3e2eb3b3f894ff0c3e420dc56cdab1cc0112f184575e",
   "plan_named_month_note": "d1af8fbd01d3c19d89d472c41accb6c5abf717965f15010e8fe1de4ae25014b5",
   "plan_next": "d2b5e34d3a6b251bcb2668020ca3a31857eacfab05a1066ad28bec6108fb5c68",
@@ -251,6 +253,9 @@
   "plan_skipped": "fe316707a8b15656b19010f645712b759c973e945514545987131b2e3bfbd23e",
   "plan_skipped_known": "d5cd36804da5aed8dbbd9f04829cdf1862b5d260770184a9187432a3d7a63937",
   "plan_sources": "aac1e74ae9bdccaf156d8a2908f47a762545cf7b7cd836defb2d2ec2f2cc5eb4",
+  "plan_stage_number": "97278a29655bc5e10215b51cc12d597d801c148c891041dc2b40d20a7eed99b6",
+  "plan_stage_spoken": "3219ff0d9f34786ae29733baef5866d5662ee7edda901c8137f589166c75c68c",
+  "plan_stages_range": "d4ea85fab40cf744ef0548ca323a3cb94f11f2d6ddfe04d9bb11fccbc3f93303",
   "plan_stays_as_it_is": "732371f9627cfacd889cbb88810c9e700910f2796f7fc0188983edf6413203f5",
   "plan_still_first_challenge": "8aaffea43e63e155705734194aaef47ff4b015a4554faa26b1d1c505d70f4b66",
   "plan_still_first_mock": "206432c56a767b8a125257ec4ac0dab2be42702176f817a9ce5303a5f6f6aaec",
@@ -376,6 +381,8 @@
     <string name="plan_done_suffix">, se completó</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, en curso</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <string name="plan_stage_number">Etapa %1$d</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">Práctica</string>
     <string name="plan_your_path">Tu camino</string>
@@ -818,9 +825,20 @@
     <string name="plan_end_of_unit">Al final de esta unidad</string>
     <string name="plan_end_of_plan">Al final de tu plan</string>
     <string name="plan_lessons_added">En tu plan</string>
-    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <plurals name="plan_stage_spoken">
+        <item quantity="one">Etapa %1$s, %2$s de %3$s lección</item>
+        <item quantity="many">Etapa %1$s, %2$s de %3$s lecciones</item>
+        <item quantity="other">Etapa %1$s, %2$s de %3$s lecciones</item>
+    </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <string name="plan_stages_range">Etapas %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <plurals name="plan_more_stages">
+        <item quantity="one">%d etapa más</item>
+        <item quantity="many">%d etapas más</item>
+        <item quantity="other">%d etapas más</item>
+    </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
+    <string name="plan_add_back">Volver a agregar</string>
 </resources>

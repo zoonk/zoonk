@@ -17,7 +17,7 @@
   "session_day_done_caption": "aa20394bbece5337bd148dec56de90fc6d47ecf23defdae680b662cbfdc46e5e",
   "session_defer_mock": "25e2bc7586b98680b38094803cb1cc49149624cfe11f6cbc7477ed5f463e30f1",
   "session_next_continue": "85164fcd78662ae75f9e72dc560dc6e189aebbc2a1cd909ef79820d8fbd1f551",
-  "session_next_lesson_failed": "08d5f94bf33bb7b8f8f680ae70d61417ec53b64bee421ba2b78c42cdc9efdff4",
+  "session_next_lesson_failed": "deb2c23fcb53c26e41d82ca600a208610c2350102afdd66eddcefe8fe8e07667",
   "session_next_lesson_ready": "8789126525b3bc8944fab8e6dd8b9dd871206aa546927b65956f74bd831e9d26",
   "session_next_review_now": "c06039a13f80b18df83722399eeb428e5ee8adde03d45b5d1f1a7fb10b8eba02",
   "session_next_start": "b8c4197a15a471311d41e0c915971af90009ddd117af1a9d3b7d75d79a391139",
@@ -79,7 +79,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Empezar</string>
     <string name="session_next_continue">Continuar</string>
-    <string name="session_next_lesson_failed">No se terminó de preparar esta lección.</string>
+    <string name="session_next_lesson_failed">No pudimos preparar esta lección</string>
     <string name="session_review_intro_title">Cómo funcionan los repasos</string>
     <string name="session_review_intro_forget_title">Justo antes de olvidar</string>
     <string name="session_review_intro_forget">Cada idea que estudias vuelve justo antes de que empieces a olvidarla.</string>

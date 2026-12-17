@@ -14,6 +14,8 @@
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
   "story_lessons_done": "6a6ef5474089b790d6a5e5b1384ea97f18ac7ff260fc7cee315fb9bd830ce5b4",
+  "story_lessons_left": "ab6e60ff9880f075af17ef704aa522e06d057645d38c36fce96b1d1110953c2c",
+  "story_lessons_to_trickster": "a04486def1400b514cdebc2135dda4595c684227c374ca79151b334797e01e49",
   "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
   "story_mission_done": "176d1d30491ef048fd2e3c7fe36f7dfe2def6546b3b28210c4e48f158817dceb",
   "story_missions_done": "fbdbede9f8a569d5e279cd79fc830f9d2d7afe41803832dab45163cbe043069e",
@@ -29,6 +31,7 @@
   "story_reminder_title": "2c8c1336c4e2d26f4c747674394e7a26d673bf9cd4ae122e1a6f066a510dba37",
   "story_review_complete": "2715edf7158bacbacfe6fd959219d277f687c8c2d97b384da346cd2f55095ff5",
   "story_score": "6fc141c66cb0cb4ce09c13003f0d88ca0f69b61a2ef15564ac1cadb373850c07",
+  "story_stage_complete": "401e563b2c6bb93fd2eeab7d505cdb455cd87439f468eade6d3c12e3ef1f6aa5",
   "story_view": "ace201c70d2a47d8023bf372d2e22cc9e3162e4e16bb271dbe1972df52a63ffb",
   "story_writing_complete": "62a09b6cca73200ca803e247a103b13d4fc2a430911489392c976db8774fd87a"
 }
@@ -82,6 +85,8 @@
     <string name="story_reminder_push">매일 푸시 알림</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">알림</string>
+    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
+    <string name="story_stage_complete" tools:ignore="PluralsCandidate">단계 %1$d 완료</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="other">레슨 완료</item>
@@ -95,8 +100,12 @@
     <string name="story_next_level_related">관련 코스</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">계속하기</string>
-    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
     <!-- After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan. -->
-    <!-- After a finished lesson: how many lessons are left before the voice call that ends this part of the plan. -->
+    <plurals name="story_lessons_to_trickster">
+        <item quantity="other">트릭스터와 대결까지 레슨 %d개</item>
+    </plurals>
     <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
+    <plurals name="story_lessons_left">
+        <item quantity="other">앞으로 레슨 %d개</item>
+    </plurals>
 </resources>

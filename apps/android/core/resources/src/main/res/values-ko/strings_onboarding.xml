@@ -202,6 +202,7 @@
   "onboarding_reveal_reading_step": "d5463912999aea3df1315a4856504c601c5b62fbdd53afd901cf6458e9bcb614",
   "onboarding_reveal_reading_title": "382be14ca11f0c16a4f0ed96b6879c07ee2eb9cb95f110bc3992647adb42f6f9",
   "onboarding_reveal_save_note": "1efff674972cae82ec31e848afdd4d34e2839b55d922198d5831c31b2326d1b9",
+  "onboarding_reveal_stages": "a95e1b5052c7bb752d6fcad625eca6527701d10e94cc80ce82d7b1c8ea1532b1",
   "onboarding_reveal_start": "f1cd8a804b02c32efffec62f2f3b5d581182364ead8e5666cd37b329fb122a51",
   "onboarding_reveal_start_here": "38209b1715cfeb6ca16308d3c8bd0ec31dca588faf991917c81f83094ff78bfb",
   "onboarding_rewrite_hint": "e0896484ba6ee4da8b041d8e35c552ec65a361c46550588b22d0a89f7844f3fa",
@@ -711,4 +712,7 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">아직 모르겠어요</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="other">단계 %d개</item>
+    </plurals>
 </resources>

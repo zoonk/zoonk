@@ -202,6 +202,7 @@
   "onboarding_reveal_reading_step": "9693f2ec5d502bf2321016a008f6338dfeea213267b0d7fc6d6bc84a28b622c7",
   "onboarding_reveal_reading_title": "cb48a84b31c56b08e38d7152a59e3593bc590fecc89e0beb2a8fd3aae78a5934",
   "onboarding_reveal_save_note": "e01ff436d805bd26b5df4055fbf1c6373927346b4c73331c8cbe727b4c414248",
+  "onboarding_reveal_stages": "46f42b9b459f5daa652841a7e0c2c806800ce571bc976212caa150fd35cc6929",
   "onboarding_reveal_start": "fdc11dd0e6a007e94efcd734c929500b6eebb2455b32bdc47465d6b14d3204af",
   "onboarding_reveal_start_here": "4b8c025a24736f618171768338abe1d479afe3f02589f9f9a8e4c82e1569eece",
   "onboarding_rewrite_hint": "1ac72223f509161b6f861694d2eaf7d3d43f473c063e266b9f325d8f7e616009",
@@ -725,4 +726,9 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Je ne sais pas encore</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d étape</item>
+        <item quantity="many">%d étapes</item>
+        <item quantity="other">%d étapes</item>
+    </plurals>
 </resources>

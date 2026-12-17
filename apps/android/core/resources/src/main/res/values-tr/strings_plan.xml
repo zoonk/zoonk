@@ -6,6 +6,7 @@
   "plan_activity_speaking": "11ccbb778fa7105f07efabb6d6c72ed3d32ecd65d8aff0838cef85a5ee2893d2",
   "plan_activity_vocabulary": "31069148c8534feea4f8a3e6da109acb421179700fdaa307287336b94852be52",
   "plan_activity_writing": "14cae7246b859018f6e57509385a3de522ff86f017c193e5ed7bb8459fc4af80",
+  "plan_add_back": "804065169726ee4a6cd6353936df90886fa92668aa64772e8a7fef3895f29923",
   "plan_add_exam_date": "d30ffc42cfc47564ed93ce5e58558f9d6a170ae3d8b0c8bc388cef9b2db6c6b6",
   "plan_add_lessons": "604534dd04845a7bf71cb49711a2e921aa48d6626dc566e38d70546f55b32ce9",
   "plan_adjust_plan": "37e45f3801da5b22600d90d5aa1d907a2a54f9c4632eff05f8f8da4be71037a9",
@@ -195,6 +196,7 @@
   "plan_more": "5c4a65f726190c39ba3c5871730f53c49d79f28640c5b0a538066b5784b4cf57",
   "plan_more_chapters": "c29a8a3105219660046e237ddcfd5f3d9b00c52a8482db3e51f00805bfd42c2f",
   "plan_more_lessons": "165daca0cb6e79a3c360f2f0f54cea384076c726ec1735164c959fef920cc15d",
+  "plan_more_stages": "65d1f4982d1477ede0d02e1f1933ca3edd53d915d2d027efb5dabfcc14f1d3bd",
   "plan_more_tools_later": "820c7c948db40c5dbbfda367ad398f46e59727f96dd5c5d338941d810f71fe0b",
   "plan_named_month_note": "ef7e844baf3faf515140bb98bcd3d0b48fccf3224e943e89b24b9ca6d0f3adb7",
   "plan_next": "5ea0ab87458236eee52cd823b7b50667e28ced66505100f12e9337744ae361a1",
@@ -251,6 +253,9 @@
   "plan_skipped": "65c73cc6179833e0845f7072bfb46f92abaf046d71e69c2a565510c13c951ed2",
   "plan_skipped_known": "8b004075fdfb4bc428e7d62f13ea9d7984c8aa4c154b95edd576e6e195438a66",
   "plan_sources": "7b46164ddf4d4bfa7be00b854ebff3dad6d77d252d80c7b80745d96ef94388fd",
+  "plan_stage_number": "0f424e1bbf26659b230a7bb01abb8acdb272ef84fbec65eafe954d9a7ebc20b3",
+  "plan_stage_spoken": "4204db591bf0d6cd1c9090ac7055be213d258101facd485587accb8d36e82f44",
+  "plan_stages_range": "b22c11ea85277fa8b75ee9d968aff26b22cb3fd577b574951ab18a8394574211",
   "plan_stays_as_it_is": "84a1e70fda784ceddc957528b94ead1000dda12273b0b52572bbecb1b6965f59",
   "plan_still_first_challenge": "2617fbbc3e250e20ba3595d546b2d0a1247f4432e552a09017cadebf951948c6",
   "plan_still_first_mock": "58505cbbad53215559e72ed5355260ce66a1b0e05396c7f9f09e01048b8d2806",
@@ -372,6 +377,8 @@
     <string name="plan_done_suffix">, tamamlandı</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, devam ediyor</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <string name="plan_stage_number">Aşama %1$d</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">Alıştırma</string>
     <string name="plan_your_path">Yol haritan</string>
@@ -788,9 +795,18 @@
     <string name="plan_end_of_unit">Bu ünitenin sonunda</string>
     <string name="plan_end_of_plan">Planının sonunda</string>
     <string name="plan_lessons_added">Planına eklendi</string>
-    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <plurals name="plan_stage_spoken">
+        <item quantity="one">Aşama %1$s, toplam %3$s ders; %2$s ders tamamlandı</item>
+        <item quantity="other">Aşama %1$s, toplam %3$s ders; tamamlanan ders sayısı %2$s</item>
+    </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <string name="plan_stages_range">Aşamalar %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <plurals name="plan_more_stages">
+        <item quantity="one">%d aşama daha</item>
+        <item quantity="other">%d aşama daha</item>
+    </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
+    <string name="plan_add_back">Geri ekle</string>
 </resources>

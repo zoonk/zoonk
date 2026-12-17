@@ -1937,12 +1937,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pytanie"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1953,6 +1947,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld pytań"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie"
                 }
               },
               "other" : {
@@ -10300,6 +10300,65 @@
         }
       }
     },
+    "right" : {
+      "comment" : "Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "richtig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "correctas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "justes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "corrette"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poprawne"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "certas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "doğru"
+          }
+        }
+      }
+    },
     "Right answer: %@" : {
       "comment" : "The right answer in words, under a wrong answer's verdict.",
       "localizations" : {
@@ -11931,6 +11990,65 @@
         }
       }
     },
+    "The Trickster won this one" : {
+      "comment" : "The title after a quiz duel the learner didn't win.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Trickser hat diese Runde gewonnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Tramposo ganó esta vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Farceur a gagné cette manche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Briccone ha vinto questa volta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トリックスターの勝ちです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 대결은 트릭스터가 이겼어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spryciarz wygrał tę rundę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pegadinha venceu esta rodada"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu turu Hilebaz kazandı"
+          }
+        }
+      }
+    },
     "The Trickster’s shield" : {
       "comment" : "Name of the meter of plates in a quiz duel: one breaks for each right answer",
       "localizations" : {
@@ -12631,6 +12749,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Düzeltilecekler %lld"
+          }
+        }
+      }
+    },
+    "to win" : {
+      "comment" : "Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as “5” over “to win”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zum Sieg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para ganar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pour gagner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per vincere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勝利に必要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승리 기준"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "do wygranej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para vencer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kazanmak için"
           }
         }
       }
@@ -15212,15 +15389,6 @@
           }
         }
       }
-    },
-    "right" : {
-      "comment" : "Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”."
-    },
-    "The Trickster won this one" : {
-      "comment" : "The title after a quiz duel the learner didn't win."
-    },
-    "to win" : {
-      "comment" : "Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as “5” over “to win”."
     }
   },
   "version" : "1.0"

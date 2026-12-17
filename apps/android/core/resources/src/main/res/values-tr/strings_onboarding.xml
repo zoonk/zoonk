@@ -202,6 +202,7 @@
   "onboarding_reveal_reading_step": "67e051345fd77857bbb9c78cb32c5000ccff533a2bbe87f6e661adef8179d4a4",
   "onboarding_reveal_reading_title": "f7b88ccaeb78947663a6ff4a0d25454f3d11854750b5d35d84a4813bd7d0a391",
   "onboarding_reveal_save_note": "77537d63ac79271df063519a5737d53fbd140c7ad045da0fa3ddf2609d25128d",
+  "onboarding_reveal_stages": "9f52b6d80741ebf91f6a531c661a9da9cead9d813d872b60e49e4605a283f308",
   "onboarding_reveal_start": "cf1d5489f55a69dd4bdb49074cd7f86fea3e95334cf0a01bd5ea86ec1101ca3c",
   "onboarding_reveal_start_here": "20cba9a08a3fc5766740dc7acc8e8792ae16714d8e11dc901de88b8df3d36449",
   "onboarding_rewrite_hint": "2af415ea69ca1cfd259146bc336d242a098feb34fa1355d824ea1660b11b6803",
@@ -718,4 +719,8 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Henüz bilmiyorum</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d aşama</item>
+        <item quantity="other">%d aşama</item>
+    </plurals>
 </resources>

@@ -17,7 +17,7 @@
   "session_day_done_caption": "0b66d1a4bab44b12a4f603f39caf2018559470486c9f57b7a970464d037c642c",
   "session_defer_mock": "e6406a158fe84a6c9390ffb4341333d16bf326a339c06dec9c1e3719c80682f0",
   "session_next_continue": "a1acc9a6160e497ac262238e9acc08d0d544a0dedb634aec0ee1b92989cbd215",
-  "session_next_lesson_failed": "8051e23c1fe6325e4229f9f2bf5886437529285ad43a6a18c1f1b7cfdb650cef",
+  "session_next_lesson_failed": "2521b9441f595eb4fc8e741d0976266c9113bcdf46e323d8ee03a807315e4f43",
   "session_next_lesson_ready": "ce9735361a0434fb41aaacffa5e1b0de7c50ff0ef3c13a8461ea42f86b1da322",
   "session_next_review_now": "ed691cd6c53e326431ba57db17742a9f2cc275105f4e6e7e6409fcfc04cac5cd",
   "session_next_start": "eb0fc9fdd7114344faa03d1ccb592d4c37d3f529fa65d72c7283555f2950961f",
@@ -77,7 +77,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Başla</string>
     <string name="session_next_continue">Devam et</string>
-    <string name="session_next_lesson_failed">Bu dersin içeriği hazırlanamadı.</string>
+    <string name="session_next_lesson_failed">Bu dersi hazırlayamadık</string>
     <string name="session_review_intro_title">Tekrarlar nasıl işler</string>
     <string name="session_review_intro_forget_title">Unutmadan hemen önce</string>
     <string name="session_review_intro_forget">Çalıştığın her kavram, tam unutmaya başlayacakken tekrar karşına çıkar.</string>

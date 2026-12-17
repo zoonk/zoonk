@@ -8686,12 +8686,12 @@ msgstr "Mittelstufe"
 #: src/lib/session/use-stop-taps.ts
 msgctxt "e25CXp"
 msgid "Lesson skipped"
-msgstr ""
+msgstr "Lektion übersprungen"
 
 #: src/lib/session/use-stop-taps.ts
 msgctxt "JkS37H"
 msgid "Undo"
-msgstr ""
+msgstr "Rückgängig machen"
 
 #. The learner opened a test to skip lessons, but their plan already skips all of them.
 #: src/lib/test-out/use-start-test-out.ts

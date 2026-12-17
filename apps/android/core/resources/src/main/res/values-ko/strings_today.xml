@@ -23,6 +23,7 @@
   "today_get_lessons": "2144bbd64c222e5fd77f534fa358287149c43a6b66d91a07410b3fa3b750f6f5",
   "today_insight_got_it": "c69bf8fd67f9360d254f49cfe81213b50c97b67f8f4a338b20e7992b47f9ce8a",
   "today_insight_label": "89d4c6afecf65613495d08d026788624d35a929103ab3e42f0ef53d7441b6e59",
+  "today_lesson_skipped": "013437b2099a7980c17381308af2351bf48a0393f17bc1ecf63fa36c976819a0",
   "today_missions_row": "87fec954bb635f56a9cc601d35666a0a6e1a64885ae7c854565c7302f7a45e85",
   "today_mistakes_notebook": "d2c376cb8a5be242d3840ee75baac9e14695fef1b298e0ba88dad28f8c6d849d",
   "today_mistakes_ready": "3e61d8036af566a7ca0089175004f046799b239f72cf4927ac9ce8dcd5a97577",
@@ -37,6 +38,7 @@
   "today_plan_ready_title": "85b0871ac35de644813af7cc5fe6aa534c2ad4dd8f5a005ee10194490d3c51cc",
   "today_plan_use_my_date": "a8add5feddb38191f4d778f6abb113a77766d66023d0c2b87b8211e24b3454e5",
   "today_practice_anytime": "617424fdf6d44b93c70831b1c85ce079631e37398aa022f844e4c969e153c572",
+  "today_practice_instead": "0e975b90e9af866bf3a0a11a7068c84a03936a888b5f54062db2fe727033becf",
   "today_questions_left": "1c72aa8afc94a902355ea81667858b454cc5585e4458817e5c6078a8bbbe6e28",
   "today_quick_explanation": "9f47e9fb62c52d8798ef6f01d536522e5ed64e4bcc67b367456273c48c1e4838",
   "today_resume": "8953c78feeeebcdcf1cca975e9b9b909249a520dfbc6f4587d217541a76b664f",
@@ -50,12 +52,14 @@
   "today_step_more_options": "84b55963e6d2ced2e3d83f4c0e3bcce78b57954a2da23ba48eb88eb091f974d1",
   "today_step_next": "317052c506c42893e1b6bd18e50c9b8bdbdd8277d7a0130bcc6a9f0be8a9af89",
   "today_step_open_failed": "7758e0faa7a5aa4168f4ccf0ceffb9febad63068fdce48faea55a43b8e562e85",
+  "today_step_returning": "eeb87e4c5bbc3c4dba56213c11397341a7f2c183b8364445cc2bd5203584411b",
   "today_step_skipped": "267b6025019b0fba857c29c3dedcb32770c0676fa8c4a6a449c92349f0af0f1e",
   "today_take_mock": "efba5cd58fa863bff4d14a11909b72766da565ab8d137123d38dd01dc0a6e715",
   "today_title": "719025c4339875f2d1bd6e752656015e789f87ef5af3ed78c00a2b97039d94d8",
   "today_undo": "9631335eaaa3cda6e2f70ce96f80d08a20d9b48341ba0b0687044d68c73f1297",
   "today_unfinished_setup": "ecf1d3860d00a227da148ec8acafc7f298adebb1034bb365bad2511c087ea31e",
   "today_week_day": "6ffd24ae4c88b2fc6ca865c9fbeab15d731bc0f9f8c5d466c94653cbd0c2fe97",
+  "today_week_days": "d87084ae56aeb0186a9647f2d55391c8a90680e78cce5dd9a7b7681109985374",
   "today_week_gain": "e9d8d6f9e431ba48011ccc8c218e491440ecfa8a4cb1e7548af443d17aca2363",
   "today_week_loss": "924948a17c74cbe72674e3683174658fa1a4808cb276c3a50c2c3cc4ccd41ad2",
   "today_week_studied": "4dc375daba4ac42b84fea214922ec50c5854306f87ef5c4ea57caad288e6ec30",
@@ -79,6 +83,8 @@
     <string name="today_step_next">다음 단계</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">건너뜀</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <string name="today_step_returning">다시 학습할 레슨</string>
     <string name="today_step_counts_toward_mission">미션 달성에 반영돼요</string>
     <string name="today_step_being_written">준비하고 있어요…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -89,6 +95,7 @@
     <string name="today_next_lessons">다음 레슨</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">건너뛰기</string>
+    <string name="today_practice_instead">대신 연습하기</string>
     <string name="today_get_lessons">레슨 준비하기</string>
     <string name="today_open_failed">다음 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="today_step_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
@@ -101,6 +108,10 @@
     <string name="today_continue_draft">계속하기</string>
     <string name="today_start_goal">목표 시작하기</string>
     <string name="today_week_title">이번 주</string>
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <plurals name="today_week_days">
+        <item quantity="other">%d일</item>
+    </plurals>
     <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
@@ -156,7 +167,6 @@
     <plurals name="today_questions_left">
         <item quantity="other">남은 질문 %1$d개</item>
     </plurals>
-    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
-    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
+    <string name="today_lesson_skipped">레슨을 건너뛰었어요</string>
 </resources>

@@ -202,6 +202,7 @@
   "onboarding_reveal_reading_step": "028a3dadc82a9da2ce9aff8375cee357607f8648e6ceb3294f25928ca3c73bf4",
   "onboarding_reveal_reading_title": "57830b0ded251c9a222ee46e9bcf6ada9db3cde8f234d789e3beda277b64e31f",
   "onboarding_reveal_save_note": "bb0f5d93df121a01a457fef05d9183ce1a2780b3cc660eef027608df30fb3606",
+  "onboarding_reveal_stages": "c3227d940fb36b0913c19eccfa41ace4ee553b4bfb71a61086abeb652b159830",
   "onboarding_reveal_start": "223dae6a00723f726799c58e31d093829a1fe71f3dc85acc8c3e2beb982a8d6e",
   "onboarding_reveal_start_here": "af10573729eec6a7cb436ea1dcbf428c1f4a4e9ea19901650a4ce148455b7c9c",
   "onboarding_rewrite_hint": "182c7b109e50850522b00050014ebdb931041adc82fcadf3a8daf947be719d83",
@@ -732,4 +733,10 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Jeszcze nie wiem</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d etap</item>
+        <item quantity="few">%d etapy</item>
+        <item quantity="many">%d etapów</item>
+        <item quantity="other">%d etapów</item>
+    </plurals>
 </resources>

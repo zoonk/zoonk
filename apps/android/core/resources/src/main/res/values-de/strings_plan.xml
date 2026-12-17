@@ -6,6 +6,7 @@
   "plan_activity_speaking": "c018474fc3943090d0d87b7fcd95dca65d1d2be65ee0e59e1f1e3c75696a30dc",
   "plan_activity_vocabulary": "e5ff2aeadaab3e79d9498c29dce70474c5370ab022aa0d5be739b76676f8b63d",
   "plan_activity_writing": "71f5a44b76cb38f5c051846a0a57439e764f1fd4d1ad1adda13b4c24c765df4b",
+  "plan_add_back": "1e45deadca45dd0b526f168368b7ff72537a7f2f2b4cad3e69ab84188a55dd49",
   "plan_add_exam_date": "96dbf9f1ef47ebacbb7a92fe9d58ef4906e6bb61d0d80d85e344de63e98a8f4d",
   "plan_add_lessons": "57b8008f9d663d56ae0f38865f56f8a4463fdd5d79363debe4758f4af8655e55",
   "plan_adjust_plan": "723d6237a355fb2b884c652fe03cf9553d83a96e96d86bf238461b39de74d6fd",
@@ -195,6 +196,7 @@
   "plan_more": "e90481faf60f326f9313c9480a25138d5bca6f1452cad389157e9fcacec42190",
   "plan_more_chapters": "9db098536baa8382cabc60e60e3d8705775219f53de84807a61264422de1dc4c",
   "plan_more_lessons": "8bcf0b9d368244fe25241f347139d6634ac9c25b13ad6ede56c320aa0bb1c9cc",
+  "plan_more_stages": "ff1362aea85995e7b4b767b013c400bb9df998b1ab4c3aeabf53b586ae22c0c7",
   "plan_more_tools_later": "66d168e16e7743bb6e52661534243098d15037b7938e1984fc66c21c9e18a7df",
   "plan_named_month_note": "f368fd57ae55719a0e24bdddb5bf4ae4ad1a6d69bab6508b372b8ca1ad4698fc",
   "plan_next": "27f094353bf05411a58968d3d6f5c7fb5c847a08c17d29405856c643cb5b1266",
@@ -251,6 +253,9 @@
   "plan_skipped": "d27a1b4db78cd5c32f2bb065f19e7aa78d5526cce010edaa158dac8b28047a69",
   "plan_skipped_known": "ee084da0202dfd5ca86788513de70aec8a9d2fdfa2c490f5ab7810789ad95af9",
   "plan_sources": "9c8ed7973f121ace04e23956b4b5027355d9b08b246deeb19ae85d3042cb1333",
+  "plan_stage_number": "97d05b8978917818fe84a81ad1094bb7a3faf7da43bdee997bb8e856078a3c08",
+  "plan_stage_spoken": "db606c28542609191403c57269633dde01e7d654d4feafb28884598351ab0a1a",
+  "plan_stages_range": "b3efc1903df8d766548e1657447aa12b3e9d0d061d70fe15b4ef44319c79c313",
   "plan_stays_as_it_is": "864b0c4b50fbf042d35e168d8f7795849190501871481835fede5eafb1e17aa0",
   "plan_still_first_challenge": "e2ee1130038eeb6aec64cc41ea9f75704ddb2ef06a3bf2244f53c4beeef8c7b7",
   "plan_still_first_mock": "935df7c9b363fd494386e52f33f56b017a5a13cb3b2bdbba460f22b693998a09",
@@ -372,6 +377,8 @@
     <string name="plan_done_suffix">, abgeschlossen</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, in Arbeit</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <string name="plan_stage_number">Abschnitt %1$d</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">Übung</string>
     <string name="plan_your_path">Dein Weg</string>
@@ -788,9 +795,18 @@
     <string name="plan_end_of_unit">Am Ende dieser Einheit</string>
     <string name="plan_end_of_plan">Am Ende deines Plans</string>
     <string name="plan_lessons_added">In deinem Plan</string>
-    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <plurals name="plan_stage_spoken">
+        <item quantity="one">Abschnitt %1$s, %2$s von %3$s Lektion</item>
+        <item quantity="other">Abschnitt %1$s, %2$s von %3$s Lektionen</item>
+    </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <string name="plan_stages_range">Abschnitte %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <plurals name="plan_more_stages">
+        <item quantity="one">%d weiterer Abschnitt</item>
+        <item quantity="other">%d weitere Abschnitte</item>
+    </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
+    <string name="plan_add_back">Wieder aufnehmen</string>
 </resources>

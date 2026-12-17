@@ -202,6 +202,7 @@
   "onboarding_reveal_reading_step": "d0d6e62168ebdf15a4518f80f13d75dd0700b8208970db2b5d5027f1cd1ec8c5",
   "onboarding_reveal_reading_title": "96ca6886b644056185f55ced7cb5c983f10e07b0a0216bc5c10096c6fe74fd21",
   "onboarding_reveal_save_note": "572479f6d5da7ea40a2c62d8bedaf2e91f20880aa35773bd8993e30fcb7d4c22",
+  "onboarding_reveal_stages": "420286023e99b785c0eea1b7e2e2d97090fe26b9af5c8767199b63a8110f7d8c",
   "onboarding_reveal_start": "e7e8a7f949028c503ea130409e0685677090dc19b60c0ae24d64ad7b960be178",
   "onboarding_reveal_start_here": "911a7b4adf000fa9811d712f80a203406cc72986cefebc145061de99144204f8",
   "onboarding_rewrite_hint": "468087cc26b772c427823d004976191bc3f10163a6a295c6ac4dd6f75c571400",
@@ -711,4 +712,7 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">まだわからない</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="other">%dステージ</item>
+    </plurals>
 </resources>

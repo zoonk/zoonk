@@ -202,6 +202,7 @@
   "onboarding_reveal_reading_step": "0dc2cfbc57c13ff8676f8b9171b18b455249785d58af2c7bfb1dc9c2ab79d843",
   "onboarding_reveal_reading_title": "6611e27d29a068fc560f976c93d271977649b883457d651616820398d0aa1d25",
   "onboarding_reveal_save_note": "1b570550ac8c3c054567db7655d2a2a4167ae1ef07b405277079131c5dfcc479",
+  "onboarding_reveal_stages": "adbb520a372a0950e91e3e1634da8207705103661ba58f629f9deb8fee3ddf82",
   "onboarding_reveal_start": "f6064c5cbe81c2b4e676400aaa951d91fadda0681b9cadb6d276e65c93fc39b0",
   "onboarding_reveal_start_here": "8ccecb2d290bf889ec6b286d27baa048bf034e2e98607b074ba7c52aed5b0506",
   "onboarding_rewrite_hint": "a53056102ae673d30fb1cdaa9fead4cb6188c4c52ac57639dde3179e3e94f76c",
@@ -725,4 +726,9 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Non lo so ancora</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="one">%d fase</item>
+        <item quantity="many">%d fasi</item>
+        <item quantity="other">%d fasi</item>
+    </plurals>
 </resources>

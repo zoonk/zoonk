@@ -14,6 +14,8 @@
   "story_kind_review": "7821f47bc9d387278c7b5754166daa6af0f78734f9d7d482243bd34629de73a7",
   "story_kind_writing": "91d52ef773b31aab5a6d19c29060aad3fad8ad8d1727ab65a71fedc711d40c23",
   "story_lessons_done": "ba9edd6c6173f6e670926c57a398d05991624adc1847851ea7a5a0dae65265c3",
+  "story_lessons_left": "f10cfa3668699a97aa18bb7a60d560619127fa6e4950cc0d5094070ad7203e76",
+  "story_lessons_to_trickster": "b6972d1f50f3f427e1612a3cf630985ed85cbdad44e5b00bc8cbea953413a7cd",
   "story_level_brain_power": "ca2dd3a5c071d9c226cd738b2242aa65546f2988df2aaf6e4b83b1a7486d735e",
   "story_mission_done": "ceccfeca6fbd091a0c4b1837a2f17f93a3106837ecdc6f1c66d6c2e29d90d777",
   "story_missions_done": "dd29425738f4f32b0ed813d54ebd04488bca1e8b913b05a18513bc625aa9ab90",
@@ -29,6 +31,7 @@
   "story_reminder_title": "4b4c1971d6a881ff35c5e6863f3348a6554fcb5e57188cbff9bfb8f014d0d0d5",
   "story_review_complete": "90d10017968695ec90924196b93e1040df739f15e66d79e5c9bcc2b3dcfccc50",
   "story_score": "9d5d8c5f9d5aaa1694939b8b3e9b2ffa74424a1ee1a4cd5790197e2ab5ea8a44",
+  "story_stage_complete": "abbc8bf0653cbd06c410655cbf31198e9adc995c8559f0f7571ef55a73800180",
   "story_view": "faef3f7fc29c5a33cee4f0597ffb6411ac6720a0d6e9b3bb9b0853f6ad8e941c",
   "story_writing_complete": "3836a76043727a727581a69d1bb75f3e9ce451426c3431c4779096896feee29f"
 }
@@ -90,6 +93,8 @@
     <string name="story_reminder_push">Promemoria giornaliero</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">promemoria</string>
+    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
+    <string name="story_stage_complete" tools:ignore="PluralsCandidate">Fase %1$d completata</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="one">lezione completata</item>
@@ -105,8 +110,16 @@
     <string name="story_next_level_related">Corsi correlati</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Continua</string>
-    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
     <!-- After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan. -->
-    <!-- After a finished lesson: how many lessons are left before the voice call that ends this part of the plan. -->
+    <plurals name="story_lessons_to_trickster">
+        <item quantity="one">%d lezione alla sfida con il Briccone</item>
+        <item quantity="many">%d lezioni alla sfida con il Briccone</item>
+        <item quantity="other">%d lezioni alla sfida con il Briccone</item>
+    </plurals>
     <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
+    <plurals name="story_lessons_left">
+        <item quantity="one">%d lezione ancora in questa fase</item>
+        <item quantity="many">%d lezioni ancora in questa fase</item>
+        <item quantity="other">%d lezioni ancora in questa fase</item>
+    </plurals>
 </resources>

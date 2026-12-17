@@ -23,6 +23,7 @@
   "today_get_lessons": "00e44abf3860f90de2b44777bb56997cf57ee1219a5d7ef9f4dd5ab47cac1b6c",
   "today_insight_got_it": "4434999aa9d8ec6025e1948d66a96338b8367dc86381559029b9974088e8f620",
   "today_insight_label": "cef89ba231b8e1193f4240e3be23d7e8bf8d05e0b03025e94499e8766e9c54df",
+  "today_lesson_skipped": "e8e1150ebe4092f9b95cb26ced0a28449fbb5541a53616bb552fcd8b6df601e3",
   "today_missions_row": "a1d903b08e280a29706baede0910f08e0f4f467b2c0000ec4418a0b117ee4f0b",
   "today_mistakes_notebook": "c3276dd08db2994543e26630c8e509f767662dd9a0658336c03ac72a040f6361",
   "today_mistakes_ready": "750dcc0e50f61301af632e1b0119ad024518789c446a09ea5e4540f5b6b2331f",
@@ -37,6 +38,7 @@
   "today_plan_ready_title": "cf727812a1492986aa68d1f58bcf6c5ecffeaad47e741562fa040b28f6e06cd2",
   "today_plan_use_my_date": "777491870bfaa69e8786329ec9e3a8c3e21af78560b936465d86c7e43916e41c",
   "today_practice_anytime": "79555aa81ae741b8126c31b114e290693a4491ec51f59ca341efdfa76e91b63c",
+  "today_practice_instead": "12990ba77a88024d3e6525fb4809dad9283606f43eeaabe93ff90d11e2bdd143",
   "today_questions_left": "1229fe5ec7f36a4dbb311161938fafb1f68bd6506c0c533c22b1d9c192beb133",
   "today_quick_explanation": "5c18dbfe8f8e02910d8dcd4b65b9e89df64fd08f1dcda26aeeb68d4ea4a8d8bb",
   "today_resume": "e6ad0adc1fac0f358706f7d82cb9857a32c0f90d0ca2e53d17d14a8225eca706",
@@ -50,12 +52,14 @@
   "today_step_more_options": "b45a31b73fa32f947de117b5dc8150cc8738006f472568eef8d68ad85fcf0acf",
   "today_step_next": "41d79c5b2df6d48efa87ee184ce03ea6a337e986f5d7fa1988131e6b0b851196",
   "today_step_open_failed": "4d5fe4d15c9217c14a52daf245cc509d3181bb57d313be1059a21993b7c9b3e8",
+  "today_step_returning": "09eac0fb889d46f66743c1b01fe784008c0122fd71b1896bb9192ca0bb79d7d2",
   "today_step_skipped": "fe1fe1be3c3d236b54c2f295c88cedc69a17d4021d401d8389ded58627be49ef",
   "today_take_mock": "8ec0fa1d00f4662b19efdce0cbd9874bce20dfeaaac38f69a0d015a864ca9030",
   "today_title": "4571ac57ebfc1a4c491a45f4e655f05def10147594e8fbf5114c34f2abf3304a",
   "today_undo": "fcde3175d0767e57480ca8463800a357f7d37b3ca2660098219373c5924566e4",
   "today_unfinished_setup": "1b4c6f556b6e734665139f36a868e4084877f462a4dac176d0bfc3c738f0f0f3",
   "today_week_day": "e18e70f33a0cc3948dfce01692711b5ff6ffbebf9bf5fdca5280b28613582f5c",
+  "today_week_days": "581ae655a7654d33f97e0c8f9f442f0f96614f78597fdba8bb099550a5783fff",
   "today_week_gain": "12f55205ffc8ffa240f77a9e5f505b9cdf4a079315b1baa25b37dd0e382922f0",
   "today_week_loss": "9942d6f6d50b2368c5e35337a77333066c8fccc5cde183b334a1a190a40071e1",
   "today_week_studied": "eb90b260135f311fcbe031b70fe7354776653f2b1eb2197f5bc366830aa8609e",
@@ -81,6 +85,8 @@
     <string name="today_step_next">Sonraki adım</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Atlandı</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <string name="today_step_returning">Tekrar çalışılacak</string>
     <string name="today_step_counts_toward_mission">Bir görevde ilerleme sağlar</string>
     <string name="today_step_being_written">Hazırlıyoruz…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -91,6 +97,7 @@
     <string name="today_next_lessons">Sıradaki derslerin</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Atla</string>
+    <string name="today_practice_instead">Onun yerine alıştırma yap</string>
     <string name="today_get_lessons">Dersleri hazırla</string>
     <string name="today_open_failed">Sonraki adımı açamadık. Tekrar dene.</string>
     <string name="today_step_open_failed">Bu adımı açamadık. Tekrar dene.</string>
@@ -103,6 +110,11 @@
     <string name="today_continue_draft">Devam et</string>
     <string name="today_start_goal">Bir hedefe başla</string>
     <string name="today_week_title">Bu hafta</string>
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <plurals name="today_week_days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
     <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
     <string name="today_week_day">%1$s: %2$s</string>
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
@@ -160,7 +172,6 @@
         <item quantity="one">%1$d soru kaldı</item>
         <item quantity="other">%1$d soru kaldı</item>
     </plurals>
-    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
-    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
+    <string name="today_lesson_skipped">Ders atlandı</string>
 </resources>
