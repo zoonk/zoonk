@@ -103,4 +103,50 @@ describe(listSampleLessons, () => {
       "Biology",
     ]);
   });
+
+  it("shows a language at most once, so the exam and course rows skip a course that teaches one", async () => {
+    const language = "st";
+    const user = await userFixture();
+
+    const course = (title: string, targetLanguage: string | null) =>
+      openingCourseFixture({
+        format: targetLanguage ? "language" : "core",
+        language,
+        targetLanguage,
+        title,
+      });
+
+    const [italian, english, spanish, portuguese] = await Promise.all([
+      course("Italian", "it"),
+      course("English", "en"),
+      course("Spanish", "es"),
+      course("Portuguese", null),
+    ]);
+
+    const follow = (followed: OpeningCourse, kind: GoalKind, goals = 1) =>
+      Promise.all(
+        Array.from({ length: goals }, () =>
+          goalFixture({ kind, primaryCourseId: followed.course.id, userId: user.id }),
+        ),
+      );
+
+    await Promise.all([
+      follow(italian, "language", 2),
+      follow(english, "language"),
+      follow(spanish, "exam", 2),
+    ]);
+
+    const languagesOnly = await listSampleLessons({ language });
+
+    expect(languagesOnly.map(({ course: { title } }) => title)).toStrictEqual(["Italian"]);
+
+    await follow(portuguese, "exam");
+
+    const varied = await listSampleLessons({ language });
+
+    expect(varied.map(({ course: { title }, kind }) => [kind, title])).toStrictEqual([
+      ["language", "Italian"],
+      ["exam", "Portuguese"],
+    ]);
+  });
 });

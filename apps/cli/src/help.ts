@@ -54,6 +54,15 @@ Release repairs
                                            size it from the graph you name, the one that replaced
                                            it. A graph sharing no situation leaves it unverified.
 
+Lessons to try
+  staff write-sample-openings              Per app language, the openings the lessons to try would
+                                           show once written, and those still to write with what
+                                           writing them costs (about $0.60 each).
+  staff write-sample-openings --apply <lessonId>...
+                                           Write the named openings, which the preview must list.
+                                           One written or being written is skipped, so running it
+                                           again writes nothing more.
+
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
                                            For published lessons written before lessons practised

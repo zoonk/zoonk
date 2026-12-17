@@ -6,9 +6,9 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 
 ## Lessons to try
 
-- **"Try a lesson"** is up to three rows (`SampleLessons`), each the first lesson of a course many goals follow: the kind's icon, the course with its lesson under it, the minutes and a play mark. The same words title the section and the row under a wait's strip. They are a side offer under the small section title, never a page's title: a wait leads with what it waits for (the goal's name, then the strip). Never call them "Quick lesson" or "Quick explanation", which name other things.
-- They take the place of example goals wherever a goal is typed (the home page, `/start`, Today without a goal, the buddy's goal entry): playing one shows more than an example does. "Build my plan" stays the only filled button. With no lesson to show, the section isn't drawn, and nothing says so.
-- A row plays at once, with no goal and no account. Waits up to lesson 1 and the plan offer them, a later lesson's wait doesn't, and a wait leaves the goal's own course out as the server decides it (`GET /v1/goals/{goalId}/sample-lessons`): the course its plan follows, the one its lesson 1 opens, or any in a language goal's language.
+- **"Try a lesson"** is up to three rows (`SampleLessons`): per kind (language, exam, course) the written first lesson of the app language's most followed course, a language only once. A row: the kind's icon, the course over its lesson, the minutes, a play mark. The same words title the section and the row under a wait's strip. They are a side offer under a small section title, never a page's title: a wait leads with its goal's name, then the strip. Never call them "Quick lesson" or "Quick explanation", which name other things.
+- They replace example goals wherever a goal is typed (home page, `/start`, Today without a goal, the buddy's goal entry): playing one shows more than an example. "Build my plan" stays the only filled button. With no lesson to show, the section isn't drawn and nothing says so.
+- A row plays at once, with no goal and no account. Waits up to lesson 1 and the plan offer them, not a later lesson's, and the server leaves the goal's own course out of a wait (`GET /v1/goals/{goalId}/sample-lessons`): the course its plan follows, the one its lesson 1 opens, or any in a language goal's language.
 
 ## From a goal to its first lesson
 
