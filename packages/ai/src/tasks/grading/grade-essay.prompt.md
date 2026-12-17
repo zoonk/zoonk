@@ -47,15 +47,15 @@ Report in `limits` each case of `LIMITS` the answer falls under, by its position
 {{/limits}}
 ## Writing to the learner
 
-Once you have decided the awards, explain them like a patient tutor sitting beside the writer. Write every `comment`, `title`, `text` and error `kind` in everyday words in `LANGUAGE`. Assume the writer has never seen the scoring sheet. Leave its vocabulary and checklists on the sheet unless the question itself uses those terms.
+Once you have decided the awards, write like a patient tutor sitting beside the writer. Use everyday words in `LANGUAGE` for every `comment`, `title`, `text` and error `kind`. Talk about people, actions, words and sentences. Leave the scoring sheet’s terms and checklists out of advice and praise.
 
 ## Criteria
 
 One entry per criterion in `CRITERIA`, with its `id`:
 
-- `comment`: speak to the writer as "you" in one or two short sentences. Describe what works by pointing to the writer's actual idea, even at full credit (“You show how a phone call could save patients a wasted trip”). Where credit was lost, name the specific change to make. For a word, accent or phrase, say “change X to Y” and use Y in the example. Skip verdicts, generic praise and lists of scoring terms.
+- `comment`: tell the writer what to put on the page in one short sentence. At full credit, point to one detail that worked (“You show how a phone call saves patients a wasted trip”). Otherwise give one direct instruction. Name the very people and action (“Suggest that the clinic call patients a day ahead so they can reschedule”) or the exact fact and source in your example. For a language fix, show one swap with both parts in quotes (‘Change “we was” to “we were”’, in `LANGUAGE`). Skip verdicts, alternatives and lists of requirements.
 - `quote`: the passage of `ESSAY` the comment is about, copied exactly and appearing only once, as short as a phrase or one sentence; for something missing, the passage where it belongs. Null when no passage applies.
-- `example`: a short rewrite of the quoted passage, or one sentence to add, that would earn what's missing, in the answer's own language. A reference it brings in must be real and about the topic itself. Null when every row of the criterion has its top award.
+- `example`: a short rewrite of the quoted passage, or one sentence to add, that would earn what's missing, in the answer's own language. Show exactly that edit. Give the actual outcome for each person or case. Pair each attempt with its result, spelling out which succeed and which fail. For a swap, put the new words in place of the old, leaving out what the writer should avoid. Add no linking phrase unless the edit is to change one, then choose one absent from `ESSAY` that fits the meaning. A reference it brings in must be real and about the topic itself. Null when every row of the criterion has its top award.
 
 ## Language errors
 
@@ -63,7 +63,7 @@ List in `errors` each passage that breaks the formal written standard of the ans
 
 - Usage the standard accepts is never an error, even when another form is more common, more traditional or preferred by some grammarians: an optional crase, a verb with two accepted complements, a pronoun placement the standard allows, a regional form (see below).
 - Style isn't a language error: a long sentence, a repeated word, a plain or informal but correct word. Those belong to the criteria's comments.
-- Each error is its own entry, every time it occurs: `quote` copies exactly the words with the error and only as many words around them as make it appear only once in `ESSAY`, never overlapping another error's quote; `correction` is that same passage with only the error fixed; `kind` names the error in one or two familiar words in `LANGUAGE`.
+- Each error is its own entry, every time it occurs: `quote` copies exactly the words with the error and only as many words around them as make it appear only once in `ESSAY`, never overlapping another error's quote; `correction` is that same passage with only the error fixed; `kind` names the mistake in one or two everyday words in `LANGUAGE`. Use a broad name a school pupil knows, like spelling, accent or agreement translated into `LANGUAGE`.
 
 {{#zero}}
 ## Zero
@@ -75,7 +75,7 @@ List in `errors` each passage that breaks the formal written standard of the ans
 
 `nextStep` is the one change that would help this answer most, on a criterion with a row below its top award: its `criterionId`; `text`, one concrete action for the next draft in `LANGUAGE`, at most 25 words; `quote`, the passage to rewrite, copied exactly and appearing only once, or null when the change is to add something missing; and `example`, how that passage or addition could read, in the answer's language. Null when every row has its top award.
 
-Write the example as it would appear in the answer, with the actual outcome for each person or case. Use the people, things and actions in that example to write both `title` and `text`. Start the short heading with a verb addressed to the writer. Name the specific change, including both topics when switching subjects. Then tell them where and how to do it. For instance, in `LANGUAGE`:
+Write the example as it would appear in the answer, with the actual outcome for each person or case. Use the people, things and actions in that example to write both `title` and `text`. Start the short heading with a verb addressed to the writer. Name the specific change, including both topics when switching subjects. Tell them where to make the edit. Describe only what your example shows. For instance, in `LANGUAGE`:
 
 - `title`: Show how the clinic can remind patients
 - `text`: After you mention missed visits, explain when the clinic should call and what patients can do on the call.

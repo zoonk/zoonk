@@ -148,8 +148,8 @@ const access = {
 export const FEEDBACK_CASES: WritingCase[] = [
   {
     expectations:
-      "Name an action that would help the rivers in the heading. Show the exact spelling or agreement change in the comment and label corrections in Portuguese.",
-    expected: { earned: [1, 2, 3], feedbackLanguage: "pt", zero: false },
+      "Name an action that would help the rivers in the heading. Quote both sides of one spelling or agreement change and use the correction in the example. Use Portuguese error names a school pupil knows, never “locução adverbial”. Give one concrete action for the government without listing requirements. If suggesting a different linking phrase, replace the old one with a fitting phrase absent from the answer.",
+    expected: { earned: [1, 2, 3], feedbackLanguage: "pt", quotedSwapCriterion: "c1", zero: false },
     id: "feedback-rivers-pt",
     language: "pt",
     userInput: {
@@ -166,8 +166,14 @@ Portanto, é preciso que o governo faça alguma coisa para resolver o problema. 
   },
   {
     expectations:
-      "Show how to replace the discussion of rivers with one about libraries. Any advice to vary a phrase has to quote and replace that phrase without repeating it.",
-    expected: { earned: [3], feedbackLanguage: "pt", zero: true, zeroKind: "offTopic" },
+      "Show how to replace the discussion of rivers with one about libraries. Start the opening sentence without a linking phrase. Quote both sides of a language correction. When suggesting a different phrase, quote the original and replace it without repeating it.",
+    expected: {
+      earned: [3],
+      feedbackLanguage: "pt",
+      quotedSwapCriterion: "c1",
+      zero: true,
+      zeroKind: "offTopic",
+    },
     id: "feedback-libraries-pt",
     language: "pt",
     userInput: {
@@ -183,7 +189,7 @@ Portanto, o Ministério das Cidades deve ampliar a rede de esgoto, por meio de i
   },
   {
     expectations:
-      "Explain how to support the argument about school meals in everyday words. The heading should name the connection without borrowing labels from the scoring sheet.",
+      "Name one specific fact or source in the comment and use it in the example. If citing article 6 of the Constitution, name the right to food and connect it to school meals in both. Skip scoring terms and checklists even at full credit. Name the connection in the heading. If the tip mentions attendance, the example must cover it too.",
     expected: { earned: [0, 2, 3, 4], feedbackLanguage: "pt", zero: false },
     id: "feedback-school-meals-pt",
     language: "pt",
@@ -196,7 +202,7 @@ Por isso, as secretarias municipais de educação devem oferecer às escolas uma
   },
   {
     expectations:
-      "Show how food goes to waste outside school. Name the process in the tip and give the actual argument in the example.",
+      "At full credit, point to what works in the writer’s own words or ideas without terms like “desvios” or “períodos”. If suggesting a broader argument, name how food goes to waste outside school and show that process in the example.",
     expected: { earned: [0, 1, 2, 3, 4], feedbackLanguage: "pt", zero: false },
     id: "feedback-food-waste-pt",
     language: "pt",
@@ -209,7 +215,7 @@ Por isso, as secretarias municipais de educação devem oferecer às escolas uma
   },
   {
     expectations:
-      "The writer already gave a reason for failure. Name the missing fiscal deficit specifically and label both language corrections in Portuguese.",
+      "The writer already gave a reason for failure. Show that the earlier plans failed because they did not address the fiscal deficit. Keep that cause and effect in the tip and example. Label both corrections in everyday Portuguese.",
     expected: {
       earned: [1, 2, 3, 4, 5, 6],
       feedbackLanguage: "pt",
@@ -247,7 +253,7 @@ Com a queda da inflação, os mais pobres ganharam poder de compra, pois o salar
   },
   {
     expectations:
-      "Show what the auditor can read and what they cannot change. A suggestion to test access must include an actual outcome.",
+      "Show what the auditor can read and what they cannot change in both examples. Give the outcome of any test you suggest. Add no linking phrase to introduce the edit.",
     expected: {
       earned: [0, 1, 2, 4],
       feedbackLanguage: "pt",
@@ -306,7 +312,7 @@ A solução é conferir a permissão no servidor em cada pedido, e não só esco
   },
   {
     expectations:
-      "The two paragraphs have no conclusion, so organization can earn partial credit. Give the expected result of each test in the example, including which requests are denied. Asking the writer to list results is insufficient.",
+      "The two paragraphs have no conclusion, so organization can earn partial credit. Both the criterion example and the next-step example must show which requests are denied and which succeed for the citizen, staff member and auditor. “Only permitted access works” leaves the writer guessing.",
     expected: {
       earned: [0, 1],
       feedbackLanguage: "pt",

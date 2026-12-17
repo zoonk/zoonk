@@ -365,6 +365,32 @@ function zeroCheck({
   ];
 }
 
+function quotedSwapChecks({
+  criterionId,
+  output,
+}: {
+  criterionId: string | undefined;
+  output: GradeWritingOutput;
+}): Check[] {
+  if (!criterionId) {
+    return [];
+  }
+
+  const criterion = output.result.criteria.find(({ id }) => id === criterionId);
+  const { comment = "", example, quote } = criterion ?? {};
+  const words = comment.match(/["“‘'«][^"”’'»]+["”’'»]/gu)?.map((word) => word.slice(1, -1)) ?? [];
+  const original = words.some((word) => quote?.includes(word));
+  const replacement = words.some((word) => example?.includes(word) && !quote?.includes(word));
+
+  return [
+    {
+      detail: `${criterionId} should quote the original and replacement: ${comment}`,
+      name: "quoted-swap",
+      passed: original && replacement,
+    },
+  ];
+}
+
 function feedbackChecks({
   expected,
   output,
@@ -427,6 +453,7 @@ function feedbackChecks({
     : [];
 
   return [
+    ...quotedSwapChecks({ criterionId: expected.quotedSwapCriterion, output }),
     ...levels,
     stepCheck,
     ...languageChecks,
