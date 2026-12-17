@@ -11,6 +11,80 @@ function markEdges(field: HTMLTextAreaElement) {
   field.toggleAttribute("data-more-below", scrollHeight - clientHeight - scrollTop > 1);
 }
 
+const px = (value: string) => Number(value.replace("px", ""));
+
+const MIRRORED_STYLES = [
+  "fontFamily",
+  "fontSize",
+  "fontStyle",
+  "fontWeight",
+  "letterSpacing",
+  "lineHeight",
+  "overflowWrap",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "paddingTop",
+  "tabSize",
+  "textIndent",
+  "wordBreak",
+  "wordSpacing",
+] as const;
+
+/**
+ * Where the caret's line sits in the field's text, measured on an unseen copy wrapped the same way,
+ * and the room to leave around it: the field's padding and a line, which the edge's fade covers, or
+ * what a field a line or two tall has.
+ */
+function caretLine(field: HTMLTextAreaElement) {
+  const style = getComputedStyle(field);
+  const copy = document.createElement("div");
+  const caret = document.createElement("span");
+
+  for (const name of MIRRORED_STYLES) {
+    copy.style[name] = style[name];
+  }
+
+  Object.assign(copy.style, {
+    boxSizing: "content-box",
+    left: "-9999px",
+    position: "absolute",
+    top: "0",
+    visibility: "hidden",
+    whiteSpace: "pre-wrap",
+    width: `${field.clientWidth - px(style.paddingLeft) - px(style.paddingRight)}px`,
+  });
+
+  copy.textContent = field.value.slice(0, field.selectionEnd);
+  caret.textContent = "\u200B";
+  copy.append(caret);
+  document.body.append(copy);
+  const { offsetHeight, offsetTop } = caret;
+  copy.remove();
+
+  const height = px(style.lineHeight) || offsetHeight;
+  const top = offsetTop - (height - offsetHeight) / 2;
+  const room = Math.min(px(style.paddingTop) + height, (field.clientHeight - height) / 2);
+  return { bottom: top + height, room, top };
+}
+
+/**
+ * Browsers scroll a field only until its caret touches the edge, under the fade, and not at all when
+ * the field shrinks under it, as it does for the on-screen keyboard; this scrolls just enough to
+ * leave the caret's line its room.
+ */
+function keepCaretInSight(field: HTMLTextAreaElement) {
+  const line = caretLine(field);
+  const lowest = field.scrollTop + field.clientHeight - line.room;
+  const highest = field.scrollTop + line.room;
+
+  if (line.bottom > lowest) {
+    field.scrollTop += line.bottom - lowest;
+  } else if (line.top < highest) {
+    field.scrollTop -= highest - line.top;
+  }
+}
+
 export function useTextareaScroll(ref: RefObject<HTMLTextAreaElement | null>) {
   useLayoutEffect(() => {
     const field = ref.current;
@@ -30,8 +104,12 @@ export function useTextareaScroll(ref: RefObject<HTMLTextAreaElement | null>) {
     const update = () => markEdges(field);
 
     const reveal = () => {
-      if (field.matches(":focus") && field.selectionStart === field.value.length) {
-        field.scrollTop = field.scrollHeight;
+      if (field.matches(":focus")) {
+        if (field.selectionStart === field.value.length) {
+          field.scrollTop = field.scrollHeight;
+        } else {
+          keepCaretInSight(field);
+        }
       }
 
       update();
