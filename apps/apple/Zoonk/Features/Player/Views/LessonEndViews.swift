@@ -143,18 +143,17 @@ struct LessonCompletionView: View {
         id: id)
   }
 
-  /// A plan that's ready needs no page of its own: as on main, the story's last screen has "See
-  /// plan". One still being built says so on the page after.
+  /// As on main, the plan needs no page of its own: the story's last screen has "See plan", and the
+  /// plan's own page shows it ready or being built.
   private var hasLeads: Bool {
     (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
-      || planReveal?.planReady == false || guestEnding?.fit != nil || triedGoalID != nil
+      || guestEnding?.fit != nil || triedGoalID != nil
   }
 
   /// The page after the story when the lesson leads somewhere: its offers over the way on.
   private func leads(_ end: StoryEnd) -> some View {
     page {
       levelCheckOffer
-      planRevealRow
       guestEndingView
       triedWaitView
     }
@@ -217,7 +216,6 @@ struct LessonCompletionView: View {
     } secondary: {
       page {
         levelCheckOffer
-        planRevealRow
         guestEndingView
         triedWaitView
       }
@@ -226,7 +224,6 @@ struct LessonCompletionView: View {
       page {
         moment
         levelCheckOffer
-        planRevealRow
         guestEndingView
         triedWaitView
       }
@@ -334,25 +331,6 @@ struct LessonCompletionView: View {
 
   private var planReveal: PlanRevealLead? {
     completion.status == .saved ? completion.summary?.planReveal : nil
-  }
-
-  /// Main's `LessonCompletionPlan`: the plan lesson 1 leads to, while it's still being built.
-  @ViewBuilder
-  private var planRevealRow: some View {
-    if let planReveal, !planReveal.planReady {
-      VStack(alignment: .leading, spacing: 8) {
-        SectionLabel(
-          Text("What’s next", tableName: "Player"))
-
-        ListRow(
-          Text("Building your plan", tableName: "Player"),
-          description: Text(planReveal.goalTitle)
-        ) {
-          Image(systemName: "map")
-        }
-        .accessibilityElement(children: .combine)
-      }
-    }
   }
 
   /// The plan's setup takes it from here: its wait while the plan is built, daily time when it's

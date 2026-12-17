@@ -287,10 +287,8 @@
   "onboarding_waitlist_joined": "bd4fd72cb3fe2a17db47162890cf0125f60e2546b5327e11ac2868b1ce4de15a",
   "onboarding_waitlist_sign_in": "fc50c8130ce1dd1fef4870b7369da2105bd3b5748ac24da4b29831380189bbe6",
   "onboarding_what_you_wrote": "75992763a32fe3eff863cca1162f93a9e1a7809ada19773b87d86963c6c11a80",
-  "onboarding_whats_next": "8246491e7b9a5e3d67f2ed03d397ff465ef32dee2770563c81a55bc2145a90c6",
   "onboarding_you_picked": "81a583264315cbb1536e2f796725cdde01c4fdbb76a4b93090c271e795ab4d0f",
   "onboarding_your_answer": "f7f5a5c0c46a869b0299ee9cf233cedab885856c576f59f52cf883703354f97d",
-  "onboarding_your_plan_ready": "a249978af95027d41777791230c82f64581523c9d3f51fddce0cd97cbcc69bc5",
   "onboarding_your_question": "6a6ce9c07682f4013eb1840f1ae9e2d4ddcc59dcb89e3c672f89cea9ebb25bdf",
   "onboarding_your_text": "ba5b826b5e50776a273c6accfa00e3982e43811a02f4714f6a209dae321f7d3a"
 }
@@ -644,8 +642,6 @@
     <string name="onboarding_plan_stopped">La creazione del tuo piano si è interrotta</string>
     <string name="onboarding_plan_answers_saved">Abbiamo salvato le tue risposte. Riprova, così il piano sarà pronto quando avrai finito.</string>
     <string name="onboarding_see_plan">Vedi il piano</string>
-    <string name="onboarding_whats_next">Prossimi passi</string>
-    <string name="onboarding_your_plan_ready">Il tuo piano è pronto</string>
     <string name="onboarding_aim_travel">Cavarmela in viaggio</string>
     <string name="onboarding_aim_talk">Conversare nella vita quotidiana</string>
     <string name="onboarding_aim_work">Lavorare o studiare in questa lingua</string>

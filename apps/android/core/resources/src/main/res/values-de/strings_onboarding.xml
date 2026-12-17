@@ -287,10 +287,8 @@
   "onboarding_waitlist_joined": "1ab49066dcbb1b0dcb0cfa6eee6b52f1f4b25eeee425a557c63644fce68f028a",
   "onboarding_waitlist_sign_in": "b86fcf7556fb58fa07ddb089e07b261558055e9b199e31c730ddf99ef95c88bd",
   "onboarding_what_you_wrote": "5b305da868185d0ae68452aa1418770f2e898128f8148a1f0382fa6b52e04c84",
-  "onboarding_whats_next": "25c502834c4a9f3194f838a5f54c48db48c239f03d645dd178699c47de2cbd57",
   "onboarding_you_picked": "80b58f2f9a1f49b10203805749e135575605aef78d51238b8450a8803ee602db",
   "onboarding_your_answer": "f5be2adfde7648c54e0d905621f362160c96d1b150341968fc8d65b64de6fc88",
-  "onboarding_your_plan_ready": "86e2cd202782fd96191e2a7ab80e5957d13e562304ed99f9e58233cab817de04",
   "onboarding_your_question": "f514b9a0b9ca30212d86bbe73e89923eb9024d442d429f1b33aa8672b670bca2",
   "onboarding_your_text": "80fa1b77e51a217ef0c8b051eb06c468231801b9e933856044bef184e5cd02cc"
 }
@@ -638,8 +636,6 @@
     <string name="onboarding_plan_stopped">Die Erstellung deines Plans wurde unterbrochen</string>
     <string name="onboarding_plan_answers_saved">Deine Antworten sind gespeichert. Versuch es noch einmal, damit dein Plan fertig ist, wenn du alle Fragen beantwortet hast.</string>
     <string name="onboarding_see_plan">Plan ansehen</string>
-    <string name="onboarding_whats_next">Wie es weitergeht</string>
-    <string name="onboarding_your_plan_ready">Dein Plan ist fertig</string>
     <string name="onboarding_aim_travel">Auf Reisen zurechtkommen</string>
     <string name="onboarding_aim_talk">Gespräche im Alltag</string>
     <string name="onboarding_aim_work">Im Beruf oder Studium nutzen</string>

@@ -34,9 +34,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
@@ -99,10 +97,8 @@ internal fun LessonStory(
     }
 
     val reveal = result.planReveal
-    // A plan ready by now is the reward itself, one press away from the story's last screen: only one still being
-    // built gets a screen of its own.
-    val building = reveal?.takeUnless { it.planReady }
-    val hasEnd = building != null || offer != null || ending.guest
+    // As on main, "See plan" ends the story on its last screen: the plan's own page shows it ready or being built.
+    val hasEnd = offer != null || (ending.guest && reveal == null)
     Story(
         beats = beats,
         live = true,
@@ -199,7 +195,6 @@ private fun LessonEnd(
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            reveal?.takeUnless { it.planReady }?.let { PlanReveal(it) }
             offer?.invoke()
             if (goal != null) {
                 WaitingGoalLesson(goal)
@@ -226,22 +221,6 @@ private fun SeePlanButton(
 ) {
     Button(onClick = { exits.replace(AppRoute.GoalSetup(reveal.goalId.toString())) }, modifier = modifier) {
         Text(stringResource(R.string.onboarding_see_plan))
-    }
-}
-
-@Composable
-private fun PlanReveal(reveal: LibraryLessonCompletionPlanReveal) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(stringResource(R.string.onboarding_whats_next))
-        ListRow(
-            headline = {
-                val title = if (reveal.planReady) R.string.onboarding_your_plan_ready else R.string.onboarding_reveal_building_title
-                Text(stringResource(title))
-            },
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-            leading = { if (reveal.planReady) DoneMark() else MarkIcon(R.drawable.ic_map) },
-            supporting = { Text(reveal.goalTitle) },
-        )
     }
 }
 

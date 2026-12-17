@@ -287,10 +287,8 @@
   "onboarding_waitlist_joined": "fc50e36ee7b18bb569041c3aa9ff2faa24126084ed1c357a947fca554e0a01b1",
   "onboarding_waitlist_sign_in": "6dcacf3124ae10d2ef121b7514e24e827f0390ad8b88a17a6dc75ccf87562de9",
   "onboarding_what_you_wrote": "127c9898fabd74953f59e504d37489d0d5675013410f01582e1281fc76018edd",
-  "onboarding_whats_next": "3af898d9c5277a48e730bad1b0b88a100fecb78700aaca36fc8ea9a25f79aec5",
   "onboarding_you_picked": "3a320d91b9f5a38dc66a710ff7948091c265ddeee7350edc7692bfde3816430c",
   "onboarding_your_answer": "ea2f72bc844a555c625582584691793a07b7f69c21c10341d859e1d630e1894e",
-  "onboarding_your_plan_ready": "51f6b6a6a95b97c7935d5c6a410f0faf45f65e8fecd5b0ef8b8549b527295478",
   "onboarding_your_question": "bb5943a016abcf496657b734818630b41c15947bc4194287816bb04c50f01889",
   "onboarding_your_text": "bde0c1c3172676d3fbbdc9265a004e2f26a936e19a2bf1fe7ae8b55d9ee080ef"
 }
@@ -632,8 +630,6 @@
     <string name="onboarding_plan_stopped">学習計画の作成が途中で止まりました</string>
     <string name="onboarding_plan_answers_saved">回答は保存されています。質問に答え終わるまでに学習計画ができるよう、もう一度試してください。</string>
     <string name="onboarding_see_plan">学習計画を見る</string>
-    <string name="onboarding_whats_next">次にすること</string>
-    <string name="onboarding_your_plan_ready">学習計画ができました</string>
     <string name="onboarding_aim_travel">旅行に必要な会話をする</string>
     <string name="onboarding_aim_talk">日常会話</string>
     <string name="onboarding_aim_work">仕事や勉強で使う</string>

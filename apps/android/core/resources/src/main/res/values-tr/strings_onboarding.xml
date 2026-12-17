@@ -287,10 +287,8 @@
   "onboarding_waitlist_joined": "621b01ffe0b4db083bab822cc17fd5cd2799bbf3d0d2ea7590cf1084428fe03a",
   "onboarding_waitlist_sign_in": "e6452ea4146bde31bc0c801ad09ab4db1ead60d228c75a1b95178b54f083dfaf",
   "onboarding_what_you_wrote": "3cfe32255e34a7f3b3814e9b7fa90b73e5a0f96ffee62859f0e7345f33f52b2e",
-  "onboarding_whats_next": "b5238be5e61a9a34cce9946820a1ac5552a7137b12946205fe457dbbbcfd6067",
   "onboarding_you_picked": "080551822c9fff78b6e74b67707fad11bb9256470dbdf734cf01041bc2bfde0b",
   "onboarding_your_answer": "17cb2aba66ff04830c9eda17fb6b58996b491b78e7abef66a2eabed722c5caa3",
-  "onboarding_your_plan_ready": "e2c5330b242ce2343e52522c025710622647eb4200d9df54d9f6fbe19253b8ba",
   "onboarding_your_question": "7563094f5373d315b127feabc4d76d11af6473c9ad16772dfcad516a05f199e6",
   "onboarding_your_text": "86b1ebc425210bc039b55d1fe8bf687f253656355db7afd05f1d2a0ea1335c5f"
 }
@@ -638,8 +636,6 @@
     <string name="onboarding_plan_stopped">Planını hazırlamaya devam edemedik</string>
     <string name="onboarding_plan_answers_saved">Cevapların kaydedildi. Soruları bitirdiğinde planın hazır olsun diye tekrar dene.</string>
     <string name="onboarding_see_plan">Planı gör</string>
-    <string name="onboarding_whats_next">Sıradaki adımlar</string>
-    <string name="onboarding_your_plan_ready">Planın hazır</string>
     <string name="onboarding_aim_travel">Seyahatlerde anlaşabilmek</string>
     <string name="onboarding_aim_talk">Günlük sohbetler</string>
     <string name="onboarding_aim_work">İş veya eğitim için kullanmak</string>

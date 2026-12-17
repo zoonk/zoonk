@@ -355,8 +355,6 @@
     <string name="onboarding_plan_stopped">Building your plan stopped</string>
     <string name="onboarding_plan_answers_saved">Your answers are saved. Try again so it’s ready when you finish.</string>
     <string name="onboarding_see_plan">See plan</string>
-    <string name="onboarding_whats_next">What’s next</string>
-    <string name="onboarding_your_plan_ready">Your plan is ready</string>
     <string name="onboarding_aim_travel">Get by on trips</string>
     <string name="onboarding_aim_talk">Everyday conversations</string>
     <string name="onboarding_aim_work">Work or study in it</string>

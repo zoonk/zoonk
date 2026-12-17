@@ -287,10 +287,8 @@
   "onboarding_waitlist_joined": "24ec80a048454ab485c6ca94d78a36d89c6b516441af807afa29d273eceb17c6",
   "onboarding_waitlist_sign_in": "d1d789347a22996af41e37c333692abb72840d4c5abfb83fd7a1bac956bb1e3a",
   "onboarding_what_you_wrote": "92c4a7a89ff356d21d1a80a860d843190201b8199568cf94a750e9a0b10011d4",
-  "onboarding_whats_next": "79ff46727ba4af26cbfb2db04c043e611cf7765ab917d93a2a1f9d19a7ebbfa8",
   "onboarding_you_picked": "ba3835f898cb3e4548dd13bae95fca1797df7fdd472462fbab763608946acedf",
   "onboarding_your_answer": "c219b6159a71dffbf41560ff393877d7ba684f6eaaaaf9689266d8b26b72bdd0",
-  "onboarding_your_plan_ready": "da4b86318816eb9fb738d9aa4035fff99ecf3c91b3832c595c6a7c3e2dee718d",
   "onboarding_your_question": "a0f8e207c64d7cf09e64d4313f21d41f972513eb5b5f1f29306d1ecb59300019",
   "onboarding_your_text": "786603ffcb8cd94b0c1fd1c029521c6e8ba21bb704cf3a316152d616c57be7da"
 }
@@ -632,8 +630,6 @@
     <string name="onboarding_plan_stopped">계획 만들기가 중단됐어요</string>
     <string name="onboarding_plan_answers_saved">답변은 저장되어 있어요. 질문에 모두 답했을 때 계획도 준비되도록 다시 시도해 보세요.</string>
     <string name="onboarding_see_plan">계획 보기</string>
-    <string name="onboarding_whats_next">다음 할 일</string>
-    <string name="onboarding_your_plan_ready">계획이 준비됐어요</string>
     <string name="onboarding_aim_travel">여행지에서 간단히 대화하기</string>
     <string name="onboarding_aim_talk">일상 대화</string>
     <string name="onboarding_aim_work">일이나 공부에 쓰기</string>
