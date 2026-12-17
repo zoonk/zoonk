@@ -437,6 +437,8 @@ fun CloserRow(
     indent: Dp = 0.dp,
     onClick: (() -> Unit)? = null,
 ) {
+    // A fight the learner lost or put off is still theirs to win, so it reads as one not yet tried.
+    val shown = if (kind == CloserKind.Trickster && state == CloserState.Skipped) CloserState.Todo else state
     val name =
         stopKindName(
             when (kind) {
@@ -450,7 +452,7 @@ fun CloserRow(
         headline = {
             Text(
                 name,
-                color = if (state == CloserState.Done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                color = if (shown == CloserState.Done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Normal,
             )
         },
@@ -458,15 +460,15 @@ fun CloserRow(
         chevron = false,
         indent = indent,
         stateDescription =
-            when (state) {
+            when (shown) {
                 CloserState.Done -> stringResource(R.string.plan_done)
                 CloserState.Skipped -> stringResource(R.string.plan_skipped)
                 CloserState.Todo -> null
             },
         leading = {
             when {
-                state == CloserState.Done -> DoneMark()
-                state == CloserState.Skipped -> StatusMark(MarkStatus.SkippedBlock)
+                shown == CloserState.Done -> DoneMark()
+                shown == CloserState.Skipped -> StatusMark(MarkStatus.SkippedBlock)
                 kind == CloserKind.Trickster -> Trickster(Modifier.size(rowMarkSize()), face = true)
                 kind == CloserKind.Call -> KindMark(LearnKind.Conversation)
                 else -> KindMark(LearnKind.Practice)

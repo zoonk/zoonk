@@ -42,8 +42,15 @@ function useCloserState() {
   };
 }
 
+/** A fight the learner lost or put off is still theirs to win, so it reads as one not yet tried. */
+function getShownState({ kind, state }: PathCloserMark): PathCloserMark["state"] {
+  return kind === "trickster" && state === "skipped" ? "todo" : state;
+}
+
 /** A closer's row on a list of the path: its kind's mark, or a check once it's over, and its name. */
-export function CloserRowContent({ kind, state }: PathCloserMark) {
+export function CloserRowContent(closer: PathCloserMark) {
+  const { kind } = closer;
+  const state = getShownState(closer);
   const stopTitle = useStopTitle();
   const stateText = useCloserState()(state);
 
