@@ -59,6 +59,11 @@ async function supervise({
     );
 
     await writeFile(
+      join(root, "scripts/dev/queue.mts"),
+      "export function sendToGitHubWhenBusy() {}\nexport async function waitForTurn() {}\n",
+    );
+
+    await writeFile(
       join(root, "scripts/dev/service-port.mts"),
       String.raw`export { claimServicePort } from ${JSON.stringify(resolve(import.meta.dirname, "../dev/service-port.mts"))};`,
     );

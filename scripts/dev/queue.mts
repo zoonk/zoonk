@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
@@ -9,6 +10,8 @@ const HEARTBEAT_MS = 2000;
 // A running process whose ticket went this long without a heartbeat reused a finished job's PID.
 const ABANDONED_TICKET_MS = 600_000;
 const GIGABYTE = 1024 ** 3;
+// EX_TEMPFAIL: the job didn't run, and can run later or elsewhere.
+const BUSY_EXIT_CODE = 75;
 
 // A production build of the web apps peaks near 20 GB; more at once sends the Mac into swap.
 const GIGABYTES_PER_JOB = 20;
@@ -58,6 +61,40 @@ function getPosition({ path, ticket }: { path: string; ticket: string }): number
   }
 
   return getLiveTickets().indexOf(ticket);
+}
+
+/**
+ * A whole suite that GitHub's `workflow` also runs stops when every turn is taken and says how to
+ * run it there: waiting for a turn on a busy machine usually takes longer than GitHub's whole run.
+ * With a turn free, it runs here, which is faster.
+ */
+export function sendToGitHubWhenBusy(workflow: string): void {
+  if (process.env.CI || process.env.ZOONK_QUEUE_TICKET) {
+    return;
+  }
+
+  mkdirSync(directory, { recursive: true });
+  const jobs = getLiveTickets().length;
+
+  if (jobs < queueSlots) {
+    return;
+  }
+
+  const branch =
+    spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim() ||
+    "<branch>";
+
+  process.stderr.write(
+    [
+      `The machine is busy (${jobs} jobs running or waiting, ${queueSlots} run at once), so this whole suite runs on GitHub instead.`,
+      `Commit and push: a pull request's checks run it. Without a pull request, push and run \`gh workflow run ${workflow} --ref ${branch}\`, then follow it with \`gh run list --branch ${branch}\`.`,
+      "A narrowed run (a file, a filter, a task list) still runs here.",
+      "",
+    ].join("\n"),
+  );
+
+  // oxlint-disable-next-line unicorn/no-process-exit -- the suite stops before it starts anything.
+  process.exit(BUSY_EXIT_CODE);
 }
 
 /**
@@ -115,8 +152,30 @@ function getQueuedCommandDirectory(environment: NodeJS.ProcessEnv, cwd: string):
     : cwd;
 }
 
+/** `--github <workflow>` marks the queued command as a whole suite that workflow also runs. */
+function readQueueArguments(argv: string[]): {
+  args: string[];
+  command?: string;
+  workflow?: string;
+} {
+  const [first, workflow, ...rest] = argv;
+
+  if (first === "--github" && workflow) {
+    const [command, ...args] = rest;
+    return { args, command, workflow };
+  }
+
+  const [command, ...args] = argv;
+  return { args, command };
+}
+
 async function runQueue(): Promise<void> {
-  const [command, ...args] = process.argv.slice(2);
+  const { args, command, workflow } = readQueueArguments(process.argv.slice(2));
+
+  if (workflow) {
+    sendToGitHubWhenBusy(workflow);
+  }
+
   const turn = await waitForTurn();
 
   if (command) {

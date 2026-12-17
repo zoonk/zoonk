@@ -146,6 +146,36 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     expect(readEvents(log)).toContain("start 0");
   });
 
+  it("sends a whole suite to GitHub when every turn is taken, and runs it here when one is free", () => {
+    const directory = createDirectory();
+    const queue = join(directory, "queue");
+    mkdirSync(queue);
+    writeTicket({ directory: queue, pid: process.pid });
+    const { CI: _ci, ZOONK_QUEUE_TICKET: _ticket, ...environment } = process.env;
+
+    const runSuite = (slots: number) =>
+      spawnSync(
+        process.execPath,
+        [QUEUE_SCRIPT, "--github", "ci.yml", "node", "--eval", "console.log('ran')"],
+        {
+          cwd: directory,
+          encoding: "utf8",
+          env: { ...environment, ZOONK_QUEUE_DIR: queue, ZOONK_QUEUE_SLOTS: String(slots) },
+        },
+      );
+
+    const busy = runSuite(1);
+
+    expect(busy.status).toBe(75);
+    expect(busy.stdout).toBe("");
+    expect(busy.stderr).toContain("gh workflow run ci.yml --ref <branch>");
+
+    const free = runSuite(2);
+
+    expect(free.status).toBe(0);
+    expect(free.stdout.trim()).toBe("ran");
+  });
+
   it("runs a queued step inside a queued job from its own folder", () => {
     const directory = createDirectory();
     const inner = join(directory, "inner");
