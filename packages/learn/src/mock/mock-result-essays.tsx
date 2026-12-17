@@ -9,9 +9,9 @@ import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { type StepsItem } from "../_components/steps";
 import { WritingFeedbackMenu } from "../writing/writing-feedback-menu";
-import { WritingResultView } from "../writing/writing-result";
 import { useMockScreen } from "./mock-context";
 import { UnsureFact, useWrittenPlace } from "./mock-labels";
+import { MockWrittenResult } from "./mock-written-result";
 
 const SLOW_GRADING_MS = 30_000;
 
@@ -64,7 +64,7 @@ function UngradedEssayStep({ essay, eyebrow }: { essay: MockEssayView; eyebrow: 
 
 export function useEssayItems(): StepsItem[] {
   const writtenPlace = useWrittenPlace();
-  const { hrefs, runner } = useMockScreen();
+  const { runner } = useMockScreen();
   const { essays } = runner.view;
 
   return essays.flatMap((essay): StepsItem[] => {
@@ -85,14 +85,10 @@ export function useEssayItems(): StepsItem[] {
     return [
       {
         content: (
-          <WritingResultView
-            answersHref={hrefs.answers?.(essay.itemId)}
-            eyebrow={[eyebrow, essay.writing.title].join(" · ")}
+          <MockWrittenResult
+            essay={essay}
             grade={grade}
-            note={essay.unsure && <UnsureFact className="text-sm" />}
-            prompt={essay.writing}
-            question={essay}
-            text={essay.text ?? ""}
+            title={[eyebrow, essay.writing.title].join(" · ")}
           />
         ),
         id,
