@@ -44,7 +44,11 @@ struct WritingAnswerScreen: View {
           }
         }
       }
-      .taskTitle(Text(attempt.value.map(title) ?? ""))
+      .taskTitle(
+        isRefused ? nil : Text(attempt.value.map(title) ?? ""),
+        name: Text(attempt.value.map(title) ?? "")
+      )
+      .toolbar(removing: isRefused ? .title : nil)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) { dismiss() }
@@ -54,6 +58,12 @@ struct WritingAnswerScreen: View {
     .loads(attempt)
     .onVisitEnd { rewriting.leave() }
     .onChange(of: session.authenticatedSession) { rewriting.leave() }
+  }
+
+  /// The refusal names the task in its own row, as on the web, so the bar's middle stays empty.
+  private var isRefused: Bool {
+    if case .limitReached = rewriting.outcome { return true }
+    return false
   }
 
   private func title(_ answer: WritingAttempt) -> String {

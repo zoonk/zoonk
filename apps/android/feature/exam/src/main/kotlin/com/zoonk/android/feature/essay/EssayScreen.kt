@@ -949,7 +949,8 @@ internal fun WritingResultScreen(
 
 /**
  * Refused before writing: the day's extra grades are used, and the task waits for tomorrow, so
- * nothing written is ever lost to a limit. [task] is its title and minutes, when it's known.
+ * nothing written is ever lost to a limit. [task] is its title and minutes, when it's known; its row
+ * says when it's back, so a line does only without one or when grading returns later than tomorrow.
  */
 @Composable
 internal fun WritingRefused(
@@ -977,15 +978,15 @@ internal fun WritingRefused(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             StepTitle(stringResource(R.string.essay_no_more_grading), Modifier.pageTitle())
-            Text(
-                if (returnsOn?.isAfter(LocalDate.now().plusDays(1)) == true) {
-                    gradingReturnsLine(returnsOn)
-                } else {
-                    stringResource(R.string.essay_write_tomorrow)
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            val later = returnsOn?.isAfter(LocalDate.now().plusDays(1)) == true
+            // The task's row under "Left for tomorrow" already says when it's back.
+            if (later || task == null) {
+                Text(
+                    if (later) gradingReturnsLine(returnsOn) else stringResource(R.string.essay_write_tomorrow),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
         task?.let { (title, minutes) ->
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

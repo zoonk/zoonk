@@ -11,7 +11,7 @@ export type WritingTaskPlace = NonNullable<StudyBlock["writingTask"]>;
 
 /**
  * A writing task by the name a learner knows it: a whole answer by its line limit when that tells
- * it apart ("Write the 30-line question"), else by its place in the test; a drill as its own short
+ * it apart ("Answer the 30-line question"), else by its place in the test; a drill as its own short
  * exercise, so the two never share a name on one list. Without its place, the block's own title.
  */
 export function useWritingTaskTitle() {
@@ -37,8 +37,8 @@ export function useWritingTaskTitle() {
     if (task?.distinctLines && task.lines) {
       return t({
         description:
-          "A whole answer of an exam's written test, named by its line limit, such as 30 lines.",
-        message: "Write the {lines}-line question",
+          "A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.",
+        message: "Answer the {lines}-line question",
         values: { lines: String(task.lines) },
       });
     }
@@ -46,16 +46,17 @@ export function useWritingTaskTitle() {
     if (task && task.total > 1) {
       return t({
         description:
-          "A whole answer of an exam's written test whose questions share a line limit, named by its place in the test.",
-        message: "Write question {number}",
+          "A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list.",
+        message: "Answer question {number}",
         values: { number: String(task.number) },
       });
     }
 
     if (task) {
       return t({
-        description: "The whole answer of an exam's written test that has one question.",
-        message: "Write the question",
+        description:
+          "A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list.",
+        message: "Answer the question",
       });
     }
 

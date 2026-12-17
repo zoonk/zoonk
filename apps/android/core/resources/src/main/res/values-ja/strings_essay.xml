@@ -4,6 +4,9 @@
   "essay_about_lines": "0bab9e889a920cb8d659b67919ee38ec2c7a410771c50887331eaf0ac6c5737c",
   "essay_about_time": "361f5935b365e9840c06dfcc9dbca95850987a6783d6b4ac9b8a9c68c56656b4",
   "essay_after_feedback": "14837bd8618aafa7bea13bfac0d10ad5605ca5a1d41b801ca41dbe98b22ece43",
+  "essay_answer_lines_question": "abf18a64ab84e970f7389b52ad79ff77c4ad825fa3eb86afb26250a487287998",
+  "essay_answer_question_number": "2ee4516c6f171f419702b7e8e577d04feaa85c3c4ea0ed1e163427800d7b456d",
+  "essay_answer_the_question": "4a0a6403610e7855ea985ebd2ef06fdddc2d2c6f7890cd5e814e34aae2c200db",
   "essay_answers_hint": "0f89c20661731fa591883909122f994e1af2074c26897ba0a0599a107a7a6905",
   "essay_back_on": "856adbafb8ca883483c76789a3757295e158c6046b87a9585c1e5649883f5689",
   "essay_back_to_today": "f63c5b417f9d0200fb6d3a9bee4eab5864a6b36a55b3ef4cefadc4fc434e5b72",
@@ -41,7 +44,6 @@
   "essay_grading_criteria": "cc1caf1e3e648ebbf10f0e1d6f8553c08fa04cb3a2beff8f07b1230bfae3b9ad",
   "essay_grading_slow": "0acd57be14434755c0fba3a865027ba05831b2680b7237a92db01b48128b2298",
   "essay_improved": "81c1a6192b0f8ce58430f68aa6813699b35ee9650d621fff04bde1bb169467eb",
-  "essay_judged_on": "1dec3f545123817906b003c8809dad515c529b2bcc5f92f34c06f62853287ddc",
   "essay_keep_writing": "95247fbd8621ae7e029016a62022ef2b2444c87b209d7cf5b7583622019b6802",
   "essay_language_errors": "b9eb56857210d14ccde45128812fec6b40a0d2fa81ba5046614ea10beb9bd591",
   "essay_left_for_tomorrow": "454cd2bfb46c9089cda20aa1875ab47f815d406c3f0f29f99c6af12b7c4fbf79",
@@ -70,7 +72,6 @@
   "essay_past_line": "0517999fe475de47931f7571e5cada5d091b015d6de2c9b8f7e96181a49fa349",
   "essay_points": "cfd52f8436b365cd72fa2ee86a3d2fabd8057984a383ca1751d708d1a74d1372",
   "essay_points_of": "ff889fc9d435f6a4926697175a196401f23842328b85ee60d4588c658ef9d83f",
-  "essay_points_split": "b04f171879e988ce8686799338fdb3a9fa5795816912fb9f9222940af059268f",
   "essay_question": "0c6c4c97c1955f877273066c2ec3ffb1e9e9fee5a82e8bbaab171a870710ddc6",
   "essay_question_failed": "1fc7b1cc917b10446812d89b2c9000bb84dad2f7c9d3be93cf39919348babb8f",
   "essay_question_number": "7a75afa8c4b1d1d25a49e714a9d5b37628b03796810ff79162b28281691a13ef",
@@ -100,9 +101,6 @@
   "essay_what_to_write": "c6a36cfbd489c9b70f65928904c3c09ed48add72af75449c5a52945974d1c2b6",
   "essay_words": "047b13f665de47401fbced1c4f7fddaaa5d790fc72fe2d0935c9c4ad71d478cc",
   "essay_write": "0aead1092d6214e56eefa795527508d1b08e168dcdb452bc483e359a3b328c65",
-  "essay_write_lines_question": "967deb444be628c92a0c22c32e9f6ae91be5213eaeb45bb08a3b73e9d32f6e69",
-  "essay_write_question_number": "93c2136446428c11930e70ec3dbf01d1f96d283c7bee1a0ab0fe373fd4321c21",
-  "essay_write_the_question": "41b0de0af8e4c166a0c8597cce7a4c0880003f4ee595418a1d15b6e4256687cb",
   "essay_write_tomorrow": "c548e8f02b2b091bf17b2391f7d711fa12873710ad201949d0aaa713d81ca715",
   "essay_writing_exercise": "82207c7b1133ad7f002d2a5c76824adfab10ca8fa4e3b607bb682cb3f46ab864",
   "essay_writing_exercise_detail": "01a720230452529dfd1b8d311c1f7a90ecdaa3c9293d4654a0ecee3b6812b1d4",
@@ -126,12 +124,12 @@
     <string name="essay_writing_practice">文章を書く練習</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">短い記述練習</string>
-    <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
-    <string name="essay_write_lines_question">%1$d行問題を書く</string>
-    <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
-    <string name="essay_write_question_number">問題%1$dを書く</string>
-    <!-- The whole answer of an exam's written test that has one question. -->
-    <string name="essay_write_the_question">問題を書く</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
+    <string name="essay_answer_lines_question">%1$d行の問題に答える</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
+    <string name="essay_answer_question_number">%1$d問目に答える</string>
+    <!-- A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list. -->
+    <string name="essay_answer_the_question">問題に答える</string>
     <!-- One question of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_lines_question">%1$d行問題</string>
     <string name="essay_question_number">第%1$d問</string>
@@ -163,8 +161,6 @@
     <string name="essay_support_text">参考文</string>
     <string name="essay_what_to_write">書く内容</string>
     <string name="essay_grading_criteria">採点基準</string>
-    <string name="essay_points_split">%1$s点の配点内訳</string>
-    <string name="essay_judged_on">答案の評価基準</string>
     <string name="essay_from_notice">試験要項に記載されています。</string>
     <string name="essay_from_notice_practice_key">試験要項に記載されています。解答例は練習用にこちらで用意しています。</string>
     <string name="essay_write">書く</string>

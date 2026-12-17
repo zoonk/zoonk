@@ -229,7 +229,11 @@ private struct EssayContent: View {
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
-      .taskTitle(Text(WritingLabels.header(essay.writing.unit)))
+      .taskTitle(
+        writer.mode == .refused ? nil : Text(WritingLabels.header(essay.writing.unit)),
+        name: Text(WritingLabels.header(essay.writing.unit))
+      )
+      .toolbar(removing: writer.mode == .refused ? .title : nil)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
@@ -270,7 +274,7 @@ private struct EssayContent: View {
             WritingQuestionBody(essay: essay)
             WritingCriteriaList(writing: essay.writing)
           case .criteria:
-            WritingCriteriaList(writing: essay.writing, detail: true)
+            WritingCriteriaList(writing: essay.writing, titled: false)
           }
         }
       }
@@ -356,11 +360,8 @@ private struct EssayContent: View {
         Button {
           sheet = .criteria
         } label: {
-          ListRow(
-            Text("Grading criteria", tableName: "Essay"),
-            description: Text(WritingCriteriaList.summary(essay.writing))
-          )
-          .disclosureChevron()
+          ListRow(Text("Grading criteria", tableName: "Essay"))
+            .disclosureChevron()
         }
       }
     }
@@ -664,20 +665,11 @@ struct WritingQuestionBody: View {
   }
 }
 
-/// How the question's points are split, one row away from it.
+/// How the question's points are split, one row away from it. In its own sheet, the sheet's title
+/// names it.
 struct WritingCriteriaList: View {
   let writing: WritingPrompt
-  var detail = false
-
-  static func summary(_ writing: WritingPrompt) -> String {
-    if writing.criteria.contains(where: { $0.points != nil }), let points = writing.points {
-      return String(
-        localized: "How the \(WritingLabels.points(points)) points are split", table: "Essay")
-    }
-
-    return String(
-      localized: "What the answer is judged on", table: "Essay")
-  }
+  var titled = true
 
   var body: some View {
     Section {
@@ -695,9 +687,7 @@ struct WritingCriteriaList: View {
         .layoutRow(.listGroup)
       }
     } header: {
-      if detail {
-        SectionTitle(Text(Self.summary(writing)))
-      } else {
+      if titled {
         SectionTitle(Text("Grading criteria", tableName: "Essay"))
       }
     } footer: {

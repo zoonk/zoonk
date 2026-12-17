@@ -13367,23 +13367,23 @@ msgctxt "k2IfPK"
 msgid "Short writing exercise"
 msgstr "Kısa yazma alıştırması"
 
-#. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "Ys6nu8"
-msgid "Write the {lines}-line question"
-msgstr "{lines} satır uzunluğundaki soruyu yaz"
+msgctxt "U-zCYm"
+msgid "Answer the {lines}-line question"
+msgstr "{lines} satırlık soruyu cevapla"
 
-#. A whole answer of an exam's written test whose questions share a line limit, named by its place in the test.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "csNSR1"
-msgid "Write question {number}"
-msgstr "{number}. soruyu yaz"
+msgctxt "gbHf4T"
+msgid "Answer question {number}"
+msgstr "{number} numaralı soruyu cevapla"
 
-#. The whole answer of an exam's written test that has one question.
+#. A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "6VrHwB"
-msgid "Write the question"
-msgstr "Soruyu yaz"
+msgctxt "jY4vtR"
+msgid "Answer the question"
+msgstr "Soruyu cevapla"
 
 #: src/writing/writing-header.ts
 #: src/writing/writing-start.tsx
@@ -13478,16 +13478,6 @@ msgstr "Sınav ilanından."
 msgctxt "1MSsHI"
 msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "Sınav ilanından. Cevap anahtarı bize ait, pratik yapman için hazırlandı."
-
-#: src/writing/writing-question.tsx
-msgctxt "qPK58Y"
-msgid "How the {points} points are split"
-msgstr "{points} puanın dağılımı"
-
-#: src/writing/writing-question.tsx
-msgctxt "GHkFy1"
-msgid "What the answer is judged on"
-msgstr "Cevap neye göre değerlendiriliyor"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"
