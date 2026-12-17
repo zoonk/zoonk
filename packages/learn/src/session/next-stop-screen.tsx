@@ -127,7 +127,7 @@ function MoveButton({
   return (
     <div>
       <Button variant="outline" disabled={disabled} busy={move.isPending} onClick={move.run}>
-        {t("Move after the next set of lessons")}
+        {t("Do the next lessons first")}
       </Button>
       {move.failed && <ChangeSaveError />}
     </div>
