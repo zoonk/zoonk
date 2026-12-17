@@ -506,4 +506,16 @@
     <string name="plan_end_of_unit">At the end of this unit</string>
     <string name="plan_end_of_plan">At the end of your plan</string>
     <string name="plan_lessons_added">Added to your plan</string>
+    <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
+    <plurals name="plan_stage_spoken">
+        <item quantity="one">Stage %1$s, %2$s of %3$s lesson</item>
+        <item quantity="other">Stage %1$s, %2$s of %3$s lessons</item>
+    </plurals>
+    <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
+    <string name="plan_stages_range">Stages %1$s–%2$s</string>
+    <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
+    <plurals name="plan_more_stages">
+        <item quantity="one">%d more stage</item>
+        <item quantity="other">%d more stages</item>
+    </plurals>
 </resources>

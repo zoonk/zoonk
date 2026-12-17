@@ -59,7 +59,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
-import com.zoonk.android.ui.components.StageAlign
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
@@ -231,8 +230,9 @@ internal fun UpNextScreen(
                     .watchTouches(hold),
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
+            // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar =
-                if (quizzing || ready || failed || alternative != null || limit != null || viewModel.failed || story?.back != null) {
+                run {
                     {
                         TaskActionBar {
                             if (viewModel.failed) {
@@ -246,6 +246,22 @@ internal fun UpNextScreen(
                             TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 if (limit != null) {
                                     LessonLimitAction(limit, main, navigator::open, enabled = !busy)
+                                }
+                                // A stop that couldn't be written can be passed over beside Try again.
+                                if (failed && stop.canSkip) {
+                                    OutlinedButton(
+                                        onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                        enabled = !busy,
+                                    ) {
+                                        Text(stringResource(R.string.today_skip))
+                                    }
+                                }
+                                if (limit == null && !quizzing && alternative == null && !ready && !failed) {
+                                    Button(
+                                        onClick = {},
+                                        modifier = main,
+                                        enabled = false,
+                                    ) { Text(stringResource(R.string.session_next_start)) }
                                 }
                                 if (ready || failed) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
@@ -279,12 +295,10 @@ internal fun UpNextScreen(
                             }
                         }
                     }
-                } else {
-                    null
                 },
         ) { padding ->
             CelebrationScope(play = story?.arrives == true) {
-                Stage(Modifier.padding(padding), align = StageAlign.Start) {
+                Stage(Modifier.padding(padding)) {
                     if (limit != null) {
                         val words = limitWords(limit, LimitSubject.Lessons)
                         UpNextStop(

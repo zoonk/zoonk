@@ -2,6 +2,8 @@ package com.zoonk.android.feature.story
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.plan.PathStageView
+import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.stopStatus
@@ -13,6 +15,7 @@ import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.api.models.CompletedLanguageConversation
+import com.zoonk.api.models.CompletedLanguageConversationStageWonNext
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.MistakePracticeFeedbackReachedLevel
@@ -28,6 +31,7 @@ import com.zoonk.api.models.StudyStoryBeatDuelOutcome
 import com.zoonk.api.models.StudyStoryBeatMilestone
 import com.zoonk.api.models.StudyStoryBeatStageWon
 import com.zoonk.api.models.StudyStoryStop
+import com.zoonk.api.models.StudyStoryWonStage
 import com.zoonk.api.models.StudyWeekBeat
 import java.util.UUID
 import kotlin.time.Instant
@@ -49,7 +53,14 @@ sealed interface StoryBeat {
         val netScore: Long? = null,
         val marks: List<AnswerMark>? = null,
         val mistakesFixed: Int = 0,
-    ) : StoryBeat
+        /** The stage the activity belongs to, as it stands after it; null outside a goal's path. */
+        val stage: PathStageView? = null,
+        /** The stage's lessons done before this activity. */
+        val stageBefore: Int = 0,
+    ) : StoryBeat {
+        /** A lesson that moved its stage on shows the stage. */
+        val movedStage: Boolean get() = stage != null && stage.lessonsDone > stageBefore
+    }
 
     data class DuelOutcome(
         override val id: String,
@@ -61,6 +72,8 @@ sealed interface StoryBeat {
         val badge: Boolean,
         /** The challenges won once this win counted; null in a story told before they were counted. */
         val wins: Long? = null,
+        /** The stage this win completed; null for a loss and for one already over. */
+        val completes: WonPathStage? = null,
     ) : StoryBeat
 
     data class Level(
@@ -130,12 +143,10 @@ sealed interface StoryBeat {
         val nextKind: StopKind?,
     ) : StoryBeat
 
-    /** A stage of the plan completed without a fight, whose win has its own screen. */
+    /** A stage of the plan completed by a practice, a call or its last lesson; a fight's win has its own showdown. */
     data class StageWon(
         override val id: String,
-        val number: Long,
-        val lessonsDone: Int,
-        val brainPower: Long,
+        val stage: WonPathStage,
     ) : StoryBeat
 
     data class NextLevel(
@@ -143,6 +154,27 @@ sealed interface StoryBeat {
         val offer: GoalNextLevel,
     ) : StoryBeat
 }
+
+/** A stage of the plan completed: what its lessons earned, and the stage that follows it. */
+@Immutable
+data class WonPathStage(
+    val number: Long,
+    val lessonsDone: Int,
+    val brainPower: Long,
+    val next: NextPathStage?,
+)
+
+/** The stage after a completed one: its number, its first chapter still to study and how many lessons it holds. */
+@Immutable
+data class NextPathStage(
+    val number: Long,
+    val title: String,
+    val lessons: Int,
+)
+
+private fun CompletedLanguageConversationStageWonNext.toNext() = NextPathStage(number, title, lessons.toInt())
+
+private fun StudyStoryWonStage.toWon() = WonPathStage(number, lessonsDone.toInt(), brainPower, next?.toNext())
 
 /** The one time a learner is asked for a daily reminder: when they just studied ([time], `HH:mm`) in [timeZone]. */
 @Immutable
@@ -278,11 +310,11 @@ private fun StudyStoryBeatBlock.toBeat(): StoryBeat.Block =
         nextKind = nextKind?.toStopKind(),
     )
 
-private fun StudyStoryBeatStageWon.toBeat() = StoryBeat.StageWon(id, number, lessonsDone.toInt(), brainPower)
+private fun StudyStoryBeatStageWon.toBeat() = StoryBeat.StageWon(id, WonPathStage(number, lessonsDone.toInt(), brainPower, next?.toNext()))
 
 /** The block or the stage a call completed, the last screen of what it earned. */
 fun CompletedLanguageConversation.ending(): StoryBeat? {
-    stageWon?.let { return StoryBeat.StageWon(it.id, it.number, it.lessonsDone.toInt(), it.brainPower) }
+    stageWon?.let { return StoryBeat.StageWon(it.id, WonPathStage(it.number, it.lessonsDone.toInt(), it.brainPower, it.next?.toNext())) }
     return finishedBlock?.let { block ->
         StoryBeat.Block(
             id = block.id,
@@ -324,6 +356,8 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
                 }
             },
         mistakesFixed = mistakesFixed?.toInt() ?: 0,
+        stage = stage?.toView(),
+        stageBefore = stage?.before?.toInt() ?: 0,
     )
 }
 
@@ -337,6 +371,7 @@ private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
         brainPower = brainPower,
         badge = badgeId != null,
         wins = wins,
+        completes = completes?.toWon(),
     )
 
 private fun StudyStoryBeatMilestone.toBeat(): StoryBeat.Milestone? =

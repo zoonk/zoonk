@@ -85,7 +85,6 @@ fun StopRow(
     busy: Boolean = false,
     waiting: Boolean = false,
     openFailed: Boolean = false,
-    locked: Boolean = false,
     mission: Boolean = false,
     divider: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
@@ -95,13 +94,13 @@ fun StopRow(
     val writing = stop.writing && !stop.isOver
     val title = stopTitle(stop)
     val style = MaterialTheme.typography.titleSmall
-    val hasValue = locked || mission || stop.minutes != null || busy
+    val hasValue = mission || stop.minutes != null || busy
     val facts = stopFacts(stop)
     val line = if (stop.kind.isLong) null else stopLine(stop)
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(
-        onClick = onOpen.takeUnless { locked && !isNext },
+        onClick = onOpen,
         modifier = modifier,
         leading = {
             if (writing) {
@@ -116,7 +115,7 @@ fun StopRow(
         divider = divider,
         stateDescription =
             listOfNotNull(
-                stopState(stop, tile, writing, locked),
+                stopState(stop, tile, writing),
                 if (mission) stringResource(R.string.today_step_counts_toward_mission) else null,
             ).joinToString(", ").ifEmpty { null },
         supporting = if (openFailed) ({ StepOpenFailed() }) else null,
@@ -132,13 +131,13 @@ fun StopRow(
             },
         headlineStyle = style,
         meta =
-            if (stop.isOver || !hasValue) null else ({ StopValue(stop, locked, mission) }),
+            if (stop.isOver || !hasValue) null else ({ StopValue(stop, mission) }),
         trailing = trailing,
     ) {
         Text(
             title,
             style = if (tile) style.copy(fontWeight = FontWeight.SemiBold) else LocalTextStyle.current,
-            color = if (stop.isOver || locked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            color = if (stop.isOver) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -171,7 +170,6 @@ fun FollowingRow(
 @Composable
 private fun StopValue(
     stop: PathStop,
-    locked: Boolean,
     mission: Boolean,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -185,7 +183,6 @@ private fun StopValue(
         }
         val minutes = stop.minutes
         when {
-            locked -> Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(16.dp))
             minutes != null -> StopMinutes(minutes)
             !mission -> Spacer(Modifier.width(16.dp))
         }
@@ -219,14 +216,12 @@ private fun stopState(
     stop: PathStop,
     tile: Boolean,
     writing: Boolean,
-    locked: Boolean,
 ): String? =
     when {
         stop.status == StopStatus.Done -> stringResource(R.string.today_step_done)
         stop.status == StopStatus.Known -> stringResource(R.string.session_stop_known)
         stop.status == StopStatus.Skipped -> stringResource(R.string.today_step_skipped)
         writing -> stringResource(R.string.today_step_being_written)
-        locked -> stringResource(R.string.today_step_locked)
         tile -> stringResource(R.string.today_step_next)
         else -> null
     }

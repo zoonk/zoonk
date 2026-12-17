@@ -41,7 +41,7 @@ class SetStoryBeatsTest {
     @Test
     fun aStageCompletedWithoutAFightHasItsOwnScreen() {
         val beat = beats("stage-won-by-practice").last() as StoryBeat.StageWon
-        assertEquals(true, beat.number > 0 && beat.lessonsDone > 0)
+        assertEquals(true, beat.stage.number > 0 && beat.stage.lessonsDone > 0)
     }
 
     @Test
