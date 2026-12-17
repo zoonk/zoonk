@@ -91,7 +91,7 @@
 ## Plan terminology
 
 - “Finished”: “Ukończony”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “pomiń” / “pominięte”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “pomiń” / “pominięte”
 
 ## Buddy names
 

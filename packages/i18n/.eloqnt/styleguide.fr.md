@@ -64,7 +64,7 @@
 ## Plan terminology
 
 - “Finished”: “Terminé”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “sauter” / “sauté”, never “passer” or “passé”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “sauter” / “sauté”, never “passer” or “passé”
 
 ## Buddy names
 

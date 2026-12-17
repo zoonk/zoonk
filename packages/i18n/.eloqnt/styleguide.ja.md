@@ -98,7 +98,7 @@
 
 - The learner's “background” in a field (“Your background”, “Change background”): “経験”, not “背景”, which reads as a picture's backdrop
 - “Finished”: “完了”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “スキップ”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “スキップ”
 
 ## Buddy names
 

@@ -100,7 +100,7 @@
 
 - The learner's “background” in a field (“Your background”, “Change background”): “경험”, not “배경”, which reads as a picture's backdrop
 - “Finished”: “완료”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “건너뛰기” / “건너뜀”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “건너뛰기” / “건너뜀”
 
 ## Buddy names
 

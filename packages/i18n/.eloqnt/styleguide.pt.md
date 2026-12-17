@@ -86,7 +86,7 @@
 
 - “Paused” (a plan's state): “Em pausa”; paused goal: “Pausado”
 - “Finished” (plan or goal): “Concluído”
-- “skipped” (known through placement): “pulado”, not “ignorado”
+- “skipped” (out of the plan: the learner skipped it or a test showed they knew it): “pulado”, not “ignorado”
 - Whom a goal's lessons are written for: “I work in this field”: “Trabalho nessa área”, not “Já atuo”; “I'm new to this field”: “Estou começando nessa área”; “the field's terms and cases”: “os termos e casos da área”; “Finished lessons stay done”: “As aulas concluídas continuam concluídas”
 
 ## Buddy names

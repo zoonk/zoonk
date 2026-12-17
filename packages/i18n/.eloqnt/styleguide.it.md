@@ -81,7 +81,7 @@
 ## Plan terminology
 
 - “Finished”: “Completato”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “saltare” / “saltato”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “saltare” / “saltato”
 
 ## Buddy names
 

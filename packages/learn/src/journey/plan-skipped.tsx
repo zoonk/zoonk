@@ -146,7 +146,7 @@ export function PlanSkipped() {
 
   const title = t({
     description:
-      "[skipped-fold] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew, beside how many lessons it holds.",
+      "[skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.",
     id: "planSkippedFold",
     message: "Skipped",
   });

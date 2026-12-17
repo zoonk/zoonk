@@ -94,7 +94,7 @@
 ## Plan terminology
 
 - “Finished”: “Tamamlandı”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “atla” / “atlandı”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “atla” / “atlandı”
 
 ## Buddy names
 

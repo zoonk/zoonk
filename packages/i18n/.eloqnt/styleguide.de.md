@@ -75,7 +75,7 @@
 ## Plan terminology
 
 - “Finished”: “Abgeschlossen”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “überspringen” / “übersprungen”, not “ausgelassen”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “überspringen” / “übersprungen”, not “ausgelassen”
 
 ## Buddy names
 

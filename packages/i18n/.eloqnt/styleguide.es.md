@@ -29,7 +29,7 @@
 - “prerequisite”: “requisito previo”, not “conocimiento previo”
 - “yet” / “still”: “aún”, not “todavía”
 - “keep” before a verb (“Keep learning”): “seguir”, not “continuar”
-- “skip”: “saltar(se)”, not “omitir”
+- “skip”: “saltar(se)”, not “omitir”; “skipped” (out of the plan: skipped, or a test showed it's known): “saltado”
 - “resume” (a paused goal): “reanudar”, not “retomar”
 - “expire” (a code or a session): “expirar”, not “caducar” or “vencer”
 - “Got it”: “Entendido”
