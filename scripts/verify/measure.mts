@@ -207,12 +207,13 @@ export async function measureLoad(
 
     const appearances = await checkSchemes(page, { name, schemes });
 
-    const widths = await readWidths(context, {
+    const widths = await readWidths(target.browser, {
       app: target.app,
       own: false,
       path: redactQuery(path),
       scheme: schemes[0] ?? "light",
       sizes: [viewport],
+      storageState: target.storageState,
       url,
     });
 

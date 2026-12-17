@@ -25,7 +25,7 @@ const PAGES_PER_LAYOUT = 3;
 
 /** The public site's words, type and layout: where a line breaks there differs by language and by width. */
 const PUBLIC_SITE =
-  /^apps\/main\/(?:messages\/[\w-]+\.po$|src\/(?:components|lib)\/public\/|src\/app\/\[lang\]\/(?:\(home\)|\(courses\)|features|solutions|pricing)\/)/u;
+  /^apps\/main\/(?:messages\/[\w-]+\.po$|src\/(?:components\/(?:catalog-site|marketing|pricing|public|tools)|lib\/public|app\/\[lang\]\/(?:\(home\)|\(courses\)|features|solutions|pricing))\/(?!.*\.test\.).*\.(?:tsx?|css)$)/u;
 
 const NATIVE_SCREEN =
   /^apps\/(?:apple\/Zoonk|android\/(?:app|core|feature))\/.*\.(?:swift|kt|xml|xcstrings)$/u;

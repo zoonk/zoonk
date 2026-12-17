@@ -348,6 +348,9 @@ describe("planning the checks a diff needs", () => {
     const changes = [
       "apps/main/messages/pt.po",
       "apps/main/src/components/public/public-site.css",
+      "apps/main/src/components/marketing/index-hero.tsx",
+      "apps/main/src/components/catalog-site/catalog-index.tsx",
+      "apps/main/src/components/pricing/studio-plans.tsx",
       "apps/main/src/app/[lang]/features/[slug]/page.tsx",
     ];
 
@@ -355,7 +358,12 @@ describe("planning the checks a diff needs", () => {
       assert.equal(commands(plan([file(path)])).widths, "pnpm verify:widths", path);
     }
 
-    assert.equal(commands(plan([file("packages/learn/messages/pt.po")])).widths, undefined);
+    for (const path of [
+      "packages/learn/messages/pt.po",
+      "apps/main/src/components/marketing/plate-stills.test.ts",
+    ]) {
+      assert.equal(commands(plan([file(path)])).widths, undefined, path);
+    }
   });
 
   it("translates a workspace whose code adds a string", () => {

@@ -1,8 +1,9 @@
-import { type BrowserContext } from "@playwright/test";
+import { type Browser, type BrowserContextOptions } from "@playwright/test";
 import { type AlignmentFinding } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
 import { WEB_TABLE } from "./alignment-table.mts";
 import { evaluateCapture } from "./alignment.mts";
+import { installPageHelpers } from "./page-helpers.mts";
 import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS } from "./tap.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "./viewports.mts";
 
@@ -27,6 +28,16 @@ const WIDTHS: Record<ViewportName, { before: number; from: number }> = {
  */
 export const STEP = 32;
 
+/** The widths many windows have that a step passes over, read exactly. */
+const COMMON = {
+  android: 360,
+  androidLarge: 412,
+  iphone: 375,
+  iphoneLarge: 430,
+  laptop: 1366,
+  tablet: 768,
+};
+
 /** The widths a size's resize pass reads, its own among them. */
 export function widthsOf(viewport: ViewportName): number[] {
   const { before, from } = WIDTHS[viewport];
@@ -37,24 +48,27 @@ export function widthsOf(viewport: ViewportName): number[] {
     (_, at) => from + at * STEP,
   );
 
-  return [...new Set([...steps, own])].toSorted((one, other) => one - other);
+  const common = Object.values(COMMON).filter((width) => width >= from && width < before);
+  return [...new Set([...steps, ...common, own])].toSorted((one, other) => one - other);
 }
 
 /**
- * Loads the path in a tab of its own, resizes the window through each size's widths without loading
+ * Loads the path in a window of its own, resizes it through each size's widths without loading
  * again and judges each as that size's capture: 2,050 reads of 41 public and 40 signed-in pages
  * this way gave the verdicts of a fresh load at each width, at a fourteenth of the time. Only the
  * findings are kept, each with its width, since a capture per width would weigh more than the
- * run's whole report.
+ * run's whole report. The window is its own context: in a measured load's, the page never goes
+ * quiet and the wait for it runs out.
  */
 export async function readWidths(
-  context: BrowserContext,
+  browser: Browser,
   {
     app,
     own = true,
     path,
     scheme,
     sizes,
+    storageState,
     url,
   }: {
     app: string;
@@ -62,14 +76,12 @@ export async function readWidths(
     own?: boolean;
     path: string;
     scheme: Scheme;
-    /** Sizes with the pointer the context was opened with. */
+    /** Sizes with one pointer: the window opens as the first and takes each one's widths. */
     sizes: ViewportName[];
+    storageState?: BrowserContextOptions["storageState"];
     url: string;
   },
 ): Promise<AlignmentFinding[]> {
-  const page = await context.newPage();
-  const findings: AlignmentFinding[] = [];
-
   const windows = sizes.flatMap((viewport) => {
     const size = VIEWPORTS[viewport].viewport ?? { height: 0, width: 0 };
 
@@ -78,9 +90,34 @@ export async function readWidths(
       .map((width) => ({ height: size.height, viewport, width }));
   });
 
+  const [first] = windows;
+
+  if (!first) {
+    return [];
+  }
+
+  const context = await browser.newContext({ ...VIEWPORTS[first.viewport], storageState });
+  const findings: AlignmentFinding[] = [];
+
   try {
-    await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
+    await context.addInitScript(installPageHelpers);
+    const page = await context.newPage();
+    const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
     await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+
+    // A mistyped path draws the not-found page, which passes: say so where the verdict is read.
+    if (!response?.ok()) {
+      findings.push({
+        configuration: first.viewport,
+        detail: `HTTP ${response?.status() ?? "no response"}`,
+        level: "fail",
+        message: "the page didn't answer with a page: check its path",
+        piece: "page",
+        rule: "load",
+        scenario: null,
+        screen: path,
+      });
+    }
 
     for (const { height, viewport, width } of windows) {
       // oxlint-disable-next-line no-await-in-loop -- One window, one width at a time.
@@ -110,7 +147,7 @@ export async function readWidths(
       );
     }
   } finally {
-    await page.close();
+    await context.close();
   }
 
   return findings;

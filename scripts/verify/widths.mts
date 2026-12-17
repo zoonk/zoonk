@@ -8,7 +8,6 @@ import { type AlignmentFinding } from "./alignment-capture.mts";
 import { alignmentLines, summaryLine } from "./alignment-summary.mts";
 import { STEP, readWidths, widthsOf } from "./alignment-widths.mts";
 import { evaluateFile } from "./alignment.mts";
-import { installPageHelpers } from "./page-helpers.mts";
 import { signIn } from "./sign-in.mts";
 import { VIEWPORTS, VIEWPORT_NAMES, type ViewportName, pick } from "./viewports.mts";
 
@@ -60,12 +59,14 @@ async function sitemapPaths(baseUrl: string) {
 async function readAll({
   baseUrl,
   browser,
+  jobs,
   paths,
   storageState,
   viewports,
 }: {
   baseUrl: string;
   browser: Browser;
+  jobs: number;
   paths: string[];
   storageState: BrowserContextOptions["storageState"];
   viewports: ViewportName[];
@@ -81,27 +82,16 @@ async function readAll({
 
   async function work() {
     for (let next = queue.shift(); next; next = queue.shift()) {
-      const [first = "laptop"] = next.sizes;
-      // oxlint-disable-next-line no-await-in-loop -- Each window reads one page at a time.
-      const context = await browser.newContext({ ...VIEWPORTS[first], storageState });
-
-      try {
+      findings.push(
         // oxlint-disable-next-line no-await-in-loop -- Each window reads one page at a time.
-        await context.addInitScript(installPageHelpers);
-
-        findings.push(
-          // oxlint-disable-next-line no-await-in-loop -- Each window reads one page at a time.
-          ...(await readWidths(context, {
-            ...next,
-            app: "main",
-            scheme: "light",
-            url: new URL(next.path, baseUrl).toString(),
-          })),
-        );
-      } finally {
-        // oxlint-disable-next-line no-await-in-loop -- Each window reads one page at a time.
-        await context.close();
-      }
+        ...(await readWidths(browser, {
+          ...next,
+          app: "main",
+          scheme: "light",
+          storageState,
+          url: new URL(next.path, baseUrl).toString(),
+        })),
+      );
 
       const done = total - queue.length;
 
@@ -111,7 +101,7 @@ async function readAll({
     }
   }
 
-  await Promise.all(Array.from({ length: Number(values.jobs) }, () => work()));
+  await Promise.all(Array.from({ length: jobs }, () => work()));
   return findings;
 }
 
@@ -137,36 +127,50 @@ if (values.help) {
     : undefined;
 
   const paths = positionals.length > 0 ? positionals : await sitemapPaths(baseUrl);
-  const browser = await chromium.launch();
+  const jobs = Number(values.jobs);
 
-  try {
-    const resized = await readAll({
-      baseUrl,
-      browser,
-      paths,
-      storageState: signedIn?.storageState,
-      viewports,
-    });
+  // Nothing read is no pass.
+  const refused =
+    (paths.length === 0 && `${baseUrl}/sitemap.xml lists no page: name the paths to read`) ||
+    ((!Number.isInteger(jobs) || jobs < 1) &&
+      `--jobs takes a whole number of windows, 1 or more, not "${values.jobs}"`);
 
-    const { findings, summary } = evaluateFile({ captures: [], resized });
+  if (refused) {
+    console.error(refused);
+    process.exitCode = 2;
+  } else {
+    const browser = await chromium.launch();
 
-    // An exception covers its page at every width, so listing each would bury what fails.
-    const excepted = new Set(
-      findings
-        .filter((item) => item.exception)
-        .map((item) => `${item.screen} ${item.configuration}`),
-    );
+    try {
+      const resized = await readAll({
+        baseUrl,
+        browser,
+        jobs,
+        paths,
+        storageState: signedIn?.storageState,
+        viewports,
+      });
 
-    console.log(
-      [
-        ...alignmentLines(findings.filter((item) => !item.exception)),
-        `${paths.length} pages at ${viewports.flatMap((name) => widthsOf(name)).length} widths each${excepted.size > 0 ? `; ${excepted.size} places with an exception aren't listed` : ""}`,
-        summaryLine(summary),
-      ].join("\n"),
-    );
+      const { findings, summary } = evaluateFile({ captures: [], resized });
 
-    process.exitCode = summary.failed ? 1 : 0;
-  } finally {
-    await browser.close();
+      // An exception covers its page at every width, so listing each would bury what fails.
+      const excepted = new Set(
+        findings
+          .filter((item) => item.exception)
+          .map((item) => `${item.screen} ${item.configuration}`),
+      );
+
+      console.log(
+        [
+          ...alignmentLines(findings.filter((item) => !item.exception)),
+          `${paths.length} pages at ${viewports.flatMap((name) => widthsOf(name)).length} widths each${excepted.size > 0 ? `; ${excepted.size} places with an exception aren't listed` : ""}`,
+          summaryLine(summary),
+        ].join("\n"),
+      );
+
+      process.exitCode = summary.failed ? 1 : 0;
+    } finally {
+      await browser.close();
+    }
   }
 }
