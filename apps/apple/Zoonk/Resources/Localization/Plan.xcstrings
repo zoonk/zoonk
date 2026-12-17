@@ -9323,65 +9323,6 @@
         }
       }
     },
-    "Answer them and we’ll plan your lessons until you reach your goal." : {
-      "comment" : "Why the Plan waits for the goal's setup questions",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantworte sie, dann planen wir deine Lektionen, bis du dein Ziel erreichst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responde esas preguntas y prepararemos tus lecciones para que alcances tu objetivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réponds à ces questions et on planifiera tes leçons jusqu’à ce que tu atteignes ton objectif."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rispondi alle domande e pianificheremo le tue lezioni fino a quando raggiungerai il tuo obiettivo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答すると、目標に届くまでのレッスンを計画します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변해 주시면 목표를 이룰 때까지의 레슨을 계획해 드려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odpowiedz na pytania, a my zaplanujemy lekcje, które pomogą ci osiągnąć cel."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responda a elas e vamos planejar suas aulas até você alcançar seu objetivo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevapla, biz de hedefine ulaşana kadar derslerini planlayalım."
-          }
-        }
-      }
-    },
     "Archive" : {
       "comment" : "Confirms archiving the goal",
       "localizations" : {
@@ -30736,65 +30677,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın değişti."
-          }
-        }
-      }
-    },
-    "Your plan comes after a few questions" : {
-      "comment" : "The Plan of a goal whose setup questions are left",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach ein paar Fragen bekommst du deinen Plan"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primero unas preguntas, luego tu plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan sera prêt après quelques questions"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualche domanda e poi il tuo piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いくつかの質問に答えると学習計画ができます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "몇 가지 질문에 답하면 계획이 준비돼요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Najpierw kilka pytań, potem twój plan"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano vem depois de algumas perguntas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önce birkaç soru, sonra planın"
           }
         }
       }
