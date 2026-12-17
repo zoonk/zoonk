@@ -64,7 +64,7 @@ function ResultScreen({
   useEffect(() => focusStepTitle(document.body), []);
 
   const note = () => {
-    if (finishing.failures > 0 && !finishing.pending) {
+    if (finishing.failures > 0 && !finishing.pending && !rewriting) {
       return (
         <AnswersSaveError failures={finishing.failures} onRetry={() => void finishing.finish()} />
       );
