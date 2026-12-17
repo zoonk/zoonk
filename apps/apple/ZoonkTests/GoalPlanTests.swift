@@ -81,6 +81,16 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertEqual(object, ["kind": "setTargetDate", "targetDate": "2027-11-14"])
   }
 
+  /// Core refuses the change without its `until`, so it goes even while the choice has no end.
+  func testAStudyChoiceWithNoEndStillSaysSo() throws {
+    for (edit, field) in [(PlanEdit.practice(.off), "amount"), (.review(off: true), "off")] {
+      let json = try JSONEncoder().encode(edit)
+      let object = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
+
+      XCTAssertEqual(Set(object.keys), [field, "kind", "until"])
+    }
+  }
+
   /// A stage's mark says what the learner did of it, whichever stage holds their place.
   func testAStageMarkSaysWhatTheLearnerDidOfIt() throws {
     let plan = try goalPlanFixture(stages: [
@@ -118,7 +128,8 @@ func stageFixture(
 func goalPlanFixture(
   stages: [String] = [], examDate: String? = nil, state: String? = nil,
   keepsStudying: Bool = false, examChoices: [String] = [], known: Int = 0, studied: Int = 0,
-  total: Int = 10, languageFocus: String? = nil, planId: String = "plan"
+  total: Int = 10, languageFocus: String? = nil, mockCadence: String? = nil,
+  planId: String = "plan"
 ) throws -> GoalPlan {
   let json = """
     {
@@ -132,7 +143,9 @@ func goalPlanFixture(
       "pendingRedos": [], "skipped": { "lessons": 0, "rows": [] }, "stages": [\(stages.joined(separator: ","))], "planId": "\(planId)",
       "ready": true, "state": \(state.map { "\"\($0)\"" } ?? "null"),
       "steering": {
-        "difficultyBias": "standard", "lessonsStudied": \(studied), "practiceBias": "balanced",
+        "difficultyBias": "standard", "lessonsStudied": \(studied),
+        "mocks": \(mockCadence.map { #"{ "cadence": "\#($0)", "turns": [] }"# } ?? "null"),
+        "practice": { "amount": "usual", "until": null }, "review": { "off": false, "until": null },
         "skippedActivities": []
       },
       "tools": [], "writtenPractice": null

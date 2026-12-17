@@ -3,10 +3,11 @@ import Foundation
 enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   case study(StudyNext)
   /// The goal has lessons left and the next ones aren't outlined; `writing` while a run does it.
-  case preparing(writing: Bool, exam: StudyNext.Exam? = nil, stage: PathStage? = nil)
+  case preparing(
+    writing: Bool, exam: StudyNext.Exam? = nil, stage: PathStage? = nil, datedMock: GoalStop? = nil)
   case finished(FinishedNext, exam: StudyNext.Exam? = nil)
 
-  private enum CodingKeys: String, CodingKey { case exam, stage, status, writing }
+  private enum CodingKeys: String, CodingKey { case datedMock, exam, stage, status, writing }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
@@ -17,7 +18,8 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     case "preparing":
       self = .preparing(
         writing: try fields.decode(Bool.self, forKey: .writing), exam: exam,
-        stage: try fields.decodeIfPresent(PathStage.self, forKey: .stage))
+        stage: try fields.decodeIfPresent(PathStage.self, forKey: .stage),
+        datedMock: try fields.decodeIfPresent(GoalStop.self, forKey: .datedMock))
     case "finished": self = .finished(try FinishedNext(from: decoder), exam: exam)
     default: throw UnsupportedAPIEnum()
     }
@@ -27,7 +29,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   var exam: StudyNext.Exam? {
     switch self {
     case .study(let next): next.exam
-    case .preparing(_, let exam, _), .finished(_, let exam): exam
+    case .preparing(_, let exam, _, _), .finished(_, let exam): exam
     }
   }
 
@@ -35,37 +37,61 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   var stage: PathStage? {
     switch self {
     case .study(let next): next.stage
-    case .preparing(_, _, let stage): stage
+    case .preparing(_, _, let stage, _): stage
     case .finished: nil
+    }
+  }
+
+  /// A mock the learner asked for on a day they named, over the block or in its place.
+  var datedMock: GoalStop? {
+    switch self {
+    case .study(let next): next.datedMock
+    case .preparing(_, _, _, let mock): mock
+    case .finished(let next, _): next.datedMock
     }
   }
 
   /// A run is outlining the next lessons now.
   var isWriting: Bool {
-    if case .preparing(true, _, _) = self { true } else { false }
+    if case .preparing(true, _, _, _) = self { true } else { false }
   }
 
   init(_ next: Components.Schemas.GoalNext) throws {
     self = try StudyJSON.recode(next)
   }
 
-  /// The block while a stop of it, or the day's review, is free to start.
-  var open: StudyNext? {
-    if case .study(let next) = self, next.next != nil { next } else { nil }
+  /// The block, or a dated mock on its own while the goal has no block to study.
+  var shown: StudyNext? {
+    switch self {
+    case .study(let next): next
+    case .preparing(_, let exam, let stage, let mock):
+      mock.map { StudyNext(only: $0, exam: exam, stage: stage) }
+    case .finished(let next, let exam):
+      next.datedMock.map { StudyNext(only: $0, exam: exam) }
+    }
   }
+
+  /// What's shown while a stop of it, or the day's review, is free to start.
+  var open: StudyNext? {
+    shown.flatMap { $0.next == nil ? nil : $0 }
+  }
+
+  /// The stop that comes next: without a block to study, only a dated mock can.
+  var upNext: GoalStop? { shown?.next }
 
   /// Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win.
   var stops: [GoalStop] {
     switch self {
     case .study(let next): next.stops
-    case .finished(let next, _): next.stops
-    case .preparing: []
+    case .finished(let next, _): [next.datedMock].compactMap(\.self) + next.stops
+    case .preparing(_, _, _, let mock): [mock].compactMap(\.self)
     }
   }
 }
 
 /// A goal with nothing on its path left to do.
 struct FinishedNext: Decodable, Hashable, Sendable {
+  var datedMock: GoalStop?
   /// The Trickster's fights the learner lost or put off, still to win.
   var fights: [GoalStop] = []
   var offer: NextLevelOffer?
@@ -102,6 +128,8 @@ struct StudyNext: Decodable, Hashable, Sendable {
   }
 
   let block: StudyBlock
+  /// A mock the learner asked for on a day they named: over the block and never part of it.
+  let datedMock: GoalStop?
   /// In its last 30 days; nil outside them.
   let exam: Exam?
   let following: Following?
@@ -113,11 +141,14 @@ struct StudyNext: Decodable, Hashable, Sendable {
   /// explanation.
   var stage: PathStage?
 
-  /// The block's stops with the day's review where it comes, then the lesson that came back, as
-  /// Today's list and Up next show them.
+  /// A dated mock, the block's stops with the day's review where it comes, then the lesson that
+  /// came back, as Today's list and Up next show them.
   var stops: [GoalStop] {
-    blockStops + [returning].compactMap(\.self)
+    [datedMock].compactMap(\.self) + blockStops + [returning].compactMap(\.self)
   }
+
+  /// Whether the stop is the mock the learner dated, which isn't part of the block.
+  func isDated(_ stop: GoalStop) -> Bool { datedMock?.key == stop.key }
 
   /// The block's stops with the day's review where it comes, as Today lists them under the block.
   var blockStops: [GoalStop] {
@@ -147,6 +178,15 @@ struct StudyNext: Decodable, Hashable, Sendable {
     let open = block.stops.filter(\.isOpen)
     let lesson = open.first { $0.kind == .lesson && $0.hold == nil }
     return (block.stops.first { $0.key == nextKey } ?? lesson ?? open.first)?.key
+  }
+}
+
+extension StudyNext {
+  /// A dated mock alone, while the goal's next lessons are on their way or its plan is finished.
+  fileprivate init(only mock: GoalStop, exam: Exam?, stage: PathStage? = nil) {
+    self.init(
+      block: StudyBlock(kind: .longTask, stops: [], title: nil), datedMock: mock, exam: exam,
+      following: nil, nextKey: mock.key, returning: nil, review: nil, stage: stage)
   }
 }
 

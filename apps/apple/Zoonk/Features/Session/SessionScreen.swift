@@ -42,11 +42,14 @@ struct SessionScreen: View {
     .onDisappear { playback.leave() }
   }
 
-  /// What the block teaches, while Up next stands on its own; a story's bar holds only its dots.
+  /// What the block teaches, while Up next stands on its own; a story's bar holds only its dots. A
+  /// dated mock isn't part of the block.
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
       case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
-      case .study(let next) = view.next
+      let next = view.next.open,
+      let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next,
+      !next.isDated(stop)
     else { return "" }
 
     return next.block.title ?? ""

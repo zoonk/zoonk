@@ -6775,7 +6775,7 @@
       }
     },
     "putOffMock" : {
-      "comment" : "[button] Puts off the mock exam that comes next: it comes back later in the learner's plan.",
+      "comment" : "[button] Moves a mock exam the learner asked for on a day to their next day.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {

@@ -20503,7 +20503,7 @@
       }
     },
     "Practice" : {
-      "comment" : "[noun] Name of an exam plan's practice phase\n[noun] Section of a chapter's practice",
+      "comment" : "[noun] Section of a chapter's practice",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31731,7 +31731,7 @@
       }
     },
     "Longer practice after your lessons until %@?" : {
-      "comment" : "Asks for more practice questions after each set of lessons, through a day such as \"December 17\"",
+      "comment" : "Asks for more practice questions after each block of lessons, through a day such as \"December 17\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31790,7 +31790,7 @@
       }
     },
     "Longer practice after your lessons until %@." : {
-      "comment" : "Says each set of lessons ends with more practice questions through a day such as \"December 17\"",
+      "comment" : "Says each block of lessons ends with more practice questions through a day such as \"December 17\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31849,7 +31849,7 @@
       }
     },
     "Longer practice after your lessons?" : {
-      "comment" : "Asks for more practice questions after each set of lessons",
+      "comment" : "Asks for more practice questions after each block of lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31908,7 +31908,7 @@
       }
     },
     "Longer practice after your lessons." : {
-      "comment" : "Says each set of lessons ends with more practice questions",
+      "comment" : "Says each block of lessons ends with more practice questions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32734,7 +32734,7 @@
       }
     },
     "Practice half as often until %@?" : {
-      "comment" : "Asks to practice half as often, after every second set of lessons, through a day such as \"December 17\"",
+      "comment" : "Asks to practice half as often, after every second block of lessons, through a day such as \"December 17\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32793,7 +32793,7 @@
       }
     },
     "Practice half as often until %@." : {
-      "comment" : "Says practice follows every second set of lessons through a day such as \"December 17\"",
+      "comment" : "Says practice follows every second block of lessons through a day such as \"December 17\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32852,7 +32852,7 @@
       }
     },
     "Practice half as often?" : {
-      "comment" : "Asks to practice half as often: after every second set of lessons",
+      "comment" : "Asks to practice half as often: after every second block of lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32911,7 +32911,7 @@
       }
     },
     "Practice half as often." : {
-      "comment" : "Says practice follows every second set of lessons",
+      "comment" : "Says practice follows every second block of lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33279,7 +33279,7 @@
       }
     },
     "The usual practice after your lessons." : {
-      "comment" : "Says the practice after each set of lessons is back to the usual",
+      "comment" : "Says the practice after each block of lessons is back to the usual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
