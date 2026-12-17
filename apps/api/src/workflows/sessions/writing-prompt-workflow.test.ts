@@ -104,6 +104,7 @@ function mockPromptWriter() {
       context: null,
       criteria: [{ id: "reason", name: "Reasons", points: null }],
       keyPoints: ["Explain a reason"],
+      lines: null,
       question: "Explain the policy.",
       sampleOutline: "State the policy and give a reason.",
       title: "Policy reasons",

@@ -5246,7 +5246,7 @@ msgstr "어떤 주제든 배우려면: 어디서부터 시작하면 좋을까요
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "어떤 주제든 마인드맵으로 만들어 보세요."
+msgstr "어떤 주제든 마인드맵 만들기."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.JGsiIL"
@@ -5991,7 +5991,7 @@ msgstr "주제를 입력하거나 노트, PDF 또는 페이지 사진을 추가�
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.AgsIZC"
 msgid "Make a mind map of <em>any topic.</em>"
-msgstr "<em>어떤 주제든</em> 마인드맵으로 만들어 보세요."
+msgstr "<em>어떤 주제든</em> 마인드맵 만들기."
 
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
@@ -6485,7 +6485,7 @@ msgstr "궁금한 점을 무엇이든 물어보거나 페이지 사진을 보내
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.jMdBv5"
 msgid "A lesson you’ll <em>actually finish.</em>"
-msgstr "<em>끝까지 마칠 수 있는</em> 레슨."
+msgstr "<em>끝까지 마칠 수 있는</em> 짧은 레슨."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.3eXIsT"
@@ -7944,7 +7944,7 @@ msgstr "에세이의 다음 단계: 서론에서 글의 방향을 밝히는 방�
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.8eZVyC"
 msgid "A plan that follows <em>your class.</em>"
-msgstr "<em>내 수업에 맞춘</em> 계획."
+msgstr "수업에 맞춘 <em>나만의 계획.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.9U7V_1"

@@ -21,6 +21,7 @@ import { requireWritingPromptSpend } from "./_utils/writing-prompt-spend";
 import { type WritingSupplyInput, loadWritingSupply, readWritingPool } from "./writing-prompt-pool";
 
 const DRILL_WORD_FLOOR = 5;
+const DRILL_LINES = 5;
 const WHOLE_ANSWER_WORD_FLOOR = 30;
 const SHORT_ANSWER_WORD_FLOOR = 10;
 const MINIMUM_WORDS_PER_LINE = 3;
@@ -48,6 +49,11 @@ function getAnswerWordFloor({
 }
 
 type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "paper" | "subjects">;
+
+/** A drill on a lined sheet keeps the length the model gave it, within the task's own limit. */
+function getDrillLines(drillLines: number | null, taskLines: number | null): number | null {
+  return taskLines === null ? null : Math.min(drillLines ?? DRILL_LINES, taskLines);
+}
 
 function stepAwards(points: number, steps: readonly string[]) {
   const last = steps.length - 1;
@@ -125,7 +131,7 @@ export function promptContent({
     criteria,
     grading,
     keySource: "practiceKey",
-    lines: drill ? null : task.lines,
+    lines: drill ? getDrillLines(data.lines, task.lines) : task.lines,
     minimumWords: drill
       ? DRILL_WORD_FLOOR
       : getAnswerWordFloor({

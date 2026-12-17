@@ -2666,7 +2666,7 @@ msgstr "Les cours ci-dessous sont des exemples. Dis-nous ce que tu veux apprendr
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "a6cgWE"
 msgid "A course for <em>anything</em> you want to learn."
-msgstr "Un cours pour apprendre <em>tout ce que tu veux</em>."
+msgstr "Un cours sur le sujet <em>de ton choix.</em>"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "HtSqLE"
@@ -5663,7 +5663,7 @@ msgstr "Termine un cours ou un niveau de langue sur Zoonk et obtiens un certific
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.g8AlOF"
 msgid "Proof for <em>each course you finish.</em>"
-msgstr "Un certificat pour <em>chaque cours terminé.</em>"
+msgstr "Un certificat pour chaque <em>cours terminé.</em>"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.vlKhIl"
@@ -6889,7 +6889,7 @@ msgstr "Choisis une heure et Zoonk te rappellera d’étudier, avec ta prochaine
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.aDfmkw"
 msgid "A nudge at <em>your</em> time."
-msgstr "Un petit rappel à <em>l’heure que tu choisis</em>."
+msgstr "Un petit rappel à l’heure <em>de ton choix.</em>"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.1IJgYS"
@@ -6967,7 +6967,7 @@ msgstr "Écris la rédaction de ton examen et reçois des conseils selon ses cri
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Eu6Vqs"
 msgid "Know what to fix <em>next.</em>"
-msgstr "Sache quoi améliorer <em>ensuite.</em>"
+msgstr "Découvre quoi améliorer <em>en premier.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.r-rtp1"
@@ -7473,7 +7473,7 @@ msgstr "Termine un cours et obtiens un certificat à ton nom, sur une page que t
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
 msgid "Get ready for <em>your next job.</em>"
-msgstr "Prépare-toi pour <em>ton prochain métier.</em>"
+msgstr "Prépare ton <em>prochain métier.</em>"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.GZLc4o"
@@ -7843,7 +7843,7 @@ msgstr "Un petit test repère ce que tu connais déjà, et ton plan saute ces le
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.pThdPA"
 msgid "Learn the language <em>you’ll actually use.</em>"
-msgstr "Apprends la langue <em>qui te servira vraiment.</em>"
+msgstr "Apprends la langue qui te <em>servira vraiment.</em>"
 
 #. The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/language-learning.tsx
