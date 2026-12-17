@@ -90,7 +90,6 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -106,7 +105,6 @@ import com.zoonk.api.models.PathOnboardingAnswerInputPlacement
 import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.SampleLesson
 import kotlinx.datetime.toJavaLocalDate
-import java.util.Locale
 import java.util.UUID
 
 @Composable
@@ -358,7 +356,8 @@ private fun ColumnScope.SetupStep(
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
-    val subject = view.subject(currentLocale())
+    // One name for a goal, as the choice, the switcher, Today and Plan show it.
+    val subject = view.goal.displayName
     val pending = vm.answerPending
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
     val onboardingId = view.goal.details.text("onboardingId")
@@ -718,10 +717,6 @@ private fun MenuText(
         Text(stringResource(description), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 }
-
-/** Written to sit mid-sentence ("inglês"); the chip starts a line, so it starts with a capital. */
-private fun PathOnboarding.subject(locale: Locale): String =
-    goal.details.text("subject")?.replaceFirstChar { it.titlecase(locale) } ?: goal.displayName
 
 /**
  * What didn't go through, over the bar: answers that didn't reach the server (kept, with "Try again"), a refused answer
