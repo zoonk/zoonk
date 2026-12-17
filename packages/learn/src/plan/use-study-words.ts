@@ -106,10 +106,7 @@ function useMockCadenceWords() {
         message: "No mock exams on their own.",
       }),
     },
-    usual: {
-      question: t("Mock exams as usual?"),
-      statement: t("Mock exams as usual."),
-    },
+    usual: { question: t("Mock exams as usual?"), statement: t("Mock exams as usual.") },
     weekly: { question: t("A mock exam every week?"), statement: t("A mock exam every week.") },
   };
 
