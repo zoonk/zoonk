@@ -8,7 +8,6 @@ import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
 import { toPracticeCallLengths } from "./call-lengths";
 
-/** Whether a call can start and how long it can be; never how much call time is left. */
 export async function readCallAvailability() {
   "use cache: private";
   const viewer = await readEntitlementViewer();
