@@ -388,6 +388,7 @@ struct BarNoteRoom: View {
       .barNoteBackdrop()
       .hidden()
       .accessibilityHidden(true)
+      .layoutBlock(.graphic)
   }
 }
 
