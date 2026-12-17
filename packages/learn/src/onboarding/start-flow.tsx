@@ -15,7 +15,6 @@ import { useFollowSubmission } from "./entry/use-follow-submission";
 import { useGoalCreation } from "./entry/use-goal-creation";
 import { useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
-import { showAfterSend } from "./load-after-send";
 import {
   type GoalLimit,
   type OnboardingActions,
@@ -101,7 +100,7 @@ function GoalStartFlow({
     unsent: state.kind === "sending" ? undefined : unsent,
   });
 
-  useStartScreens(state);
+  const moveAfterSend = useStartScreens(state);
 
   const card = useStartDraft({ confirmed, creation, initialDraft, navigation, setState, state });
 
@@ -126,7 +125,7 @@ function GoalStartFlow({
     material,
     navigation,
     toQuestions: (firstQuestion) =>
-      showAfterSend(() => setState({ firstQuestion, kind: "questions" })),
+      moveAfterSend(() => setState({ firstQuestion, kind: "questions" })),
   });
 
   const submission = useSubmitUnderstanding({
@@ -157,11 +156,11 @@ function GoalStartFlow({
   const goalSend = useSubmitGoal({
     material,
     onAsk: (firstQuestion) =>
-      showAfterSend(() => {
+      moveAfterSend(() => {
         material.clear();
         setState({ firstQuestion, kind: "questions" });
       }),
-    onChoose: () => showAfterSend(() => setState({ kind: "choose" })),
+    onChoose: () => moveAfterSend(() => setState({ kind: "choose" })),
     understand: (sent) => void submission.send(sent),
   });
 

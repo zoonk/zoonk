@@ -1,7 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { useOptimistic, useRef } from "react";
+import { useLayoutEffect, useOptimistic, useRef } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useDraftGoals } from "./entry/draft-goals";
 import { GoalExamples } from "./entry/goal-examples";
@@ -9,7 +9,7 @@ import { type StartAttachment, type useStartMaterial } from "./entry/material-go
 import { type MaterialIntent } from "./entry/material-intent";
 import { type useGoalCreation } from "./entry/use-goal-creation";
 import { OnboardingHowItWorks } from "./how-it-works";
-import { useAfterSendScreens, usePreloadAfterSend } from "./load-after-send";
+import { showAfterSend, useAfterSendScreens, usePreloadAfterSend } from "./load-after-send";
 import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
 import { useOnboardingSection } from "./onboarding-host";
 import { type StartState, getScreenKey } from "./start-state";
@@ -87,7 +87,7 @@ export function MaterialScreen({
   question: React.Ref<HTMLTextAreaElement>;
   state: StartState;
 }) {
-  const screens = useAfterSendScreens();
+  const { screens } = useAfterSendScreens();
 
   if (!screens) {
     return null;
@@ -149,8 +149,30 @@ export function useExamplesThroughBox(
   };
 }
 
-/** Loads the screens a send leads to once the page is idle; focus goes to the title of the screen shown. */
+/**
+ * Loads the screens a send leads to once the page is idle, and focuses the title of the screen
+ * shown. A move to one of them waiting for its code is dropped if the flow moved on meanwhile.
+ */
 export function useStartScreens(state: StartState) {
+  const shown = useRef(state);
+
   usePreloadAfterSend();
-  useFocusTitleOnNewScreen(getScreenKey({ readShown: useAfterSendScreens() !== null, state }));
+
+  useFocusTitleOnNewScreen(
+    getScreenKey({ readShown: useAfterSendScreens().screens !== null, state }),
+  );
+
+  useLayoutEffect(() => {
+    shown.current = state;
+  });
+
+  return (move: () => void) => {
+    const asked = shown.current;
+
+    showAfterSend(() => {
+      if (shown.current === asked) {
+        move();
+      }
+    });
+  };
 }

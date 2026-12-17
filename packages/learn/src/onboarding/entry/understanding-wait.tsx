@@ -77,17 +77,25 @@ function UnderstandingLimit({
   );
 }
 
+/** `retry`: what was sent can't be shown, as when its screen didn't load. */
 export function SendingGoal({
   attemptId,
   goal,
+  retry,
   since,
 }: {
   attemptId?: string;
   goal: string;
+  retry?: () => void;
   since?: number;
 }) {
   return (
-    <UnderstandingWaitScreen attemptId={attemptId} goal={goal} run={WAITING_RUN} since={since} />
+    <UnderstandingWaitScreen
+      attemptId={attemptId}
+      goal={goal}
+      run={retry ? { failure: "connection", retry, status: "failed", steps: {} } : WAITING_RUN}
+      since={since}
+    />
   );
 }
 

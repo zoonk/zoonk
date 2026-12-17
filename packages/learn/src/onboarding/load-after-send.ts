@@ -15,30 +15,53 @@ export type AfterSendScreens = {
   ReadDraft: typeof ReadDraft;
 };
 
+type AfterSendState = { failed: boolean; screens: AfterSendScreens | null };
+
 const importScreens = createSharedImport<AfterSendScreens>();
 const listeners = new Set<() => void>();
-let loaded: AfterSendScreens | null = null;
+let current: AfterSendState = { failed: false, screens: null };
 
-/** A page that opens on one of these screens hands them over before it hydrates, so it never waits for them. */
-export function provideAfterSendScreens(screens: AfterSendScreens) {
-  if (loaded) {
-    return;
-  }
-
-  loaded = screens;
+function update(next: AfterSendState) {
+  current = next;
 
   for (const listener of listeners) {
     listener();
   }
 }
 
+/** A page that opens on one of these screens hands them over before it hydrates, so it never waits for them. */
+export function provideAfterSendScreens(screens: AfterSendScreens) {
+  if (!current.screens) {
+    update({ failed: false, screens });
+  }
+}
+
+function importAfterSend() {
+  return importScreens(() => import("./after-send-screens"));
+}
+
+/** A screen that needs them now: a failure shows, so the learner can try again. */
 export async function loadAfterSend() {
-  provideAfterSendScreens(await importScreens(() => import("./after-send-screens")));
+  if (current.failed) {
+    update({ failed: false, screens: null });
+  }
+
+  try {
+    provideAfterSendScreens(await importAfterSend());
+  } catch {
+    update({ failed: true, screens: null });
+  }
 }
 
 /** Runs `show` once the screens are in, so a screen never opens without them. */
 export function showAfterSend(show: () => void) {
-  void loadAfterSend().then(show, () => null);
+  void importAfterSend().then(
+    (screens) => {
+      provideAfterSendScreens(screens);
+      show();
+    },
+    () => null,
+  );
 }
 
 function subscribe(listener: () => void) {
@@ -49,19 +72,19 @@ function subscribe(listener: () => void) {
   };
 }
 
-function getLoaded() {
-  return loaded;
+function getCurrent() {
+  return current;
 }
 
 export function useAfterSendScreens() {
-  return useSyncExternalStore(subscribe, getLoaded, getLoaded);
+  return useSyncExternalStore(subscribe, getCurrent, getCurrent);
 }
 
 /** A read can come back within a second of its send, so its screens load before the learner sends. */
 export function usePreloadAfterSend() {
   useEffect(() => {
     void afterPageLoad()
-      .then(loadAfterSend)
-      .catch(() => null);
+      .then(importAfterSend)
+      .then(provideAfterSendScreens, () => null);
   }, []);
 }

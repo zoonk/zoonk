@@ -11,13 +11,13 @@ export function DraftScreen({
   sentAt,
   ...props
 }: DraftStepProps & { sentAt?: number }) {
-  const screens = useAfterSendScreens();
+  const { failed, screens } = useAfterSendScreens();
   const understanding = draft.status === "understood" ? draft.understanding : null;
   const waitsForScreens = Boolean(understanding) && !screens;
 
   useEffect(() => {
     if (waitsForScreens) {
-      void loadAfterSend().catch(() => null);
+      void loadAfterSend();
     }
   }, [waitsForScreens]);
 
@@ -33,7 +33,13 @@ export function DraftScreen({
   }
 
   if (understanding) {
-    return <SendingGoal goal={draft.prompt} since={sentAt} />;
+    return (
+      <SendingGoal
+        goal={draft.prompt}
+        retry={failed ? () => void loadAfterSend() : undefined}
+        since={sentAt}
+      />
+    );
   }
 
   return (
