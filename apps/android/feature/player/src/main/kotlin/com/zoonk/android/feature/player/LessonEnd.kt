@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -16,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -392,18 +395,26 @@ internal fun WhereItFits(fit: LessonFit) {
             )
             fit.course?.let { course ->
                 val hours = (course.minutes / MINUTES_PER_HOUR.toDouble()).roundToLong().coerceAtLeast(1)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(course.title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        pluralStringResource(
-                            R.plurals.player_course_size,
-                            course.chapterCount.toInt(),
-                            count(course.chapterCount.toInt()),
-                            formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale),
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(
+                        painterResource(R.drawable.ic_menu_book),
+                        contentDescription = null,
+                        modifier = Modifier.padding(top = 4.dp).size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(course.title, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            pluralStringResource(
+                                R.plurals.player_course_size,
+                                course.chapterCount.toInt(),
+                                count(course.chapterCount.toInt()),
+                                formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale),
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
