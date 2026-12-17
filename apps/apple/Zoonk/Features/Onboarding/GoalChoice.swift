@@ -266,7 +266,7 @@ private struct TailorCard: View {
     }
 
     return String(
-      localized: "\(tailor.questions) questions and a level test · about \(time)",
+      localized: "\(tailor.questions) questions, a level test · about \(time)",
       table: "Onboarding",
       comment: "What tailoring the plan first asks, with a level test, and how long it takes")
   }

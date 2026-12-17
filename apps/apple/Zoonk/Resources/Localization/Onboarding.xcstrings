@@ -21633,7 +21633,7 @@
         }
       }
     },
-    "%lld questions and a level test · about %@" : {
+    "%lld questions, a level test · about %@" : {
       "comment" : "What tailoring the plan first asks, with a level test, and how long it takes",
       "localizations" : {
         "en" : {
@@ -21642,13 +21642,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%1$lld question and a level test · about %2$@"
+                  "value" : "%1$lld question, a level test · about %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%1$lld questions and a level test · about %2$@"
+                  "value" : "%1$lld questions, a level test · about %2$@"
                 }
               }
             }
