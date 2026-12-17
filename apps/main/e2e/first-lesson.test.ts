@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Locator } from "@playwright/test";
+import { type Locator, type Response } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -129,6 +129,55 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
   await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+function isRead(response: Response) {
+  return response.request().method() === "POST" && "next-action" in response.request().headers();
+}
+
+test("a lesson the run wrote before an answer moved lesson 1 is never offered", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, finishLesson, goal } = await createWaitingGoal({
+    page,
+    userId: noProgressUser.id,
+  });
+
+  // The run wrote the beginner lesson, then "I know it well" took it off the goal.
+  await finishLesson();
+  await prisma.goal.update({ data: { openingLessonId: null }, where: { id: goal.id } });
+
+  const read = page.waitForResponse(isRead);
+  await page.goto(`/start/${goal.id}`);
+  await read;
+
+  const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
+
+  await expect(page.getByRole("button", { name: /^Getting lesson 1 ready/u })).toBeVisible();
+  await expect(start).toHaveCount(0);
+
+  const { lesson: advanced } = await playableLessonFixture({
+    lesson: { title: "Arguing about birdsong" },
+    steps: ["check"],
+  });
+
+  await prisma.goal.update({ data: { openingLessonId: advanced.id }, where: { id: goal.id } });
+
+  events.push(
+    {
+      lessonId: advanced.id,
+      lessonMinutes: advanced.estimatedMinutes,
+      lessonTitle: advanced.title,
+      status: "started",
+      step: "writeFirstLesson",
+    },
+    { lessonId: advanced.id, status: "completed", step: "firstLessonReady" },
+  );
+
+  await pressArrived(start, { timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${advanced.id}`);
 });
 
 test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({
