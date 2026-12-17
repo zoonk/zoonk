@@ -190,18 +190,29 @@ test("a lesson tried while lesson 1 is written counts for the goal and ends on l
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });
 
-test("a visitor who tried a lesson goes on to a plan for something else", async ({ page }) => {
-  await ensureGuest(page);
-  const { lesson } = await playableLessonFixture({ steps: ["check"] });
+/** `someone else's wait`: the link of a lesson another learner tried during theirs, shared. */
+for (const place of ["the home page", "someone else's wait"]) {
+  test(`a visitor who tried a lesson from ${place} goes on to a plan for something else`, async ({
+    noProgressUser,
+    page,
+  }) => {
+    await ensureGuest(page);
 
-  await page.goto(`/learn/${lesson.id}?from=${encodeURIComponent("/")}`);
-  const another = page.getByRole("link", { exact: true, name: "Learn something else" });
-  await finishTo(page, another);
-  await another.click();
+    const [{ lesson }, other] = await Promise.all([
+      playableLessonFixture({ steps: ["check"] }),
+      goalFixture({ userId: noProgressUser.id }),
+    ]);
 
-  await expect(page).toHaveURL(/\/start$/u);
-  await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
-});
+    const from = place === "the home page" ? "/" : `/start/${other.id}`;
+    await page.goto(`/learn/${lesson.id}?from=${encodeURIComponent(from)}`);
+    const another = page.getByRole("link", { exact: true, name: "Learn something else" });
+    await finishTo(page, another);
+    await another.click();
+
+    await expect(page).toHaveURL(/\/start$/u);
+    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
+  });
+}
 
 test("a plan that gets ready waits for the learner to open it", async ({
   noProgressUser,

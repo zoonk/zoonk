@@ -45,7 +45,7 @@ import {
   isGuestLesson,
   isTriedLesson,
   loadWaiting,
-  loadWaitingGoal,
+  readOpenedFrom,
 } from "./lesson-page-reads";
 import { LessonWaitingView } from "./lesson-waiting-view";
 
@@ -80,8 +80,8 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
   return {
     firstAnswer: typeof firstAnswer === "string" ? firstAnswer : null,
     inSession: opening !== null || isUuid(sessionParam),
+    openedFrom: readLessonOrigin(query[ORIGIN_PARAM]),
     opening,
-    origin: readLessonOrigin(query[ORIGIN_PARAM]),
     studySessionId: isUuid(sessionParam) ? sessionParam : null,
   };
 }
@@ -148,7 +148,7 @@ function PlayedLesson({
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
-  const { firstAnswer, inSession, opening, origin, studySessionId } = readPlayerQuery(query);
+  const { firstAnswer, inSession, opening, openedFrom, studySessionId } = readPlayerQuery(query);
 
   const skipRead = inSession
     ? readStopSkip((stop) => stop.lessonId === lessonId)
@@ -157,6 +157,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getSession();
   const goalRead = getActiveGoalId();
+  const originRead = readOpenedFrom({ lessonId, origin: openedFrom });
 
   const finishedBlockRead = getFinishedLessonStudyBlock({ lessonId, sessionId: studySessionId });
 
@@ -171,18 +172,18 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     ]);
   });
 
-  const routingRead = Promise.all([lessonRead, sessionRead, goalRead]).then(
-    ([lessonResult, lessonSession, activeGoalId]) =>
+  const routingRead = Promise.all([lessonRead, sessionRead, goalRead, originRead]).then(
+    ([lessonResult, lessonSession, activeGoalId, { origin: from }]) =>
       getRouting({
         inSession,
         isGuest: isGuestLesson({
           goalId: activeGoalId,
-          origin,
+          origin: from,
           session: lessonSession,
           studySessionId,
         }),
         lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
-        origin,
+        origin: from,
       }),
   );
 
@@ -198,7 +199,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
     skip,
-    waitingGoal,
+    { origin, waitingGoal },
   ] = await Promise.all([
     lessonRead,
     sessionRead,
@@ -211,7 +212,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     lessonDetailsRead,
     routingRead,
     skipRead,
-    loadWaitingGoal({ lessonId, origin }),
+    originRead,
   ]);
 
   if (!result) {

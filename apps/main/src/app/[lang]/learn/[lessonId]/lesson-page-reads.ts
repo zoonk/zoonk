@@ -39,25 +39,36 @@ export async function loadWaiting(result: PlayableLibraryLessonResult | null) {
 }
 
 /**
- * The goal whose own first lesson is being written while the learner plays this one; null when the
- * goal can't be read, or when this lesson is that one.
+ * Where the lesson was opened from, and the goal whose own first lesson is being written meanwhile,
+ * unless this lesson is that one. A link from a goal's wait opened by anyone but its learner is a
+ * lesson tried like any other, since that goal's pages aren't theirs.
  */
-export async function loadWaitingGoal({
+export async function readOpenedFrom({
   lessonId,
   origin,
 }: {
   lessonId: string;
   origin: LessonOrigin | null;
-}): Promise<WaitingGoal | null> {
-  const result =
-    origin?.kind === "wait" ? await getPathOnboarding({ goalId: origin.goalId }) : null;
+}): Promise<{ origin: LessonOrigin | null; waitingGoal: WaitingGoal | null }> {
+  if (origin?.kind !== "wait") {
+    return { origin, waitingGoal: null };
+  }
 
-  if (result?.status !== "ready" || result.onboarding.firstLesson?.id === lessonId) {
-    return null;
+  const result = await getPathOnboarding({ goalId: origin.goalId });
+
+  if (result.status !== "ready") {
+    return { origin: { kind: "entry", path: "/start" }, waitingGoal: null };
   }
 
   const { firstLesson, generationId, goal } = result.onboarding;
-  return { firstLesson, generationId, goalId: goal.id, kind: goal.kind, name: goal.displayName };
+
+  return {
+    origin,
+    waitingGoal:
+      firstLesson?.id === lessonId
+        ? null
+        : { firstLesson, generationId, goalId: goal.id, kind: goal.kind, name: goal.displayName },
+  };
 }
 
 const SESSION_ROUTING: LessonRouting = { exit: "/today", exitTo: null, nextLesson: null };
