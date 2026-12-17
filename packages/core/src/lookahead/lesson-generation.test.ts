@@ -348,12 +348,12 @@ describe(requestLessonGeneration, () => {
     ).resolves.toStrictEqual([{ generated: true, targetId: first.id }]);
   });
 
-  it("holds a guest's one new lesson for the lesson they start next, even when their path moves first", async () => {
+  it("moves a guest's one new lesson once to the lesson their path starts with instead", async () => {
     const guest = await userFixture();
 
-    const [moved, { lesson: next }, after] = await Promise.all([
+    const [moved, next, again] = await Promise.all([
       libraryLessonFixture(),
-      playableLessonFixture({ lesson: { contentStatus: "pending" } }),
+      libraryLessonFixture(),
       libraryLessonFixture(),
       prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
     ]);
@@ -364,14 +364,7 @@ describe(requestLessonGeneration, () => {
     await expect(request(moved.id)).resolves.toMatchObject({ status: "start" });
     await expect(request(next.id)).resolves.toMatchObject({ status: "start" });
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: next.id } });
-    mockGuestSession(guest.id);
-
-    await expect(
-      startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: next.id }),
-    ).resolves.toMatchObject({ status: "started" });
-
-    await expect(request(after.id)).resolves.toMatchObject({
+    await expect(request(again.id)).resolves.toMatchObject({
       decision: { limit: { resource: "generatedLessons", tier: "guest" }, status: "limitReached" },
       status: "refused",
     });

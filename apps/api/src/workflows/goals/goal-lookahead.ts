@@ -41,12 +41,7 @@ async function waitForOpening(input: { goalId: string; userId: string }) {
   return preparation;
 }
 
-type LessonWriter = {
-  analytics: ContentAnalytics;
-  forExam: boolean;
-  /** A guest's lesson goes through their one new lesson, as their session preparation's does. */
-  guestId: string | null;
-};
+type LessonWriter = { analytics: ContentAnalytics; forExam: boolean; guestId: string | null };
 
 function toWriter({
   context,
@@ -62,24 +57,22 @@ function toWriter({
   };
 }
 
+/** A guest gets the one lesson they're about to start, as their session preparation does. */
 async function admitForWriter(writer: LessonWriter, lessonIds: string[]): Promise<string[]> {
   const { guestId } = writer;
+  const [next] = lessonIds;
 
-  if (!guestId) {
-    return lessonIds;
+  if (!guestId || !next) {
+    return guestId ? [] : lessonIds;
   }
 
-  const requests = await Promise.all(
-    lessonIds.map((lessonId) =>
-      requestGuestLessonStep({
-        lessonId,
-        platform: writer.analytics.platform ?? null,
-        userId: guestId,
-      }),
-    ),
-  );
+  const admitted = await requestGuestLessonStep({
+    lessonId: next,
+    platform: writer.analytics.platform ?? null,
+    userId: guestId,
+  });
 
-  return lessonIds.filter((_, index) => requests[index]);
+  return admitted ? [next] : [];
 }
 
 async function writeLessons({
