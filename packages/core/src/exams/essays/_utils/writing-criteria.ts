@@ -120,12 +120,14 @@ function criterionItems({
 
     // An aspect without steps takes the grader's generic English awards, which no learner reads.
     const steps = aspects[row.aspect ?? -1]?.awards;
+    const step = steps?.[reached];
+    const full = steps?.at(-1);
 
     return {
       description: row.text,
       level: toLevel(aspectStanding([mark])),
-      met: steps?.[reached]?.text ?? null,
-      next: steps?.[reached + 1]?.text ?? null,
+      met: step?.text ?? null,
+      next: full && full !== step ? full.text : null,
       quote: passage(quote),
     };
   });

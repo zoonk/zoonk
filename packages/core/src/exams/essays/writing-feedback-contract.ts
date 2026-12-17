@@ -17,7 +17,7 @@ const writingItemSchema = z
       .string()
       .nullable()
       .describe(
-        "The step above the one reached; null at the top step and for an item earned whole or not at all",
+        "What an answer with all of the item's credit does, in the answer key's words, however many steps away; null at the top step and for an item earned whole or not at all",
       ),
     points: z
       .object({

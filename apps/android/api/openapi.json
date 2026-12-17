@@ -30508,7 +30508,7 @@
           },
           "next": {
             "nullable": true,
-            "description": "The step above the one reached; null at the top step and for an item earned whole or not at all",
+            "description": "What an answer with all of the item's credit does, in the answer key's words, however many steps away; null at the top step and for an item earned whole or not at all",
             "type": "string"
           },
           "points": {
@@ -63425,7 +63425,7 @@
           },
           "next": {
             "nullable": true,
-            "description": "The step above the one reached; null at the top step and for an item earned whole or not at all",
+            "description": "What an answer with all of the item's credit does, in the answer key's words, however many steps away; null at the top step and for an item earned whole or not at all",
             "type": "string"
           },
           "points": {

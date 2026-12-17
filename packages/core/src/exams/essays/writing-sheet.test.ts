@@ -262,7 +262,8 @@ describe("a question keyed by aspects", () => {
           ...thesis,
           awards: [
             { points: 0, text: "Not made" },
-            { points: 0.4, text: "Named" },
+            { points: 0.25, text: "Named" },
+            { points: 0.5, text: "Named, but not explained" },
             { points: 0.75, text: "Explained" },
           ],
         },
@@ -276,7 +277,7 @@ describe("a question keyed by aspects", () => {
       text: answer,
     });
 
-    expect(grade).toMatchObject({ content: { high: 0.4, low: 0.4 } });
+    expect(grade).toMatchObject({ content: { high: 0.25, low: 0.25 } });
 
     expect(grade.criteria[0]?.items).toStrictEqual([
       {
@@ -284,7 +285,7 @@ describe("a question keyed by aspects", () => {
         level: "partial",
         met: "Named",
         next: "Explained",
-        points: { decimals: 2, earned: 0.4, max: 0.75 },
+        points: { decimals: 2, earned: 0.25, max: 0.75 },
         quote: "comum acordo",
       },
       {
