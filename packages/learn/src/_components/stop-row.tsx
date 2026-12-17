@@ -241,6 +241,8 @@ function TileDetail({ stop }: { stop: GoalStop }) {
 }
 
 type StopLineProps = {
+  /** Shown where a long task's minutes go, such as the stage a fight left to win ends. */
+  detail?: string;
   mission?: boolean;
   /** Left out, the row can't be pressed. */
   open?: StopOpen;
@@ -249,6 +251,7 @@ type StopLineProps = {
 
 /** On the tile, whose title can wrap over its line, everything sits on the title's first line. */
 function StopLine({
+  detail,
   isTile,
   mission: countsTowardMission = false,
   open,
@@ -266,7 +269,7 @@ function StopLine({
         {open ? <Open open={open}>{name}</Open> : name}
         <span className={mission ? "flex h-5 items-center gap-1.5" : "contents"}>
           {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
-          <StopValue stop={stop} />
+          {detail ? <span className={VALUE_CLASS}>{detail}</span> : <StopValue stop={stop} />}
         </span>
       </span>
     </>

@@ -128,6 +128,7 @@ private struct TodayStopRow: View {
   let stop: GoalStop
   var isNext = false
   var mission = false
+  var detail: String?
   let busy: TodayGoalView.Tap?
   let failed: TodayGoalView.Tap?
   let start: (GoalStop) -> Void
@@ -164,7 +165,7 @@ private struct TodayStopRow: View {
     if isNext {
       StopTile(stop: stop, mission: mission, isBusy: isBusy, failed: didFail)
     } else {
-      StopRow(stop: stop, mission: mission, isBusy: isBusy, failed: didFail)
+      StopRow(stop: stop, detail: detail, mission: mission, isBusy: isBusy, failed: didFail)
     }
   }
 }
@@ -233,7 +234,9 @@ struct TodayFinished: View {
     if !next.stops.isEmpty {
       Section {
         ForEach(next.stops) { stop in
-          TodayStopRow(stop: stop.asOpen, busy: busy, failed: failed, start: start)
+          TodayStopRow(
+            stop: stop.asOpen, detail: stop.stage.map(PathStage.name), busy: busy, failed: failed,
+            start: start)
         }
       }
     }
