@@ -106,7 +106,7 @@ struct UpNextScreen: View {
       default: nil
       }
     return NextStopWait(
-      dots: story?.dots, set: next,
+      dots: story?.dots,
       kind: lessonKind, goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
       held: held,
       isWritten: lessonRead?.status == .ready,
@@ -176,8 +176,8 @@ struct UpNextScreen: View {
               return true
             },
             stopped: { ended = stop.key })
-        } else if let line = waitLine(stop, readiness: readiness) {
-          line
+        } else if readiness == .writing {
+          WritingSteps(wait: steps(stop)).listRowSeparator(.hidden, edges: .top)
         }
 
         if let paper = stop.paper, paper.canDefer {
@@ -243,19 +243,6 @@ struct UpNextScreen: View {
 
   private func reviewLine(_ stop: GoalStop) -> String? {
     stop.kind == .review && ReviewIntro.isEarly(goalID: goalID) ? ReviewIntro.earlyLine : nil
-  }
-
-  private func waitLine(_ stop: GoalStop, readiness: StopReadiness) -> AnyView? {
-    if isWrittenWhileWaiting(stop) {
-      return stop.kind == .lesson
-        ? AnyView(Text(Self.lessonReady).listRowSeparator(.hidden, edges: .top)) : nil
-    }
-
-    guard readiness == .writing, stop.kind != .mock else {
-      return nil
-    }
-
-    return AnyView(WritingSteps(wait: steps(stop)).listRowSeparator(.hidden, edges: .top))
   }
 
   private func steps(_ stop: GoalStop) -> GenerationWait {
@@ -550,24 +537,10 @@ private struct FollowedStop: Equatable {
   let waits: Int
 }
 
-private struct UpNextProgress: ViewModifier {
-  let dots: StepDots?
-  let set: NextSet
-
-  func body(content: Content) -> some View {
-    if let dots {
-      content.taskProgressBar(dots)
-    } else {
-      content.taskProgressBar(set.set.stops.count > 1 ? SetMeter(next: set, height: 4) : nil)
-    }
-  }
-}
-
 /// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
 /// written, the lessons to try under it.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
-  let set: NextSet
   let kind: GenerationWait.Kind
   let goalID: String?
   let lessonID: String?
@@ -601,7 +574,8 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       }
       .bottomBar(note: note) { bar }
     }
-    .modifier(UpNextProgress(dots: dots, set: set))
+    // As on main, the bar holds a story's dots and nothing else: the line of stops is the set.
+    .taskProgressBar(dots)
     .loads(tryLessonsReads, refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
