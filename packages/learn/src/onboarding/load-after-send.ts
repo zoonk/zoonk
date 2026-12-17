@@ -53,14 +53,21 @@ export async function loadAfterSend() {
   }
 }
 
-/** Runs `show` once the screens are in, so a screen never opens without them. */
+/** Runs `show` once the screens are in, even when they arrive only on a later try. */
 export function showAfterSend(show: () => void) {
   void importAfterSend().then(
     (screens) => {
       provideAfterSendScreens(screens);
       show();
     },
-    () => null,
+    () => {
+      const unsubscribe = subscribe(() => {
+        if (current.screens) {
+          unsubscribe();
+          show();
+        }
+      });
+    },
   );
 }
 
