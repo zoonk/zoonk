@@ -119,8 +119,15 @@ describe("what a web capture says the page is", () => {
       viewport: "phone",
     }).publicPage ?? false;
 
-  it("marks the landing, the catalog, pricing and the blog as marketing, and an app screen not", () => {
+  it("distinguishes marketing pages from app screens", () => {
     assert.deepEqual(kind("main", "/"), { marketing: true, specimen: false });
+
+    assert.deepEqual(kind("main", "/pl/features/conversation-practice"), {
+      marketing: true,
+      specimen: false,
+    });
+
+    assert.deepEqual(kind("main", "/solutions/exam-prep"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/pt/courses/law"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/pricing"), { marketing: true, specimen: false });
     assert.deepEqual(kind("blog", "/2026/zoonk-2"), { marketing: true, specimen: false });

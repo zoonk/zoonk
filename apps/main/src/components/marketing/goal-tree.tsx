@@ -2,7 +2,7 @@
 
 import { GoalExampleLink, findGoalField } from "@/components/public/goal-form";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { TreeLines } from "./tree-lines";
 
 /** `kind` names what sort of goal it is, over its words; a page about one kind leaves it out. */
@@ -25,7 +25,7 @@ export function GoalTree({
   examples: readonly TreeExample[];
   formId: string;
   label: string;
-  note: string;
+  note: ReactNode;
   noteId: string;
 }) {
   const [active, setActive] = useState<number | null>(null);

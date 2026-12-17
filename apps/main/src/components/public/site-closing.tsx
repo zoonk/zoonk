@@ -4,6 +4,7 @@ import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy, type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { getExtracted } from "next-intl/server";
 import { GoalForm } from "./goal-form";
+import { StartFreeNote } from "./start-free-note";
 
 const CLOSING_FORM_ID = "goal-again";
 const CLOSING_NOTE_ID = "goal-again-note";
@@ -48,7 +49,7 @@ export async function SiteClosing({
         />
       </div>
       <p className="st-note" id={CLOSING_NOTE_ID}>
-        {t("Start free, no account needed.")}
+        <StartFreeNote />
       </p>
     </section>
   );
