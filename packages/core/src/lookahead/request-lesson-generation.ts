@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -72,6 +72,26 @@ function existingGeneration(state: LessonGenerationState | null): Stop | null {
   return null;
 }
 
+/**
+ * A guest's one new lesson is held for the lesson they start next. When their path moves before
+ * they start it (an answer, or the plan their goal built), the lesson asked for next takes it.
+ */
+async function releaseUnstartedGuestLesson({
+  lessonId,
+  transaction,
+  userId,
+}: {
+  lessonId: string;
+  transaction: TransactionClient;
+  userId: string;
+}): Promise<void> {
+  await transaction.$executeRaw`
+    UPDATE usage_records SET released_at = NOW(), target_id = id
+    WHERE user_id = ${userId}::uuid AND kind = 'lesson_start' AND generated
+      AND counted_at IS NULL AND released_at IS NULL AND target_id <> ${lessonId}::uuid
+  `;
+}
+
 async function admitWriting({
   lessonId,
   preparing,
@@ -98,6 +118,10 @@ async function admitWriting({
 
     if (joined.has(lessonId)) {
       return unchanged(null);
+    }
+
+    if (preparing && viewer.isGuest) {
+      await releaseUnstartedGuestLesson({ lessonId, transaction, userId });
     }
 
     const { decision, recorded } = await claimUsageInTransaction({
