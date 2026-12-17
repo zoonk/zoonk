@@ -11,7 +11,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { SetupStrip } from "@zoonk/learn/onboarding/steps/setup-strip";
-import { getSetupWait } from "@zoonk/learn/onboarding/steps/setup-wait";
+import { NO_PLAN, getSetupWait } from "@zoonk/learn/onboarding/steps/setup-wait";
 import { getRunStop } from "@zoonk/learn/onboarding/steps/wait-run";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -23,8 +23,6 @@ import { LessonPlayerClient } from "./lesson-player-client";
 export type WaitingGoal = FirstLessonRead & { kind: GoalPathView["kind"]; name: string };
 
 type EndingSlots = NonNullable<ComponentProps<typeof LessonPlayerClient>["endingSlots"]>;
-
-const NO_PLAN = { readingNotice: false, ready: false };
 
 function lessonHref(lessonId: string) {
   return `/learn/${lessonId}`;

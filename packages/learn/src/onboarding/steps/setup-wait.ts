@@ -17,6 +17,9 @@ export function isReadingNotice(wait: SetupWait): boolean {
 
 export type PlanReadiness = { readingNotice: boolean; ready: boolean };
 
+/** For a screen that only waits for lesson 1, whatever the rest of the plan is on. */
+export const NO_PLAN: PlanReadiness = { readingNotice: false, ready: false };
+
 function isPlanDone({ readingNotice, ready }: PlanReadiness): boolean {
   return ready && !readingNotice;
 }

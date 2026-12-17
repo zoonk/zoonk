@@ -10,12 +10,10 @@ import { StatusRegion } from "../_components/status-region";
 import { type GenerationRun } from "../generation/generation-run";
 import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
 import { SetupStrip } from "../onboarding/steps/setup-strip";
-import { getSetupWait } from "../onboarding/steps/setup-wait";
+import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getFirstLesson, getRunStop } from "../onboarding/steps/wait-run";
 import { SampleLessons } from "../sample-lessons/sample-lessons";
 import { TodayPageHeader } from "./today-at-rest";
-
-const NO_PLAN = { readingNotice: false, ready: false };
 
 /** Today before the goal has a plan to study: lesson 1 once it's written, or what's on its way. */
 export function TodayPreparing({
