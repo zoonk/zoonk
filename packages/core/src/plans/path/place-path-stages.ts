@@ -175,6 +175,18 @@ function coverNewFights({
   });
 }
 
+/**
+ * The practice an earlier release's set still owed goes where the learner left off: closing the
+ * last block they studied whole before what's to do.
+ */
+function findOwedPractice(blocks: readonly CutBlock[]): string | undefined {
+  const next = blocks.findIndex(({ items }) => items.some((item) => item.status === "todo"));
+  const studied = next === -1 ? blocks : blocks.slice(0, next);
+  const closer = studied.findLast((block) => block.closer)?.closer;
+
+  return closer?.kind === "practice" ? closer.key : undefined;
+}
+
 function toCloserItem({
   chapterId,
   closer,
@@ -214,6 +226,7 @@ function toCloserItem({
 export function placePathStages({
   lastStage = 0,
   lessons,
+  oldPracticeOpen = false,
   order,
   prerequisites,
   roundOf,
@@ -224,6 +237,7 @@ export function placePathStages({
 }: {
   lastStage?: number;
   lessons: readonly BuiltLesson[];
+  oldPracticeOpen?: boolean;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   roundOf: (item: PathItem) => number;
@@ -247,6 +261,8 @@ export function placePathStages({
   const landed = placeOldClosers({ blocks, saved });
   const oldClosers = new Map([...landed, ...coverNewFights({ blocks, landed, saved })]);
 
+  const owedPractice = oldPracticeOpen ? findOwedPractice(blocks) : undefined;
+
   const items = blocks.flatMap(({ closer, items: rows, stage }) => {
     const old = closer && oldClosers.get(closer.key);
 
@@ -262,7 +278,10 @@ export function placePathStages({
         ? [
             toCloserItem({
               chapterId: rows[0]?.chapterId ?? null,
-              closer: old ? { ...closer, status: old.status } : closer,
+              closer: {
+                ...closer,
+                status: old?.status ?? (closer.key === owedPractice ? "todo" : closer.status),
+              },
               previous: old ?? previous.get(closer.key),
               stage,
               unitCallMinutes,

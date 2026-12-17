@@ -424,3 +424,43 @@ describe("fights a plan saved before stages", () => {
     });
   });
 });
+
+describe("a practice an earlier release's set opened", () => {
+  it("is owed next, before and after the path is saved", async () => {
+    setClock();
+
+    const { goal, lessons } = await foughtBeforeStages({
+      chapters: [{ lessons: 9, title: "How shares work" }],
+      done: 6,
+      fights: [{ after: 8, status: "todo" }],
+    });
+
+    const session = await studySessionFixture({
+      goalId: goal.id,
+      localDate: PATH_TODAY,
+      startedAt: PATH_NOW,
+      userId: goal.userId,
+    });
+
+    await studySessionBlockFixture({
+      kind: "practice",
+      payload: { itemIds: [] },
+      position: 0,
+      sessionId: session.id,
+      startedAt: PATH_NOW,
+      status: "active",
+    });
+
+    const practiceKey = `practice:lesson:${pick(lessons, 3).id}`;
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
+
+    await expect(startedStop({ goalId: goal.id, stopKey: practiceKey })).resolves.toMatchObject({
+      stop: { kind: "practice" },
+    });
+  });
+});

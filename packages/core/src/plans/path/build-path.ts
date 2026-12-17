@@ -20,6 +20,8 @@ export type BuildPathInput = Omit<TeachingInput, "items"> & {
   items: readonly ExistingPlanItem[];
   /** The highest stage id the plan ever gave, so a new stage never takes an old one's. */
   lastStage?: number;
+  /** A practice an earlier release's set opened is still under way, so the path owes a practice. */
+  oldPracticeOpen?: boolean;
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
   startedItemIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
@@ -328,6 +330,7 @@ export function buildPath(input: BuildPathInput): BuiltPath {
   const { items, lastStage } = placePathStages({
     ...teaching,
     lastStage: input.lastStage,
+    oldPracticeOpen: input.oldPracticeOpen,
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
     startedItemIds: input.startedItemIds,
     studiedSkillIds: listStudiedSkills({
