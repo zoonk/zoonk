@@ -213,15 +213,13 @@ function VersionScores({
 }) {
   const t = useExtracted();
 
-  if (after === null) {
-    return result.shown(first);
-  }
-
   return (
     <>
-      <span aria-hidden="true">{result.shown(`${first} → ${after}`)}</span>
+      <span aria-hidden="true">{result.shown(after === null ? first : `${first} → ${after}`)}</span>
       <span className="sr-only">
-        {`${t("First draft")}: ${result.said(first)}. ${t("After feedback")}: ${result.said(after)}`}
+        {after === null
+          ? result.said(first)
+          : `${t("First draft")}: ${result.said(first)}. ${t("After feedback")}: ${result.said(after)}`}
       </span>
     </>
   );

@@ -122,13 +122,13 @@ final class WrittenStandingRenderTests: XCTestCase {
       {"answers":[{"attemptId":"first","date":"2026-11-19","max":30,"range":{"low":2,"high":2},\
       "latestRewrite":{"range":{"low":21,"high":21}},\
       "taskKey":"q1","title":"Internal and external control"},\
-      {"attemptId":"second","date":"2026-11-18","max":1000,"range":{"low":520,"high":520},\
-      "taskKey":"essay","title":"Preservation of urban rivers"},\
+      {"attemptId":"second","date":"2026-11-18","max":70,"range":{"low":45,"high":46},\
+      "taskKey":"q2","title":"Accountability of public managers"},\
       {"attemptId":"third","date":"2026-11-17","criteria":{"complete":2,"total":3},"range":null,\
       "taskKey":"drill","title":"Paragraph with a cause and an example","unit":"drill"}],\
       "trend":[{"date":"2026-11-17","contentShare":0.4,"presentationShare":0.5,"errors":6},\
-      {"date":"2026-11-18","contentShare":0.55,"presentationShare":0.7,"errors":4},\
-      {"date":"2026-11-19","contentShare":0.7,"presentationShare":null,"errors":2}],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
+      {"date":"2026-11-18","contentShare":0.6,"presentationShare":0.7,"errors":4},\
+      {"date":"2026-11-19","contentShare":0.1,"presentationShare":null,"errors":2}],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
       """)
     try await write(
       ZoonkList { SubjectWrittenSections(written: rewritten) }.environment(AppRouter()),

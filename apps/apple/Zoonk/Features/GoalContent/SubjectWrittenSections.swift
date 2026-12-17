@@ -204,8 +204,6 @@ private struct SubjectWrittenAnswers: View {
               if let result = result(answer) {
                 Text(verbatim: result.shown)
                   .accessibilityLabel(result.said)
-                  .typeStyle(.data)
-                  .foregroundStyle(Color(.foreground))
               }
             }
             .disclosureChevron()

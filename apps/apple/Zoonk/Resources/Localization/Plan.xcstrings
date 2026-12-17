@@ -1614,7 +1614,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ %#@total@"
+            "value" : "%#@total@"
           },
           "substitutions" : {
             "total" : {
@@ -1625,13 +1625,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "criterio su %arg"
+                      "value" : "%1$@ su %arg criterio"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "criteri su %arg"
+                      "value" : "%1$@ su %arg criteri"
                     }
                   }
                 }
@@ -1871,7 +1871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ %#@total@"
+            "value" : "%#@total@"
           },
           "substitutions" : {
             "total" : {
@@ -1882,19 +1882,19 @@
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "critères sur %arg remplis"
+                      "value" : "%1$@ sur %arg critères remplis"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "critère sur %arg rempli"
+                      "value" : "%1$@ sur %arg critère rempli"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "critères sur %arg remplis"
+                      "value" : "%1$@ sur %arg critères remplis"
                     }
                   }
                 }
@@ -1905,7 +1905,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ %#@total@"
+            "value" : "%#@total@"
           },
           "substitutions" : {
             "total" : {
@@ -1916,19 +1916,19 @@
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "criteri completati su %arg"
+                      "value" : "%1$@ su %arg criteri completati"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "criterio completato su %arg"
+                      "value" : "%1$@ su %arg criterio completato"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "criteri completati su %arg"
+                      "value" : "%1$@ su %arg criteri completati"
                     }
                   }
                 }
@@ -1983,7 +1983,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ %#@total@"
+            "value" : "%#@total@"
           },
           "substitutions" : {
             "total" : {
@@ -1994,25 +1994,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "z %arg ukończone kryteria"
+                      "value" : "ukończono %1$@ z %arg kryteriów"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "z %arg ukończonych kryteriów"
+                      "value" : "ukończono %1$@ z %arg kryteriów"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "z %arg ukończone kryterium"
+                      "value" : "ukończono %1$@ z %arg kryterium"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "z %arg ukończonego kryterium"
+                      "value" : "ukończono %1$@ z %arg kryterium"
                     }
                   }
                 }

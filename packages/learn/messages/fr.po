@@ -12829,7 +12829,7 @@ msgstr "{count, plural, one {# erreur} other {# erreurs}}"
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
 msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
-msgstr "{total, plural, one {{complete} critère sur # rempli} many {{complete} critères sur # remplis} other {{complete} critères sur # remplis}}"
+msgstr "{total, plural, one {{complete} sur # critère rempli} many {{complete} sur # critères remplis} other {{complete} sur # critères remplis}}"
 
 #. A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx

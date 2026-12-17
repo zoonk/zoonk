@@ -20,7 +20,7 @@
   "essay_continue": "4eb5c01e8245bc00a9049fbb847363a97fe65d65bc2e02f342bd962ad4e19b5e",
   "essay_correction": "5cc0f8ef78a33d1c372e101946745bb2488f27631e633c1025f913f04b56d524",
   "essay_corrections": "b8d33af1d1e61958b2a99e4eeb07c000f158fec491ccfe22fa49836bd4251228",
-  "essay_criteria_complete": "6d806ab53fd85a33924e27723e0314e5421f76c30b1208160741b8503b370511",
+  "essay_criteria_complete": "41fac8020373764893a54d9808d4ae08e7ec365231392ca144c93aec6ddcff61",
   "essay_criteria_of": "904dc706005cb88b6a6a0ed25210c3a4ddd904284841f15ebfde856014cf3069",
   "essay_depends_on_choice": "97171b4d403c4547ae5f12153e3a9110ba1c1cd5671d5756f4ead9b1399c2160",
   "essay_error_mark": "a8f9982459facc8748e77bd60113eae18726831566653c36cd7aebbd1b9bb157",
@@ -295,10 +295,10 @@
     <string name="essay_zero_identification_title">Pomiń wszystko, co pozwala cię zidentyfikować</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
-        <item quantity="one">%1$s z %2$d ukończone kryterium</item>
-        <item quantity="few">%1$s z %2$d ukończone kryteria</item>
-        <item quantity="many">%1$s z %2$d ukończonych kryteriów</item>
-        <item quantity="other">%1$s z %2$d ukończonego kryterium</item>
+        <item quantity="one">ukończono %1$s z %2$d kryterium</item>
+        <item quantity="few">ukończono %1$s z %2$d kryteriów</item>
+        <item quantity="many">ukończono %1$s z %2$d kryteriów</item>
+        <item quantity="other">ukończono %1$s z %2$d kryterium</item>
     </plurals>
     <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_of">

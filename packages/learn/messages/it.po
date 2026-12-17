@@ -12829,13 +12829,13 @@ msgstr "{count, plural, one {# errore} other {# errori}}"
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
 msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
-msgstr "{total, plural, one {{complete} criterio completato su #} many {{complete} criteri completati su #} other {{complete} criteri completati su #}}"
+msgstr "{total, plural, one {{complete} su # criterio completato} many {{complete} su # criteri completati} other {{complete} su # criteri completati}}"
 
 #. A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "LIC5id"
 msgid "{total, plural, one {{complete} of # criterion} other {{complete} of # criteria}}"
-msgstr "{total, plural, one {{complete} criterio su #} other {{complete} criteri su #}}"
+msgstr "{total, plural, one {{complete} su # criterio} other {{complete} su # criteri}}"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx

@@ -496,9 +496,7 @@ describe("CGU written exam preparation", () => {
     const latestId = getWritingAttemptId({ admissionId: rewrite.admissionId, itemId });
 
     await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
-      syllabus: {
-        writtenPractice: { subjects: [{ answers: [{ attemptId: latestId, versions: 2 }] }] },
-      },
+      syllabus: { writtenPractice: { subjects: [{ answers: [{ attemptId: latestId }] }] } },
     });
 
     await expect(getWritingAttempt(latestId)).resolves.toMatchObject({

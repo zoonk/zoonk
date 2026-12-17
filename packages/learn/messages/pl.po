@@ -12829,7 +12829,7 @@ msgstr "{count, plural, one {# błąd} few {# błędy} many {# błędów} other 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "U2EXlG"
 msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
-msgstr "{total, plural, one {{complete} z # ukończone kryterium} few {{complete} z # ukończone kryteria} many {{complete} z # ukończonych kryteriów} other {{complete} z # ukończonego kryterium}}"
+msgstr "{total, plural, one {ukończono {complete} z # kryterium} few {ukończono {complete} z # kryteriów} many {ukończono {complete} z # kryteriów} other {ukończono {complete} z # kryterium}}"
 
 #. A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
