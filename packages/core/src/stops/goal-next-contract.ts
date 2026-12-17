@@ -99,6 +99,11 @@ export const stopSchema = z
     sessionId: uuidSchema()
       .nullable()
       .meta({ description: "The study session that holds `blockId`. Null until it's started" }),
+    stage: z
+      .int()
+      .positive()
+      .nullable()
+      .meta({ description: "The Trickster's fight's: the stage it ends. Null for every other stop" }),
     status: z
       .enum(["later", "todo", "active", "done", "skipped", "known"])
       .meta({

@@ -27,6 +27,7 @@ const PLAIN: Omit<GoalStop, "key" | "kind"> = {
   practiceKey: null,
   questions: null,
   sessionId: null,
+  stage: null,
   status: "todo",
   summary: null,
   title: null,
@@ -128,6 +129,7 @@ export function toCloserStop({
     planItemId: item.id,
     practiceKey: over ? null : practiceKey,
     questions,
+    stage: kind === "trickster" ? item.stage : null,
   };
 }
 
