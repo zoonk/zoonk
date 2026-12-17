@@ -111,7 +111,7 @@ private fun StageRowItem(
             PathStagesFold(stagesName(row.stages.first().number, row.stages.last().number), done = true) {
                 row.stages.forEachIndexed { index, stage ->
                     if (index > 0) ListDivider()
-                    StageItem(stage, links)
+                    StageItem(stage, links, numbered = true)
                 }
             }
         }
@@ -132,6 +132,7 @@ private fun StageRowItem(
 private fun StageItem(
     stage: PlanPathStage,
     links: PathListLinks?,
+    numbered: Boolean = false,
 ) {
     val current = stage.state == PlanPathStage.State.CURRENT
     // Keyed by whether it's the stage the learner is in, so one opened or shut by hand keeps it until the plan moves on.
@@ -146,6 +147,7 @@ private fun StageItem(
             lessonsDone = stage.lessonsDone,
             onClick = if (opens) ({ open = !open }) else null,
             expanded = open.takeIf { opens },
+            numbered = numbered,
         )
         if (opens && open) {
             ListDivider()
@@ -164,7 +166,8 @@ private fun stageValue(stage: PlanPathStage): String =
 
 /**
  * Main's `PathStageRowContent`: a stage's number on its tile, its name, and its lessons as [value] ("5 of 12" where the
- * learner is). The reveal, the placement result and a shared plan draw the same row.
+ * learner is). A finished stage leads with its fold's check, unless it's [numbered] because it's listed under that fold,
+ * which already says so. The reveal, the placement result and a shared plan draw the same row.
  */
 @Composable
 fun PathStageRowContent(
@@ -175,6 +178,7 @@ fun PathStageRowContent(
     lessonsDone: Long = 0,
     onClick: (() -> Unit)? = null,
     expanded: Boolean? = null,
+    numbered: Boolean = false,
 ) {
     val name = stageName(number)
     val spoken =
@@ -204,7 +208,13 @@ fun PathStageRowContent(
         onClick = onClick,
         expanded = expanded,
         leadingIsGlyph = false,
-        leading = { MarkColumn(Alignment.CenterStart) { NumberTile(number, current = state == PlanPathStage.State.CURRENT) } },
+        leading = {
+            if (state == PlanPathStage.State.DONE && !numbered) {
+                MarkColumn { DoneMark() }
+            } else {
+                MarkColumn(Alignment.CenterStart) { NumberTile(number, current = state == PlanPathStage.State.CURRENT) }
+            }
+        },
         meta = value?.let { { Text(it) } },
     )
 }

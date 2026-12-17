@@ -37,14 +37,14 @@ import {
 /** What a fold opens: its rows under a hairline, the fold's own row above it. */
 const FOLD_CONTENT_CLASS = "-mx-bleed px-bleed";
 
-function StageItem({ stage }: { stage: PathStageView }) {
+function StageItem({ numbered, stage }: { numbered?: boolean; stage: PathStageView }) {
   const current = stage.state === "current";
 
   if (stage.chapters.length === 0) {
     return (
       <li data-state={stage.state}>
         <ListRow>
-          <PathStageRowContent stage={stage} />
+          <PathStageRowContent numbered={numbered} stage={stage} />
         </ListRow>
       </li>
     );
@@ -56,7 +56,7 @@ function StageItem({ stage }: { stage: PathStageView }) {
           hand keeps it until then. */}
       <Collapsible defaultOpen={current} key={current ? "open" : "shut"}>
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} data-slot="path-stage-row">
-          <PathStageRowContent stage={stage} />
+          <PathStageRowContent numbered={numbered} stage={stage} />
           <FoldChevron />
         </CollapsibleTrigger>
 
@@ -120,7 +120,7 @@ function StageRowItem({ row }: { row: PathStageRow<PathStageView> }) {
     return (
       <FoldItem label={stagesName(row.stages)} mark={<DoneMark />}>
         {row.stages.map((stage) => (
-          <StageItem key={stage.number} stage={stage} />
+          <StageItem key={stage.number} numbered stage={stage} />
         ))}
       </FoldItem>
     );

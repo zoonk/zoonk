@@ -9,6 +9,7 @@ import {
   ListRowTrailing,
 } from "../_components/list-group";
 import { NumberTile } from "../_components/number-tile";
+import { DoneMark } from "../_components/status-mark";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { type PathStageView } from "./path-stages";
 
@@ -84,17 +85,31 @@ function useStageState() {
   };
 }
 
-/** A stage's row: its number's tile, its name, and its lessons, as "5 of 12" where the learner is. */
-export function PathStageRowContent({ stage }: { stage: ListedStage }) {
+/**
+ * A stage's row: its number's tile, its name, and its lessons, as "5 of 12" where the learner is. A
+ * finished stage leads with the check its fold of finished stages leads with, unless it's `numbered`
+ * because it's listed under that fold, which already says so.
+ */
+export function PathStageRowContent({
+  numbered = false,
+  stage,
+}: {
+  numbered?: boolean;
+  stage: ListedStage;
+}) {
   const name = usePathStageName()(stage.number);
   const value = useStageValue()(stage);
   const state = useStageState()(stage);
   const current = stage.state === "current";
+  const checked = stage.state === "done" && !numbered;
 
   return (
     <>
-      <span className={cn(STAGE_MARK_CLASS, "justify-start")} data-slot="list-row-leading">
-        <NumberTile current={current} value={stage.number} />
+      <span
+        className={cn(STAGE_MARK_CLASS, !checked && "justify-start")}
+        data-slot="list-row-leading"
+      >
+        {checked ? <DoneMark /> : <NumberTile current={current} value={stage.number} />}
       </span>
       <ListRowBody>
         <ListRowContent>

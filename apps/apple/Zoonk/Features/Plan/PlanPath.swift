@@ -162,14 +162,12 @@ struct PathStageRows: View {
         PlanStageItem(context: context, stage: stage)
       case .finished(let stages):
         PathFoldRow(id: row.id, goalId: context?.goal.id) {
-          Image(systemName: "checkmark")
-            .fontWeight(.bold)
-            .foregroundStyle(.success)
+          PathDoneMark()
         } title: {
           Text(verbatim: PlanStage.names(stages))
         } content: {
           ForEach(stages) { stage in
-            PlanStageItem(context: context, stage: stage)
+            PlanStageItem(context: context, stage: stage, numbered: true)
           }
         }
       case .far(let stages):
@@ -277,6 +275,7 @@ private struct PlanStageItem: View {
 
   let context: PlanContext?
   let stage: PlanStage
+  var numbered = false
 
   @State private var localOpen: Bool?
 
@@ -301,28 +300,43 @@ private struct PlanStageItem: View {
 
   var body: some View {
     if stage.chapters.isEmpty {
-      PathStageLabel(stage: stage)
+      PathStageLabel(stage: stage, numbered: numbered)
     } else {
       DisclosureGroup(isExpanded: isOpen) {
         PlanStageChapters(context: context, stage: stage)
       } label: {
-        PathStageLabel(stage: stage)
+        PathStageLabel(stage: stage, numbered: numbered)
       }
       .disclosureGroupStyle(.foldPath)
     }
   }
 }
 
+/// The check a finished stage, or a fold of finished stages, leads with, centered where a stage's
+/// tile sits, as main's.
+struct PathDoneMark: View {
+  var body: some View {
+    StatusMark(status: .done)
+      .frame(width: PathRowMetrics.mark)
+  }
+}
+
 /// Main's `PathStageRowContent`: a stage's tile, its name, and its lessons, as "5 of 12" where the
-/// learner is.
+/// learner is. A finished stage leads with its fold's check, unless it's listed under that fold.
 struct PathStageLabel: View {
   let stage: PlanStage
   /// Off where a stage's length isn't given, such as where a test starts the learner.
   var showsCount = true
+  /// On under a fold of finished stages, which already says they're done.
+  var numbered = false
 
   var body: some View {
     PathRowLayout {
-      NumberTile(number: stage.number, isCurrent: stage.state == .current)
+      if stage.state == .done && !numbered {
+        PathDoneMark()
+      } else {
+        NumberTile(number: stage.number, isCurrent: stage.state == .current)
+      }
     } title: {
       Text(verbatim: stage.name)
         .foregroundStyle(stage.state == .done ? Color.mutedForeground : Color(.foreground))
