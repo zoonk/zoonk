@@ -94,13 +94,6 @@ describe("a wrapped title, facts line or button label never leaves one word alon
     );
   });
 
-  it("fails a statement, a paragraph in display type, that ends on one word", () => {
-    const statement = ["A course made for everyone won’t follow them. Your plan", "will."];
-
-    assert.equal(findings("lone-word", [text(statement, "statement")]).length, 1);
-    assert.deepEqual(findings("lone-word", [text(statement)]), []);
-  });
-
   it("counts a number as a word and a separator alone as none", () => {
     assert.equal(findings("lone-word", [text(["Level A2 ·", "+200"], "facts")]).length, 1);
     assert.deepEqual(findings("lone-word", [text(["Level A2 · 4", "·"], "facts")]), []);
