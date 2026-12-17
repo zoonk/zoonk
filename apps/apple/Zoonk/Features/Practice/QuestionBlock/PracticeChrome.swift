@@ -157,14 +157,20 @@ private struct PracticeBar: ViewModifier {
   let hasNote: Bool
   var tone: VerdictTone?
 
+  @Environment(\.passageBeside) private var passageBeside
+
   func body(content: Content) -> some View {
+    let room = passageBeside ? 6 : pageMargin
+
     content
       // Main's `BottomBar`: wide, the main action sits at the bar's end at its own width.
       .environment(\.practiceBarIsWide, isWide)
       .frame(maxWidth: .infinity)
       .frame(maxWidth: readableWidth)
       // The bottom bar's inset, so a run's actions sit where every screen's do.
-      .modifier(QuestionPageInsets())
+      .scenePadding(.horizontal)
+      .padding(.top, room)
+      .barFootRoom(room)
       .frame(maxWidth: .infinity)
       .barBackdrop(hairline: !hasNote, tone: tone)
   }

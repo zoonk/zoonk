@@ -762,7 +762,8 @@ private struct MockAnswerSheet: View {
             && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
         )
         .scenePadding(.horizontal)
-        .padding(.vertical, 10)
+        .padding(.top, 10)
+        .barFootRoom(10)
       }
     }
   }
