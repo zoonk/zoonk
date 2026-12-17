@@ -8,9 +8,17 @@ import { type RefObject, useLayoutEffect } from "react";
  * `data-keyboard` and the edges of what the keyboard leaves in sight: `--task-top` and
  * `--task-bottom`, measured from the page's height, which fixed pieces are placed in: Safari's
  * `innerHeight` shrinks by what it has scrolled. Chrome on Android shrinks the page itself, so it
- * never reports one.
+ * never reports one. A keyboard that leaves less than `least` in sight isn't followed.
  */
-export function followKeyboard({ area, root }: { area: HTMLElement; root: HTMLElement }) {
+export function followKeyboard({
+  area,
+  least = 0,
+  root,
+}: {
+  area: HTMLElement;
+  least?: number;
+  root: HTMLElement;
+}) {
   const viewport = window.visualViewport;
 
   const sizeToKeyboard = () => {
@@ -20,6 +28,7 @@ export function followKeyboard({ area, root }: { area: HTMLElement; root: HTMLEl
       viewport &&
       viewport.scale === 1 &&
       viewport.height < page &&
+      viewport.height >= least &&
       area.contains(document.activeElement);
 
     if (raised) {
@@ -52,7 +61,13 @@ export function followKeyboard({ area, root }: { area: HTMLElement; root: HTMLEl
   };
 }
 
-/** A frame that fits the window fits what the keyboard leaves of it (`followKeyboard`). */
+/** Under this, as beside a phone's keyboard in landscape, a frame's header and bar leave its body no line. */
+const FRAME_LEAST = 300;
+
+/**
+ * A frame that fits the window fits what the keyboard leaves of it (`followKeyboard`), while that
+ * holds its body; otherwise the page scrolls as the browser has it.
+ */
 export function useFrameKeyboard(ref: RefObject<HTMLElement | null>, follows: boolean) {
   useLayoutEffect(() => {
     const frame = ref.current;
@@ -61,6 +76,6 @@ export function useFrameKeyboard(ref: RefObject<HTMLElement | null>, follows: bo
       return;
     }
 
-    return followKeyboard({ area: frame, root: frame });
+    return followKeyboard({ area: frame, least: FRAME_LEAST, root: frame });
   }, [follows, ref]);
 }
