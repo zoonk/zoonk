@@ -113,16 +113,35 @@ function centeredAt(width: number, elements: CaptureElement[]) {
 }
 
 describe("a text that wraps in one column is left-aligned: centered texts of two lines or more = 0", () => {
-  it("fails a hero headline and its lead centered across the phone's column", () => {
+  it("fails a public page's hero headline and its lead centered across the phone's column", () => {
+    const capture = fixtureCapture([
+      centered(["Your exam has a date.", "Now it has a plan."], { textRole: "title" }),
+      centered(["We read your exam's official", "documents and plan every subject."]),
+    ]);
+
     assert.deepEqual(
-      findings("centered-lines", [
-        centered(["Your exam has a date.", "Now it has a plan."], { textRole: "title" }),
-        centered(["We read your exam's official", "documents and plan every subject."]),
-      ]),
+      evaluateCapture({ ...capture, marketing: true })
+        .filter((finding) => finding.rule === "centered-lines")
+        .map((finding) => finding.detail),
       [
         '"Your exam has a date. Now it has a plan.": 2 centered lines',
         '"We read your exam\'s official documents and plan every subject.": 2 centered lines',
       ],
+    );
+  });
+
+  it("passes an app screen's title that takes a second line on a narrow phone, and fails the sentence under it", () => {
+    assert.deepEqual(
+      centeredAt(320, [
+        centered(["Anmelden oder", "Konto erstellen"], {
+          bounds: [16, 168, 288, 68],
+          textRole: "title",
+        }),
+        centered(["Meld dich zuerst mit deinem", "Zoonk-Konto an."], {
+          bounds: [16, 297, 288, 48],
+        }),
+      ]),
+      ['"Meld dich zuerst mit deinem Zoonk-Konto an.": 2 centered lines'],
     );
   });
 
