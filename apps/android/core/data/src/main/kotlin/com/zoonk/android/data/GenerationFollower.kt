@@ -258,7 +258,8 @@ class GenerationFollower(
             run.copy(
                 steps = run.steps + (event.step to if (run.steps[event.step] == StepState.Completed) StepState.Completed else step),
                 stepTimes = run.stepTimes + (event.step to newTimes),
-                clockOffsetMillis = event.clockOffsetMillis ?: run.clockOffsetMillis,
+                // The first connection's offset holds for the run, so a reconnect never moves when it began.
+                clockOffsetMillis = run.clockOffsetMillis ?: event.clockOffsetMillis,
                 skillName = event.skillName ?: run.skillName,
                 firstLesson =
                     when {
