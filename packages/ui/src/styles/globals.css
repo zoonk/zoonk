@@ -25,6 +25,19 @@
   initial-value: 0px;
 }
 
+/* How much of the page the pinned bottom bar and a task's pinned header cover (`usePageCover`). */
+@property --bottom-bar-cover {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --task-header-cover {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @property --shimmer-angle {
   syntax: "<angle>";
   inherits: true;
@@ -512,13 +525,22 @@
   }
 
   /*
-   * What focus, a link's anchor or a form's missing field scrolls to stops above the pinned bottom
-   * bar (its 44px action and the room over and under it), never behind it. Focus inside the bar
-   * needs no room: the bar is always in sight, and with it the page would scroll down by the bar's
-   * height each time focus moves to its main action.
+   * What focus, the line being typed, a link's anchor or a form's missing field scrolls to stops a
+   * line of text above the pinned bottom bar, never behind it: the bar's measured height, or its
+   * 44px action and the room over and under it until it's measured. Focus inside the bar needs no
+   * room: the bar is always in sight, and with it the page would scroll down by the bar's height
+   * each time focus moves to its main action.
    */
   :root:has([data-slot="bottom-bar"]):not(:has([data-slot="bottom-bar"]:focus-within)) {
-    scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--page-safe-bottom));
+    scroll-padding-bottom: calc(
+      max(var(--bottom-bar-cover), 2.75rem + 2 * var(--spacing-frame) + var(--page-safe-bottom)) +
+        2rem
+    );
+  }
+
+  /* The same under a task's pinned header, past the fade it draws over the page. */
+  :root:has([data-slot="task-frame"]):not(:has([data-task-header]:focus-within)) {
+    scroll-padding-top: calc(var(--task-header-cover) + 1rem);
   }
 
   /* On a phone the bar rests on the tab bar, which the shell docks below the root's reach. */
@@ -526,7 +548,10 @@
     :root:has([data-slot="bottom-bar"]):has([data-slot="learn-bottom-navigation"]):not(
         :has([data-onboarding-bar])
       ):not(:has([data-slot="bottom-bar"]:focus-within)) {
-      scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--tab-bar-height));
+      scroll-padding-bottom: calc(
+        max(var(--bottom-bar-cover), 2.75rem + 2 * var(--spacing-frame)) + 2rem +
+          var(--tab-bar-height)
+      );
     }
   }
 

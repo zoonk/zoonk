@@ -1,6 +1,7 @@
 "use client";
 
 import { type Enter, type NoGlyph } from "@zoonk/ui/components/enter-button";
+import { usePageCover } from "@zoonk/ui/hooks/use-page-cover";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useRef } from "react";
@@ -124,9 +125,11 @@ export function TaskFrame({
 }) {
   const asideRoot = aside ? getTaskAsideRootProps({ width: aside.width }) : null;
   const frame = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
+  usePageCover({ property: "--task-header-cover", ref: header });
   useFocusOnRemovedControl(frame, () => bar.current ?? body.current);
 
   return (
@@ -141,7 +144,7 @@ export function TaskFrame({
       data-slot="task-frame"
       ref={frame}
     >
-      <TaskHeader className="bg-background sticky top-0">
+      <TaskHeader className="bg-background sticky top-0" ref={header}>
         <TaskHeaderBar>
           <TaskHeaderSide align="start">
             <TaskClose
