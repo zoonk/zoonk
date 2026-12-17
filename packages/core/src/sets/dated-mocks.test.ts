@@ -312,6 +312,26 @@ describe("mocks a learner dates through the buddy", () => {
     });
   });
 
+  it("dates a mock against the exam date the same answer moves", async () => {
+    freezeClock();
+    const { goal, user } = await examGoal({ days: 1, targetDate: "2026-11-15" });
+
+    const result = await proposeTutorPlanChange({
+      ...(await buddyAnswer({ goalId: goal.id, userId: user.id })),
+      requests: [
+        planRequest({ date: "2026-12-20", kind: "setTargetDate" }),
+        planRequest({ days: ["2026-11-14"], kind: "addMockTurns" }),
+      ],
+    });
+
+    expect(result).toMatchObject({
+      entries: expect.arrayContaining([
+        { dates: ["2026-11-14"], kind: "addMockTurns", result: "included" },
+      ]),
+      status: "proposed",
+    });
+  });
+
   it("brings a dated mock back when the learner undoes taking it out", async () => {
     freezeClock();
     const { goal, plan } = await examGoal({ days: 1, targetDate: "2026-11-15" });

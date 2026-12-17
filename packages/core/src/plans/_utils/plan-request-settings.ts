@@ -49,6 +49,8 @@ export type Facts = {
   movedPapers: (number | null)[];
   /** The exam's paper days in order, read once for the dated mocks. */
   paperDays: () => Promise<(number | null)[]>;
+  /** The exam date this answer sets, so the mocks it dates are checked against it. */
+  targetDate: string | null;
 };
 
 /** A day that has passed, or one no date can be made of, holds nothing: it's not a later day. */
@@ -157,6 +159,9 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
     dates.map((from) =>
       checkMockTurns({
         goal: context.goal,
+        state: facts.targetDate
+          ? { ...context.state, goal: { ...context.state.goal, targetDate: facts.targetDate } }
+          : undefined,
         today: context.today,
         turns: [{ day: firstDay, from }],
       }),

@@ -178,6 +178,17 @@ function deepens(request: PlanChangeRequest): boolean {
   return request.kind === "deepenTopic" || request.kind === "reviseDeepening";
 }
 
+function findRequestedTargetDate({
+  context,
+  requests,
+}: {
+  context: PlanContext;
+  requests: readonly PlanChangeRequest[];
+}): string | null {
+  const date = requests.find((request) => request.kind === "setTargetDate")?.date;
+  return date ? resolveRequestDay({ day: date, today: context.today }) : null;
+}
+
 export type ResolvedRequests = {
   entries: PlanChangeEntryResult[];
   operations: PlanOperation[];
@@ -210,6 +221,7 @@ export async function resolvePlanRequests({
     context,
     movedPapers: findMovedPapers({ context, requests }),
     paperDays: once(() => loadPaperDays(context.goal)),
+    targetDate: findRequestedTargetDate({ context, requests }),
   };
 
   type Answer = { request: PlanChangeRequest; resolved: Resolved; words?: ResolvedWords };
