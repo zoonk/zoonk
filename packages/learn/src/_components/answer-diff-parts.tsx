@@ -3,14 +3,12 @@ import { Fragment } from "react";
 
 export type AnswerDiffPart = { kind: "right" | "same" | "wrong"; text: string };
 
-/** Inside the answer: the word the learner got wrong, struck. */
 export function AnswerDiffStruck({ className, ...props }: React.ComponentProps<"del">) {
   return (
     <del className={cn("text-destructive-text font-medium line-through", className)} {...props} />
   );
 }
 
-/** Inside the answer: the word that replaces it. */
 export function AnswerDiffFix({ className, ...props }: React.ComponentProps<"ins">) {
   return (
     <ins
