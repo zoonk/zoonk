@@ -11,8 +11,8 @@ import {
   type BuddyConversationList,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
-import { currentVisit, onNavigationStart } from "@zoonk/utils/page-visit";
-import { startTransition, useEffect, useRef, useState } from "react";
+import { currentVisit } from "@zoonk/utils/page-visit";
+import { useEffect, useRef, useState } from "react";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
 
@@ -119,31 +119,39 @@ function useNamedConversation({
 }
 
 /**
- * A blank one's id is retired the moment its first question is sent. That conversation stays open
- * on the page that sent it until the learner goes elsewhere, however late its save and the router's
- * take on its address come, and it's the newest one until a question saves.
+ * Follows each question the learner sends. A blank one's id is retired the moment its first question
+ * is sent: the page that sent it keeps showing it until the learner goes elsewhere, however late its
+ * save and the router's take on its address come. The one asked in last is the newest until the page
+ * is read again, so `/buddy` opens it.
  */
-function useBlankConversation(sending: string | null) {
+function useSentQuestions({ readAt, sending }: { readAt: number; sending: string | null }) {
   const [blankId, setBlankId] = useState(() => crypto.randomUUID());
-  const [sent, setSent] = useState<string | null>(null);
-  const [unsaved, setUnsaved] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [latest, setLatest] = useState<{ id: string; readAt: number } | null>(null);
+  const [sent, setSent] = useState<{ id: string; here: () => boolean } | null>(null);
   const startAnother = () => setBlankId(crypto.randomUUID());
 
-  useEffect(() => {
-    const stop = onNavigationStart(() => startTransition(() => setSent(null)));
+  if (sending !== asking) {
+    setAsking(sending);
 
-    return () => {
-      stop();
-    };
-  }, []);
+    if (sending !== null) {
+      setLatest({ id: sending, readAt });
+    }
 
-  if (sending !== null && sending === blankId) {
-    setSent(blankId);
-    setUnsaved(blankId);
-    startAnother();
+    if (sending !== null && sending === blankId) {
+      setSent({ here: currentVisit(), id: sending });
+      startAnother();
+    }
   }
 
-  return { blankId, noteSaved: () => setUnsaved(null), sent, startAnother, unsaved };
+  return {
+    blankId,
+    forget: (conversationId: string) =>
+      setLatest((current) => (current?.id === conversationId ? null : current)),
+    latest: latest?.readAt === readAt ? latest.id : null,
+    sentHere: () => (sent?.here() ? sent.id : null),
+    startAnother,
+  };
 }
 
 /**
@@ -168,7 +176,7 @@ export function useBuddyConversations({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { blankId, noteSaved, sent, startAnother, unsaved } = useBlankConversation(sending);
+  const { blankId, forget, latest, sentHere, startAnother } = useSentQuestions({ readAt, sending });
   const [older, setOlder] = useState<OlderConversations | null>(null);
   const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
   const [request, setRequest] = useState<"busy" | "failed" | "idle">("idle");
@@ -177,10 +185,10 @@ export function useBuddyConversations({
   const listRevision = useRef(0);
   const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
 
-  const latest = asked[0];
-  const askedSinceRead = latest && Date.parse(latest.lastAskedAt) > readAt;
-  const currentId = unsaved ?? (askedSinceRead ? latest.id : (read?.currentId ?? null));
-  const openId = sent ?? named ?? (pathname === NEW_CONVERSATION ? null : currentId);
+  const [newest] = asked;
+  const askedSinceRead = newest && Date.parse(newest.lastAskedAt) > readAt;
+  const currentId = latest ?? (askedSinceRead ? newest.id : (read?.currentId ?? null));
+  const openId = sentHere() ?? named ?? (pathname === NEW_CONVERSATION ? null : currentId);
 
   const open =
     openId && !removed.has(openId) ? { blank: false, id: openId } : { blank: true, id: blankId };
@@ -191,11 +199,9 @@ export function useBuddyConversations({
     );
 
   const questionSaved = ({ conversationId, question }: SavedQuestion) => {
-    noteSaved();
-
     // A conversation older than the pages read has a title this visit never saw: the list read again
     // brings its row.
-    if (conversationId !== unsaved && conversationId !== sent && !isListed(conversationId)) {
+    if (conversationId !== latest && !isListed(conversationId)) {
       router.refresh();
       return;
     }
@@ -213,7 +219,7 @@ export function useBuddyConversations({
       ].toSorted(newestFirst),
     );
 
-    if (conversationId === sent && BLANK_PAGE.test(globalThis.location.pathname)) {
+    if (conversationId === sentHere() && BLANK_PAGE.test(globalThis.location.pathname)) {
       nameConversationInUrl(conversationId);
     }
   };
@@ -239,6 +245,7 @@ export function useBuddyConversations({
     setOlder(null);
     setRequest("idle");
     setAsked((current) => current.filter(({ id }) => id !== open.id));
+    forget(open.id);
     setRemoved((current) => new Set(current).add(open.id));
 
     if (here() && url === globalThis.location.href) {

@@ -81,11 +81,16 @@ function conversationFixture({
 }
 
 test.describe("Buddy tab", () => {
-  test("deleting only the confirmed conversation opens a blank one and keeps its sibling", async ({
+  test("deleting only the confirmed conversation opens a blank one that a question and its follow-up go to, and keeps its sibling", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const scope = { goalId: user.goalId, userId: user.id };
+
+      await stubBuddy({
+        answers: [{ answer: "Disorder grows." }, { answer: "Heat flows one way." }],
+        page,
+      });
 
       const [chat] = await Promise.all([
         conversationFixture({ ...scope, question: "Which topic was difficult?" }),
@@ -128,6 +133,29 @@ test.describe("Buddy tab", () => {
       await expect(page).toHaveURL(/\/buddy\/new$/u);
       await expect(composer).toHaveValue("");
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
+
+      await composer.fill("What is entropy?");
+      await composer.press("Enter");
+
+      await expect(page.getByText("Disorder grows.")).toBeVisible();
+
+      await composer.fill("Why does it grow?");
+      await composer.press("Enter");
+
+      await expect(page.getByText("Heat flows one way.")).toBeVisible();
+
+      await expect(
+        page.getByRole("region", { name: "Conversation with Otto" }).getByText("What is entropy?"),
+      ).toBeVisible();
+
+      const threads = await prisma.lessonQuestionThread.findMany({
+        select: { questions: { select: { question: true } } },
+        where: { goalId: user.goalId, kind: "plan", userId: user.id },
+      });
+
+      expect(
+        threads.map(({ questions }) => questions.map(({ question }) => question).toSorted()),
+      ).toContainEqual(["What is entropy?", "Why does it grow?"]);
 
       await page.reload();
 
