@@ -3,8 +3,6 @@ import SwiftUI
 /// A past answer from the written part's page, read as its result was, and rewritten from here.
 struct WritingAnswerScreen: View {
   @Environment(ExamStore.self) private var store
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(PlanStore.self) private var plans
   @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(\.dismiss) private var dismiss
@@ -16,7 +14,6 @@ struct WritingAnswerScreen: View {
 
   var body: some View {
     let attempt = store.writingAttempt(id: attemptId)
-    let syllabus = learner.summary.value?.shownGoal.map { plans.syllabus(goalId: $0.id) }
 
     NavigationStack {
       Group {
@@ -44,8 +41,7 @@ struct WritingAnswerScreen: View {
                   fallback: answer.writing.title) ?? answer.writing.title, minutes: nil),
               isBusy: false, onContinue: { rewriting.leave() })
           } else {
-            page(
-              answer, answersSubject: syllabus?.value?.subject(named: answer.writing.taskKey)?.key)
+            page(answer)
           }
         }
       }
@@ -56,7 +52,7 @@ struct WritingAnswerScreen: View {
         }
       }
     }
-    .loads([attempt] + [syllabus].compactMap { $0 })
+    .loads(attempt)
     .onVisitEnd { rewriting.leave() }
     .onChange(of: session.authenticatedSession) { rewriting.leave() }
   }
@@ -65,12 +61,12 @@ struct WritingAnswerScreen: View {
     answer.writing.title.isEmpty ? WritingLabels.header(answer.writing.unit) : answer.writing.title
   }
 
-  private func page(_ answer: WritingAttempt, answersSubject: String?) -> some View {
+  private func page(_ answer: WritingAttempt) -> some View {
     let result = ZoonkList {
       WritingResultSections(
         grade: answer.grade, prompt: answer.writing, text: answer.text,
         question: answer.question.map { WritingQuestion(context: answer.context, text: $0) },
-        answersSubject: answersSubject, isFresh: false, opened: $openedRows)
+        goalId: answer.goalId, isFresh: false, opened: $openedRows)
     }
     .questionOptions(.written(itemId: answer.itemId, screen: .result))
 

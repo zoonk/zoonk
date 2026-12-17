@@ -102,8 +102,6 @@ private struct MockScoreStep<Score: View, Review: View>: View {
 
 struct MockResultView: View {
   @Environment(AppRouter.self) private var router
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(PlanStore.self) private var plans
   @Environment(\.dismiss) private var dismiss
   @State private var choices = MockResultChoices()
   let run: MockRun
@@ -139,19 +137,9 @@ struct MockResultView: View {
         }
       }
       .sheet(isPresented: $choices.showsDetails) { details }
-      .loads([syllabus].compactMap { $0 }, refreshable: false)
     } wayOn: {
       storyActions
     }
-  }
-
-  /// The plan whose page lists the written answers, when it's this mock's goal on screen.
-  private var syllabus: Resource<GoalSyllabus>? {
-    guard !view.essays.isEmpty, let goalId = view.goalId,
-      learner.summary.value?.shownGoal?.id == goalId
-    else { return nil }
-
-    return plans.syllabus(goalId: goalId)
   }
 
   /// Main's `getResultSteps`: the score with what supports it, each essay, the speaking paper, then
@@ -184,9 +172,7 @@ struct MockResultView: View {
         ) {
           ZoonkList {
             MockEssaySections(
-              run: run, essay: essay,
-              answersSubject: syllabus?.value?.subject(named: essay.writing.taskKey)?.key,
-              opened: $choices.opened)
+              run: run, essay: essay, goalId: view.goalId, opened: $choices.opened)
           }
           .questionOptions(
             essay.grade == nil ? nil : .written(itemId: essay.itemId, screen: .mockResult))
@@ -1188,7 +1174,7 @@ private struct MockEssaySections: View {
 
   let run: MockRun
   let essay: MockEssay
-  let answersSubject: String?
+  let goalId: String?
   @Binding var opened: Set<String>
 
   var body: some View {
@@ -1207,7 +1193,7 @@ private struct MockEssaySections: View {
       WritingResultSections(
         grade: grade, prompt: essay.writing, text: essay.text ?? "",
         question: WritingQuestion(context: essay.context, text: essay.question),
-        answersSubject: answersSubject, opened: $opened)
+        goalId: goalId, opened: $opened)
     } else {
       Section {
         VStack(alignment: .leading, spacing: 6) {

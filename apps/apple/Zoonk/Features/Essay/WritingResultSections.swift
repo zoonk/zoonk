@@ -9,8 +9,8 @@ struct WritingResultSections: View {
   let text: String
   var question: WritingQuestion?
   var firstDraft: WritingResult?
-  /// The plan's page that lists this answer with the others.
-  var answersSubject: String?
+  /// The goal this was written for.
+  var goalId: String?
   /// Right after grading, when the learner hasn't seen yet where the answer stays.
   var isFresh = true
   /// The folded rows the learner opened, kept above what a resize draws again.
@@ -30,7 +30,7 @@ struct WritingResultSections: View {
     WritingCriteriaSection(grade: grade, step: step)
     WritingCorrectionsSection(errors: grade.errors)
     WritingClosingSection(
-      grade: grade, prompt: prompt, text: text, question: question, answersSubject: answersSubject,
+      grade: grade, prompt: prompt, text: text, question: question, goalId: goalId,
       isFresh: isFresh, opened: $opened)
   }
 }

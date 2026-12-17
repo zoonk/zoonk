@@ -320,6 +320,8 @@ struct WritingAttempt: Hashable, Decodable, Sendable {
   /// The block a rewrite starts from, while this is its latest graded answer.
   var blockId: String?
   var context: String?
+  /// Nil when the goal no longer exists.
+  var goalId: String?
   var grade: WritingResult
   var itemId: String
   /// Nil when the question no longer exists.
@@ -351,6 +353,8 @@ struct EssayView: Hashable, Decodable, Sendable {
   var context: String?
   var draft: WritingDraft?
   var drafts: [WritingAnswer]
+  /// Nil when the goal no longer exists.
+  var goalId: String?
   var gradesLeft: Int
   var itemId: String
   var pacing: WritingPacing

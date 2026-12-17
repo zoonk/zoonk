@@ -4,12 +4,14 @@ import SwiftUI
 /// (main's `WritingClosingRows`).
 struct WritingClosingSection: View {
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
 
   let grade: WritingResult
   let prompt: WritingPrompt
   let text: String
   let question: WritingQuestion?
-  let answersSubject: String?
+  let goalId: String?
   let isFresh: Bool
   @Binding var opened: Set<String>
 
@@ -46,9 +48,10 @@ struct WritingClosingSection: View {
           .listRowSeparator(.hidden, edges: .top)
       }
 
-      if let answersSubject {
+      // The plan's pages show one goal at a time (main's `getAnswersHref`).
+      if let goalId, goalId == learner.summary.value?.shownGoal?.id {
         Button {
-          router.open(.subject(subjectKey: answersSubject))
+          openAnswers(goalId: goalId)
         } label: {
           ListRow(
             Text("Your answers", tableName: "Plan"),
@@ -64,6 +67,12 @@ struct WritingClosingSection: View {
       }
     }
     .sectionSeparator(.visible, edges: .top)
+  }
+
+  /// By the subject's own key when the plan is here, so a page already open beneath is the one shown.
+  private func openAnswers(goalId: String) {
+    let subject = plans.syllabus(goalId: goalId).value?.subject(named: prompt.taskKey)
+    router.open(.subject(subjectKey: subject?.key ?? prompt.taskKey))
   }
 
   /// The server's count, against the question's limit when it has one; older results leave it to

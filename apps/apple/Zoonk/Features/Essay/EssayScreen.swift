@@ -191,8 +191,6 @@ private struct EssayContent: View {
   @Environment(ExamStore.self) private var store
   @Environment(AppRouter.self) private var router
   @Environment(StudySessionStore.self) private var sessions
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(PlanStore.self) private var plans
   @Environment(\.dismiss) private var dismiss
   @State private var writer: EssayWriter
   @State private var finishing = VisitRequest<Finish>()
@@ -385,15 +383,12 @@ private struct EssayContent: View {
   }
 
   private func resultPage(_ answer: WritingAnswer) -> some View {
-    let syllabus = learner.summary.value?.shownGoal.map { plans.syllabus(goalId: $0.id) }
-
-    return ZoonkList {
+    ZoonkList {
       WritingResultSections(
         grade: answer.grade, prompt: essay.writing, text: answer.text,
         question: WritingQuestion(context: essay.context, text: essay.question),
         firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil,
-        answersSubject: syllabus?.value?.subject(named: essay.writing.taskKey)?.key,
-        opened: $openedRows)
+        goalId: essay.goalId, opened: $openedRows)
     }
     .bottomBar(note: resultNote) {
       if essay.isClosed {
@@ -425,7 +420,6 @@ private struct EssayContent: View {
       }
     }
     .lonePage()
-    .loads([syllabus].compactMap { $0 }, refreshable: false)
   }
 
   /// A whole answer is an hour's work, so its rewrite waits for another day (the answer's own page
