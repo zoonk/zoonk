@@ -387,7 +387,7 @@ private fun ChapterRowMark(
     }
 }
 
-/** Main's `StageEndRow`: what ends a stage, the learner's place once the stage's lessons are done. */
+/** Main's `StageEndRow`: what ends a stage, the learner's place once none of its chapters is. */
 @Composable
 internal fun StageEndRow(
     stage: PlanPathStage,
@@ -397,7 +397,9 @@ internal fun StageEndRow(
 ) {
     val done = end.state == PathStageEnd.State.DONE
     val isPlace =
-        stageRail == RailState.Place && end.state == PathStageEnd.State.TODO && stage.lessonsDone == stage.lessonsTotal
+        stageRail == RailState.Place &&
+            end.state == PathStageEnd.State.TODO &&
+            stage.chapters.none { it.state == PathChapter.State.CURRENT }
     val rail = if (stageRail == RailState.Place && !isPlace) RailState.Ahead else stageRail
     val planItemId = end.planItemId?.toString()
     val trickster = end.kind == PathStageEnd.Kind.TRICKSTER

@@ -175,4 +175,28 @@ describe(getGoalPath, () => {
       rows: [{ key: `lesson:${pick(items, 5).lessonId}`, kind: "lesson", lessons: 1 }],
     });
   });
+
+  it("marks one place: a chapter while its practice is due, then the fight that ends the stage", async () => {
+    freezeClock();
+    vi.setSystemTime(PATH_NOW);
+
+    const { goal, plan } = await pathGoalFixture({ chapters: [{ lessons: 9, title: "Stocks" }] });
+    const saved = await listItems(plan.id);
+    const idsOf = (kind: string) => saved.flatMap((item) => (item.kind === kind ? [item.id] : []));
+
+    const readPlaces = async () => {
+      const result = await getGoalPath(goal.id);
+      const stage = result.status === "ready" ? result.plan.stages[0] : undefined;
+
+      return { chapters: stage?.chapters.map(({ state }) => state), end: stage?.end?.state };
+    };
+
+    await settleItems({ ids: idsOf("lesson") });
+
+    await expect(readPlaces()).resolves.toStrictEqual({ chapters: ["current"], end: "todo" });
+
+    await settleItems({ ids: idsOf("practice") });
+
+    await expect(readPlaces()).resolves.toStrictEqual({ chapters: ["done"], end: "todo" });
+  });
 });

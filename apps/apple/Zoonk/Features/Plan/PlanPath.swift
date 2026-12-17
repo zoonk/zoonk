@@ -225,11 +225,11 @@ private struct PlanStageRow: View {
     case (false, true):
       Text(
         "Show fewer chapters", tableName: "Plan",
-        comment: "Folds a phase's chapters back to the ones around the next")
+        comment: "Folds a stage's chapters back to the ones around the next")
     case (false, false):
       Text(
         "\(hidden) more chapters", tableName: "Plan",
-        comment: "Shows the phase's chapters left out around the next one")
+        comment: "Shows the stage's chapters left out around the next one")
     }
   }
 
@@ -238,7 +238,8 @@ private struct PlanStageRow: View {
   private var endRow: some View {
     if let end = stage.end, end.kind != .call {
       let isPlace =
-        rail == .place && end.state == .todo && stage.lessonsDone == stage.lessonsTotal
+        rail == .place && end.state == .todo
+        && !stage.chapters.contains { $0.state == .current }
 
       PlanStageEndRow(end: end, isPlace: isPlace)
         .railNode(rail == .place && !isPlace ? .ahead : rail)

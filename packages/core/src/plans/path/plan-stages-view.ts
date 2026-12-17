@@ -7,6 +7,7 @@ import {
   type PathBlock,
   type PathStageRows,
   findNextItem,
+  getCloserKind,
   isPathLesson,
   listPathStages,
   toCloserView,
@@ -84,7 +85,15 @@ function toChapter({
   }
 
   const { known, studied, total } = countLessonProgress(lessons);
-  const current = [...lessons, ...closers].some((item) => item === next);
+
+  // What ends the stage is a place of its own, except a call, which its unit's row holds.
+  const endsStage =
+    next !== undefined &&
+    next === stage.end &&
+    isCloser(next) &&
+    getCloserKind({ calls, kind: next.kind }) !== "call";
+
+  const current = !endsStage && [...lessons, ...closers].some((item) => item === next);
   const writing = lessons.some((item) => !item.lessonId && item.status === "todo");
   const far = writing && !current;
   const over = known + studied === total ? "done" : "upcoming";

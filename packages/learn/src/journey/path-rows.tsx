@@ -106,7 +106,7 @@ function useStageEndName() {
       : stopTitle({ kind: end.kind, number: null, title: null });
 }
 
-/** What ends a stage: the learner's place once the stage's lessons are done. */
+/** What ends a stage: the learner's place once none of its chapters is. */
 export function StageEndRow({
   end,
   links,
@@ -115,14 +115,16 @@ export function StageEndRow({
 }: {
   end: PathStageEnd;
   links: JourneyPathLinks;
-  stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal">;
+  stage: Pick<PathStageView, "chapters">;
   stageRail: RailState | null;
 }) {
   const t = useExtracted();
   const name = useStageEndName()(end);
 
   const isPlace =
-    stageRail === "place" && end.state === "todo" && stage.lessonsDone === stage.lessonsTotal;
+    stageRail === "place" &&
+    end.state === "todo" &&
+    stage.chapters.every((chapter) => chapter.state !== "current");
 
   const rail = railProps(stageRail === "place" && !isPlace ? "ahead" : stageRail);
 
