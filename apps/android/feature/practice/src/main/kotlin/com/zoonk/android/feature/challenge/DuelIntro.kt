@@ -33,8 +33,11 @@ import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.StepTitle
-import com.zoonk.android.ui.components.isShortForText
+import com.zoonk.android.ui.components.Stage
+import com.zoonk.android.ui.components.StageObject
+import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.stageIsShort
+import com.zoonk.android.ui.components.stageSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -53,6 +56,7 @@ internal val Challenge.isDuel: Boolean
 internal fun DuelIntro(
     challenge: Challenge,
     onTheme: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val won = challenge.status == Challenge.Status.DONE
     val startable = challenge.status == Challenge.Status.READY
@@ -64,21 +68,16 @@ internal fun DuelIntro(
         }
     }
 
-    Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Him(challenge)
-        if (challenge.rematch && !won) Eyebrow(stringResource(R.string.session_block_rematch))
-        StepTitle(
-            stringResource(if (won) R.string.checkpoint_beat else R.string.challenge_beat_trickster),
-            textAlign = TextAlign.Center,
-        )
+    Stage(modifier) {
+        StageObject { Him(challenge) }
+        if (challenge.rematch && !won) {
+            Eyebrow(stringResource(R.string.session_block_rematch), Modifier.padding(top = 12.dp))
+        }
+        StageTitle(stringResource(if (won) R.string.checkpoint_beat else R.string.challenge_beat_trickster))
         Column(
-            Modifier.padding(top = if (isShortForText()) 4.dp else 16.dp),
+            Modifier.padding(top = if (stageIsShort()) 16.dp else 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (isShortForText()) 12.dp else 24.dp),
+            verticalArrangement = Arrangement.spacedBy(if (stageIsShort()) 12.dp else 24.dp),
         ) {
             Shield(challenge, won)
             Prize(challenge, won)
@@ -88,7 +87,7 @@ internal fun DuelIntro(
 
 @Composable
 private fun Him(challenge: Challenge) {
-    val size = Modifier.size(if (isShortForText()) 104.dp else 160.dp).clearAndSetSemantics {}
+    val size = Modifier.size(stageSize(short = 104.dp, phone = 160.dp, wide = 200.dp)).clearAndSetSemantics {}
     if (challenge.status == Challenge.Status.DONE) {
         TricksterArt(size, beaten = true, cracks = 2)
     } else {

@@ -305,9 +305,13 @@ private fun IntroScreen(
             bottomBar = { TaskActionBar { ChallengeFooter(challenge, ui, actions) } },
             aside = beside?.let { TaskAside(title = it.title) { it.content(false) } },
         ) { padding ->
-            CenteredColumn(Modifier.padding(padding)) {
-                Intro(challenge, onTheme)
-                if (!taskAsideBeside() && !challenge.isDuel) aside?.content?.invoke(true)
+            if (challenge.isDuel) {
+                DuelIntro(challenge, onTheme, Modifier.padding(padding))
+            } else {
+                CenteredColumn(Modifier.padding(padding)) {
+                    Intro(challenge)
+                    if (!taskAsideBeside()) aside?.content?.invoke(true)
+                }
             }
         }
     }
@@ -409,10 +413,7 @@ private fun topicsTitle(challenge: Challenge): String? =
     }
 
 @Composable
-private fun Intro(
-    challenge: Challenge,
-    onTheme: () -> Unit,
-) {
+private fun Intro(challenge: Challenge) {
     val locale = currentLocale()
     val prize = formatNumber(challenge.reward.brainPower.toDouble(), locale)
     val questions =
@@ -455,10 +456,6 @@ private fun Intro(
                 ),
                 prize,
             )
-        }
-
-        challenge.isDuel -> {
-            DuelIntro(challenge, onTheme)
         }
 
         else -> {
