@@ -77,10 +77,12 @@ import com.zoonk.android.feature.wait.LocalTryLessons
 import com.zoonk.android.feature.wait.SampleLessons
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
+import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.except
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEntryTries
-import com.zoonk.android.feature.wait.rememberFirstLessonTries
 import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.rememberSampleLessons
 import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
@@ -672,7 +674,11 @@ private fun TodayPreparing(
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
     val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
-    val lessons = rememberFirstLessonTries(app, goalId, first?.id, navigator::open)
+    val lessons =
+        TryLessons(
+            rememberSampleLessons(app.sampleLessons).except(onboarding.goal.primaryCourseId?.toString(), onboarding.goal.targetLanguage),
+            play = { navigator.open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
+        )
     TodayPage(
         padding,
         bottomBar =
@@ -689,7 +695,7 @@ private fun TodayPreparing(
         TodayPageHeader(stringResource(R.string.today_title))
         ActivityAnnouncement(if (ready != null && opened != wait.key) stringResource(R.string.wait_lesson_one_ready) else "")
         SetupStrip(wait, onboarding.goal.kind, GenerationRun(), arrives = opened != wait.key, onStartLesson = start)
-        if (ready == null) lessons?.let { SampleLessons(it.lessons, it.play) }
+        if (ready == null) SampleLessons(lessons.lessons, lessons.play)
     }
 }
 
