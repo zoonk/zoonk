@@ -9,11 +9,11 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../_components/page";
+import { useCountOf } from "../_utils/count-of";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GoalMission, type MissionLinks } from "./mission-links";
 import { MissionRows } from "./mission-rows";
-import { useMissionsCount } from "./missions-row";
 
 /** The day's missions in full, where there's room for them. Nothing on a day without missions. */
 export function MissionsSection({
@@ -27,7 +27,7 @@ export function MissionsSection({
 }) {
   const t = useExtracted();
   const titleId = useId();
-  const count = useMissionsCount();
+  const countOf = useCountOf();
 
   if (missions.length === 0) {
     return null;
@@ -41,7 +41,7 @@ export function MissionsSection({
           <PageSectionTitle id={titleId}>{t("Missions")}</PageSectionTitle>
         </span>
         <PageSectionDetail>
-          {count({ done: countDoneMissions(missions), total: missions.length })}
+          {countOf(countDoneMissions(missions), missions.length)}
         </PageSectionDetail>
       </PageSectionHeader>
       <MissionRows buddy={buddy} links={links} missions={missions} />

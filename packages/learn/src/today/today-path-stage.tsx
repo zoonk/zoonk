@@ -3,9 +3,9 @@
 import { type PathStage } from "@zoonk/core/plans/path-stage-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import { PathStageBar } from "../_components/path-stage-bar";
 import { usePathStageText } from "../_components/use-path-stage-text";
+import { useCountOf } from "../_utils/count-of";
 import { usePathStageName } from "../journey/path-stage-row";
 import { findSetStop } from "../session/set-stops";
 
@@ -27,7 +27,7 @@ export function TodayPathStage({
   next: GoalNext;
   stage: PathStage;
 }) {
-  const t = useExtracted();
+  const countOf = useCountOf();
   const name = usePathStageName();
   const text = usePathStageText();
 
@@ -42,12 +42,7 @@ export function TodayPathStage({
           aria-hidden="true"
           className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums"
         >
-          {t({
-            description:
-              "Beside “Stage 4”: how many of its lessons the learner has done, such as “5 of 12”.",
-            message: "{done, number} of {total, number}",
-            values: { done: stage.lessonsDone, total: stage.lessonsTotal },
-          })}
+          {countOf(stage.lessonsDone, stage.lessonsTotal)}
         </span>
       </div>
       <PathStageBar share={getLessonShare(next)} stage={stage} />

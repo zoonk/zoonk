@@ -2,6 +2,7 @@
 
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { useExtracted } from "next-intl";
+import { NumberTile } from "../../_components/number-tile";
 import { StageObject, StageReadouts, StageTitle } from "../../_components/stage";
 import { StageBrainPower } from "../../_components/stage-readouts";
 import { Surface } from "../../_components/surface";
@@ -22,12 +23,7 @@ function NextPathStage({ next }: { next: NonNullable<WonPathStage["next"]> }) {
 
   return (
     <Surface className="flex items-center gap-3 p-4 text-start" data-slot="next-path-stage">
-      <span
-        aria-hidden="true"
-        className="bg-foreground text-background flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg px-1.5 text-sm font-semibold tabular-nums"
-      >
-        {next.number}
-      </span>
+      <NumberTile className="h-9 min-w-9 rounded-lg px-1.5 text-sm" current value={next.number} />
       <span className="sr-only">{stageName(next.number)}</span>
       <span className="min-w-0 flex-1 text-sm font-semibold text-balance">{next.title}</span>
       <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">

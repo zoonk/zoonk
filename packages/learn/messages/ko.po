@@ -1544,14 +1544,10 @@ msgctxt "xbi38c"
 msgid "Zoom in"
 msgstr "확대"
 
-#. Beside “Missions”: how many of today's missions are done, such as “1 of 3”.
-#. Beside “Stage 4”: how many of its lessons the learner has done, such as “5 of 12”.
 #: src/_utils/count-of.ts
 #: src/journey/journey-chapters.tsx
 #: src/journey/path-stage-row.tsx
 #: src/journey/preparation/use-preparation-parts.ts
-#: src/missions/missions-row.tsx
-#: src/today/today-path-stage.tsx
 msgctxt "dVwB3J"
 msgid "{done, number} of {total, number}"
 msgstr "{done, number}/{total, number}"
