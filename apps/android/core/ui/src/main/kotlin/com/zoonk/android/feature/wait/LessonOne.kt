@@ -1,0 +1,52 @@
+package com.zoonk.android.feature.wait
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationFirstLesson
+import com.zoonk.android.data.GenerationRun
+import com.zoonk.android.data.Resource
+import com.zoonk.android.data.isStopped
+import com.zoonk.android.data.withRead
+import com.zoonk.android.feature.onboarding.setup.PollStatus
+import com.zoonk.android.feature.onboarding.setup.refreshed
+import com.zoonk.android.feature.onboarding.setup.rememberPoll
+import com.zoonk.android.feature.onboarding.setup.status
+import com.zoonk.api.models.PathOnboarding
+
+/** Lesson 1 as a goal's wait offers it, and [stop] once the run or the reads after it stopped. */
+class LessonOne(
+    val lesson: GenerationFirstLesson?,
+    val stop: WaitStop?,
+)
+
+/**
+ * Main's `useFirstLesson`: the goal's [view] names lesson 1, and [run] says only when that lesson is ready. A lesson the
+ * run names that the read didn't is read again, once for each thing the run says about it, and once the run's updates
+ * are over the goal is read until lesson 1 is ready. Reads that keep failing stop the wait as a lost connection, whose
+ * Reconnect reads again without starting the run over; the run's own stop has [onRetry].
+ */
+@Composable
+fun rememberLessonOne(
+    onboarding: Resource<PathOnboarding>,
+    view: PathOnboarding?,
+    run: GenerationRun,
+    onRetry: (() -> Unit)?,
+): LessonOne {
+    val lesson = run.firstLesson.withRead(view?.firstLesson, view?.generationId, run.id)
+    val unread = run.firstLesson?.takeIf { it.id != view?.firstLesson?.id?.toString() }?.let { "${it.id}:${it.ready}" }
+    var readFor by remember { mutableStateOf<String?>(null) }
+    val over = run.ended || run.status == GenerationRun.Status.Ready || run.isStopped
+    val writing = lesson == null || !(lesson.ready || lesson.done || lesson.stopped)
+    val active = view != null && ((unread != null && unread != readFor) || (over && writing))
+    val poll =
+        rememberPoll(active, key = "${run.id ?: view?.generationId}:$unread", readsAtOnce = true) {
+            val asked = unread
+            onboarding.refreshed().also { if (it) readFor = asked }
+        }
+    val lost = WaitStop(GenerationFailure.Connection, poll::restart).takeIf { poll.status(active) == PollStatus.Failed }
+    return LessonOne(lesson, lost ?: run.stop(onRetry))
+}

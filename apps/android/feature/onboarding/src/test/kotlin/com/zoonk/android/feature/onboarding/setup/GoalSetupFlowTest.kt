@@ -57,6 +57,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.Generation
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingContentCountryPicked
 import kotlinx.coroutines.CompletableDeferred
@@ -66,6 +67,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -592,6 +594,67 @@ class GoalSetupFlowTest {
     }
 
     @Test
+    fun lessonOneThatGotReadyWhileItsReadsFailedIsOfferedAfterReconnect() {
+        val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
+        val writing = """{"id":"$lesson","minutes":3,"status":"writing","title":"The empire divides"}"""
+        val ready = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}"""
+        var reads = 0
+        var reachable = false
+        api.setup = {
+            reads++
+            if (reads > 1 && !reachable) throw ApiException(ApiError.Network)
+            setupView(listOf("level", "plan"), planReady = false, firstLesson = if (reads == 1) writing else ready)
+        }
+        api.generationId = { "run-1" }
+        // The run's stream closes before it says lesson 1 is ready.
+        api.generationStatus = Generation.Status.COMPLETED
+        api.events =
+            flowOf(
+                GenerationEvent(
+                    lessonId = lesson,
+                    lessonTitle = "The empire divides",
+                    lessonMinutes = 3,
+                    status = "started",
+                    step = "writeFirstLesson",
+                ),
+            )
+        show()
+        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
+
+        rule.mainClock.advanceTimeBy(POLL_MILLIS * 3)
+        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertIsDisplayed()
+
+        reachable = true
+        rule.onNodeWithText(appString(R.string.generation_reconnect)).performClick()
+        rule.mainClock.advanceTimeBy(POLL_MILLIS)
+
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
+        rule.onNodeWithText("The empire divides").assertExists()
+    }
+
+    @Test
+    fun aGoalWhoseReadNamesNoLessonYetIsReadAgainUntilLessonOneIsReady() {
+        val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
+        var current = setupView(listOf("level", "plan"), planReady = false)
+        api.setup = { current }
+        api.generationId = { "run-1" }
+        api.generationStatus = Generation.Status.COMPLETED
+        api.events = flowOf()
+        show()
+        rule.onNodeWithText(appString(R.string.wait_getting_lesson_one_ready)).assertIsDisplayed()
+
+        current =
+            setupView(
+                listOf("level", "plan"),
+                planReady = false,
+                firstLesson = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}""",
+            )
+        rule.mainClock.advanceTimeBy(POLL_MILLIS)
+
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
+    }
+
+    @Test
     fun comingBackFromLessonOneOpensThePlanNotTheQuestionKeptBeforeIt() {
         var current = setupView(listOf("level", "plan"))
         api.setup = { current }
@@ -605,5 +668,9 @@ class GoalSetupFlowTest {
 
         rule.waitUntil(5_000) { rule.onAllNodesWithText(appString(R.string.onboarding_level_title)).fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertIsDisplayed()
+    }
+
+    private companion object {
+        const val POLL_MILLIS = 3_500L
     }
 }
