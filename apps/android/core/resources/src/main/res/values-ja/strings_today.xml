@@ -9,7 +9,6 @@
   "study_block_skip_review": "031715f12071a82de6a3d620b833a0c67121e90877617169f0cac942bf56b57a",
   "study_block_skip_test": "686d506311b7a2171cd508b20c00bead2816b6f7cc356c46ce9ab90f10c56bda",
   "study_block_skip_writing": "64603eb73b6860650d0947887dc7954fd03e047dabb1f4fb0ef9774d6a16bb87",
-  "today_almost_there": "f72976364abf4eb896828d4049b7741f6476bf0eaa4dc3758628135dd7d0432a",
   "today_building_plan_detail": "6fb20cfbc78122c9a00b40e69085b9ce9f0e09de54fdb061518a9fd9685b3629",
   "today_building_plan_goal": "dc537ba7f66a78281d93d491e7b299e71b052b4a5ba5970dbfa771f3982cc5f6",
   "today_continue_draft": "35dd0e42d2c8c8ea15b7c6594d250e55bac6530aea6d6dec0da9a0302501ca13",
@@ -37,7 +36,6 @@
   "today_plan_ready_title": "3fe550bb906aaaf397934757dd8cbd6d7cd3fcc52d5fab3e625d85050a97ce6d",
   "today_plan_use_my_date": "e386b122a72dda779c2dc7c24a51e9845940cd3629b648cc6758f2954bf9969a",
   "today_practice_anytime": "29d5a170294f939e7ae596eb625f018a9abdc0b57c4d5a8dca4c24c61af201ca",
-  "today_questions_left": "b6432f794291fdb979b62a87a5771988550fcb58067ae16eb42fded14657d3a4",
   "today_quick_explanation": "164be5838c0753246c16d1119f067f9944ce54ff65a35e16942ab7727e48d0d2",
   "today_resume": "2978c8efa3ea9a28c95ac8b052432bc937b54fa4458611decaf15a6b22d55f27",
   "today_save_failed": "c3c93a7b2a9dde923205fb75cf2631ba15445935b1727ad9a155a6558395af47",
@@ -152,14 +150,8 @@
     <string name="today_weekly_summary">週間まとめ</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">一時停止中</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">もう少しです</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">学習計画ができました</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="other">残り%1$d問</item>
-    </plurals>
     <string name="today_view_test">模試を見る</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->

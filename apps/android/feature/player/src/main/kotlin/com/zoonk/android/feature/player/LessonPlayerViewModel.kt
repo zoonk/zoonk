@@ -119,6 +119,8 @@ data class LessonEnding(
     val guest: Boolean = false,
     val fit: LessonFit? = null,
     val inSession: Boolean = false,
+    /** A lesson to try: its end offers something else to learn, never an account. */
+    val tried: Boolean = false,
 )
 
 /** An answer on its way to the server, sent again under the same attempt until the server has it. */
@@ -243,6 +245,8 @@ class LessonPlayerViewModel(
     private val takes: SpokenTakes? = null,
     /** The learner's goal whose wait this lesson was tried from: the lesson counts for it. */
     private val triedForGoalId: String? = null,
+    /** A lesson to try, from a goal box or a goal's wait. */
+    private val tried: Boolean = false,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -1472,12 +1476,12 @@ class LessonPlayerViewModel(
         val ending =
             try {
                 if (endsAsGuest()) {
-                    LessonEnding(guest = true, fit = store.api.fit(session, lessonId))
+                    LessonEnding(guest = true, fit = store.api.fit(session, lessonId), tried = triedForGoalId != null || tried)
                 } else {
                     LessonEnding(nextLessonId = lesson?.chapterId?.takeUnless { replay }?.let { nextLessonIn(it) })
                 }
             } catch (e: ApiException) {
-                LessonEnding(guest = endsAsGuest())
+                LessonEnding(guest = endsAsGuest(), tried = triedForGoalId != null || tried)
             }
 
         if (sessions.current == session) mutableEnding.value = ending

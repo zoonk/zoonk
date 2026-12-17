@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -45,10 +46,12 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
-import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -56,11 +59,9 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
@@ -263,7 +264,9 @@ fun setupLeft(
 ): SetupLeft {
     val setup by onboarding.onboardings[goalId.toString()].collectShown()
     val loaded = setup.value ?: return if (setup is LoadState.Empty) SetupLeft.No else SetupLeft.Unknown
-    return if (loaded.questionsLeft) SetupLeft.Yes else SetupLeft.No
+    // Only a test the learner started holds the plan's page back; questions never do.
+    val left = loaded.left()
+    return if (left == OnboardingLeft.Test || left == OnboardingLeft.Result) SetupLeft.Yes else SetupLeft.No
 }
 
 @Composable
@@ -451,9 +454,8 @@ private fun PlanLoadFailed(
 
 /**
  * Main's Plan without a goal to plan (none yet, or only a quick explanation): Build my plan reads the words at once, and
- * goal setup opens on the draft it saved, already reading them. On an open book it faces the goal's examples, as Today's
- * does, and an example sends the same way. Where no drawer lists Mind maps, More holds the way there, which every
- * learner has.
+ * goal setup opens on the draft it saved, already reading them; lessons to try sit under the box. Where no drawer
+ * lists Mind maps, More holds the way there, which every learner has.
  */
 @Composable
 private fun PlanNoGoal(
@@ -466,18 +468,9 @@ private fun PlanNoGoal(
     SentGoalOpens(sender, words, navigator)
     val language = currentLocale().language
     val send = { goal: String -> sender.send(goal, language) }
+    val lessons = rememberEntryTries(app, navigator::open)
 
-    PageWithSupportingPane(
-        atFoldOnly = true,
-        supportingPane = {
-            GoalExamples(
-                examples = rememberGoalExamples(),
-                onPick = send,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
-            )
-        },
-        modifier = Modifier.padding(padding),
-    ) {
+    Box(Modifier.padding(padding)) {
         PlanStateColumn(PaddingValues()) {
             PlanTitle()
             Text(
@@ -498,6 +491,7 @@ private fun PlanNoGoal(
                 onOpenPlan = { navigator.open(AppRoute.Plan()) },
                 onSubscribe = { navigator.open(AppRoute.Subscription) },
             )
+            SampleLessons(lessons.lessons, lessons.play, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
             if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
                 MoreSection(
                     navigator::open,

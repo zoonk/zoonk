@@ -73,9 +73,7 @@
   "onboarding_guest_gate_description": "3f5d659679c4b14ab621cba0e5e330dd1cc77e67726dc1dbd8ba4bf3fd4adb93",
   "onboarding_guest_gate_title": "ba0dd81a382ae1944b07a90b879c779356608a5868748f35a80183c88545abbb",
   "onboarding_how_it_works": "93308613c81ab1d581f78beb5759a43fb8f4b4b9093c2d733bd2f46ecbf88269",
-  "onboarding_how_it_works_answer": "b10c54de5a1019ae03a8b6337f2552b6c8571d6d1e05b64244530a296a01709c",
   "onboarding_how_it_works_current": "1d98d4270b236f29ef08ffb50bcda810fae08e75b6e19b6ce9d2a251b26998c7",
-  "onboarding_how_it_works_plan": "248b73460866f45888a1c466c26967293c922e6f72a6b38f17085c7b1636edf7",
   "onboarding_how_it_works_say": "c42e9e7c39b654347d92fc6a47f09cd6d69c33ed833298e098352be15879e3bf",
   "onboarding_instrument_description": "f4c89bd1f78987579bd3406bab27345352fc5242c1c3d4ea9551e5c178d467f5",
   "onboarding_instrument_title": "00db57628874d678f5a6da9c685d763ece88a7826b2c1bdd80641b784b8caf3f",
@@ -310,8 +308,6 @@
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">Cómo funciona</string>
     <string name="onboarding_how_it_works_say">Cuéntanos qué quieres lograr</string>
-    <string name="onboarding_how_it_works_answer">Responde algunas preguntas</string>
-    <string name="onboarding_how_it_works_plan">Obtén tu plan y tu primera lección</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">paso actual</string>
     <string name="onboarding_start_free">Empieza gratis, sin necesidad de una cuenta.</string>

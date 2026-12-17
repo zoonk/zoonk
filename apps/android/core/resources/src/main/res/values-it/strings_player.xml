@@ -399,4 +399,5 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">Il link potrebbe essere vecchio o contenere un errore di battitura.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Alfabeto latino</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
 </resources>

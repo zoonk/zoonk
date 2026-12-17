@@ -60,7 +60,8 @@ class GoalSetupReadsTest {
         rule.waitFor { onboarding.onboardings[GOAL_ID].state.value is LoadState.Loaded }
         rule.runOnIdle { planTab = true }
         rule.settle(onboarding.onboardings[GOAL_ID])
-        assertEquals(SetupLeft.Yes, planLeft)
+        // Questions left never hold the plan's page back.
+        assertEquals(SetupLeft.No, planLeft)
 
         assertEquals(1, api.requests(SETUP))
     }

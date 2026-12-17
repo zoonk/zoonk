@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,22 +41,25 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.data.withRead
 import com.zoonk.android.feature.account.VisitorWelcome
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.left
-import com.zoonk.android.feature.onboarding.questionsLeft
-import com.zoonk.android.feature.onboarding.questionsLeftCount
 import com.zoonk.android.feature.onboarding.setup.RevealFrame
 import com.zoonk.android.feature.onboarding.setup.RevealViewModel
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
+import com.zoonk.android.feature.onboarding.setup.refreshed
+import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
@@ -69,6 +73,15 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.SetupStrip
+import com.zoonk.android.feature.wait.SetupWait
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberEntryTries
+import com.zoonk.android.feature.wait.rememberFirstLessonTries
+import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -83,7 +96,6 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -98,7 +110,6 @@ import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -117,6 +128,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearnerSummaryPlaces
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
+import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
 
@@ -147,35 +159,37 @@ fun TodayScreen(
         if (same && app.goalSwitch.pending.value == null) navigator.open(tapped.route)
     }
 
-    TabRootScaffold { padding ->
-        when (shownAccess) {
-            LearnerAccess.Visitor -> {
-                TrackShown(AnalyticsEvent.HomeViewed)
-                VisitorWelcome(
-                    goal = welcomeWords,
-                    navigator = navigator,
-                    contentPadding = padding,
-                    isSending = welcome.isSending,
-                    error = welcome.error,
-                    onSend = { words -> welcome.send(words, language) },
-                    onPasteMaterial = { welcome.pasteToStart(it, welcomeWords.text.toString()) },
-                )
-            }
+    CompositionLocalProvider(LocalTryLessons provides rememberEntryTries(app, navigator::open)) {
+        TabRootScaffold { padding ->
+            when (shownAccess) {
+                LearnerAccess.Visitor -> {
+                    TrackShown(AnalyticsEvent.HomeViewed)
+                    VisitorWelcome(
+                        goal = welcomeWords,
+                        navigator = navigator,
+                        contentPadding = padding,
+                        isSending = welcome.isSending,
+                        error = welcome.error,
+                        onSend = { words -> welcome.send(words, language) },
+                        onPasteMaterial = { welcome.pasteToStart(it, welcomeWords.text.toString()) },
+                    )
+                }
 
-            LearnerAccess.SessionEnded -> {
-                SignInGate(ended = true, navigator, padding)
-            }
+                LearnerAccess.SessionEnded -> {
+                    SignInGate(ended = true, navigator, padding)
+                }
 
-            LearnerAccess.Unavailable -> {
-                AccountUnavailable(app, Modifier.padding(padding))
-            }
+                LearnerAccess.Unavailable -> {
+                    AccountUnavailable(app, Modifier.padding(padding))
+                }
 
-            LearnerAccess.Restoring -> {
-                TodayPlaceholder(padding)
-            }
+                LearnerAccess.Restoring -> {
+                    TodayPlaceholder(padding)
+                }
 
-            LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
-                TodayRead(app, navigator, viewModel, reveal, padding)
+                LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
+                    TodayRead(app, navigator, viewModel, reveal, padding)
+                }
             }
         }
     }
@@ -367,17 +381,8 @@ internal fun FirstGoalPage(
     val history = places?.takeIf { it.lessons || it.readyMistakes > 0 }
     // A guest's material needs an account: their paperclip says so under the box, as main's does.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
-    PageWithSupportingPane(
-        atFoldOnly = true,
-        supportingPane = {
-            GoalExamples(
-                examples = rememberGoalExamples(),
-                onPick = onSend,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
-            )
-        },
-        modifier = Modifier.padding(padding),
-    ) { examplesBeside ->
+    // The lessons to try sit under the box at every width: beside it, Today had an empty column.
+    Box(Modifier.padding(padding)) {
         TodayPage(PaddingValues()) {
             TodayPageHeader(stringResource(R.string.today_title))
             if (explanation != null) ExplanationContinue(explanation, navigate)
@@ -423,7 +428,7 @@ internal fun FirstGoalPage(
                 onOpenPlan = { navigate(AppRoute.Plan()) },
                 onSubscribe = { navigate(AppRoute.Subscription) },
             )
-            if (!examplesBeside) GoalExamples(examples = rememberGoalExamples(), onPick = onSend)
+            LocalTryLessons.current?.let { SampleLessons(it.lessons, it.play, enabled = !isSending) }
         }
     }
 }
@@ -605,14 +610,22 @@ private fun Preparing(
     val onboarding = setup.value
     val left = onboarding?.left()
 
+    val goalId = read.goalId.toString()
+    val preparing: @Composable () -> Unit = { onboarding?.let { TodayPreparing(app, navigator, it, padding) } }
     if (onboarding != null && left != null) {
-        val setupLeft = @Composable {
-            SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
-        }
         if (left == OnboardingLeft.Reveal) {
-            TodayPlanReveal(app, navigator, reveal, onboarding.goal, buddy, frame = todayRevealFrame(padding), fallback = setupLeft)
+            TodayPlanReveal(
+                app,
+                navigator,
+                reveal,
+                onboarding.goal,
+                buddy,
+                frame = todayRevealFrame(padding),
+                fallback = preparing,
+                onTailor = { navigator.open(AppRoute.GoalSetup(goalId, tailor = true)) }.takeIf { onboarding.canTailor },
+            )
         } else {
-            setupLeft()
+            SetupLeft(left, buddy, padding) { navigator.open(AppRoute.GoalSetup(goalId)) }
         }
         return
     }
@@ -627,11 +640,56 @@ private fun Preparing(
         return
     }
 
-    val poll = pollWhile(active = setup.value?.questionsLeft == false, read = app.today.today, context = read.goalId)
+    val poll = pollWhile(active = onboarding != null, read = app.today.today, context = read.goalId)
 
-    TodayPage(padding) {
+    if (poll.stalled || onboarding == null) {
+        TodayPage(padding) {
+            TodayPageHeader(stringResource(R.string.today_title))
+            if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
+        }
+    } else {
+        preparing()
+    }
+}
+
+/**
+ * Main's `TodayPreparing`: before the plan, lesson 1 by name with "Start lesson 1" once it's ready, or its strip with the
+ * lessons to try. Today never sends the learner back to the setup's questions.
+ */
+@Composable
+private fun TodayPreparing(
+    app: AppContainer,
+    navigator: AppNavigator,
+    onboarding: PathOnboarding,
+    padding: PaddingValues,
+) {
+    val goalId = onboarding.goal.id.toString()
+    val resource = app.onboarding.onboardings[goalId]
+    val first = null.withRead(onboarding.firstLesson, onboarding.generationId)
+    rememberPoll(active = first?.ready != true) { resource.refreshed() }
+    val wait = setupWait(first, planReady = false, readingNotice = false, stop = null, tailor = false)
+    val opened = rememberSaveable(goalId) { wait.key }
+    val ready = wait as? SetupWait.LessonReady
+    val guard = rememberPressGuard(wait.key, arrives = true)
+    val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
+    val lessons = rememberFirstLessonTries(app, goalId, first?.id, navigator::open)
+    TodayPage(
+        padding,
+        bottomBar =
+            ready?.let { shown ->
+                {
+                    TaskActions { main ->
+                        Button(onClick = guard.guarded { start(shown.lesson.id) }, modifier = main.pressGuard(guard)) {
+                            Text(stringResource(R.string.onboarding_start_lesson_one))
+                        }
+                    }
+                }
+            },
+    ) {
         TodayPageHeader(stringResource(R.string.today_title))
-        if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
+        ActivityAnnouncement(if (ready != null && opened != wait.key) stringResource(R.string.wait_lesson_one_ready) else "")
+        SetupStrip(wait, onboarding.goal.kind, GenerationRun(), arrives = opened != wait.key, onStartLesson = start)
+        if (ready == null) lessons?.let { SampleLessons(it.lessons, it.play) }
     }
 }
 
@@ -674,7 +732,6 @@ internal fun TodayPlanWait(goalTitle: String) {
 @Composable
 internal fun SetupLeft(
     left: OnboardingLeft,
-    questions: Int,
     buddy: BuddyLook,
     padding: PaddingValues,
     onContinue: () -> Unit,
@@ -704,20 +761,12 @@ internal fun SetupLeft(
                 when (left) {
                     OnboardingLeft.Test -> R.string.placementtest_resume
                     OnboardingLeft.Result -> R.string.placementtest_result_ready
-                    OnboardingLeft.Questions -> R.string.today_almost_there
                     OnboardingLeft.Reveal -> R.string.today_plan_ready_title
                 },
             ),
             buddy = buddy,
             expression = if (reveal) BuddyExpression.Cheer else null,
         )
-        if (left == OnboardingLeft.Questions) {
-            Text(
-                pluralStringResource(R.plurals.today_questions_left, questions, questions),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data.withTabularFigures(),
-            )
-        }
     }
 }
 

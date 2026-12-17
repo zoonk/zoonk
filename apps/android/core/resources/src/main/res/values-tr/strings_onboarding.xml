@@ -73,9 +73,7 @@
   "onboarding_guest_gate_description": "4282982b118ead8b7f1362f97d503ad3a5a8e6ac7717a48c8cb00ede780b01cc",
   "onboarding_guest_gate_title": "58f031370dda9b531a7a2967f487a1882b8f7dfde211122a5a83226ff068adfa",
   "onboarding_how_it_works": "3888870e7ebbe9f12f95a68f311dc6cd6d345df93c17c0e656814d502f4b9ad7",
-  "onboarding_how_it_works_answer": "129fa680edee5f1d266b468f2aa333a0dbfb67cbf6bc395881d522a5b8a9a054",
   "onboarding_how_it_works_current": "5ccaef7db5c33725a0c09a1e89db741390be812400af7821935592db981d28e2",
-  "onboarding_how_it_works_plan": "ad1286200cad412f23014d7c03424ca75d1fa5d3fd9bf60d3166785a29074b2b",
   "onboarding_how_it_works_say": "22e2f3d9427f2e91566ff1bb8e53f6342ac0a8faf77c710fd9efc7fcc0aac3c4",
   "onboarding_instrument_description": "a8ffb3f4ec532c900544186b45b37f80cf84a78c383a08717ebb7dadb872604a",
   "onboarding_instrument_title": "564cc7d6e64e064d6cadc5a0c87d2ae739902dcfe3d1ef6ab7be4fb0b6614938",
@@ -310,8 +308,6 @@
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">Nasıl işliyor</string>
     <string name="onboarding_how_it_works_say">Neyi başarmak istediğini söyle</string>
-    <string name="onboarding_how_it_works_answer">Birkaç soruyu cevapla</string>
-    <string name="onboarding_how_it_works_plan">Planını ve ilk dersini al</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">bulunduğun adım</string>
     <string name="onboarding_start_free">Ücretsiz başla, hesap gerekmez.</string>

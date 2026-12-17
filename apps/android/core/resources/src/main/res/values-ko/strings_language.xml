@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "a2891563e98b439050d9c4ed7d301a4d2285a8a2be7da4a25fa48b2ff9e75db3",
-  "language_alphabet_first_lesson": "8b83f1797b8f368923f78da1e84095c6ff47d49a3a56f2babefeb4208608f7d7",
   "language_alphabet_skip": "703a90b50d231a4100648e4d1c535bf86a55bb0460e6cdc27cb81d9212cd2401",
   "language_alphabet_skip_failed": "d22c5416e0622622da1a1c1b8b7c2a48561a64676b4d8ee15acc16bbeaf89353",
   "language_can_already": "b2031a458c18ce6691f0e3ef73c196bc838f2444fb907a1b1716ff1656b3628f",
@@ -97,8 +96,6 @@
     <plurals name="language_say_again">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <string name="language_alphabet_first_lesson">첫 레슨</string>
     <string name="language_alphabet_anytime">언제든 연습하기</string>
     <string name="language_alphabet_skip">이미 읽을 수 있어요</string>
     <string name="language_alphabet_skip_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
@@ -106,4 +103,6 @@
     <string name="language_say_them">소리 내어 말하기</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">문자 체계</string>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
 </resources>

@@ -134,16 +134,10 @@ class TodayRestScreenshots {
                 learnGoalOf(),
                 BuddyLook(),
                 frame = todayRevealFrame(PaddingValues()),
-                fallback = { SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {} },
+                fallback = { SetupLeft(OnboardingLeft.Reveal, BuddyLook(), PaddingValues()) {} },
             )
         }
     }
-
-    @Test
-    fun questionsLeft() =
-        render("today-questions-left-phone") {
-            SetupLeft(OnboardingLeft.Questions, questions = 1, BuddyLook(), PaddingValues()) {}
-        }
 
     @Test
     fun building() =

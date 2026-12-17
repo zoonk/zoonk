@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,13 +34,15 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 
 /**
@@ -60,23 +63,15 @@ fun VisitorWelcome(
 ) {
     // Material needs an account: the paperclip says so under the box, as main's does for a visitor.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
-    PageWithSupportingPane(
-        atFoldOnly = true,
-        supportingPane = {
-            GoalExamples(
-                examples = rememberGoalExamples(),
-                onPick = onSend,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
-            )
-        },
-        modifier =
-            modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-                .consumeWindowInsets(contentPadding)
-                .imePadding(),
-    ) { examplesBeside ->
-        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+    // The lessons to try sit under the box at every width, as main's home has them.
+    BeforeFold(
+        modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .consumeWindowInsets(contentPadding)
+            .imePadding(),
+    ) { beforeFold ->
+        Box(beforeFold.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(
                 modifier =
                     Modifier
@@ -111,7 +106,7 @@ fun VisitorWelcome(
                     onSubscribe = { navigator.open(AppRoute.Subscription) },
                 )
 
-                if (!examplesBeside) GoalExamples(examples = rememberGoalExamples(), onPick = onSend)
+                LocalTryLessons.current?.let { SampleLessons(it.lessons, it.play, enabled = !isSending) }
 
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { navigator.open(AppRoute.Terms) }, edge = ButtonEdge.Start) {

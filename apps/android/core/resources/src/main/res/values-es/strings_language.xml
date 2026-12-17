@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "d46d89657506526a2b4d555073ac67c5fb6f7c4eedd4d4440e8355b9048c39a2",
-  "language_alphabet_first_lesson": "df7755721bb3311184cf423e2fe25b165d5c05c9dd9575636ecde47bccf017a4",
   "language_alphabet_skip": "5cd1e3ed6365925081af35e70505fb5067e1d2a962428a48bfcc78493da46137",
   "language_alphabet_skip_failed": "22fba81851f615e54f5aed187cff3ffd0b936cfdbbb71b63930ed285fe7afd01",
   "language_can_already": "c705aca54cf150b08186d4cc5f063d358d525c7e3e9d7f931416c43d367ca78e",
@@ -99,8 +98,6 @@
         <item quantity="many">Volver a decir %d palabras</item>
         <item quantity="other">Volver a decir %d palabras</item>
     </plurals>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <string name="language_alphabet_first_lesson">Tu primera lección</string>
     <string name="language_alphabet_anytime">Practica cuando quieras</string>
     <string name="language_alphabet_skip">Ya sé leerlo</string>
     <string name="language_alphabet_skip_failed">No se guardó. Inténtalo de nuevo.</string>
@@ -108,4 +105,6 @@
     <string name="language_say_them">Decirlas</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabeto</string>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
 </resources>

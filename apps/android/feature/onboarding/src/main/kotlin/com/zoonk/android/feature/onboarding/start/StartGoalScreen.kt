@@ -75,7 +75,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -967,8 +966,8 @@ private fun HowItWorks(freeNote: Boolean) {
     val steps =
         listOf(
             R.string.onboarding_how_it_works_say,
-            R.string.onboarding_how_it_works_answer,
-            R.string.onboarding_how_it_works_plan,
+            R.string.onboarding_how_it_works_play,
+            R.string.onboarding_how_it_works_follow,
         )
     val current = stringResource(R.string.onboarding_how_it_works_current)
     Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

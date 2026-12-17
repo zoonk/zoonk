@@ -138,16 +138,18 @@ internal fun CourseStartScreen(
     val state by resource.collectShown()
     val caps by allowance.collectShown()
     val scope = rememberCoroutineScope()
-    val openGoal = { goalId: String, inSetup: Boolean ->
+    val openGoal = { goalId: String, inSetup: Boolean, lessonId: String? ->
         navigator.closeSection()
         if (inSetup) navigator.open(AppRoute.GoalSetup(goalId)) else navigator.showRoot(AppTab.Today)
+        // A written lesson 1 opens at once, over its goal's wait.
+        if (lessonId != null) navigator.open(AppRoute.Lesson(lessonId))
     }
     val started = vm.started
     // A start that just made the goal leads there itself, though the summary may name it first.
     if (started != null) {
-        LaunchedEffect(started) { openGoal(started.goalId, started.inSetup) }
+        LaunchedEffect(started) { openGoal(started.goalId, started.inSetup, started.readyLessonId) }
     } else if (existingGoalId != null && !vm.isStarting) {
-        LaunchedEffect(existingGoalId) { openGoal(existingGoalId, !existingGoalActive || store.inSetup(existingGoalId)) }
+        LaunchedEffect(existingGoalId) { openGoal(existingGoalId, !existingGoalActive || store.inSetup(existingGoalId), null) }
     }
 
     PageScaffold(

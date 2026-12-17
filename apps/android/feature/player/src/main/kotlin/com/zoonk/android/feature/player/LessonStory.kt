@@ -24,6 +24,11 @@ import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.feature.story.storyNext
+import com.zoonk.android.feature.wait.SetupWait
+import com.zoonk.android.feature.wait.WaitingGoal
+import com.zoonk.android.feature.wait.WaitingGoalLesson
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DoneMark
@@ -52,6 +57,7 @@ internal fun LessonStory(
     viewModel: LessonPlayerViewModel,
     exits: LessonPlayerExits,
     unsaved: @Composable RowScope.() -> Unit,
+    waiting: WaitingGoal? = null,
 ) {
     val segments = state.screen().segments
     val correct = segments.count { it == TaskSegment.Right }
@@ -82,9 +88,9 @@ internal fun LessonStory(
             fallbackEnding =
                 offer?.let { draw ->
                     @Composable { story ->
-                        LessonEnd(story, lesson, ending, null, draw, exits, unsaved) { main ->
+                        LessonEnd(story, lesson, ending, null, draw, exits, unsaved, mainAction = { main ->
                             Button(onClick = goOn, modifier = main) { Text(stringResource(R.string.steps_continue)) }
-                        }
+                        })
                     }
                 },
             onDone = goOn,
@@ -104,7 +110,7 @@ internal fun LessonStory(
         headerActions = unsaved,
         ending =
             if (hasEnd) {
-                { story -> LessonEnd(story, lesson, ending, reveal, offer, exits, unsaved) }
+                { story -> LessonEnd(story, lesson, ending, reveal, offer, exits, unsaved, waiting = waiting) }
             } else {
                 null
             },
@@ -122,8 +128,13 @@ private fun LessonEnd(
     exits: LessonPlayerExits,
     unsaved: @Composable RowScope.() -> Unit,
     mainAction: (@Composable (Modifier) -> Unit)? = null,
+    waiting: WaitingGoal? = null,
 ) {
-    val guestActions = ending.guest && reveal == null && mainAction == null
+    // Tried in a goal's wait, it ends on that goal's lesson 1, never on the other course it's from.
+    val goal = waiting.takeIf { ending.guest && reveal == null && mainAction == null }
+    val guestActions = ending.guest && reveal == null && mainAction == null && goal == null
+    val readyLesson = (goal?.wait as? SetupWait.LessonReady)?.lesson
+    val guard = rememberPressGuard(readyLesson?.id, arrives = true)
     val back = story.back
     TaskScaffold(
         onClose = story.onClose,
@@ -143,9 +154,25 @@ private fun LessonEnd(
                             }
                         }
 
+                        goal != null -> {
+                            // Lesson 1 ready: Start opens it in this lesson's place, so Back returns to its wait.
+                            Button(
+                                onClick = guard.guarded { readyLesson?.let { exits.replace(AppRoute.Lesson(it.id)) } ?: exits.close() },
+                                modifier = main.pressGuard(guard),
+                            ) {
+                                Text(stringResource(if (readyLesson != null) R.string.wait_start else R.string.steps_continue))
+                            }
+                        }
+
                         guestActions -> {
-                            OutlinedButton(onClick = { exits.replace(AppRoute.Login) }) {
-                                Text(stringResource(R.string.player_create_account_to_save))
+                            if (ending.tried) {
+                                OutlinedButton(onClick = { exits.replace(AppRoute.StartGoal()) }) {
+                                    Text(stringResource(R.string.player_learn_something_else))
+                                }
+                            } else {
+                                OutlinedButton(onClick = { exits.replace(AppRoute.Login) }) {
+                                    Text(stringResource(R.string.player_create_account_to_save))
+                                }
                             }
                             Button(onClick = { exits.replace(guestPlan(lesson, ending)) }, modifier = main) {
                                 Text(stringResource(R.string.player_build_my_plan))
@@ -170,7 +197,9 @@ private fun LessonEnd(
         ) {
             reveal?.let { PlanReveal(it) }
             offer?.invoke()
-            if (reveal == null && ending.guest) {
+            if (goal != null) {
+                WaitingGoalLesson(goal)
+            } else if (reveal == null && ending.guest) {
                 if (ending.fit != null) {
                     WhereItFits(ending.fit)
                 } else {

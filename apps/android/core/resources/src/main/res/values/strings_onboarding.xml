@@ -6,8 +6,8 @@
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">How it works</string>
     <string name="onboarding_how_it_works_say">Say what you want to achieve</string>
-    <string name="onboarding_how_it_works_answer">Answer a few questions</string>
-    <string name="onboarding_how_it_works_plan">Get your plan and your first lesson</string>
+    <string name="onboarding_how_it_works_play">Play your first lesson</string>
+    <string name="onboarding_how_it_works_follow">Follow your plan, a few lessons at a time</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">current step</string>
     <string name="onboarding_start_free">Start free, no account needed.</string>

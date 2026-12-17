@@ -102,6 +102,7 @@ import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.zoonk.android.feature.wait.rememberWaitingGoal
 
 /** `/learn/{lessonId}`: the lesson's screens, its outline while it waits to be written, or a visitor's way in. */
 @Composable
@@ -209,6 +210,7 @@ internal fun PlayingLesson(
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
                 triedForGoalId = route.tried?.goalId,
+                tried = route.tried != null,
                 tapped = navigator.takeLessonTap(route),
                 openStop =
                     route.stop?.let {
@@ -220,8 +222,9 @@ internal fun PlayingLesson(
                 sessions = app.sessions,
                 choices = app.todayChoices,
                 drafts = app.drafts,
+                // A lesson to try ends saying where it fits, for anyone.
                 endsAsGuest = {
-                    route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true
+                    route.tried != null || route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true
                 },
                 activeGoalId = {
                     app.learnerSummary.summary.state.value.value
@@ -321,6 +324,7 @@ internal fun PlayingLesson(
             exits,
             navigator,
             endSlot,
+            waitingGoal = route.tried?.goalId?.let { rememberWaitingGoal(app, it) },
             buddy = summary.value?.buddy,
             freeLessons = { freeLessons(app) },
             onReportSaveFailure = saveReport::open,

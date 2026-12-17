@@ -166,24 +166,13 @@ private const val MAX_UPLOAD_BYTES = 20L * 1024 * 1024
 
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
-/** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
-val PathOnboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
+/** What a goal still owes before Today shows its day (main's `readOnboardingLeft`); its questions never hold it. */
+enum class OnboardingLeft { Reveal, Test, Result }
 
-/** How many questions are left before the plan, the learner's profile questions aside. */
-val PathOnboarding.questionsLeftCount: Int get() = steps.count { it != PathOnboardingStep.PLAN && it.profileQuestion == null }
-
-/** What a goal still owes before Today shows its day (main's `readOnboardingLeft`). */
-enum class OnboardingLeft { Questions, Reveal, Test, Result }
-
-/** Its questions first: a test half done can leave a plan already made, which isn't shown until they're answered. */
 fun PathOnboarding.left(): OnboardingLeft? =
     when {
         steps.firstOrNull() == PathOnboardingStep.PLACEMENT && placement?.mode == OnboardingPlacement.Mode.RESUME -> {
             if (placement?.resultReady == true) OnboardingLeft.Result else OnboardingLeft.Test
-        }
-
-        questionsLeft -> {
-            OnboardingLeft.Questions
         }
 
         planReadiness.ready && !planRevealed -> {
@@ -414,10 +403,23 @@ class OnboardingStore(
                 api.startCourse(it, courseId, body).id.toString()
             }
         return when (started) {
-            is WriteOutcome.Done -> WriteOutcome.Done(CourseStarted(started.value, inSetup(started.value)))
-            is WriteOutcome.Refused -> started
-            WriteOutcome.Failed -> WriteOutcome.Failed
-            WriteOutcome.Obsolete -> WriteOutcome.Obsolete
+            is WriteOutcome.Done -> {
+                val setup = setupOf(started.value)
+                val ready = setup?.firstLesson?.takeIf { it.status == OnboardingFirstLesson.Status.READY }
+                WriteOutcome.Done(CourseStarted(started.value, setup.inSetup(), ready?.id?.toString()))
+            }
+
+            is WriteOutcome.Refused -> {
+                started
+            }
+
+            WriteOutcome.Failed -> {
+                WriteOutcome.Failed
+            }
+
+            WriteOutcome.Obsolete -> {
+                WriteOutcome.Obsolete
+            }
         }
     }
 
@@ -439,7 +441,7 @@ class OnboardingStore(
         }
     }
 
-    /** Whether a goal's setup still asks something; an unread setup counts as asking. */
+    /** Whether a goal's setup isn't over (its plan not shown yet); an unread setup counts as not over. */
     suspend fun inSetup(goalId: String) = setupOf(goalId).inSetup()
 
     private suspend fun setupOf(goalId: String): PathOnboarding? {
@@ -448,7 +450,7 @@ class OnboardingStore(
         return (setup.state.value as? LoadState.Loaded)?.value
     }
 
-    private fun PathOnboarding?.inSetup() = this?.questionsLeft != false
+    private fun PathOnboarding?.inSetup() = this?.planRevealed != true
 
     /** A shared plan as its link shows it: its subject and phases, never its owner or their progress. */
     val planLinks =
@@ -933,6 +935,8 @@ private inline fun <reified T> JsonElement.decode(): T? =
 data class CourseStarted(
     val goalId: String,
     val inSetup: Boolean,
+    /** The new goal's lesson 1 when it's written: it opens at once. */
+    val readyLessonId: String? = null,
 )
 
 /** A quick test sends `level: null`, which differs from leaving the level for the setup to ask. */

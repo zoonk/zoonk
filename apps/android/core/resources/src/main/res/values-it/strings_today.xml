@@ -9,7 +9,6 @@
   "study_block_skip_review": "fe4756f17d152aa3efe93a6c146aef940c4168b94b5b6dbaeca8422bc1fb8a37",
   "study_block_skip_test": "1e1ca8078d7336d3ad66f0f8ffd2e4eee72e7ec103e66c64ac842026b0f27ffa",
   "study_block_skip_writing": "bdf9ec98d835f9fb89525304522e8fcda062442e2cffd492341c7903b99733a7",
-  "today_almost_there": "55a197649030fcca4a5034621dd4a7a0ab85c056deffbf1fe5f25abd18946b54",
   "today_building_plan_detail": "b70b650a6e20fde64152284153b9ee41f74091671daa2489da4f926f7418f865",
   "today_building_plan_goal": "9430e4a9f9fd21013b7160da654e0553c491d019912b703f037dde45058ab9eb",
   "today_continue_draft": "16e66880adb5f8fc63f78c51c9db0770e4e1fdbe7961a87d37c0dac29af07ee8",
@@ -37,7 +36,6 @@
   "today_plan_ready_title": "dae1ab831a6762031612b5f745d051a8760745d0f0b81055963684dcedc54bf9",
   "today_plan_use_my_date": "6e801834943c1fd26b24c61ebf4e3a04eae965d7792a4160913c413693e8867b",
   "today_practice_anytime": "c718b383b972ea95a0c1a2b88223fc0f5ec9173ca5abdba28673a8134684be71",
-  "today_questions_left": "96dbe1895cba36f2858f690e3f74c88d186787fb181c096b4b206a4a69cdbf8a",
   "today_quick_explanation": "9bf6229f9c9addb513a056991abf4db24c72a9ea256976638d135423002552d4",
   "today_resume": "df7f5f0f92ed913b449eb85c6880f3d62421b6ec39392b250e9ab750e81ac252",
   "today_save_failed": "8d5ee385cd26c7dc579a3d05d954bcacfb1ec660a657814c8375d0ed90f90a37",
@@ -158,16 +156,8 @@
     <string name="today_weekly_summary">Riepilogo settimanale</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">In pausa</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">Ci sei quasi</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Il tuo piano è pronto</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="one">%1$d domanda rimasta</item>
-        <item quantity="many">%1$d domande rimaste</item>
-        <item quantity="other">%1$d domande rimaste</item>
-    </plurals>
     <string name="today_view_test">Vedi la simulazione</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->

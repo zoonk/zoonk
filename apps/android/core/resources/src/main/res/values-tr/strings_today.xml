@@ -9,7 +9,6 @@
   "study_block_skip_review": "7bd75876ad89d84cc36b237e314b0d8892cb023e1f45efaec467d18b4abb52d4",
   "study_block_skip_test": "11fa5f51c48dd1544733f1d5e55b051fbd665788269571ff37ff1c9dd32f7d01",
   "study_block_skip_writing": "bcc84ffbccf06733318263cf1ca9765bb13174ec340e9f0355f559daf75708b6",
-  "today_almost_there": "fe0487280458a36694bb11c87d13e3c85299d42ae2abd90c5174b65a887c198b",
   "today_building_plan_detail": "7b126508640f6ed0d4ed84b6c76922e255dfd88b3a377d958f4aa7a97d846b85",
   "today_building_plan_goal": "2d40df567720f45a951a4b06e1292cfc3190ee3cc05ad2c9f7a19a5e212a728f",
   "today_continue_draft": "28f31bd2ff8a596dd62d2018a5a5e160a21d9669b2339e7cf71bb73497ce0f28",
@@ -37,7 +36,6 @@
   "today_plan_ready_title": "cf727812a1492986aa68d1f58bcf6c5ecffeaad47e741562fa040b28f6e06cd2",
   "today_plan_use_my_date": "777491870bfaa69e8786329ec9e3a8c3e21af78560b936465d86c7e43916e41c",
   "today_practice_anytime": "79555aa81ae741b8126c31b114e290693a4491ec51f59ca341efdfa76e91b63c",
-  "today_questions_left": "1229fe5ec7f36a4dbb311161938fafb1f68bd6506c0c533c22b1d9c192beb133",
   "today_quick_explanation": "5c18dbfe8f8e02910d8dcd4b65b9e89df64fd08f1dcda26aeeb68d4ea4a8d8bb",
   "today_resume": "e6ad0adc1fac0f358706f7d82cb9857a32c0f90d0ca2e53d17d14a8225eca706",
   "today_save_failed": "093d5cdce2a01087ff776ef306536c699a7a704cbab0e395b534c25e97ae0c62",
@@ -155,15 +153,8 @@
     <string name="today_weekly_summary">Haftalık özet</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Duraklatıldı</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">Az kaldı</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Planın hazır</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="one">%1$d soru kaldı</item>
-        <item quantity="other">%1$d soru kaldı</item>
-    </plurals>
     <string name="today_view_test">Deneme sınavını gör</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->

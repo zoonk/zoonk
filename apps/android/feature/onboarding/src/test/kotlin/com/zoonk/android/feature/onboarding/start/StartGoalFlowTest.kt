@@ -588,7 +588,6 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText(appString(R.string.goal_box_example_topic)).assertDoesNotExist()
         rule.onNodeWithText("BIO 110 — Introductory Biology").performClick()
         rule.onNodeWithText(appString(R.string.onboarding_remove_text)).assertExists()
         rule.onNodeWithText(appString(R.string.onboarding_put_back_text)).assertDoesNotExist()

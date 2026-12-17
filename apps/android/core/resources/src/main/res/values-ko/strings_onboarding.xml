@@ -73,9 +73,7 @@
   "onboarding_guest_gate_description": "3afe2e7693a14358b5610639fefdcb8a63c7ac0ed5864f6eba399ca6aff54551",
   "onboarding_guest_gate_title": "68f6b17fb822074b587448aefca1bcb6fca60cf2baa3999a9697d710e845e4b5",
   "onboarding_how_it_works": "bde6522b5581b626d34b91549fd5ed2de29ac44c8d51c0de82fe55a7e88506d0",
-  "onboarding_how_it_works_answer": "e3bb715dc0a7f82c90c873cf051e51c3334ad511992f3a770d80c7c4b3a32d65",
   "onboarding_how_it_works_current": "47c4f64638c2fdfbeb46a594bfc658a6390b2be31b808760dfbe99482a58f61a",
-  "onboarding_how_it_works_plan": "a51c628470207715829aef41325d6e7213410d2a298a1c9484d99b70af622126",
   "onboarding_how_it_works_say": "44f27afa36c90dd5c0ed974181750363bf2e925a81e6cac407c7ead376c4d0c2",
   "onboarding_instrument_description": "ac3f0293b7e89532c130360e8abe8c71b9608637df7ffdfc66bf8bdd46b3279e",
   "onboarding_instrument_title": "e423e57fbddbca94184aea6e8a6ece5c28d2e9a311917463ee30700ced83be23",
@@ -310,8 +308,6 @@
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">이용 방법</string>
     <string name="onboarding_how_it_works_say">이루고 싶은 목표 알려 주기</string>
-    <string name="onboarding_how_it_works_answer">몇 가지 질문에 답하세요</string>
-    <string name="onboarding_how_it_works_plan">계획과 첫 레슨 받기</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">현재 단계</string>
     <string name="onboarding_start_free">계정 없이 무료로 시작해 보세요.</string>

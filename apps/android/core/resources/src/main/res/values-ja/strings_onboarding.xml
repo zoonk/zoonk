@@ -73,9 +73,7 @@
   "onboarding_guest_gate_description": "99101ea5f2c85b6d70b7bb97fa7997eb47b44d452c0200d2f6355bb0e06934f3",
   "onboarding_guest_gate_title": "fd08648a5c6ca8a3431a60251c3b1a4ee5a175d423c609eaa38577f0fea0890c",
   "onboarding_how_it_works": "f429845f5e301c41b0607e24777afa024bdcd6a16b9dafb6030c181a037c9117",
-  "onboarding_how_it_works_answer": "44e623f4f21c442bd73a3d75fd784bc90078df126e8217183dfc614173f4be30",
   "onboarding_how_it_works_current": "54bb9f9ee796cff8596877c20c4b7fa25199257d69400e7d1770efe0a7e3038a",
-  "onboarding_how_it_works_plan": "ef410c673ddba1cd0e49c3216f2855c77f0e399b1e3b5eb6d9ffb127a6a968fa",
   "onboarding_how_it_works_say": "cb7f1d1e30091755fb8983f516bd169f63e42cbe833b49eed85142464c79b921",
   "onboarding_instrument_description": "c816bbad4886adbf21b7c104e554d22bfe3d51b4290e0b0106d68708692bd097",
   "onboarding_instrument_title": "3d81512425d0c8f585974b7f0beacd8fa5cc85745a8062af579a9c7b2c8760a8",
@@ -310,8 +308,6 @@
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">利用の流れ</string>
     <string name="onboarding_how_it_works_say">達成したいことを入力する</string>
-    <string name="onboarding_how_it_works_answer">いくつかの質問に答える</string>
-    <string name="onboarding_how_it_works_plan">学習計画と最初のレッスンを受け取る</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">現在のステップ</string>
     <string name="onboarding_start_free">アカウントなしで、無料で始められます。</string>

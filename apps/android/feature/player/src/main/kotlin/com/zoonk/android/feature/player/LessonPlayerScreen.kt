@@ -150,6 +150,7 @@ import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.feature.tutor.thread
+import com.zoonk.android.feature.wait.WaitingGoalRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -228,6 +229,8 @@ fun LessonPlayer(
     exits: LessonPlayerExits,
     navigator: AppNavigator,
     endSlot: LessonEndSlot? = null,
+    /** The learner's goal this lesson was tried from, whose lesson 1 its end offers. */
+    waitingGoal: WaitingGoalRead? = null,
     buddy: LearnerSummaryBuddy? = null,
     freeLessons: FreeLessons? = null,
     tutor: LessonTutor? = null,
@@ -395,7 +398,7 @@ fun LessonPlayer(
         if (ownEnd ==
             null
         ) {
-            LessonStory(lesson, told, result, ending, viewModel, exits, unsaved)
+            LessonStory(lesson, told, result, ending, viewModel, exits, unsaved, (waitingGoal as? WaitingGoalRead.Shown)?.goal)
         } else {
             OwnEndStory(lesson, told, result, ownEnd, exits)
         }

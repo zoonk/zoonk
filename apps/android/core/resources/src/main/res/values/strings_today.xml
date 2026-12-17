@@ -92,15 +92,8 @@
     <string name="today_weekly_summary">Weekly summary</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Paused</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">Almost there</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Your plan is ready</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="one">%1$d question left</item>
-        <item quantity="other">%1$d questions left</item>
-    </plurals>
     <string name="today_view_test">View test</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <string name="today_profile_for_lessons">For your lessons</string>

@@ -9,7 +9,6 @@
   "study_block_skip_review": "6d7a962a50cb68ae0a67a151b2a722c407ad05657f1c88652b9094eb82f764ab",
   "study_block_skip_test": "ba86dea4bc9430347c8365c16c25815d433a6a545d971a2a1c737b2598b922b6",
   "study_block_skip_writing": "1a2a0d6a748b9eb004f5a841d3db46e00c5975bf97bfe775521750190cba1da5",
-  "today_almost_there": "7b76ba95e4ecf9ce3578ba23aaa1e2eb65c8650527a1c9a64dc94dc1c563118d",
   "today_building_plan_detail": "d23d57ac51c2bada2addaa44187c059339bbd80ce015da2a98f05e1bb840fc2e",
   "today_building_plan_goal": "f466b3679c5ad5a164dcd23fb273c9639fd53ddb3926317f85271e10c7238260",
   "today_continue_draft": "3f13748f6ce2849e5082d5509921d23cae8d8eec772f0f2b1b841616888b1c44",
@@ -37,7 +36,6 @@
   "today_plan_ready_title": "90a649008898dc4bcf7d507966f9c13b9f9305a7ac85a381b7a493f585b494b4",
   "today_plan_use_my_date": "65d950cf8f2b3189278275b9fe3b26fc40020b98403079c2be98437b60dd6c8e",
   "today_practice_anytime": "6598fd15846747828788e5dc2dfa4791e2601e17c27492370326071e9ad22776",
-  "today_questions_left": "d90b09bd8c8b5fb0e2b6750c39e72744b45de0e58cfd5318457fd854a4a84780",
   "today_quick_explanation": "939dea790c1dd9ade990c77927c9c77d23daf77c6fddcbb6cc1fc185bcaa3f5b",
   "today_resume": "95e76e8b143182dc464fd7d764725585a3521836972295dee0503cb404ccaa5b",
   "today_save_failed": "f63002f84fcf97d8dfedfbe43b1e9af15f839c97d8b29d0e0f27b5948b67ba77",
@@ -158,16 +156,8 @@
     <string name="today_weekly_summary">Bilan de la semaine</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">En pause</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">On y est presque</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Ton plan est prêt</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="one">Encore %1$d question</item>
-        <item quantity="many">Encore %1$d questions</item>
-        <item quantity="other">Encore %1$d questions</item>
-    </plurals>
     <string name="today_view_test">Voir le test</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->

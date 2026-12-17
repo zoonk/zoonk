@@ -133,3 +133,13 @@ fun rememberFirstLessonTries(
         play = { open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
     )
 }
+
+/** The lessons to try under a goal box: a row plays its lesson with no goal and no account, and its end says where it fits. */
+@Composable
+fun rememberEntryTries(
+    app: AppContainer,
+    open: (AppRoute) -> Unit,
+): TryLessons =
+    TryLessons(rememberSampleLessons(app.sampleLessons), play = {
+        open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried()))
+    })
