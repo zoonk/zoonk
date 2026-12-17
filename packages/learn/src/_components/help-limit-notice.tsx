@@ -275,7 +275,7 @@ export function useLessonLimitWords(limit: LessonLimit): LimitWords {
 
   const words = useCapWords(limit, {
     day: t("No more new lessons today"),
-    guest: t("No more lessons without an account"),
+    guest: t("Keep going with a free account"),
     label: labels.newLessons,
     rolling: t("You’ve used your free lessons"),
     rollingLabel: labels.freeLessons,

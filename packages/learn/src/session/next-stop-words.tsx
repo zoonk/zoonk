@@ -1,7 +1,11 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { type LessonLimit, useLessonLimitWords } from "../_components/help-limit-notice";
+import {
+  type LessonLimit,
+  needsAccount,
+  useLessonLimitWords,
+} from "../_components/help-limit-notice";
 import { KindIcon } from "../_components/kind-tile";
 import {
   ListGroup,
@@ -60,7 +64,23 @@ export function LockedWords({
   start: StartAction;
   stop: NextStopView;
 }) {
+  const t = useExtracted();
   const words = useLessonLimitWords(limit);
+
+  // What waits is the lesson itself, a free account away: its minutes and title stay.
+  if (needsAccount(limit)) {
+    return (
+      <>
+        <StopDuration minutes={stop.minutes} />
+        <StageTitle>{stop.title}</StageTitle>
+        <div className="row-start-5 mt-3 lg:mt-4" data-slot="next-stop-limit">
+          <p className={LINE_CLASS}>
+            {t("Keep going with a free account. Everything you learned comes with you.")}
+          </p>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
