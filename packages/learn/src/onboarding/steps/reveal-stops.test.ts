@@ -34,6 +34,34 @@ describe(keepShownStops, () => {
     expect(kept?.status === "set" && kept.set.stops).toStrictEqual([first, second]);
   });
 
+  it("starts the latest next stop among the shown ones, and none once they're all done", () => {
+    const full = read();
+    const [first, second] = full.set.stops;
+
+    if (!first || !second) {
+      throw new Error("The fixture needs two stops");
+    }
+
+    const shown = { ...withStops(full, [first, second]), nextKey: first.key };
+    const firstDone = { ...first, status: "done" as const };
+
+    const moved = keepShownStops(shown, {
+      ...withStops(full, [firstDone, second]),
+      nextKey: second.key,
+    });
+
+    expect(moved).toMatchObject({ nextKey: second.key, set: { stops: [firstDone, second] } });
+
+    const gone = keepShownStops(shown, { ...full, nextKey: null });
+
+    expect(gone?.status === "set" && gone.set.stops.map(({ key }) => key)).toStrictEqual([
+      first.key,
+      second.key,
+    ]);
+
+    expect(gone).toMatchObject({ nextKey: null });
+  });
+
   it("shows the first set once one arrives, and keeps it over a read without one", () => {
     const set = read();
 
