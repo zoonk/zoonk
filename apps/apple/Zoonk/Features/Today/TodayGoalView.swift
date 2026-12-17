@@ -374,6 +374,7 @@ struct TodayGoalView: View {
     // Main links a written lesson: it opens at once, and its stop starts with its run.
     if let lessonID = view.writtenLessonID(for: stop) {
       tapTask.outcome = nil
+      store.forgetSkip()
       router.openLesson(lessonID, startingStop: request)
       return
     }

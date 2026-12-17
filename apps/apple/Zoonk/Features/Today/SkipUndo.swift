@@ -32,7 +32,7 @@ enum SkipUndo {
         undo.run {
           switch await plans.addBack(goalId: skipped.place.goalID, key: skipped.place.stopKey) {
           case .done(true):
-            today.forgetSkip(skipped)
+            today.forgetSkip()
             await then()
             return nil
           case .obsolete:

@@ -11,8 +11,8 @@ final class TodayStore {
   /// learner.
   private var writings: [StopPlace: (owner: AuthenticatedSession, writing: StopWriting)] = [:]
 
-  /// The lesson the learner just skipped, offered back with Undo wherever they land, for a few
-  /// seconds and only to them.
+  /// The lesson the learner just skipped, offered back with Undo wherever they land, until they
+  /// move on, and only to them.
   private(set) var skippedLesson: SkippedLesson?
 
   @ObservationIgnored private let api: any StudyAPIClient
@@ -104,6 +104,7 @@ final class TodayStore {
   func start(_ request: StopPlace, afterWriting: Bool = false) async
     -> MutationResult<StudyDestination>
   {
+    skippedLesson = nil
     let result = await cache.mutate(invalidating: Self.stopDomains) { [api] identity in
       let start = try await api.startStop(
         token: identity.bearerToken, request: request, afterWriting: afterWriting)
@@ -194,9 +195,9 @@ final class TodayStore {
       writings[request] = nil
       show(skip.next, goalID: request.goalID)
 
-      if skip.skipped, kind == .lesson, let owner {
-        offerUndo(SkippedLesson(owner: owner, place: request))
-      }
+      skippedLesson =
+        skip.skipped && kind == .lesson
+        ? owner.map { SkippedLesson(owner: $0, place: request) } : nil
     }
 
     return result
@@ -211,17 +212,9 @@ final class TodayStore {
     return skippedLesson
   }
 
-  func forgetSkip(_ skipped: SkippedLesson) {
-    if skippedLesson == skipped { skippedLesson = nil }
-  }
-
-  private func offerUndo(_ skipped: SkippedLesson) {
-    skippedLesson = skipped
-
-    Task { [weak self] in
-      try? await Task.sleep(for: .seconds(SkippedLesson.shownFor))
-      self?.forgetSkip(skipped)
-    }
+  /// Once the lesson is back, or the learner opens something, the offer is gone.
+  func forgetSkip() {
+    skippedLesson = nil
   }
 
   func prepareNext(goalID: String) async -> MutationResult<Void> {

@@ -55,7 +55,8 @@ struct PlanSkippedSection: View {
             }
           }
         }
-        .disclosureGroupStyle(.fold)
+        // Its rows keep the row's edge, as main's fold.
+        .disclosureGroupStyle(.foldOnRail)
       } header: {
         EmptyView()
       }
@@ -81,30 +82,14 @@ private struct SkippedRowView: View {
   @Binding var isOpen: Bool
 
   var body: some View {
-    if row.items.isEmpty {
-      SkippedLine(key: row.key, context: context) {
-        title
-      } value: {
-        if row.lessons > 1 {
-          Text(verbatim: planLessonCount(row.lessons))
-        }
-      }
-    } else {
-      SkippedLine(key: row.key, context: context) {
+    let hasItems = !row.items.isEmpty
+
+    SkippedLine(key: row.key, context: context) {
+      if hasItems {
         Button {
           withAnimation(reduceMotion ? nil : .default) { isOpen.toggle() }
         } label: {
-          HStack(spacing: 12) {
-            title
-              .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(verbatim: planLessonCount(row.lessons))
-              .typeStyle(.data)
-              .foregroundStyle(.mutedForeground)
-
-            DisclosureChevron(foldIsOpen: isOpen)
-          }
-          .contentShape(.rect)
+          line(hasItems: true)
         }
         .tint(.primary)
         .accessibilityValue(
@@ -112,23 +97,40 @@ private struct SkippedRowView: View {
             ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
             : Text(
               "Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed"))
-      } value: {
-        EmptyView()
+      } else {
+        line(hasItems: false)
       }
+    }
 
-      if isOpen {
-        ForEach(row.items) { item in
-          SkippedLine(key: item.key, context: context) {
-            Text(verbatim: item.title)
-              .typeStyle(.rowTitle.weight(.regular))
-              .foregroundStyle(.mutedForeground)
-          } value: {
-            EmptyView()
-          }
-          .padding(.leading, 20)
+    if hasItems, isOpen {
+      ForEach(row.items) { item in
+        SkippedLine(key: item.key, context: context) {
+          Text(verbatim: item.title)
+            .typeStyle(.rowTitle.weight(.regular))
+            .foregroundStyle(.mutedForeground)
+            .padding(.leading, 20)
         }
       }
     }
+  }
+
+  /// Its name and its lessons, which end on one edge, where a group's chevron stands.
+  private func line(hasItems: Bool) -> some View {
+    HStack(spacing: 12) {
+      title
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      if hasItems || row.lessons > 1 {
+        Text(verbatim: planLessonCount(row.lessons))
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+      }
+
+      DisclosureChevron(foldIsOpen: isOpen)
+        .opacity(hasItems ? 1 : 0)
+        .accessibilityHidden(!hasItems)
+    }
+    .contentShape(.rect)
   }
 
   private var title: some View {
@@ -138,13 +140,12 @@ private struct SkippedRowView: View {
   }
 }
 
-private struct SkippedLine<Title: View, Value: View>: View {
+private struct SkippedLine<Title: View>: View {
   @Environment(PlanStore.self) private var store
 
   let key: String
   let context: PlanContext
   @ViewBuilder let title: Title
-  @ViewBuilder let value: Value
 
   var body: some View {
     let adding = context.addBack
@@ -152,10 +153,6 @@ private struct SkippedLine<Title: View, Value: View>: View {
     HStack(spacing: 12) {
       title
         .frame(maxWidth: .infinity, alignment: .leading)
-
-      value
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
 
       VStack(alignment: .trailing, spacing: 4) {
         BusyButton(isBusy: adding.isRunning(key)) {
