@@ -117,7 +117,7 @@ export const TASK_ASIDE_PLACE_CLASS = "lg:fixed lg:right-0 lg:w-[calc(var(--task
 /**
  * The aside's top row, for its header and for a panel drawn over the aside. The aside's toggle sits
  * over the row's end (`TASK_ASIDE_TOGGLE_CLASS`), so the row leaves it that room. A long title
- * wraps and the row grows under the toggle, so the panel always says its whole name.
+ * wraps from a first line level with the toggle and the row grows, so the panel says its whole name.
  */
 export const TASK_ASIDE_HEADER_CLASS =
   "px-frame flex min-h-13 shrink-0 items-center justify-between gap-3 pr-16 xl:min-h-15";
@@ -134,14 +134,17 @@ function TaskAsideHeader({
   titleId?: string;
 }) {
   return (
-    <div className={cn(TASK_ASIDE_HEADER_CLASS, "py-3", className)} data-slot="task-aside-header">
+    <div
+      className={cn(TASK_ASIDE_HEADER_CLASS, "items-start py-4 xl:py-5", className)}
+      data-slot="task-aside-header"
+    >
       {title && (
         <PageSectionTitle className="min-w-0 text-pretty" id={titleId}>
           {title}
         </PageSectionTitle>
       )}
       {meta && (
-        <p className="text-muted-foreground ml-auto flex shrink-0 items-center font-mono text-xs tabular-nums empty:hidden">
+        <p className="text-muted-foreground ml-auto flex shrink-0 items-center self-center font-mono text-xs tabular-nums empty:hidden">
           {meta}
         </p>
       )}

@@ -81,7 +81,6 @@ import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.writing.WritingTaskName
-import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskTitle
 import com.zoonk.android.navigation.AppNavigator
@@ -134,8 +133,6 @@ import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toJavaLocalDate
-import java.time.LocalDate
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -950,7 +947,7 @@ internal fun WritingResultScreen(
 /**
  * Refused before writing: the day's extra grades are used, and the task waits for tomorrow, so
  * nothing written is ever lost to a limit. [task] is its title and minutes, when it's known; its row
- * says when it's back, so a line does only without one or when grading returns later than tomorrow.
+ * under "Left for tomorrow" says when it's back, so the line shows only without one.
  */
 @Composable
 internal fun WritingRefused(
@@ -958,7 +955,6 @@ internal fun WritingRefused(
     busy: Boolean,
     onContinue: () -> Unit,
     onClose: () -> Unit,
-    returnsOn: LocalDate? = null,
 ) {
     RunPage(
         onClose = onClose,
@@ -978,11 +974,9 @@ internal fun WritingRefused(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             StepTitle(stringResource(R.string.essay_no_more_grading), Modifier.pageTitle())
-            val later = returnsOn?.isAfter(LocalDate.now().plusDays(1)) == true
-            // The task's row under "Left for tomorrow" already says when it's back.
-            if (later || task == null) {
+            if (task == null) {
                 Text(
-                    if (later) gradingReturnsLine(returnsOn) else stringResource(R.string.essay_write_tomorrow),
+                    stringResource(R.string.essay_write_tomorrow),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -1210,7 +1204,7 @@ private fun WritingAnswer(
     val pending = kept?.value?.collectAsStateWithLifecycle(initialValue = null)?.value
     val unsent = pending?.changesTo(answer.admissionId, answer.text) == true
     val allClear = grade?.nextStep(answer.text) == NextStep.Done
-    rewrite.refused.value?.let { limit ->
+    rewrite.refused.value?.let {
         WritingRefused(
             writingTaskTitle(
                 writing.unit == WritingPromptOutput.Unit.DRILL,
@@ -1221,7 +1215,6 @@ private fun WritingAnswer(
             false,
             rewrite.refused::clear,
             navigator::closeTask,
-            limit.returnsOn.toJavaLocalDate(),
         )
         return
     }
