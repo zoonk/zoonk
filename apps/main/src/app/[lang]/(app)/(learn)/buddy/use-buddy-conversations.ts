@@ -124,7 +124,8 @@ function useNamedConversation({
  * its address come. While that first question is on its way it's the newest one, and if the server
  * saves nothing it becomes the blank one again, so a new conversation finds the question to retry,
  * unless the learner is already writing in a blank one. Ids are made outside the updates, so an update React
- * applies again keeps them.
+ * applies again keeps them. Only the visit that sent it may name it in the address: a hidden page's
+ * state can lag behind the learner leaving it.
  */
 function useBlankConversation() {
   const [state, setState] = useState(() => ({
@@ -133,6 +134,8 @@ function useBlankConversation() {
     pending: null as string | null,
     sent: null as string | null,
   }));
+
+  const sentFrom = useRef<{ id: string; here: () => boolean } | null>(null);
 
   useEffect(() => {
     const stop = onNavigationStart(() =>
@@ -148,6 +151,10 @@ function useBlankConversation() {
 
   const noteConversation = ({ asking, id }: { asking: boolean; id: string }) => {
     const next = crypto.randomUUID();
+
+    if (asking && id === state.blankId) {
+      sentFrom.current = { here: currentVisit(), id };
+    }
 
     if (asking) {
       setState((current) =>
@@ -180,7 +187,9 @@ function useBlankConversation() {
     setState((current) => ({ ...current, blankId: next }));
   };
 
-  return { ...state, forget, noteConversation, noteSaved, restoreRejected, startAnother };
+  const sentHere = (id: string) => sentFrom.current?.id === id && sentFrom.current.here();
+
+  return { ...state, forget, noteConversation, noteSaved, restoreRejected, sentHere, startAnother };
 }
 
 function newestAsked({ asked, readAt }: { asked: readonly BuddyConversation[]; readAt: number }) {
@@ -235,6 +244,7 @@ export function useBuddyConversations({
     pending,
     restoreRejected,
     sent,
+    sentHere,
     startAnother,
   } = useBlankConversation();
 
@@ -285,7 +295,7 @@ export function useBuddyConversations({
       ].toSorted(newestFirst),
     );
 
-    if (conversationId === sent && BLANK_PAGE.test(globalThis.location.pathname)) {
+    if (sentHere(conversationId) && BLANK_PAGE.test(globalThis.location.pathname)) {
       nameConversationInUrl(conversationId);
     }
   };
