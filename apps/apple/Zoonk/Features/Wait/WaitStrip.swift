@@ -39,6 +39,7 @@ struct WaitStrip: View {
   let share: (Date) -> Double
 
   @Environment(\.showWaitSteps) private var showSteps
+  @Environment(\.dynamicTypeSize) private var typeSize
   @ScaledMetric(relativeTo: .subheadline) private var mark = 40.0
 
   var body: some View {
@@ -61,19 +62,28 @@ struct WaitStrip: View {
         }
         .accessibilityHidden(true)
 
-        label
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-          .frame(maxWidth: .infinity, alignment: .leading)
+        // At accessibility sizes the time goes under the words, so neither breaks mid-word.
+        let words =
+          typeSize.isAccessibilitySize
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+          : AnyLayout(HStackLayout(spacing: 12))
 
-        if let minutes = WaitEstimate.minutesLeft(seconds: seconds, share: shown) {
-          Text(
-            "about \(studyDuration(minutes: minutes))", tableName: "Onboarding",
-            comment: "How long is left of a short wait, such as about 2 min."
-          )
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .fixedSize()
+        words {
+          label
+            .typeStyle(.rowTitle)
+            .foregroundStyle(Color(.foreground))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+          if let minutes = WaitEstimate.minutesLeft(seconds: seconds, share: shown) {
+            Text(
+              "about \(studyDuration(minutes: minutes))", tableName: "Onboarding",
+              comment: "How long is left of a short wait, such as about 2 min."
+            )
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize()
+          }
         }
       }
       .padding(12)
@@ -169,10 +179,17 @@ struct StoppedStrip: View {
   var isActing = false
   let retry: (() -> Void)?
 
+  @Environment(\.dynamicTypeSize) private var typeSize
   @ScaledMetric(relativeTo: .subheadline) private var size = 40.0
 
   var body: some View {
-    HStack(spacing: 12) {
+    // At accessibility sizes the way out goes under the words, whole.
+    let words =
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+      : AnyLayout(HStackLayout(spacing: 12))
+
+    HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
       Image(systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle")
         .typeStyle(.rowTitle)
         .foregroundStyle(.warningText)
@@ -181,18 +198,21 @@ struct StoppedStrip: View {
         .overlay(Circle().strokeBorder(Color.warning, lineWidth: 2))
         .accessibilityHidden(true)
 
-      Text(title)
-        .typeStyle(.rowTitle)
-        .foregroundStyle(Color(.foreground))
-        .frame(maxWidth: .infinity, alignment: .leading)
+      words {
+        Text(title)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(Color(.foreground))
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
 
-      if let retry {
-        Button(action: retry) {
-          Text(action)
+        if let retry {
+          Button(action: retry) {
+            Text(action)
+          }
+          .buttonStyle(.outline)
+          .controlSize(.small)
+          .disabled(isActing)
         }
-        .buttonStyle(.outline)
-        .controlSize(.small)
-        .disabled(isActing)
       }
     }
     .padding(12)
