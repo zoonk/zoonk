@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -220,6 +221,20 @@ class RevealShown(
     val onTailor: (() -> Unit)? = null,
 )
 
+/**
+ * Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A set that gains stops while
+ * the learner looks keeps the ones they saw, so nothing moves under them.
+ */
+internal fun keepShownStops(
+    shown: GoalNextView?,
+    read: GoalNextView?,
+): GoalNextView? {
+    if (shown !is GoalNextView.OnSet) return read
+    if (read !is GoalNextView.OnSet || read.set.id != shown.set.id) return shown
+    val latest = read.set.stops.associateBy { it.key }
+    return shown.copy(set = shown.set.copy(stops = shown.set.stops.map { latest[it.key] ?: it }))
+}
+
 /** Main's `getFirstSet`: the first set with the stop Start opens; null while its lessons are being chosen. */
 internal fun firstSet(next: GoalNextView?): FirstSet? {
     val set = next as? GoalNextView.OnSet ?: return null
@@ -241,9 +256,12 @@ fun rememberRevealShown(
     // Without the goal's sets (a host with none), Start leads to Today.
     val resource = stops?.next?.get(goal.id)
     val nextState = resource?.collectShown()?.value ?: LoadState.Empty
-    val first = firstSet(nextState.value)
+    var shownNext by remember(goal.id) { mutableStateOf<GoalNextView?>(null) }
+    val next = keepShownStops(shownNext, nextState.value)
+    SideEffect { if (shownNext !is GoalNextView.OnSet) shownNext = next }
+    val first = firstSet(next)
     val reading = nextState == LoadState.Idle || nextState == LoadState.Loading
-    val preparing = nextState.value is GoalNextView.Preparing
+    val preparing = next is GoalNextView.Preparing
     // The first set is being chosen, or its first lesson written: read again until it's there.
     rememberPoll(active = resource != null && (preparing || first?.stop?.writing == true)) { resource?.refreshed() == true }
     val syllabus by plans.syllabus[goal.id].collectShown()
@@ -322,7 +340,8 @@ private fun FirstSetLine(first: FirstSet) {
         stops = stops.map { it.lineStop },
         next = stops.indexOf(first.stop),
         label = setProgressWords(stops.map { it.status }),
-        state = if (first.stop.writing) NextStopState.Waiting else NextStopState.Ready,
+        // The plan is ready, so its next stop shows its own mark; a lesson still being written says so on its row.
+        state = NextStopState.Ready,
         goesOn = true,
     )
 }
