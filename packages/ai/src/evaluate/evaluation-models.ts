@@ -16,11 +16,13 @@ const TOKEN_LIMITS: Readonly<Record<string, number>> = {
   "baseten/mammoth-1": 16_384,
   "microsoft/microsoft-decision-1": 32_768,
   "typesafe-ai/jev-1.14.0": 32_000,
+  "typesafe-ai/jev-1.16.0": 32_000,
 };
 
 const NATIVE_EVALUATION_MODELS: ReadonlySet<string> = new Set([
   JEV_MODEL_ID,
   "typesafe-ai/jev-1.14.0",
+  "typesafe-ai/jev-1.16.0",
   "baseten/joey-1",
   "baseten/elephant-1",
   "baseten/mammoth-1",
@@ -32,6 +34,7 @@ const NATIVE_EVALUATION_MODELS: ReadonlySet<string> = new Set([
   LUNA_DECISIONS_MODEL_ID,
   "liquid/d1",
   "google/gemini-decision-1",
+  "google/gemini-decision-2",
 ]);
 
 export function isNativeEvaluationModel(modelId: string): boolean {

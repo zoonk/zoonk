@@ -177,7 +177,7 @@ export async function understandGoalWords(draft: UnderstandingRunDraft): Promise
 }
 
 export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolean> {
-  return isUnsafePrompt({ prompt: draft.prompt, serviceTier: SERVICE_TIER, userId: draft.userId });
+  return isUnsafePrompt({ prompt: draft.prompt, userId: draft.userId });
 }
 
 /** A declined unsafe intent overrides the understanding route; a reading of the words alone is kept for the learner's same words today. */
