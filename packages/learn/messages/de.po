@@ -909,6 +909,7 @@ msgid "Scroll right"
 msgstr "Nach rechts scrollen"
 
 #: src/_components/practice-outcome-message.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "TzDg9w"
 msgid "That didn’t work. Try again in a moment."
 msgstr "Das hat nicht geklappt. Versuch es gleich noch einmal."

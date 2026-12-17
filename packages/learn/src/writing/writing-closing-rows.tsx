@@ -2,7 +2,11 @@
 
 import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useExtracted } from "next-intl";
+import { useEffect, useState } from "react";
 import { Disclosure } from "../_components/disclosure";
 import {
   ListGroup,
@@ -11,10 +15,43 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "../_components/list-group";
-import { WritingQuestionBody } from "./writing-question";
 import { WritingMarkedText } from "./writing-text";
 
+const questionBody = createOnDemand(() => import("./writing-question"));
+
 export type AnsweredQuestion = { context: string | null; question: string };
+
+/** Drawing a question takes the code, charts and math any exam can hold, which the result itself doesn't. */
+function QuestionRow({ prompt, question }: { prompt: WritingPrompt; question: AnsweredQuestion }) {
+  const t = useExtracted();
+  const [asked, setAsked] = useState(false);
+  const Body = questionBody.useModule({ enabled: asked })?.WritingQuestionBody;
+
+  useEffect(() => {
+    void afterPageLoad().then(() => questionBody.load());
+  }, []);
+
+  const toggle = async (open: boolean) => {
+    setAsked(open);
+
+    if (open && !(await questionBody.load())) {
+      setAsked(false);
+      showErrorToast(t("That didn’t work. Try again in a moment."));
+    }
+  };
+
+  return (
+    <Disclosure
+      busy={asked && !Body}
+      icon={null}
+      onOpenChange={(open) => void toggle(open)}
+      open={asked && Boolean(Body)}
+      title={t({ description: "[writing-prompt] The essay prompt.", message: "Question" })}
+    >
+      {Body && <Body question={{ ...question, writing: prompt }} />}
+    </Disclosure>
+  );
+}
 
 export function WritingClosingRows({
   answersHref,
@@ -39,14 +76,7 @@ export function WritingClosingRows({
 
   return (
     <ListGroup className="border-border border-t">
-      {question && (
-        <Disclosure
-          icon={null}
-          title={t({ description: "[writing-prompt] The essay prompt.", message: "Question" })}
-        >
-          <WritingQuestionBody question={{ ...question, writing: prompt }} />
-        </Disclosure>
-      )}
+      {question && <QuestionRow prompt={prompt} question={question} />}
       <Disclosure
         aside={
           prompt.lines === null

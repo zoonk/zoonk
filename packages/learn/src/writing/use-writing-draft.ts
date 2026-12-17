@@ -1,9 +1,10 @@
 "use client";
 
 import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storage";
+import { useEffect, useRef, useState } from "react";
+import { deviceStorage } from "../_utils/device-storage";
 import { useActivityClock } from "../_utils/use-activity-clock";
+import { useDeviceDraft } from "./use-device-draft";
 import {
   type DraftPosition,
   type Kept,
@@ -12,7 +13,6 @@ import {
   keepDraftText,
   keptDraftKey,
   openDraft,
-  parseKeptDraft,
 } from "./writing-draft-choice";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
 
@@ -50,16 +50,6 @@ function useSaveOnLeave(flush: (options?: { keepalive?: boolean }) => Promise<bo
       void latest.current();
     };
   }, []);
-}
-
-export function useDeviceDraft(blockId: string | undefined) {
-  const raw = useSyncExternalStore(
-    subscribeToDeviceStorage,
-    () => (blockId ? deviceStorage.get(keptDraftKey(blockId)) : null),
-    () => null,
-  );
-
-  return { kept: parseKeptDraft(raw), raw };
 }
 
 /** What the editor opens with: this device's copy when it belongs to the admission, else the saved draft. */

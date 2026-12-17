@@ -1,19 +1,21 @@
 "use client";
 
 import { type writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contract";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useState } from "react";
 import { type z } from "zod";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { TaskFrame } from "../shell/task-frame";
 import { getNextStep } from "./next-step";
-import { useDeviceDraft } from "./use-writing-draft";
+import { useDeviceDraft } from "./use-device-draft";
 import { getUnsentEdit } from "./writing-draft-choice";
 import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
-import { WritingRefused } from "./writing-refused";
 import { WritingResultView } from "./writing-result";
 import { type RefusedRewrite, RewriteButton, RewriteNote, UnsentNote } from "./writing-rewrite";
+
+const refusedScreen = createOnDemand(() => import("./writing-refused"));
 
 type Answer = z.infer<typeof writingAttemptSchema>;
 
@@ -37,13 +39,15 @@ export function WritingAnswerScreen({
   const label = useHeaderLabel(answer.writing);
   const [asked, setAsked] = useState<RewriteAnswer | null>(null);
   const [asking, setAsking] = useState(false);
+  const limited = asked === "limitReached";
+  const WritingRefused = refusedScreen.useModule({ enabled: limited })?.WritingRefused;
   const { kept } = useDeviceDraft(answer.blockId);
 
   const unsent = getUnsentEdit({ admissionId: answer.admissionId, gradedText: answer.text, kept });
   const step = getNextStep({ grade: answer.grade, text: answer.text });
   const offered = step.kind === "done" && unsent === null ? undefined : rewrite;
 
-  if (asked === "limitReached") {
+  if (limited && WritingRefused) {
     return (
       <WritingRefused
         hrefs={{ exit: exitHref }}
@@ -64,7 +68,8 @@ export function WritingAnswerScreen({
   const ask = async (start: NonNullable<typeof rewrite>) => {
     setAsking(true);
     const result = await start(unsent).catch(() => "failed" as const);
-    setAsked(result);
+    const shown = result !== "limitReached" || (await refusedScreen.load()) ? result : "failed";
+    setAsked(shown);
     setAsking(result === "ready");
   };
 

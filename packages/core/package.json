@@ -801,6 +801,7 @@
     "./plans/target-date-bounds": "./src/plans/target-date-bounds.ts",
     "./plans/target-date-range": "./src/plans/target-date-range.ts",
     "./plans/written-practice-contract": "./src/plans/written-practice-contract.ts",
+    "./player/contracts/align-answer-words": "./src/player/contracts/align-answer-words.ts",
     "./player/contracts/arrange-words-answers": "./src/player/contracts/arrange-words-answers.ts",
     "./player/contracts/check-answer": "./src/player/contracts/check-answer.ts",
     "./player/contracts/exercise-content": "./src/player/contracts/exercise-content.ts",
