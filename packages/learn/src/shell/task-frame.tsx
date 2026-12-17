@@ -16,6 +16,7 @@ import {
   TaskHeaderSide,
   type TaskSegment,
 } from "../_components/task-header";
+import { useFrameKeyboard } from "../_components/task-keyboard";
 import {
   TaskActionBar,
   TaskAside,
@@ -37,7 +38,10 @@ export type TaskFrameAside = {
 };
 
 const FIT_CLASS = {
-  always: { body: "min-h-0", root: "h-dvh overflow-hidden" },
+  always: {
+    body: "min-h-0",
+    root: "h-dvh overflow-hidden data-keyboard:fixed data-keyboard:inset-x-0 data-keyboard:top-(--task-top) data-keyboard:bottom-(--task-bottom) data-keyboard:h-auto data-keyboard:min-h-0",
+  },
   lg: { body: "lg:min-h-0 lg:overflow-y-auto", root: "lg:h-dvh lg:overflow-hidden" },
 } as const;
 
@@ -102,7 +106,8 @@ export function TaskFrame({
   exitToApp?: boolean;
   /**
    * `lg` keeps the frame to the window's height from `lg`, so the body scrolls between the header
-   * and the bar. `always` does it at every width for a body that scrolls itself, unpadded.
+   * and the bar. `always` does it at every width for a body that scrolls itself, unpadded, and
+   * keeps it to what an on-screen keyboard leaves in sight.
    */
   fit?: "always" | "lg";
   footer?: React.ReactNode;
@@ -130,6 +135,7 @@ export function TaskFrame({
   const bar = useRef<HTMLDivElement>(null);
 
   usePageCover({ property: "--task-header-cover", ref: header });
+  useFrameKeyboard(frame, fit === "always");
   useFocusOnRemovedControl(frame, () => bar.current ?? body.current);
 
   return (
