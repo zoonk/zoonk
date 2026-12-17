@@ -117,9 +117,9 @@ func daysLeftText(_ days: Int, estimated: Bool) -> (shown: String, spoken: Strin
   )
 }
 
-/// Main's planless stages: a test left halfway leads back to it, and otherwise the plan is being
-/// built; the Plan never sends the learner back to questions. Paused, nothing is planned until the
-/// learner resumes the goal.
+/// Main's planless stages for a goal in setup: a test left halfway leads back to it, and otherwise
+/// the goal's name over the line its plan will fill, with the way back to setup. Never an error or
+/// a wait, whatever its build's lookup says. Paused, the bar resumes it.
 private struct PlanSetupLeft: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(AppRouter.self) private var router
@@ -127,25 +127,66 @@ private struct PlanSetupLeft: View {
   let goal: LearnerGoal
 
   var body: some View {
-    Group {
-      if goal.status == .paused {
-        paused
-      } else {
-        let setup = onboarding.onboarding(goalID: goal.id)
+    let setup = onboarding.onboarding(goalID: goal.id)
 
-        Group {
-          if let test = setup.value?.returningTest {
-            testLeft(test)
-          } else if setup.value != nil {
-            PlanBuildingView(goal: goal, inSetup: true) { await setup.refresh() }
-          } else {
-            PageLoading()
-          }
-        }
-        .loads(setup, refreshable: false)
+    Group {
+      if goal.status != .paused, let test = setup.value?.returningTest {
+        testLeft(test)
+          .lonePage()
+      } else {
+        inSetup
       }
     }
-    .lonePage()
+    .loads(setup, refreshable: false)
+  }
+
+  /// Main's `JourneyInSetup`.
+  @ViewBuilder private var inSetup: some View {
+    if goal.status == .paused {
+      setupLine.resumeGoalBar()
+    } else {
+      setupLine.bottomBar {
+        Button {
+          router.open(.goalSetup(goalId: goal.id))
+        } label: {
+          Text(PlanBuildingView.continueSetup)
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    }
+  }
+
+  private var setupLine: some View {
+    ZoonkList {
+      Section {
+        PageHeader(
+          LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab"))
+      }
+      .sectionSpacing(0)
+
+      Section {
+        VStack(alignment: .leading, spacing: 24) {
+          // Capped at a phone's width, so on a wide screen the line stays by the title's edge.
+          ComingPlanLine()
+            .frame(maxWidth: 384, alignment: .leading)
+
+          VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: goal.displayName)
+              .typeStyle(.section)
+              .accessibilityAddTraits(.isHeader)
+
+            Text(
+              "Your lessons show here once your plan is ready.", tableName: "Plan",
+              comment: "On the Plan of a goal still in setup, under the goal's name"
+            )
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+      .listRowSeparator(.hidden)
+    }
   }
 
   private func testLeft(_ test: OnboardingTestStep) -> some View {
@@ -167,22 +208,6 @@ private struct PlanSetupLeft: View {
     }
   }
 
-  private var paused: some View {
-    StateMessage {
-      Label {
-        Text(
-          "This goal is paused", tableName: "Plan",
-          comment: "Title of the Plan's notice for a paused goal")
-      } icon: {
-        Image(systemName: "pause.circle")
-      }
-    } description: {
-      Text(
-        "Nothing is planned until you resume it.", tableName: "Plan",
-        comment: "Explains a paused goal")
-    }
-    .resumeGoalBar()
-  }
 }
 
 private struct PlanContent: View {
