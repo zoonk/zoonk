@@ -220,6 +220,9 @@ class GenerationFollower(
                         ending.complete(Ending.Closed)
                     } catch (e: CancellationException) {
                         throw e
+                    } catch (e: ApiException) {
+                        // A run the API doesn't know won't come back by reconnecting; Try again starts it over, as on main.
+                        ending.complete(if (e.error == ApiError.NotFound) Ending.Stopped else Ending.Lost)
                     } catch (e: Exception) {
                         ending.complete(Ending.Lost)
                     }
@@ -258,7 +261,8 @@ class GenerationFollower(
             run.copy(
                 steps = run.steps + (event.step to if (run.steps[event.step] == StepState.Completed) StepState.Completed else step),
                 stepTimes = run.stepTimes + (event.step to newTimes),
-                clockOffsetMillis = event.clockOffsetMillis ?: run.clockOffsetMillis,
+                // The first connection's offset holds for the run, so a reconnect never moves when it began.
+                clockOffsetMillis = run.clockOffsetMillis ?: event.clockOffsetMillis,
                 skillName = event.skillName ?: run.skillName,
                 firstLesson =
                     when {

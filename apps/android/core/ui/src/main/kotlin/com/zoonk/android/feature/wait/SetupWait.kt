@@ -75,7 +75,8 @@ fun GenerationRun.stop(retry: (() -> Unit)?): WaitStop? =
 
 /**
  * Main's `getSetupWait`. Lesson 1 comes first: it's written before the rest of the plan. One who asked to [tailor] the
- * plan is here for the plan.
+ * plan is here for the plan. A [stop] shows wherever lesson 1 is still awaited, a done plan or not, so its Reconnect is
+ * never out of reach.
  */
 fun setupWait(
     firstLesson: GenerationFirstLesson?,
@@ -89,7 +90,7 @@ fun setupWait(
     return when {
         planDone && (tailor || over) -> SetupWait.PlanReady
         firstLesson != null && firstLesson.ready && !firstLesson.done -> SetupWait.LessonReady(firstLesson)
-        stop != null && !planDone -> SetupWait.Stopped(stop.failure, stop.retry)
+        stop != null -> SetupWait.Stopped(stop.failure, stop.retry)
         firstLesson != null && (firstLesson.done || firstLesson.stopped) -> SetupWait.Plan(readingNotice)
         firstLesson != null -> SetupWait.Lesson(SetupWait.LessonPhase.Writing)
         else -> SetupWait.Lesson(if (readingNotice) SetupWait.LessonPhase.Notice else SetupWait.LessonPhase.Preparing)

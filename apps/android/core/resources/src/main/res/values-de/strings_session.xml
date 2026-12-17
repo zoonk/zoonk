@@ -21,7 +21,6 @@
   "session_next_lesson_ready": "7a01d4ec2b9d495db83acd08b9257b7aee015cf4a62988295b67966c1c4a9c81",
   "session_next_review_now": "d1a06c1a827627ef71278af77db11f8b6ca0eff7be9f892d8cd0e287f69f8384",
   "session_next_start": "3f280bf14e2b4c501ae76d10fcb78c66a294c88572e588ce77b46c1069eeb7ae",
-  "session_next_writing_note": "d170425a73e412cbbaaceae866f4ec84a869ba0b79bd57e4e8341644e2d06330",
   "session_opening_slow": "f9c63825fe3afdc0bf79b4929071f4b66028789e744f0b3fd5ea67fd0375f611",
   "session_opening_very_slow": "9d7957f65fa7f240b56c440ee15e9712735992b667a2d3313ee35a0945f273a8",
   "session_review_intro_early": "3c7023588090de610380f634fba84a11bf1a5043fbf1f4df3f5f8c66027f3b94",
@@ -86,7 +85,6 @@
     <string name="session_review_intro_short_title">Immer kurz</string>
     <string name="session_review_intro_short">Höchstens zehn Fragen, auch nach einer Lernpause.</string>
     <string name="session_review_intro_early">Fragen zu dem, was du schon gelernt hast, damit du es behältst.</string>
-    <string name="session_next_writing_note">Deine Lektion ist meist in wenigen Minuten fertig.</string>
     <string name="session_next_lesson_ready">Deine Lektion ist bereit.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Jetzt wiederholen</string>

@@ -219,7 +219,7 @@ private fun UnwrittenLesson(
 ) {
     WaitPanel {
         Row(
-            Modifier.fillMaxWidth().padding(12.dp),
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -3,20 +3,38 @@ package com.zoonk.android.feature.catalog
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
+import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.catalog.CatalogStore.Companion.CATALOG_MAX_AGE
 import com.zoonk.api.models.SampleLesson
+import java.util.UUID
 
-fun interface SampleLessonApi {
+interface SampleLessonApi {
     suspend fun lessons(language: String): List<SampleLesson>
+
+    suspend fun goalLessons(
+        session: AuthenticatedSession,
+        key: GoalSampleLessonsKey,
+    ): List<SampleLesson>
 }
 
 class LiveSampleLessonApi(
     private val api: ApiClients,
 ) : SampleLessonApi {
     override suspend fun lessons(language: String) = perform { api.clients(null).courses.listSampleLessons(language) }.lessons
+
+    override suspend fun goalLessons(
+        session: AuthenticatedSession,
+        key: GoalSampleLessonsKey,
+    ) = perform { api.clients(session).learner.listGoalSampleLessons(UUID.fromString(key.goalId), key.language) }.lessons
 }
+
+data class GoalSampleLessonsKey(
+    val goalId: String,
+    val language: String,
+)
 
 /** Main's `sampleLessons`: up to three written lessons anyone can play now, the same for everyone in an app language. */
 class SampleLessonStore(
@@ -25,4 +43,10 @@ class SampleLessonStore(
 ) {
     val lessons: KeyedResources<String, List<SampleLesson>> =
         cache.keyed(Audience.Everyone, maxAge = CATALOG_MAX_AGE, isEmpty = { it.isEmpty() }) { _, language -> api.lessons(language) }
+
+    /** Main's `listGoalSampleLessons`: the lessons to try while one of the learner's goals waits, its own course left out by the server. */
+    val goalLessons: KeyedResources<GoalSampleLessonsKey, List<SampleLesson>> =
+        cache.keyed(Audience.SignedIn, setOf(DataDomain.Goals), isEmpty = { it.isEmpty() }) { session, key ->
+            session?.let { api.goalLessons(it, key) }
+        }
 }

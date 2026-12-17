@@ -40,7 +40,7 @@ import java.util.UUID
 /**
  * Review screenshots of the goal's first lesson's wait on the session, reached from Today, written only on demand:
  * `./gradlew :feature:today:testDebugUnitTest --tests '*UpNextWaitScreenshots*' --rerun -Pzoonk.shots=<folder>`.
- * The writing progress with the lessons to try under it, then the lesson written.
+ * The writing progress with the lessons to try under it (none for a later lesson), then the lesson written.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -127,6 +127,14 @@ class UpNextWaitScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun compactLaterLesson() = capture("later-compact", tries = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun expandedLaterLesson() = capture("later-expanded", tries = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun compactFailed() = capture("failed-compact", failed = true)
 
     @Test
@@ -184,6 +192,7 @@ class UpNextWaitScreenshots {
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         review: Boolean = false,
         failed: Boolean = false,
+        tries: Boolean = true,
     ) {
         var status = if (failed) LessonReadiness.Status.FAILED else LessonReadiness.Status.GENERATING
         val harness =
@@ -201,7 +210,7 @@ class UpNextWaitScreenshots {
                         override suspend fun status(id: String) = if (failed) Generation.Status.FAILED else Generation.Status.RUNNING
                     },
             )
-        harness.lessons = TryLessons(sampleLessons(), play = {})
+        harness.lessons = TryLessons(sampleLessons(), play = {}).takeIf { tries }
         val next = onSet("lesson-being-written").let { if (review) UpNextHarness.withReview(it) else it }
 
         compose.setContent {

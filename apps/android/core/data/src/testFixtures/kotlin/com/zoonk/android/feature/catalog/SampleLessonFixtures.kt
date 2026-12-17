@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.catalog
 
+import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SampleLesson
 import com.zoonk.api.models.SampleLessons
@@ -19,3 +20,21 @@ fun sampleLessons(): List<SampleLesson> =
             ]}
             """.trimIndent(),
         ).lessons
+
+/** The lessons to try the API answers: [lessons] for anyone, [goalLessons] for a goal's wait, each goal it was asked for kept. */
+class FakeSampleLessonApi(
+    var lessons: List<SampleLesson> = sampleLessons(),
+    var goalLessons: List<SampleLesson> = sampleLessons(),
+) : SampleLessonApi {
+    val askedGoals = mutableListOf<GoalSampleLessonsKey>()
+
+    override suspend fun lessons(language: String) = lessons
+
+    override suspend fun goalLessons(
+        session: AuthenticatedSession,
+        key: GoalSampleLessonsKey,
+    ): List<SampleLesson> {
+        askedGoals += key
+        return goalLessons
+    }
+}
