@@ -1,4 +1,4 @@
-// The Trickster phase challenge: its intro (/challenge), a question mid-duel and the win (/checkpoint).
+// The stage fight opens on /challenge and ends on /checkpoint.
 import { ChallengeScreen } from "@repo/packages/learn/src/challenge/challenge-screen.tsx";
 import { CheckpointScreen } from "@repo/packages/learn/src/checkpoints/checkpoint-screen.tsx";
 import { type ComponentProps, useEffect } from "react";
@@ -42,7 +42,7 @@ const OPTIONS: Record<Lang, ({ options: string[]; right: number } | null)[]> = {
 
 const PASS_MARK = 7;
 const QUESTIONS = 10;
-const REWARD = { badge: false, brainPower: 200, glasses: null, phaseComplete: true };
+const REWARD = { badge: false, brainPower: 200, glasses: null };
 
 /** The duel's order: the trap question comes fourth, after two right answers and one wrong. */
 const ORDER = [0, 1, 4, 2, 3];

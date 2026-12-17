@@ -22,7 +22,7 @@ Before you write a string, a component or a brief, write the screen's sketch: a 
 
 4. **What it leaves out,** and where each of those goes instead.
 
-A finished set that has to tell the learner what they did, what they earned and what comes next is the set's line of stops filled in and running on to the next set's first stop, the lessons done and Brain Power earned as readouts, and Continue as the bar's action. It needs no sentence.
+On the [finished block](study-loop.md#a-tasks-end-is-a-story), the line of checks runs on to the next stop. The learner can see what comes next without a sentence.
 
 ## Words belong to something
 
@@ -56,7 +56,7 @@ One thing stands out before any word is read, and it is what matters most on the
 
 ### V2. Drawn before written
 
-A count, a position, a duration, a share, a state (done, saved, next, locked) and a kind each have a mark, a number or a meter, and are written only as that piece's label.
+A count, a position, a duration, a share, a state (done, saved, next, skipped) and a kind each have a mark, a number or a meter, and are written only as that piece's label.
 
 - **Check.** Each piece of text outside the content: name the carrier above it in the order that would have worked. A fact both drawn and written, a meter beside a number it has nothing to compare with, or a fact written beside the control whose label says it, is a finding too ([once](words.md)), in a bar, a row or a chip as much as in the page, and so is one the learner doesn't need on this screen, drawn or written. A mark or a number with no word beside it is never one ([an "unclear" finding](words.md#an-unclear-finding)).
 - **Usual break.** A bar and, beside it, a line that says the same position. A sentence that reports a state a mark shows everywhere else in the app.

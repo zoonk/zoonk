@@ -26,22 +26,49 @@ export function isLeftBlank({
   return isBlankAnswer(answer) && isNetScoredItem({ itemId, payload });
 }
 
-/** Blank statements count for neither side; null means no statements answered, rather than a measured zero. */
+/** Matching questions in a net-scored review still grade independently of its statements. */
+function getNetScoredItemIds(block: StudySessionBlock): Set<string> {
+  const payload = readBlockPayload(block);
+
+  if (payload.netScored) {
+    return new Set(getBlockItemIds(payload));
+  }
+
+  return new Set(
+    payload.capsules
+      .filter((capsule) => capsule.format === "swipe")
+      .flatMap((capsule) => capsule.itemIds),
+  );
+}
+
+/**
+ * The net score of a block's own answers on its net-scored statements. Blank statements count for
+ * neither side; null means none answered or none net-scored, rather than a measured zero.
+ */
 export async function getNetScore({
+  answers,
+  block,
   db = prisma,
-  itemIds,
-  sessionId,
   userId,
 }: {
+  answers: readonly { id: string; itemId: string | null }[];
+  block: StudySessionBlock;
   db?: Pick<TransactionClient, "attempt">;
-  itemIds: string[];
-  sessionId: string;
   userId: string;
 }): Promise<number | null> {
-  const attempts = await db.attempt.findMany({
-    select: { answer: true, isCorrect: true },
-    where: { fromLesson: false, itemId: { in: itemIds }, studySessionId: sessionId, userId },
-  });
+  const netItemIds = getNetScoredItemIds(block);
+
+  const attemptIds = answers.flatMap(({ id, itemId }) =>
+    itemId && netItemIds.has(itemId) ? [id] : [],
+  );
+
+  const attempts =
+    attemptIds.length > 0
+      ? await db.attempt.findMany({
+          select: { answer: true, isCorrect: true },
+          where: { id: { in: attemptIds }, userId },
+        })
+      : [];
 
   if (attempts.length === 0) {
     return null;
@@ -51,18 +78,4 @@ export async function getNetScore({
   const blank = attempts.filter((attempt) => !attempt.isCorrect && isBlankAnswer(attempt.answer));
 
   return right - (attempts.length - right - blank.length);
-}
-
-export function getNetScoredItemIds(blocks: readonly StudySessionBlock[]): string[] {
-  return blocks.flatMap((block) => {
-    const payload = readBlockPayload(block);
-
-    if (payload.netScored) {
-      return getBlockItemIds(payload);
-    }
-
-    return payload.capsules
-      .filter((capsule) => capsule.format === "swipe")
-      .flatMap((capsule) => capsule.itemIds);
-  });
 }

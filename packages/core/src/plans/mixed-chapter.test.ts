@@ -73,13 +73,12 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "ENEM" }],
         skills: topics.map(({ area, skill }) => ({
           area,
           courseIds: [course.id],
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),

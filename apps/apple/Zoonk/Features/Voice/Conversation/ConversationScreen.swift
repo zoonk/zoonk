@@ -325,7 +325,7 @@ struct ConversationTitle {
       return Self.checkpoint(weekly: false)
     }
 
-    return Text("Practice call", tableName: "Voice")
+    return Text("Practice call", tableName: "Voice", comment: "A practice call's title")
   }
 
   static func checkpoint(weekly: Bool) -> Text {

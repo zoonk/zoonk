@@ -14,7 +14,6 @@ import { getPathLink } from "@zoonk/core/plans/get-plan-link";
 import { type PathLinkOutline } from "@zoonk/core/plans/plan-link-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import { PhasesMeter } from "@zoonk/learn/_components/phases-meter";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -40,10 +39,6 @@ function strongLessons(chunks: React.ReactNode) {
   return <strong className="text-readout sm:text-readout-public">{chunks}</strong>;
 }
 
-function strongCount(chunks: React.ReactNode) {
-  return <strong className="text-readout text-3xl">{chunks}</strong>;
-}
-
 async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
   const t = await getExtracted();
 
@@ -56,26 +51,10 @@ async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
             { count: outline.lessons, strong: strongLessons },
           )}
         </p>
-        {outline.estimatedMinutes === null ? (
-          <p className={READOUT_CLASS}>
-            {t.rich(
-              "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}",
-              { count: outline.phases.length, strong: strongCount },
-            )}
-          </p>
-        ) : (
-          <BigQuantity className="text-3xl">
-            {await getTotalDurationLabel(outline.estimatedMinutes)}
-          </BigQuantity>
-        )}
+        <BigQuantity className="text-3xl">
+          {await getTotalDurationLabel(outline.estimatedMinutes)}
+        </BigQuantity>
       </div>
-      <PhasesMeter
-        className="h-2"
-        parts={outline.phases.map((phase, index) => ({
-          key: index,
-          weight: Math.max(phase.lessons, 1),
-        }))}
-      />
     </div>
   );
 }
@@ -163,7 +142,7 @@ async function PlanLinkBody({ params }: Props) {
             {title}
           </h1>
 
-          {outline.estimatedMinutes !== 0 && <PlanReadout outline={outline} />}
+          {outline.lessons > 0 && <PlanReadout outline={outline} />}
 
           {!heldGoals && outline.subject?.description && (
             <p className={HERO_LEAD_CLASS}>{outline.subject.description}</p>
@@ -214,17 +193,14 @@ async function PlanLinkBody({ params }: Props) {
         </div>
 
         <CatalogAsideBlock
-          id="plan-link-phases"
+          id="plan-link-topics"
           title={t({
             description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
             message: "What’s in it",
           })}
         >
           <ClientMessagesProvider scope="learn">
-            <SharedPlanPath
-              phases={outline.phases}
-              showLessonCounts={outline.estimatedMinutes === null}
-            />
+            <SharedPlanPath stages={outline.stages} />
           </ClientMessagesProvider>
         </CatalogAsideBlock>
       </section>

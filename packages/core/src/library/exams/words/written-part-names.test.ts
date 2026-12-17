@@ -9,7 +9,7 @@ import { EGE_ROW } from "./_test-utils/ege-exam";
 import { OWN_NAME, PAPER_WORDS, SHARED_PAPER, WRITTEN_PART } from "./_test-utils/shared-paper";
 
 function skill(area: string, outcome: boolean) {
-  return { area, lessons: 1, name: area, outcome, phase: 0, skillId: crypto.randomUUID() };
+  return { area, lessons: 1, name: area, outcome, round: 0, skillId: crypto.randomUUID() };
 }
 
 describe("naming a written part learners already study under its paper's name", () => {

@@ -22,7 +22,7 @@ export async function writeEnemCourseGraph(prisma: PrismaClient) {
             enemCourse.skills.find((skill) => skill.key === entry.skill)?.name.in(language) ??
             entry.skill,
           ...(entry.outcome && { outcome: true }),
-          phase: 0,
+          round: 0,
           skillId: skillIdOf(enemCourse, skills, entry.skill),
           topics: entry.topics.map((topic) => topic.in(language)),
           weight: entry.weight,

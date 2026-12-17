@@ -1,3 +1,4 @@
+import { isTopicArea } from "../../learner/_utils/goal-plan-projection";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type OwnLevel, START_POSITIONS } from "../../learner/placement/placement-steps";
 import { type OwnLevelTestOut } from "../own-level-contract";
@@ -19,7 +20,7 @@ export function findLevelTestOuts({
 
   const chapters = plan.skills
     .slice(0, covered)
-    .filter((skill) => openSkillIds.has(skill.id) && !skill.areaId.startsWith("phase:"))
+    .filter((skill) => openSkillIds.has(skill.id) && !isTopicArea(skill.areaId))
     .map((skill) => ({ chapterId: skill.areaId, title: skill.areaTitle }));
 
   return chapters

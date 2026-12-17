@@ -34,7 +34,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Start</string>
     <string name="session_next_continue">Continue</string>
-    <string name="session_next_lesson_failed">This lesson didn’t finish writing.</string>
+    <string name="session_next_lesson_failed">We couldn’t get this lesson ready</string>
     <string name="session_review_intro_title">How reviews work</string>
     <string name="session_review_intro_forget_title">Just before you forget</string>
     <string name="session_review_intro_forget">Each idea you study comes back right before you’d start to forget it.</string>
@@ -42,7 +42,6 @@
     <string name="session_review_intro_spacing">Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner.</string>
     <string name="session_review_intro_short_title">Always short</string>
     <string name="session_review_intro_short">Ten questions at most, even after days away.</string>
-    <string name="session_review_intro_early">Questions on what you studied before, so it stays with you.</string>
     <string name="session_next_writing_note">Your lesson is usually ready in a few minutes.</string>
     <string name="session_next_lesson_ready">Your lesson is ready.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
@@ -69,6 +68,7 @@
         <item quantity="one">%1$s lesson</item>
         <item quantity="other">%1$s lessons</item>
     </plurals>
-    <!-- [button] Moves an unstarted mock exam to later: past the next lessons, or to tomorrow for one the learner dated. -->
-    <string name="session_defer_mock">Later</string>
+    <string name="session_defer_mock">Do the next lessons first</string>
+    <!-- [button] Moves a mock exam the learner asked for on a day to their next day. -->
+    <string name="session_defer_dated_mock">Later</string>
 </resources>

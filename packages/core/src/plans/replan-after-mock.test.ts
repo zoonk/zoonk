@@ -50,7 +50,7 @@ async function setup() {
       },
     }),
     planLibraryFixture({
-      phases: ["Prova"],
+      rounds: ["Prova"],
       skills: AREAS.flatMap((area) =>
         Array.from({ length: TOPICS_PER_AREA }, () => ({ area, lessons: 2 })),
       ),

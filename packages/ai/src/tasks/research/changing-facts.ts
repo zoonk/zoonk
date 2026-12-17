@@ -2,7 +2,6 @@ import "server-only";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { classify } from "../../evaluate/classify";
-import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
@@ -19,9 +18,11 @@ const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 /**
  * On 35 cases × 3 runs (11 Dec 2026), Decider V1.3, V1.2 and Jev got all 105 labels right (EN
  * 69/69, PT 27/27) at $0.0173, $0.0176 and $0.0469 per 1k decisions; V1.3 answered in 0.31 s at the
- * median against 0.88 s for V1.2. Decider Flash V1.3 missed 3 of 30 products.
+ * median against 0.88 s for V1.2. Decider Flash V1.3 missed 3 of 30 products. On 17 Dec 2026, Jev
+ * 1.16.0 also got all 105 at $0.0234, half of Jev, the fallback before.
  */
 const DECISION_MODEL = "perplexity/pplx-decider-v1.3";
+const FALLBACK_DECISION_MODEL = "typesafe-ai/jev-1.16.0";
 
 const CHANGING_FACTS_TOPICS = ["exam", "regulation", "product", "none"] as const;
 
@@ -100,7 +101,7 @@ export async function detectChangingFacts({
 }): Promise<ChangingFactsTopic> {
   const result = await classify({
     analytics,
-    fallbackModel: JEV_MODEL_ID,
+    fallbackModel: FALLBACK_DECISION_MODEL,
     input: toInput({ goal }),
     instructions: systemPrompt,
     // The goal's own text is stored with the goal and goes away with it.

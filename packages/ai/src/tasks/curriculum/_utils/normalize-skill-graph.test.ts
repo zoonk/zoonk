@@ -121,11 +121,6 @@ describe(normalizeSkillGraph, () => {
       courses: source.courses.map((course) => ({ ...course, supporting: course.key === "math" })),
     });
 
-    expect(graph.phases.map((phase) => phase.title)).toStrictEqual([
-      "Classical physics",
-      "Empty phase",
-    ]);
-
     expect(graph.skills.map((skill) => [skill.key, skill.phase])).toStrictEqual([
       ["phenomena", 1],
       ["algebra", 2],
@@ -206,10 +201,7 @@ describe(normalizeSkillGraph, () => {
 
     expect(graph.skills[1]?.description).toBe("Read a graph, then decide.");
 
-    expect(graph.phases[0]).toMatchObject({
-      milestone: "Read, and decide",
-      title: "Reading, data",
-    });
+    expect(graph.phases).toStrictEqual([{ estimatedHours: 2, milestone: "", title: "" }]);
   });
 
   it("drops prerequisites that point nowhere, at the skill itself or close a cycle", () => {
@@ -235,11 +227,6 @@ describe(normalizeSkillGraph, () => {
       ]),
     );
 
-    expect(graph.phases.map((phase) => phase.title)).toStrictEqual([
-      "Classical physics",
-      "Empty phase",
-    ]);
-
     expect(graph.skills.map((skill) => [skill.key, skill.phase])).toStrictEqual([
       ["vectors", 1],
       ["forces", 1],
@@ -247,7 +234,29 @@ describe(normalizeSkillGraph, () => {
     ]);
   });
 
-  it("sizes phases in hours of study from their lessons", () => {
+  it("keeps a late notice addition in its assigned round even when earlier rounds are absent", () => {
+    const graph = normalizeSkillGraph(
+      rawGraph([rawSkill({ key: "audit", phase: 3 })]),
+      undefined,
+      undefined,
+      { keepRoundSlots: true },
+    );
+
+    expect(graph.skills[0]?.phase).toBe(3);
+  });
+
+  it("counts only the lessons that fit the budget in each round", () => {
+    const graph = normalizeSkillGraph(
+      rawGraph([rawSkill({ key: "a" }), rawSkill({ key: "b", phase: 2 })]),
+      undefined,
+      10,
+    );
+
+    expect(graph.phases.map((round) => round.estimatedHours)).toStrictEqual([0.5, 0.5]);
+    expect(graph.estimatedHours).toBe(1);
+  });
+
+  it("sizes rounds in hours of study from their lessons", () => {
     const graph = normalizeSkillGraph(
       rawGraph([
         rawSkill({ estimatedLessons: 25, key: "a", phase: 1 }),

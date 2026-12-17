@@ -2,25 +2,22 @@ import { getSkillArea } from "./graph-areas";
 import { type PlanGraph, type PlanGraphSkill, type PlanOptionSkill } from "./plan-state";
 
 export function getOptionSkillSubject({
-  graph,
   skill,
   subjectsByArea,
 }: {
-  graph: PlanGraph;
   skill: PlanGraphSkill;
   subjectsByArea?: ReadonlyMap<string, string>;
 }): string {
-  const area = getSkillArea({ graph, skill });
+  const area = getSkillArea(skill);
   return skill.subject ?? subjectsByArea?.get(area) ?? area;
 }
 
 function matchesOption({
   areas,
-  graph,
   skill,
   subjectsByArea,
 }: Parameters<typeof getOptionSkillSubject>[0] & { areas: ReadonlySet<string> }): boolean {
-  return areas.has(getOptionSkillSubject({ graph, skill, subjectsByArea }));
+  return areas.has(getOptionSkillSubject({ skill, subjectsByArea }));
 }
 
 function toGraphSkill({ after: _after, ...skill }: PlanOptionSkill): PlanGraphSkill {
@@ -32,7 +29,7 @@ function findAnchor({ graph, skill }: { graph: PlanGraph; skill: PlanOptionSkill
     return skill.after;
   }
 
-  return graph.skills.findLast((item) => item.phase <= skill.phase)?.skillId ?? null;
+  return graph.skills.findLast((item) => item.round <= skill.round)?.skillId ?? null;
 }
 
 export function joinOptionSkills(graph: PlanGraph): PlanGraph {
@@ -69,8 +66,7 @@ export function setAsideOptionSkills({
 }): PlanGraph {
   const joined = joinOptionSkills(graph);
 
-  const isOut = (skill: PlanGraphSkill) =>
-    matchesOption({ areas, graph: joined, skill, subjectsByArea });
+  const isOut = (skill: PlanGraphSkill) => matchesOption({ areas, skill, subjectsByArea });
 
   const optionSkills = joined.skills.flatMap((skill, index) => {
     if (!isOut(skill)) {
@@ -98,20 +94,17 @@ export function addSharedOptionSkills({
   subjectsByArea?: ReadonlyMap<string, string>;
 }): PlanGraph {
   const joined = joinOptionSkills(graph);
-  const phaseOf = new Map(joined.skills.map((skill) => [skill.skillId, skill.phase]));
+  const roundOf = new Map(joined.skills.map((skill) => [skill.skillId, skill.round]));
 
   const added = shared.skills.flatMap((skill, index) => {
-    if (
-      phaseOf.has(skill.skillId) ||
-      !matchesOption({ areas, graph: shared, skill, subjectsByArea })
-    ) {
+    if (roundOf.has(skill.skillId) || !matchesOption({ areas, skill, subjectsByArea })) {
       return [];
     }
 
-    const before = shared.skills.slice(0, index).findLast((item) => phaseOf.has(item.skillId));
+    const before = shared.skills.slice(0, index).findLast((item) => roundOf.has(item.skillId));
     const after = before?.skillId ?? null;
 
-    return [{ ...skill, after, phase: after === null ? 0 : (phaseOf.get(after) ?? 0) }];
+    return [{ ...skill, after, round: after === null ? 0 : (roundOf.get(after) ?? 0) }];
   });
 
   return added.length === 0 ? joined : joinOptionSkills({ ...joined, optionSkills: added });

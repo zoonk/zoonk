@@ -12,18 +12,20 @@ struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
   /// The fold is a list of its own under the rows above it, its row and what it opens one entry
   /// in it: no hairline joins its row to the rows above or to its own.
   var startsList = false
+  /// What it opens starts this far in, its hairlines from there, under a full-width hairline.
+  var indent: CGFloat?
 
   func makeBody(configuration: Configuration) -> some View {
     Fold(
       configuration: configuration, opensUnderLabel: opensUnderLabel, opensOnRail: opensOnRail,
-      startsList: startsList)
+      startsList: startsList, fixedIndent: indent)
   }
 }
 
 extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   static var fold: Self { Self() }
 
-  /// Main's path: a phase's chapters put their marks on the rail through the phase's node.
+  /// Main's path: a stage's chapters put their marks on the rail through the stage's node.
   static var foldOnRail: Self { Self(opensOnRail: true) }
 
   /// For a row with a mark whose fold opens under its words, as the speaking paper's task rows do.
@@ -33,6 +35,13 @@ extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   /// main's lessons outside the plan fold under the plan's: what it opens starts its marks where the
   /// row's words start.
   static var foldUnderLabelStartingList: Self { Self(opensUnderLabel: true, startsList: true) }
+
+  /// Main's path: a stage's rows sit under its title, past the stage's tile, so their marks line
+  /// up with the stage's name.
+  static var foldPath: Self { Self(indent: 36) }
+
+  /// Main's `nested-rows` under a stage with no mark: its rows sit one level in from its name.
+  static var foldNested: Self { Self(indent: MarkColumnMetrics.width + MarkColumnMetrics.gap) }
 }
 
 private struct Fold: View {
@@ -40,6 +49,7 @@ private struct Fold: View {
   let opensUnderLabel: Bool
   let opensOnRail: Bool
   let startsList: Bool
+  let fixedIndent: CGFloat?
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.rowIndent) private var rowIndent
@@ -49,6 +59,10 @@ private struct Fold: View {
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
   private var contentIndent: CGFloat {
+    if let fixedIndent {
+      return fixedIndent
+    }
+
     if opensOnRail {
       return 0
     }
@@ -84,15 +98,32 @@ private struct Fold: View {
     .modifier(RowSeparators(hidden: startsList || hidesRowSeparators ? .all : []))
 
     if configuration.isExpanded {
-      let separatorStart = opensUnderLabel ? contentIndent : 0
-
-      // A style's content gets the system's style back, so a fold inside one keeps this one.
-      configuration.content
+      // A style's content gets the system's style back, so a fold inside one keeps this one. Set
+      // before its rows are split, which keep the environment they were made in.
+      let content = configuration.content
         .disclosureGroupStyle(.fold)
-        .padding(.leading, contentIndent)
-        .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
         .environment(\.rowIndent, rowIndent + contentIndent)
-        .layoutNest()
+
+      if fixedIndent != nil {
+        // Its rows' hairlines start at the indent, and the last one's spans the column, closing
+        // the fold as main's does.
+        Group(subviews: content) { rows in
+          ForEach(rows) { row in
+            opened(row, separatorStart: row.id == rows.last?.id ? 0 : contentIndent)
+          }
+        }
+      } else {
+        opened(content, separatorStart: opensUnderLabel ? contentIndent : 0)
+      }
     }
+  }
+
+  /// What it opens, moved in to its indent, each row's hairline from `separatorStart` unless the
+  /// row sets its own.
+  private func opened(_ content: some View, separatorStart: CGFloat) -> some View {
+    content
+      .padding(.leading, contentIndent)
+      .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
+      .layoutNest()
   }
 }

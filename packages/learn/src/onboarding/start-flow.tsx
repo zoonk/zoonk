@@ -2,17 +2,16 @@
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { DraftScreen } from "./entry/draft-screen";
 import { GoalStartEntry } from "./entry/goal-attachments";
 import { GuestGoalGate } from "./entry/guest-goal-gate";
 import { useStartMaterial, useSubmitGoal } from "./entry/material-goal";
-import { forgetHandedOffGoal, getHandedOffGoal } from "./entry/understanding-start";
 import { SendingGoal } from "./entry/understanding-wait";
 import { type MaterialStorage } from "./entry/unsent-material";
 import { useDraftActions } from "./entry/use-draft-actions";
-import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
+import { useFollowSubmission } from "./entry/use-follow-submission";
 import { useGoalCreation } from "./entry/use-goal-creation";
 import { useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
@@ -29,16 +28,10 @@ import {
   StartRail,
   useExamplesThroughBox,
   useExplanationStart,
+  useStartScreens,
 } from "./start-screens";
-import {
-  type StartState,
-  getBack,
-  getInitialState,
-  getScreenKey,
-  showsRail,
-  toDraftState,
-} from "./start-state";
-import { useFocusTitleOnNewScreen } from "./use-focus-title";
+import { type StartState, getBack, getInitialState, showsRail } from "./start-state";
+import { useStartDraft } from "./use-start-draft";
 
 export function StartFlow({
   needsAccount = false,
@@ -53,60 +46,6 @@ export function StartFlow({
   }
 
   return <GoalStartFlow {...props} />;
-}
-
-/**
- * A goal sent from another page goes on here; a replayed mount, or the page shown again after the
- * learner went elsewhere, follows the same send again until its outcome is taken.
- */
-function useFollowSubmission({
-  draft,
-  submission: { follow, settle },
-  takes,
-}: {
-  draft: OnboardingDraftView | null;
-  submission: ReturnType<typeof useSubmitUnderstanding>;
-  takes: boolean;
-}) {
-  const settleShown = useEffectEvent((shown: OnboardingDraftView) => settle(shown));
-
-  useEffect(() => {
-    if (draft) {
-      settleShown(draft);
-    }
-  }, [draft]);
-
-  const followHandedOff = useEffectEvent(async (signal: AbortSignal) => {
-    const handedOff = getHandedOffGoal();
-
-    if (!handedOff) {
-      return;
-    }
-
-    await follow({ ...handedOff, signal });
-
-    if (!signal.aborted) {
-      forgetHandedOffGoal(handedOff);
-    }
-  });
-
-  useEffect(() => {
-    if (!takes) {
-      return;
-    }
-
-    const controller = new AbortController();
-    void followHandedOff(controller.signal);
-    return () => controller.abort();
-  }, [takes]);
-
-  return () => {
-    const handoff = takes ? getHandedOffGoal() : null;
-
-    if (handoff) {
-      forgetHandedOffGoal(handoff);
-    }
-  };
 }
 
 function openSetup(navigation: OnboardingNavigation, draft: OnboardingDraftView) {
@@ -135,46 +74,6 @@ type GoalStartFlowProps = {
   unsent?: MaterialStorage;
 };
 
-function useStartDraft({
-  confirmed,
-  creation,
-  initialDraft,
-  navigation,
-  setState,
-  state,
-}: {
-  confirmed?: boolean;
-  creation: ReturnType<typeof useGoalCreation>;
-  initialDraft: OnboardingDraftView | null;
-  navigation: OnboardingNavigation;
-  setState: React.Dispatch<React.SetStateAction<StartState>>;
-  state: StartState;
-}) {
-  const takeDraft = (draft: OnboardingDraftView) => {
-    creation.clearActiveGoalsError(draft);
-    setState((current) => toDraftState({ current, draft }));
-  };
-
-  const shown = state.kind === "draft" ? state.draft : null;
-  const savedDraft = useFollowSavedDraft({ follow: takeDraft, initialDraft, shown });
-
-  const showDraft = (draft: OnboardingDraftView) => {
-    navigation.showDraft(draft.id);
-    savedDraft.markOwn();
-    takeDraft(draft);
-  };
-
-  const restoreCard =
-    confirmed && state.kind === "draft"
-      ? ({ error }: { error: GoalError }) => {
-          creation.setError(error);
-          setState(state);
-        }
-      : undefined;
-
-  return { draft: shown, restoreCard, showDraft };
-}
-
 function GoalStartFlow({
   actions,
   buddy,
@@ -201,7 +100,7 @@ function GoalStartFlow({
     unsent: state.kind === "sending" ? undefined : unsent,
   });
 
-  useFocusTitleOnNewScreen(getScreenKey(state));
+  const moveAfterSend = useStartScreens(state);
 
   const card = useStartDraft({ confirmed, creation, initialDraft, navigation, setState, state });
 
@@ -225,7 +124,8 @@ function GoalStartFlow({
     creation,
     material,
     navigation,
-    toQuestions: (firstQuestion) => setState({ firstQuestion, kind: "questions" }),
+    toQuestions: (firstQuestion) =>
+      moveAfterSend(() => setState({ firstQuestion, kind: "questions" })),
   });
 
   const submission = useSubmitUnderstanding({
@@ -255,11 +155,12 @@ function GoalStartFlow({
 
   const goalSend = useSubmitGoal({
     material,
-    onAsk: (firstQuestion) => {
-      material.clear();
-      setState({ firstQuestion, kind: "questions" });
-    },
-    onChoose: () => setState({ kind: "choose" }),
+    onAsk: (firstQuestion) =>
+      moveAfterSend(() => {
+        material.clear();
+        setState({ firstQuestion, kind: "questions" });
+      }),
+    onChoose: () => moveAfterSend(() => setState({ kind: "choose" })),
     understand: (sent) => void submission.send(sent),
   });
 
@@ -271,7 +172,6 @@ function GoalStartFlow({
 
   const atGoalLimit = goalLimit?.reason === "activeGoals";
   const onBack = getBack({ editDraft, question: material.question, showEntry, state });
-  const bar = { backDisabled: creation.isCreating, onBack };
 
   const t = useExtracted();
   const examples = useExamplesThroughBox(goalSend.submit);
@@ -283,7 +183,7 @@ function GoalStartFlow({
   return (
     <OnboardingRailProvider rail={rail}>
       <OnboardingFrame
-        bar={{ ...bar, backLabel: t("What’s your goal?") }}
+        bar={{ backDisabled: creation.isCreating, backLabel: t("What’s your goal?"), onBack }}
         notice={state.kind === "entry" && entryNotice}
       >
         {state.kind === "entry" && (

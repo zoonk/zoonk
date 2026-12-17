@@ -21,8 +21,8 @@ async function setup() {
   const plan = await planFixture({ goalId: active.id });
 
   await Promise.all([
-    planItemFixture({ phase: 0, planId: plan.id, position: 0, status: "done" }),
-    planItemFixture({ phase: 1, planId: plan.id, position: 1 }),
+    planItemFixture({ planId: plan.id, position: 0, stage: 1, status: "done" }),
+    planItemFixture({ planId: plan.id, position: 1, stage: 2 }),
     learningProfileFixture({ activeGoalId: active.id, userId: user.id }),
   ]);
 
@@ -34,7 +34,7 @@ describe(trackLearnerEvents, () => {
     vi.mocked(headers).mockRejectedValue(new Error("`headers` was called outside a request scope"));
   });
 
-  it("sends each event with the active goal's kind, phase and language", async () => {
+  it("sends each event with the active goal's kind, stage and language", async () => {
     const { user } = await setup();
 
     await trackLearnerEvents({ events: [EVENT, EVENT], platform: "ios", userId: user.id });
@@ -44,7 +44,7 @@ describe(trackLearnerEvents, () => {
     expect(trackServerEvent).toHaveBeenCalledWith({
       ...EVENT,
       distinctId: user.id,
-      shared: { goal_kind: "exam", is_guest: false, locale: "pt", plan_phase: 1, platform: "ios" },
+      shared: { goal_kind: "exam", is_guest: false, locale: "pt", plan_stage: 2, platform: "ios" },
     });
   });
 

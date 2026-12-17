@@ -109,7 +109,7 @@ async function movePointers(tx: TransactionClient, { duplicate, survivor }: Skil
             jsonb_build_object('area', origin.area, 'extra', origin.extra))
           ELSE item.facts END
       FROM plans p LEFT JOIN LATERAL (
-        SELECT COALESCE(skill->>'area', p.graph->'phases'->((skill->>'phase')::int)->>'name') AS area,
+        SELECT skill->>'area' AS area,
           COALESCE(skill->'extra' = 'true'::jsonb, false) AS extra
         FROM jsonb_array_elements(p.graph->'skills') skill
         WHERE skill->>'skillId' = ${duplicate.id}

@@ -72,7 +72,7 @@ export const writtenPracticeSchema = z
       .enum(WRITTEN_CADENCES)
       .meta({
         description:
-          "How often the written tests come up between lesson sets: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation",
+          "How often the written tests come up between blocks of lessons: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation",
       }),
     finalWeeksFrom: z.iso
       .date()

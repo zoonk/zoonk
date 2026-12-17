@@ -5,7 +5,7 @@ import { type PlateSpec } from "./plate-stills.ts";
  * each side, as in `plate-stills.ts`. The stills script reads this list too, so it imports nothing.
  */
 const LESSON_STAGE = "[data-slot=lesson-stage]";
-const RESULT = "[data-slot=stage-object], [data-slot=stage-title], [data-slot=stage-readouts]";
+const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 const CHALLENGE_QUESTION = "[data-slot=checkpoint-question]";
 const CERTIFICATE = "[data-slot=certificate-drawing]";
 
@@ -96,6 +96,7 @@ export const FEATURE_PLATES = {
   planExam: plate("plan-exam-0", PAIR),
   planLanguage: plate("plan-language-learning", PAIR),
   planNotes: plate("understood-notes", SCENE),
+  planPath: plate("plan-path", SCENE),
   planTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
   remindersHero: plate("reminders", PAIR),
   remindersToday: plate("plan-learn-anything-2", SCENE),

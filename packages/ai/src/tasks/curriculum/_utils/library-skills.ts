@@ -70,7 +70,7 @@ const toRef = (index: number) => `L${index + 1}`;
 
 export function formatLibrarySkills(library: readonly LibrarySkill[]): string {
   if (library.length === 0) {
-    return "LIBRARY_SKILLS: none";
+    return "";
   }
 
   const refs = new Map(library.map((skill, index) => [skill.id, toRef(index)]));

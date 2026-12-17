@@ -59,7 +59,7 @@ type OnboardingEvents = {
   "Goal Typed": { has_attachment: boolean; attempt_id?: string; submitted_at?: number };
   "Onboarding Progressed": OnboardingProgress;
   "Buddy Chosen": { buddy: BuddyKind; renamed: boolean };
-  "Plan Created": { lessons?: number; from_plan_link: boolean; goal_id: string; phases: number };
+  "Plan Created": { lessons?: number; from_plan_link: boolean; goal_id: string; stages: number };
   /** `position` is the card's place in the deck, from 1. Both carry `goal_kind` as a shared property. */
   "Warm-Up Answered": {
     card_id: string;
@@ -201,7 +201,7 @@ type MemoryEvents = {
 
 type MechanicsEvents = {
   "Big Challenge Finished": { correct: number; questions: number };
-  "Boss Finished": { boss: "final" | "language" | "phase"; passed: boolean };
+  "Boss Finished": { boss: "final" | "language" | "stage"; passed: boolean };
   "Capsule Opened": { days_since_sealed: number; lesson_id: string | null };
   "Ceremony Shown": { ceremony: "belt" | "buddy_stage" | "glasses" };
   "Hyperdrive Reached": { multiplier: number };
@@ -216,6 +216,7 @@ type MechanicsEvents = {
     length: number;
     position: number;
     screen:
+      | "block"
       | "certificate"
       | "chapter"
       | "dayDone"
@@ -230,7 +231,7 @@ type MechanicsEvents = {
       | "missions"
       | "next"
       | "nextLevel"
-      | "setDone"
+      | "stageWon"
       | "week";
   };
   "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };

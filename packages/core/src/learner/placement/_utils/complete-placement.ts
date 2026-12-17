@@ -11,7 +11,6 @@ import { type FocusTestView } from "../focus-test-contract";
 import { type SittingOffer } from "../focus-test-sitting";
 import { readFocusTestRecord } from "../focus-test-state";
 import { type placementFinishSchema } from "../placement-contract";
-import { type PhaseStart } from "../placement-steps";
 import { applyPlacement } from "./apply-placement";
 import { beginSittingCompletion, closeTestSitting } from "./finish-test-sitting";
 import { type PlacementState } from "./load-placement-state";
@@ -30,7 +29,6 @@ export type PlacementCompletion = {
   heldUntilTomorrow?: true;
   knownSkillIds: string[];
   lessonsSkipped: number;
-  phases: PhaseStart[];
   result?: PlacementResult | null;
   testedOutPlanItemIds: string[];
 };
@@ -138,7 +136,6 @@ export async function completePlacement({
       focusTest: state.focusTest,
       knownSkillIds: state.knownSkillIds,
       lessonsSkipped: applied.lessonsSkipped,
-      phases: state.phases,
       testedOutPlanItemIds: applied.testedOutPlanItemIds,
     },
     offer,

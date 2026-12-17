@@ -39,7 +39,7 @@ export async function resolveMergedSkills({
   const selected = new Map<PlanGraph["skills"][number], PlanGraph["skills"][number]>();
 
   for (const [skillId, group] of groups) {
-    const active = group.filter((skill) => !skipped.has(getSkillArea({ graph, skill })));
+    const active = group.filter((skill) => !skipped.has(getSkillArea(skill)));
     const kept = active.length > 0 ? active : group;
     const chosen = kept.find((skill) => skill.skillId === skillId) ?? kept[0];
 

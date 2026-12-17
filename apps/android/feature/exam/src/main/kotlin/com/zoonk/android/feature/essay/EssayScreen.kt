@@ -209,8 +209,8 @@ private fun WritingDayStart(
     val close = navigator::closeTask
     when (val read = day) {
         is LoadState.Loaded -> {
-            val next = (read.value as? TodayRead.Day)?.next as? GoalNextView.OnSet
-            val stop = next?.set?.stops?.firstOrNull { it.blockId == blockId && it.kind == StopKind.Essay }
+            val next = (read.value as? TodayRead.Day)?.next
+            val stop = next?.rows?.firstOrNull { it.blockId == blockId && it.kind == StopKind.Essay }
             if (stop == null) {
                 WritingRemoved(onClose = close)
             } else {

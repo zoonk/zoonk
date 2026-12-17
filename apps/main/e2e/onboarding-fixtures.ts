@@ -16,17 +16,9 @@ import {
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 
-const PHASES = [
-  {
-    name: "Expressions and first equations",
-    skills: ["Adding like terms", "Solving one-step equations", "Using parentheses"],
-    summary: "Simplify expressions and solve one-step equations.",
-  },
-  {
-    name: "Solving and checking",
-    skills: ["Solving two-step equations", "Checking solutions"],
-    summary: "Solve two-step equations and check your answers.",
-  },
+const ROUNDS = [
+  ["Adding like terms", "Solving one-step equations", "Using parentheses"],
+  ["Solving two-step equations", "Checking solutions"],
 ];
 
 /** The questions about the learner count as skipped, so these goals open past them. */
@@ -170,20 +162,16 @@ export async function mapGoalSkills({ goalId }: { goalId: string }) {
   const suffix = randomUUID();
 
   const skills = await Promise.all(
-    PHASES.flatMap((phase) =>
-      phase.skills.map((name) => skillFixture({ name: `${name} ${suffix}` })),
-    ),
+    ROUNDS.flatMap((round) => round.map((name) => skillFixture({ name: `${name} ${suffix}` }))),
   );
 
-  const phaseOf = PHASES.flatMap((phase, index) => phase.skills.map(() => index));
+  const roundOf = ROUNDS.flatMap((round, index) => round.map(() => index));
 
   const plan = await planFixture({
     goalId,
     graph: {
-      phases: PHASES.map(({ name }) => ({ milestone: null, name })),
-      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: phaseOf[index] }))),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, round: roundOf[index] }))),
     },
-    phases: PHASES.map(({ name, summary }) => ({ name, summary })),
   });
 
   await Promise.all([
@@ -195,10 +183,10 @@ export async function mapGoalSkills({ goalId }: { goalId: string }) {
     ...skills.map((skill, position) =>
       planItemFixture({
         kind: "lesson",
-        phase: phaseOf[position] ?? 0,
         planId: plan.id,
         position,
         skillId: skill.id,
+        stage: (roundOf[position] ?? 0) + 1,
         titleSnapshot: `Lesson ${position + 1}`,
       }),
     ),

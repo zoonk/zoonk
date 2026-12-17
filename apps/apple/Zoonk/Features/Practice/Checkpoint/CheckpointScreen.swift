@@ -448,7 +448,7 @@ struct CheckpointResultView: View {
             id: checkpoint.sessionId, beats: state.resultBeats(for: checkpoint, moment: moment),
             goalID: moment?.goalId, next: moment?.goalNext, held: moment?.held?.helpLimit),
           rematch: state.passed(checkpoint) ? nil : rematch, live: state.completion != nil,
-          secondAction: { beat in review(beat) }, onLeave: close)
+          menu: { beat in review(beat) }, onLeave: close)
       }
     }
     .sheet(isPresented: $showsReview) {
@@ -499,14 +499,23 @@ struct CheckpointResultView: View {
     }
   }
 
-  /// "See answers" beside the fight's own screen, once there are answers to read.
+  /// "See answers" in the fight's own screen's menu, once there are answers to read: its bar holds
+  /// only the way on.
   private func review(_ beat: StoryBeat) -> AnyView? {
     guard !answers.isEmpty else { return nil }
 
     switch beat {
     case .duelOutcome, .done:
       return AnyView(
-        PracticeSecondaryButton(title: CheckpointCopy.seeAnswers, icon: nil) { showsReview = true })
+        Button {
+          showsReview = true
+        } label: {
+          Label {
+            Text(CheckpointCopy.seeAnswers)
+          } icon: {
+            Image(systemName: "checklist")
+          }
+        })
     default:
       return nil
     }
@@ -518,8 +527,8 @@ struct CheckpointResultView: View {
         "Continue", table: "Practice"), action: action)
   }
 
-  /// A phase's lost fight can be fought again from its own page; a set's short one isn't played
-  /// twice.
+  /// A stage's lost fight can be fought again from its own page; an older weekly one isn't
+  /// played twice.
   private var rematch: DuelRematch? {
     if checkpoint.retry == .passed {
       return .won

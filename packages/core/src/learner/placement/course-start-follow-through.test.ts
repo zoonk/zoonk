@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -16,7 +16,7 @@ import {
 } from "../../certificates/_utils/load-certificate-units";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPath } from "../../plans/get-goal-plan";
-import { parsePlanGraph } from "../../plans/path/plan-state";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { completeLessonPlanItems } from "../../sessions/_utils/plan-items";
 import { answerStudyQuestion } from "../../sessions/answer-study-question";
@@ -28,9 +28,9 @@ import { listKnownSkills } from "../_utils/skill-claims";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { getGoalPlacement } from "./get-goal-placement";
 
-async function setup(phases = [5]) {
+async function setup(rounds = [5]) {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill: 0, phases, userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill: 0, rounds, userId: user.id });
   mockSession(user.id);
   const goalId = fixture.goal.id;
 
@@ -52,99 +52,66 @@ async function setup(phases = [5]) {
 }
 
 describe("course placement after completion", () => {
-  it.each([1])(
-    "keeps the saved stops through a start and Undo with %i graph phases",
-    async (count) => {
-      const { finish, goalId, plan, planItems, user } = await setup([3, 2]);
-      const layout = await layOutPlanFixture(plan.id);
-      const { phases, ...graph } = parsePlanGraph(layout.plan.graph);
+  it("keeps the saved stages through a start and Undo", async () => {
+    const { finish, goalId, plan, planItems, user } = await setup([3, 2]);
+    await refreshGoalPath({ goalId });
 
-      await prisma.plan.update({
-        data: { graph: count ? { ...graph, phases: phases.slice(0, count) } : graph },
-        where: { id: plan.id },
+    const items = () =>
+      prisma.planItem.findMany({
+        orderBy: { position: "asc" },
+        select: { id: true, stage: true, status: true },
+        where: { planId: plan.id },
       });
 
-      const items = () =>
-        prisma.planItem.findMany({
-          orderBy: { position: "asc" },
-          select: { id: true, phase: true, status: true },
-          where: { planId: plan.id },
-        });
+    const before = await items();
+    const finished = await finish();
 
-      const before = await items();
-      const finished = await finish();
+    if (finished.status !== "ready" || !finished.completion.changeId) {
+      throw new Error("Expected an applied start");
+    }
 
-      if (finished.status !== "ready" || !finished.completion.changeId) {
-        throw new Error("Expected an applied start");
-      }
+    const result = {
+      course: { done: 0, lessons: 5, skipped: 4 },
+      nextLesson: { id: planItems[4]!.lessonId },
+      stage: 1,
+    };
 
-      const stops = phases.map(({ name }) => ({ name }));
+    expect(finished.completion.result).toMatchObject(result);
 
-      const result = {
-        chapter: phases[1]!.name,
-        course: {
-          chapters: [
-            { lessons: 3, skipped: 3, start: false },
-            { lessons: 2, skipped: 1, start: true },
-          ],
-          lessons: 5,
-        },
-        nextLesson: { id: planItems[4]!.lessonId },
-      };
+    await refreshTestedOutPlan({ goalId, userId: user.id });
 
-      expect(finished.completion.result).toMatchObject(result);
+    await expect(getGoalPath(goalId)).resolves.toMatchObject({
+      plan: {
+        changes: expect.arrayContaining([
+          expect.objectContaining({
+            id: finished.completion.changeId,
+            lessonsKnown: 4,
+            skippedLessons: planItems.slice(0, 4).map((item) => item.titleSnapshot),
+          }),
+        ]),
+      },
+    });
 
-      await refreshTestedOutPlan({ goalId, userId: user.id });
+    await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({ placement: { result } });
 
-      await expect(getGoalPath(goalId)).resolves.toMatchObject({
-        plan: {
-          changes: expect.arrayContaining([
-            expect.objectContaining({
-              id: finished.completion.changeId,
-              lessonsKnown: 4,
-              skippedLessons: planItems.slice(0, 4).map((item) => item.titleSnapshot),
-            }),
-          ]),
-          currentPhase: 1,
-          phases: stops,
-        },
-      });
+    const after = await items();
 
-      await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({ placement: { result } });
+    expect(after.map(({ id, stage }) => ({ id, stage }))).toStrictEqual(
+      before.map(({ id, stage }) => ({ id, stage })),
+    );
 
-      const after = await items();
+    await decidePathChange({
+      changeId: finished.completion.changeId,
+      decision: { status: "undone" },
+      goalId,
+    });
 
-      for (const item of planItems) {
-        expect(after).toContainEqual(expect.objectContaining({ id: item.id, phase: item.phase }));
-      }
-
-      await decidePathChange({
-        changeId: finished.completion.changeId,
-        decision: { status: "undone" },
-        goalId,
-      });
-
-      await expect(items()).resolves.toStrictEqual(before);
-
-      await expect(getGoalPath(goalId)).resolves.toMatchObject({
-        plan: { currentPhase: 0, phases: stops },
-      });
-    },
-  );
+    await expect(items()).resolves.toStrictEqual(before);
+  });
 
   it("returns the lessons on the first practice miss", async () => {
     const { finish, goalId, plan, planItems, skills, user } = await setup([2, 3]);
-    const { bosses } = await layOutPlanFixture(plan.id);
-
-    const checkpoint = () => prisma.planItem.findUniqueOrThrow({ where: { id: bosses[0]!.id } });
     await finish();
-
-    await expect(checkpoint()).resolves.toMatchObject({ status: "testedOut" });
-
-    await prisma.plan.update({
-      data: { graph: { skills: parsePlanGraph(plan.graph).skills } },
-      where: { id: plan.id },
-    });
 
     const skillId = skills[0]!.id;
     const where = { kind: "lesson" as const, planId: plan.id, skillId };
@@ -174,17 +141,10 @@ describe("course placement after completion", () => {
       status: "todo",
     });
 
-    await expect(checkpoint()).resolves.toMatchObject({ status: "todo" });
-
     await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({
       placement: {
         result: {
-          course: {
-            chapters: [
-              { skipped: 1, start: true },
-              { skipped: 2, start: false },
-            ],
-          },
+          course: { done: 0, lessons: 5, skipped: 3 },
           lessonsSkipped: 3,
           nextLesson: { id: planItems[0]!.lessonId },
         },
@@ -207,7 +167,7 @@ describe("course placement after completion", () => {
       completion: {
         lessonsSkipped: 4,
         result: {
-          course: { chapters: [{ skipped: 4, start: true }], lessons: 5 },
+          course: { done: 0, lessons: 5, skipped: 4 },
           nextLesson: { id: planItems[4]!.lessonId },
         },
       },
@@ -215,8 +175,7 @@ describe("course placement after completion", () => {
   });
 
   it("separates completed lessons from this start when finishing and reopening the result", async () => {
-    const { finish, goalId, plan, planItems, user } = await setup([2, 5]);
-    const { bosses } = await layOutPlanFixture(plan.id);
+    const { finish, goalId, planItems, user } = await setup([2, 5]);
 
     await prisma.planItem.update({
       data: { chapterId: planItems[0]!.chapterId },
@@ -239,31 +198,24 @@ describe("course placement after completion", () => {
       where: { id: planItems[1]!.id },
     });
 
-    const firstChapter = { done: 2, lessons: 2, skipped: 0, start: false };
-
     const result = (done: number, skipped: number) => ({
-      chapter: "Phase 2",
-      course: { chapters: [firstChapter, { done, lessons: 5, skipped, start: true }], lessons: 7 },
+      course: { done, lessons: 7, skipped },
       lessonsSkipped: skipped,
       nextLesson: { id: planItems[6]!.lessonId },
     });
 
     await expect(finish()).resolves.toMatchObject({
-      completion: { lessonsSkipped: 4, result: result(0, 4) },
+      completion: { lessonsSkipped: 4, result: result(2, 4) },
     });
 
     await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({
-      placement: { result: result(0, 4) },
+      placement: { result: result(2, 4) },
     });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: bosses[0]!.id } }),
-    ).resolves.toMatchObject({ status: "testedOut" });
 
     await study(2);
 
     await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({
-      placement: { result: result(1, 3) },
+      placement: { result: result(3, 3) },
     });
   });
 
@@ -308,6 +260,15 @@ describe("course placement after completion", () => {
     await prisma.planItem.updateMany({
       data: { completedAt: new Date(), status: "done" },
       where: { planId: plan.id, skillId: { not: skillId } },
+    });
+
+    // The stage's fight was won, so only the lesson decides the credit.
+    await planItemFixture({
+      completedAt: new Date(),
+      kind: "boss",
+      planId: plan.id,
+      position: planItems.length,
+      status: "done",
     });
 
     const units = async () => {

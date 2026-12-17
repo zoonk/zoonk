@@ -30,7 +30,6 @@ async function setup() {
         kind: "boss",
         mock: false,
         passMark: 1,
-        phase: 0,
         rematch: false,
         timeLimitMinutes: null,
       },

@@ -12,8 +12,6 @@
   "speaking_last_near": "cc13070f1243a09eef6973c49c3d8052bcbf7deb62d0b963191edb7a6b367f60",
   "speaking_last_none": "cf64d3794341c4048b9c7367bbf013577cb32bc450ef57bfde623e5bf0bb30ec",
   "speaking_last_result": "a448e64d09075c2e1cc921f43d92edd0f2160297b3dc70d22a56254f51eda7c0",
-  "speaking_left_month": "5a1da7ca1fb3902fd2ce23c5cfc9bb9777bc313cba3a81237acf6b13c2731460",
-  "speaking_left_today": "ba315dccf3395f6377bf2233240dc4e77309db99fb10d2db608dd569fcd18bd5",
   "speaking_mock_ielts": "257783843cd3dfb93473c1b36cef4685b4fe7b5ac9fc5e1475705ebeb12c9150",
   "speaking_mock_start": "89ec1dd269495f8d74bdbdad2a57efed8d3b61f9a7e7d4074b7f9988f7b08c7d",
   "speaking_mock_toefl": "d28db8bf1cf21b07b3cf0e375e47ea2018f2920a6039ac8396ff9e300f956f4b",
@@ -58,8 +56,6 @@
     <string name="speaking_now">Hemen sohbet et</string>
     <string name="speaking_earlier">Önceki üniteler</string>
     <string name="speaking_your_calls">Sohbetlerin</string>
-    <string name="speaking_left_today">Bugün için %1$s kaldı</string>
-    <string name="speaking_left_month">Bu ay için %1$s kaldı</string>
     <string name="speaking_show_more">Daha fazla göster</string>
     <string name="speaking_choose">Bir durum seç</string>
     <string name="speaking_breakfast">Kahvaltı sipariş et</string>

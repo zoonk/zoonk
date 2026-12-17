@@ -127,7 +127,6 @@ try {
               kind: "weekly",
               mock: false,
               passMark: opening.passMark,
-              phase: null,
               rematch: false,
               timeLimitMinutes: null,
               weeklyActivity: "trickster",

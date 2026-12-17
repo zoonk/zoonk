@@ -1,8 +1,8 @@
 "use client";
 
 import { ExamDateReadout } from "@zoonk/learn/_components/exam-date";
-import { PhasesMeter } from "@zoonk/learn/_components/phases-meter";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { SpecimenPage } from "./specimen-page";
 
 const SHOTS: Readonly<Record<string, { estimated: boolean; namedMonth: boolean }>> = {
@@ -23,7 +23,9 @@ export function ExamDateSpecimen({ state }: { state: string }) {
           <BigQuantity>18% prepared</BigQuantity>
           <ExamDateReadout examDate={{ ...shot, date }} />
         </p>
-        <PhasesMeter parts={[{ key: 1, share: 0.18, weight: 1 }]} />
+        <Meter>
+          <MeterFill className="bg-success" share={0.18} />
+        </Meter>
       </div>
     </SpecimenPage>
   );

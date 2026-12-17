@@ -97,7 +97,7 @@ export async function pickExamFormatSkills({
     return [];
   }
 
-  const { blueprint, firstPhase, graph, listening } = plan;
+  const { blueprint, firstRound, graph, listening } = plan;
 
   const structure = readLearnerExamContent(blueprint).structure;
   const formats = getMockFormatMix(structure).filter((format) => format.writer.kind === "item");
@@ -107,14 +107,12 @@ export async function pickExamFormatSkills({
   }
 
   const rankedSkills = graph.skills
-    .filter((skill) => skill.phase === firstPhase && !listening.has(skill.skillId))
+    .filter((skill) => skill.round === firstRound && !listening.has(skill.skillId))
     .toSorted((a, b) => (b.weight ?? 0) - (a.weight ?? 0));
 
   const ranked = rankedSkills.map((skill) => skill.skillId);
 
-  const areas = new Map(
-    rankedSkills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })]),
-  );
+  const areas = new Map(rankedSkills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
   const rows = await prisma.skill.findMany({
     select: {

@@ -74,6 +74,7 @@ function content({
 
   return {
     edition: {
+      annexHashes: {},
       check: null,
       citations: [],
       dates: [
@@ -265,7 +266,6 @@ describe(saveExamBlueprint, () => {
 
       const plan = await planFixture({
         goalId: goal.id,
-        phases: [],
         settings: { examChoices: [{ group: "Língua estrangeira", subjects: ["Inglês"] }] },
       });
 
@@ -280,7 +280,6 @@ describe(saveExamBlueprint, () => {
 
       const translated = await planFixture({
         goalId: english.id,
-        phases: [],
         settings: { examChoices: [{ group: "Foreign language", subjects: ["English"] }] },
       });
 

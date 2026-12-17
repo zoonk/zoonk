@@ -274,8 +274,6 @@ struct ChallengeScreen: View {
           ) { run { await start(afterWriting: false) } }
         }
       }
-    } else if let status = statusLine(challenge) {
-      ChallengeStatusLine(status: status)
     }
   }
 
@@ -284,27 +282,12 @@ struct ChallengeScreen: View {
     [.ready, .started].contains(challenge.status)
   }
 
-  /// Main's footer line: where the challenge stands when there's nothing to start yet.
-  private func statusLine(_ challenge: Components.Schemas.Challenge) -> ChallengeStatus? {
-    switch challenge.status {
-    case .upcoming:
-      ChallengeStatus(
-        LocalizedStringResource(
-          "Opens when you finish the lessons before it", table: "Practice",
-          comment: "A challenge waiting for the lessons before it."),
-        mark: .locked)
-    case .ready, .started, .done, .plusRequired, .unrecognized:
-      nil
-    }
-  }
-
   private func isLocked(_ challenge: Components.Schemas.Challenge) -> Bool {
     challenge.locked || challenge.status == .plusRequired
   }
 
   private func hasActions(_ challenge: Components.Schemas.Challenge) -> Bool {
     isLocked(challenge)
-      || statusLine(challenge) != nil
       || canStart(challenge)
       || (challenge.status == .done && challenge.blockId != nil)
   }
@@ -731,37 +714,5 @@ private struct ChallengeTopicsSheet: View {
     }
     .presentationDetents([.medium, .large])
     .zoonkSheet()
-  }
-}
-
-/// Main's challenge `StatusLine`: where a challenge stands, its mark then its words.
-struct ChallengeStatus {
-  enum Mark: String {
-    /// Lessons that come first.
-    case locked = "lock"
-  }
-
-  let words: LocalizedStringResource
-  let mark: Mark
-
-  init(_ words: LocalizedStringResource, mark: Mark) {
-    self.words = words
-    self.mark = mark
-  }
-}
-
-private struct ChallengeStatusLine: View {
-  let status: ChallengeStatus
-
-  var body: some View {
-    Label {
-      Text(status.words)
-    } icon: {
-      Image(systemName: status.mark.rawValue)
-        .accessibilityHidden(true)
-    }
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

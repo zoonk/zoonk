@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { type GoalShownStop } from "@/lib/session/read-stop-skip";
+import { type ShownStop } from "@/lib/session/read-stop-skip";
 import { useSkipStop } from "@/lib/session/use-stop-taps";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { StudyBlockSkipContext, getSkipNoun } from "@zoonk/learn/session/study-block-skip-menu";
@@ -9,13 +9,13 @@ import { safeAsync } from "@zoonk/utils/error";
 import { untilNavigation } from "@zoonk/utils/page-visit";
 import { type ReactNode, useCallback } from "react";
 
-/** A task's own way to skip its stop, in its menu; it goes back to Today, or tells the set it ended. */
+/** A task's own way to skip its stop, in its menu; it goes back to Today, or tells the block it ended. */
 export function TaskStudyBlockSkip({
   children,
   offer = null,
 }: {
   children: ReactNode;
-  offer?: GoalShownStop | null;
+  offer?: ShownStop | null;
 }) {
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();

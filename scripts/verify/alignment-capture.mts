@@ -129,6 +129,8 @@ export type CaptureElement = {
   align?: "center" | "end" | "justify" | "start";
   /** A text's: a title, facts line, label or button, which never leaves one word alone. */
   textRole?: "button" | "facts" | "label" | "title";
+  /** A text's: on a story's stage, a screen built centered, so its lines center when they wrap. */
+  stage?: true;
   /** A cut's (what a box clips): how far its content passes the box, across and down. */
   overflow?: [number, number];
 };
@@ -201,6 +203,8 @@ export type AlignmentFinding = {
   exception?: string;
   /** The capture file it came from, when one run reads several (a folder that keeps an earlier run). */
   source?: string;
+  /** The window's width, when a resize pass read it there (`alignment-widths.mts`). */
+  width?: number;
 };
 
 export const LOCALE_PREFIX = new RegExp(
@@ -233,6 +237,8 @@ export type AlignmentFile = {
   required?: string[];
   /** Leads the platform found itself (inferred groups, empty room, cut off, the state walk). */
   discovery?: AlignmentFinding[];
+  /** What a resize pass found at the widths between sizes, whose captures it doesn't keep. */
+  resized?: AlignmentFinding[];
   findings?: AlignmentFinding[];
   summary?: Summary;
 };

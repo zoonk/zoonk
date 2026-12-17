@@ -47,7 +47,7 @@ class TodayTapTest {
     @After
     fun reset() = Dispatchers.resetMain()
 
-    private val todayApi = FakeTodayApi(listOf(todayResponse("mid-set")))
+    private val todayApi = FakeTodayApi(listOf(todayResponse("mid-block")))
     private val plans = FakePlanApi()
 
     private fun today(): TodayViewModel {
@@ -55,8 +55,8 @@ class TodayTapTest {
         return todayViewModel(cache, TodayStore(todayApi, cache, CoroutineScope(SupervisorJob() + dispatcher), { "UTC" }), plans, api)
     }
 
-    private val model = TodayModel(todayRead("mid-set", "lessonStatus" to JsonObject(emptyMap())))
-    private val lesson = model.set!!.next!!
+    private val model = TodayModel(todayRead("mid-block", "lessonStatus" to JsonObject(emptyMap())))
+    private val lesson = model.study!!.next!!
 
     /** The route Today owes the visit, which its screen opens and then acknowledges. */
     private fun owed(viewModel: TodayViewModel): List<TodayRoute> = listOfNotNull(viewModel.route.value)
@@ -65,7 +65,7 @@ class TodayTapTest {
     fun firstTapOpensTheWrittenLessonBeforeTheStopAnswers() =
         runTest(dispatcher) {
             val firstDay = TodayModel(todayRead("first-day"))
-            val next = requireNotNull(firstDay.set?.next)
+            val next = requireNotNull(firstDay.study?.next)
             val viewModel = today()
             assertEquals(firstDay.today.lessonStatus.keys, firstDay.writtenLessons.toSet())
             val capped = TodayModel(todayRead("first-day", "next" to goalNextJson("lesson-held")))
@@ -77,11 +77,6 @@ class TodayTapTest {
             val route = viewModel.route.value?.route as AppRoute.Lesson
             assertEquals(next.lessonId.toString(), route.lessonId)
             assertEquals(next.key, route.stop?.key)
-            assertEquals(
-                firstDay.set.set.id
-                    .toString(),
-                route.stop?.setId,
-            )
             assertEquals(emptyList<Any>(), api.starts)
         }
 
@@ -113,6 +108,28 @@ class TodayTapTest {
 
             assertNull(viewModel.pending)
             assertNull(viewModel.failed)
+        }
+
+    @Test
+    fun practicingInsteadStartsThePracticeForTheSameUnit() =
+        runTest(dispatcher) {
+            val language = TodayModel(todayRead("mid-block", "next" to goalNextJson("call-closes-the-unit")))
+            val call =
+                language.study!!
+                    .block.stops
+                    .last()
+            val viewModel = today()
+
+            viewModel.start(language, call, TodayTap.PracticeInstead)
+            viewModel.start(language, call, TodayTap.Next)
+            advanceUntilIdle()
+
+            assertEquals(
+                "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f510b",
+                api.starts
+                    .single()
+                    .second.stopKey,
+            )
         }
 
     @Test
@@ -159,11 +176,11 @@ class TodayTapTest {
     fun aMissionOnAHeldLessonShowsTheLimitWithoutAStart() =
         runTest(dispatcher) {
             val viewModel = today()
-            val held = TodayModel(todayRead("mid-set", "next" to goalNextJson("lesson-held")))
-            val next = checkNotNull(held.set)
+            val held = TodayModel(todayRead("mid-block", "next" to goalNextJson("lesson-held")))
+            val next = checkNotNull(held.study)
             val stop = next.rows.first { it.hold != null }
 
-            viewModel.openMission(held, next.ref(held.goalId, stop))
+            viewModel.openMission(held, stop.ref(held.goalId))
             advanceUntilIdle()
 
             assertEquals(emptyList<Any>(), api.starts)

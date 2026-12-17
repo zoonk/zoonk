@@ -1,8 +1,8 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
-import { type GoalNext } from "../../sets/set-contract";
+import { loadGoalNext } from "../../stops/_utils/goal-agenda";
+import { type GoalNext } from "../../stops/goal-next-contract";
 
 /**
  * What comes next once a notebook run has ended, for its Up next: in the goal the run was about,

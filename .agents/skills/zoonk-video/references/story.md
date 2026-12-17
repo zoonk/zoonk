@@ -6,7 +6,7 @@ The 2.0 launch film (`example/zoonk-2/long.js`) follows a proven shape:
 
 1. **Cold open.** Real goals typed into the goal box, then the questions every learner has. The brand comes in about 10 s.
 2. **Reveal.** A dark frame, the logo, the version and the tagline.
-3. **How it works.** One phone stays in the scene while its screens change and the camera follows the voice: your goal, what you already know, the next few lessons, a finished set, a day off that costs nothing.
+3. **How it works.** One phone stays in the scene while its screens change and the camera follows the voice: your goal, what you already know, the next few lessons, a finished block, a day off that costs nothing.
 4. **Every goal.** The four goal cards, then exams, languages, career and learn anything, each with its best real screens.
 5. **Lessons.** Real activities in one phone, a wrong answer explained, Zu, help inside a lesson.
 6. **Progress.** Belts like in martial arts, Zu growing up, a break that resets nothing, and the Trickster as the final boss.
@@ -43,7 +43,7 @@ The blog and old copy go stale. For every claim, open the code that decides it:
 - **Behavior:** the components and view models. Some features differ from how they're described elsewhere:
   - A career is a `learn` goal; there's no tool picker beyond "I have it / I'll set it up / No install".
   - The "What changed" card is for source updates.
-  - A plan is a path with no dates or minutes, served three lessons at a time. A day without study is a plain ring, and Today opens on the same set when the learner comes back.
+  - A plan is a path with no dates or minutes, served three lessons at a time. A day without study is a plain ring, and Today opens on the same block when the learner comes back.
   - Mock exams are Plus.
 - **Goals per locale:** take them from the landing page's example sets (`apps/main/src/lib/public/examples/sets/{en,pt}.ts`).
   - en: SAT, Spanish to live in Mexico City, data analyst with Tableau.

@@ -194,7 +194,6 @@
   "onboarding_reveal_choosing": "881c13b6b2eb12299976b33379ca4af5a264388b6f0d657d14c5880a95fecc41",
   "onboarding_reveal_getting_ready": "df1249a2257796161b80bde08a97ed5c374420d3cd932921afadc3830a2dc756",
   "onboarding_reveal_no_sitting": "78685708d962d460ca04327910f20dad18acbdf6596e619e495c5d7a7e59bd8a",
-  "onboarding_reveal_phases": "b374427a7abad062fedca9933688f806feccb6d9f772cdcb402f37970ad269fa",
   "onboarding_reveal_reading_done_step": "85cce691b6b830f42e1627535124445eaba77ffeecd849b8480f4a95d5352e55",
   "onboarding_reveal_reading_guide": "01eb6c56de610ecb8a9965e4c9c4346c06af4066ffc0b65cac5ae0c6de1ef4bc",
   "onboarding_reveal_reading_last": "3270bced0c8f91eb4a56b3d7a9a8608706d7e58896558b73528f1c9fbcaed678",
@@ -203,9 +202,9 @@
   "onboarding_reveal_reading_step": "d0d6e62168ebdf15a4518f80f13d75dd0700b8208970db2b5d5027f1cd1ec8c5",
   "onboarding_reveal_reading_title": "96ca6886b644056185f55ced7cb5c983f10e07b0a0216bc5c10096c6fe74fd21",
   "onboarding_reveal_save_note": "572479f6d5da7ea40a2c62d8bedaf2e91f20880aa35773bd8993e30fcb7d4c22",
+  "onboarding_reveal_stages": "ce99c8f72409ff831ea09955ef3a0a8abc6595f38f0ed06bad581ac74af7d7ab",
   "onboarding_reveal_start": "e7e8a7f949028c503ea130409e0685677090dc19b60c0ae24d64ad7b960be178",
   "onboarding_reveal_start_here": "911a7b4adf000fa9811d712f80a203406cc72986cefebc145061de99144204f8",
-  "onboarding_reveal_subjects": "196844b75f2165dd8b366b583263ec087343650edb722f14e94266beb9e558ad",
   "onboarding_rewrite_hint": "468087cc26b772c427823d004976191bc3f10163a6a295c6ac4dd6f75c571400",
   "onboarding_role_now_placeholder": "edbf976a13eae514b7152404f374aebedf21c59ee0c1c639b192dbc702b7be5d",
   "onboarding_role_placeholder": "2423a479e11c01f5a4f721ee9dae9366a4f3b9a9de357c9025a390deed0638ae",
@@ -551,7 +550,6 @@
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">レッスン1を始める</string>
     <string name="onboarding_reveal_save_note">次回も使えるように、学習計画を保存しましょう。</string>
-    <string name="onboarding_reveal_phases">フェーズ</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">%1$sに試験の予定はありません</string>
     <string name="onboarding_intent_label">資料を使ってやりたいこと</string>
@@ -699,10 +697,6 @@
     <string name="onboarding_reveal_start_here">ここで始める</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">準備しています…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="other">科目%dつ</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">この日が試験日ですか？</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -717,4 +711,8 @@
     <string name="onboarding_exam_date_label">試験日</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">まだわからない</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
+    <plurals name="onboarding_reveal_stages">
+        <item quantity="other">%d個のフェーズ</item>
+    </plurals>
 </resources>

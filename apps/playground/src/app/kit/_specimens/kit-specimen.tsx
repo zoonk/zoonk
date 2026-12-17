@@ -10,7 +10,6 @@ import { EnergySpecimen } from "./energy-specimen";
 import { ExamDateSpecimen } from "./exam-date-specimen";
 import { GainMeterSpecimen } from "./gain-meter-specimen";
 import { LimitRowSpecimen } from "./limit-row-specimen";
-import { PhasesMeterSpecimen } from "./phases-meter-specimen";
 import { SecondChoiceSpecimen } from "./second-choice-specimen";
 import { SetSpecimen } from "./set-specimen";
 import { StageSpecimen } from "./stage-specimen";
@@ -32,7 +31,6 @@ const SPECIMENS = {
   explain: ExplainSpecimen,
   "gain-meter": GainMeterSpecimen,
   "limit-row": LimitRowSpecimen,
-  "phases-meter": PhasesMeterSpecimen,
   "second-choice": SecondChoiceSpecimen,
   set: SetSpecimen,
   stage: StageSpecimen,

@@ -1,15 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import {
-  type Browser,
-  type BrowserContext,
-  type BrowserContextOptions,
-  type Page,
-} from "@playwright/test";
-import { type Capture } from "./alignment-capture.mts";
+import { type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { type AlignmentFinding, type Capture } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
 import { WEB_TABLE } from "./alignment-table.mts";
 import { type DiscoveryLead, readDiscovery } from "./alignment-web.mts";
+import { readWidths } from "./alignment-widths.mts";
 import {
   type Traffic,
   checkSchemes,
@@ -45,7 +41,7 @@ import {
   summarizePrefetches,
 } from "./requests.mts";
 import { readRoleFacts, roleFindings } from "./role-checks.mts";
-import { readCpuMs } from "./server-process.mts";
+import { measureServerCpu } from "./server-cpu.mts";
 import { type WalkCoverage } from "./states.mts";
 import { LOAD_TIMEOUT_MS } from "./tap.mts";
 import { type Scheme, type ViewportName } from "./viewports.mts";
@@ -75,6 +71,8 @@ export type Target = {
 
 export type LoadReport = LoadMeasurement & {
   alignment: Capture;
+  /** What the load's size fails at the other widths it stands for. */
+  widths: AlignmentFinding[];
   discovery: DiscoveryLead[];
   bytes: { html: number; scripts: number; total: number };
   mainThreadMs: number;
@@ -124,41 +122,6 @@ export async function warmUp(target: Target, path: string) {
   } finally {
     await context.close();
   }
-}
-
-type ServerLoad = { context: BrowserContext; serverPid: number; url: string };
-
-const SERVER_QUIET_MS = 1000;
-
-/** Null when the load never went quiet, so its CPU isn't the page's. */
-async function serverCpuOfLoad({ context, serverPid, url }: ServerLoad): Promise<number | null> {
-  const tab = await context.newPage();
-  const network = watchNetwork(tab);
-
-  try {
-    const before = readCpuMs(serverPid);
-    await tab.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-
-    const quiet = await waitForNetworkIdle(tab, network, { idleMs: SERVER_QUIET_MS });
-
-    const after = readCpuMs(serverPid);
-    return !quiet || before === null || after === null ? null : after - before;
-  } finally {
-    await tab.close();
-  }
-}
-
-/**
- * The server's work for the page: its document, data and prefetches. Another tab of the measured
- * browser already holds the static files, which a CDN serves in production, and the time zone
- * cookie, whose first write reloads a dated page. Node collects its garbage in some loads and not
- * in others, so the lower of two loads is the page's own.
- */
-async function measureServerCpu(load: ServerLoad): Promise<number | null> {
-  const first = await serverCpuOfLoad(load);
-  const second = first === null ? null : await serverCpuOfLoad(load);
-  const measured = [first, second].filter((cpu) => cpu !== null);
-  return measured.length > 0 ? Math.min(...measured) : null;
 }
 
 async function readLoadedPage(page: Page, traffic: Traffic) {
@@ -258,6 +221,16 @@ export async function measureLoad(
       ? await measureServerCpu({ context, serverPid: target.serverPid, url })
       : null;
 
+    const widths = await readWidths(target.browser, {
+      app: target.app,
+      own: false,
+      path: redactQuery(path),
+      scheme: schemes[0] ?? "light",
+      sizes: [viewport],
+      storageState: target.storageState,
+      url,
+    });
+
     const {
       alignment,
       bytes,
@@ -318,6 +291,7 @@ export async function measureLoad(
       readable,
       screenshots: appearances.screenshots,
       viewport,
+      widths,
       words,
     };
   } finally {

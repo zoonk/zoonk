@@ -42,15 +42,17 @@ struct SessionScreen: View {
     .onDisappear { playback.leave() }
   }
 
-  /// What the set teaches, while Up next stands on its own; a story's bar holds only its dots.
+  /// What the block teaches, while Up next stands on its own; a story's bar holds only its dots. A
+  /// dated mock isn't part of the block.
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
       case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
       let next = view.next.open,
-      let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next
+      let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next,
+      !next.isDated(stop)
     else { return "" }
 
-    return next.part(holding: stop).set.title ?? ""
+    return next.block.title ?? ""
   }
 }
 
@@ -136,8 +138,8 @@ struct SessionStory: View {
   var rematch: DuelRematch?
   var live = true
   var offer: (() -> AnyView)?
-  /// A screen's own second action beside Continue, such as a fight's answers.
-  var secondAction: ((StoryBeat) -> AnyView?)?
+  /// A screen's own options in the header's menu, such as a fight's answers.
+  var menu: ((StoryBeat) -> AnyView?)?
   /// Leaves the task that holds the story, before what it leads to opens.
   var onLeave: (() -> Void)?
 
@@ -151,7 +153,7 @@ struct SessionStory: View {
     }
   }
 
-  private func told(_ upNext: (goalID: String, next: NextSet)?) -> some View {
+  private func told(_ upNext: (goalID: String, next: StudyNext)?) -> some View {
     Story(
       beats: story.beats, goalID: story.goalID, testedOut: testedOut, rematch: rematch, live: live,
       soundsOverride: story.soundsEnabled,
@@ -164,7 +166,7 @@ struct SessionStory: View {
         }
       },
       lastDetail: upNext == nil ? { AnyView(lastDetail) } : nil,
-      secondAction: secondAction,
+      menu: menu,
       onDone: {
         onLeave?()
         router.openStudy(.today)

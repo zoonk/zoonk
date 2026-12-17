@@ -19,21 +19,18 @@ import { toBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS, type CheckpointKind } from "../sessions/brain-power";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
-import { SHORT_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
+import { MIN_FIGHT_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
 const TOMORROW = new Date(SESSION_TODAY.getTime() + MS_PER_DAY);
 const TOMORROW_NOW = new Date(SESSION_NOW.getTime() + MS_PER_DAY);
-const PASS_MARK = getPassMark(SHORT_TRICKSTER_QUESTIONS);
+const PASS_MARK = getPassMark(MIN_FIGHT_QUESTIONS);
 
 async function openedDuels(kind: CheckpointKind) {
   const user = await userFixture();
 
-  const { goal, plan, skills } = await sessionGoalFixture({
-    challengesDone: true,
-    userId: user.id,
-  });
+  const { goal, plan, skills } = await sessionGoalFixture({ fightsDone: true, userId: user.id });
 
   const skill = skills[0];
 
@@ -45,19 +42,9 @@ async function openedDuels(kind: CheckpointKind) {
   const weekly = kind === "weekly";
 
   const [item, questions] = await Promise.all([
-    planItemFixture({
-      facts: {
-        minutes: 8,
-        parts: { checkpoint: 8, practice: 0, unwritten: 0, written: 0 },
-        schemaVersion: 1,
-        skillIds: [skillId],
-        ...(weekly && { weeklyActivity: "trickster" }),
-      },
-      kind: weekly ? "checkpoint" : "boss",
-      planId: plan.id,
-    }),
+    planItemFixture({ kind: weekly ? "checkpoint" : "boss", planId: plan.id }),
     Promise.all(
-      Array.from({ length: SHORT_TRICKSTER_QUESTIONS }, () =>
+      Array.from({ length: MIN_FIGHT_QUESTIONS }, () =>
         itemFixture({ content: choiceItemContent(), skillId }),
       ),
     ),
@@ -79,7 +66,6 @@ async function openedDuels(kind: CheckpointKind) {
           kind,
           mock: false,
           passMark: PASS_MARK,
-          phase: weekly ? null : 0,
           rematch: false,
           timeLimitMinutes: null,
           ...(weekly && { weeklyActivity: "trickster" as const }),
@@ -149,7 +135,7 @@ describe("a Trickster prize with open fights on two days", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([{ kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss }] as const)(
+  it.each([{ kind: "boss", prize: BRAIN_POWER_BONUS.stageFight }] as const)(
     "only pays the $kind win prize once",
     async ({ kind, prize }) => {
       const { item, newer, older, user } = await openedDuels(kind);
@@ -214,12 +200,7 @@ describe("a Trickster prize with open fights on two days", () => {
         checkpoint: {
           result: { passed: true },
           retry: null,
-          reward: {
-            badge: false,
-            brainPower: events[1]?.brainPower,
-            glasses: null,
-            phaseComplete: false,
-          },
+          reward: { badge: false, brainPower: events[1]?.brainPower, glasses: null },
         },
         status: "ready",
       });

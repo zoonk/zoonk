@@ -4,12 +4,12 @@ import { useExtracted } from "next-intl";
 import { StatusRegion } from "../../_components/status-region";
 import { GateWords, SubscribeGate } from "../../_components/subscribe-gate";
 
-export function useChallengeCallGateTitle(): string {
+function useChallengeCallGateTitle(): string {
   const t = useExtracted();
   return t("This call needs a subscription");
 }
 
-export function ChallengeCallGateLine() {
+function ChallengeCallGateLine() {
   const t = useExtracted();
   return t("Your plan goes on without it.");
 }

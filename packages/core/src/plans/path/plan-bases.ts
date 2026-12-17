@@ -181,7 +181,7 @@ function findBaseDepths(input: BaseInput) {
   const settled = getSettledSkillIds(input);
   const asked = getWorth(input);
   const followsNotice = weighsTopics(input);
-  const studied = graph.skills.filter((skill) => !skipped.has(getSkillArea({ graph, skill })));
+  const studied = graph.skills.filter((skill) => !skipped.has(getSkillArea(skill)));
 
   const finished = listFinished({
     input,
@@ -229,7 +229,7 @@ function findBaseDepths(input: BaseInput) {
 
     return [
       {
-        area: getSkillArea({ graph, skill }),
+        area: getSkillArea(skill),
         choices: getOpenChoices({ depth: minutes.length > core, known, studied: done }),
         core,
         known,

@@ -50,6 +50,8 @@ import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.language.LanguageUnitScreen
 import com.zoonk.android.feature.mindmaps.ChapterMindMapRow
 import com.zoonk.android.feature.mindmaps.chapterMindMapShown
+import com.zoonk.android.feature.plan.CloserRow
+import com.zoonk.android.feature.plan.closer
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
@@ -314,7 +316,16 @@ internal fun ChapterPage(
         if (lessons.isNotEmpty()) {
             item(key = "lessons", contentType = "lessons") {
                 Column(Modifier.padding(top = SECTION_GAP)) {
-                    LessonList(lessons, upNext = true, onOpen = actions.openLesson)
+                    LessonList(
+                        lessons,
+                        upNext = true,
+                        onOpen = actions.openLesson,
+                        after = { id ->
+                            chapter.closers
+                                .filter { it.afterLessonId == id }
+                                .map { closer -> @Composable { CloserRow(closer.kind.closer, closer.state.closer) } }
+                        },
+                    )
                     chapter.lessonChange?.let { LessonPlanAction(it, false, practice, actions.changeLessons) }
                 }
             }

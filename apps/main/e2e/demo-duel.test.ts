@@ -1,9 +1,14 @@
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
 
-/** Two right answers win; two wrong ones end the challenge, since a win is out of reach. */
-const WRONG_ANSWERS = ["It always travels in a straight line", "A kind of electron"];
-const QUESTIONS = 3;
+/** Five right answers of seven win; three wrong ones end the challenge, since a win is out of reach. */
+const WRONG_ANSWERS = [
+  "It always travels in a straight line",
+  "A kind of electron",
+  "The electron splits in two",
+];
+
+const QUESTIONS = 7;
 
 async function answerWrong(page: Page, number: number) {
   await expect(
@@ -31,7 +36,7 @@ test.describe("Example challenge", () => {
       await answerWrong(page, number);
     }
 
-    await expect(page.getByRole("heading", { name: "Not this time" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The Trickster won this one" })).toBeVisible();
     await expect(page.getByText("You beat the Trickster!")).toHaveCount(0);
   });
 });

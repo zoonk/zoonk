@@ -20,6 +20,8 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
   /// A question and the learner's turn read as one screen, so text too large for two pages makes
   /// it one column, even at a hinge (`PaneSpace.panes(primaryShare:stacked:)`).
   let isSpread: Bool
+  /// Only where a hinge makes two pages, as `PaneBeside`'s: elsewhere it's one column.
+  let atHingeOnly: Bool
   let hasPassage: Bool
   @Environment(\.windowHeight) private var windowHeight
   let primary: Primary
@@ -30,13 +32,14 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
 
   init(
     primaryShare: CGFloat = 0.5,
-    isSpread: Bool = false, hasPassage: Bool = false,
+    isSpread: Bool = false, atHingeOnly: Bool = false, hasPassage: Bool = false,
     @ViewBuilder primary: () -> Primary,
     @ViewBuilder secondary: () -> Secondary,
     @ViewBuilder single: () -> Single
   ) {
     self.primaryShare = primaryShare
     self.isSpread = isSpread
+    self.atHingeOnly = atHingeOnly
     self.hasPassage = hasPassage
     self.primary = primary()
     self.secondary = secondary()
@@ -53,7 +56,7 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
         ? space.panes(
           primaryShare: primaryShare, stacked: isStacked,
           passageHeight: hasPassage ? windowHeight : nil)
-        : space.pages(primaryShare: primaryShare, stacked: isStacked)
+        : space.pages(primaryShare: primaryShare, stacked: isStacked, atHingeOnly: atHingeOnly)
 
       Group {
         if let panes {

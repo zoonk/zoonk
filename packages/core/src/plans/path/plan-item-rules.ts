@@ -1,7 +1,6 @@
 import { type PlanItem, type PlanItemKind } from "@zoonk/db";
 
 export const LEARN_KINDS: ReadonlySet<PlanItemKind> = new Set(["chapter", "lesson"]);
-export const PHASE_WORK_KINDS: ReadonlySet<PlanItemKind> = new Set(["boss", ...LEARN_KINDS]);
 
 type LessonIdentity = Pick<PlanItem, "kind" | "lessonId">;
 type StandInIdentity = LessonIdentity & Pick<PlanItem, "chapterId" | "skillId">;

@@ -17,6 +17,7 @@ import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { findChapterArea } from "./_utils/chapter-area";
 import { buildChapterLessons, buildChapterSummaries } from "./_utils/chapter-lessons";
+import { listChapterClosers, orderByPlan } from "./_utils/chapter-path";
 import { loadChapterContent } from "./_utils/load-chapter-content";
 import { releaseChapterLocation } from "./_utils/release-chapter";
 import { type ChapterView } from "./chapter-contract";
@@ -60,7 +61,9 @@ export async function getChapterView({
     return { status: "notFound" };
   }
 
-  const { chapter, lessons, numbering } = await loadChapterContent({ chapterId, goal });
+  const content = await loadChapterContent({ chapterId, goal });
+  const { chapter, numbering } = content;
+  const lessons = orderByPlan({ chapterId, items: map.items, lessons: content.lessons });
 
   if (!chapter) {
     return { status: "notFound" };
@@ -112,6 +115,7 @@ export async function getChapterView({
           subject: number.subject && { key: number.subject.key, name: number.subject.shortName },
           title: chapter.title,
         },
+        closers: listChapterClosers({ chapterId, items: map.items }),
         counts: area.counts,
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
         lessonChange: chapterSelection({

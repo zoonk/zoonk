@@ -2,7 +2,7 @@ import { t } from "../../_utils/localize";
 import { bankOption } from "../content";
 import { type SeedItem } from "../types";
 
-/** With the course's other items, every phase of a seeded plan has enough for its challenge. */
+/** With the course's other items, every stage of a seeded plan has enough for its fight. */
 export const atomLightChallengeItems: SeedItem[] = [
   {
     content: {

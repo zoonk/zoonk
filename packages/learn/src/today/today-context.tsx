@@ -4,13 +4,13 @@ import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
 } from "@zoonk/core/memory/memory-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
 import { type LessonReadiness } from "../session/session-types";
-import { type ShownStop } from "../session/set-stops";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
 
 /** The change an exam choice made to the plan, as far as Today needs it to undo it. */
@@ -44,7 +44,7 @@ export type TodayActions = {
   missionLinks: MissionLinks;
   mistakesHref: string;
   /** A written lesson opens its page at once; any other stop starts first. */
-  open: (shown: ShownStop) => StopOpen;
+  open: (stop: GoalStop) => StopOpen;
   /** Asks for what's next to be prepared, when nobody is preparing it. */
   prepare: () => Promise<boolean>;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
@@ -53,7 +53,7 @@ export type TodayActions = {
   reread: () => void;
   /** Starts the goal's stopped rebuild again; resolves to whether it started. */
   retryRebuild: () => Promise<boolean>;
-  skip: (shown: ShownStop) => Promise<boolean>;
+  skip: (stop: GoalStop) => Promise<boolean>;
   /** Starts the Focus test and opens its first question; false when it didn't start. */
   startFocusTest: () => Promise<boolean>;
   undoExamChoice: (changeId: string) => Promise<boolean>;

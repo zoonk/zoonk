@@ -3,12 +3,11 @@ import { type PlanGraph } from "../path/plan-state";
 import { listPlanAreaNames } from "./plan-area-order";
 
 const GRAPH: PlanGraph = {
-  phases: [],
   skills: ["Mathematics", "Logic", "IT", "History", "Mathematics"].map((area, index) => ({
     area,
     lessons: 1,
     name: area,
-    phase: 0,
+    round: 0,
     skillId: String(index),
     weight: null,
   })),

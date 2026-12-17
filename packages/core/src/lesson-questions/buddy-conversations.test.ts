@@ -44,7 +44,7 @@ describe("Buddy conversations", () => {
   it("uses only the claimed question's own conversation when building model history", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
-    await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+    await planFixture({ goalId: goal.id, graph: { skills: [] } });
     mockSession(user.id);
 
     const first = { conversationId: randomUUID(), goalId: goal.id };

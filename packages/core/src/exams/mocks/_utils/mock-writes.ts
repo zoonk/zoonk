@@ -27,9 +27,7 @@ export async function loadMockWriteSkills({
   const listening = getListeningSkillIds({ exam, graph });
 
   const asked = graph.skills.flatMap((skill) =>
-    listening.has(skill.skillId)
-      ? []
-      : [{ area: getSkillArea({ graph, skill }), id: skill.skillId }],
+    listening.has(skill.skillId) ? [] : [{ area: getSkillArea(skill), id: skill.skillId }],
   );
 
   const rows = await prisma.skill.findMany({

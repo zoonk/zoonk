@@ -1,8 +1,5 @@
 import { prisma } from "@zoonk/db";
-import "server-only";
-import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
-import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
@@ -23,7 +20,7 @@ export function buildAreas({
   partAreas: ReadonlyMap<string, string>;
   settings: PlanSettings;
 }): PlanView["areas"] {
-  const names = graph.skills.map((skill) => getSkillArea({ graph, skill }));
+  const names = graph.skills.map((skill) => getSkillArea(skill));
 
   const colorFor = isExam ? getExamAreaColor({ graph }) : null;
 
@@ -84,12 +81,4 @@ export function buildSteeringView({
 
 export function readPlanFocusTest({ goal }: PlanContext) {
   return readFocusTestSummary({ goal });
-}
-
-export function readPhaseChallengeAccess(goal: PlanContext["goal"]) {
-  return arePhaseChallengesRequired({
-    goalKind: goal.kind,
-    readSubscription: readActiveSubscription,
-    userId: goal.userId,
-  });
 }

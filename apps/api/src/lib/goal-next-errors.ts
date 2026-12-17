@@ -1,4 +1,4 @@
-import { type GoalNextResult } from "@zoonk/core/sets/set-contract";
+import { type GoalNextResult } from "@zoonk/core/stops/goal-next-contract";
 import { createErrorResponse, httpStatus } from "./api-errors";
 import { studySessionError } from "./study-session-errors";
 import { todayErrorCodes } from "./today-errors";

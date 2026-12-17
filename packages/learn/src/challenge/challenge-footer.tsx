@@ -9,7 +9,6 @@ import { TaskActions } from "../_components/task-layout";
 import { ChallengeCallGate } from "../language/conversation/challenge-call-gate";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
-import { OpensLine } from "./challenge-status-line";
 
 function useStartProblem(): React.ReactNode {
   const t = useExtracted();
@@ -103,8 +102,6 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
       return { actions: <OpenLink>{t("See result")}</OpenLink>, line: null };
     case "plusRequired":
       return { actions: <SubscribeMainAction />, line: <PlusRequiredNotice /> };
-    case "upcoming":
-      return { actions: null, line: <OpensLine /> };
     default:
       return challenge.status satisfies never;
   }

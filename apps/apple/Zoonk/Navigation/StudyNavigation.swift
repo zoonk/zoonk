@@ -34,6 +34,8 @@ extension AppRouter {
     case .upNext(let stop):
       playback.show(stop)
       open(.session)
+    case .challenge(let planItemID, let sessionID, let blockID):
+      openStep(.challenge(planItemId: planItemID, sessionId: sessionID, blockId: blockID))
     case .checkpoint(let blockID, let sessionID):
       openStep(.checkpoint(blockId: blockID, sessionId: sessionID))
     case .essay(let blockID, let start):
@@ -57,7 +59,7 @@ extension AppRouter {
 
   /// Main's link to a written lesson of the set: the lesson opens at once and its stop starts with
   /// its run.
-  func openLesson(_ lessonID: String, startingStop stop: StopRequest) {
+  func openLesson(_ lessonID: String, startingStop stop: StopPlace) {
     openStep(.lesson(lessonId: lessonID, activated: true, stop: stop))
   }
 
@@ -110,8 +112,8 @@ extension AppRouter {
 }
 
 extension StudyMission.Opens {
-  var stop: StopRequest? {
-    guard kind == "stop", let goalId, let setId, let stopKey else { return nil }
-    return StopRequest(goalID: goalId, setID: setId, stopKey: stopKey)
+  var stop: StopPlace? {
+    guard kind == "stop", let goalId, let stopKey else { return nil }
+    return StopPlace(goalID: goalId, stopKey: stopKey)
   }
 }

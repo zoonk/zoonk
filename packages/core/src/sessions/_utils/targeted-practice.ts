@@ -15,9 +15,9 @@ import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
-import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../sets/_utils/day-record";
-import { loadSetFacts } from "../../sets/_utils/set-facts";
-import { type StopBlockData } from "../../sets/_utils/stop-blocks";
+import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../stops/_utils/day-record";
+import { loadPathFacts } from "../../stops/_utils/path-facts";
+import { type StopBlockData } from "../../stops/_utils/stop-block-plan";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../block-minutes";
 import { getBlockItemIds, readBlockPayload, toBlockPayload } from "../block-payload";
 import { QUESTION_CAP } from "../question-cap";
@@ -303,7 +303,7 @@ function toResult({ block, record }: Started): TargetedPracticeResult {
 }
 
 /**
- * Starts a practice on the target in the goal's record of today, outside its set: the block is
+ * Starts a practice on the target in the goal's record of today, outside its path: the block is
  * created and started in one write, so the learner goes straight into it. Taps one after another,
  * or at once, go on with the same unfinished block.
  */
@@ -319,7 +319,7 @@ export async function addTargetedPracticeBlock({
   userId: string;
 }): Promise<TargetedPracticeResult> {
   const now = new Date();
-  const facts = await loadSetFacts({ goal, now, timeZone: requestTimeZone });
+  const facts = await loadPathFacts({ goal, now, timeZone: requestTimeZone });
 
   if (!facts) {
     return { status: "nothingToPractice" };

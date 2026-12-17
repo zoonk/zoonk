@@ -85,11 +85,7 @@ export async function studySessionPlanFixture({
     Array.from({ length: lessons }, (_, index) => skillFixture({ name: `Skill ${index + 1}` })),
   );
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: { skills: plannedSkills(skills) },
-    phases: [{ name: "Basics" }, { name: "Practice" }],
-  });
+  const plan = await planFixture({ goalId: goal.id, graph: { skills: plannedSkills(skills) } });
 
   const lessonRows = await Promise.all(
     skills.map((_, index) =>
@@ -103,7 +99,6 @@ export async function studySessionPlanFixture({
         planItemFixture({
           kind: "lesson",
           lessonId: lesson.id,
-          phase: 0,
           planId: plan.id,
           position,
           skillId: skills[position]?.id ?? null,
@@ -132,7 +127,7 @@ export async function unplannedCheckpointFixture({ userId }: { userId: string })
   const goal = await goalFixture({ timezone: "UTC", userId });
 
   const [plan, chapter, skill] = await Promise.all([
-    planFixture({ goalId: goal.id, phases: [] }),
+    planFixture({ goalId: goal.id }),
     libraryChapterFixture({ title: "Basics chapter 1" }),
     skillFixture({ name: "Planned checkpoint skill" }),
     learningProfileFixture({ activeGoalId: goal.id, userId }),
@@ -155,9 +150,8 @@ export async function unplannedCheckpointFixture({ userId }: { userId: string })
     chapter,
     goal,
     graph: {
-      phases: [{ milestone: "Can do Basics", name: "Basics" }],
       skills: [
-        { area: null, lessons: 4, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+        { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
       ],
     },
     lessons,

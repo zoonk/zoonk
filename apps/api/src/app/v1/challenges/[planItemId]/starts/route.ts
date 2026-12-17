@@ -27,7 +27,7 @@ async function startChallengeRoute(
   }
 
   return result.status === "notToday"
-    ? errors.conflict("Finish this phase’s lessons to start the challenge")
+    ? errors.conflict("This challenge is over")
     : studySessionError(result);
 }
 

@@ -10,7 +10,6 @@ enum PlanSheet: Identifiable, Hashable {
   case certificate(code: String)
   case suggestion(PlanSlotItem)
   /// A locked unit call's gate.
-  case callGate
 
   var id: Self { self }
 
@@ -78,8 +77,6 @@ private struct PlanSheets: ViewModifier {
             SuggestionSheet {
               PlanSuggestionSection(context: handingOff, answer: $slotAnswer, sheetItem: item)
             }
-          case .callGate:
-            PlanCallGateSheet()
           }
         }
         .environment(

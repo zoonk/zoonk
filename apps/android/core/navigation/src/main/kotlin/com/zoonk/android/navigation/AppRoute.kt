@@ -244,7 +244,6 @@ sealed interface AppRoute : NavKey {
         @Serializable
         data class Stop(
             val goalId: String,
-            val setId: String,
             val key: String,
         )
     }

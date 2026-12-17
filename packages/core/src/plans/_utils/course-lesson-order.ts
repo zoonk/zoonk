@@ -28,7 +28,7 @@ export function withCourseLessonOrder({
       band: chapter.level,
       chapterId: chapter.chapterId,
       lessonId,
-      phase: levels.indexOf(chapter.level),
+      round: levels.indexOf(chapter.level),
     })),
   );
 
@@ -51,7 +51,7 @@ export function withCourseLessonOrder({
     .map((lesson) => {
       const placement = order.get(lesson.lessonId);
 
-      if (placement && placement.phase < 0) {
+      if (placement && placement.round < 0) {
         return lesson;
       }
 
@@ -60,7 +60,7 @@ export function withCourseLessonOrder({
             ...lesson,
             band: placement.band,
             chapterId: placement.chapterId,
-            courseOrder: { phase: placement.phase, position: placement.position },
+            courseOrder: { position: placement.position, round: placement.round },
           }
         : lesson;
     });

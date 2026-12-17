@@ -10,6 +10,7 @@ import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
 import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
+import { toStoredGraph } from "../../plans/path/stored-graph";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { pinPlanGraphToCourse } from "./course-start-graph";
@@ -137,12 +138,15 @@ export async function saveExamSkillGraph({
     const pruned = await prunePlanNoticeGraph({ db: tx, graph, subjects: outline.subjects });
 
     if (!latest) {
-      await tx.examSkillGraph.create({ data: { ...kept, ...key, graph: pruned.graph } });
+      await tx.examSkillGraph.create({
+        data: { ...kept, ...key, graph: toStoredGraph(pruned.graph) },
+      });
+
       return;
     }
 
     await tx.examSkillGraph.updateMany({
-      data: { ...kept, graph: pruned.graph },
+      data: { ...kept, graph: toStoredGraph(pruned.graph) },
       where: { id: latest.id, runId: provenance.runId },
     });
   });
@@ -325,7 +329,11 @@ export async function claimLanguageSkillGraph({
     where: { id: inputs.goal.id },
   });
 
-  const kept = { ...provenance, graph, primaryCourseId: goal?.primaryCourseId ?? null };
+  const kept = {
+    ...provenance,
+    graph: toStoredGraph(graph),
+    primaryCourseId: goal?.primaryCourseId ?? null,
+  };
 
   await prisma.languageSkillGraph.createMany({
     data: [{ ...kept, promptKey }],

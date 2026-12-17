@@ -3,6 +3,7 @@ import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import { type ImageCheckVerdict, checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { checkImageByDecision } from "./decision";
 import { type ImageCheckCaseInput, type ImageCheckExpected, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "image-check";
@@ -57,6 +58,7 @@ async function generate({
 export const imageCheckTask: Task<ImageCheckCaseInput, ImageCheckVerdict, ImageCheckExpected> = {
   description:
     "Decide whether a generated lesson image shows its scene, is on style and has correct text",
+  evaluate: checkImageByDecision,
   generate,
   id: TASK_ID,
   name: "Image check",

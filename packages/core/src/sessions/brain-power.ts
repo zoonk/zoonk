@@ -19,11 +19,10 @@ const FIRST_REPEAT_POINTS = 1;
 
 export const BRAIN_POWER_BONUS = {
   capsuleOpened: 5,
-  finalBoss: 800,
   lessonFinished: 10,
-  phaseBoss: 500,
   skillMastered: 25,
   skillSolid: 10,
+  stageFight: 400,
   weeklyChallenge: 300,
 } as const;
 
@@ -145,13 +144,7 @@ function getCheckpointBonus(checkpoint: BlockOutcome["checkpoint"]): number {
       : BRAIN_POWER_BONUS.weeklyChallenge;
   }
 
-  if (!checkpoint.passed) {
-    return 0;
-  }
-
-  return checkpoint.kind === "finalBoss"
-    ? BRAIN_POWER_BONUS.finalBoss
-    : BRAIN_POWER_BONUS.phaseBoss;
+  return checkpoint.passed ? BRAIN_POWER_BONUS.stageFight : 0;
 }
 
 export function getOutcomeBonus(outcome: BlockOutcome): number {

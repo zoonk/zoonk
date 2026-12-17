@@ -9,27 +9,26 @@ import {
   type OwnLevel,
   chooseNextPlacementSkill,
   getAreaStarts,
-  getPhaseStarts,
   isPlacementSettled,
 } from "./placement-steps";
 
 const CHAIN: PlacementSkill[] = [
-  { id: "a", order: 0, phase: 0, prerequisiteIds: [], sectionTitle: null },
-  { id: "b", order: 1, phase: 0, prerequisiteIds: ["a"], sectionTitle: null },
-  { id: "c", order: 2, phase: 0, prerequisiteIds: ["b"], sectionTitle: null },
-  { id: "d", order: 3, phase: 1, prerequisiteIds: ["c"], sectionTitle: null },
-  { id: "e", order: 4, phase: 1, prerequisiteIds: ["d"], sectionTitle: null },
+  { id: "a", order: 0, prerequisiteIds: [], round: 0, sectionTitle: null },
+  { id: "b", order: 1, prerequisiteIds: ["a"], round: 0, sectionTitle: null },
+  { id: "c", order: 2, prerequisiteIds: ["b"], round: 0, sectionTitle: null },
+  { id: "d", order: 3, prerequisiteIds: ["c"], round: 1, sectionTitle: null },
+  { id: "e", order: 4, prerequisiteIds: ["d"], round: 1, sectionTitle: null },
 ];
 
 const ALL_ASKABLE = new Set(CHAIN.map((skill) => skill.id));
 
 const EXAM: PlacementSkill[] = [
-  { id: "m1", order: 0, phase: 0, prerequisiteIds: [], sectionTitle: "Math" },
-  { id: "h1", order: 1, phase: 0, prerequisiteIds: [], sectionTitle: "History" },
-  { id: "m2", order: 2, phase: 0, prerequisiteIds: ["m1"], sectionTitle: "Math" },
-  { id: "h2", order: 3, phase: 0, prerequisiteIds: ["h1"], sectionTitle: "History" },
-  { id: "m3", order: 4, phase: 0, prerequisiteIds: ["m2"], sectionTitle: "Math" },
-  { id: "h3", order: 5, phase: 0, prerequisiteIds: ["h2"], sectionTitle: "History" },
+  { id: "m1", order: 0, prerequisiteIds: [], round: 0, sectionTitle: "Math" },
+  { id: "h1", order: 1, prerequisiteIds: [], round: 0, sectionTitle: "History" },
+  { id: "m2", order: 2, prerequisiteIds: ["m1"], round: 0, sectionTitle: "Math" },
+  { id: "h2", order: 3, prerequisiteIds: ["h1"], round: 0, sectionTitle: "History" },
+  { id: "m3", order: 4, prerequisiteIds: ["m2"], round: 0, sectionTitle: "Math" },
+  { id: "h3", order: 5, prerequisiteIds: ["h2"], round: 0, sectionTitle: "History" },
 ];
 
 const EXAM_ASKABLE = new Set(EXAM.map((skill) => skill.id));
@@ -47,8 +46,8 @@ const BANDED: PlacementSkill[] = (
   band,
   id,
   order,
-  phase: 0,
   prerequisiteIds: [],
+  round: 0,
   sectionTitle,
 }));
 
@@ -66,8 +65,8 @@ const FOUNDED: PlacementSkill[] = (
   foundation,
   id,
   order,
-  phase: foundation ? 0 : 1,
   prerequisiteIds: [],
+  round: foundation ? 0 : 1,
   sectionTitle,
 }));
 
@@ -94,7 +93,7 @@ function place(evidence: PlacementEvidence[], skills = CHAIN) {
 
   const statuses = readSkillStatuses({ answers: evidence, evidence, skills });
 
-  return { beliefs, phases: getPhaseStarts({ skills, statuses }), statuses };
+  return { beliefs, statuses };
 }
 
 describe(getPlacementBeliefs, () => {
@@ -243,8 +242,8 @@ describe(getPlacementBeliefs, () => {
           band: "intermediate",
           id: "law-cases",
           order: BANDED.length,
-          phase: 0,
           prerequisiteIds: ["law-intermediate"],
+          round: 0,
           sectionTitle: "Law",
         },
       ],
@@ -265,8 +264,8 @@ describe(getPlacementBeliefs, () => {
           band: "intermediate",
           id: "law-cases",
           order: BANDED.length,
-          phase: 0,
           prerequisiteIds: ["law-intermediate"],
+          round: 0,
           sectionTitle: "Law",
         },
       ],
@@ -274,35 +273,6 @@ describe(getPlacementBeliefs, () => {
 
     expect(getSkillPlacementStatus(missed.get("law-intermediate"))).toBe("unknown");
     expect(getSkillPlacementStatus(missed.get("law-cases"))).toBe("unsure");
-  });
-});
-
-describe(getPhaseStarts, () => {
-  it("settles every phase at its beginning after the first skill is unknown", () => {
-    const { phases } = place([answer("a", "dontKnow")]);
-
-    expect(phases).toStrictEqual([
-      { confident: true, phase: 0, startSkillId: "a" },
-      { confident: true, phase: 1, startSkillId: "d" },
-    ]);
-  });
-
-  it("stops when every phase has a confident start, not after a set count", () => {
-    const evidence = ["a", "b", "c", "d"].flatMap((skillId) => [
-      { ...answer(skillId, "correct"), itemId: `${skillId}-quick` },
-      ...[1, 2, 3].map((index) => ({
-        ...answer(skillId, "correct", "order"),
-        content: { steps: ["A", "B", "C", "D"] },
-        itemId: `${skillId}-order-${index}`,
-      })),
-    ]);
-
-    const { phases } = place([...evidence, answer("e", "wrong")]);
-
-    expect(phases).toStrictEqual([
-      { confident: true, phase: 0, startSkillId: null },
-      { confident: true, phase: 1, startSkillId: "e" },
-    ]);
   });
 });
 
@@ -493,7 +463,6 @@ describe("placement across an exam's areas", () => {
       { area: "History", confident: false, startSkillId: "h1" },
     ]);
 
-    expect(mathOnly.phases).toStrictEqual([{ confident: false, phase: 0, startSkillId: "m1" }]);
     expect(isPlacementSettled({ skills: EXAM, statuses: mathOnly.statuses })).toBe(false);
 
     const both = place([answer("m1", "dontKnow"), answer("h1", "dontKnow")], EXAM);

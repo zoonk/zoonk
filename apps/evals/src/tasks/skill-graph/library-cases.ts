@@ -10,6 +10,7 @@ export type LibraryCourse = { courseTitle: string; skills: Omit<LibrarySkill, "c
 
 export type SkillGraphCase = Omit<SkillGraphParams, "findLibrarySkills"> & {
   library?: LibraryCourse[];
+  repairSurvey?: boolean;
 };
 
 /**
@@ -29,6 +30,7 @@ export type SkillGraphExpected = {
   /** A skill the first skill lists as a prerequisite, whose name holds one term of every group. */
   firstSkillBuildsOn?: string[][];
   courses?: string[][];
+  laterSubject?: string;
   maxHours?: number;
   minHours?: number;
   noCourses?: string[];

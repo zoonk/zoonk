@@ -39,7 +39,6 @@
   "placementtest_test_out": "b7d39d9b2aa9ee6364a998a761b113e6be611badd132435548bed7e390486278",
   "placementtest_test_out_description": "8d36a874b0bb57c785ec8982c79155466d0130820de1029ca8a584f5695e284c",
   "placementtest_title": "6b9565f72ab097bc91ed0b3de292b9056249128d8cd31880a9f9abf491e157ed",
-  "placementtest_up_next": "fd500bc5da44eace258e4d04ae9e2565d4e332422603803b955bdfb09dff385f",
   "placementtest_up_to_questions": "0ccd3e94b3e10efa225f5e5f0b5bcd9dc8031051e7e2607c0838075eb34adad0",
   "placementtest_upper_intermediate": "1a93d9b089efefdf0451f9151f534c1838b87cad04c30d9c8d4fcb5f73e3cc59",
   "placementtest_where_to_start": "0659a1883759d0b53f6317fe1edbf5ec4d21fd5c012b9285b9c794566d6b6638",
@@ -77,7 +76,6 @@
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">Bunları zaten biliyorsun. Tekrar çalışmalarında kalmaya devam eder.</string>
     <string name="placementtest_retake_tomorrow">Bugün bunları geri aldın. Atlamak için yarın yeniden cevapla.</string>
-    <string name="placementtest_up_next">Sıradaki</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Tamam</string>
     <string name="placementtest_not_now">Şimdi değil</string>

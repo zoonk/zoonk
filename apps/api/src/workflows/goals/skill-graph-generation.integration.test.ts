@@ -121,7 +121,7 @@ describe("durable skill graph generation", () => {
       data: {
         examBlueprintId: otherExam.id,
         generatedAt: new Date(),
-        graph: { phases: [], skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
+        graph: { skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
         language: otherExam.language,
         model: "test",
         promptVersion: "test",
@@ -263,38 +263,6 @@ describe("durable skill graph generation", () => {
 
     expect(steps[0]).not.toBe(steps[1]);
     expect(steps[1]).toBe(steps[2]);
-  });
-
-  it("redrafts a phase flaw with a new frame and independently durable sections", async () => {
-    const goal = await examGoal();
-    const steps = new Set<string>();
-
-    vi.mocked(generateSkillGraphFrame).mockImplementation(async () => {
-      steps.add(getStepMetadata().stepId);
-      const first = vi.mocked(generateSkillGraphFrame).mock.calls.length === 1;
-
-      const { data, ...frame } = taskResult({
-        ...FRAME,
-        phases: first ? [{ ...FRAME.phases[0]!, milestone: "[insert milestone]" }] : FRAME.phases,
-      });
-
-      return { ...frame, output: data };
-    });
-
-    vi.mocked(generateSkillGraphSection).mockImplementation(async ({ part }) => {
-      steps.add(getStepMetadata().stepId);
-      return sectionResult(part.sections[0]!);
-    });
-
-    const run = await start(skillGraphTestWorkflow, [goal.id]);
-
-    await expect(run.returnValue).resolves.toMatchObject({
-      graph: { phases: [expect.objectContaining({ milestone: "Solve problems" })] },
-    });
-
-    expect(generateSkillGraphFrame).toHaveBeenCalledTimes(2);
-    expect(generateSkillGraphSection).toHaveBeenCalledTimes(8);
-    expect(steps.size).toBe(10);
   });
 
   it("keeps the private graph's empty-output fallback across step serialization", async () => {

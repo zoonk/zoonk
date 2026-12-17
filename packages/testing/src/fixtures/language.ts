@@ -131,9 +131,8 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: unitOf(index) }))),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, round: unitOf(index) }))),
     },
-    phases: [{ name: arriving.title }, { name: renting.title }],
   });
 
   const items = await Promise.all(
@@ -141,10 +140,10 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
       planItemFixture({
         chapterId: lesson.homeChapterId,
         lessonId: lesson.id,
-        phase: unitOf(index),
         planId: plan.id,
         position: index,
         skillId: skills[index]?.id ?? null,
+        stage: unitOf(index) + 1,
       }),
     ),
   );
@@ -164,7 +163,7 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
 
   return {
     arriving,
-    checkpoints: laidOut.bosses,
+    checkpoints: laidOut.closers,
     course,
     goal,
     items,
@@ -195,8 +194,6 @@ export async function reachLanguageCheckpointFixture({
     playableLessonFixture({ lesson: { title: "The next unit's lesson" }, steps: ["check"] }),
   ]);
 
-  const phases = Array.isArray(plan.phases) ? plan.phases : [];
-
   await Promise.all([
     lessonSkillFixture({ lessonId: next.lesson.id, skillId: skill.id }),
     prisma.goal.update({ data: { timezone: "UTC" }, where: { id: goal.id } }),
@@ -204,19 +201,15 @@ export async function reachLanguageCheckpointFixture({
       data: { status: "done" },
       where: { id: { not: checkpoint.id }, planId: plan.id },
     }),
-    prisma.plan.update({
-      data: { phases: [...phases, { name: "The next unit" }] },
-      where: { id: plan.id },
-    }),
   ]);
 
   const nextItem = await planItemFixture({
     kind: "lesson",
     lessonId: next.lesson.id,
-    phase: 2,
     planId: plan.id,
     position: 11,
     skillId: skill.id,
+    stage: 3,
     status: nextLessonTodo ? "todo" : "done",
     titleSnapshot: next.lesson.title,
   });

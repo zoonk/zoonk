@@ -42,11 +42,23 @@ extension View {
   func stageLabel() -> some View {
     modifier(StageIsWide { $0 ? .wideStageLabel : .reading })
   }
+
+  /// A quiet name over a stage's object, such as "Stage 4" over its bar: 14, 16 on a wide stage.
+  func stageSmallLabel() -> some View {
+    modifier(StageIsWide { $0 ? .reading : .body })
+  }
+
+  /// A stage readout that follows the object rather than leading: 24 on a phone, 32 on a wide stage.
+  func stageSmallReadoutStyle() -> some View {
+    modifier(StageIsWide { $0 ? .wideSmallStageReadout : .readout })
+  }
 }
 
 extension TypeStyle {
   /// Main's stage label at large widths (`lg:text-xl`).
   fileprivate static let wideStageLabel = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
+  fileprivate static let wideSmallStageReadout = TypeStyle(
+    size: 32, relativeTo: .title, weight: .semibold, tracking: -0.04, isTabular: true)
 }
 
 /// Main's stage: one object, its title, then what it holds, centered on the page.
@@ -122,12 +134,14 @@ struct Stage<Object: View, Readouts: View>: View {
 struct StageReadout<Value: View>: View {
   let label: Text
   var compact = false
+  /// A value set at `stageSmallReadoutStyle`, which needs no room for a full readout.
+  var small = false
   @ViewBuilder let value: Value
 
   var body: some View {
     VStack(spacing: compact ? 4 : 8) {
       ZStack {
-        if !compact {
+        if !compact, !small {
           Text(verbatim: "0")
             .stageReadoutStyle()
             .hidden()
@@ -166,15 +180,23 @@ struct StageReadouts<Content: View>: View {
 
 struct StageBrainPower: View {
   let points: Int
+  /// After a lesson, where the stage's bar is the object: 24 on a phone.
+  var isSmall = false
 
   var body: some View {
     StageReadout(
       label: Text(
-        "Brain Power", tableName: "Session", comment: "Beside the Brain Power a task earned")
+        "Brain Power", tableName: "Session", comment: "Beside the Brain Power a task earned"),
+      small: isSmall
     ) {
-      EarnedNumber(value: points)
-        .stageReadoutStyle()
-        .foregroundStyle(.brainText)
+      Group {
+        if isSmall {
+          EarnedNumber(value: points).stageSmallReadoutStyle()
+        } else {
+          EarnedNumber(value: points).stageReadoutStyle()
+        }
+      }
+      .foregroundStyle(.brainText)
     }
     .accessibilityLabel(
       Text(

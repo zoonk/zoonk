@@ -19,10 +19,10 @@ async function setup(goalAttrs: GoalAttrs = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics"],
+    rounds: ["Basics"],
     skills: [
-      { lessons: 1, phase: 0 },
-      { lessons: 1, phase: 0 },
+      { lessons: 1, round: 0 },
+      { lessons: 1, round: 0 },
     ],
   });
 

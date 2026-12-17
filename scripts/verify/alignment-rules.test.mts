@@ -251,6 +251,43 @@ describe("printing and the summary line", () => {
     assert.equal(summarize(findings.filter((item) => item.level !== "fail")).unresolved, 0);
   });
 
+  it("fails on what a resize pass found between sizes, and names the widths", () => {
+    const loneWord = {
+      configuration: "laptop keys pt",
+      detail: '"começa." alone on its last line',
+      level: "fail" as const,
+      message: "a wrapped title leaves one word alone",
+      piece: "page",
+      rule: "lone-word",
+      scenario: null,
+      screen: "/pt/features",
+    };
+
+    const { findings, summary } = evaluateFile({
+      captures: [],
+      resized: [
+        { ...loneWord, width: 1280 },
+        { ...loneWord, width: 1366 },
+        { ...loneWord, configuration: "phone touch pt" },
+        ...[320, 336, 352, 368, 384, 400, 416].map((width) => ({
+          ...loneWord,
+          configuration: "phone touch pt",
+          width,
+        })),
+      ],
+    });
+
+    assert.equal(summary.failed, true);
+
+    assert.deepEqual(
+      alignmentLines(findings).filter((line) => line.startsWith("  - ")),
+      [
+        '  - /pt/features · laptop keys pt at 1280, 1366 px: "começa." alone on its last line',
+        '  - /pt/features · phone touch pt and at 7 widths from 320 to 416 px: "começa." alone on its last line',
+      ],
+    );
+  });
+
   it("prints one not-measured reason once with its count, and every group's rows under it", () => {
     const lines = alignmentLines(
       evaluateFile({ captures: [unlabelled("Today"), unlabelled("Plan")] }).findings,

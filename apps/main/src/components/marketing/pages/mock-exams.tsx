@@ -85,7 +85,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         lead: t("Mock exams come up between your lessons, so you see where you stand as you go."),
         scene: (
           <IdeaPlate
-            alt={t("Today’s lessons in an exam plan, with a mock exam after them.")}
+            alt={t("Today in an exam plan, partway through a stage, with a mock exam up next.")}
             name="mockPlan"
           />
         ),

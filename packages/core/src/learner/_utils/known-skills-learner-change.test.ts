@@ -48,7 +48,7 @@ function testOut({
     goalId: fixture.goal.id,
     items,
     knownSkillIds: new Set([fixture.skill.id]),
-    placedSkills: standIn ? [{ id: fixture.skill.id, phase: 0 }] : [],
+    placedSkills: standIn ? [{ id: fixture.skill.id, round: 0 }] : [],
     testedOutAt: KNOWN_AT,
     timeZone: "UTC",
   });

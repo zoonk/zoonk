@@ -139,8 +139,9 @@ function PastCall({ item, href }: { item: CallHistory["items"][number]; href: st
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{item.title}</ListRowTitle>
-          <ListRowDescription className="flex flex-wrap gap-x-2">
-            <span>{item.character}</span>
+          <ListRowDescription>
+            {item.character}
+            <span aria-hidden="true">{" · "}</span>
             <time dateTime={item.endedAt}>{date(item.endedAt)}</time>
           </ListRowDescription>
         </ListRowContent>

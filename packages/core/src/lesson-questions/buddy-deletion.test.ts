@@ -25,7 +25,7 @@ describe("deleting a Buddy conversation", () => {
   it("lets the learner continue or delete when a send never reached the answer step", async () => {
     const { id: userId } = await userFixture();
     const goal = await goalFixture({ userId });
-    await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+    await planFixture({ goalId: goal.id, graph: { skills: [] } });
     mockSession(userId);
     const target = { conversationId: randomUUID(), goalId: goal.id, kind: "plan" } as const;
 
@@ -74,7 +74,7 @@ describe("deleting a Buddy conversation", () => {
   it("keeps first-step and daily credit after removing the only chat", async () => {
     const { id: userId } = await userFixture();
     const goal = await goalFixture({ timezone: "UTC", userId });
-    const plan = await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: [] } });
     mockSession(userId);
     const conversationId = randomUUID();
     const target = { conversationId, goalId: goal.id, kind: "plan" } as const;

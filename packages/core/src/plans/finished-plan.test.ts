@@ -7,7 +7,7 @@ import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
 
 describe("finishing a path", () => {
-  it("counts known and studied lessons and waits for the phase challenge", async () => {
+  it("counts known and studied lessons and waits for the stage's fight", async () => {
     const [user, library] = await Promise.all([
       userFixture(),
       planLibraryFixture({ skills: [{ lessons: 2 }] }),
@@ -31,7 +31,7 @@ describe("finishing a path", () => {
     ]);
 
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({
-      plan: { challengesLeft: 1, numbers: { known: 1, studied: 1, total: 2 }, state: null },
+      plan: { numbers: { known: 1, studied: 1, total: 2 }, state: null },
       status: "ready",
     });
 
@@ -41,7 +41,7 @@ describe("finishing a path", () => {
     });
 
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({
-      plan: { challengesLeft: 0, numbers: { known: 1, studied: 1, total: 2 }, state: "finished" },
+      plan: { numbers: { known: 1, studied: 1, total: 2 }, state: "finished" },
       status: "ready",
     });
   });

@@ -5,8 +5,8 @@ import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { respondWithStopWriting } from "@/lib/stop-writing";
 import { studySessionError } from "@/lib/study-session-errors";
-import { startStop } from "@zoonk/core/sets/start-stop";
-import { startStopBodySchema } from "@zoonk/core/sets/stop-action-contract";
+import { startStop } from "@zoonk/core/stops/start-stop";
+import { startStopBodySchema } from "@zoonk/core/stops/stop-action-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function startGoalStop(
@@ -34,6 +34,7 @@ async function startGoalStop(
     case "lessonRefused":
     case "notFound":
     case "plusRequired":
+    case "questionsNeeded":
     case "unauthorized":
       return studySessionError(result);
     default:

@@ -41,7 +41,6 @@ async function createUnwrittenCheckpoint() {
         kind: "boss",
         mock: false,
         passMark: 0,
-        phase: 1,
         rematch: false,
         timeLimitMinutes: null,
       },

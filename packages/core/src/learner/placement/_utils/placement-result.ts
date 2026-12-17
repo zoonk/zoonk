@@ -4,8 +4,9 @@ import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payloa
 import { readTestOutChange } from "../../../plans/_utils/read-test-out-change";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
-import { isWorkFinished } from "../../../plans/_utils/work-progress";
-import { parsePlanPhases } from "../../../plans/path/plan-state";
+import { countLessonProgress } from "../../../plans/_utils/work-progress";
+import { loadPathItems } from "../../../plans/path/path-items";
+import { isPathLesson, listPathStages } from "../../../plans/path/path-stages";
 import { type PlacementRecord, type PlacementResult } from "./placement-attempt-record";
 
 export function readPlacementChange({
@@ -24,85 +25,43 @@ export function readPlacementChange({
   return readTestOutChange({ db, goalId, receipt: placementPartReceipt(attemptId, 1, stoppedAt) });
 }
 
-const phaseOrder = [{ phase: "asc" }, { position: "asc" }, { id: "asc" }] as const;
-
-async function readCourseLesson(where: { id: string }, tx: TransactionClient) {
-  const item = await tx.planItem.findFirst({
-    orderBy: [...phaseOrder],
-    select: {
-      chapter: { select: { title: true } },
-      lesson: { select: { homeChapter: { select: { title: true } }, id: true, title: true } },
-    },
-    where,
+async function readLessonTitles(lessonId: string, db: TransactionClient) {
+  const lesson = await db.lesson.findUnique({
+    select: { homeChapter: { select: { title: true } }, id: true, title: true },
+    where: { id: lessonId },
   });
 
-  if (!item?.lesson) {
-    return null;
-  }
-
-  const { homeChapter, ...lesson } = item.lesson;
-  return { ...lesson, chapter: item.chapter?.title ?? homeChapter?.title ?? null };
+  return (
+    lesson && { chapter: lesson.homeChapter?.title ?? null, id: lesson.id, title: lesson.title }
+  );
 }
 
 async function readPlacementCourse(
   goalId: string,
   startedPastItems: ReadonlySet<string>,
-  tx: TransactionClient,
+  db: TransactionClient,
 ) {
-  const plan = await tx.plan.findUnique({
-    select: {
-      items: {
-        orderBy: [...phaseOrder],
-        select: {
-          chapterId: true,
-          id: true,
-          kind: true,
-          lessonId: true,
-          lessons: true,
-          phase: true,
-          skillId: true,
-          status: true,
-        },
-        where: { kind: "lesson" },
-      },
-      phases: true,
-    },
-    where: { goalId },
-  });
+  const items = (await loadPathItems({ client: db, goalId })) ?? [];
+  const lessons = items.filter((item) => isPathLesson(item));
 
-  if (!plan?.items.length) {
-    return { chapter: null, course: null, nextLesson: null };
+  if (lessons.length === 0) {
+    return { course: null, nextLesson: null, stage: null };
   }
 
-  const phases = parsePlanPhases(plan.phases);
+  const next = lessons.find((item) => item.status === "todo");
 
-  if (phases.length === 0) {
-    return { chapter: null, course: null, nextLesson: null };
-  }
+  const skipped = countLessons(
+    lessons.filter((item) => item.status === "testedOut" && startedPastItems.has(item.id ?? "")),
+  );
 
-  const groups = Map.groupBy(plan.items, (item) => item.phase);
-  const next = plan.items.find((item) => item.status === "todo");
-
-  const chapters = phases.map((_, index) => {
-    const group = groups.get(index) ?? [];
-    const finished = group.filter((row) => isWorkFinished(row.status));
-
-    const skipped = countLessons(
-      finished.filter((row) => row.status === "testedOut" && startedPastItems.has(row.id)),
-    );
-
-    return {
-      done: countLessons(finished) - skipped,
-      lessons: countLessons(group),
-      skipped,
-      start: index === next?.phase,
-    };
-  });
+  const { known, studied, total } = countLessonProgress(lessons);
 
   return {
-    chapter: next ? phases[next.phase]?.name || null : null,
-    course: { chapters, lessons: chapters.reduce((sum, phase) => sum + phase.lessons, 0) },
-    nextLesson: next?.lessonId ? await readCourseLesson({ id: next.id }, tx) : null,
+    course: { done: known + studied - skipped, lessons: total, skipped },
+    nextLesson: next?.lessonId ? await readLessonTitles(next.lessonId, db) : null,
+    stage:
+      listPathStages(items).find(({ items: rows }) => rows.some((item) => item === next))?.number ??
+      null,
   };
 }
 
@@ -133,23 +92,21 @@ async function readCourseResult(
 
   const payload = parsePlanChangePayload(change?.payload);
 
-  const { chapter, course, nextLesson } = await readPlacementCourse(
+  const { course, nextLesson, stage } = await readPlacementCourse(
     goalId,
     new Set(payload.planItemIds),
     db,
   );
 
-  const lessonsSkipped = course?.chapters.reduce((total, phase) => total + phase.skipped, 0) ?? 0;
-
   return {
     attemptId: result.attemptId,
     changeId: change?.id ?? null,
-    chapter: course ? chapter : result.chapter,
     course,
     finish: result.finish,
     finishedAt: result.finishedAt,
     heldUntilTomorrow: result.heldUntilTomorrow,
-    lessonsSkipped,
+    lessonsSkipped: course?.skipped ?? 0,
     nextLesson,
+    stage,
   };
 }

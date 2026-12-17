@@ -22,7 +22,7 @@ describe("course placement contracts", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [8],
+      rounds: [8],
       userId: user.id,
     });
 
@@ -107,7 +107,7 @@ describe("course placement contracts", () => {
     expect(skipped).toBeGreaterThan(0);
 
     expect(result.completion.result).toMatchObject({
-      course: { chapters: [{ lessons: 8, skipped, start: true }], lessons: 8 },
+      course: { done: 0, lessons: 8, skipped },
       lessonsSkipped: skipped,
       nextLesson: { title: expect.any(String) },
     });
@@ -158,13 +158,7 @@ describe("course placement contracts", () => {
     ).resolves.toBe(0);
 
     await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({
-      placement: {
-        result: {
-          changeId: null,
-          course: { chapters: [{ skipped: 0, start: true }] },
-          lessonsSkipped: 0,
-        },
-      },
+      placement: { result: { changeId: null, course: { skipped: 0 }, lessonsSkipped: 0 } },
     });
 
     await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);

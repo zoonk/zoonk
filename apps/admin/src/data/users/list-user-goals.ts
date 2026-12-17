@@ -1,8 +1,32 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { type PlanItemStatus, prisma } from "@zoonk/db";
 
 const RECENT_PLAN_CHANGES = 20;
+
+/** A skipped lesson leaves the learner's counts, so it leaves these. */
+const PLANNED_STATUSES: PlanItemStatus[] = ["done", "testedOut", "todo"];
+
+/** The stage of a plan's first item still to do, with its lessons in order; null once none is left. */
+async function findCurrentStage(planId: string) {
+  const next = await prisma.planItem.findFirst({
+    orderBy: { position: "asc" },
+    select: { id: true, stage: true, title: true },
+    where: { planId, status: "todo" },
+  });
+
+  if (!next || next.stage === null) {
+    return null;
+  }
+
+  const lessons = await prisma.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: { id: true, status: true },
+    where: { kind: "lesson", planId, stage: next.stage, status: { in: PLANNED_STATUSES } },
+  });
+
+  return { lessons, nextId: next.id, title: next.title };
+}
 
 export const listUserGoals = cacheAdminData(async (userId: string) => {
   const goals = await prisma.goal.findMany({
@@ -10,14 +34,9 @@ export const listUserGoals = cacheAdminData(async (userId: string) => {
       examBlueprint: { select: { id: true, name: true } },
       plan: {
         include: { changes: { orderBy: { createdAt: "desc" }, take: RECENT_PLAN_CHANGES } },
-        omit: { graph: true, phases: true, settings: true },
+        omit: { graph: true, settings: true },
       },
       primaryCourse: { select: { id: true, title: true } },
-      sets: {
-        include: { stops: { orderBy: { position: "asc" } } },
-        take: 1,
-        where: { finishedAt: null },
-      },
     },
     orderBy: { createdAt: "desc" },
     where: { userId },
@@ -32,17 +51,23 @@ export const listUserGoals = cacheAdminData(async (userId: string) => {
     where: { kind: "lesson", planId: { in: planIds } },
   });
 
-  const countItems = (planId: string, statuses?: readonly string[]) =>
+  const countItems = (planId: string, statuses: readonly string[]) =>
     itemCounts
-      .filter((row) => row.planId === planId && (!statuses || statuses.includes(row.status)))
+      .filter((row) => row.planId === planId && statuses.includes(row.status))
       .reduce((total, row) => total + row._count.id, 0);
 
-  return goals.map(({ sets: [openSet = null], ...goal }) => ({
+  const currentStages = new Map(
+    await Promise.all(
+      planIds.map(async (planId) => [planId, await findCurrentStage(planId)] as const),
+    ),
+  );
+
+  return goals.map((goal) => ({
     ...goal,
+    currentStage: goal.plan ? (currentStages.get(goal.plan.id) ?? null) : null,
     /** Studied, or found known by a test: what the learner's own measure counts. */
     lessonsDone: goal.plan ? countItems(goal.plan.id, ["done", "testedOut"]) : 0,
-    lessonsTotal: goal.plan ? countItems(goal.plan.id) : 0,
-    openSet,
+    lessonsTotal: goal.plan ? countItems(goal.plan.id, PLANNED_STATUSES) : 0,
   }));
 });
 

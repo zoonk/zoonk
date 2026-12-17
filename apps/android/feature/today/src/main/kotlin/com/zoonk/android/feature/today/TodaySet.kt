@@ -3,6 +3,7 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,29 +15,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.plan.PathStageBar
+import com.zoonk.android.feature.plan.PathStageView
+import com.zoonk.android.feature.plan.pathStageWords
+import com.zoonk.android.feature.plan.stageCount
+import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.session.FollowingBlock
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
-import com.zoonk.android.feature.session.SetMeter
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.PathStop
+import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
-import com.zoonk.android.feature.session.canStart
 import com.zoonk.android.feature.session.ref
+import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.story.NextLevelOffer
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.PageStage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.theme.zoonkType
 
-/** What the page is about: the set to study, the wait for the next one, or the way on from a finished goal. */
+/**
+ * What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. A mock the
+ * learner dated sits over all of them, and stands in for the wait and the finished goal until it's taken or skipped.
+ */
 internal fun LazyListScope.todayNext(
     model: TodayModel,
     viewModel: TodayViewModel,
@@ -48,12 +64,11 @@ internal fun LazyListScope.todayNext(
     item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
 
     next.datedMock?.let { mock ->
-        item(key = mock.key, contentType = "stops") {
-            TodayStops(model, listOf(mock), viewModel, actions)
+        item(key = "datedMock", contentType = "stops") {
+            TodayStops(model, listOf(mock), viewModel, actions, Modifier.pageRow().padding(top = 20.dp))
         }
+        if (next is GoalNextView.Finished) return
     }
-
-    if (next.datedMock != null && next !is GoalNextView.OnSet) return
 
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
@@ -61,24 +76,35 @@ internal fun LazyListScope.todayNext(
                 NextLevelOffer(offer, underTitle = true) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
             }
         }
+        item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }
         return
     }
 
+    next.stage?.takeIf { it.lessonsTotal > 0 && next !is GoalNextView.Finished }?.let { stage ->
+        item(key = "stage", contentType = "stage") {
+            TodayPathStage(stage, next.next, Modifier.pageItem().padding(top = 28.dp))
+        }
+    }
+
     when (next) {
-        is GoalNextView.OnSet -> {
-            next.set.title?.let { title ->
-                item(key = "set", contentType = "set") {
-                    Column(Modifier.pageItem().padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SectionHeader(title)
-                        Box(Modifier.heightIn(min = 6.dp)) { SetMeter(next.set, next.nextKey) }
-                    }
+        is GoalNextView.Study -> {
+            next.returning?.let { stop ->
+                item(key = "returning", contentType = "returning") {
+                    ReturningRow(model, stop, viewModel, actions, Modifier.pageRow().padding(top = 28.dp))
                 }
             }
-            item(key = "stops", contentType = "stops") { TodayStops(model, next.setRows, viewModel, actions, next) }
+            next.block.title?.let { title ->
+                item(key = "set", contentType = "set") {
+                    SetTitle(title, next.block.subject, Modifier.pageItem().padding(top = if (next.returning == null) 28.dp else 16.dp))
+                }
+            }
+            item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }
         }
 
         is GoalNextView.Preparing -> {
-            item(key = "wait", contentType = "wait") { NextLessonsWait(model.preparing, Modifier.pageItem().padding(top = 20.dp)) }
+            if (next.datedMock == null) {
+                item(key = "wait", contentType = "wait") { NextLessonsWait(model.preparing, Modifier.pageItem().padding(top = 20.dp)) }
+            }
         }
 
         is GoalNextView.Finished -> {
@@ -90,6 +116,7 @@ internal fun LazyListScope.todayNext(
                     modifier = Modifier.pageItem().padding(top = 20.dp),
                 )
             }
+            item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }
         }
     }
 }
@@ -97,36 +124,65 @@ internal fun LazyListScope.todayNext(
 @Composable
 private fun TodayStops(
     model: TodayModel,
-    rows: List<SetStop>,
+    next: GoalNextView,
     viewModel: TodayViewModel,
     actions: TodayActions,
-    set: GoalNextView.OnSet? = null,
 ) {
-    val next = model.read.next
+    val study = next as? GoalNextView.Study
+    // A finished goal's fights still to win, lost or put off, are open rows, each free to start.
+    val rows =
+        study?.blockRows ?: (next as? GoalNextView.Finished)
+            ?.left
+            ?.map {
+                if (it.status == StopStatus.Skipped) it.copy(status = StopStatus.Todo) else it
+            }.orEmpty()
+    TodayStops(
+        model,
+        rows,
+        viewModel,
+        actions,
+        Modifier.pageRow().padding(top = if (study?.block?.title == null) 24.dp else 12.dp),
+        study?.following?.takeUnless { study.block.longTask },
+    )
+}
+
+@Composable
+private fun TodayStops(
+    model: TodayModel,
+    rows: List<PathStop>,
+    viewModel: TodayViewModel,
+    actions: TodayActions,
+    modifier: Modifier,
+    following: FollowingBlock? = null,
+) {
+    if (rows.isEmpty()) return
+    val study = model.study
+
     StopRows(
         rows,
-        next.next?.key,
-        Modifier.pageRow().padding(top = if (set?.set?.title == null) 24.dp else 12.dp),
-        set?.following,
+        model.read.next.next
+            ?.key,
+        modifier,
+        following,
     ) { stop, isNext, divider ->
         val replay = stop.lessonId?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Done }
         val tap = TodayTap.Stop(stop.key)
-        val target = MissionOpens.Stop(next.ref(model.goalId, stop))
+        val target = MissionOpens.Stop(stop.ref(model.goalId))
         StopRow(
             stop,
             isNext,
             onOpen =
                 when {
                     replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
-                    next.canStart(stop) -> ({ actions.start(stop, tap) })
+                    stop.canStart -> ({ actions.start(stop, tap) })
                     else -> null
                 },
             waiting = replay == null && !actions.canStart() && viewModel.pending != tap,
             busy = viewModel.pending == tap,
             openFailed = viewModel.failed == tap,
-            locked = model.isLocked(stop),
             mission = !stop.isOver && model.read.missions.any { !it.done && it.opens == target },
             divider = divider,
+            detail = stop.stage?.takeIf { study == null }?.let { stageName(it.toLong()) },
         )
     }
 }
@@ -160,3 +216,68 @@ private fun NextLessonsWait(
 }
 
 private const val NEXT_LESSONS = 3
+
+/** Main's `TodayPathStage`: the stage the learner is in, its number, its count and a part per lesson. */
+@Composable
+private fun TodayPathStage(
+    stage: PathStageView,
+    next: PathStop?,
+    modifier: Modifier,
+) {
+    val words = pathStageWords(stage)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clearAndSetSemantics {
+                heading()
+                contentDescription = words
+            },
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stageName(stage.number), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stageCount(stage.lessonsDone, stage.lessonsTotal),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
+        PathStageBar(stage, share = next?.takeIf { it.kind == StopKind.Lesson }?.answeredShare ?: 0f)
+    }
+}
+
+/** The block's name, and an exam's subject beside it. */
+@Composable
+private fun SetTitle(
+    title: String,
+    subject: String?,
+    modifier: Modifier,
+) {
+    if (subject == null) {
+        SectionHeader(title, modifier)
+    } else {
+        SectionHeader(title, modifier) { Eyebrow(subject) }
+    }
+}
+
+/** Main's `ReturningRow`: a lesson that came back, offered over the block it isn't part of. */
+@Composable
+private fun ReturningRow(
+    model: TodayModel,
+    stop: PathStop,
+    viewModel: TodayViewModel,
+    actions: TodayActions,
+    modifier: Modifier,
+) {
+    val tap = TodayTap.Stop(stop.key)
+    ListRow(
+        headline = { Text(stopTitle(stop)) },
+        modifier = modifier,
+        onClick = { actions.start(stop, tap) },
+        enabled = actions.canStart() || viewModel.pending == tap,
+        busy = viewModel.pending == tap,
+        stateDescription = stringResource(R.string.today_step_returning),
+        leading = { KindMark(LearnKind.Review) },
+        supporting = if (viewModel.failed == tap) ({ StepOpenFailed() }) else null,
+        chevron = false,
+    )
+}

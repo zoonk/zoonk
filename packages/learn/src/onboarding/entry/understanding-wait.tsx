@@ -10,7 +10,8 @@ import { useVisibleWait } from "../../generation/use-visible-wait";
 import { useLearnAnalytics } from "../../learn-context";
 import { type GoalError } from "../goal-errors";
 import { OnboardingColumn, OnboardingHeading, OnboardingTitle } from "../onboarding-frame";
-import { GoalErrorAlert, TypedGoal } from "./goal-outcomes";
+import { GoalErrorAlert } from "./goal-error";
+import { TypedGoal } from "./typed-goal";
 
 const WAITING_RUN: GenerationRun = { failure: null, status: "waiting", steps: {} };
 
@@ -76,17 +77,25 @@ function UnderstandingLimit({
   );
 }
 
+/** `retry`: what was sent can't be shown, as when its screen didn't load. */
 export function SendingGoal({
   attemptId,
   goal,
+  retry,
   since,
 }: {
   attemptId?: string;
   goal: string;
-  since: number;
+  retry?: () => void;
+  since?: number;
 }) {
   return (
-    <UnderstandingWaitScreen attemptId={attemptId} goal={goal} run={WAITING_RUN} since={since} />
+    <UnderstandingWaitScreen
+      attemptId={attemptId}
+      goal={goal}
+      run={retry ? { failure: "connection", retry, status: "failed", steps: {} } : WAITING_RUN}
+      since={since}
+    />
   );
 }
 

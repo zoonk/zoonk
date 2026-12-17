@@ -152,8 +152,8 @@ final class TodayVisitTests: XCTestCase {
 
   private func todayWithNotice(examChoice: [String: Any]? = nil) throws -> TodayView {
     var fixtures = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: SetFixtures.data("today")) as? [String: Any])
-    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-set") as? [String: Any])
+      JSONSerialization.jsonObject(with: StudyFixtures.data("today")) as? [String: Any])
+    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-block") as? [String: Any])
     view["notice"] = examChoice == nil ? "rebuild" : "examChoice"
     view["examChoice"] = examChoice
     view["goal"] = [
@@ -240,7 +240,7 @@ private struct PausedGoalSummary: LearnerSummaryAPIClient {
     LearnerSummary(
       activeGoalID: PageServer.goalID,
       analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planPhase: nil, usageDataSharing: nil,
+        disabled: false, goalKind: nil, plan: "free", planStage: nil, usageDataSharing: nil,
         username: nil),
       buddy: BuddyLook(), buddyName: nil,
       goals: [

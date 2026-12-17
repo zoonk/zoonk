@@ -22,12 +22,12 @@ async function setup() {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Next"],
+    rounds: ["Basics", "Next"],
     skills: [
-      { lessons: 1, phase: 0 },
-      { lessons: 1, phase: 0 },
-      { lessons: 1, phase: 1 },
-      { lessons: 1, phase: 1 },
+      { lessons: 1, round: 0 },
+      { lessons: 1, round: 0 },
+      { lessons: 1, round: 1 },
+      { lessons: 1, round: 1 },
     ],
   });
 
@@ -80,7 +80,7 @@ describe(changeOwnLevel, () => {
     await skillPrerequisiteFixture({ prerequisiteId: foundation.id, skillId: first?.id ?? "" });
 
     const testedOut = await prisma.planItem.findFirstOrThrow({
-      where: { planId: plan.id, skillId: null },
+      where: { kind: "lesson", planId: plan.id },
     });
 
     await prisma.planItem.update({

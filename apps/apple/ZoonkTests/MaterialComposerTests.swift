@@ -585,8 +585,8 @@ final class MaterialComposerTests: XCTestCase {
   func testTodaysUploadKeepsTheDraftAndRetryWhenTheSheetResizes() async throws {
     let operation = "dismissGoalUploadRequest"
     var fixtures = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: SetFixtures.data("today")) as? [String: Any])
-    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-set") as? [String: Any])
+      JSONSerialization.jsonObject(with: StudyFixtures.data("today")) as? [String: Any])
+    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-block") as? [String: Any])
     view["notice"] = "uploadRequest"
     view["goal"] = [
       "examDocument": "notice", "id": PageServer.goalID, "kind": "exam", "title": "ENEM",

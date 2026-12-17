@@ -7,7 +7,7 @@ import {
   type GoalPreparationAccess,
   getGoalPreparationAccessFor,
 } from "@zoonk/core/lookahead/session-preparation";
-import { requestSetQuestionsFor } from "@zoonk/core/sets/set-questions";
+import { requestFightQuestionsFor } from "@zoonk/core/stops/fight-questions";
 import { settleEach } from "../../_shared/workflow-report";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
@@ -49,7 +49,7 @@ async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions |
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
   "use step";
   const { goalId, userId } = access;
-  const data = await requestSetQuestionsFor({ goalId, userId });
+  const data = await requestFightQuestionsFor({ goalId, userId });
   return data.status === "start" ? data : null;
 }
 

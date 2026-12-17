@@ -56,14 +56,7 @@ export const goalMissionSchema = missionSchema
       .optional(),
     opens: z
       .discriminatedUnion("kind", [
-        z.object({
-          goalId: idSchema,
-          kind: z.literal("stop"),
-          setId: idSchema.meta({
-            description: "The stop's set, the same before and after it opens",
-          }),
-          stopKey: z.string().min(1),
-        }),
+        z.object({ goalId: idSchema, kind: z.literal("stop"), stopKey: z.string().min(1) }),
         ...opensOutsideBlocks,
       ])
       .optional()

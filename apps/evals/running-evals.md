@@ -80,7 +80,7 @@ That's it: `eval:run` and `eval:compare` take it by its id.
 Models are configured in [src/lib/models.ts](./src/lib/models.ts). Each one has a kind:
 
 - `generation` models run the task's own prompt through `generate`.
-- `evaluation` models run the task's `evaluate` route through the AI SDK's `experimental_decide`: the gateway's decision models (Jev, GPT-6 Luna Decisions) natively, and Luna, Flash Lite and Haiku through the SDK's language-model decision adapter (their ids end in `/evaluation`). They only appear for tasks with an `evaluate` route.
+- `evaluation` models run the task's `evaluate` route through the AI SDK's `experimental_decide`: the gateway's decision models (Jev, GPT-6 Luna Decisions) natively, and Luna, Flash Lite and Haiku through the SDK's language-model decision adapter (their ids end in `/evaluation`). They only appear for tasks with an `evaluate` route. `image-check` and `mind-map-check` have one too: it asks a vision decision model production's checks with the picture beside them (the mind map one line at a time), so a new decision model can be tried on pictures. Jev takes PNG and JPEG, not WebP, so those routes convert the picture for it.
 
 A model whose provider has announced its shutdown, or that the AI Gateway no longer serves, stays in the list with a `retired` reason, so its saved outputs and scores stay readable. It can't start new runs: `eval:run` and `eval:compare` refuse to generate with it or read with it, a comparison frozen before it retired included. Check each listed model against the gateway's catalog (`https://ai-gateway.vercel.sh/v1/models`) and its provider's deprecations page when you add one.
 

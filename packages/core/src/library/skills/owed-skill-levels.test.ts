@@ -17,7 +17,7 @@ function sharedGraphFixture(skillIds: readonly string[]) {
           area: "Italiano",
           lessons: 2,
           name: skillId,
-          phase: 0,
+          round: 0,
           skillId,
           weight: null,
         })),

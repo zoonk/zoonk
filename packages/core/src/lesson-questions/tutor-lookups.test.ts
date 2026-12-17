@@ -50,7 +50,7 @@ async function plannedLearner(chapterPerSkill = false) {
 async function learnerWithEmptyPlan() {
   const user = await userFixture();
   const goal = await goalFixture({ userId: user.id });
-  await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+  await planFixture({ goalId: goal.id, graph: { skills: [] } });
   mockSession(user.id);
 
   return { goal, user };
@@ -441,7 +441,7 @@ describe(lookUpTutorData, () => {
       userId: user.id,
     });
 
-    const plan = await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: [] } });
     await planItemFixture({ planId: plan.id, position: 0 });
     mockSession(user.id);
 
@@ -547,7 +547,7 @@ describe(lookUpTutorData, () => {
 });
 
 function graphSkill(skill: { id: string; name: string }, area: string) {
-  return { area, lessons: 2, name: skill.name, phase: 0, skillId: skill.id };
+  return { area, lessons: 2, name: skill.name, round: 0, skillId: skill.id };
 }
 
 async function oabLearner() {
@@ -591,7 +591,6 @@ async function oabLearner() {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ name: "Fundamentos" }],
       skills: [graphSkill(ethics, "Ética Profissional"), graphSkill(civil, "Direito Civil")],
     },
   });

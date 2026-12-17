@@ -85,7 +85,7 @@ export function toGoalPlanGraph({
           name: skill.name,
           ...(skill.outcome ? { outcome: true } : {}),
           ...(skill.outlined ? { outlined: true } : {}),
-          phase: Math.max(0, skill.phase - 1),
+          round: Math.max(0, skill.phase - 1),
           skillId,
           ...(skill.subject && { subject: skill.subject }),
           topics: skill.topicsUnknown && skill.topics.length === 0 ? undefined : skill.topics,
@@ -104,7 +104,6 @@ export function toGoalPlanGraph({
   return {
     ...(graph.courseOutline && { courseOutline: graph.courseOutline }),
     ...(extras.length > 0 && { extraSkills: extras }),
-    phases: graph.phases.map((phase) => ({ milestone: phase.milestone, name: phase.title })),
     skills,
   };
 }

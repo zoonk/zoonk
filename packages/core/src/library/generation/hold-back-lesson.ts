@@ -22,8 +22,8 @@ export async function moveOnWithoutLesson(
   holdKey: string,
 ): Promise<string[]> {
   const items = await tx.planItem.findMany({
-    select: { id: true, planId: true, titleSnapshot: true },
-    where: { lessonId, status: "todo" },
+    select: { planId: true, status: true, titleSnapshot: true },
+    where: { lessonId, status: { in: ["todo", "skipped"] } },
   });
 
   const planIds = [...new Set(items.map((item) => item.planId))];
@@ -45,13 +45,12 @@ export async function moveOnWithoutLesson(
     },
   });
 
-  await tx.planItem.updateMany({
-    data: { status: "skipped" },
-    where: { id: { in: items.map((item) => item.id) }, status: "todo" },
-  });
+  await tx.planItem.deleteMany({ where: { lessonId, status: { in: ["todo", "skipped"] } } });
+
+  const lost = items.filter((item) => item.status === "todo");
 
   await Promise.all(
-    [...Map.groupBy(items, (item) => item.planId)].map(([planId, removed]) =>
+    [...Map.groupBy(lost, (item) => item.planId)].map(([planId, removed]) =>
       tx.planChange.create({
         data: {
           kind: "coverageChanged",

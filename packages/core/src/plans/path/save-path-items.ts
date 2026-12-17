@@ -1,45 +1,19 @@
 import "server-only";
 import { DbNull, type TransactionClient } from "@zoonk/db";
 import { type PlanContext } from "../_utils/plan-context";
-import { findLessonFinishes } from "../_utils/save-plan-items";
-import { type BuiltPathItem } from "./build-path";
-
-function placePathItems({
-  context,
-  items,
-  openKeys,
-}: {
-  context: PlanContext;
-  items: readonly BuiltPathItem[];
-  openKeys: readonly string[];
-}) {
-  const oldPositions = new Map(context.items.map(({ id, position }) => [id, position]));
-  const open = new Set(openKeys);
-  let next = 0;
-
-  return items.map((item) => {
-    const held = item.id && open.has(item.key) ? oldPositions.get(item.id) : undefined;
-    const position = held ?? next;
-
-    next = position + 1;
-
-    return { ...item, position, titleSnapshot: item.title };
-  });
-}
+import { type PathItem } from "./path-item";
 
 export async function savePathItems({
   context,
   items,
-  openKeys,
   tx,
 }: {
   context: PlanContext;
-  items: readonly BuiltPathItem[];
-  openKeys: readonly string[];
+  items: readonly PathItem[];
   tx: TransactionClient;
 }) {
   const planId = context.plan.id;
-  const path = placePathItems({ context, items, openKeys });
+  const path = items.map((item, position) => ({ ...item, position, titleSnapshot: item.title }));
   const existingIds = new Set(context.items.map((item) => item.id));
 
   const retained = path.filter((item): item is typeof item & { id: string } =>
@@ -79,10 +53,11 @@ export async function savePathItems({
       SET chapter_id = value.chapter_id,
         completed_at = value.completed_at,
         facts = value.facts::jsonb,
+        kind = value.kind::"PlanItemKind",
         lessons = value.lessons,
-        phase = value.phase,
         position = value.position,
         skill_id = value.skill_id,
+        stage = value.stage,
         status = value.status::"PlanItemStatus",
         title_snapshot = value.title_snapshot,
         updated_at = now()
@@ -91,46 +66,35 @@ export async function savePathItems({
         ${retained.map((item) => item.chapterId)}::uuid[],
         ${retained.map((item) => item.completedAt?.toISOString() ?? null)}::timestamp[],
         ${retained.map((item) => (item.facts ? JSON.stringify(item.facts) : null))}::text[],
+        ${retained.map((item) => item.kind)}::text[],
         ${retained.map((item) => item.lessons)}::smallint[],
-        ${retained.map((item) => item.phase)}::smallint[],
         ${retained.map((item) => item.position)}::int[],
         ${retained.map((item) => item.skillId)}::uuid[],
+        ${retained.map((item) => item.stage)}::smallint[],
         ${retained.map(({ status }) => (status === "testedOut" ? "tested_out" : status))}::text[],
         ${retained.map((item) => item.titleSnapshot)}::text[]
-      ) AS value(id, chapter_id, completed_at, facts, lessons, phase, position, skill_id, status, title_snapshot)
+      ) AS value(id, chapter_id, completed_at, facts, kind, lessons, position, skill_id, stage, status, title_snapshot)
       WHERE item.plan_id = ${planId}::uuid AND item.id = value.id
     `;
   }
 
   if (created.length > 0) {
-    const completed = await findLessonFinishes({
-      lessonIds: created.flatMap((item) =>
-        item.status === "todo" && item.lessonId ? [item.lessonId] : [],
-      ),
-      planId,
-      tx,
-    });
-
     await tx.planItem.createMany({
-      data: created.map((item) => {
-        const finish = completed.get(item.lessonId ?? "");
-
-        return {
-          chapterId: item.chapterId,
-          completedAt: finish ?? item.completedAt,
-          facts: item.facts ?? DbNull,
-          id: item.id ?? undefined,
-          kind: item.kind,
-          lessonId: item.lessonId,
-          lessons: item.lessons,
-          phase: item.phase,
-          planId,
-          position: item.position,
-          skillId: item.skillId,
-          status: finish ? "done" : item.status,
-          titleSnapshot: item.titleSnapshot,
-        };
-      }),
+      data: created.map((item) => ({
+        chapterId: item.chapterId,
+        completedAt: item.completedAt,
+        facts: item.facts ?? DbNull,
+        id: item.id ?? undefined,
+        kind: item.kind,
+        lessonId: item.lessonId,
+        lessons: item.lessons,
+        planId,
+        position: item.position,
+        skillId: item.skillId,
+        stage: item.stage,
+        status: item.status,
+        titleSnapshot: item.titleSnapshot,
+      })),
     });
   }
 }

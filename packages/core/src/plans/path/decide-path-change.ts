@@ -19,7 +19,6 @@ import { PlanConflictError, unlessPlanConflict, withPlanRetry } from "../plan-co
 import { type PlanChangeDecision } from "../plan-decision-contract";
 import { commitPath } from "./commit-path";
 import { evaluatePathEdit, loadPathEditResult } from "./edit-path";
-import { type OnPathLessonStates } from "./open-lesson-states";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { undoPathChange } from "./undo-path-change";
 
@@ -27,19 +26,16 @@ type Input = {
   changeId: string;
   decision: PlanChangeDecision;
   goalId: string;
-  onLessonStates?: OnPathLessonStates;
   trackAnalytics?: boolean;
 };
 
 async function acceptChange({
   change,
   context,
-  onLessonStates,
   quote,
 }: {
   change: PlanChange;
   context: PlanContext;
-  onLessonStates?: OnPathLessonStates;
   quote: string | null;
 }) {
   const payload = parsePlanChangePayload(change.payload);
@@ -134,7 +130,6 @@ async function acceptChange({
         });
       }
     },
-    onLessonStates,
   });
 
   return null;
@@ -144,12 +139,10 @@ async function answerPathChange({
   change,
   context,
   decision,
-  onLessonStates,
 }: {
   change: PlanChange;
   context: PlanContext;
   decision: PlanChangeDecision;
-  onLessonStates?: OnPathLessonStates;
 }) {
   const payload = parsePlanChangePayload(change.payload);
   const goalKind = context.goal.kind;
@@ -169,7 +162,7 @@ async function answerPathChange({
     }
 
     return canUndoChange({ change, planVersion: context.plan.version }) &&
-      (await undoPathChange({ change, context, onLessonStates }))
+      (await undoPathChange({ change, context }))
       ? null
       : { status: "conflict" as const };
   }
@@ -182,7 +175,7 @@ async function answerPathChange({
   }
 
   if (decision.status === "applied") {
-    return acceptChange({ change, context, onLessonStates, quote: decision.quote });
+    return acceptChange({ change, context, quote: decision.quote });
   }
 
   const { count } = await prisma.planChange.updateMany({
@@ -197,7 +190,6 @@ export async function decidePathChange({
   changeId,
   decision,
   goalId,
-  onLessonStates,
   trackAnalytics = true,
 }: Input) {
   const result = await unlessPlanConflict(() =>
@@ -218,7 +210,7 @@ export async function decidePathChange({
         return { status: "notFound" as const };
       }
 
-      const outcome = await answerPathChange({ change, context, decision, onLessonStates });
+      const outcome = await answerPathChange({ change, context, decision });
 
       if (outcome) {
         return outcome;

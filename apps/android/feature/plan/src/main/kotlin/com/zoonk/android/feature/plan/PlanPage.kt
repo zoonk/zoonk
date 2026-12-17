@@ -65,6 +65,7 @@ import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
@@ -77,7 +78,7 @@ class PlanLinks(
     /** "Write" where the estimate waits on the written part. */
     val writeNow: WriteNow? = null,
     private val leaving: () -> Unit = {},
-) {
+) : PathListLinks {
     val hasExam: Boolean get() = page.isExam
     val hasMindMaps: Boolean get() = page.summary.places.mindMaps
     val hasLessons: Boolean get() = page.summary.places.lessons
@@ -93,10 +94,21 @@ class PlanLinks(
             },
         )
 
-    fun challenge(planItemId: String) = open(AppRoute.Challenge(planItemId))
+    override fun challenge(planItemId: String) = open(AppRoute.Challenge(planItemId))
+
+    /** A far topic opens its sheet, any other chapter its page. */
+    override fun chapter(chapter: PathChapter): (() -> Unit)? {
+        val skillId = chapter.skillId
+        val chapterId = chapter.chapterId?.toString()
+        return when {
+            chapter.writing && skillId != null -> farTopic(FarTopic(skillId, chapter.title, chapter.lessonsTotal))
+            chapterId != null -> ({ chapter(chapterId) })
+            else -> null
+        }
+    }
 
     /** A unit's call held by a study day: its setup, in that day's session. */
-    fun call(
+    override fun call(
         blockId: String,
         sessionId: String,
     ) = open(AppRoute.Checkpoint(blockId, sessionId))
@@ -469,6 +481,9 @@ internal fun PlanContent(
                         page.plan.productCourses.orEmpty().filter { it.chapters.isNotEmpty() }.forEach { product ->
                             item(key = "product-${product.courseId}", contentType = "product") { ProductCourseSection(product, links) }
                         }
+                        if (page.plan.stages.isNotEmpty()) {
+                            item(key = "path", contentType = "path") { PathSection(page, links, alphabet = alphabet) }
+                        }
                         if (structure != null) {
                             item(key = "structure", contentType = "structure") {
                                 PlanSyllabusSection(
@@ -478,10 +493,11 @@ internal fun PlanContent(
                                     modifier = Modifier.bleed(LIST_ITEM_INSET),
                                 )
                             }
-                        } else {
-                            item(key = "path", contentType = "path") {
-                                PathSection(page, links, alphabet = alphabet, course = page.libraryCourse)
-                            }
+                        }
+                        if (page.plan.skipped.rows
+                                .isNotEmpty()
+                        ) {
+                            item(key = "skipped", contentType = "skipped") { PlanSkippedSection(page.plan.skipped, edits) }
                         }
                         if (!asideBeside) {
                             item(key = "more", contentType = "more") {

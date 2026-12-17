@@ -30,8 +30,6 @@ struct LearnerNext: Equatable, Sendable {
   let minutes: Int?
   /// A mock's place among the goal's mocks.
   let number: Int?
-  /// The set holding it, the same before and after the set opens.
-  let setID: String
   let title: String?
 
   /// Today's name for it.
@@ -116,7 +114,8 @@ struct LearnerAnalytics: Equatable, Sendable {
   let disabled: Bool
   let goalKind: LearnerGoal.Kind?
   let plan: String
-  let planPhase: Int?
+  /// The number of the stage the goal's plan is in.
+  let planStage: Int?
   /// Only true lets the app send usage data.
   var usageDataSharing: Bool?
   let username: String?
@@ -135,7 +134,6 @@ struct LearnerPlaces: Equatable, Sendable {
   let mindMaps: Bool
   let readyMistakes: Int
   let speaking: Bool
-  var callSecondsLeft: Int?
 }
 
 struct LearnerIdentity: Equatable, Sendable {
@@ -289,7 +287,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       disabled: summary.analytics.disabled,
       goalKind: summary.analytics.goal.flatMap { LearnerGoal.Kind(rawValue: $0.kind.rawValue) },
       plan: summary.analytics.plan,
-      planPhase: summary.analytics.goal?.phase,
+      planStage: summary.analytics.goal?.stage,
       usageDataSharing: summary.analytics.usageDataSharing,
       username: summary.analytics.username),
     buddy: BuddyLook(
@@ -334,7 +332,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     next: summary.next.flatMap { next in
       GoalStop.Kind(rawValue: next.kind.rawValue).map {
         LearnerNext(
-          key: next.key, kind: $0, minutes: next.minutes, number: next.number, setID: next.setId,
+          key: next.key, kind: $0, minutes: next.minutes, number: next.number,
           title: next.title)
       }
     },
@@ -345,7 +343,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       lessons: summary.places.lessons,
       mindMaps: summary.places.mindMaps,
       readyMistakes: summary.places.readyMistakes,
-      speaking: summary.places.speaking, callSecondsLeft: summary.places.callSecondsLeft),
+      speaking: summary.places.speaking),
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,
     timeZone: summary.timeZone,

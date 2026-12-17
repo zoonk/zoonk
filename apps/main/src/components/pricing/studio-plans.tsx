@@ -10,7 +10,7 @@ import { getExtracted } from "next-intl/server";
 import { getMonthlyEquivalent, getYearlyPriceComparison } from "./billing-prices";
 import { PlanNextStep } from "./for-viewer";
 import { FreePlanAction, getFreePlanItems } from "./free-plan";
-import { keepNumbersWithWords } from "./plan-includes";
+import { PlanSummary, keepNumbersWithWords } from "./plan-includes";
 import { getPlusBenefits } from "./plus-benefits";
 import { BILLING_PERIODS, DEFAULT_PERIOD, PlusAction } from "./plus-plan";
 import { getPlanSummaries } from "./pricing-words";
@@ -49,7 +49,9 @@ function Price({ amount, per }: { amount: string; per?: string }) {
 function Includes({ items, summary }: { items: { id: string; text: string }[]; summary: string }) {
   return (
     <div className="st-plan-inc">
-      <p className="st-psum">{summary}</p>
+      <p className="st-psum">
+        <PlanSummary summary={summary} />
+      </p>
       <ul>
         {items.map((item) => (
           <CheckItem key={item.id}>{keepNumbersWithWords(item.text)}</CheckItem>

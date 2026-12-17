@@ -2,17 +2,29 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
-import { useState } from "react";
+import { type ComponentProps, Suspense, useEffect, useState } from "react";
 import { Stage } from "../../_components/stage";
 import { StepDots } from "../../_components/step-dots";
 import { useSessionAction } from "../use-session-action";
+import { storyScreens } from "./load-story-screens";
 import { BeatBar } from "./story-bar";
 import { type StoryBeat } from "./story-beats";
 import { StoryFrame, type StoryLink } from "./story-frame";
-import { BeatScreen, type StoryScreenFacts } from "./story-screens";
+import { type BeatScreen as LoadedBeatScreen, type StoryScreenFacts } from "./story-screens";
 import { OPENING, useStoryWalk } from "./use-story-walk";
-import { useTitleFocus } from "./use-title-focus";
+import { focusTitleWhenLost, useTitleFocus } from "./use-title-focus";
 import { useWeekAsk } from "./use-week-ask";
+
+function BeatScreen({
+  onDrawn,
+  ...props
+}: ComponentProps<typeof LoadedBeatScreen> & { onDrawn: () => void }) {
+  const Screen = storyScreens.useRequiredModule().BeatScreen;
+
+  useEffect(() => onDrawn(), [onDrawn]);
+
+  return <Screen {...props} />;
+}
 
 /** What the story hands its last screen (Up next, a lesson's own end), which draws its own frame. */
 export type StoryEnd = {
@@ -22,6 +34,8 @@ export type StoryEnd = {
   back: (() => void) | null;
   /** The story's dots with the last one lit; null for a story of one screen. */
   dots: React.ReactNode;
+  /** For the screen's stage, whose title takes focus as the story's other screens' do. */
+  stage: (stage: HTMLElement | null) => void;
 };
 
 /** What the story hands its first screen (a result's own page), which draws its own frame. */
@@ -73,11 +87,11 @@ export function Story({
   lastSecondAction,
   link,
   live,
+  menu,
   onDone,
   openingSound = true,
   renderEnd,
   renderOpening,
-  secondAction,
   track,
 }: {
   beats: readonly StoryBeat[];
@@ -96,6 +110,8 @@ export function Story({
   /** The host's own link where the story runs outside the app's frame (a lesson). */
   link?: StoryLink;
   live: boolean;
+  /** A screen's own menu at the header's end, such as a duel's answers. */
+  menu?: (beat: StoryBeat) => React.ReactNode;
   /** The last Continue of a story with no `renderEnd`. False only for a failure to show. */
   onDone?: () => Promise<boolean>;
   /** False where the task already played Done's sound as it finished. */
@@ -104,8 +120,6 @@ export function Story({
   renderEnd?: (end: StoryEnd) => React.ReactNode;
   /** The story's first screen where a result has a page of its own, which draws its own frame. */
   renderOpening?: (opening: StoryOpening) => React.ReactNode;
-  /** A screen's own second action beside Continue, such as a duel's review of its answers. */
-  secondAction?: (beat: StoryBeat) => React.ReactNode;
   track: TrackEvent;
 }) {
   const hasOpening = Boolean(renderOpening);
@@ -129,7 +143,7 @@ export function Story({
   const done = useSessionAction({ action: onDone ?? (() => Promise.resolve(true)) });
   const { index } = position;
   const beat = beats[index];
-  const stage = useTitleFocus(index);
+  const { onScreenDrawn, stage } = useTitleFocus(index);
 
   const ending =
     index === last && !renderEnd
@@ -157,6 +171,7 @@ export function Story({
       arrives: position.arrives,
       back: beats.length > 0 || hasOpening ? () => go(beats.length - 1) : null,
       dots,
+      stage: focusTitleWhenLost,
     });
   }
 
@@ -178,24 +193,28 @@ export function Story({
           onBack={() => go(index - 1)}
           onAnswer={(answer) => setAnswers((given) => ({ ...given, [beat.id]: answer }))}
           onNext={() => (index < last ? go(index + 1) : done.run())}
-          secondAction={secondAction?.(beat)}
+          rematch={beat.kind === "duelOutcome" ? facts.rematch : null}
         />
       }
       dots={dots}
       exitHref={exitHref}
+      headerEnd={menu?.(beat)}
       headless={headless}
       hosted={hosted}
       link={link}
     >
       <CelebrationScope play={position.arrives}>
         <Stage align={getStageAlign(beat)} data-beat={beat.kind} key={beat.id} ref={stage}>
-          <BeatScreen
-            answer={answers[beat.id]}
-            arrives={position.arrives}
-            ask={ask}
-            beat={beat}
-            facts={facts}
-          />
+          <Suspense>
+            <BeatScreen
+              answer={answers[beat.id]}
+              arrives={position.arrives}
+              ask={ask}
+              beat={beat}
+              facts={facts}
+              onDrawn={onScreenDrawn}
+            />
+          </Suspense>
           <LastDetail>{ending.detail}</LastDetail>
         </Stage>
       </CelebrationScope>

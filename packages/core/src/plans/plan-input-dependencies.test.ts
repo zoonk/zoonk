@@ -26,7 +26,7 @@ async function makePlan({
 
   return planFixture({
     goalId: savedGoal.id,
-    graph: { phases: [{ name: "Basics" }], skills: skillIds.map((skillId) => ({ skillId })) },
+    graph: { skills: skillIds.map((skillId) => ({ skillId })) },
     sourceSkillIds,
   });
 }

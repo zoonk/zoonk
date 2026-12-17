@@ -91,7 +91,12 @@ export async function prepareUpdatedBlueprint({
   const next = { ...carried, edition: { ...carried.edition, sourceIds } };
   const { changes, content } = mergeBlueprintContent({ current: stored, next });
 
-  return { board, changes, content, next, read, stored };
+  // A mock kept from documents read before isn't a reading of these, so no re-read merges with it.
+  const keepsStoredMock = !next.structure.mock && content.structure.mock;
+  const { annexHashes, ...edition } = content.edition;
+  const written = { ...content, edition: keepsStoredMock ? edition : { ...edition, annexHashes } };
+
+  return { board, changes, content: written, next, read, stored };
 }
 
 export function toWrittenContent({

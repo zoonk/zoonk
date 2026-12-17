@@ -569,7 +569,6 @@ describe(proposeNoticeChange, () => {
       droppedSkillIds: [outside.skillId],
       goalId: goal.id,
       graph: {
-        phases: library.graph.phases,
         skills: [
           { ...first, area: "Immunology", topics: ["1 Antibodies"] },
           { ...first, area: "Immunology", name: added.name, skillId: added.id },

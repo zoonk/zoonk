@@ -113,13 +113,12 @@ export async function createWrittenExamGoal({
   });
 
   const graph = {
-    phases: [{ milestone: null, name: "Basics" }],
     skills: [
       {
         area: "Written test",
         lessons: 2,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       },
@@ -134,8 +133,6 @@ export async function createWrittenExamGoal({
     planFixture({
       goalId: goal.id,
       graph,
-      inputsKey: "path:e2e",
-      phases: [{ name: "Basics" }],
       settings: { writtenCadence: "finalWeeks", writtenSkillIds: [skill.id] },
     }),
     learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id }),
@@ -147,32 +144,22 @@ export async function createWrittenExamGoal({
 
   const { lesson } = await playableLessonFixture({ steps: ["check"] });
 
-  // One lesson studied in a finished set and one left, so the written question comes between two sets.
-  const [studied] = await Promise.all([
-    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, status: "done" }),
-    planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 1, skillId: skill.id }),
-    planItemFixture({ kind: "boss", planId: plan.id, position: 2, titleSnapshot: "Basics" }),
-  ]);
+  const firstLessonKey = `skill:${skill.id}#0`;
 
-  await prisma.goalSet.create({
-    data: {
-      finishedAt: new Date(Date.now() - MS_PER_DAY),
-      goalId: goal.id,
-      number: 1,
-      openedAt: new Date(Date.now() - MS_PER_DAY),
-      phase: 0,
-      stops: {
-        create: {
-          finishedAt: new Date(Date.now() - MS_PER_DAY),
-          key: `item:${studied.id}`,
-          kind: "lesson",
-          planItemId: studied.id,
-          position: 0,
-          status: "done",
-        },
-      },
-    },
-  });
+  // One block finished and one left, so the written question comes between the two.
+  await Promise.all([
+    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, status: "done" }),
+    planItemFixture({
+      facts: { firstLessonKey },
+      kind: "practice",
+      planId: plan.id,
+      position: 1,
+      status: "done",
+      titleSnapshot: "",
+    }),
+    planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 2, skillId: skill.id }),
+    planItemFixture({ kind: "boss", planId: plan.id, position: 3, titleSnapshot: "" }),
+  ]);
 
   return { blueprintId: blueprint.id, goalId: goal.id, items, skillId: skill.id, user };
 }

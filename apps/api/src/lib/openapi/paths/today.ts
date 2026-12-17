@@ -14,7 +14,7 @@ export const todayPaths = {
   "/today": {
     get: {
       description:
-        "The open set or next work, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
+        "What comes next, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
       operationId: "getToday",
       requestParams: { query: todayStudySessionInputSchema },
       responses: {

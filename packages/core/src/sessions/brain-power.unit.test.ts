@@ -109,7 +109,7 @@ describe(getOutcomeBonus, () => {
 });
 
 describe(estimateBrainPower, () => {
-  it.each([{ estimate: 548, kind: "boss", questions: 10 }] as const)(
+  it.each([{ estimate: 448, kind: "boss", questions: 10 }] as const)(
     "includes the win prize in the $kind tile estimate",
     ({ estimate, kind, questions }) => {
       expect(

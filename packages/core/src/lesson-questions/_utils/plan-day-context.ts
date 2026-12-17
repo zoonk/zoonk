@@ -11,9 +11,9 @@ import {
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
-import { buildGoalNext } from "../../sets/_utils/load-goal-next";
-import { loadSetFacts } from "../../sets/_utils/set-facts";
-import { type GoalStop } from "../../sets/set-contract";
+import { buildGoalNext } from "../../stops/_utils/goal-agenda";
+import { loadPathFacts } from "../../stops/_utils/path-facts";
+import { type GoalStop } from "../../stops/goal-next-contract";
 
 export type LinkScope = { activeGoal: boolean };
 
@@ -34,7 +34,6 @@ const STOP_STATES = {
 
 type LessonFacts = { canDo: string | null; goalConnection: string | null };
 
-/** What a set's lessons let the learner do and, on a narrow goal, what each settles in its question. */
 async function loadLessonFacts({
   goal,
   graph,
@@ -112,14 +111,16 @@ export async function loadPlanDayContext({
   scope: LinkScope;
 }): Promise<Pick<PlanScopeContext, "challenges" | "mocksInPlan" | "today">> {
   const now = new Date();
-  const facts = await loadSetFacts({ goal, now });
+  const facts = await loadPathFacts({ goal, now });
   const next = facts && (await buildGoalNext({ client: prisma, facts, goal, now }));
-  const checkpoint = plan.phases.find((phase) => phase.state === "current")?.checkpoint;
+  const end = plan.stages.find((stage) => stage.state === "current")?.end;
 
-  // A mock the learner dated comes first, with a set or without one.
+  // A mock the learner dated comes first, beside the block or without one.
   const stops = [
     ...(next?.datedMock ? [next.datedMock] : []),
-    ...(next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : []),
+    ...(next?.status === "study"
+      ? [...next.block.stops, ...(next.review ? [next.review] : [])]
+      : []),
   ];
 
   const lessons = await loadLessonFacts({ goal, graph: facts?.graph ?? null, stops });
@@ -127,18 +128,14 @@ export async function loadPlanDayContext({
   return {
     ...(facts?.longTask && { mocksInPlan: facts.longTask.mocksAllowed }),
     challenges:
-      checkpoint?.state === "upcoming"
-        ? [
-            {
-              link: toChallengeLink({ id: checkpoint.planItemId, kind: "boss" }),
-              locked: checkpoint.locked,
-            },
-          ]
+      end && end.kind !== "practice" && end.state === "todo"
+        ? [{ link: toChallengeLink({ id: end.planItemId, kind: "boss" }) }]
         : [],
     today:
       stops.length > 0
         ? {
             date: toIsoDate(getActivityDay({ finishedAt: now, goal })),
+            following: next?.status === "study" ? next.following : null,
             items: stops.map((stop) => toPlanStop({ lessons, scope, stop })),
           }
         : null,

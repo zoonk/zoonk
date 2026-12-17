@@ -9,7 +9,6 @@ import { toExamText } from "../../library/exams/words/learner-exam";
 import { toWrittenPartText } from "../../library/exams/words/written-part-word";
 import { listGoalPreparation } from "../../lookahead/goal-preparation";
 import { seedPathPersonaCopy } from "../../seed/seed";
-import { ensureOpenSetFor } from "../../sets/ensure-open-set-for";
 import { changeGoalPath } from "../change-goal-plan";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
@@ -64,12 +63,7 @@ async function prepareLessons(
   const { userId } = work;
 
   await refreshGoalPath({ goalId, onConflict: "throw", selectUpdate });
-  const selected = await listGoalPreparation({ goalId, userId });
-
-  if (selected.standInSkillIds.length > 0) {
-    await ensureOpenSetFor({ goalId, userId });
-  }
-
+  await listGoalPreparation({ goalId, userId });
   await endFollowUp(work);
 }
 

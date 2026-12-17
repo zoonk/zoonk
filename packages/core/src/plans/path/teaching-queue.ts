@@ -1,7 +1,6 @@
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
 import { markAnnouncedUnits } from "../path/announced-lessons";
 import { findBeyondNoticeSkillIds } from "../path/beyond-notice-skills";
-import { markChapterInProgress, putChapterInProgressFirst } from "../path/chapter-in-progress";
 import { buildDeepeningLessonUnits } from "../path/deepen-units";
 import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "../path/graph-areas";
 import { type ExistingPlanItem } from "../path/plan-items";
@@ -34,8 +33,6 @@ export type TeachingInput = {
   mockMisses?: ReadonlyMap<string, MockMiss>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
-  /** The keys of every lesson the goal's sets have held, finished or not. */
-  setLessonKeys?: ReadonlySet<string>;
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */
   spokenSkillIds?: ReadonlySet<string>;
@@ -68,9 +65,9 @@ function isFocused({
   return settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
 }
 
-function getPhaseEnds(graph: PlanGraph): Set<string> {
+function getRoundEnds(graph: PlanGraph): Set<string> {
   const lastOf = graph.skills.reduce(
-    (last, skill) => last.set(skill.phase, skill.skillId),
+    (last, skill) => last.set(skill.round, skill.skillId),
     new Map<number, string>(),
   );
 
@@ -78,38 +75,39 @@ function getPhaseEnds(graph: PlanGraph): Set<string> {
 }
 
 /**
- * A skill is never studied in an earlier phase than what it builds on, whatever phase a graph
- * stored for it; an outcome comes forward to the phase its prerequisites reach.
+ * A skill is never studied in an earlier round than what it builds on, whatever round a graph
+ * stored for it; an outcome comes forward to the round its prerequisites reach.
  */
-function getStudyPhases(input: TeachingInput): Map<string, number> {
+function getStudyRounds(input: TeachingInput): Map<string, number> {
   const isExam = input.goal.kind === "exam";
-  const phaseEnds = getPhaseEnds(input.graph);
+  const roundEnds = getRoundEnds(input.graph);
 
-  // Kept prerequisites come earlier in the graph, so each one's phase is already settled.
-  return input.graph.skills.reduce((phases, skill) => {
-    const required = (input.prerequisites.get(skill.skillId) ?? []).filter((id) => phases.has(id));
-    const stays = !skill.outcome || required.length === 0 || phaseEnds.has(skill.skillId);
-    const reached = Math.max(0, ...required.map((id) => phases.get(id) ?? 0));
+  // Kept prerequisites come earlier in the graph, so each one's round is already settled.
+  return input.graph.skills.reduce((rounds, skill) => {
+    const required = (input.prerequisites.get(skill.skillId) ?? []).filter((id) => rounds.has(id));
+    const stays = !skill.outcome || required.length === 0 || roundEnds.has(skill.skillId);
+    const reached = Math.max(0, ...required.map((id) => rounds.get(id) ?? 0));
 
     if (isExam || stays) {
-      return phases.set(skill.skillId, Math.max(skill.phase, reached));
+      return rounds.set(skill.skillId, Math.max(skill.round, reached));
     }
 
-    return phases.set(skill.skillId, reached);
+    return rounds.set(skill.skillId, reached);
   }, new Map<string, number>());
 }
 
 function rankSkills({
   input,
   examPriority,
+  rounds,
 }: {
   input: TeachingInput;
   examPriority: boolean;
+  rounds: ReadonlyMap<string, number>;
 }): RankedSkill[] {
   const skipped = new Set(input.settings.skippedAreas);
   const settled = getSettledSkillIds(input);
   const pastStart = getHarderStartSkillIds(input);
-  const phases = getStudyPhases(input);
 
   const beyond = findBeyondNoticeSkillIds({
     graph: input.graph,
@@ -117,7 +115,7 @@ function rankSkills({
   });
 
   const studied = input.graph.skills
-    .map((skill, index) => ({ area: getSkillArea({ graph: input.graph, skill }), index, skill }))
+    .map((skill, index) => ({ area: getSkillArea(skill), index, skill }))
     .filter(
       ({ area, skill }) =>
         !skipped.has(area) && !settled.has(skill.skillId) && !pastStart.has(skill.skillId),
@@ -138,7 +136,7 @@ function rankSkills({
 
     const outcome = skill.outcome === true && !examPriority;
 
-    const phase = phases.get(skill.skillId) ?? skill.phase;
+    const round = rounds.get(skill.skillId) ?? skill.round;
 
     const beyondNotice = beyond.has(skill.skillId);
 
@@ -151,8 +149,8 @@ function rankSkills({
       index,
       mockPriority: mockMiss === "shortPart" ? 2 : Number(mockMiss === "missed"),
       outcome,
-      phase,
       reduced,
+      round,
       value,
     };
   });
@@ -165,9 +163,9 @@ function rankSkills({
   return kept.map((skill) => ({ ...skill, rank: ranks.get(skill.skillId) ?? skill.value }));
 }
 
-function compareByPhase(a: RankedSkill, b: RankedSkill): number {
+function compareByRound(a: RankedSkill, b: RankedSkill): number {
   return (
-    a.phase - b.phase ||
+    a.round - b.round ||
     Number(b.outcome) - Number(a.outcome) ||
     Number(b.focused) - Number(a.focused) ||
     Number(a.reduced) - Number(b.reduced) ||
@@ -177,7 +175,7 @@ function compareByPhase(a: RankedSkill, b: RankedSkill): number {
 
 function compareExamSkills(a: RankedSkill, b: RankedSkill): number {
   return (
-    a.phase - b.phase ||
+    a.round - b.round ||
     Number(b.focused) - Number(a.focused) ||
     Number(a.reduced) - Number(b.reduced) ||
     Number(a.beyondNotice) - Number(b.beyondNotice) ||
@@ -211,7 +209,7 @@ function findTalkFirstLesson({
   const spoken = units.find(
     (unit) =>
       unit.lessonId !== null &&
-      unit.phase === first.phase &&
+      unit.round === first.round &&
       unit.skillId !== null &&
       spokenSkillIds.has(unit.skillId) &&
       bands?.get(unit.skillId) === band,
@@ -239,10 +237,12 @@ export function buildTeachingQueue({
 
   const isExam = input.goal.kind === "exam";
 
+  const rounds = getStudyRounds(input);
+
   const ordered = orderSkills({
-    compare: isExam ? compareExamSkills : compareByPhase,
+    compare: isExam ? compareExamSkills : compareByRound,
     prerequisites: input.prerequisites,
-    skills: rankSkills({ examPriority, input }),
+    skills: rankSkills({ examPriority, input, rounds }),
   });
 
   const announced = markAnnouncedUnits({
@@ -252,31 +252,15 @@ export function buildTeachingQueue({
     units: buildDeepeningLessonUnits({ ...input, preserveCourseOrder, skills: ordered }),
   });
 
-  // A language plan's topics take turns, so a started chapter waits for its topic's next turn.
-  const inProgressFirst =
-    input.goal.kind === "language"
-      ? markChapterInProgress({
-          items: input.items,
-          setLessonKeys: input.setLessonKeys,
-          units: announced,
-        })
-      : putChapterInProgressFirst({
-          items: input.items,
-          lessons: input.lessons,
-          prerequisites: input.prerequisites,
-          setLessonKeys: input.setLessonKeys,
-          units: announced,
-        });
-
   const lessonUnits = putStartLessonFirst({
-    lessonId: input.startLessonId ?? findTalkFirstLesson({ input, units: inProgressFirst }),
+    lessonId: input.startLessonId ?? findTalkFirstLesson({ input, units: announced }),
     prerequisites: input.prerequisites,
-    units: inProgressFirst,
+    units: announced,
   });
 
   const units = isExam
     ? keepWrittenTestsIn({ graph: input.graph, units: lessonUnits })
     : lessonUnits;
 
-  return { ordered, prerequisites: input.prerequisites, units };
+  return { ordered, prerequisites: input.prerequisites, rounds, units };
 }

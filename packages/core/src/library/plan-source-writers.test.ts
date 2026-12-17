@@ -1650,7 +1650,6 @@ async function graphRepairCase(): Promise<WriterCase> {
   ]);
 
   const graph = {
-    phases: [{ milestone: "Ler e calcular", name: "Base" }],
     skills: [
       { area: LANGUAGES, skill: reading },
       { area: MATH, skill: math },
@@ -1659,7 +1658,7 @@ async function graphRepairCase(): Promise<WriterCase> {
       courseIds: [course.id],
       lessons: 3,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: [`Leitura: ${area}`],
       weight: 4,
@@ -1726,7 +1725,7 @@ async function graphResetCase(): Promise<WriterCase> {
     data: {
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
-      graph: { phases: [], skills: [] },
+      graph: { skills: [] },
       language: blueprint.language,
       model: "test/fixture",
       promptVersion: "test",
@@ -1779,14 +1778,13 @@ async function sharedGraphCase(): Promise<WriterCase> {
     write: () =>
       saveExamSkillGraph({
         graph: {
-          phases: [{ milestone: "Explain the basics", name: "Foundations" }],
           skills: [
             {
               area: "Immunology",
               courseIds: [course.id],
               lessons: 3,
               name: skill.name,
-              phase: 0,
+              round: 0,
               skillId: skill.id,
               weight: 3,
             },
@@ -2341,9 +2339,8 @@ async function graphFixCase(): Promise<WriterCase> {
   const plan = await examPlan(blueprint.id);
 
   const graph = {
-    phases: [{ milestone: null, name: "Learn" }],
     skills: [
-      { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+      { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
     ],
   };
 
@@ -2596,19 +2593,17 @@ describe(recordChoiceOptions, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Foundations" }],
         skills: [
           {
             area: MATH_SUBJECT,
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             topics: ["Porcentagem"],
           },
         ],
       },
-      phases: [{ name: "Foundations" }],
       settings: { pace: { factor: 1, source: "typical" } },
     });
 

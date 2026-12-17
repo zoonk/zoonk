@@ -27,10 +27,6 @@ function markDeepeningUnits({
   const pinned = new Set(settings.deepenings.flatMap((entry) => entry.lessonIds));
 
   const kept = units.filter((unit) => {
-    if (unit.kind !== "lesson") {
-      return true;
-    }
-
     if (unit.lessonId && pinned.has(unit.lessonId)) {
       return true;
     }
@@ -58,14 +54,13 @@ function markDeepeningUnits({
     return [
       {
         announced: true,
-        area: getSkillArea({ graph, skill }),
+        area: getSkillArea(skill),
         chapterId: null,
         key: getSkillKey(skill.skillId),
-        kind: "lesson",
         lessonId: null,
         lessons: 1,
         minutes: DEFAULT_LESSON_MINUTES,
-        phase: skill.phase,
+        round: skill.round,
         skillId: skill.skillId,
         title: skill.name,
       },

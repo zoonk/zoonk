@@ -5,6 +5,7 @@ import { DemoHost, OnDevice } from "@/components/demo/demo-host";
 import { DemoLesson } from "@/components/demo/demo-lesson";
 import { DemoMindMaps } from "@/components/demo/demo-mind-maps";
 import { DemoPlan } from "@/components/demo/demo-plan";
+import { DemoPlanPath } from "@/components/demo/demo-plan-path";
 import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-practice";
 import { DemoMockResult } from "@/components/demo/demo-screens";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
@@ -94,6 +95,8 @@ function DemoContent({
       );
     case "plan":
       return <DemoPlan today={story.today} />;
+    case "planPath":
+      return <DemoPlanPath goal={story.path.goal} plan={story.path.plan} />;
     case "reminders":
       return <DemoReminders reminder={story.reminder} />;
     case "testOut":
@@ -157,6 +160,7 @@ export default async function Demo({ params }: Props) {
     lesson: story.kind === "lesson" ? story.lesson.title : undefined,
     mindMaps: page.name,
     mockReview: page.name,
+    planPath: page.name,
     reminders: page.name,
     tutor: t({
       description:

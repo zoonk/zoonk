@@ -19,39 +19,33 @@ async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUni
 export async function findCheckpointUnit({
   chapterId,
   goal,
-  planItemId,
 }: {
-  chapterId?: string;
+  chapterId?: string | null;
   goal: Goal;
-  planItemId: string | null;
 }): Promise<LanguageUnit | null> {
-  const units = await loadLanguageUnits({ frozenChapterId: chapterId, id: goal.id });
+  const units = await loadLanguageUnits({ frozenChapterId: chapterId ?? undefined, id: goal.id });
 
   if (chapterId) {
     return units.find((unit) => unit.chapterId === chapterId) ?? null;
   }
 
-  const item = planItemId ? await prisma.planItem.findUnique({ where: { id: planItemId } }) : null;
+  return findLearnerUnit({ goal, units });
+}
 
-  if (item?.kind !== "boss") {
-    return findLearnerUnit({ goal, units });
+/** A block from before stages names no unit, so its stop on the path does. */
+async function findBlockChapter({ checkpoint, planItemId }: ReturnType<typeof readBlockPayload>) {
+  const chapterId = checkpoint?.unitCall?.chapterId ?? checkpoint?.chapterId;
+
+  if (chapterId || !planItemId) {
+    return chapterId;
   }
 
-  const phaseItems = await prisma.planItem.findMany({
-    select: { chapterId: true, lessonId: true },
-    where: { phase: item.phase, planId: item.planId },
+  const item = await prisma.planItem.findUnique({
+    select: { chapterId: true },
+    where: { id: planItemId },
   });
 
-  const lessonIds = new Set(phaseItems.flatMap((row) => row.lessonId ?? []));
-  const chapterIds = new Set(phaseItems.flatMap((row) => row.chapterId ?? []));
-
-  const planned = units.filter(
-    (unit) =>
-      chapterIds.has(unit.chapterId) ||
-      unit.lessons.some((lesson) => lessonIds.has(lesson.lessonId)),
-  );
-
-  return planned.at(-1) ?? findLearnerUnit({ goal, units });
+  return item?.chapterId;
 }
 
 export async function findLanguageCheckpointBlock({
@@ -80,11 +74,7 @@ export async function findLanguageCheckpointBlock({
     return { status: "notLanguage" };
   }
 
-  const unit = await findCheckpointUnit({
-    chapterId: payload.checkpoint?.unitCall?.chapterId ?? payload.checkpoint?.chapterId,
-    goal,
-    planItemId: payload.planItemId,
-  });
+  const unit = await findCheckpointUnit({ chapterId: await findBlockChapter(payload), goal });
 
   return unit ? { block, goal, status: "ready", unit } : { status: "notLanguage" };
 }

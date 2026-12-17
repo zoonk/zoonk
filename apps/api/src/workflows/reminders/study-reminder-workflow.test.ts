@@ -51,7 +51,7 @@ async function dueLearner() {
   });
 
   const [plan, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, inputsKey: "path:test" }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:test" }),
     libraryLessonFixture({ contentStatus: "completed", title: "Ordering coffee" }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     prisma.studyReminder.create({

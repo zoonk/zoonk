@@ -166,7 +166,7 @@ export const SCENARIOS: Scenario[] = [
   {
     anchors: [PINNED_ACTION],
     evidence: [
-      '[data-slot=today-set] [data-slot=day-meter][aria-label^="0 of "]',
+      '[data-slot=today-path-stage] :text("0 of ")',
       "[data-slot=today-set] [data-slot=stop-row][aria-current=step]",
     ],
     id: "today.start",
@@ -180,7 +180,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     anchors: [PINNED_ACTION],
-    evidence: ["[data-slot=stops-line-next][data-state=failed]"],
+    evidence: ["[data-slot=stop-tile][data-state=failed]"],
     id: "session.lesson-wait.failed",
     prerequisites: { fixture: "failed-lesson", persona: { flags: ["--day", "1"], name: "maya" } },
     proof: "Try again",

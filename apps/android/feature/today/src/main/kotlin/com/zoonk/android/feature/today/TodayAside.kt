@@ -51,7 +51,7 @@ internal fun TodayAside(
             CompositionLocalProvider(LocalSuggestionListGap provides ASIDE_GAP) {
                 aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line) { moveFocus(status) }
             }
-            TodayStatusRows(model, aside, Modifier.focusMoveTarget(status))
+            TodayStatusRows(model, aside, beside, Modifier.focusMoveTarget(status))
         }
         // The drawer's Study places hold the same ways in, as main's sidebar does from `lg`.
         if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) aside.practice()

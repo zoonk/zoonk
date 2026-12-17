@@ -19,8 +19,11 @@ import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { type StudyAnswerResult } from "../sessions/contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { SHORT_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
+import { getPassMark } from "./checkpoint-rules";
 import { getCheckpoint } from "./get-checkpoint";
+
+/** What an earlier release asked between two stages' fights. */
+const SHORT_FIGHT_QUESTIONS = 5;
 
 async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   const user = await userFixture();
@@ -40,7 +43,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
     }),
     planItemFixture({ kind: "checkpoint", planId: plan.id }),
     Promise.all(
-      Array.from({ length: SHORT_TRICKSTER_QUESTIONS }, () =>
+      Array.from({ length: SHORT_FIGHT_QUESTIONS }, () =>
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
       ),
     ),
@@ -54,7 +57,6 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
         kind: "weekly",
         mock: false,
         passMark: getPassMark(questions.length),
-        phase: null,
         rematch: false,
         timeLimitMinutes: null,
         ...(legacy ? {} : { weeklyActivity: "trickster" as const }),
@@ -101,7 +103,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   return { answer, block, finish, item, questions, session, user };
 }
 
-describe("the Trickster's short fight", () => {
+describe("a short fight an earlier release started", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
@@ -109,7 +111,7 @@ describe("the Trickster's short fight", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("reopens only the weekly fight's own picks, even when the same question appears again", async () => {
+  it("reopens only its own picks, even when the same question appears again", async () => {
     const { answer, block, finish, questions, session, user } = await setup();
     const [first, second] = questions;
 

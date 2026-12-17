@@ -39,7 +39,7 @@ async function createChoiceGoal(userId: string) {
   });
 
   const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId });
-  await planFixture({ goalId: goal.id, phases: [] });
+  await planFixture({ goalId: goal.id });
 
   return goal;
 }

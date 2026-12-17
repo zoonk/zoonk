@@ -1,16 +1,7 @@
 "use client";
 
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
 import { StageKicker, StageLabel, StageObject, StageTitle } from "@zoonk/learn/_components/stage";
-import { type LineStop, type NextStopState, StopsLine } from "@zoonk/learn/_components/stops-line";
-import { RotateCcwIcon } from "lucide-react";
+import { type LineStop, StopsLine } from "@zoonk/learn/_components/stops-line";
 import { useState } from "react";
 import { StageScreen, type StageShot } from "./stage-screen";
 
@@ -48,12 +39,11 @@ function getStops(kinds: readonly Kind[], next: number): LineStop[] {
 const WORDS = {
   lesson: {
     chip: "Lesson",
-    minutes: "5 min",
     sentence: "Write the size of an atom and the distance to the Sun in a few characters.",
     title: "Writing very big and very small numbers",
   },
-  practice: { chip: "Practice", minutes: "6 min", sentence: null, title: "Scientific notation" },
-  review: { chip: "Review", minutes: "4 min", sentence: null, title: "Inside the atom" },
+  practice: { chip: "Practice", sentence: null, title: "Scientific notation" },
+  review: { chip: "Review", sentence: null, title: "Inside the atom" },
 } as const;
 
 function getWords(kind: Kind) {
@@ -76,7 +66,7 @@ function Next({
   kinds?: readonly Kind[];
   next: number;
   onward?: boolean;
-  state?: NextStopState;
+  state?: "ready" | "waiting";
   stops?: readonly LineStop[];
 }) {
   const words = getWords(kinds[next] ?? "lesson");
@@ -92,27 +82,10 @@ function Next({
           stops={stops}
         />
       </StageObject>
-      {state !== "locked" && <StageKicker detail={words.minutes}>{words.chip}</StageKicker>}
-      <StageTitle>{state === "locked" ? "No more new lessons today" : words.title}</StageTitle>
+      <StageKicker>{words.chip}</StageKicker>
+      <StageTitle>{words.title}</StageTitle>
       {state === "ready" && words.sentence && <StageLabel>{words.sentence}</StageLabel>}
       {state === "waiting" && <StageLabel>Writing your lesson</StageLabel>}
-      {state === "failed" && <StageLabel>This lesson didn&apos;t finish writing.</StageLabel>}
-      {state === "locked" && (
-        <div className="row-start-5 mt-3 flex flex-col gap-6">
-          <p className="text-muted-foreground text-base leading-6">More tomorrow.</p>
-          <ListGroup>
-            <ListRowButton>
-              <ListRowIcon>
-                <RotateCcwIcon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>Review</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>4 min</ListRowTrailing>
-            </ListRowButton>
-          </ListGroup>
-        </div>
-      )}
     </>
   );
 }
@@ -130,11 +103,9 @@ const MARKS: readonly LineStop[] = [
 ];
 
 const SHOTS: Readonly<Record<string, StageShot>> = {
-  failed: { action: "Try again", align: "start", body: <Next next={LESSON_NEXT} state="failed" /> },
   first: { action: "Start", align: "start", body: <Next next={0} /> },
   last: { action: "Start", align: "start", body: <Next next={LAST_NEXT} /> },
   lesson: { action: "Start", align: "start", body: <Next next={LESSON_NEXT} /> },
-  locked: { action: "Subscribe", align: "start", body: <Next next={LESSON_NEXT} state="locked" /> },
   many: { action: "Start", align: "start", body: <Next kinds={MANY_KINDS} next={MANY_NEXT} /> },
   marks: {
     action: "Start",

@@ -30,21 +30,30 @@ export async function seedFirstSet({ goal, state }: SeedContext) {
     }),
   );
 
-  await Promise.all([
-    prisma.goalSet.deleteMany({ where: { goalId: goal.id } }),
-    prisma.plan.delete({ where: { goalId: goal.id } }),
-  ]);
+  await prisma.plan.delete({ where: { goalId: goal.id } });
+
+  const items = lessons.map((lesson) => ({
+    chapterId: lesson.homeChapterId,
+    lessonId: lesson.id,
+    minutes: lesson.estimatedMinutes,
+    titleSnapshot: lesson.title,
+  }));
+
+  // Its practice is skipped already, so the last lesson ends the block.
+  const practice = {
+    facts: { firstLessonKey: `lesson:${lessons[0]?.id}` },
+    kind: "practice" as const,
+    status: "skipped" as const,
+    titleSnapshot: "",
+  };
 
   await planFixture({
     goalId: goal.id,
-    items: lessons.map((lesson, index) => ({
-      chapterId: lesson.homeChapterId,
-      lessonId: lesson.id,
-      minutes: lesson.estimatedMinutes,
-      phase: index < FIRST_SET.lessons.length ? 0 : 1,
-      titleSnapshot: lesson.title,
-    })),
-    phases: [{ name: FIRST_SET.title }, { name: following.title }],
+    items: [
+      ...items.slice(0, FIRST_SET.lessons.length),
+      practice,
+      ...items.slice(FIRST_SET.lessons.length),
+    ],
   });
 
   return failed ? "/session" : "/today";

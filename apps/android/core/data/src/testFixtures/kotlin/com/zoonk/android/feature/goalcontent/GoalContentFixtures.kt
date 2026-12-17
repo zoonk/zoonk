@@ -35,6 +35,8 @@ fun goalChapter(): PathGoalChapter =
         """
         {"chapter":{"chapterId":"${chapterId(3)}","level":"beginner","position":3,"state":"current",
           "subject":{"key":"natural-sciences","name":"Natural sciences"},"title":"Waves and sound"},
+         "closers":[{"afterLessonId":"${lessonId(2)}","kind":"practice","state":"done"},
+          {"afterLessonId":"${lessonId(5)}","kind":"trickster","state":"todo"}],
          "counts":{"fading":1,"learning":1,"mastered":1,"new":1,"solid":0,"total":4},
          "goal":{"id":"$GOAL","kind":"exam","title":"Pass ENEM","displayName":"Pass ENEM"},
          "lessons":[${lesson(1, "What a wave carries", "done")},${lesson(2, "Frequency and pitch", "done", minutes = 8)},

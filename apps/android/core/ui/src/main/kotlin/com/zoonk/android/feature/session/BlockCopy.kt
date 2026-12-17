@@ -12,6 +12,8 @@ import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskTitle
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointMockUnitCall
@@ -149,5 +151,19 @@ fun StepOpenFailed() {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodySmall,
+    )
+}
+
+/** "2 of 4 done": a block's stops done of those still counted. */
+@Composable
+fun setProgressWords(stops: List<StopStatus>): String {
+    val counted = stops.filter { it != StopStatus.Skipped }
+    val done = counted.count { it == StopStatus.Done || it == StopStatus.Known }
+    val locale = currentLocale()
+    return pluralStringResource(
+        R.plurals.session_day_done_caption,
+        done,
+        formatNumber(done.toDouble(), locale),
+        formatNumber(counted.size.toDouble(), locale),
     )
 }

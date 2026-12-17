@@ -5,7 +5,6 @@ import { getToolKey } from "../library/chapters/chapter-tools";
 import { type SetupLesson, findSetupLesson } from "../library/tools/find-or-create-setup-lesson";
 import { type SetupLessonWriting } from "../library/tools/setup-lesson-contract";
 import { findOwnedPlan } from "./_utils/owned-plan";
-import { findCurrentPhase } from "./_utils/phase-states";
 import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanTool, findToolAnchorSkill, loadPlanTools } from "./_utils/plan-tools";
@@ -35,9 +34,8 @@ async function findChosenTools({
   context: PlanContext;
   names: readonly string[];
 }): Promise<PlanTool[] | null> {
-  const { goal, items, phases } = context;
-  const currentPhase = findCurrentPhase({ items, phaseCount: phases.length });
-  const planTools = await loadPlanTools({ currentPhase, goal, items });
+  const { goal, items } = context;
+  const planTools = await loadPlanTools({ goal, items });
   const keys = [...new Set(names.map((name) => getToolKey(name)))];
   const tools = keys.flatMap((key) => planTools.filter((tool) => tool.key === key));
 

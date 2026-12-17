@@ -167,7 +167,6 @@ extension CompletedLessonsFilter.Kind {
     switch self {
     case .subjects: Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
     case .modules: Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
-    case .phases: Text("Phases", tableName: "Plan", comment: "Header over a new plan's phases")
     }
   }
 }

@@ -63,13 +63,13 @@ export function getWritingSkillIds({
   const outcomes = getWrittenTestAreas(graph);
 
   const matches = graph.skills.filter((skill) => {
-    const area = getSkillArea({ graph, skill });
+    const area = getSkillArea(skill);
 
     return !skill.extra && (writtenAreas.has(normalizeString(area)) || outcomes.has(area));
   });
 
   const inSection = section
-    ? matches.filter((skill) => sectionNames.has(normalizeString(getSkillArea({ graph, skill }))))
+    ? matches.filter((skill) => sectionNames.has(normalizeString(getSkillArea(skill))))
     : [];
 
   return new Set((inSection.length > 0 ? inSection : matches).map((skill) => skill.skillId));

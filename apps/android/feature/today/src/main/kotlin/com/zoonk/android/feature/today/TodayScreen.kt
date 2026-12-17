@@ -249,7 +249,6 @@ private fun TodayRead(
                                 read.today.goal.id,
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 speaking = summary.value?.places?.speaking == true,
-                                callSecondsLeft = summary.value?.places?.callSecondsLeft,
                                 lessons = summary.value?.places?.lessons == true,
                                 readyMistakes = summary.value?.places?.readyMistakes ?: 0,
                                 mockIsNext = read.next.next?.kind == StopKind.Mock,

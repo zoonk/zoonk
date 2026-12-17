@@ -1,4 +1,6 @@
 GRADLEW := $(if $(CI),,node ../../scripts/dev/queue.mts) ./gradlew
+# A whole suite (its task list and arguments not overridden) goes to GitHub's android.yml when the machine is busy.
+SUITE = $(if $(CI),,node ../../scripts/dev/queue.mts $(if $(filter-out file,$(origin $(1)) $(origin GRADLE_ARGUMENTS)),,--github android.yml)) ./gradlew
 GRADLE_ARGUMENTS ?= --console=plain
 LOCAL_GRADLE_WORKERS := $(if $(CI),,$(if $(findstring --max-workers,$(GRADLE_ARGUMENTS)),,--max-workers=4))
 # A deprecated Gradle API, ours or a plugin's, fails the build, so a dependency update can't bring one in unnoticed.
@@ -16,22 +18,22 @@ BUILD_TASKS := :app:assembleRelease
 .PHONY: build release test ui-test lint format check
 
 build:
-	$(GRADLEW) $(GRADLE_FLAGS) $(BUILD_TASKS)
+	$(call SUITE,BUILD_TASKS) $(GRADLE_FLAGS) $(BUILD_TASKS)
 
 release:
 	$(GRADLEW) $(GRADLE_FLAGS) -PsentryUploadMapping=true :app:bundleRelease
 
 test:
-	$(GRADLEW) $(GRADLE_FLAGS) $(TEST_TASKS)
+	$(call SUITE,TEST_TASKS) $(GRADLE_FLAGS) $(TEST_TASKS)
 
 ui-test:
 	node scripts/with-emulator.mts $(GRADLE_FLAGS)
 
 lint:
-	$(GRADLEW) $(GRADLE_FLAGS) $(LINT_TASKS)
+	$(call SUITE,LINT_TASKS) $(GRADLE_FLAGS) $(LINT_TASKS)
 
 format:
 	$(GRADLEW) $(GRADLE_FLAGS) spotlessApply
 
 check:
-	$(GRADLEW) $(GRADLE_FLAGS) spotlessCheck $(TEST_TASKS)
+	$(call SUITE,TEST_TASKS) $(GRADLE_FLAGS) spotlessCheck $(TEST_TASKS)

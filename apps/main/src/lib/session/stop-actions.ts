@@ -5,9 +5,9 @@ import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { logRefusedInput } from "@/lib/refused-input";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
-import { deferMock } from "@zoonk/core/sets/defer-mock";
-import { type GoalNext, goalNextSchema } from "@zoonk/core/sets/set-contract";
-import { skipStop } from "@zoonk/core/sets/skip-stop";
+import { deferMock } from "@zoonk/core/stops/defer-mock";
+import { type GoalNext, goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
+import { skipStop } from "@zoonk/core/stops/skip-stop";
 import {
   type DeferMockInput,
   type SkipStopInput,
@@ -18,7 +18,7 @@ import {
   skipStopBodySchema,
   startStopBodySchema,
   startedStopSchema,
-} from "@zoonk/core/sets/stop-action-contract";
+} from "@zoonk/core/stops/stop-action-contract";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
@@ -28,6 +28,7 @@ import { z } from "zod";
 
 const ACCEPTED = 202;
 const EXAM_CHOICE_REQUIRED = "EXAM_CHOICE_REQUIRED";
+const QUESTIONS_NEEDED = "QUESTIONS_NEEDED";
 
 const goalIdSchema = z.object({ goalId: uuidSchema() });
 
@@ -43,7 +44,7 @@ export type StopStartOutcome =
   | { limit: LessonLimit; status: "refused" }
   | { next: GoalNext; opening: StudyBlockOpening; status: "started" }
   | { next: GoalNext; status: "changed" }
-  | { status: "failed" | "needsChoice" | "plusRequired" | "setAside" };
+  | { status: "failed" | "needsChoice" | "plusRequired" | "questionsNeeded" | "setAside" };
 
 type Response = Awaited<ReturnType<typeof postAsLearner>>;
 
@@ -60,6 +61,10 @@ function readRefusal({ json, status }: Response): StopStartOutcome {
 
   if (code === EXAM_CHOICE_REQUIRED) {
     return { status: "needsChoice" };
+  }
+
+  if (code === QUESTIONS_NEEDED) {
+    return { status: "questionsNeeded" };
   }
 
   const limit = status === null ? null : readRefusedLimit({ body: json, status });
@@ -115,7 +120,7 @@ export async function prepareGoalNextAction({
   }
 
   return response.status === ACCEPTED
-    ? { datedMock: null, status: "preparing", writing: true }
+    ? { datedMock: null, stage: null, status: "preparing", writing: true }
     : (goalNextSchema.safeParse(response.json).data ?? null);
 }
 

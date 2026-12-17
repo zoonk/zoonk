@@ -24,7 +24,7 @@ describe(readTodayFocusTest, () => {
 
   it("suggests the test's first sitting before the goal's first set is finished", () => {
     expect(
-      readTodayFocusTest({ firstSetFinished: false, goal: examGoal(untouched) }),
+      readTodayFocusTest({ firstBlockFinished: false, goal: examGoal(untouched) }),
     ).toStrictEqual({ minutes: 3 });
   });
 
@@ -39,13 +39,13 @@ describe(readTodayFocusTest, () => {
       { ...untouched, summary: { ...SUMMARY, offerQuestions: null } },
     ],
     ["nothing was kept on the goal yet", false, null],
-  ])("says nothing when %s", (_, firstSetFinished, focusTest) => {
-    expect(readTodayFocusTest({ firstSetFinished, goal: examGoal(focusTest) })).toBeNull();
+  ])("says nothing when %s", (_, firstBlockFinished, focusTest) => {
+    expect(readTodayFocusTest({ firstBlockFinished, goal: examGoal(focusTest) })).toBeNull();
   });
 
   it("says nothing for a goal that isn't an exam", () => {
     const goal = { ...examGoal(untouched), kind: "learn" as const };
 
-    expect(readTodayFocusTest({ firstSetFinished: false, goal })).toBeNull();
+    expect(readTodayFocusTest({ firstBlockFinished: false, goal })).toBeNull();
   });
 });

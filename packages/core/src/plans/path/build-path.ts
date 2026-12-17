@@ -1,203 +1,178 @@
-import { type PlanItem } from "@zoonk/db";
-import { readUnitCallFact } from "../_utils/unit-call-fact";
+import { readPlanItemFacts } from "../_utils/plan-item-facts";
 import { isWorkFinished } from "../_utils/work-progress";
 import { getKeptBaseChoices, withBaseChoices } from "../path/chosen-bases";
 import { type PlanBase } from "../path/plan-bases";
-import { LEARN_KINDS } from "../path/plan-item-rules";
-import { type ExistingPlanItem, getUnitCallKey } from "../path/plan-items";
+import { LEARN_KINDS, isStandIn } from "../path/plan-item-rules";
+import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph } from "../path/plan-state";
-import { type QueueUnit, getBossKey } from "../path/plan-units";
+import { type QueueUnit } from "../path/plan-units";
 import { withoutRepeatedTitles } from "../path/repeated-titles";
-import { orderExamLessons } from "./exam-order";
+import { type ChapterOrder, chapterKey } from "./chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
-import { type PathItem, getItemKey } from "./path-item";
+import { type PathItem, getItemKey, isCloser } from "./path-item";
+import { type BuiltLesson, placePathStages } from "./place-path-stages";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
 export type BuildPathInput = Omit<TeachingInput, "items"> & {
   bases?: readonly Pick<PlanBase, "choices" | "known" | "skillId">[];
+  finishedLessons?: ReadonlyMap<string, Date>;
   heldLessonIds?: ReadonlySet<string>;
   items: readonly ExistingPlanItem[];
-  openSetKeys?: ReadonlySet<string>;
+  /** The highest stage id the plan ever gave, so a new stage never takes an old one's. */
+  lastStage?: number;
+  /** A practice an earlier release's set opened is still under way, so the path owes a practice. */
+  oldPracticeOpen?: boolean;
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
+  startedItemIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
 };
 
-export type BuiltPathItem = PathItem & Pick<PlanItem, "completedAt" | "facts">;
 export type BuiltPath = {
   graph: PlanGraph;
-  items: BuiltPathItem[];
-  phases: (PlanGraph["phases"][number] & { kind: "learn" })[];
+  items: PathItem[];
+  lastStage: number;
   settings: BuildPathInput["settings"];
 };
 
-function readSavedItems(input: BuildPathInput): BuiltPathItem[] {
-  return input.items.flatMap((item) => {
-    const {
-      chapterId,
-      completedAt,
-      id,
-      kind,
-      lessonId,
-      phase,
-      skillId,
-      titleSnapshot: title,
-    } = item;
+type Teaching = {
+  lessons: BuiltLesson[];
+  order: ChapterOrder;
+  prerequisites: ReadonlyMap<string, readonly string[]>;
+  roundOf: (item: PathItem) => number;
+};
 
-    const unitCall = readUnitCallFact(item.facts);
+/**
+ * A saved checkpoint with neither fact is an older plan's weekly challenge, which has no place on
+ * the path.
+ */
+function isRetired({ facts, kind }: Pick<PathItem, "facts" | "kind">): boolean {
+  return kind === "checkpoint" && !facts?.unitCall && !facts?.firstLessonKey;
+}
 
-    if (kind === "checkpoint" && !unitCall) {
-      return [];
-    }
+export function readPathItem(item: ExistingPlanItem): PathItem | null {
+  const { chapterId, completedAt, id, kind, lessonId, skillId, stage, status } = item;
+  const saved = readPlanItemFacts(item.facts);
+  const facts = isStandIn(item) ? { ...saved, offset: saved?.offset ?? 0 } : saved;
+  const identity = { chapterId, facts, id, kind, lessonId, skillId, stage };
 
-    const identity = { chapterId, id, kind, lessonId, phase, skillId };
-    const held = lessonId !== null && input.heldLessonIds?.has(lessonId);
-    const saved = item.status === "skipped" ? "todo" : item.status;
-    const status = held && !isWorkFinished(saved) ? "skipped" : saved;
-
-    return [
-      {
+  return isRetired(identity)
+    ? null
+    : {
         ...identity,
         completedAt,
-        facts: unitCall ? { unitCall } : (item.facts ?? null),
         key: getItemKey(identity),
         lessons: item.lessons ?? null,
         status,
-        title,
-      },
-    ];
+        title: item.titleSnapshot,
+      };
+}
+
+function readSavedItems({ heldLessonIds, items }: BuildPathInput): PathItem[] {
+  return items.flatMap((saved) => {
+    const item = readPathItem(saved);
+    const held = item?.lessonId && heldLessonIds?.has(item.lessonId);
+
+    return item && !(held && !isWorkFinished(item.status)) ? [item] : [];
   });
 }
 
+function newItem(completedAt: Date | null) {
+  return {
+    completedAt,
+    facts: null,
+    id: null,
+    lessons: null,
+    stage: null,
+    status: completedAt ? ("done" as const) : ("todo" as const),
+  };
+}
+
 function toItem({
-  unit,
+  finishedLessons,
   saved,
   subjects,
-}: {
-  unit: QueueUnit;
-  saved: ReadonlyMap<string, BuiltPathItem>;
+  unit,
+}: Pick<BuildPathInput, "finishedLessons"> & {
+  saved: ReadonlyMap<string, PathItem>;
   subjects: ReadonlyMap<string, LessonSubject>;
-}): BuiltPathItem {
-  const { chapterId, key, kind, lessonId, phase, skillId, title } = unit;
-  const previous = saved.get(key);
+  unit: QueueUnit;
+}): PathItem {
+  const { chapterId, key, lessonId, skillId, title } = unit;
+  const previous = saved.get(key) ?? newItem(finishedLessons?.get(lessonId ?? "") ?? null);
   const subject = skillId ? subjects.get(skillId) : undefined;
-  const finished = previous && isWorkFinished(previous.status);
+  const finished = isWorkFinished(previous.status);
 
   return {
     chapterId,
-    completedAt: previous?.completedAt ?? null,
+    completedAt: previous.completedAt,
     facts: (finished && previous.facts) || (subject ? { subject } : null),
-    id: previous?.id ?? null,
+    id: previous.id,
     key,
-    kind,
+    kind: "lesson",
     lessonId,
-    lessons: finished ? previous.lessons : (unit.lessons ?? null),
-    phase,
+    lessons: (finished ? previous.lessons : unit.lessons) ?? null,
     skillId,
-    status: previous?.status ?? "todo",
+    stage: previous.stage,
+    status: previous.status,
     title,
   };
 }
 
-function withPhaseEvents({
+function getChapterOrder({
+  goal,
   graph,
-  items,
-  previous,
-  unitCallMinutes,
-}: {
-  graph: PlanGraph;
-  items: readonly BuiltPathItem[];
-  previous: ReadonlyMap<string, BuiltPathItem>;
-  unitCallMinutes?: number;
-}): BuiltPathItem[] {
-  const lastInPhase = new Map<number, BuiltPathItem>();
-  const lastInChapter = new Map<string, BuiltPathItem>();
-
-  items.forEach((item) => {
-    if (item.status !== "skipped") {
-      lastInPhase.set(item.phase, item);
-    }
-
-    if (item.chapterId && item.status !== "skipped" && item.status !== "testedOut") {
-      lastInChapter.set(item.chapterId, item);
-    }
-  });
-
-  return items.flatMap((item) => {
-    const last = lastInPhase.get(item.phase) === item;
-    const { chapterId, phase } = item;
-
-    if (last) {
-      const key = getBossKey(phase);
-
-      return [
-        item,
-        previous.get(key) ?? {
-          chapterId: null,
-          completedAt: null,
-          facts: null,
-          id: null,
-          key,
-          kind: "boss",
-          lessonId: null,
-          lessons: null,
-          phase,
-          skillId: null,
-          status: "todo",
-          title: graph.phases[phase]?.name ?? "",
-        },
-      ];
-    }
-
-    if (unitCallMinutes && chapterId && lastInChapter.get(chapterId) === item) {
-      const key = getUnitCallKey(chapterId);
-
-      return [
-        item,
-        previous.get(key) ?? {
-          chapterId,
-          completedAt: null,
-          facts: { unitCall: { minutes: unitCallMinutes } },
-          id: null,
-          key,
-          kind: "checkpoint",
-          lessonId: null,
-          lessons: null,
-          phase,
-          skillId: null,
-          status: "todo",
-          title: "",
-        },
-      ];
-    }
-
-    return [item];
-  });
+  skills,
+}: Pick<BuildPathInput, "goal" | "graph"> & {
+  skills: Extract<ChapterOrder, { kind: "exam" }>["skills"];
+}): ChapterOrder {
+  return goal.kind === "exam" ? { graph, kind: "exam", skills } : { kind: goal.kind };
 }
 
-function keepOpenItems({
-  built,
-  open,
-  saved,
-}: {
-  built: BuiltPathItem[];
-  open: ReadonlySet<string>;
-  saved: readonly BuiltPathItem[];
-}): BuiltPathItem[] {
-  const found = new Map(built.map((item) => [item.key, item]));
-  const held = new Set(saved.filter((item) => open.has(item.key)).map((item) => item.key));
-  const remaining = built.filter((item) => !held.has(item.key));
+function createRoundOf({
+  lessons,
+  rounds,
+  units,
+}: Pick<BuildPathInput, "lessons"> & {
+  rounds: ReadonlyMap<string, number>;
+  units: readonly QueueUnit[];
+}): Teaching["roundOf"] {
+  const unitRounds = new Map(units.map((unit) => [unit.key, unit.round]));
+  const courseRounds = new Map(lessons.map((row) => [row.lessonId, row.courseOrder?.round]));
+  const chapterRounds = new Map(units.map((unit) => [unit.chapterId, unit.round]));
 
-  saved.forEach((item, index) => {
-    if (held.has(item.key)) {
-      const current = found.get(item.key) ?? item;
-      remaining.splice(index, 0, { ...current, phase: item.phase });
-    }
-  });
-
-  return remaining;
+  return (item) =>
+    unitRounds.get(item.key) ??
+    courseRounds.get(item.lessonId ?? "") ??
+    rounds.get(item.skillId ?? "") ??
+    (item.chapterId ? chapterRounds.get(item.chapterId) : undefined) ??
+    0;
 }
 
-function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): BuiltPathItem[] {
+function addChosenLessons({
+  additions,
+  lessons,
+}: {
+  additions: readonly PathItem[];
+  lessons: readonly BuiltLesson[];
+}): BuiltLesson[] {
+  return additions.reduce<BuiltLesson[]>(
+    (path, item) => {
+      const last = path.findLastIndex((row) => row.chapterId === item.chapterId);
+      const anchor = path[last] ?? path.at(-1);
+
+      const added = {
+        ...item,
+        ...(anchor?.courseLevel !== undefined && { courseLevel: anchor.courseLevel }),
+        round: anchor?.round ?? 0,
+      };
+
+      return path.toSpliced(last === -1 ? path.length : last + 1, 0, added);
+    },
+    [...lessons],
+  );
+}
+
+function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teaching {
   const isExam = input.goal.kind === "exam";
   const selected = withBaseChoices({ choices: getKeptBaseChoices(input), input });
   const choices = input.settings.chapterLessons ?? [];
@@ -209,20 +184,12 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
       .map((choice) => [choice.chapterId, new Set(choice.lessonIds)]),
   );
 
-  const additions = saved.filter(
-    (item) => item.lessonId && item.status !== "skipped" && included.has(item.lessonId),
-  );
-
+  const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
   const chosenKeys = new Set(additions.map((item) => item.key));
-
-  const finished = saved.filter(
-    (item) => !chosenKeys.has(item.key) && (item.status === "done" || item.status === "testedOut"),
-  );
-
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
   const previous = new Map(saved.map((item) => [item.key, item]));
 
-  const { ordered, units, prerequisites } = buildTeachingQueue({
+  const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
     examPriority: isExam,
     input: {
       ...selected,
@@ -232,68 +199,146 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
     preserveCourseOrder: !isExam,
   });
 
-  const finishedIds = new Set(finished.map((item) => item.id));
+  const planned = new Set(input.graph.skills.map((skill) => skill.skillId));
+
+  const isStarted = (item: PathItem) =>
+    item.id !== null && Boolean(input.startedItemIds?.has(item.id));
+
+  // A lesson under way stays until it's over, and a skipped one stays where it was for Add back
+  // while the plan still covers its topic.
+  const settled = saved.filter(
+    (item) =>
+      LEARN_KINDS.has(item.kind) &&
+      !chosenKeys.has(item.key) &&
+      (isWorkFinished(item.status) ||
+        isStarted(item) ||
+        (item.status === "skipped" && planned.has(item.skillId ?? ""))),
+  );
+
+  const finishedIds = new Set(
+    settled.filter((item) => isWorkFinished(item.status)).map((item) => item.id),
+  );
 
   const unique = withoutRepeatedTitles({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
     units,
   });
 
-  const lessons = isExam
-    ? orderExamLessons({ graph: input.graph, prerequisites, skills: ordered, units: unique })
-    : unique;
-
   const subjects = subjectsBySkill(input.graph);
 
-  const teach = lessons
-    .filter(
-      (unit) =>
-        !chosenKeys.has(unit.key) &&
-        !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
-    )
-    .map((unit) => toItem({ saved: previous, subjects, unit }));
+  const teach = unique.filter(
+    (unit) =>
+      !chosenKeys.has(unit.key) &&
+      !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
+  );
 
-  const used = new Set(teach.map((item) => item.id));
-  const retained = finished.filter((item) => LEARN_KINDS.has(item.kind) && !used.has(item.id));
+  const roundOf = createRoundOf({ lessons: input.lessons, rounds, units: teach });
 
-  const orderedItems = [...retained, ...teach].toSorted((a, b) => a.phase - b.phase);
+  const toLesson = (item: PathItem): BuiltLesson => {
+    const round = roundOf(item);
+    return { ...item, round, ...(input.graph.courseOutline && { courseLevel: round }) };
+  };
 
-  for (const item of additions) {
-    const index = orderedItems.findLastIndex((row) => row.chapterId === item.chapterId);
-    const anchor = orderedItems[index];
+  const taught = teach.map((unit) =>
+    toItem({ finishedLessons: input.finishedLessons, saved: previous, subjects, unit }),
+  );
 
-    orderedItems.splice(anchor ? index + 1 : orderedItems.length, 0, {
-      ...item,
-      phase: anchor?.phase ?? orderedItems.at(-1)?.phase ?? 0,
-    });
+  const used = new Set(taught.map((item) => item.id));
+
+  const path = joinSettled({
+    saved,
+    settled: settled.filter((item) => !used.has(item.id)).map((item) => toLesson(item)),
+    taught: taught.map((item) => toLesson(item)),
+  });
+
+  return {
+    lessons: addChosenLessons({ additions, lessons: path }),
+    order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
+    prerequisites,
+    roundOf,
+  };
+}
+
+function listStudiedSkills({
+  items,
+  lessons,
+}: Pick<BuildPathInput, "lessons"> & { items: readonly PathItem[] }): Set<string> {
+  const taught = new Map(lessons.map((lesson) => [lesson.lessonId, lesson.skillIds]));
+
+  return new Set(
+    items.flatMap((item) =>
+      !isCloser(item) && isWorkFinished(item.status)
+        ? [...(item.skillId ? [item.skillId] : []), ...(taught.get(item.lessonId ?? "") ?? [])]
+        : [],
+    ),
+  );
+}
+
+function visitOf(item: BuiltLesson): string {
+  return `${item.round}:${chapterKey(item)}`;
+}
+
+/**
+ * A finished or skipped lesson keeps its place among its chapter's other lessons; one of a chapter
+ * with nothing else to teach comes before its round's lessons.
+ */
+function joinSettled({
+  saved,
+  settled,
+  taught,
+}: {
+  saved: readonly PathItem[];
+  settled: readonly BuiltLesson[];
+  taught: readonly BuiltLesson[];
+}): BuiltLesson[] {
+  const places = new Map(saved.map((item, index) => [item.key, index]));
+  const placeOf = (item: BuiltLesson) => places.get(item.key) ?? Infinity;
+  const visits = new Set(taught.map((item) => visitOf(item)));
+  const alone = settled.filter((item) => !visits.has(visitOf(item)));
+
+  const lessons = [...alone, ...taught].toSorted((a, b) => a.round - b.round);
+
+  for (const item of settled.filter((row) => visits.has(visitOf(row)))) {
+    const isVisit = (row: BuiltLesson) => visitOf(row) === visitOf(item);
+    const next = lessons.findIndex((row) => isVisit(row) && placeOf(row) > placeOf(item));
+    const last = lessons.findLastIndex((row) => isVisit(row));
+
+    lessons.splice(next === -1 ? last + 1 : next, 0, item);
   }
 
-  return orderedItems;
+  return lessons;
+}
+
+/** An explanation with no graph holds the lessons it was written with. */
+function keepSavedLessons(saved: readonly PathItem[]): Teaching {
+  return {
+    lessons: saved.filter((item) => item.kind === "lesson").map((item) => ({ ...item, round: 0 })),
+    order: { kind: "explain" },
+    prerequisites: new Map(),
+    roundOf: () => 0,
+  };
 }
 
 export function buildPath(input: BuildPathInput): BuiltPath {
   const saved = readSavedItems(input);
-  const previous = new Map(saved.map((item) => [item.key, item]));
 
-  const lessons =
+  const teaching =
     input.goal.kind === "explain" && input.graph.skills.length === 0
-      ? saved.filter((item) => item.kind === "lesson" && item.status !== "skipped")
+      ? keepSavedLessons(saved)
       : buildTeaching(input, saved);
 
-  const events =
-    input.goal.kind === "explain"
-      ? lessons
-      : withPhaseEvents({
-          graph: input.graph,
-          items: lessons,
-          previous,
-          unitCallMinutes: input.unitCallMinutes,
-        });
+  const { items, lastStage } = placePathStages({
+    ...teaching,
+    lastStage: input.lastStage,
+    oldPracticeOpen: input.oldPracticeOpen,
+    saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
+    startedItemIds: input.startedItemIds,
+    studiedSkillIds: listStudiedSkills({
+      items: [...saved, ...teaching.lessons],
+      lessons: input.lessons,
+    }),
+    unitCallMinutes: input.unitCallMinutes,
+  });
 
-  return {
-    graph: input.graph,
-    items: keepOpenItems({ built: events, open: input.openSetKeys ?? new Set(), saved }),
-    phases: input.graph.phases.map((phase) => ({ ...phase, kind: "learn" })),
-    settings: input.settings,
-  };
+  return { graph: input.graph, items, lastStage, settings: input.settings };
 }

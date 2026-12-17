@@ -14,7 +14,7 @@ import { finishPlacementAttempt } from "./_utils/finish-placement-attempt";
 import { getCourseOffer, readPlacementAttempt } from "./_utils/placement-attempt-record";
 import { loadGoalExam } from "./_utils/placement-goal-exam";
 import { type PlacementCompletionInput } from "./placement-contract";
-import { getScratchAreaStarts, getScratchPhaseStarts } from "./placement-steps";
+import { getScratchAreaStarts } from "./placement-steps";
 
 export type FinishPlacementResult =
   | { completion: PlacementCompletion; status: "ready" }
@@ -130,7 +130,6 @@ export async function finishGoalPlacement({
         focusTest: null,
         knownSkillIds: [],
         lessonsSkipped: 0,
-        phases: getScratchPhaseStarts(plan.skills),
         testedOutPlanItemIds: [],
       },
       status: "ready",

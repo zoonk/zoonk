@@ -8,6 +8,7 @@ import {
   Grin,
   Mask,
   MaskEye,
+  SlyFace,
   TRICKSTER_EXPRESSIONS,
   TRICKSTER_FACE_BOX,
   TRICKSTER_INK,
@@ -115,38 +116,6 @@ function Tail({ uid }: { uid: string }) {
         stroke="#fff"
         strokeLinecap="round"
         strokeWidth="2.2"
-      />
-    </>
-  );
-}
-
-function SlyFace({ uid }: { uid: string }) {
-  return (
-    <>
-      <Mask />
-      <MaskEye
-        expression="sly"
-        glint={[54.8, 103.3, 1.3]}
-        lid="M48.2 100.2 L63.8 99"
-        pupil={[53.4, 104.6, 4]}
-        side="left"
-        uid={uid}
-        white={[56, 103, 7.6, 8]}
-      />
-      <MaskEye
-        expression="sly"
-        glint={[80.9, 101.2, 1.4]}
-        pupil={[79.4, 102.6, 4.2]}
-        side="right"
-        uid={uid}
-        white={[82, 101, 7.6, 8.2]}
-      />
-      <Brow path="M46 88 Q54 86.5 62 89.5" side="left" />
-      <Brow path="M74 84 Q82 75.5 92 81" side="right" />
-      <Grin
-        cheek="M88 111.5 Q92 111 93 108"
-        fang="M59.5 122.6 L62 128 L65 123.6 Z"
-        grin="M52 119 Q68 132 90 114 Q71 124.5 52 119 Z"
       />
     </>
   );

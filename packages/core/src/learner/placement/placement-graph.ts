@@ -18,8 +18,7 @@ export type PlacementSkill = {
   /** A subject's later skills build on these foundations. */
   foundation?: boolean;
   id: string;
-  /** The plan phase (0-based) the skill belongs to. */
-  phase: number;
+  round: number;
   /** Position across the whole plan: lower is learned earlier. */
   order: number;
   /** Ignore prerequisite edges outside this goal. */

@@ -81,7 +81,7 @@ export const studyBlockOpeningSchema = z
       .strict()
       .meta({
         description:
-          "Open the challenge's intro by its plan item (`GET /v1/challenges/{planItemId}`): it isn't a language call, or it needs Plus",
+          "Open the challenge's intro by its plan item (`GET /v1/challenges/{planItemId}`): the Trickster's fight before its first answer, so his rule and prize come first; its Start opens the fight",
         id: "StudyBlockOpeningChallenge",
       }),
     z

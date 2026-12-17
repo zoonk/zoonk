@@ -234,17 +234,11 @@ fun RoleMark(partner: Boolean) = MarkIcon(if (partner) R.drawable.ic_group else 
 fun SpeakingPracticeRow(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    seconds: Long? = null,
 ) {
     ListRow(
         headline = { Text(stringResource(R.string.navigation_speaking)) },
         modifier = modifier,
         onClick = onOpen,
         leading = { MarkIcon(R.drawable.ic_mic) },
-        meta = seconds?.let { { Text(callTimeLeft(it), style = MaterialTheme.typography.bodyMedium) } },
     )
 }
-
-@Composable
-fun callTimeLeft(seconds: Long): String =
-    stringResource(R.string.conversation_left, formatDuration(seconds, currentLocale(), wholeMinutes = true))

@@ -85,6 +85,6 @@ internal class UpNextHarness(
         ) = ShownStop(TODAY_GOAL, next, next.next!!)
 
         /** The set while its next lesson is written, with the day's Review free to do meanwhile. */
-        fun withReview(next: GoalNextView.OnSet): GoalNextView.OnSet = next.copy(review = onSet("review-next").review)
+        fun withReview(next: GoalNextView.Study): GoalNextView.Study = next.copy(review = studyNext("review-next").review)
     }
 }

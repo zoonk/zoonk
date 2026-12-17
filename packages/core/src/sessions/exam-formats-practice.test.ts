@@ -11,13 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { examStructure } from "../library/exams/_test-utils/exam-formats";
 import { thirdsMath, thirdsQuestion } from "../library/items/_test-utils/math-problems";
+import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
@@ -88,7 +88,7 @@ async function practiceBlock(
   const user = await userFixture();
 
   const { goal, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
     lessons: 1,
     userId: user.id,
@@ -130,7 +130,7 @@ async function todayPractice({
   const user = await userFixture();
 
   const fixture = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     goal,
     itemsPerSkill: 0,
     lessons: 1,
@@ -152,7 +152,7 @@ async function todayPractice({
   ]);
 
   mockSession(user.id);
-  const block = await setPracticeFixture(fixture.goal.id);
+  const block = await blockPracticeFixture(fixture.goal.id);
   return { created, itemIds: readBlockPayload(block).itemIds };
 }
 

@@ -16,17 +16,12 @@ import {
 import { currentGoal } from "../../goals/_utils/current-goal";
 import { getCourseGoalIds } from "../../goals/_utils/find-course-goal";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
-import {
-  type PlanPhaseFacts,
-  getCurrentPhaseFromFacts,
-  loadPlanPhaseFacts,
-} from "../../goals/_utils/plan-phase-facts";
-import { readCallAvailability } from "../../language/conversations/_utils/call-availability";
+import { type PlanNextFacts, loadPlanNextFacts } from "../../goals/_utils/plan-next-facts";
 import { countReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
-import { type GoalAgenda } from "../../sets/set-contract";
+import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
@@ -38,7 +33,7 @@ import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
 import { loadLearnerFacts } from "./_utils/load-learner-facts";
 import { toSummaryGoals } from "./_utils/summary-goals";
-import { getPlaces, hasCalls } from "./_utils/summary-places";
+import { getPlaces } from "./_utils/summary-places";
 import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
 import {
   type LearnerSummary,
@@ -67,30 +62,28 @@ function getTier({
 
 function getAnalyticsGoal({
   goal,
-  phaseChallengesRequired,
-  phaseFacts,
+  nextFacts,
 }: {
   goal: LearnerSummaryGoal | null;
-  phaseChallengesRequired: boolean;
-  phaseFacts: readonly PlanPhaseFacts[];
+  nextFacts: readonly PlanNextFacts[];
 }): LearnerSummary["analytics"]["goal"] {
   if (!goal) {
     return null;
   }
 
-  const facts = phaseFacts.find((plan) => plan.goalId === goal.id);
-  const phase = facts ? getCurrentPhaseFromFacts({ facts, phaseChallengesRequired }) : null;
-
-  return { kind: goal.kind, phase };
+  return {
+    kind: goal.kind,
+    stage: nextFacts.find((plan) => plan.goalId === goal.id)?.stage ?? null,
+  };
 }
 
 function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
-  if (next?.status !== "set") {
+  if (next?.status !== "study") {
     return null;
   }
 
-  const { nextKey, review, set } = next;
-  const stop = review?.key === nextKey ? review : set.stops.find(({ key }) => key === nextKey);
+  const { block, nextKey, review } = next;
+  const stop = review?.key === nextKey ? review : block.stops.find(({ key }) => key === nextKey);
 
   return stop
     ? {
@@ -98,7 +91,6 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
         kind: stop.kind,
         minutes: stop.minutes,
         number: stop.number,
-        setId: set.id,
         title: stop.title,
       }
     : null;
@@ -133,8 +125,8 @@ async function loadSummaryGoals({
   profile: Awaited<ReturnType<typeof readLearningProfile>>;
   userId: string;
 }) {
-  const [phaseFacts, courseStarts, scripts, countries] = await Promise.all([
-    loadPlanPhaseFacts({ userId }),
+  const [nextFacts, courseStarts, scripts, countries] = await Promise.all([
+    loadPlanNextFacts({ userId }),
     getCourseGoalIds(prisma, userId),
     readReadingScripts(userId),
     loadGoalCountryViews({ goals, profile, readRecentCountries }),
@@ -144,12 +136,12 @@ async function loadSummaryGoals({
     activeGoalId,
     countries,
     courseStarts,
+    nextFacts,
     now,
-    phaseFacts,
     scripts,
   });
 
-  return { listed, phaseFacts };
+  return { listed, nextFacts };
 }
 
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
@@ -195,19 +187,17 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, facts, { listed, phaseFacts }, day, ready, calls] = await Promise.all([
+  const [subscription, facts, { listed, nextFacts }, day, ready] = await Promise.all([
     isAnonymous ? null : getActiveSubscription(),
     loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     countReadyMistakes({ goalId: activeGoal?.id, userId }),
-    hasCalls(activeGoal) ? readCallAvailability() : null,
   ]);
 
   const tier = getTier({ isAnonymous, subscription });
   const waitingGoals = await findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId });
   const current = listed.find((goal) => goal.isActive) ?? null;
-  const phaseChallengesRequired = activeGoal?.kind !== "language" || subscription !== null;
 
   return {
     // Better Auth's retained session fields may lag edits from another device for an hour.
@@ -215,7 +205,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     activeGoalId,
     analytics: {
       disabled: user.analyticsDisabled,
-      goal: getAnalyticsGoal({ goal: current, phaseChallengesRequired, phaseFacts }),
+      goal: getAnalyticsGoal({ goal: current, nextFacts }),
       plan: subscription?.plan ?? "free",
       shareUsageData: profile?.shareUsageData ?? null,
       username: user.username,
@@ -242,13 +232,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       subscription,
       timeZone,
     }),
-    places: getPlaces({
-      activeGoal,
-      callSecondsLeft: calls?.time?.seconds,
-      facts,
-      goal: current,
-      readyMistakes: ready,
-    }),
+    places: getPlaces({ activeGoal, facts, goal: current, readyMistakes: ready }),
     readAt: now.getTime(),
     tier,
     timeZone: getSavedTimeZone(activeGoal),

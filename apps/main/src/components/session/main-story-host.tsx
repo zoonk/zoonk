@@ -9,7 +9,8 @@ import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
-import { StoryUpNext } from "./story-up-next";
+import { useEffect } from "react";
+import { LazyStoryUpNext, storyUpNext } from "./lazy-story-up-next";
 
 /** Around every screen that can tell a story: what it marks as seen, links to and plays from. */
 export function MainStoryHost({
@@ -24,6 +25,10 @@ export function MainStoryHost({
   const acceptNextLevel = useAcceptNextLevel();
   const reminder = useReminderAskActions();
 
+  useEffect(() => {
+    void storyUpNext.load();
+  }, []);
+
   const host: StoryHost = {
     acceptNextLevel,
     certificatePath: getCertificatePath,
@@ -31,7 +36,7 @@ export function MainStoryHost({
     markCertificateShown: (code) => void markCertificateShownAction(code),
     markMilestoneShown: (milestoneId) => void markMilestoneShownAction(milestoneId),
     reminder,
-    renderUpNext: (input) => <StoryUpNext {...input} />,
+    renderUpNext: (input) => <LazyStoryUpNext {...input} />,
     soundsEnabled,
     wearGlasses: buddy ? wearBuddyGlassesAction : undefined,
   };

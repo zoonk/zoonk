@@ -152,7 +152,7 @@ describe("exam option choices", () => {
     });
 
     await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputsKey: expect.stringMatching(/^path:/u),
+      inputsKey: expect.stringMatching(/^stages:/u),
     });
 
     await expect(
@@ -380,7 +380,7 @@ describe("exam option choices", () => {
         expect.arrayContaining(written),
       );
 
-      expect(current.inputsKey).toMatch(/^path:/u);
+      expect(current.inputsKey).toMatch(/^stages:/u);
     },
   );
 

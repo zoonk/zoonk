@@ -10,10 +10,6 @@
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">We build you your own study plan for the same goal, from what you already know. Start free, no account needed.</string>
     <string name="planlink_failed">That didn’t work. Try again in a moment.</string>
-    <plurals name="planlink_phases">
-        <item quantity="one">%d phase</item>
-        <item quantity="other">%d phases</item>
-    </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">What’s in it</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

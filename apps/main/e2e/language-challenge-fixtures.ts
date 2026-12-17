@@ -20,7 +20,6 @@ export async function createLanguageChallenge({ plus = false }: { plus?: boolean
         kind: "boss",
         mock: false,
         passMark: 0,
-        phase: 1,
         rematch: false,
         timeLimitMinutes: null,
       },

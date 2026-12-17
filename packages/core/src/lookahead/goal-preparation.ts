@@ -1,10 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { getLessonGenerationStates } from "../library/generation/lesson-generation-state";
-import { type PathItem } from "../plans/path/path-items";
-import { cutSet, isLearnItem, withoutCut } from "../sets/_utils/cut-set";
-import { planNextSet } from "../sets/_utils/planned-set";
-import { type SetFacts, loadSetFacts } from "../sets/_utils/set-facts";
+import { type PathItem } from "../plans/path/path-item";
+import { type PathBlock, listPathStages } from "../plans/path/path-stages";
+import { findBlockPlace, findCurrentBlock } from "../stops/_utils/current-block";
+import { getDueLongTask } from "../stops/_utils/due-long-task";
+import { type PathFacts, countStudied, loadPathFacts } from "../stops/_utils/path-facts";
 import { loadWindowChallenges } from "./_utils/window-challenges";
 import { getLearnerTier } from "./learner-lookahead";
 import {
@@ -14,100 +15,44 @@ import {
   hasPersonalLayer,
 } from "./session-preparation";
 
-/** How many sets past the open one are kept outlined, with their first lesson written. */
-const SETS_AHEAD = 2;
+const BLOCKS_AHEAD = 2;
 
-export type GoalPreparation = SessionPreparation & {
-  /** A mock exam comes right after the open set, so its paper is written before it's reached. */
-  mockAhead: boolean;
-};
+export type GoalPreparation = SessionPreparation & { mockAhead: boolean };
 
-type Ahead = {
-  /** The first lesson of each set that follows the open one. */
-  firstLessonIds: string[];
-  /** The path as it stands once the open set and the sets ahead are studied. */
-  items: readonly PathItem[];
-  /** Topics whose next lessons aren't outlined, so a set can't be cut from them yet. */
-  unoutlinedSkillIds: string[];
-};
+const isTodo = (item: PathItem) => item.status === "todo";
 
-/** The open set's lessons left to do, or the lessons of the set the goal opens next. */
-function listOpenLessons(facts: SetFacts): PathItem[] {
-  const keys = facts.openSet
-    ? facts.openSet.stops.flatMap((stop) =>
-        stop.kind === "lesson" && stop.status === "todo" ? [stop.key] : [],
-      )
-    : null;
+function listBlocksLeft(facts: PathFacts): PathBlock<PathItem>[] {
+  const current = findCurrentBlock(facts);
+  const first = current.kind === "finished" ? null : findBlockPlace(facts.items, current.next.key);
+  const blocks = listPathStages(facts.items).flatMap((stage) => stage.blocks);
+  const start = blocks.findIndex(({ lessons }) => lessons[0]?.key === first?.block.lessons[0]?.key);
 
-  if (keys) {
-    return facts.items.filter((item) => keys.includes(item.key));
+  return start === -1
+    ? []
+    : blocks
+        .slice(start)
+        .filter(({ lessons }, index) => index === 0 || lessons.some((item) => isTodo(item)));
+}
+
+function listUnoutlinedSkills(lessons: readonly PathItem[]): string[] {
+  return lessons.flatMap((item) =>
+    isTodo(item) && !item.lessonId && item.skillId ? [item.skillId] : [],
+  );
+}
+
+function isMockAhead({ block, facts }: { block: PathBlock<PathItem>; facts: PathFacts }): boolean {
+  if (!facts.longTask || findCurrentBlock(facts).kind === "longTask") {
+    return false;
   }
 
-  const cut = cutSet({ items: facts.items, prerequisites: facts.prerequisites });
-  return cut.status === "cut" ? cut.cut.lessons : [];
-}
-
-function findUnoutlinedSkill(items: readonly PathItem[]): string[] {
-  const next = items.find((item) => isLearnItem(item) && item.status === "todo");
-  return next && !next.lessonId && next.skillId ? [next.skillId] : [];
-}
-
-/** Cuts the sets that follow, each from the path as the one before leaves it. */
-function lookAhead({
-  facts,
-  items,
-  sets = SETS_AHEAD,
-}: {
-  facts: SetFacts;
-  items: readonly PathItem[];
-  sets?: number;
-}): Ahead {
-  const result = sets > 0 ? cutSet({ items, prerequisites: facts.prerequisites }) : null;
-
-  if (result?.status !== "cut") {
-    return {
-      firstLessonIds: [],
-      items,
-      unoutlinedSkillIds: result ? findUnoutlinedSkill(items) : [],
-    };
-  }
-
-  const [first] = result.cut.lessons;
-
-  const rest = lookAhead({ facts, items: withoutCut({ cut: result.cut, items }), sets: sets - 1 });
-
-  return {
-    ...rest,
-    firstLessonIds: [...(first?.lessonId ? [first.lessonId] : []), ...rest.firstLessonIds],
-  };
-}
-
-/** Whether the set after the open one is a mock, read as if the open set were just finished. */
-function isMockAhead({ facts, items }: { facts: SetFacts; items: readonly PathItem[] }): boolean {
-  const finishedAt = new Date();
-  const open = facts.openSet;
-
-  const sets =
-    open?.kind === "lessons"
-      ? facts.sets.map((set) => (set.id === open.id ? { ...set, finishedAt, studied: true } : set))
-      : facts.sets;
-
-  const next = planNextSet({
-    items,
-    longTask: facts.longTask,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    practice: facts.practice,
-    prerequisites: facts.prerequisites,
-    sets,
-  });
-
-  return open?.kind === "lessons" && next.status === "set" && next.set.kind === "mock";
+  const studied = countStudied(facts.items) + block.lessons.filter(isTodo).length;
+  return getDueLongTask({ ...facts.longTask, studied }) === "mock";
 }
 
 /**
- * What a goal needs written so that finishing a set rarely meets a wait: the open set's lessons
- * now, the first lesson of each of the next two sets in the background, the topics to outline for
- * those sets to be cut at all, and a mock's paper when one comes next. A guest gets the one lesson
+ * What a goal needs written so that finishing a block rarely meets a wait: the current block's
+ * lessons now, the first lesson of each of the next two blocks in the background, the topics to
+ * outline for those blocks, and a mock's paper when one comes next. A guest gets the one lesson
  * they're about to start. Workflow bridge: ids must come from preparation access.
  */
 export async function listGoalPreparation({
@@ -122,19 +67,21 @@ export async function listGoalPreparation({
     getLearnerTier(userId),
   ]);
 
-  const facts = goal?.status === "active" ? await loadSetFacts({ goal, now: new Date() }) : null;
+  const facts = goal?.status === "active" ? await loadPathFacts({ goal, now: new Date() }) : null;
 
   if (!goal || !facts) {
     return { ...NOTHING_TO_PREPARE, mockAhead: false };
   }
 
   const guest = tier === "guest";
-  const open = listOpenLessons(facts);
-  const openLessonIds = open.flatMap((item) => item.lessonId ?? []);
-  const afterOpen = withoutCut({ cut: { lessons: open }, items: facts.items });
-  const ahead = guest ? null : lookAhead({ facts, items: afterOpen });
-  const soonLessons = guest ? openLessonIds.slice(0, 1) : openLessonIds;
-  const laterLessons = ahead?.firstLessonIds ?? [];
+  const [current, ...following] = listBlocksLeft(facts);
+  const ahead = guest ? [] : following.slice(0, BLOCKS_AHEAD);
+  const open = current?.lessons.filter(isTodo) ?? [];
+  const soonLessons = (guest ? open.slice(0, 1) : open).flatMap((item) => item.lessonId ?? []);
+
+  const laterLessons = ahead.flatMap(
+    ({ lessons }) => lessons.find((item) => isTodo(item))?.lessonId ?? [],
+  );
 
   const challenges = guest
     ? []
@@ -150,15 +97,14 @@ export async function listGoalPreparation({
     laterLessonIds: filterUnwritten({ lessonIds: later, states }),
     // A guest's next lesson goes through its request, which can also retry a failed run.
     lessonIds: guest ? soon : filterUnwritten({ lessonIds: soon, states }),
-    mockAhead: !guest && isMockAhead({ facts, items: afterOpen }),
+    mockAhead: !guest && current !== undefined && isMockAhead({ block: current, facts }),
     personalized:
       !guest && plannedLessonIds.length > 0 && (await hasPersonalLayer({ goal, userId })),
     plannedLessonIds,
     standInSkillIds: [
-      ...new Set([
-        ...(open.length === 0 ? findUnoutlinedSkill(facts.items) : []),
-        ...(ahead?.unoutlinedSkillIds ?? []),
-      ]),
+      ...new Set(
+        listUnoutlinedSkills([current, ...ahead].flatMap((block) => block?.lessons ?? [])),
+      ),
     ],
   };
 }

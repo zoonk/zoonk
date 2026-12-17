@@ -100,21 +100,18 @@ export async function courseGoalFixture({
 
   const goal = await goalFixture({ details, primaryCourseId: course.id, userId });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    phases: [{ name: "The very small" }, { name: "The atom" }],
-  });
+  const plan = await planFixture({ goalId: goal.id });
 
   const items = await Promise.all(
     lessons.map((lesson, position) => {
-      const phase = Math.floor(position / LESSONS_PER_CHAPTER);
+      const chapter = Math.floor(position / LESSONS_PER_CHAPTER);
 
       return planItemFixture({
-        chapterId: chapters[phase]?.id ?? null,
+        chapterId: chapters[chapter]?.id ?? null,
         lessonId: lesson.id,
-        phase,
         planId: plan.id,
         position,
+        stage: chapter + 1,
         status: statuses[position] ?? "todo",
         titleSnapshot: lesson.title,
       });

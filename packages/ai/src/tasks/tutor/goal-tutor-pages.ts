@@ -80,7 +80,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
     "choosing a mock exam of their exam to take now: the full exam or one subject. For a mock before the plan brings one.",
   patterns:
     "when they perform best over the past 90 days. For their study habits and the best time to study.",
-  plan: "their plan for the goal: its path of phases and how far they are, the challenges ahead, what's left, and every setting they can change (focus, an exam's date and writing practice, how lessons feel). For anything about their plan.",
+  plan: "their plan for the goal: its stages and how far they are, the fights ahead, what's left, and every setting they can change (focus, an exam's date and writing practice, how lessons feel). For anything about their plan.",
   profile: "their profile: their name, username and account.",
   pronunciation:
     "the words they mispronounced in the language they're learning, to say again with a native recording. For their pronunciation.",
@@ -98,7 +98,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   support:
     "help: ask a question, report a problem or share an idea; the team answers by email. For a problem with the app.",
   today:
-    "what's next: the set of lessons they're on in order, the day's review and their missions. For what to do now.",
+    "what's next: the current block's stops in order, the day's review and their missions. For what to do now.",
 };
 
 /** Each host turns it into its own link; core never knows the routes. */

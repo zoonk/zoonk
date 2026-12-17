@@ -1,5 +1,4 @@
 import { type GoalKind } from "@zoonk/db";
-import { type SkillGroups } from "../../view-models/syllabus/_utils/load-syllabus";
 import { toKeys } from "../../view-models/syllabus/_utils/syllabus-subjects";
 import { type CompletedLessonFilter } from "../contract";
 
@@ -16,7 +15,7 @@ export function groupCompletedLessons({
   lessons,
 }: {
   goalKind: GoalKind;
-  groups: SkillGroups | null;
+  groups: ReadonlyMap<string, string> | null;
   lessons: readonly { skillIds: readonly string[] }[];
 }): { filter: CompletedLessonFilter | null; keys: (string | null)[] } {
   const none = { filter: null, keys: lessons.map(() => null) };
@@ -26,7 +25,7 @@ export function groupCompletedLessons({
   }
 
   const names = lessons.map(
-    (lesson) => lesson.skillIds.flatMap((skillId) => groups.names.get(skillId) ?? [])[0] ?? null,
+    (lesson) => lesson.skillIds.flatMap((skillId) => groups.get(skillId) ?? [])[0] ?? null,
   );
 
   const counted = [
@@ -44,12 +43,11 @@ export function groupCompletedLessons({
 
   const keys = toKeys(counted.map((group) => group.name));
   const keyByName = new Map(counted.map((group, index) => [group.name, keys[index] ?? null]));
-  const subjectKind = goalKind === "exam" ? "subjects" : "modules";
 
   return {
     filter: {
       groups: counted.map((group, index) => ({ ...group, key: keys[index] ?? group.name })),
-      kind: groups.kind === "phases" ? "phases" : subjectKind,
+      kind: goalKind === "exam" ? "subjects" : "modules",
       total: lessons.length,
     },
     keys: names.map((name) => (name === null ? null : (keyByName.get(name) ?? null))),

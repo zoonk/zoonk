@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Main's `UnitCallRow`: a unit's call, right after its unit. It opens its setup only while a day
-/// holds it, a locked one opens what it needs, and otherwise it only says it's there.
+/// holds it, and otherwise it only says it's there.
 struct PlanUnitCallRow: View {
   let call: PlanUnitCall
   let context: PlanContext
@@ -9,26 +9,7 @@ struct PlanUnitCallRow: View {
   var opens = true
 
   var body: some View {
-    if !opens {
-      if call.locked && call.state == .todo {
-        content
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .disclosureLock()
-      } else {
-        content
-      }
-    } else if call.locked && call.state == .todo {
-      Button {
-        context.show(.callGate)
-      } label: {
-        content
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .disclosureLock()
-          .paddedAsDividedRow()
-      }
-      .foregroundStyle(.primary)
-      .padsItselfAsDividedRow()
-    } else if let block = call.block, call.state == .todo {
+    if opens, let block = call.block, call.state == .todo {
       PlanRouteLink(route: .checkpoint(blockId: block.blockId, sessionId: block.sessionId)) {
         content
       }
@@ -57,10 +38,9 @@ struct PlanUnitCallRow: View {
   }
 
   private var title: Text {
-    let quiet = isSettled || call.locked
     let callee = Text(name.title)
       .fontWeight(.medium)
-      .foregroundStyle(quiet ? Color.mutedForeground : Color(.foreground))
+      .foregroundStyle(isSettled ? Color.mutedForeground : Color(.foreground))
 
     guard let situation = name.situation else {
       return callee
@@ -96,22 +76,5 @@ struct PlanUnitCallRow: View {
       }
 
     return [name.title, name.situation].compactMap(\.self).joinedFacts() + state
-  }
-}
-
-/// Main's locked unit call: what it needs, and that the plan goes on without it.
-struct PlanCallGateSheet: View {
-  @Environment(\.planSheetOpen) private var sheetOpen
-
-  var body: some View {
-    DetailsSheet(title: CallLock.planned.title) {
-      Section {
-        CallLock.planned.line?
-          .foregroundStyle(.mutedForeground)
-      }
-    } footer: {
-      SubscribeButton(action: sheetOpen.map { open in { open.subscribe() } })
-        .buttonStyle(.mainAction)
-    }
   }
 }

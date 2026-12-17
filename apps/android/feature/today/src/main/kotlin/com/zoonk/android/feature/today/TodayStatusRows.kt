@@ -22,11 +22,14 @@ import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.subscription.LessonAllowance
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
@@ -36,13 +39,21 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
-/** Main's `TodayStatusRows`: the free lessons when few are left, the missions, and the week. Each opens a sheet titled by its row. */
+/**
+ * Main's `TodayStatusRows`: the free lessons when few are left, the missions, and the week. Each opens a sheet titled by its
+ * row while the page is one column; [beside] the page, the missions and the week are drawn in full.
+ */
 @Composable
 internal fun TodayStatusRows(
     model: TodayModel,
     aside: TodayAsideState,
+    beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    if (beside) {
+        TodayStatusFull(model, aside, modifier)
+        return
+    }
     val missions = model.read.missions
     Column(modifier) {
         model.allowance?.let {
@@ -64,6 +75,46 @@ internal fun TodayStatusRows(
             HorizontalDivider()
         }
         TodayWeekRow(model.read.week, Modifier.bleed(LIST_ITEM_INSET), aside.navigate)
+    }
+}
+
+@Composable
+private fun TodayStatusFull(
+    model: TodayModel,
+    aside: TodayAsideState,
+    modifier: Modifier,
+) {
+    val missions = model.read.missions
+    val locale = currentLocale()
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(36.dp)) {
+        model.allowance?.let { LimitRow(it) { aside.navigate(AppRoute.Subscription) } }
+        if (missions.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
+                    SectionHeader(
+                        stringResource(R.string.today_missions_row),
+                        Modifier.weight(1f),
+                        detail =
+                            stringResource(
+                                R.string.missions_done_of,
+                                formatNumber(missions.count(DayMission::done).toDouble(), locale),
+                                formatNumber(missions.size.toDouble(), locale),
+                            ),
+                    )
+                }
+                MissionRows(
+                    missions,
+                    aside.buddy,
+                    aside.buddyName,
+                    onOpen = aside.onMission,
+                    startsEnabled = aside.canStart(),
+                    opening = { it.tap != null && it.tap == aside.pending() },
+                    openFailed = { it.tap != null && it.tap == aside.failed() },
+                )
+            }
+        }
+        TodayWeekRow(model.read.week, Modifier, aside.navigate, full = true)
     }
 }
 

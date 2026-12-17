@@ -9,7 +9,7 @@ import { toIsoDate } from "../../../plans/path/plan-date";
 import { getUserProgress } from "../../../progress/progress-metrics";
 import { type GoalMission } from "../../../sessions/missions/goal-mission-view";
 import { loadGoalMissions } from "../../../sessions/missions/goal-missions";
-import { loadGoalNext } from "../../../sets/_utils/load-goal-next";
+import { loadGoalNext } from "../../../stops/_utils/goal-agenda";
 import { type LinkScope } from "../plan-day-context";
 import { type Lookup, toPageLink, toPoints } from "./learner-page-link";
 
@@ -114,7 +114,7 @@ export async function lookUpWeekly({ goal, scope }: Lookup): Promise<GoalTutorLo
     lastWeek: toWeekNumbers(recap.lastWeek),
     link: toPageLink({ page: "logbook", scope }),
     next: recap.nextFocus?.title ?? null,
-    phasesFinished: recap.phasesFinished.map((phase) => phase.name),
+    stagesCompleted: recap.stagesCompleted,
     status: "found",
     week: {
       ...toWeekNumbers(recap.week),

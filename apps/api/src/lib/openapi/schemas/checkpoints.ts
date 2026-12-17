@@ -11,12 +11,13 @@ import { z } from "zod";
 import {
   checkpointEndedWithoutQuestionsSchema,
   checkpointKindSchema,
-  checkpointPhaseSchema,
   weeklyActivitySchema,
 } from "./checkpoint-evidence";
 import { studyBlockDetailResponseSchema } from "./study-sessions";
 
 const unknownSizeSchema = z.int().min(0).nullable();
+
+const checkpointStageSchema = z.int().positive().nullable();
 
 const rewardSchema = z
   .object({
@@ -33,11 +34,7 @@ const rewardSchema = z
       .meta({
         description:
           "The advertised prize. In a checkpoint response for a won duel, the block's stored earnings, including answers and excluding the full meal bonus",
-        examples: [
-          BRAIN_POWER_BONUS.weeklyChallenge,
-          BRAIN_POWER_BONUS.phaseBoss,
-          BRAIN_POWER_BONUS.finalBoss,
-        ],
+        examples: [BRAIN_POWER_BONUS.weeklyChallenge, BRAIN_POWER_BONUS.stageFight],
       }),
     glasses: z
       .enum(BuddyGlasses)
@@ -45,9 +42,8 @@ const rewardSchema = z
       .nullable()
       .meta({
         description:
-          "Glasses advertised for a first milestone. Aviator glasses are earned for finishing the first Trickster fight, win or loss. A finished legacy weekly quiz also qualifies. Star glasses and the monocle require a win",
+          "Glasses this win would bring: star glasses with the first, aviator glasses with the fifth, the monocle with the fight that ends the plan's last stage",
       }),
-    phaseComplete: z.boolean(),
   })
   .meta({
     description:
@@ -71,9 +67,6 @@ export const checkpointResponseSchema = z
     endedWithoutQuestions: checkpointEndedWithoutQuestionsSchema,
     kind: checkpointKindSchema,
     mock: z.boolean().meta({ description: "A mock of the exam, in the exam's conditions" }),
-    nextPhase: checkpointPhaseSchema
-      .nullable()
-      .meta({ description: "The phase after this one, which a lost boss never locks" }),
     passMark: z
       .number()
       .int()
@@ -82,12 +75,11 @@ export const checkpointResponseSchema = z
         description:
           "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question.",
       }),
-    phase: checkpointPhaseSchema.nullable(),
     planItemId: uuidSchema()
       .nullable()
       .meta({
         description:
-          "The plan item it plays: a phase's challenge or a language unit's call. Null for a mock, the Trickster's short fight and an older plan's weekly challenge",
+          "The plan item it plays: the fight that ends a stage or a language unit's call. Null for a mock and an older plan's weekly challenge",
       }),
     questions: studyBlockDetailResponseSchema.shape.questions,
     reinforcementLessons: z
@@ -127,6 +119,9 @@ export const checkpointResponseSchema = z
       }),
     reward: rewardSchema,
     sessionId: uuidSchema(),
+    stage: checkpointStageSchema.meta({
+      description: "The number of the stage its fight ends; null for any other checkpoint",
+    }),
     status: studyBlockSchema.shape.status,
     timeLimitMinutes: z.number().int().min(0).nullable(),
     title: z.string().nullable(),
@@ -170,7 +165,7 @@ export const challengeResponseSchema = z
       .nullable()
       .meta({
         description:
-          "A language goal's live call, a unit's or a phase's, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. Null for every other challenge",
+          "A language unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. Null for every other challenge",
       }),
     goalId: uuidSchema(),
     kind: checkpointKindSchema,
@@ -184,10 +179,8 @@ export const challengeResponseSchema = z
       description: "About how long it takes; null while its size is unknown",
     }),
     passMark: unknownSizeSchema.meta({
-      description:
-        "Right answers needed to win a duel, or goals needed to pass a phase call. Null while unknown or inapplicable.",
+      description: "Right answers needed to win a duel. Null while unknown and for a call.",
     }),
-    phase: checkpointPhaseSchema.nullable(),
     planItemId: uuidSchema(),
     questions: unknownSizeSchema.meta({
       description: "Null while unknown; 0 for a call or a checkpoint with nothing to ask yet",
@@ -212,11 +205,14 @@ export const challengeResponseSchema = z
           "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try",
       }),
     reward: rewardSchema,
+    stage: checkpointStageSchema.meta({
+      description: "The number of the stage it ends; null for a call and for a plan with no stages",
+    }),
     status: z
       .enum(CHALLENGE_STATUSES)
       .meta({
         description:
-          "upcoming until it's reached: a phase's challenge once the phase has no lesson left to study, a unit's call once the unit has none, or sooner while an open set holds it; ready once reached, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked",
+          "ready at any time, however many of its lessons are left, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked",
       }),
     title: z.string(),
     topics: z

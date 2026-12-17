@@ -6,7 +6,7 @@
   "catalog_at_level": "002cbbf1ddc31a07b7ac41cc9f311398bccc370269bae9d398d34cce19142bc7",
   "catalog_audience": "66448402ba857fbcbc4c8fa5429abfa55c62a6dc00be5876de07e91205d33f7e",
   "catalog_categories": "a2946196767ce3e30e5fa772f0faa8945d09e83106cbabad9e83a4bf7d352d2e",
-  "catalog_category_title": "da704dc09d14c81077a2831ac9cf8e7cf9a0a7965952a380a141f56c17cd29fb",
+  "catalog_category_title": "2a138640fdd7b05caef470166d4a336d2e749fc686bfe41acea60aa06961c20a",
   "catalog_chapter_closing": "31741fc7fdce6ae8e7ec8e0dd574196a462ba2b2db6f6a29149aa0f474b81c2c",
   "catalog_chapter_closing_steps": "707210a4f84aae6eb468b774b4697187aa8ad80734971d77638a337101b8cbad",
   "catalog_chapter_heading": "b2588ba0926245fbf2fcc541cbe9708f35eb89783f79e7b5e1e541a9966af615",
@@ -117,7 +117,7 @@
     <string name="catalog_subject_society">Społeczeństwo</string>
     <string name="catalog_subject_tech">Technologia</string>
     <string name="catalog_title">Przeglądaj kursy</string>
-    <string name="catalog_category_title">Kursy z kategorii: %1$s</string>
+    <string name="catalog_category_title">Kursy: %1$s</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_arts">nauczyć się rysować ludzi</string>
     <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->

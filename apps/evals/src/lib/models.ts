@@ -95,6 +95,7 @@ const GENERATION_MODELS: ListedModel[] = [
 const EVALUATION_MODELS: { gatewayModelId: string; name: string; retired?: string }[] = [
   { gatewayModelId: JEV_MODEL_ID, name: "jev" },
   { gatewayModelId: "typesafe-ai/jev-1.14.0", name: "jev-1.14.0" },
+  { gatewayModelId: "typesafe-ai/jev-1.16.0", name: "jev-1.16.0" },
   { gatewayModelId: "baseten/joey-1", name: "joey-1" },
   { gatewayModelId: "baseten/elephant-1", name: "elephant-1" },
   { gatewayModelId: "baseten/mammoth-1", name: "mammoth-1" },
@@ -110,6 +111,7 @@ const EVALUATION_MODELS: { gatewayModelId: string; name: string; retired?: strin
     retired: "The AI Gateway no longer serves it (3 Dec 2026). Liquid d1.2 replaced it.",
   },
   { gatewayModelId: "google/gemini-decision-1", name: "gemini-decision-1" },
+  { gatewayModelId: "google/gemini-decision-2", name: "gemini-decision-2" },
   { gatewayModelId: "openai/gpt-6-luna", name: "gpt-6-luna (evaluation)" },
   { gatewayModelId: "google/gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (evaluation)" },
   { gatewayModelId: "anthropic/claude-haiku-5.5", name: "claude-haiku-5.5 (evaluation)" },

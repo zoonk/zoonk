@@ -10,11 +10,13 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { CloserRowContent, type PathCloserMark } from "./closer-row";
 import { LessonPlanAction } from "./lesson-plan-action";
 import {
   CURRENT_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
+  ListRow,
   ListRowBody,
   ListRowContent,
   ListRowDescription,
@@ -98,18 +100,24 @@ function LessonRow({
   );
 }
 
+type ListedCloser = PathCloserMark & { afterLessonId: string };
+
+const NO_CLOSERS: readonly ListedCloser[] = [];
+
 function LessonRows({
+  closers = NO_CLOSERS,
   lessonHref,
   lessons,
   upNext,
 }: {
+  closers?: readonly ListedCloser[];
   lessonHref: (lessonId: string) => string;
   lessons: readonly ListedLesson[];
   upNext: boolean;
 }) {
   return (
     <ListGroup as="ol">
-      {lessons.map((lesson) => (
+      {lessons.map((lesson) => [
         <li
           aria-current={upNext && lesson.state === "next" ? "step" : undefined}
           data-state={lesson.state}
@@ -120,8 +128,17 @@ function LessonRows({
             isNext={upNext && lesson.state === "next"}
             lesson={lesson}
           />
-        </li>
-      ))}
+        </li>,
+        ...closers
+          .filter((closer) => closer.afterLessonId === lesson.lessonId)
+          .map((closer) => (
+            <li key={`${lesson.lessonId}:${closer.kind}`}>
+              <ListRow>
+                <CloserRowContent kind={closer.kind} state={closer.state} />
+              </ListRow>
+            </li>
+          )),
+      ])}
     </ListGroup>
   );
 }
@@ -168,6 +185,7 @@ function LeftOutLessons({
  */
 export function LessonList({
   change,
+  closers,
   onChange,
   unit,
   lessonHref,
@@ -177,6 +195,8 @@ export function LessonList({
   lessonHref: (lessonId: string) => string;
   lessons: readonly ListedLesson[];
   change?: React.ComponentProps<typeof LessonPlanAction>["change"];
+  /** What closes the lessons' blocks on the plan's path, each after the lessons it closes. */
+  closers?: readonly ListedCloser[];
   onChange?: (quote: string) => Promise<boolean>;
   unit?: boolean;
   upNext?: boolean;
@@ -196,7 +216,7 @@ export function LessonList({
         </PageSectionTitle>
       </PageSectionHeader>
 
-      <LessonRows lessonHref={lessonHref} lessons={shown} upNext={upNext} />
+      <LessonRows closers={closers} lessonHref={lessonHref} lessons={shown} upNext={upNext} />
 
       {left.length > 0 && <LeftOutLessons lessonHref={lessonHref} lessons={left} />}
       {change && onChange && <LessonPlanAction change={change} onChange={onChange} unit={unit} />}

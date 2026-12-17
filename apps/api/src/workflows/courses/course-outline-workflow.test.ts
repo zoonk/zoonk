@@ -231,13 +231,12 @@ async function goalWaitingOn({
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Viagens" }],
       skills: skillIds.map((skillId) => ({
         area: "Italiano",
         courseIds: [courseId],
         lessons,
         name: skills.find((skill) => skill.id === skillId)?.name ?? "",
-        phase: 0,
+        round: 0,
         skillId,
         weight: null,
       })),
@@ -1725,14 +1724,13 @@ describe(courseOutlineWorkflow, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Trabalho" }],
         skills: [
           {
             area: "Inglês",
             courseIds: [course.id],
             lessons: 12,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },
@@ -1799,9 +1797,9 @@ describe(courseOutlineWorkflow, () => {
 
     const titleOf = (lessonId: string | null) => lessons.find((row) => row.id === lessonId)?.title;
 
-    expect(
-      items.map((item) => (item.lessonId ? titleOf(item.lessonId) : item.skillId)),
-    ).toStrictEqual([
+    const path = items.map((item) => (item.lessonId ? titleOf(item.lessonId) : item.skillId));
+
+    expect([...new Set(path)]).toStrictEqual([
       "Formação acadêmica",
       "Tarefas anteriores",
       "Perguntas situacionais Entrevistas com perguntas situacionais",

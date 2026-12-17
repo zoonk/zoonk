@@ -14,7 +14,6 @@ import {
   type LearnerExamBlueprint,
   toLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
-import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { getSession } from "../../users/get-session";
 
 const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint"];
@@ -97,10 +96,8 @@ export async function findOwnedChallenge({
   };
 }
 
-export function isChallengeCall({ goal, item }: Pick<OwnedChallenge, "goal" | "item">): boolean {
-  return item.kind === "checkpoint"
-    ? Boolean(readUnitCallFact(item.facts))
-    : goal.kind === "language";
+export function isChallengeCall({ item }: Pick<OwnedChallenge, "item">): boolean {
+  return item.kind === "checkpoint";
 }
 
 export type ChallengeBlock = StudySessionBlock & { session: StudySession };

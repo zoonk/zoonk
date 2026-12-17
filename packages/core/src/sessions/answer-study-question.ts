@@ -9,6 +9,7 @@ import { gradeTypedItemAnswer } from "../learner/_utils/typed-grading";
 import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
 import { applyDrillRules } from "../mistakes/drill-answer";
+import { lessonQuestionItem, withLessonReason } from "./_utils/lesson-question";
 import { isLeftBlank } from "./_utils/net-score";
 import { practiceSetView } from "./_utils/practice-sets";
 import { recordStudyAnswer } from "./_utils/record-study-answer";
@@ -29,6 +30,7 @@ import {
   type BlockPayload,
   getBlockItemIds,
   getBlockOrder,
+  getLessonQuestion,
   getWordBoard,
   readBlockPayload,
 } from "./block-payload";
@@ -98,18 +100,21 @@ async function gradeStudyAnswer({
   answer,
   blockId,
   item,
-  order,
+  payload,
   session,
   userId,
 }: {
   answer: StudyAnswerInput["answer"];
   blockId: string;
   item: SessionItem;
-  order: ReturnType<typeof getBlockOrder>;
+  payload: BlockPayload;
   session: StudySessionRow;
   userId: string;
 }): Promise<GradedSessionAnswer> {
-  const graded = gradeSessionAnswer({ answer, blockId, item, ...order });
+  const graded = withLessonReason(
+    gradeSessionAnswer({ answer, blockId, item, ...getBlockOrder(payload) }),
+    getLessonQuestion(payload, item.id),
+  );
 
   if (item.format !== "typed" || graded.isCorrect || !("text" in answer)) {
     return graded;
@@ -145,6 +150,12 @@ async function loadStudyItem({
 
   if (board) {
     return isWordBoardAnswer(board, input.answer) ? wordBoardItem(board) : null;
+  }
+
+  const lessonQuestion = getLessonQuestion(payload, itemId);
+
+  if (lessonQuestion) {
+    return lessonQuestionItem(lessonQuestion);
   }
 
   const practiceIds = block.kind === "practice" ? payload.itemIds : [];
@@ -232,7 +243,7 @@ export async function answerStudyQuestion({
         answer: input.answer,
         blockId: block.id,
         item,
-        order: getBlockOrder(payload),
+        payload,
         session,
         userId,
       });

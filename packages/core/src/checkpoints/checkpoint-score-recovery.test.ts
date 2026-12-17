@@ -52,7 +52,6 @@ describe("finished challenge score recovery", () => {
           kind: "boss",
           mock: false,
           passMark: 5,
-          phase: 0,
           rematch: false,
           timeLimitMinutes: null,
         },
@@ -130,7 +129,7 @@ describe("finished challenge score recovery", () => {
       const block = await studySessionBlockFixture({
         kind: "checkpoint",
         payload: toBlockPayload({
-          checkpoint: { kind, mock, passMark: 5, phase: 0, rematch: false, timeLimitMinutes: null },
+          checkpoint: { kind, mock, passMark: 5, rematch: false, timeLimitMinutes: null },
           itemIds: items.map((item) => item.id),
           skillIds: fixture.skills.map((skill) => skill.id),
         }),

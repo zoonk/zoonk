@@ -31,9 +31,8 @@ export const samExplain: SeedLearner = {
     kind: "explain",
     plan: {
       items: [
-        { day: 0, kind: "lesson", lesson: "market-up-two-percent", phase: 0, status: "todo" },
+        { day: 0, kind: "lesson", lesson: "market-up-two-percent", round: 0, status: "todo" },
       ],
-      phases: [{ name: t("Quick explanation", "Explicação rápida") }],
     },
     prompt: t(
       "what does it mean when the market is up 2%?",

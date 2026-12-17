@@ -122,7 +122,6 @@ describe(linkGoalToExamBlueprint, () => {
 
     await planFixture({
       goalId: goal.id,
-      phases: [],
       settings: { examChoices: [{ group: "Foreign language", subjects: ["English"] }] },
     });
 
@@ -234,10 +233,7 @@ describe(linkGoalToExamBlueprint, () => {
       }),
     ]);
 
-    await Promise.all([
-      planFixture({ goalId: named.id, phases: [] }),
-      planFixture({ goalId: refused.id, phases: [] }),
-    ]);
+    await Promise.all([planFixture({ goalId: named.id }), planFixture({ goalId: refused.id })]);
 
     await Promise.all([
       linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: named.id }),
@@ -264,7 +260,7 @@ describe(linkGoalToExamBlueprint, () => {
       userId: user.id,
     });
 
-    await planFixture({ goalId: goal.id, phases: [] });
+    await planFixture({ goalId: goal.id });
 
     const link = () => linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id });
 
@@ -302,11 +298,7 @@ describe(linkGoalToExamBlueprint, () => {
       userId: user.id,
     });
 
-    const plan = await planFixture({
-      goalId: goal.id,
-      phases: [],
-      settings: { examChoices: auditing },
-    });
+    const plan = await planFixture({ goalId: goal.id, settings: { examChoices: auditing } });
 
     await linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id });
 

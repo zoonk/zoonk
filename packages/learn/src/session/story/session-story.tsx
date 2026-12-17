@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalNext } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type ReactNode } from "react";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
@@ -16,12 +16,12 @@ import { type StoryScreenFacts } from "./story-screens";
  * waits on the session's own screen, which follows its run and holds the wait's quiz.
  */
 function getReadyNext({ goalNext }: StoryMoment): GoalNext | null {
-  const shown = goalNext && getUpNext(goalNext);
-  return shown && !shown.stop.wait ? goalNext : null;
+  const stop = goalNext && getUpNext(goalNext);
+  return stop && !stop.wait ? goalNext : null;
 }
 
 /**
- * The story after a stop of the goal's set. It ends on Up next, drawn in place from what the result
+ * The story after a stop of the goal's path. It ends on Up next, drawn in place from what the result
  * says comes next. With nothing ready, the last Continue goes on elsewhere instead (`onContinue`).
  */
 export function SessionStory({
@@ -31,13 +31,13 @@ export function SessionStory({
   hosted = false,
   lastActions,
   lastSecondAction,
+  menu,
   moment,
   offer,
   onContinue,
   openingSound = true,
   rematch,
   renderOpening,
-  secondAction,
   testedOut = false,
 }: {
   beats: readonly StoryBeat[];
@@ -47,6 +47,7 @@ export function SessionStory({
   /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
   lastActions?: ReactNode;
   lastSecondAction?: ReactNode;
+  menu?: (beat: StoryBeat) => ReactNode;
   moment: StoryMoment;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
@@ -55,7 +56,6 @@ export function SessionStory({
   rematch?: StoryScreenFacts["rematch"];
   /** The task's own result page, before what it earned. */
   renderOpening?: (opening: StoryOpening) => ReactNode;
-  secondAction?: (beat: StoryBeat) => ReactNode;
   testedOut?: boolean;
 }) {
   const host = useStoryHost();
@@ -92,11 +92,11 @@ export function SessionStory({
       lastSecondAction={lastSecondAction}
       lastDetail={renderEnd ? null : offer}
       live
+      menu={menu}
       onDone={onContinue && (() => onContinue(moment))}
       openingSound={openingSound}
       renderEnd={renderEnd}
       renderOpening={renderOpening}
-      secondAction={secondAction}
       track={track}
     />
   );

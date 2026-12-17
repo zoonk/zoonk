@@ -21,8 +21,11 @@ struct DayResult: Decodable, Hashable, Sendable {
   let ceremony: Milestone?
   /// Unshown, oldest first.
   let certificates: [CertificateFacts]
+  /// The block a call finished, when it didn't complete a stage.
+  var finishedBlock: StoryBeat.Block?
   let missionMoment: MissionMoment?
   let reached: Reached?
+  var stageWon: StoryBeat.StageWon?
 
   init(
     ceremony: Milestone?, certificates: [CertificateFacts], missionMoment: MissionMoment?,
