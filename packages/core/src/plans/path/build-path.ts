@@ -37,6 +37,7 @@ export type BuiltPath = {
 
 type Teaching = {
   lessons: BuiltLesson[];
+  openingKey?: string | null;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   roundOf: (item: PathItem) => number;
@@ -248,8 +249,11 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
     taught: taught.map((item) => toLesson(item)),
   });
 
+  const opening = teach[0];
+
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
+    openingKey: opening && opening.lessonId === input.startLessonId ? opening.key : null,
     order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
     prerequisites,
     roundOf,
