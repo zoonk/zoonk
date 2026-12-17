@@ -2,9 +2,11 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { storyScreens } from "@zoonk/learn/session/story/load-story-screens";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo } from "react";
+import { storyUpNext } from "./lazy-story-up-next";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
 
@@ -33,6 +35,8 @@ export function useLessonStorySlots({
   useEffect(() => {
     function warmEnding() {
       void import("./lesson-story").catch(() => null);
+      void storyScreens.load();
+      void storyUpNext.load();
 
       if (inSession) {
         router.prefetch("/session");

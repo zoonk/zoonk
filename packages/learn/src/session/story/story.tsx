@@ -2,17 +2,23 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
-import { useState } from "react";
+import { type ComponentProps, Suspense, useState } from "react";
 import { Stage } from "../../_components/stage";
 import { StepDots } from "../../_components/step-dots";
 import { useSessionAction } from "../use-session-action";
+import { storyScreens } from "./load-story-screens";
 import { BeatBar } from "./story-bar";
 import { type StoryBeat } from "./story-beats";
 import { StoryFrame, type StoryLink } from "./story-frame";
-import { BeatScreen, type StoryScreenFacts } from "./story-screens";
+import { type BeatScreen as LoadedBeatScreen, type StoryScreenFacts } from "./story-screens";
 import { OPENING, useStoryWalk } from "./use-story-walk";
 import { useTitleFocus } from "./use-title-focus";
 import { useWeekAsk } from "./use-week-ask";
+
+function BeatScreen(props: ComponentProps<typeof LoadedBeatScreen>) {
+  const Screen = storyScreens.useRequiredModule().BeatScreen;
+  return <Screen {...props} />;
+}
 
 /** What the story hands its last screen (Up next, a lesson's own end), which draws its own frame. */
 export type StoryEnd = {
@@ -190,13 +196,15 @@ export function Story({
     >
       <CelebrationScope play={position.arrives}>
         <Stage align={getStageAlign(beat)} data-beat={beat.kind} key={beat.id} ref={stage}>
-          <BeatScreen
-            answer={answers[beat.id]}
-            arrives={position.arrives}
-            ask={ask}
-            beat={beat}
-            facts={facts}
-          />
+          <Suspense>
+            <BeatScreen
+              answer={answers[beat.id]}
+              arrives={position.arrives}
+              ask={ask}
+              beat={beat}
+              facts={facts}
+            />
+          </Suspense>
           <LastDetail>{ending.detail}</LastDetail>
         </Stage>
       </CelebrationScope>

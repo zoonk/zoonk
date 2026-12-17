@@ -6,6 +6,7 @@ import { preloadSounds } from "@zoonk/ui/lib/sounds";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { type ReactNode, createContext, use, useEffect } from "react";
 import { type ReminderAskActions } from "../../reminders/reminder-offer";
+import { storyScreens } from "./load-story-screens";
 import { type StoryEnd } from "./story";
 import { type NextCourse, type NextLevel } from "./story-next-level";
 
@@ -54,6 +55,7 @@ export function StoryHostProvider({
   // Every task this page runs ends on Done, which plays the moment its screen opens.
   useEffect(() => {
     preloadSounds(["done"]);
+    void storyScreens.load();
   }, []);
 
   return <StoryHostContext value={host}>{children}</StoryHostContext>;

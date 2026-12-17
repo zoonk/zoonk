@@ -294,6 +294,7 @@
     "./session/session-shell": "./src/session/session-shell.tsx",
     "./session/session-types": "./src/session/session-types.ts",
     "./session/set-stops": "./src/session/set-stops.ts",
+    "./session/story/load-story-screens": "./src/session/story/load-story-screens.ts",
     "./session/story/session-story": "./src/session/story/session-story.tsx",
     "./session/story/story": "./src/session/story/story.tsx",
     "./session/story/story-beats": "./src/session/story/story-beats.ts",
