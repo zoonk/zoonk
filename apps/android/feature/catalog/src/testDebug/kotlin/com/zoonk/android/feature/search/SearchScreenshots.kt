@@ -77,8 +77,8 @@ class SearchScreenshots {
                 Surface {
                     val context = LocalContext.current
                     val app = remember { AppContainer.preview(context) }
-                    SearchHost(app, rememberAppNavigator(), signedIn = true) {
-                        Column(Modifier.width(DRAWER_WIDTH).padding(12.dp)) { DrawerSearchBar(app, rememberAppNavigator()) }
+                    SearchHost(app, rememberAppNavigator()) {
+                        Column(Modifier.width(DRAWER_WIDTH).padding(12.dp)) { DrawerSearchBar() }
                     }
                 }
             }
@@ -100,7 +100,7 @@ class SearchScreenshots {
                 Surface {
                     val context = LocalContext.current
                     val app = remember { AppContainer.preview(context) }
-                    SearchHost(app, rememberAppNavigator(), signedIn = true) { search = checkNotNull(LocalAppSearch.current) }
+                    SearchHost(app, rememberAppNavigator()) { search = checkNotNull(LocalAppSearch.current) }
                 }
             }
         }

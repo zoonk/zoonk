@@ -211,12 +211,11 @@ fun ZoonkApp(
     ) {
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 
-        SearchHost(app, navigator, signedIn) {
+        SearchHost(app, navigator) {
             AppShell(
                 navigator,
                 entryProvider,
                 sendFeedback::open,
-                drawerSearch = { modifier -> DrawerSearchBar(app, navigator, modifier) },
                 summary = summary.value.takeIf { signedIn },
                 listsLearnerPlaces = listsLearnerPlaces,
                 snackbarHostState = snackbars,
@@ -270,7 +269,6 @@ fun AppShell(
     entryProvider: (NavKey) -> NavEntry<NavKey>,
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
-    drawerSearch: @Composable (Modifier) -> Unit = {},
     summary: LearnerSummary? = null,
     listsLearnerPlaces: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -300,7 +298,7 @@ fun AppShell(
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = {
-                    AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, drawerSearch, onSendFeedback)
+                    AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback)
                 },
                 navigationSuiteType = navigationSuiteType,
             ) {
@@ -503,7 +501,6 @@ private fun AppNavigationSuite(
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
     listsLearnerPlaces: Boolean,
-    drawerSearch: @Composable (Modifier) -> Unit,
     onSendFeedback: () -> Unit,
 ) {
     val route = navigator.currentRoute
@@ -566,7 +563,7 @@ private fun AppNavigationSuite(
             val isShowingOwnPage = shownPlace != null || route.isOutsideTabs
 
             PermanentDrawerSheet {
-                drawerSearch(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
+                DrawerSearchBar(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
 
                 Column(
                     modifier =

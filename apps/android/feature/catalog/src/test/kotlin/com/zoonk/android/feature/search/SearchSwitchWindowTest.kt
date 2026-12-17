@@ -63,6 +63,9 @@ class SearchSwitchWindowTest {
     @Test
     fun aSwitchSavedAfterOpeningALessonLeavesTheLessonOpen() = pending(saved = true, leave = false, lesson = true)
 
+    @Test
+    fun aFailedSwitchAfterOpeningALessonSaysNothing() = pending(saved = false, leave = false, lesson = true)
+
     private fun pending(
         saved: Boolean,
         leave: Boolean,
@@ -114,7 +117,13 @@ class SearchSwitchWindowTest {
             rule.waitForIdle()
             assertEquals(if (lesson) AppRoute.Lesson("lesson-1") else AppRoute.Catalog(), SearchSwitchWindow.navigator.currentRoute)
             assertNull(switching.failed.value)
-            if (!saved && !leave) rule.onNodeWithText(failure()).assertExists() else rule.onNodeWithText(failure()).assertDoesNotExist()
+            if (!saved && !leave &&
+                !lesson
+            ) {
+                rule.onNodeWithText(failure()).assertExists()
+            } else {
+                rule.onNodeWithText(failure()).assertDoesNotExist()
+            }
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
             setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
@@ -169,7 +178,7 @@ internal object SearchSwitchWindow {
 class SearchSwitchTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) SearchSwitchWindow.switching?.let { viewModelStore.put("search-goal-switch:page", it) }
+        if (savedInstanceState == null) SearchSwitchWindow.switching?.let { viewModelStore.put("search-goal-switch", it) }
     }
 
     fun compose() {
@@ -180,7 +189,7 @@ class SearchSwitchTestActivity : ComponentActivity() {
                 SearchSwitchWindow.navigator = navigator
                 val snackbars = rememberWindowSnackbars(app)
                 Column {
-                    if (SearchSwitchWindow.visible) SearchHost(app, navigator, signedIn = true) { SearchAction() }
+                    if (SearchSwitchWindow.visible) SearchHost(app, navigator) { SearchAction() }
                     snackbars.currentSnackbarData?.let { Text(it.visuals.message) }
                 }
             }
