@@ -10,6 +10,7 @@ const POLL_MS = 100;
  * keeps Playwright's `networkidle` from ever coming, so that check (type `other`, where the page's
  * own fetches are `fetch`) counts as done at its response. `next start` sends that header on
  * prerendered pages and their prefetches; Vercel doesn't, so a learner's browser never makes it.
+ * Remove once https://issues.chromium.org/issues/598033376 ships in Playwright's Chromium.
  */
 export function watchNetwork(page: Page) {
   const waiting = new Set<Request>();
