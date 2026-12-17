@@ -248,14 +248,15 @@ struct UpNextScreen: View {
 
   private func waitLine(_ stop: GoalStop, readiness: StopReadiness) -> AnyView? {
     if isWrittenWhileWaiting(stop) {
-      return stop.kind == .lesson ? AnyView(Text(Self.lessonReady)) : nil
+      return stop.kind == .lesson
+        ? AnyView(Text(Self.lessonReady).listRowSeparator(.hidden, edges: .top)) : nil
     }
 
     guard readiness == .writing, stop.kind != .mock else {
       return nil
     }
 
-    return AnyView(WritingSteps(wait: steps(stop)))
+    return AnyView(WritingSteps(wait: steps(stop)).listRowSeparator(.hidden, edges: .top))
   }
 
   private func steps(_ stop: GoalStop) -> GenerationWait {
