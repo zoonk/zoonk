@@ -19,7 +19,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
@@ -102,13 +102,20 @@ export function BuddyClient({
     populated: boolean;
   }>();
 
-  const { list, open, questionSaved, remove } = useBuddyConversations({
+  const { list, noteConversation, open, questionSaved, remove } = useBuddyConversations({
     goalId,
     isOfAnotherGoal: pages.isOfAnotherGoal,
     read: conversations,
     readAt,
-    sending: conversation?.busy ? conversation.id : null,
   });
+
+  const reportConversation = useCallback(
+    (state: { id: string; busy: boolean; populated: boolean }) => {
+      setConversation(state);
+      noteConversation(state);
+    },
+    [noteConversation],
+  );
 
   useReportTabMissions({
     day: status.today && { goalId: status.today.goalId, localDate: status.today.localDate },
@@ -145,7 +152,7 @@ export function BuddyClient({
         canAsk={canAsk}
         conversationId={open.id}
         goalId={goalId}
-        onConversationState={setConversation}
+        onConversationState={reportConversation}
         onQuestionSaved={questionSaved}
         thread={open.blank ? NOTHING_ASKED : pages.readOf(open.id)}
       />
