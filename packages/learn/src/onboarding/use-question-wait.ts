@@ -1,7 +1,6 @@
 "use client";
 
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { useState } from "react";
 import { useHistoryView } from "../_utils/use-history-view";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { useSampleLessons } from "../sample-lessons/sample-lessons";
@@ -28,7 +27,6 @@ export function useQuestionWait({
   state: FlowState;
   tailor: boolean;
 }) {
-  const [answersFirst, setAnswersFirst] = useState(false);
   const lessons = useHistoryView();
   const openedReady = useFirstValue(firstLesson?.status === "ready");
   const hasLessons = useSampleLessons().length > 0;
@@ -46,10 +44,8 @@ export function useQuestionWait({
 
   const value: QuestionWait | null = shown
     ? {
-        answersFirst,
         goalKind: view.goal.kind,
         lessonHref: routes.lesson,
-        onAnswerFirst: () => setAnswersFirst(true),
         onTry: lessons.show,
         run: generation,
         tailor,

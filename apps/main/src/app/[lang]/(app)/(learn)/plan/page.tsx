@@ -130,7 +130,9 @@ function getPlanGoal({
 }
 
 /** Kept with the page's prefetch, so the tab opens on the right screen; goal and profile writes expire it. */
-async function loadPlanlessStage(goalId: string): Promise<"building" | "test" | "result" | null> {
+async function loadPlanlessStage(
+  goalId: string,
+): Promise<"building" | "setup" | "test" | "result" | null> {
   "use cache: private";
 
   const session = await getSession();
@@ -151,7 +153,10 @@ async function loadPlanlessStage(goalId: string): Promise<"building" | "test" | 
     return onboarding.onboarding.placement.resultReady ? "result" : "test";
   }
 
-  return "building";
+  // A goal in setup leads back to setup, where its wait lives, never to its build's own wait.
+  return onboarding.status === "ready" && !onboarding.onboarding.planRevealed
+    ? "setup"
+    : "building";
 }
 
 async function JourneyWithoutPlan({

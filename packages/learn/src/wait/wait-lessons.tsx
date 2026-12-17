@@ -1,30 +1,26 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
-import {
-  OnboardingHeading,
-  OnboardingSubject,
-  OnboardingTitle,
-} from "../onboarding/onboarding-frame";
-import {
-  SampleLessonRows,
-  useSampleLessons,
-  useTryLessonWords,
-} from "../sample-lessons/sample-lessons";
+import { type ReactNode } from "react";
+import { OnboardingHeading, OnboardingTitle } from "../onboarding/onboarding-frame";
+import { useOnboardingSection } from "../onboarding/onboarding-host";
+import { SampleLessons, useSampleLessons } from "../sample-lessons/sample-lessons";
 
-/** Where no lesson can be played meanwhile, the column holds the wait's own progress (`children`). */
+/**
+ * A wait that offers the lessons to try: what it waits for leads (the goal's name and the strip),
+ * and the lessons sit under it as a side offer, titled as on every other screen. Where none can be
+ * played meanwhile, the column holds the wait's own progress (`children`).
+ */
 export function WaitLessons({
   children,
   strip,
-  subject,
+  title,
 }: {
   children: ReactNode;
   strip: ReactNode;
-  /** What the learner waits for, over the title, where no other title on the screen says it. */
-  subject?: string;
+  /** The goal's name, on a page no other title names it on. */
+  title?: string;
 }) {
-  const title = useTryLessonWords();
-  const titleId = useId();
+  const embedded = useOnboardingSection();
 
   if (useSampleLessons().length === 0) {
     return children;
@@ -32,14 +28,13 @@ export function WaitLessons({
 
   return (
     <>
-      {strip}
-      <div className="flex flex-col gap-3">
+      {title && !embedded && (
         <OnboardingHeading>
-          {subject && <OnboardingSubject>{subject}</OnboardingSubject>}
-          <OnboardingTitle id={titleId}>{title}</OnboardingTitle>
+          <OnboardingTitle>{title}</OnboardingTitle>
         </OnboardingHeading>
-        <SampleLessonRows labelledBy={titleId} />
-      </div>
+      )}
+      {strip}
+      <SampleLessons />
     </>
   );
 }

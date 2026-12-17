@@ -94,7 +94,7 @@ function useTailorFacts() {
           values,
         )
       : t(
-          "{questions, plural, =0 {A level test} one {# question and a level test} other {# questions and a level test}} · about {time}",
+          "{questions, plural, =0 {A level test} one {# question, a level test} other {# questions, a level test}} · about {time}",
           values,
         );
   };
@@ -124,7 +124,7 @@ function TailorCard({
           <span className="text-base font-semibold wrap-break-word">
             {t("Tailor my plan first")}
           </span>
-          <span className="text-muted-foreground font-mono text-xs tabular-nums">
+          <span className="text-muted-foreground font-mono text-xs text-balance tabular-nums">
             {facts(tailor)}
           </span>
         </span>

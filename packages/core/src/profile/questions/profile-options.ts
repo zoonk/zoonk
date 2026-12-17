@@ -177,7 +177,7 @@ const en: ProfileContent = {
         fragment: "Isn't working or studying right now",
         label: "Neither right now",
       },
-      student: { description: null, fragment: "Is a student", label: "I'm a student" },
+      student: { description: null, fragment: "Is a student", label: "I’m a student" },
       work: { description: null, fragment: "Works", label: "I work" },
       workAndStudy: { description: null, fragment: "Works and studies", label: "I work and study" },
     },

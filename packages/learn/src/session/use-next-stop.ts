@@ -1,7 +1,7 @@
 "use client";
 
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
-import { type LessonLimit, useLiveLimit } from "../_components/help-limit-notice";
+import { type LessonLimit, needsAccount, useLiveLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { type NextStopState } from "../_components/stops-line";
 import { useVisibleWait } from "../generation/use-visible-wait";
@@ -92,6 +92,7 @@ export function useNextStop({
   const cap = getLimit({ availability, refused });
   const limit = useLiveLimit(cap);
   const isReady = (shown === "ready" || (shown === "notStarted" && cap !== null)) && !limit;
+  const waitsForAccount = limit !== null && needsAccount(limit);
   const failed = shown === "failed" && !limit;
   const written = useWrittenWhileWaiting({ lesson: readiness.lesson, stopId: stop.id });
   const held = Boolean(refused) || Boolean(limit) || failed;
@@ -107,7 +108,12 @@ export function useNextStop({
     refused,
     shown,
     showsWait,
-    state: getStopState({ isReady, locked: Boolean(limit), shown }),
+    // An account is a way on, not a lock: the lesson keeps its own mark while it waits for one.
+    state: getStopState({
+      isReady: isReady || waitsForAccount,
+      locked: Boolean(limit) && !waitsForAccount,
+      shown,
+    }),
     written,
   };
 }

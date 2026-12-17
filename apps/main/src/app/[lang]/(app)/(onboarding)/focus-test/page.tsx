@@ -3,7 +3,6 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { FOCUS_TEST_GOAL_PARAM, getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
-import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { type Metadata } from "next";
@@ -55,7 +54,7 @@ async function FocusTestContent({ searchParams }: Props) {
         backHref={backHref}
         goalId={goal.id}
         initial={initial}
-        subject={getGoalSubject(goal, locale)}
+        subject={goal.displayName}
       />
     </OnboardingPage>
   );

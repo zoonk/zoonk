@@ -154,11 +154,12 @@ export function AboutYouQuestionScreen({
           {canSkip && (
             <Button
               busy={sender === "skip"}
+              className="text-muted-foreground"
               disabled={isPending}
               focusableWhenDisabled
               onClick={() => send("skip", declineProfileQuestion(question.id))}
               size="xl"
-              variant="outline"
+              variant="ghost"
             >
               {t("Skip")}
             </Button>
