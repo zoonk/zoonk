@@ -28,13 +28,18 @@ export type NextContext = {
   readBlueprint?: ReadBlueprint;
 };
 
+/** The lesson a block is named by: its first one the learner didn't skip. */
+function findShownLesson({ lessons }: PathBlock<PathItem>): PathItem | undefined {
+  return lessons.find((item) => item.status !== "skipped") ?? lessons[0];
+}
+
 /** A block is named by its chapter, or by its topic where lessons have no chapter yet. */
 async function loadBlockTitle({
-  block: { lessons },
+  block,
   client,
   facts,
 }: Pick<NextContext, "client" | "facts"> & { block: PathBlock<PathItem> }) {
-  const first = lessons.find((item) => item.status !== "skipped") ?? lessons[0];
+  const first = findShownLesson(block);
 
   if (!first?.chapterId) {
     const topic = facts.graph.skills.find((skill) => skill.skillId === first?.skillId);
@@ -50,11 +55,11 @@ async function loadBlockTitle({
 }
 
 function getBlockSubject({
-  block: { lessons },
+  block,
   facts,
   goal,
 }: Pick<NextContext, "facts" | "goal"> & { block: PathBlock<PathItem> }): string | null {
-  const [first] = lessons;
+  const first = findShownLesson(block);
 
   const area =
     first?.facts?.subject?.area ??

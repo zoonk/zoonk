@@ -116,6 +116,24 @@ describe(skipStop, () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
   });
 
+  it("names the next exam block by the subject it teaches once a whole subject is skipped", async () => {
+    setClock();
+
+    const { goal, lessons } = await pathGoalFixture({
+      chapters: ["History", "Law", "Ethics"].map((title) => ({ area: title, lessons: 3, title })),
+      goal: { kind: "exam" },
+    });
+
+    for (const lesson of lessons.slice(0, 3)) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+    }
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      block: { subject: "Law", title: "Law" },
+    });
+  });
+
   it("passes over a practice, whose block then says what was studied in it", async () => {
     setClock();
     const { goal, items, lessons } = await pathGoalFixture();
