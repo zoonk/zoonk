@@ -20,6 +20,7 @@ import { useHeaderLabel } from "./writing-header";
 import { WritingQuestionScreen } from "./writing-question";
 import { WritingRefused } from "./writing-refused";
 import { WritingResultView } from "./writing-result";
+import { type RefusedRewrite, RewriteButton, RewriteNote } from "./writing-rewrite";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
 import { WriteScreen } from "./writing-write-screen";
 
@@ -46,6 +47,7 @@ type Hrefs = {
 function ResultActions({
   finishing,
   onRewrite,
+  refused,
   rewriting,
   step,
   unit,
@@ -53,6 +55,7 @@ function ResultActions({
 }: {
   finishing: ReturnType<typeof useFinishTask>;
   onRewrite: () => void;
+  refused: RefusedRewrite | null;
   rewriting: boolean;
   step: NextStep["kind"];
   unit: WritingPrompt["unit"];
@@ -84,9 +87,7 @@ function ResultActions({
           {t("Continue")}
         </Button>
       )}
-      <TaskMainButton busy={rewriting} onClick={onRewrite}>
-        {t("Rewrite")}
-      </TaskMainButton>
+      <RewriteButton busy={rewriting} onRewrite={onRewrite} refused={refused} />
     </>
   );
 }
@@ -99,6 +100,7 @@ function ResultScreen({
   graded,
   hrefs,
   onRewrite,
+  refused,
   rewriting,
   unsent,
 }: {
@@ -109,6 +111,8 @@ function ResultScreen({
   graded: EssayDraft;
   hrefs: Hrefs;
   onRewrite: () => void;
+  /** Why the last press on Rewrite opened nothing. */
+  refused: RefusedRewrite | null;
   rewriting: boolean;
   /** Changes made after a send whose answer was lost: the grade is the first text's. */
   unsent: boolean;
@@ -119,6 +123,29 @@ function ResultScreen({
   const label = useHeaderLabel(writing);
 
   useEffect(() => focusStepTitle(document.body), []);
+
+  const note = () => {
+    if (finishing.failures > 0 && !finishing.pending) {
+      return (
+        <AnswersSaveError failures={finishing.failures} onRetry={() => void finishing.finish()} />
+      );
+    }
+
+    if (refused) {
+      return <RewriteNote refused={refused} />;
+    }
+
+    return (
+      unsent &&
+      !closed && (
+        <p className="text-muted-foreground text-sm" role="status">
+          {t(
+            "This grade is for the version you sent first. Your changes are kept for your rewrite.",
+          )}
+        </p>
+      )
+    );
+  };
 
   return (
     <TaskFrame
@@ -131,6 +158,7 @@ function ResultScreen({
             <ResultActions
               finishing={finishing}
               onRewrite={onRewrite}
+              refused={refused}
               rewriting={rewriting}
               step={getNextStep({ grade: graded.grade, text: graded.text }).kind}
               unit={writing.unit}
@@ -139,20 +167,7 @@ function ResultScreen({
           )}
         </TaskActions>
       }
-      footerNote={
-        finishing.failures > 0 && !finishing.pending ? (
-          <AnswersSaveError failures={finishing.failures} onRetry={() => void finishing.finish()} />
-        ) : (
-          unsent &&
-          !closed && (
-            <p className="text-muted-foreground text-sm" role="status">
-              {t(
-                "This grade is for the version you sent first. Your changes are kept for your rewrite.",
-              )}
-            </p>
-          )
-        )
-      }
+      footerNote={note()}
       headerEnd={<WritingFeedbackMenu itemId={itemId} screen="writing-result" />}
       headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
@@ -225,6 +240,7 @@ export function WritingScreen({
   const [results, setResults] = useState(essay.drafts);
   const [mode, setMode] = useState<Mode>(() => initialMode(essay, results));
   const [rewriting, setRewriting] = useState(false);
+  const [refused, setRefused] = useState<RefusedRewrite | null>(null);
   const draft = useWritingDraft({ actions, essay, showingGrade: mode === "result" });
   const latest = results[0];
   const closed = essay.status === "completed" || essay.status === "skipped";
@@ -238,14 +254,21 @@ export function WritingScreen({
     }
 
     setRewriting(true);
-    const started = await actions.start({ previousAttemptId: latest.attemptId }).catch(() => null);
+
+    const started = await actions
+      .start({ previousAttemptId: latest.attemptId })
+      .catch(() => ({ status: "failed" as const }));
+
     setRewriting(false);
 
-    if (started?.status === "ready") {
+    if (started.status === "ready") {
       draft.restart({ admissionId: started.admissionId, from: unsent ? draft.text : latest.text });
+      setRefused(null);
       setMode("write");
-    } else if (started?.status === "limitReached") {
+    } else if (started.status === "limitReached") {
       setMode("refused");
+    } else {
+      setRefused(started.status === "signUpRequired" ? "signUpRequired" : "failed");
     }
   }
 
@@ -275,6 +298,7 @@ export function WritingScreen({
           graded={latest}
           hrefs={hrefs}
           onRewrite={() => void rewrite()}
+          refused={refused}
           rewriting={rewriting}
           unsent={unsent}
         />

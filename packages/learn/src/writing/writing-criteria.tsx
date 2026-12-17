@@ -9,7 +9,7 @@ import { PageSectionTitle } from "../_components/page";
 import { DoneMark } from "../_components/status-mark";
 import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
 import { type NextStep } from "./next-step";
-import { useLevelName } from "./writing-labels";
+import { useExampleLine, useLevelName } from "./writing-labels";
 import { LONG_NAME, type Score, ScoredName, useScoresWidth } from "./writing-scored-name";
 
 type Criterion = WritingResult["criteria"][number];
@@ -43,7 +43,7 @@ function MarkedLine({
 
 const RING_CLASS = "size-3 rounded-full ring-2 ring-inset";
 
-/** Where the answer is on an item's steps, then the step above it. */
+/** Where the answer is on an item's steps, then what a full one does. */
 function ItemSteps({ item }: { item: Item }) {
   const t = useExtracted();
 
@@ -60,7 +60,7 @@ function ItemSteps({ item }: { item: Item }) {
       {item.next && (
         <MarkedLine
           className="text-muted-foreground"
-          label={t("Next step")}
+          label={t("For full marks")}
           mark={<ArrowUpIcon className="size-4" />}
         >
           {item.next}
@@ -143,7 +143,7 @@ function CriterionItems({ items }: { items: readonly Item[] }) {
  * could read. The criterion the next step is about shows those there, not twice.
  */
 function CriterionFeedback({ criterion, step }: { criterion: Criterion; step: NextStep }) {
-  const t = useExtracted();
+  const exampleLine = useExampleLine();
   const focus = step.kind === "criterion" ? step : null;
   const isFocus = focus?.criterionId === criterion.id;
   const worked = !isFocus && criterion.level !== "complete";
@@ -164,7 +164,7 @@ function CriterionFeedback({ criterion, step }: { criterion: Criterion; step: Ne
       )}
       {worked && criterion.example && (
         <p className="text-muted-foreground text-sm text-pretty">
-          {t("For example: {example}", { example: criterion.example })}
+          {exampleLine(criterion.example)}
         </p>
       )}
     </>

@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
+import { useExampleLine } from "./writing-labels";
 
 function NextStepTitle({ children, hasScore }: { children: string; hasScore: boolean }) {
   return hasScore ? <h2 className="text-title">{children}</h2> : <StepTitle>{children}</StepTitle>;
@@ -39,6 +40,7 @@ export function NextStepCard({
   title: string;
 }) {
   const t = useExtracted();
+  const exampleLine = useExampleLine();
 
   return (
     <StepCard className="items-stretch">
@@ -52,9 +54,7 @@ export function NextStepCard({
       )}
       {text && <p className="text-pretty">{text}</p>}
       {example && (
-        <p className="text-muted-foreground text-sm text-pretty">
-          {t("For example: {example}", { example })}
-        </p>
+        <p className="text-muted-foreground text-sm text-pretty">{exampleLine(example)}</p>
       )}
     </StepCard>
   );

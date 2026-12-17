@@ -40,6 +40,25 @@ export function useLevelName() {
   };
 }
 
+const LABEL_END = /\s*[,:，、：]\s*/u;
+
+/** The grader sometimes opens its example with our own label, which would then read twice. */
+function dropLabel(example: string, label: string): string {
+  const [name = ""] = label.split(LABEL_END);
+  const [lead = "", ...rest] = example.trim().split(LABEL_END);
+  const same = lead.localeCompare(name, undefined, { sensitivity: "accent" }) === 0;
+
+  return same && rest.join("") ? example.trim().slice(lead.length).replace(LABEL_END, "") : example;
+}
+
+/** "For example: Cite a law." */
+export function useExampleLine() {
+  const t = useExtracted();
+  const line = (example: string) => t("For example: {example}", { example });
+
+  return (example: string): string => line(dropLabel(example, line("")));
+}
+
 export function useFormatPointsRange() {
   const { number } = useFormatter();
   const joinDeduction = useFormatRange();

@@ -4,7 +4,13 @@ import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { useExtracted } from "next-intl";
 import { Disclosure } from "../_components/disclosure";
-import { ListGroup, ListRowContent, ListRowLink, ListRowTitle } from "../_components/list-group";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowDescription,
+  ListRowLink,
+  ListRowTitle,
+} from "../_components/list-group";
 import { WritingQuestionBody } from "./writing-question";
 import { WritingMarkedText } from "./writing-text";
 
@@ -16,12 +22,14 @@ export function WritingClosingRows({
   grade,
   prompt,
   question,
+  reopened,
   text,
 }: {
   answersHref?: string | null;
   grade: WritingResult;
   prompt: WritingPrompt;
   question?: AnsweredQuestion | null;
+  reopened: boolean;
   text: string;
 }) {
   const t = useExtracted();
@@ -58,6 +66,11 @@ export function WritingClosingRows({
         <ListRowLink href={answersHref}>
           <ListRowContent>
             <ListRowTitle>{t("Your answers")}</ListRowTitle>
+            {!reopened && (
+              <ListRowDescription>
+                {t("This feedback is saved here. Write again any time.")}
+              </ListRowDescription>
+            )}
           </ListRowContent>
         </ListRowLink>
       )}

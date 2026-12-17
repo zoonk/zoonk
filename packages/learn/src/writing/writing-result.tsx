@@ -106,7 +106,7 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
   }
 
   return (
-    <StepRows aria-label={t("Since your last version")}>
+    <StepRows aria-label={t("Since your last version")} className="-my-3">
       {fixed.length > 0 && (
         <StepRow>
           <span className="min-w-0 flex-1">
@@ -142,6 +142,7 @@ export function WritingResultView({
   note,
   prompt,
   question,
+  reopened = false,
   text,
 }: {
   /** The plan's page of the written test, which lists this answer with the others. */
@@ -153,6 +154,8 @@ export function WritingResultView({
   note?: React.ReactNode;
   prompt: WritingPrompt;
   question?: AnsweredQuestion | null;
+  /** Opened from the page that lists past answers, so it isn't told where they're kept. */
+  reopened?: boolean;
   text: string;
 }) {
   const step = getNextStep({ grade, text });
@@ -184,6 +187,7 @@ export function WritingResultView({
         grade={grade}
         prompt={prompt}
         question={question}
+        reopened={reopened}
         text={text}
       />
     </div>

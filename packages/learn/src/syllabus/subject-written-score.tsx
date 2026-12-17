@@ -170,8 +170,10 @@ function useAnswerVersions() {
             }
           : null,
       points: range && {
-        after: rewrite?.range ? formatRange(rewrite.range, { decimals: rewrite.decimals }) : null,
-        first: formatRange(range, { decimals }),
+        after: rewrite?.range
+          ? formatRange(rewrite.range, { decimals: rewrite.decimals, kind: "estimate" })
+          : null,
+        first: formatRange(range, { decimals, kind: "estimate" }),
       },
     };
   };
